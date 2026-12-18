@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -119,7 +119,7 @@ static const char dj_internal_tests_desc_sled[] =
  *         reading's status.
  */
 static int
-d_tests_desc_pack_read(
+d_internal_tests_desc_pack_read(
     struct dj_desc* _session,
     const char*     _text,
     char*           _out,
@@ -158,7 +158,7 @@ d_tests_desc_pack_read(
  * @return d_desc_pack_load's status.
  */
 static int
-d_tests_desc_pack_put(
+d_internal_tests_desc_pack_put(
     struct dj_desc*       _session,
     const char*           _text,
     struct dj_desc_pack** _pack,
@@ -215,11 +215,11 @@ d_tests_desc_pack_load(
     const uint64_t before = d_desc_digest(session);
 
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_pack_put(session,
-                                        dj_internal_tests_desc_lamp,
-                                        &pack,
-                                        why,
-                                        sizeof(why)) ==
+                 (d_internal_tests_desc_pack_put(session,
+                                                 dj_internal_tests_desc_lamp,
+                                                 &pack,
+                                                 why,
+                                                 sizeof(why)) ==
                   D_DESC_OK) &&
                  (pack != NULL));
 
@@ -255,18 +255,18 @@ d_tests_desc_pack_load(
 
     // its words, in its sense, and its construction, by its name
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_pack_read(session,
-                                         "dim the lamp",
-                                         out,
-                                         sizeof(out)) == D_DESC_OK) &&
+                 (d_internal_tests_desc_pack_read(session,
+                                                  "dim the lamp",
+                                                  out,
+                                                  sizeof(out)) == D_DESC_OK) &&
                  (strcmp(out,
                          "(command (clause lower (obj (np lamp "
                          "(det the)))))") == 0));
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_pack_read(session,
-                                         "dub the lamp sparky",
-                                         out,
-                                         sizeof(out)) == D_DESC_OK) &&
+                 (d_internal_tests_desc_pack_read(session,
+                                                  "dub the lamp sparky",
+                                                  out,
+                                                  sizeof(out)) == D_DESC_OK) &&
                  (strcmp(out,
                          "(command (clause dub (obj (np lamp "
                          "(det the))) (as (name sparky*))))") ==
@@ -274,11 +274,11 @@ d_tests_desc_pack_load(
 
     // the same pack again: the same handle, held once more
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_pack_put(session,
-                                        dj_internal_tests_desc_lamp,
-                                        &again,
-                                        why,
-                                        sizeof(why)) ==
+                 (d_internal_tests_desc_pack_put(session,
+                                                 dj_internal_tests_desc_lamp,
+                                                 &again,
+                                                 why,
+                                                 sizeof(why)) ==
                   D_DESC_OK)      &&
                  (again == pack)  &&
                  (d_desc_packs(session,
@@ -292,10 +292,10 @@ d_tests_desc_pack_load(
                               NULL,
                               0u) == 1u);
     D_TEST_CHECK(_suite,
-                 d_tests_desc_pack_read(session,
-                                        "dim the lamp",
-                                        out,
-                                        sizeof(out)) == D_DESC_OK);
+                 d_internal_tests_desc_pack_read(session,
+                                                 "dim the lamp",
+                                                 out,
+                                                 sizeof(out)) == D_DESC_OK);
 
     // the last unload takes it out: its words and its grammar gone
     D_TEST_CHECK(_suite,
@@ -307,10 +307,10 @@ d_tests_desc_pack_load(
                                0u) == 0u) &&
                  (d_desc_digest(session) == before));
     D_TEST_CHECK(_suite,
-                 d_tests_desc_pack_read(session,
-                                        "dim the lamp",
-                                        out,
-                                        sizeof(out)) != D_DESC_OK);
+                 d_internal_tests_desc_pack_read(session,
+                                                 "dim the lamp",
+                                                 out,
+                                                 sizeof(out)) != D_DESC_OK);
     D_TEST_CHECK(_suite,
                  (d_desc_pack_unload(session,
                                      NULL) ==
@@ -361,39 +361,39 @@ d_tests_desc_pack_order(
     // both sessions: the two packs, in either order
     if (ok)
     {
-        ok = (d_tests_desc_pack_put(one,
-                                    dj_internal_tests_desc_lamp,
-                                    &pack,
-                                    why,
-                                    sizeof(why)) == D_DESC_OK)  &&
-             (d_tests_desc_pack_put(one,
-                                    dj_internal_tests_desc_kettle,
-                                    &pack,
-                                    why,
-                                    sizeof(why)) == D_DESC_OK)  &&
-             (d_tests_desc_pack_put(two,
-                                    dj_internal_tests_desc_kettle,
-                                    &pack,
-                                    why,
-                                    sizeof(why)) == D_DESC_OK)  &&
-             (d_tests_desc_pack_put(two,
-                                    dj_internal_tests_desc_lamp,
-                                    &pack,
-                                    why,
-                                    sizeof(why)) == D_DESC_OK);
+        ok = (d_internal_tests_desc_pack_put(one,
+                                             dj_internal_tests_desc_lamp,
+                                             &pack,
+                                             why,
+                                             sizeof(why)) == D_DESC_OK)  &&
+             (d_internal_tests_desc_pack_put(one,
+                                             dj_internal_tests_desc_kettle,
+                                             &pack,
+                                             why,
+                                             sizeof(why)) == D_DESC_OK)  &&
+             (d_internal_tests_desc_pack_put(two,
+                                             dj_internal_tests_desc_kettle,
+                                             &pack,
+                                             why,
+                                             sizeof(why)) == D_DESC_OK)  &&
+             (d_internal_tests_desc_pack_put(two,
+                                             dj_internal_tests_desc_lamp,
+                                             &pack,
+                                             why,
+                                             sizeof(why)) == D_DESC_OK);
         D_TEST_CHECK(_suite,
                      ok);
         D_TEST_CHECK(_suite,
                      d_desc_digest(one) == d_desc_digest(two));
 
-        (void)d_tests_desc_pack_read(one,
-                                     "label the kettle tom",
-                                     a,
-                                     sizeof(a));
-        (void)d_tests_desc_pack_read(two,
-                                     "label the kettle tom",
-                                     b,
-                                     sizeof(b));
+        (void)d_internal_tests_desc_pack_read(one,
+                                              "label the kettle tom",
+                                              a,
+                                              sizeof(a));
+        (void)d_internal_tests_desc_pack_read(two,
+                                              "label the kettle tom",
+                                              b,
+                                              sizeof(b));
         D_TEST_CHECK(_suite,
                      (strcmp(a,
                              b) == 0) &&
@@ -499,12 +499,12 @@ d_tests_desc_pack_refused(
          ++i)
     {
         pack   = NULL;
-        const int status =
-            d_tests_desc_pack_put(session,
-                                  dj_internal_tests_desc_refusals[i].text,
-                                  &pack,
-                                  why,
-                                  sizeof(why));
+        const int status = d_internal_tests_desc_pack_put(
+                               session,
+                               dj_internal_tests_desc_refusals[i].text,
+                               &pack,
+                               why,
+                               sizeof(why));
 
         // refused otherwise than it must be
         if ( (status != dj_internal_tests_desc_refusals[i].status)     ||
@@ -523,22 +523,22 @@ d_tests_desc_pack_refused(
     D_TEST_CHECK(_suite,
                  all);
     D_TEST_CHECK(_suite,
-                 d_tests_desc_pack_read(session,
-                                        "push 5",
-                                        out,
-                                        sizeof(out)) == D_DESC_OK);
+                 d_internal_tests_desc_pack_read(session,
+                                                 "push 5",
+                                                 out,
+                                                 sizeof(out)) == D_DESC_OK);
 
     // a pack of a name the session holds, of another text
     D_TEST_CHECK(_suite,
-                 d_tests_desc_pack_put(session,
-                                       dj_internal_tests_desc_lamp,
-                                       &lamp,
-                                       why,
-                                       sizeof(why)) ==
+                 d_internal_tests_desc_pack_put(session,
+                                                dj_internal_tests_desc_lamp,
+                                                &lamp,
+                                                why,
+                                                sizeof(why)) ==
                  D_DESC_OK);
     pack = NULL;
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_pack_put(
+                 (d_internal_tests_desc_pack_put(
                      session,
                      "pack test.lamp\nversion 3\nlanguage en\nir 0\n",
                      &pack,
@@ -721,7 +721,7 @@ d_tests_desc_pack_frame_phrases(
  * @param[in]  _capacity  _out's size, in bytes.
  */
 static void
-d_tests_desc_pack_stamped(
+d_internal_tests_desc_pack_stamped(
     uint64_t _digest,
     char*    _out,
     size_t   _capacity
@@ -769,11 +769,11 @@ d_tests_desc_pack_stamp(
 
     // a session that takes the pack: its digest
     if ( (one != NULL) &&
-         (d_tests_desc_pack_put(one,
-                                dj_internal_tests_desc_lamp,
-                                &pack,
-                                why,
-                                sizeof(why)) == D_DESC_OK) )
+         (d_internal_tests_desc_pack_put(one,
+                                         dj_internal_tests_desc_lamp,
+                                         &pack,
+                                         why,
+                                         sizeof(why)) == D_DESC_OK) )
     {
         digest = d_desc_digest(one);
     }
@@ -781,39 +781,39 @@ d_tests_desc_pack_stamp(
     D_TEST_CHECK(_suite,
                  (pack != NULL) &&
                  (digest != 0u));
-    d_tests_desc_pack_stamped(digest,
-                              stamped,
-                              sizeof(stamped));
+    d_internal_tests_desc_pack_stamped(digest,
+                                       stamped,
+                                       sizeof(stamped));
 
     // the set it was checked in: trusted
     pack = NULL;
     D_TEST_CHECK(_suite,
-                 (two != NULL)                                      &&
-                 (d_tests_desc_pack_put(two,
-                                        stamped,
-                                        &pack,
-                                        why,
-                                        sizeof(why)) == D_DESC_OK)  &&
-                 (pack != NULL)                                     &&
-                 d_desc_pack_trusted(pack)                          &&
+                 (two != NULL)                                               &&
+                 (d_internal_tests_desc_pack_put(two,
+                                                 stamped,
+                                                 &pack,
+                                                 why,
+                                                 sizeof(why)) == D_DESC_OK)  &&
+                 (pack != NULL)                                              &&
+                 d_desc_pack_trusted(pack)                                   &&
                  (d_desc_digest(two) == digest));
 
     // another set, with the kettle: checked, and held
     pack = NULL;
     D_TEST_CHECK(_suite,
-                 (three != NULL)                                    &&
-                 (d_tests_desc_pack_put(three,
-                                        dj_internal_tests_desc_kettle,
-                                        &other,
-                                        why,
-                                        sizeof(why)) ==
-                  D_DESC_OK)                                        &&
-                 (d_tests_desc_pack_put(three,
-                                        stamped,
-                                        &pack,
-                                        why,
-                                        sizeof(why)) == D_DESC_OK)  &&
-                 (pack != NULL)                                     &&
+                 (three != NULL)                                             &&
+                 (d_internal_tests_desc_pack_put(three,
+                                                 dj_internal_tests_desc_kettle,
+                                                 &other,
+                                                 why,
+                                                 sizeof(why)) ==
+                  D_DESC_OK)                                                 &&
+                 (d_internal_tests_desc_pack_put(three,
+                                                 stamped,
+                                                 &pack,
+                                                 why,
+                                                 sizeof(why)) == D_DESC_OK)  &&
+                 (pack != NULL)                                              &&
                  !d_desc_pack_trusted(pack));
 
     d_desc_free(one);
@@ -851,11 +851,11 @@ d_tests_desc_pack_check(
     D_TEST_CHECK(_suite,
                  (session != NULL)  &&
                  (other != NULL)    &&
-                 (d_tests_desc_pack_put(session,
-                                        dj_internal_tests_desc_lamp,
-                                        &pack,
-                                        why,
-                                        sizeof(why)) ==
+                 (d_internal_tests_desc_pack_put(session,
+                                                 dj_internal_tests_desc_lamp,
+                                                 &pack,
+                                                 why,
+                                                 sizeof(why)) ==
                   D_DESC_OK)        &&
                  (d_desc_check(session,
                                why,
@@ -864,18 +864,18 @@ d_tests_desc_pack_check(
 
     // a load reads no corpus; a check does, and says which line
     D_TEST_CHECK(_suite,
-                 (other != NULL)                                    &&
-                 (d_tests_desc_pack_put(other,
-                                        wrong,
-                                        &pack,
-                                        why,
-                                        sizeof(why)) == D_DESC_OK)  &&
+                 (other != NULL)                                             &&
+                 (d_internal_tests_desc_pack_put(other,
+                                                 wrong,
+                                                 &pack,
+                                                 why,
+                                                 sizeof(why)) == D_DESC_OK)  &&
                  (d_desc_check(other,
                                why,
                                sizeof(why)) ==
-                  D_DESC_REFUSED)                                   &&
+                  D_DESC_REFUSED)                                            &&
                  (strstr(why,
-                         "corpus, line") != NULL)                   &&
+                         "corpus, line") != NULL)                            &&
                  (strstr(why,
                          "dim the lamp") != NULL));
 
@@ -901,7 +901,7 @@ d_tests_desc_pack_check(
  * @return D_DESC_OK.
  */
 static int
-d_tests_desc_pack_take(
+d_internal_tests_desc_pack_take(
     void*                      _context,
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
@@ -978,17 +978,17 @@ d_tests_desc_pack_senses(
 
     D_TEST_CHECK(_suite,
                  (session != NULL)  &&
-                 (d_tests_desc_pack_put(session,
-                                        dj_internal_tests_desc_sled,
-                                        &sled,
-                                        why,
-                                        sizeof(why)) ==
+                 (d_internal_tests_desc_pack_put(session,
+                                                 dj_internal_tests_desc_sled,
+                                                 &sled,
+                                                 why,
+                                                 sizeof(why)) ==
                   D_DESC_OK)        &&
-                 (d_tests_desc_pack_put(session,
-                                        dj_internal_tests_desc_git,
-                                        &git,
-                                        why,
-                                        sizeof(why)) ==
+                 (d_internal_tests_desc_pack_put(session,
+                                                 dj_internal_tests_desc_git,
+                                                 &git,
+                                                 why,
+                                                 sizeof(why)) ==
                   D_DESC_OK));
 
     // no packs
@@ -1003,7 +1003,7 @@ d_tests_desc_pack_senses(
     receiver.object.meta = &dj_desc_receiver_meta;
     receiver.name        = "taker";
     receiver.context     = seen;
-    receiver.accept      = d_tests_desc_pack_take;
+    receiver.accept      = d_internal_tests_desc_pack_take;
 
     // each sentence and the sense it must read in
     for (size_t i = 0;

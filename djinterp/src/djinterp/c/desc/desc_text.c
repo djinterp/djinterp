@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -34,12 +34,12 @@
 //==============================================================================
 
 /*
-d_desc_arena_get
+d_desc_internal_arena_get
   _size bytes from the arena, zeroed, at its default alignment; a request for
 none takes one, so that `NULL` means only that the arena could not meet it.
 */
 void*
-d_desc_arena_get(
+d_desc_internal_arena_get(
     struct dj_arena* _arena,
     size_t           _size
 )
@@ -60,12 +60,12 @@ d_desc_arena_get(
 }
 
 /*
-d_desc_arena_text
+d_desc_internal_arena_text
   A copy of the _size bytes at _text, terminated, at no alignment; `NULL` when
 the arena could not meet it.
 */
 char*
-d_desc_arena_text(
+d_desc_internal_arena_text(
     struct dj_arena* _arena,
     const char*      _text,
     size_t           _size
@@ -127,7 +127,7 @@ static const uint32_t dj_internal_desc_not_letters[][2] =
 };
 
 /*
-d_desc_char_at
+d_desc_internal_char_at
   The bytes of the character at _text[_at], and its code point in *_code (when
 _code is not `NULL`), as djinterp's d_source_utf8_decode reads UTF-8: a byte
 that begins no well-formed sequence (a stray continuation byte, an overlong
@@ -135,7 +135,7 @@ form, a surrogate, a sequence cut short) is one character, D_DESC_NOT_UTF8, so
 that every walk over a text moves; 0 past the end, *_code not written.
 */
 size_t
-d_desc_char_at(
+d_desc_internal_char_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -170,13 +170,13 @@ d_desc_char_at(
 }
 
 /*
-d_desc_char_before
-  Where the character before _text[_at] begins, as d_desc_char_at walks forward:
-back over at most three continuation bytes to a lead whose sequence ends at _at,
-or one byte back when there is none; 0 at the start.
+d_desc_internal_char_before
+  Where the character before _text[_at] begins, as d_desc_internal_char_at walks
+forward: back over at most three continuation bytes to a lead whose sequence
+ends at _at, or one byte back when there is none; 0 at the start.
 */
 size_t
-d_desc_char_before(
+d_desc_internal_char_before(
     const char* _text,
     size_t      _at
 )
@@ -206,23 +206,23 @@ d_desc_char_before(
 }
 
 /*
-d_desc_letter_at
+d_desc_internal_letter_at
   The length of the letter at _text[_at]: 1 for an ASCII letter or '_', its
 sequence's for one beyond ASCII that dj_internal_desc_not_letters does not list;
 0 for a digit, a space, a mark, a sign, and for bytes that are not UTF-8.
 */
 size_t
-d_desc_letter_at(
+d_desc_internal_letter_at(
     const char* _text,
     size_t      _size,
     size_t      _at
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text,
-                                _size,
-                                _at,
-                                &c);
+    size_t   n = d_desc_internal_char_at(_text,
+                                         _size,
+                                         _at,
+                                         &c);
 
     // no character: no letter
     if (n == 0u)
@@ -257,7 +257,7 @@ d_desc_letter_at(
 }
 
 /*
-d_desc_space_at
+d_desc_internal_space_at
   The length of the space at _text[_at], 0 for none: ASCII's (a space, a tab, a
 line's end) and Unicode's, no-break and narrow ones among them.
 D_DESC_SPACE_SHOWN is set in *_kind for one that shows between two words, as a
@@ -266,7 +266,7 @@ paragraph separators do not. *_kind is written only for a space, and only when
 it is not `NULL`.
 */
 size_t
-d_desc_space_at(
+d_desc_internal_space_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -274,10 +274,10 @@ d_desc_space_at(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text,
-                                _size,
-                                _at,
-                                &c);
+    size_t   n = d_desc_internal_char_at(_text,
+                                         _size,
+                                         _at,
+                                         &c);
     unsigned kind = 0u;
 
     // no character: no space
@@ -322,13 +322,13 @@ d_desc_space_at(
 }
 
 /*
-d_desc_group_at
+d_desc_internal_group_at
   The length of a group separator at _text[_at], 0 for none: the pack's own, or,
 where the pack's is a space (French's U+202F), any space that shows, as "1 234",
 "1 234" and "1 234" are all written. A pack with no separator groups nothing.
 */
 size_t
-d_desc_group_at(
+d_desc_internal_group_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -354,32 +354,32 @@ d_desc_group_at(
     }
 
     // else a group mark of one shown space matches any shown space
-    if ( (d_desc_space_at(_group,
-                          n,
-                          0,
-                          &kind) != n) ||
+    if ( (d_desc_internal_space_at(_group,
+                                   n,
+                                   0,
+                                   &kind) != n) ||
          !(kind & D_DESC_SPACE_SHOWN) )
     {
         return 0u;
     }
 
     kind = 0u;
-    const size_t w = d_desc_space_at(_text,
-                                     _size,
-                                     _at,
-                                     &kind);
+    const size_t w = d_desc_internal_space_at(_text,
+                                              _size,
+                                              _at,
+                                              &kind);
 
     return (kind & D_DESC_SPACE_SHOWN) ? w : 0u;
 }
 
 /*
-d_desc_lower_code
+d_desc_internal_lower_code
   A code point's lower case, for the letters desc cases: ASCII's, Latin-1's (A
 grave to thorn, but for the sign U+00D7) and the ligature oe (U+0152). Any other
 code point is its own; each case of these is as long in UTF-8 as the other.
 */
 uint32_t
-d_desc_lower_code(
+d_desc_internal_lower_code(
     uint32_t _code
 )
 {
@@ -397,13 +397,13 @@ d_desc_lower_code(
 }
 
 /*
-d_desc_upper_code
-  A code point's upper case, for the letters d_desc_lower_code cases (a grave to
-thorn, but for the sign U+00F7, and oe, U+0153); any other code point is its
-own.
+d_desc_internal_upper_code
+  A code point's upper case, for the letters d_desc_internal_lower_code cases (a
+grave to thorn, but for the sign U+00F7, and oe, U+0153); any other code point
+is its own.
 */
 uint32_t
-d_desc_upper_code(
+d_desc_internal_upper_code(
     uint32_t _code
 )
 {
@@ -421,11 +421,11 @@ d_desc_upper_code(
 }
 
 /*
-d_desc_lower
+d_desc_internal_lower
   An ASCII capital's small letter; any other byte is its own.
 */
 char
-d_desc_lower(
+d_desc_internal_lower(
     char _c
 )
 {
@@ -434,13 +434,13 @@ d_desc_lower(
 }
 
 /*
-d_desc_fold
+d_desc_internal_fold
   The _size bytes at _text written to _out lower-cased, a character at a time,
-as d_desc_lower_code cases: each character as long as before, so _out may be
-_text and is _size bytes; a byte that is not UTF-8 is kept.
+as d_desc_internal_lower_code cases: each character as long as before, so _out
+may be _text and is _size bytes; a byte that is not UTF-8 is kept.
 */
 void
-d_desc_fold(
+d_desc_internal_fold(
     const char* _text,
     size_t      _size,
     char*       _out
@@ -454,12 +454,12 @@ d_desc_fold(
     // each character, lowered where its lower case takes the same bytes
     while (i < _size)
     {
-        const size_t n = d_desc_char_at(_text,
-                                        _size,
-                                        i,
-                                        &code);
+        const size_t n = d_desc_internal_char_at(_text,
+                                                 _size,
+                                                 i,
+                                                 &code);
 
-        if (d_text_emoji_utf8_encode(d_desc_lower_code(code),
+        if (d_text_emoji_utf8_encode(d_desc_internal_lower_code(code),
                                      cased) == n)
         {
             memcpy(_out + i,
@@ -500,24 +500,24 @@ d_internal_desc_compared(
 {
     uint32_t code = 0;
 
-    *_width = d_desc_char_at(_text,
-                             _size,
-                             _at,
-                             &code);
+    *_width = d_desc_internal_char_at(_text,
+                                      _size,
+                                      _at,
+                                      &code);
 
     return ( (*_width == 1u) &&
              (code == D_DESC_NOT_UTF8) )
                ? 0x110000u + (unsigned char)_text[_at]
-               : d_desc_lower_code(code);
+               : d_desc_internal_lower_code(code);
 }
 
 /*
-d_desc_same_word
+d_desc_internal_same_word
   Whether two terminated words are one word, character by character, case
-ignored as d_desc_lower_code cases.
+ignored as d_desc_internal_lower_code cases.
 */
 int
-d_desc_same_word(
+d_desc_internal_same_word(
     const char* _a,
     const char* _b
 )
@@ -592,15 +592,16 @@ d_internal_desc_characters(
 }
 
 /*
-d_desc_distance
+d_desc_internal_distance
   Optimal string alignment over characters, not bytes: insertions, deletions,
 substitutions and swaps of neighbours, each one edit, case ignored as
-d_desc_lower_code cases. Three rows of the table are kept. It stops early,
-returning _most + 1, once every alignment is past _most; a word of more than 64
-characters is past it, and so are two words whose lengths differ by more.
+d_desc_internal_lower_code cases. Three rows of the table are kept. It stops
+early, returning _most + 1, once every alignment is past _most; a word of more
+than 64 characters is past it, and so are two words whose lengths differ by
+more.
 */
 unsigned
-d_desc_distance(
+d_desc_internal_distance(
     const char* _a,
     size_t      _a_size,
     const char* _b,
@@ -703,13 +704,13 @@ d_desc_distance(
 }
 
 /*
-d_desc_fnv
+d_desc_internal_fnv
   FNV-1a 64 over the bytes, from the hash given: each byte XORed in, then the
 product with FNV's prime, 0x100000001B3. A first call passes FNV's offset basis;
 a later one, the hash so far.
 */
 uint64_t
-d_desc_fnv(
+d_desc_internal_fnv(
     const char* _text,
     size_t      _size,
     uint64_t    _hash
@@ -762,10 +763,10 @@ d_internal_desc_minus(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text,
-                                _size,
-                                _at,
-                                &c);
+    size_t   n = d_desc_internal_char_at(_text,
+                                         _size,
+                                         _at,
+                                         &c);
 
     return ( (c == '-') ||
              (c == 0x2212u) ) ? n : 0u;
@@ -798,14 +799,14 @@ d_internal_desc_at(
 }
 
 /*
-d_desc_number_digits
+d_desc_internal_number_digits
   Reads "28", "1,234", "22.692", "-3" or "0.5" whole into an exact number; a
 group separator only between groups of three, and a decimal point only before a
 digit. 0 when read, -1 when the text is not such a number or has more than 18
 digits; _out is written only when it is read.
 */
 int
-d_desc_number_digits(
+d_desc_internal_number_digits(
     const char*            _text,
     size_t                 _size,
     const char*            _group,
@@ -862,10 +863,10 @@ d_desc_number_digits(
             continue;
         }
 
-        const size_t at_group = d_desc_group_at(_text,
-                                                _size,
-                                                i,
-                                                _group);
+        const size_t at_group = d_desc_internal_group_at(_text,
+                                                         _size,
+                                                         i,
+                                                         _group);
         const size_t at_decimal = d_internal_desc_at(_text,
                                                      _size,
                                                      i,
@@ -914,13 +915,13 @@ d_desc_number_digits(
 }
 
 /*
-d_desc_number_integer
+d_desc_internal_number_integer
   The number as an integer, when it is one: its digits with the zeros its
 exponent drops or adds. 0, else -1 for a fraction or an integer past 64 bits,
 _out not written.
 */
 int
-d_desc_number_integer(
+d_desc_internal_number_integer(
     const struct dj_desc_number* _value,
     int64_t*                     _out
 )
@@ -1047,7 +1048,7 @@ d_internal_desc_is_ordinal(
         // the suffix's letters, case ignored
         for (i = 0;
              (i < _size) &&
-             (d_desc_lower(_text[i]) == (*suffix)[i]);
+             (d_desc_internal_lower(_text[i]) == (*suffix)[i]);
              ++i)
         {
         }
@@ -1063,13 +1064,13 @@ d_internal_desc_is_ordinal(
 }
 
 /*
-d_desc_ordinal_suffix
+d_desc_internal_ordinal_suffix
   The length of the language's ordinal suffix a number's token ends with: "21st"
 2, French's "2e" 1; 0 for none. The token's last letters are walked back over, a
 character at a time, and the run is the suffix when the language lists it.
 */
 size_t
-d_desc_ordinal_suffix(
+d_desc_internal_ordinal_suffix(
     const struct dj_desc_language* _language,
     const char*                    _text,
     size_t                         _size
@@ -1080,13 +1081,13 @@ d_desc_ordinal_suffix(
     // back over the letters the token ends with, a character at a time
     while (k != 0u)
     {
-        const size_t j = d_desc_char_before(_text,
-                                            k);
+        const size_t j = d_desc_internal_char_before(_text,
+                                                     k);
 
         // letters only, after the digits
-        if (d_desc_letter_at(_text,
-                             _size,
-                             j) != k - j)
+        if (d_desc_internal_letter_at(_text,
+                                      _size,
+                                      j) != k - j)
         {
             break;
         }
@@ -1192,7 +1193,7 @@ d_internal_desc_digits_laid(
 }
 
 /*
-d_desc_number_write_digits
+d_desc_internal_number_write_digits
   Writes an exact number in digits (d_internal_desc_digits_laid), its integer
 part grouped when _groups is 1 (from 1,000) or 2 (from 10,000), and every digit
 its exponent keeps: 22692 x 10^-3 is "22.692". A whole part's zeros stop at 90
@@ -1200,7 +1201,7 @@ digits, and a fraction's places at 60. It answers the bytes the text needs, the
 NUL aside, as snprintf counts them.
 */
 size_t
-d_desc_number_write_digits(
+d_desc_internal_number_write_digits(
     const struct dj_desc_number* _value,
     const char*                  _group,
     const char*                  _decimal,
@@ -1300,10 +1301,10 @@ d_internal_desc_open_quote(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text,
-                                _size,
-                                _at,
-                                &c);
+    size_t   n = d_desc_internal_char_at(_text,
+                                         _size,
+                                         _at,
+                                         &c);
 
     // a straight or a curly double quote
     if ( (c == '"')      ||
@@ -1338,10 +1339,10 @@ d_internal_desc_apostrophe(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text,
-                                _size,
-                                _at,
-                                &c);
+    size_t   n = d_desc_internal_char_at(_text,
+                                         _size,
+                                         _at,
+                                         &c);
 
     // a straight or a curly apostrophe
     if ( (c == '\'') ||
@@ -1369,8 +1370,8 @@ d_internal_desc_glued(
     size_t      _at
 )
 {
-    size_t j = d_desc_char_before(_text,
-                                  _at);
+    size_t j = d_desc_internal_char_before(_text,
+                                           _at);
 
     // a digit before it: glued to a number
     if ( (_text[_at - 1u] >= '0') &&
@@ -1379,9 +1380,9 @@ d_internal_desc_glued(
         return 1;
     }
 
-    return (d_desc_letter_at(_text,
-                             _at,
-                             j) == _at - j) ? 1 : 0;
+    return (d_desc_internal_letter_at(_text,
+                                      _at,
+                                      j) == _at - j) ? 1 : 0;
 }
 
 /**
@@ -1548,13 +1549,14 @@ d_internal_desc_scan_digits(
             continue;
         }
 
-        const size_t w = ( (_text[i] == ',') ||
-                           (_text[i] == '.') )
-                             ? 1u
-                             : d_desc_group_at(_text,
-                                               _size,
-                                               i,
-                                               _language->profile.group);
+        const size_t w =
+            ( (_text[i] == ',') ||
+              (_text[i] == '.') )
+                ? 1u
+                : d_desc_internal_group_at(_text,
+                                           _size,
+                                           i,
+                                           _language->profile.group);
 
         // a mark not followed by a digit ends the number
         if ( (w == 0u)             ||
@@ -1565,10 +1567,10 @@ d_internal_desc_scan_digits(
             break;
         }
 
-        const int space = (d_desc_space_at(_text,
-                                           _size,
-                                           i,
-                                           NULL) != 0u);
+        const int space = (d_desc_internal_space_at(_text,
+                                                    _size,
+                                                    i,
+                                                    NULL) != 0u);
 
         // a space between groups only where the groups are three digits
         if ( space &&
@@ -1625,9 +1627,9 @@ d_internal_desc_scan_number(
     *_kind = D_DESC_TOKEN_NUMBER;
 
     // the letters after the digits
-    while ((w = d_desc_letter_at(_text,
-                                 _size,
-                                 k)) != 0u)
+    while ((w = d_desc_internal_letter_at(_text,
+                                          _size,
+                                          k)) != 0u)
     {
         k += w;
     }
@@ -1686,14 +1688,14 @@ d_internal_desc_scan_word(
                                        &w))
         {
             // 's ends the word and is a token of its own
-            if ( ( (i + w < _size)                      &&
-                   (d_desc_lower(_text[i + w]) == 's')  &&
-                   (d_desc_letter_at(_text,
-                                     _size,
-                                     i + w + 1u) == 0u) ) ||
-                 (d_desc_letter_at(_text,
-                                   _size,
-                                   i + w) == 0u) )
+            if ( ( (i + w < _size)                               &&
+                   (d_desc_internal_lower(_text[i + w]) == 's')  &&
+                   (d_desc_internal_letter_at(_text,
+                                              _size,
+                                              i + w + 1u) == 0u) ) ||
+                 (d_desc_internal_letter_at(_text,
+                                            _size,
+                                            i + w) == 0u) )
             {
                 break;
             }
@@ -1703,9 +1705,9 @@ d_internal_desc_scan_word(
             continue;
         }
 
-        w = d_desc_letter_at(_text,
-                             _size,
-                             i);
+        w = d_desc_internal_letter_at(_text,
+                                      _size,
+                                      i);
 
         // neither a letter nor a digit ends the word
         if ( (w == 0u) &&
@@ -1836,13 +1838,13 @@ d_internal_desc_scan(
     }
 
     // a word: letters, digits after the first, an apostrophe inside
-    if ( (d_desc_letter_at(_text,
-                           _size,
-                           i) != 0u)      &&
+    if ( (d_desc_internal_letter_at(_text,
+                                    _size,
+                                    i) != 0u)  &&
          !d_internal_desc_open_quote(_text,
                                      _size,
                                      i,
-                                     &w)  &&
+                                     &w)       &&
          !d_internal_desc_apostrophe(_text,
                                      _size,
                                      i,
@@ -1861,7 +1863,7 @@ d_internal_desc_scan(
                                    i,
                                    &w)  &&
         (i + w < _size)                 &&
-        (d_desc_lower(_text[i + w]) == 's'))
+        (d_desc_internal_lower(_text[i + w]) == 's'))
     {
         *_kind = D_DESC_TOKEN_WORD;
 
@@ -1872,10 +1874,10 @@ d_internal_desc_scan(
 
     // a character of more than one byte is one mark; a byte that is not
     // UTF-8 is one of its own
-    return d_desc_char_at(_text,
-                          _size,
-                          i,
-                          NULL);
+    return d_desc_internal_char_at(_text,
+                                   _size,
+                                   i,
+                                   NULL);
 }
 
 /**
@@ -1935,9 +1937,9 @@ d_internal_desc_word_token(
     uint16_t              _flags
 )
 {
-    char* text = d_desc_arena_text(_session->scratch,
-                                   _text,
-                                   _size);
+    char* text = d_desc_internal_arena_text(_session->scratch,
+                                            _text,
+                                            _size);
 
     // no memory for the word's text
     if (text == NULL)
@@ -2403,9 +2405,9 @@ d_internal_desc_undo(
 
 /**
  * @brief Makes a token's copy small in place, a character at a time: each
- *        capital desc cases (d_desc_lower_code) becomes its small letter, as
- *        long in UTF-8; and in a word, a curly apostrophe becomes a straight
- *        one.
+ *        capital desc cases (d_desc_internal_lower_code) becomes its small
+ *        letter, as long in UTF-8; and in a word, a curly apostrophe becomes a
+ *        straight one.
  *
  * @param[in,out] _lower  the copy, terminated at _size; a word's may shrink.
  * @param[in]     _size   its size in bytes.
@@ -2432,16 +2434,16 @@ d_internal_desc_fold(
     // each character: letters and capitals counted
     for (size_t i = 0; i < _size; i += step)
     {
-        step  = d_desc_char_at(_lower,
-                               _size,
-                               i,
-                               &code);
-        const uint32_t small = d_desc_lower_code(code);
+        step  = d_desc_internal_char_at(_lower,
+                                        _size,
+                                        i,
+                                        &code);
+        const uint32_t small = d_desc_internal_lower_code(code);
 
         // a letter a character, not a byte: an accented capital is one
-        if (d_desc_letter_at(_lower,
-                             _size,
-                             i) != 0u)
+        if (d_desc_internal_letter_at(_lower,
+                                      _size,
+                                      i) != 0u)
         {
             ++letters;
         }
@@ -2485,7 +2487,7 @@ d_internal_desc_fold(
 }
 
 /*
-d_desc_tokenize
+d_desc_internal_tokenize
   Words, numbers, marks, quoted texts and {{slots}}, each lower-cased (ASCII and
 the accented capitals of Latin-1 and Œ), with whether a space came before it and
 how it was capitalised; then the language's orthography undone
@@ -2494,7 +2496,7 @@ way starts again at 0. Returns the count, _capacity + 1 when there are more, or
 0 for no memory.
 */
 size_t
-d_desc_tokenize(
+d_desc_internal_tokenize(
     struct dj_desc*       _session,
     const char*           _text,
     size_t                _size,
@@ -2516,10 +2518,10 @@ d_desc_tokenize(
     // each token, and the spaces between them
     while (at < _size)
     {
-        size_t width = d_desc_space_at(_text,
-                                       _size,
-                                       at,
-                                       NULL);
+        size_t width = d_desc_internal_space_at(_text,
+                                                _size,
+                                                at,
+                                                NULL);
 
         // a space before the next token
         if (width != 0u)
@@ -2549,15 +2551,15 @@ d_desc_tokenize(
         if ( (kind == D_DESC_TOKEN_TEXT) ||
              (kind == D_DESC_TOKEN_SLOT) )
         {
-            lower = d_desc_arena_text(_session->scratch,
-                                      _text + inner,
-                                      inner_size);
+            lower = d_desc_internal_arena_text(_session->scratch,
+                                               _text + inner,
+                                               inner_size);
         }
         else
         {
-            lower = d_desc_arena_text(_session->scratch,
-                                      _text + at,
-                                      width);
+            lower = d_desc_internal_arena_text(_session->scratch,
+                                               _text + at,
+                                               width);
 
             if (lower != NULL)
             {

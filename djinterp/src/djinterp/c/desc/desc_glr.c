@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -266,28 +266,28 @@ d_internal_desc_glr_atom(
                 return;
             }
 
-            (void)d_desc_terminal_name(_session,
-                                       e,
-                                       _out,
-                                       _capacity);
+            (void)d_desc_internal_terminal_name(_session,
+                                                e,
+                                                _out,
+                                                _capacity);
 
             break;
 
         case D_DESC_ELEM_LIT:
         case D_DESC_ELEM_ART:
         case D_DESC_ELEM_LEMMA:
-            (void)d_desc_terminal_name(_session,
-                                       e,
-                                       _out,
-                                       _capacity);
+            (void)d_desc_internal_terminal_name(_session,
+                                                e,
+                                                _out,
+                                                _capacity);
 
             break;
 
         default:
-            (void)d_desc_piece_name(_session,
-                                    _index,
-                                    _out,
-                                    _capacity);
+            (void)d_desc_internal_piece_name(_session,
+                                             _index,
+                                             _out,
+                                             _capacity);
 
             break;
     }
@@ -323,8 +323,8 @@ d_internal_desc_glr_same_run(
     // each piece of the run, against the production's symbols
     for (size_t i = _lo;
          i < _hi;
-         i = d_desc_piece_end(&_session->grammar,
-                              i), ++k)
+         i = d_desc_internal_piece_end(&_session->grammar,
+                                       i), ++k)
     {
         // more pieces than symbols
         if (k >= n)
@@ -427,10 +427,10 @@ d_internal_desc_glr_form(
            sizeof(lit));
     lit.type   = D_DESC_ELEM_LIT;
     lit.symbol = _e->symbol;
-    (void)d_desc_terminal_name(_session,
-                               &lit,
-                               name,
-                               sizeof(name));
+    (void)d_desc_internal_terminal_name(_session,
+                                        &lit,
+                                        name,
+                                        sizeof(name));
 
     // the name said: the [ ] said
     if (strcmp(name,
@@ -440,10 +440,10 @@ d_internal_desc_glr_form(
     }
 
     lit.symbol = _e->separator;
-    (void)d_desc_terminal_name(_session,
-                               &lit,
-                               name,
-                               sizeof(name));
+    (void)d_desc_internal_terminal_name(_session,
+                                        &lit,
+                                        name,
+                                        sizeof(name));
 
     return (strcmp(name,
                    said) == 0) ? 1 : -1;
@@ -544,8 +544,8 @@ d_internal_desc_glr_shape(
         return 0;
     }
 
-    const struct dj_desc_elem* e = d_desc_lr_piece_elem(_glr->lr,
-                                                        handle);
+    const struct dj_desc_elem* e = d_desc_internal_lr_piece_elem(_glr->lr,
+                                                                 handle);
 
     // else a piece's: [ ], a choice, a list, or a run
     switch ( (e != NULL) ? e->type : 0u )
@@ -679,7 +679,7 @@ d_internal_desc_glr_make(
         return NULL;
     }
 
-    glr->digest     = d_desc_grammar_digest(_session);
+    glr->digest     = d_desc_internal_grammar_digest(_session);
     glr->status     = d_desc_lr_build(_session,
                                       D_DESC_LR_LALR,
                                       &glr->lr);
@@ -696,8 +696,8 @@ d_internal_desc_glr_make(
     }
 
     glr->productions = (struct dj_internal_desc_glr_production*)calloc(
-        glr->tables->production_count + 1u,
-        sizeof(*glr->productions));
+                           glr->tables->production_count + 1u,
+                           sizeof(*glr->productions));
     glr->status      = (glr->productions != NULL)
                            ? d_internal_desc_glr_check(_session,
                                                        glr)
@@ -707,12 +707,12 @@ d_internal_desc_glr_make(
 }
 
 /*
-d_desc_glr_free
+d_desc_internal_glr_free
   Its build, which holds its tables, then its parts and itself. `NULL` is left
 alone.
 */
 void
-d_desc_glr_free(
+d_desc_internal_glr_free(
     struct dj_desc_glr* _glr
 )
 {
@@ -730,19 +730,19 @@ d_desc_glr_free(
 }
 
 /*
-d_desc_parsers_free
+d_desc_internal_parsers_free
   Each parser the session keeps, and the one it read with last, which is one of
 them.
 */
 void
-d_desc_parsers_free(
+d_desc_internal_parsers_free(
     struct dj_desc* _session
 )
 {
     // each parser kept
     for (size_t i = 0; i < D_DESC_PARSERS; ++i)
     {
-        d_desc_glr_free(_session->parsers[i]);
+        d_desc_internal_glr_free(_session->parsers[i]);
         _session->parsers[i] = NULL;
     }
 
@@ -800,7 +800,7 @@ d_internal_desc_glr_ready(
     struct dj_desc* _session
 )
 {
-    const uint64_t        digest = d_desc_grammar_digest(_session);
+    const uint64_t        digest = d_desc_internal_grammar_digest(_session);
 
     // the parser for this grammar, made already
     if ( (_session->glr != NULL) &&
@@ -832,7 +832,7 @@ d_internal_desc_glr_ready(
         return NULL;
     }
 
-    d_desc_glr_free(_session->parsers[D_DESC_PARSERS - 1u]);
+    d_desc_internal_glr_free(_session->parsers[D_DESC_PARSERS - 1u]);
     d_internal_desc_glr_latest(_session,
                                D_DESC_PARSERS - 1u,
                                glr,
@@ -1054,17 +1054,17 @@ d_internal_desc_glr_new(
     struct dj_internal_desc_glr_piece*   made = NULL;
     const struct dj_desc_piece**         kids = NULL;
 
-    made = (struct dj_internal_desc_glr_piece*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*made));
+    made = (struct dj_internal_desc_glr_piece*)d_desc_internal_arena_get(
+               _parse->session->scratch,
+               sizeof(*made));
 
     // the kids copied into the scratch
     if ( (made != NULL) &&
          (_key->kid_count != 0u) )
     {
-        kids = (const struct dj_desc_piece**)d_desc_arena_get(
-            _parse->session->scratch,
-            sizeof(*kids) * _key->kid_count);
+        kids = (const struct dj_desc_piece**)d_desc_internal_arena_get(
+                   _parse->session->scratch,
+                   sizeof(*kids) * _key->kid_count);
 
         if (kids != NULL)
         {
@@ -1138,9 +1138,9 @@ d_internal_desc_glr_keep(
         }
     }
 
-    kept = (struct dj_internal_desc_glr_kept*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*kept));
+    kept = (struct dj_internal_desc_glr_kept*)d_desc_internal_arena_get(
+               _parse->session->scratch,
+               sizeof(*kept));
 
     // no scratch to keep it in
     if (kept == NULL)
@@ -1301,8 +1301,8 @@ d_internal_desc_glr_items(
     unsigned                           at = _kids[0]->at;
     unsigned                           kind = D_DESC_PIECE_RESULT;
 
-    e = d_desc_lr_piece_elem(_parse->glr->lr,
-                             t->production_handle[_production]);
+    e = d_desc_internal_lr_piece_elem(_parse->glr->lr,
+                                      t->production_handle[_production]);
 
     // a run's, a list's or a join's reading, by the production's shape
     switch (_shape)
@@ -1312,25 +1312,26 @@ d_internal_desc_glr_items(
             at   = (at != D_DESC_PIECE_NOWHERE) ? at : _kids[1]->at;
             r    = (_kids[1]->result == NULL)
                        ? NULL
-                       : d_desc_read_run(_parse->session,
-                                         _parse->chart,
-                                         at,
-                                         _kids[0]->result,
-                                         _kids[1]->result);
+                       : d_desc_internal_read_run(_parse->session,
+                                                  _parse->chart,
+                                                  at,
+                                                  _kids[0]->result,
+                                                  _kids[1]->result);
             break;
 
         case D_INTERNAL_DESC_GLR_LIST_ONE:
         case D_INTERNAL_DESC_GLR_LIST_FULL:
             r = (_kids[0]->result == NULL)
                     ? NULL
-                    : d_desc_read_list(_parse->session,
-                                       _parse->chart,
-                                       e,
-                                       at,
-                                       _kids[0]->result,
-                                       (_shape == D_INTERNAL_DESC_GLR_LIST_FULL)
-                                           ? _kids[1] : NULL,
-                                       _cost);
+                    : d_desc_internal_read_list(
+                          _parse->session,
+                          _parse->chart,
+                          e,
+                          at,
+                          _kids[0]->result,
+                          (_shape == D_INTERNAL_DESC_GLR_LIST_FULL)
+                              ? _kids[1] : NULL,
+                          _cost);
             break;
 
         case D_INTERNAL_DESC_GLR_JOIN_FIRST:
@@ -1338,13 +1339,14 @@ d_internal_desc_glr_items(
             r = ( (_kids[0]->result == NULL) ||
                   (_kids[2]->result == NULL) )
                     ? NULL
-                    : d_desc_read_join(_parse->session,
-                                       _parse->chart,
-                                       at,
-                                       (_shape == D_INTERNAL_DESC_GLR_JOIN_MORE)
-                                           ? _kids[0]->result : NULL,
-                                       _kids[0]->result,
-                                       _kids[2]->result);
+                    : d_desc_internal_read_join(
+                          _parse->session,
+                          _parse->chart,
+                          at,
+                          (_shape == D_INTERNAL_DESC_GLR_JOIN_MORE)
+                              ? _kids[0]->result : NULL,
+                          _kids[0]->result,
+                          _kids[2]->result);
             break;
 
         default:
@@ -1384,7 +1386,7 @@ d_internal_desc_glr_empty(
 
     // no construction, or one the reader does not read so
     if ( (handle > 0xFFFFu) ||
-         (d_desc_read_construction(
+         (d_desc_internal_read_construction(
              _parse->session,
              _parse->chart,
              &_parse->session->grammar.constructions[handle],
@@ -1438,10 +1440,10 @@ d_internal_desc_glr_construction(
     const unsigned at = d_internal_desc_glr_first(_kids,
                                                   _count);
 
-    // a construction that read no words has no token to stand at: a piece
-    // with no place, read where it is used (d_desc_read_empty); here it is
-    // read at the sentence's first token only to see that it reads, and for
-    // its cost, which is no matter of where
+    // a construction that read no words has no token to stand at: a piece with
+    // no place, read where it is used (d_desc_internal_read_empty); here it is
+    // read at the sentence's first token only to see that it reads, and for its
+    // cost, which is no matter of where
     if (at == D_DESC_PIECE_NOWHERE)
     {
         return d_internal_desc_glr_empty(_parse,
@@ -1451,13 +1453,14 @@ d_internal_desc_glr_construction(
                                          _cost);
     }
 
-    const struct dj_desc_result* r = d_desc_read_construction(_parse->session,
-                                                              _parse->chart,
-                                                              x,
-                                                              at,
-                                                              _kids,
-                                                              _count,
-                                                              _cost);
+    const struct dj_desc_result* r =
+        d_desc_internal_read_construction(_parse->session,
+                                          _parse->chart,
+                                          x,
+                                          at,
+                                          _kids,
+                                          _count,
+                                          _cost);
 
     return d_internal_desc_glr_reading(_parse,
                                        D_DESC_PIECE_RESULT,
@@ -1713,9 +1716,9 @@ d_internal_desc_glr_edge(
     // the edges full: their room doubled
     if (_out->count == _out->capacity)
     {
-        grown = (struct dj_parsegen_edge*)d_desc_arena_get(
-            _parse->session->scratch,
-            sizeof(*grown) * _out->capacity * 2u);
+        grown = (struct dj_parsegen_edge*)d_desc_internal_arena_get(
+                    _parse->session->scratch,
+                    sizeof(*grown) * _out->capacity * 2u);
 
         // no scratch for them
         if (grown == NULL)
@@ -1805,10 +1808,10 @@ d_internal_desc_glr_reads(
     if (_e->type == D_DESC_ELEM_SLOT)
     {
         // each reading of the slot at the token
-        for (r = d_desc_read_slot(_parse->session,
-                                  _parse->chart,
-                                  _e,
-                                  _at);
+        for (r = d_desc_internal_read_slot(_parse->session,
+                                           _parse->chart,
+                                           _e,
+                                           _at);
              r != NULL;
              r = r->next)
         {
@@ -1838,12 +1841,13 @@ d_internal_desc_glr_reads(
         return _parse->chart->spent ? -1 : 0;
     }
 
-    const size_t n = d_desc_read_lemma(_parse->session,
-                                       _parse->chart,
-                                       _e,
-                                       _at,
-                                       lemmas,
-                                       sizeof(lemmas) / sizeof(lemmas[0]));
+    const size_t n =
+        d_desc_internal_read_lemma(_parse->session,
+                                   _parse->chart,
+                                   _e,
+                                   _at,
+                                   lemmas,
+                                   sizeof(lemmas) / sizeof(lemmas[0]));
 
     // a lemma: an edge for each of its words read there
     for (size_t k = 0; k < n; ++k)
@@ -1897,9 +1901,9 @@ d_internal_desc_glr_filler(
     size_t                             _at
 )
 {
-    const struct dj_desc_spot* spot = d_desc_spot(_parse->session,
-                                                  _parse->chart,
-                                                  _at);
+    const struct dj_desc_spot* spot = d_desc_internal_spot(_parse->session,
+                                                           _parse->chart,
+                                                           _at);
 
     // each lexeme at the token, for a filler of one word
     for (size_t n = 0; n < spot->count; ++n)
@@ -1951,8 +1955,8 @@ d_internal_desc_glr_lattice(
              !bad;
              ++k)
         {
-            e = d_desc_lr_terminal_elem(_parse->glr->lr,
-                                        k);
+            e = d_desc_internal_lr_terminal_elem(_parse->glr->lr,
+                                                 k);
 
             // a word or mark of another symbol, or an article that is not one
             if ( (e == NULL)                       ||
@@ -2409,10 +2413,11 @@ d_internal_desc_glr_list_order(
     // both lists laid flat
     for (size_t k = 0; k < 2u; ++k)
     {
-        items[k] = (uint32_t*)d_desc_arena_get(_order->session->scratch,
-                                               sizeof(uint32_t) * capacity);
-        steps[k] = (uint8_t*)d_desc_arena_get(_order->session->scratch,
-                                              capacity);
+        items[k] =
+            (uint32_t*)d_desc_internal_arena_get(_order->session->scratch,
+                                                 sizeof(uint32_t) * capacity);
+        steps[k] = (uint8_t*)d_desc_internal_arena_get(_order->session->scratch,
+                                                       capacity);
 
         // no scratch, or no room
         if ( (items[k] == NULL)  ||
@@ -2835,9 +2840,9 @@ d_internal_desc_glr_again(
     }
 
     const uint32_t count = f->families[family].child_count;
-    kids  = (const struct dj_desc_piece**)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*kids) * (count + 1u));
+    kids  = (const struct dj_desc_piece**)d_desc_internal_arena_get(
+                _parse->session->scratch,
+                sizeof(*kids) * (count + 1u));
 
     // each child made again
     for (uint32_t i = 0;
@@ -2985,8 +2990,8 @@ d_internal_desc_glr_words(
         return NULL;
     }
 
-    char* text = (char*)d_desc_arena_get(_parse->session->scratch,
-                                         128u);
+    char* text = (char*)d_desc_internal_arena_get(_parse->session->scratch,
+                                                  128u);
 
     // the words left out, while there is room
     for (unsigned i = 0;
@@ -3058,18 +3063,19 @@ d_internal_desc_glr_result(
                                                _reading->node,
                                                _reading->rank);
     _parse->intern = 1;
-    copy           = (struct dj_desc_result*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*copy));
+    copy           = (struct dj_desc_result*)d_desc_internal_arena_get(
+                         _parse->session->scratch,
+                         sizeof(*copy));
 
     // a sentence that read no words at all is read where it begins
-    const struct dj_desc_result* read = (piece == NULL) ? NULL
-                                        : (piece->kind == D_DESC_PIECE_EMPTY)
-                                            ? d_desc_read_empty(_parse->session,
-                                                                _parse->chart,
-                                                                piece,
-                                                                0u)
-                                            : piece->result;
+    const struct dj_desc_result* read =
+        (piece == NULL) ? NULL
+        : (piece->kind == D_DESC_PIECE_EMPTY)
+            ? d_desc_internal_read_empty(_parse->session,
+                                         _parse->chart,
+                                         piece,
+                                         0u)
+            : piece->result;
 
     // no scratch for the result
     if ( (copy == NULL) ||
@@ -3134,15 +3140,16 @@ d_internal_desc_glr_readings(
         }
     }
 
-    readings      = (struct dj_internal_desc_glr_reading*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*readings) * (top->family_count + 1u));
+    readings      =
+        (struct dj_internal_desc_glr_reading*)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*readings) * (top->family_count + 1u));
     order.glr     = _parse->glr;
     order.forest  = _forest;
     order.session = _parse->session;
-    order.first   = (uint32_t*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(uint32_t) * (_forest->node_count + 1u));
+    order.first   = (uint32_t*)d_desc_internal_arena_get(
+                        _parse->session->scratch,
+                        sizeof(uint32_t) * (_forest->node_count + 1u));
 
     // no scratch for the readings
     if ( (readings == NULL)     ||
@@ -3243,20 +3250,22 @@ d_internal_desc_glr_open(
     _chart->tokens  = _tokens;
     _chart->count   = _count;
     _chart->quiet   = 1;
-    _chart->spots   = (struct dj_desc_spot*)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_chart->spots) * (_count + 1u));
+    _chart->spots   = (struct dj_desc_spot*)d_desc_internal_arena_get(
+                          _session->scratch,
+                          sizeof(*_chart->spots) * (_count + 1u));
     _parse->session = _session;
     _parse->glr     = _glr;
     _parse->chart   = _chart;
     _parse->intern  = 1;
-    _parse->buckets = (struct dj_internal_desc_glr_kept**)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_parse->buckets) *
-        D_INTERNAL_DESC_GLR_BUCKETS);
-    _parse->words   = (struct dj_internal_desc_glr_piece**)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_parse->words) * (_count + 1u));
+    _parse->buckets =
+        (struct dj_internal_desc_glr_kept**)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*_parse->buckets) *
+            D_INTERNAL_DESC_GLR_BUCKETS);
+    _parse->words   =
+        (struct dj_internal_desc_glr_piece**)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*_parse->words) * (_count + 1u));
 
     return ( (_chart->spots == NULL)    ||
              (_parse->buckets == NULL)  ||
@@ -3369,10 +3378,12 @@ d_internal_desc_glr_predicted(
     uint32_t                           s = 0u;
     int                                found = 0;
 
-    uint8_t* seen = (uint8_t*)d_desc_arena_get(_parse->session->scratch,
-                                               t->symbol_count);
-    queue = (uint32_t*)d_desc_arena_get(_parse->session->scratch,
-                                        sizeof(*queue) * t->symbol_count);
+    uint8_t* seen =
+        (uint8_t*)d_desc_internal_arena_get(_parse->session->scratch,
+                                            t->symbol_count);
+    queue =
+        (uint32_t*)d_desc_internal_arena_get(_parse->session->scratch,
+                                             sizeof(*queue) * t->symbol_count);
 
     // no scratch for the walk
     if ( (seen == NULL) ||
@@ -3471,11 +3482,11 @@ d_internal_desc_glr_back(
 );
 
 /**
- * @brief Where a path back ended in a construction, at stack node _node:
- *        names what the construction expected after the pieces walked,
- *        through the optionals and choices the walk went into
- *        (d_desc_read_expect_after); a path the reader would not read so
- *        names nothing, as the chart reader never reaches it.
+ * @brief Where a path back ended in a construction, at stack node _node: names
+ *        what the construction expected after the pieces walked, through the
+ *        optionals and choices the walk went into
+ *        (d_desc_internal_read_expect_after); a path the reader would not read
+ *        so names nothing, as the chart reader never reaches it.
  *
  * @param[in,out] _w           the walk: how many paths were walked.
  * @param[in]     _node        the stack node.
@@ -3512,16 +3523,17 @@ d_internal_desc_glr_named(
                                                _dot);
     start = (start != D_DESC_PIECE_NOWHERE)
                 ? start : _w->forest->stacks.nodes[_node].position;
-    (void)d_desc_read_expect_after(_w->parse->session,
-                                   _w->parse->chart,
-                                   &_w->parse->session->grammar.constructions[
-                                       t->production_handle[_production]],
-                                   start,
-                                   _w->kids[_level],
-                                   _dot,
-                                   into,
-                                   _level,
-                                   _w->parse->chart->far);
+    (void)d_desc_internal_read_expect_after(
+        _w->parse->session,
+        _w->parse->chart,
+        &_w->parse->session->grammar.constructions[
+            t->production_handle[_production]],
+        start,
+        _w->kids[_level],
+        _dot,
+        into,
+        _level,
+        _w->parse->chart->far);
 
     return 0;
 }
@@ -3603,9 +3615,9 @@ d_internal_desc_glr_up(
         }
     }
 
-    predicted = (uint32_t*)d_desc_arena_get(
-        _w->parse->session->scratch,
-        sizeof(*predicted) * (t->production_count + 1u));
+    predicted = (uint32_t*)d_desc_internal_arena_get(
+                    _w->parse->session->scratch,
+                    sizeof(*predicted) * (t->production_count + 1u));
     const int n = (predicted != NULL)
                       ? d_internal_desc_glr_predicted(_w->parse,
                                                       state,
@@ -3727,12 +3739,12 @@ d_internal_desc_glr_agreeing(
     uint32_t*                          predicted = NULL;
     unsigned                           places = 0;
 
-    w         = (struct dj_internal_desc_glr_walk*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*w));
-    predicted = (uint32_t*)d_desc_arena_get(
-        _parse->session->scratch,
-        sizeof(*predicted) * (t->production_count + 1u));
+    w         = (struct dj_internal_desc_glr_walk*)d_desc_internal_arena_get(
+                    _parse->session->scratch,
+                    sizeof(*w));
+    predicted = (uint32_t*)d_desc_internal_arena_get(
+                    _parse->session->scratch,
+                    sizeof(*predicted) * (t->production_count + 1u));
 
     // no scratch for the walk
     if ( (w == NULL) ||
@@ -3821,9 +3833,9 @@ d_internal_desc_glr_agreeing(
  *        keeps it for the message (DS8 A): the furthest token the parse was
  *        alive at, and each terminal that could have come there, in the
  *        terminals' order, as the reader says it expected that terminal's
- *        element (d_desc_read_expect), and a word that agrees in the form what
- *        was read before it asks for (DS9 A); and what a verb's frames
- *        refused last, which its reductions kept on the chart.
+ *        element (d_desc_internal_read_expect), and a word that agrees in the
+ *        form what was read before it asks for (DS9 A); and what a verb's
+ *        frames refused last, which its reductions kept on the chart.
  *
  * @note The end of the sentence is no element, and is left out, as the chart
  *       reader leaves it.
@@ -3853,8 +3865,9 @@ d_internal_desc_glr_stopped(
          k = d_parsegen_termset_next(&_forest->expected,
                                      k + 1u))
     {
-        const struct dj_desc_elem* e = d_desc_lr_terminal_elem(_parse->glr->lr,
-                                                               k);
+        const struct dj_desc_elem* e =
+            d_desc_internal_lr_terminal_elem(_parse->glr->lr,
+                                             k);
 
         // a word that agrees: the form what was read before it asks for,
         // from the stacks (DS9 A); every form where they cannot say
@@ -3868,10 +3881,10 @@ d_internal_desc_glr_stopped(
             continue;
         }
 
-        d_desc_read_expect(_parse->session,
-                           chart,
-                           e,
-                           chart->far);
+        d_desc_internal_read_expect(_parse->session,
+                                    chart,
+                                    e,
+                                    chart->far);
     }
 
     chart->quiet = 1;
@@ -3897,7 +3910,7 @@ d_internal_desc_glr_stopped(
 }
 
 /*
-d_desc_glr_read
+d_desc_internal_glr_read
   The session's parser for its set (d_internal_desc_glr_ready), the sentence's
 lattice (d_internal_desc_glr_lattice), and one parse of it with the reader's own
 code at each reduction (d_internal_desc_glr_reduce); a scratch spent or the
@@ -3906,7 +3919,7 @@ stopped (d_internal_desc_glr_stopped); one that read gives its readings of the
 start asked first (d_internal_desc_glr_readings).
 */
 int
-d_desc_glr_read(
+d_desc_internal_glr_read(
     struct dj_desc*             _session,
     const struct dj_desc_token* _tokens,
     size_t                      _count,
@@ -3937,9 +3950,9 @@ d_desc_glr_read(
 
     edges.count    = 0;
     edges.capacity = (uint32_t)(16u * (_count + 1u));
-    edges.edges    = (struct dj_parsegen_edge*)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*edges.edges) * edges.capacity);
+    edges.edges    = (struct dj_parsegen_edge*)d_desc_internal_arena_get(
+                         _session->scratch,
+                         sizeof(*edges.edges) * edges.capacity);
 
     // no scratch for the edges or the parse
     if ( (edges.edges == NULL)                    ||

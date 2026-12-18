@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -113,15 +113,15 @@ static const struct dj_option_env_name dj_internal_desc_json_utf8s[] =
     { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
 };
 
-// TIES, TIE_OFFERS
+// dj_internal_desc_ties, dj_internal_desc_tie_offers
 //   constants: what a session does with a tie (desc_session.h's
 // D_DESC_TIES_*), and whether a reading the rules set aside is offered.
-static const struct dj_option_env_name TIES[] =
+static const struct dj_option_env_name dj_internal_desc_ties[] =
 {
     { "refuse", 0 }, { "resolve", 1 }
 };
 
-static const struct dj_option_env_name TIE_OFFERS[] =
+static const struct dj_option_env_name dj_internal_desc_tie_offers[] =
 {
     { "chosen", 0 }, { "all", 1 }
 };
@@ -235,7 +235,7 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                              "invalid UTF-8 in describe's JSON: as the stream "
                              "says, replace, or refuse"),
     D_OPTION_ENV_CHOICE_KNOB("ties",
-                             TIES,
+                             dj_internal_desc_ties,
                              D_CFG_DESC_TIES,
                              "what a session does with readings that mean "
                              "different things at the best cost: refuse "
@@ -246,7 +246,7 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                            "by commas: near, far, fewer, more, shallow, "
                            "deep, order, rank, known, heard, machine, first"),
     D_OPTION_ENV_CHOICE_KNOB("tie_offer",
-                             TIE_OFFERS,
+                             dj_internal_desc_tie_offers,
                              D_CFG_DESC_TIE_OFFER,
                              "whether a reading the rules set aside is "
                              "offered once those before it are refused: "

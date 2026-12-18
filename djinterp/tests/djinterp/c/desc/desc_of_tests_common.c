@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -31,7 +31,7 @@
  */
 static
 int
-d_tests_of_keep_fact(
+d_internal_tests_of_keep_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
 )
@@ -59,7 +59,7 @@ d_tests_of_keep_fact(
  */
 static
 int
-d_tests_of_keep_enter(
+d_internal_tests_of_keep_enter(
     void*       _context,
     const char* _key,
     const char* _label,
@@ -76,7 +76,8 @@ d_tests_of_keep_enter(
 
 static const struct dj_desc_machine dj_internal_tests_of_keeping =
 {
-    NULL, d_tests_of_keep_fact, d_tests_of_keep_enter, NULL, NULL, NULL
+    NULL, d_internal_tests_of_keep_fact, d_internal_tests_of_keep_enter, NULL,
+    NULL, NULL
 };
 
 /*

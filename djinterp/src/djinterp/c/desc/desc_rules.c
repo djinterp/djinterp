@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine's parts
 // std
@@ -145,10 +145,10 @@ d_internal_desc_rules_letters(
     // a letter at a time, whatever its bytes
     for (size_t i = 0;
          i < _size;
-         i += d_desc_char_at(_word,
-                             _size,
-                             i,
-                             NULL))
+         i += d_desc_internal_char_at(_word,
+                                      _size,
+                                      i,
+                                      NULL))
     {
         ++n;
     }
@@ -186,21 +186,21 @@ d_internal_desc_rules_of(
     int         found = 0;
 
     // one whole letter, small, sought in the class's letters
-    if (d_desc_char_at(_word,
-                       _end,
-                       _at,
-                       &have) == _end - _at)
+    if (d_desc_internal_char_at(_word,
+                                _end,
+                                _at,
+                                &have) == _end - _at)
     {
-        have = d_desc_lower_code(have);
+        have = d_desc_internal_lower_code(have);
 
         // the class's letters, one at a time, until it is found
         while ( (left != 0u) &&
                 !found )
         {
-            const size_t k = d_desc_char_at(l,
-                                            left,
-                                            0,
-                                            &want);
+            const size_t k = d_desc_internal_char_at(l,
+                                                     left,
+                                                     0,
+                                                     &want);
             found  = (want == have);
             l     += k;
             left  -= k;
@@ -246,8 +246,8 @@ d_internal_desc_rules_ends(
         // a byte below 32 stands for a letter of that class
         if (c < 32u)
         {
-            const size_t start = d_desc_char_before(_word,
-                                                    at);
+            const size_t start = d_desc_internal_char_before(_word,
+                                                             at);
 
             if (!d_internal_desc_rules_of(&_rules->classes[c - 1u],
                                           _word,
@@ -262,7 +262,7 @@ d_internal_desc_rules_ends(
         else
         {
             // any other byte is a letter, case ignored
-            if ((unsigned char)d_desc_lower(_word[at - 1u]) != c)
+            if ((unsigned char)d_desc_internal_lower(_word[at - 1u]) != c)
             {
                 return 0;
             }
@@ -305,7 +305,7 @@ d_internal_desc_rules_listed(
         // the letters alike, as far as they go
         for (k = 0;
              (k < _size) &&
-             (d_desc_lower(_word[k]) == _list[i][k]);
+             (d_desc_internal_lower(_word[k]) == _list[i][k]);
              ++k)
         {
         }
@@ -342,10 +342,10 @@ d_internal_desc_rules_groups(
     // a letter at a time: each run of the class's letters counts once
     while (at < _size)
     {
-        const size_t end = at + d_desc_char_at(_word,
-                                               _size,
-                                               at,
-                                               NULL);
+        const size_t end = at + d_desc_internal_char_at(_word,
+                                                        _size,
+                                                        at,
+                                                        NULL);
 
         if (d_internal_desc_rules_of(_class,
                                      _word,
@@ -686,8 +686,8 @@ d_internal_desc_rules_step(
                  (*_size > 0u);
                  ++n)
             {
-                *_size = d_desc_char_before(_work,
-                                            *_size);
+                *_size = d_desc_internal_char_before(_work,
+                                                     *_size);
             }
 
             return 0;
@@ -710,8 +710,8 @@ d_internal_desc_rules_step(
 
         // the last letter again: a whole letter, of however many bytes
         case D_DESC_STEP_DOUBLE:
-            n = *_size - d_desc_char_before(_work,
-                                            *_size);
+            n = *_size - d_desc_internal_char_before(_work,
+                                                     *_size);
 
             // a word with no last letter, or no room for it again, is not
             // doubled

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -76,7 +76,7 @@ struct dj_tests_desc_glr_look
  * @param[out]    _out       what it read to.
  */
 static void
-d_tests_desc_glr_look(
+d_internal_tests_desc_glr_look(
     struct dj_desc*                _session,
     unsigned                       _reader,
     const char*                    _sentence,
@@ -197,10 +197,10 @@ d_tests_desc_glr_reader(
 
     D_TEST_CHECK(_suite,
                  d_desc_reader(session) == D_DESC_READER_GLR);
-    d_tests_desc_glr_look(session,
-                          d_desc_reader(session),
-                          "push 5",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   d_desc_reader(session),
+                                   "push 5",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "push 5",
                       d_test_text_cstr(look.meanings),
@@ -209,10 +209,10 @@ d_tests_desc_glr_reader(
                  d_desc_set_reader(session,
                                    D_DESC_READER_CHART) ==
                  D_DESC_OK);
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_CHART,
-                          "pop 3",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_CHART,
+                                   "pop 3",
+                                   &look);
     D_TEST_CHECK(_suite,
                  (look.status == D_DESC_OK) &&
                  (d_desc_reader(session) == D_DESC_READER_CHART));
@@ -277,14 +277,14 @@ d_tests_desc_glr_alike(
          (dj_internal_tests_desc_glr_sentences[i] != NULL);
          ++i)
     {
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_GLR,
-                              dj_internal_tests_desc_glr_sentences[i],
-                              &parser);
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_CHART,
-                              dj_internal_tests_desc_glr_sentences[i],
-                              &chart);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_GLR,
+                                       dj_internal_tests_desc_glr_sentences[i],
+                                       &parser);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_CHART,
+                                       dj_internal_tests_desc_glr_sentences[i],
+                                       &chart);
 
         // "please pop 5": the chart reads "please"; the parser reads it,
         // and also leaves it out at a cost, a second reading
@@ -339,10 +339,10 @@ d_tests_desc_glr_fillers(
                             "1, which the penalty leaves out, and the report "
                             "names it (DS6 A)");
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "please push 5",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "please push 5",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "please push 5",
                       d_test_text_cstr(look.meanings),
@@ -355,18 +355,18 @@ d_tests_desc_glr_fillers(
                       "ignored",
                       d_test_text_cstr(look.ignored),
                       d_test_text_cstr("'please'"));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "push just 5",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "push just 5",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "push just 5",
                       d_test_text_cstr(look.ignored),
                       d_test_text_cstr("'just'"));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "push 5",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "push 5",
+                                   &look);
     D_TEST_CHECK( _suite,
                   (strcmp(look.costs,
                           " 0+0") == 0) &&
@@ -376,10 +376,10 @@ d_tests_desc_glr_fillers(
                             "a construction that reads the filler "
                             "is the better reading");
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "please pop 5",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "please pop 5",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "please pop 5",
                       d_test_text_cstr(look.meanings),
@@ -443,10 +443,10 @@ d_tests_desc_glr_new(
          ++r)
     {
         // a word no lexicon has is still a new noun, at a penalty of 1
-        d_tests_desc_glr_look(session,
-                              readers[r],
-                              "go blicket",
-                              &look);
+        d_internal_tests_desc_glr_look(session,
+                                       readers[r],
+                                       "go blicket",
+                                       &look);
         D_TEST_CHECK_TEXT(_suite,
                           "go blicket",
                           d_test_text_cstr(look.meanings),
@@ -456,10 +456,10 @@ d_tests_desc_glr_new(
                      look.penalty == 1u);
 
         // "please" is left out, and is not where one goes: one reading
-        d_tests_desc_glr_look(session,
-                              readers[r],
-                              "go please",
-                              &look);
+        d_internal_tests_desc_glr_look(session,
+                                       readers[r],
+                                       "go please",
+                                       &look);
         D_TEST_CHECK_TEXT(_suite,
                           "go please",
                           d_test_text_cstr(look.meanings),
@@ -474,10 +474,10 @@ d_tests_desc_glr_new(
 
         // where only a new word would read, nothing reads, and both
         // readers say the same of it
-        d_tests_desc_glr_look(session,
-                              readers[r],
-                              "drop kindly",
-                              &look);
+        d_internal_tests_desc_glr_look(session,
+                                       readers[r],
+                                       "drop kindly",
+                                       &look);
         D_TEST_CHECK(_suite,
                      (look.status == D_DESC_NO_READING)  &&
                      (look.count == 0u)                  &&
@@ -548,17 +548,17 @@ d_tests_desc_glr_empty(
          (dj_internal_tests_desc_glr_empties[i] != NULL);
          ++i)
     {
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_GLR,
-                              dj_internal_tests_desc_glr_empties[i],
-                              &parser);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_GLR,
+                                       dj_internal_tests_desc_glr_empties[i],
+                                       &parser);
         D_TEST_CHECK(_suite,
                      (parser.status == D_DESC_OK) &&
                      (d_desc_reader(session) == D_DESC_READER_GLR));
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_CHART,
-                              dj_internal_tests_desc_glr_empties[i],
-                              &chart);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_CHART,
+                                       dj_internal_tests_desc_glr_empties[i],
+                                       &chart);
         D_TEST_CHECK_TEXT(_suite,
                           dj_internal_tests_desc_glr_empties[i],
                           d_test_text_cstr(parser.first),
@@ -576,10 +576,10 @@ d_tests_desc_glr_empty(
                                  parser.part_count) == 0) ) ));
     }
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "go",
-                          &parser);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "go",
+                                   &parser);
     D_TEST_CHECK_TEXT(_suite,
                       "go",
                       d_test_text_cstr(parser.meanings),
@@ -641,10 +641,10 @@ d_tests_desc_glr_left(
         return;
     }
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "push 5 then pop 3 then pop 2",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "push 5 then pop 3 then pop 2",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "push 5 then pop 3 then pop 2",
                       d_test_text_cstr(look.meanings),
@@ -716,7 +716,7 @@ d_tests_desc_glr_left(
  * @return 1 when each of 'am', 'is' and 'are' is in both or in neither; else 0.
  */
 static int
-d_tests_desc_glr_same_forms(
+d_internal_tests_desc_glr_same_forms(
     const char* _parser,
     const char* _chart
 )
@@ -792,21 +792,21 @@ d_tests_desc_glr_why_inside(
     // each sentence, by both readers
     for (k = 0; k < sizeof(said) / sizeof(said[0]); ++k)
     {
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_GLR,
-                              said[k][0],
-                              &parser);
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_CHART,
-                              said[k][0],
-                              &chart);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_GLR,
+                                       said[k][0],
+                                       &parser);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_CHART,
+                                       said[k][0],
+                                       &chart);
         D_TEST_CHECK(_suite,
                      (parser.status == D_DESC_NO_READING)  &&
                      (parser.stop == chart.stop)           &&
                      (strstr(parser.message,
                              said[k][1]) != NULL)          &&
-                     d_tests_desc_glr_same_forms(parser.message,
-                                                 chart.message));
+                     d_internal_tests_desc_glr_same_forms(parser.message,
+                                                          chart.message));
     }
 
     d_desc_free(session);
@@ -870,19 +870,19 @@ d_tests_desc_glr_why(
         return;
     }
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "push",
-                          &parser);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "push",
+                                   &parser);
     D_TEST_CHECK_TEXT(_suite,
                       "push",
                       d_test_text_cstr(parser.message),
                       d_test_text_cstr("The sentence ended too soon: I "
                                        "expected a number."));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "pop the",
-                          &parser);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "pop the",
+                                   &parser);
     D_TEST_CHECK(_suite,
                  (parser.status == D_DESC_NO_READING)  &&
                  (parser.stop == 4u)                   &&
@@ -903,14 +903,14 @@ d_tests_desc_glr_why(
                        "I could not read on from "
                        "'ready': I expected %s.",
                        agree[k][1]);
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_GLR,
-                              agree[k][0],
-                              &parser);
-        d_tests_desc_glr_look(session,
-                              D_DESC_READER_CHART,
-                              agree[k][0],
-                              &chart);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_GLR,
+                                       agree[k][0],
+                                       &parser);
+        d_internal_tests_desc_glr_look(session,
+                                       D_DESC_READER_CHART,
+                                       agree[k][0],
+                                       &chart);
         D_TEST_CHECK_TEXT(_suite,
                           agree[k][0],
                           d_test_text_cstr(parser.message),
@@ -924,14 +924,14 @@ d_tests_desc_glr_why(
 
     // where nothing was read before it: the form nothing asks for, as the
     // chart reader names it, beside what else a sentence may begin with
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "ready he ready?",
-                          &parser);
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_CHART,
-                          "ready he ready?",
-                          &chart);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "ready he ready?",
+                                   &parser);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_CHART,
+                                   "ready he ready?",
+                                   &chart);
     D_TEST_CHECK(_suite,
                  (parser.status == D_DESC_NO_READING)  &&
                  (parser.stop == chart.stop)           &&
@@ -959,7 +959,7 @@ d_tests_desc_glr_why(
  * @return D_DESC_OK.
  */
 static int
-d_tests_desc_glr_take(
+d_internal_tests_desc_glr_take(
     void*                      _context,
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
@@ -986,7 +986,7 @@ d_tests_desc_glr_take(
  * @return 0: go on.
  */
 static int
-d_tests_desc_glr_put(
+d_internal_tests_desc_glr_put(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -1036,35 +1036,35 @@ d_tests_desc_glr_read_as(
         return;
     }
 
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "I is ready",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "I is ready",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "I is ready",
                       d_test_text_cstr(look.read_as),
                       d_test_text_cstr("(I read that as: I am ready.)"));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "the stack are empty",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "the stack are empty",
+                                   &look);
     D_TEST_CHECK_TEXT(_suite,
                       "the stack are empty",
                       d_test_text_cstr(look.read_as),
                       d_test_text_cstr("(I read that as: The stack is "
                                        "empty.)"));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "what is on top?",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "what is on top?",
+                                   &look);
     D_TEST_CHECK(_suite,
                  (look.status == D_DESC_OK)  &&
                  (look.penalty != 0u)        &&
                  (look.read_as[0] == '\0'));
-    d_tests_desc_glr_look(session,
-                          D_DESC_READER_GLR,
-                          "I am ready",
-                          &look);
+    d_internal_tests_desc_glr_look(session,
+                                   D_DESC_READER_GLR,
+                                   "I am ready",
+                                   &look);
     D_TEST_CHECK(_suite,
                  (look.status == D_DESC_OK) &&
                  (look.read_as[0] == '\0'));
@@ -1076,7 +1076,7 @@ d_tests_desc_glr_read_as(
     taker.object.meta = &dj_desc_receiver_meta;
     taker.name        = "taker";
     taker.context     = NULL;
-    taker.accept      = d_tests_desc_glr_take;
+    taker.accept      = d_internal_tests_desc_glr_take;
     lines[0]      = '\0';
     D_TEST_CHECK(_suite,
                  d_desc_converse(session,
@@ -1084,7 +1084,7 @@ d_tests_desc_glr_read_as(
                                  23u,
                                  &taker,
                                  NULL,
-                                 d_tests_desc_glr_put,
+                                 d_internal_tests_desc_glr_put,
                                  lines) == 0);
     D_TEST_CHECK_TEXT(_suite,
                       "lines",

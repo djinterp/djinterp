@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // corresponding header
 // djinterp
@@ -92,12 +92,12 @@ static const struct dj_desc_calc_op dj_internal_desc_calc_ops[] =
     (sizeof(dj_internal_desc_calc_ops) / sizeof(dj_internal_desc_calc_ops[0]))
 
 /*
-d_desc_calc_op
+d_desc_internal_calc_op
   The row whose sense is the name, searched in order; `NULL` for none, and for a
 null name.
 */
 const struct dj_desc_calc_op*
-d_desc_calc_op(
+d_desc_internal_calc_op(
     const char* _sense
 )
 {
@@ -118,13 +118,13 @@ d_desc_calc_op(
 }
 
 /*
-d_desc_calc_head
+d_desc_internal_calc_head
   A tree's operator by its head: the row whose words stand between its operands,
 or before its one (neg); `NULL` for a head no sum has. The explicit forms' rows
 share their heads with these and are passed by.
 */
 const struct dj_desc_calc_op*
-d_desc_calc_head(
+d_desc_internal_calc_head(
     const char* _head
 )
 {
@@ -162,13 +162,13 @@ d_internal_desc_calc_index(
 }
 
 /*
-d_desc_calc_words
+d_desc_internal_calc_words
   The words a session says an operator's sense with: the first op entry of the
-first of its lexicons that has one, as d_desc_find_word looks; `NULL` where none
-has. A word a lexicon has taken out is passed by.
+first of its lexicons that has one, as d_desc_internal_find_word looks; `NULL`
+where none has. A word a lexicon has taken out is passed by.
 */
 const char*
-d_desc_calc_words(
+d_desc_internal_calc_words(
     const struct dj_desc* _session,
     const char*           _sense
 )
@@ -404,8 +404,9 @@ d_internal_desc_calc_made(
     }
 
     _session->calc = calc;
-    const uint32_t and_ = D_INTERNAL_DESC_CALC_OP +
-                          d_internal_desc_calc_index(d_desc_calc_op("and"));
+    const uint32_t and_ =
+        D_INTERNAL_DESC_CALC_OP +
+        d_internal_desc_calc_index(d_desc_internal_calc_op("and"));
     d_parse_expr_signature_init(&calc->signature,
                                 calc->ops,
                                 D_INTERNAL_DESC_CALC_EXPR_OPS,
@@ -435,11 +436,11 @@ d_internal_desc_calc_made(
 }
 
 /*
-d_desc_calc_free
+d_desc_internal_calc_free
   The signature's holder is freed, and the session holds none.
 */
 void
-d_desc_calc_free(
+d_desc_internal_calc_free(
     struct dj_desc* _session
 )
 {
@@ -579,9 +580,9 @@ d_internal_desc_calc_word(
         return NULL;
     }
 
-    const struct dj_desc_spot* spot = d_desc_spot(_s->session,
-                                                  _s->chart,
-                                                  _at);
+    const struct dj_desc_spot* spot = d_desc_internal_spot(_s->session,
+                                                           _s->chart,
+                                                           _at);
 
     // each reading of the spot, for the longest operator word
     for (size_t n = 0; n < spot->count; ++n)
@@ -589,7 +590,7 @@ d_internal_desc_calc_word(
         const struct dj_desc_entry* entry = spot->lexemes[n].analysis.entry;
         const size_t words = spot->lexemes[n].analysis.words;
         op    = (entry->category == D_DESC_CATEGORY_OP)
-                    ? d_desc_calc_op(entry->sense) : NULL;
+                    ? d_desc_internal_calc_op(entry->sense) : NULL;
 
         // no operator, too long for the sentence, or no longer than the best:
         // passed over
@@ -634,8 +635,8 @@ d_internal_desc_calc_negative(
     uint32_t                   _start
 )
 {
-    struct dj_desc_term* made = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_NUMBER);
+    struct dj_desc_term* made = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_NUMBER);
 
     // a spent arena: no number
     if (made == NULL)
@@ -675,10 +676,10 @@ d_internal_desc_calc_operand(
     const struct dj_desc_term*      number = NULL;
     size_t                          words = 0u;
 
-    size_t k = d_desc_read_number(_s->session,
-                                  _s->chart,
-                                  _s->at,
-                                  &number);
+    size_t k = d_desc_internal_read_number(_s->session,
+                                           _s->chart,
+                                           _s->at,
+                                           &number);
 
     // an operator word where an operand goes: a sign, or an opened group
     if ( (k == 0u) ||
@@ -713,10 +714,10 @@ d_internal_desc_calc_operand(
 
         // a sign: the number after it is negative, else it says negative
         // what follows
-        k = d_desc_read_number(_s->session,
-                               _s->chart,
-                               _s->at + words,
-                               &number);
+        k = d_desc_internal_read_number(_s->session,
+                                        _s->chart,
+                                        _s->at + words,
+                                        &number);
 
         // no number after the sign: the sign alone
         if ( (k == 0u) ||
@@ -725,7 +726,7 @@ d_internal_desc_calc_operand(
             *_taken = words;
 
             return D_INTERNAL_DESC_CALC_OP +
-                   d_internal_desc_calc_index(d_desc_calc_op("neg"));
+                   d_internal_desc_calc_index(d_desc_internal_calc_op("neg"));
         }
 
         number = d_internal_desc_calc_negative(_s->session,
@@ -938,9 +939,9 @@ d_internal_desc_calc_tree(
     }
 
     const struct dj_desc_calc_op* op = &dj_internal_desc_calc_ops[n->op - 1u];
-    items = (const struct dj_desc_term**)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*items) * (n->count + 1u));
+    items = (const struct dj_desc_term**)d_desc_internal_arena_get(
+                _session->scratch,
+                sizeof(*items) * (n->count + 1u));
 
     // a spent arena, or an operation with no head: no term
     if ( (items == NULL) ||
@@ -1052,10 +1053,10 @@ d_internal_desc_calc_begins(
     const struct dj_desc_term*   number = NULL;
     size_t                       words = 0u;
 
-    const size_t k = d_desc_read_number(_s->session,
-                                        _s->chart,
-                                        _at,
-                                        &number);
+    const size_t k = d_desc_internal_read_number(_s->session,
+                                                 _s->chart,
+                                                 _at,
+                                                 &number);
 
     // a word that begins an operand
     if (k != 0u)
@@ -1094,20 +1095,21 @@ d_internal_desc_calc_room(
 {
     _room->node_count   = (uint32_t)(2u * _tokens + 2u);
     _room->scratch_size = d_parse_expr_scratch_size((uint32_t)_tokens + 1u);
-    _room->nodes        = (struct dj_parse_expr_node*)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_room->nodes) * _room->node_count);
-    _room->args         = (uint32_t*)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_room->args) * _room->node_count);
-    _room->scratch      = d_desc_arena_get(_session->scratch,
-                                           _room->scratch_size);
-    _s->leaves          = (const struct dj_desc_term**)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_s->leaves) * (_tokens + 1u));
-    _s->starts          = (uint32_t*)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*_s->starts) * (_tokens + 1u));
+    _room->nodes        = (struct dj_parse_expr_node*)d_desc_internal_arena_get(
+                              _session->scratch,
+                              sizeof(*_room->nodes) * _room->node_count);
+    _room->args         = (uint32_t*)d_desc_internal_arena_get(
+                              _session->scratch,
+                              sizeof(*_room->args) * _room->node_count);
+    _room->scratch      = d_desc_internal_arena_get(_session->scratch,
+                                                    _room->scratch_size);
+    _s->leaves          =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*_s->leaves) * (_tokens + 1u));
+    _s->starts          = (uint32_t*)d_desc_internal_arena_get(
+                              _session->scratch,
+                              sizeof(*_s->starts) * (_tokens + 1u));
 
     return ( (_room->nodes == NULL)       ||
              (_room->args == NULL)        ||
@@ -1223,7 +1225,7 @@ d_internal_desc_calc_longest(
 }
 
 /*
-d_desc_calc_read
+d_desc_internal_calc_read
   What a sum reads from a token, kept in the token's spot so that every slot
 that asks has the same: (calc TREE) and the token after it; a number with its
 sign word, which the number reader alone does not read ("minus 5", "negative
@@ -1232,7 +1234,7 @@ slot reads already, or a spent scratch. The spot is read once: a later call
 answers what the first kept.
 */
 const struct dj_desc_term*
-d_desc_calc_read(
+d_desc_internal_calc_read(
     struct dj_desc*       _session,
     struct dj_desc_chart* _chart,
     size_t                _at,
@@ -1285,12 +1287,12 @@ d_desc_calc_read(
         if ( (tree != NULL) &&
              (tree->kind == D_DESC_TERM_NUMBER) )
         {
-            tree = (d_desc_read_number(_session,
-                                       _chart,
-                                       _at,
-                                       &number) != 0u)
-                       ? NULL : d_desc_term_copy(_session->scratch,
-                                                 tree);
+            tree = (d_desc_internal_read_number(_session,
+                                                _chart,
+                                                _at,
+                                                &number) != 0u)
+                       ? NULL : d_desc_internal_term_copy(_session->scratch,
+                                                          tree);
         }
         else if ( (tree != NULL) &&
                   (tree->kind != D_DESC_TERM_NUMBER) )
@@ -1681,8 +1683,8 @@ d_internal_desc_calc_power(
     int                     status = D_DESC_CALC_EXACT;
 
     // only a whole power is worked out exactly
-    if (d_desc_number_integer(_b,
-                              &k) != 0)
+    if (d_desc_internal_number_integer(_b,
+                                       &k) != 0)
     {
         return D_DESC_CALC_NOT_EXACT;
     }
@@ -1846,7 +1848,7 @@ d_internal_desc_calc_of(
 
     const char* head = d_desc_symbol_text(_session,
                                           d_desc_term_head(_tree));
-    const struct dj_desc_calc_op* op = d_desc_calc_head(head);
+    const struct dj_desc_calc_op* op = d_desc_internal_calc_head(head);
 
     // an operation not known, or with the wrong number of operands, is no sum
     if ( (op == NULL)                                                  ||

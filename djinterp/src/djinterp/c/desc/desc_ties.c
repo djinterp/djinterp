@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -519,8 +519,9 @@ d_internal_desc_flat_items(
         return;
     }
 
-    items = (const struct dj_desc_trace**)d_desc_arena_get(_f->session->scratch,
-                                                           sizeof(*items) * n);
+    items = (const struct dj_desc_trace**)d_desc_internal_arena_get(
+                _f->session->scratch,
+                sizeof(*items) * n);
 
     // no memory for the items: the parts are spent
     if (items == NULL)
@@ -632,14 +633,14 @@ d_internal_desc_flat_node(
 }
 
 /*
-d_desc_reading_parts
+d_desc_internal_reading_parts
   A reading's trace, flattened into the session's parts buffer by
 d_internal_desc_flat_node, then copied into its scratch. A trace of more than
 D_CFG_DESC_PARTS parts, or none, gives no parts and 0: the rules that read parts
 pass such a reading by. A spent scratch: -1.
 */
 int
-d_desc_reading_parts(
+d_desc_internal_reading_parts(
     struct dj_desc*             _session,
     const struct dj_desc_trace* _trace,
     const struct dj_desc_part** _parts,
@@ -672,8 +673,9 @@ d_desc_reading_parts(
         return 0;
     }
 
-    kept = (struct dj_desc_part*)d_desc_arena_get(_session->scratch,
-                                                  sizeof(*kept) * flat.count);
+    kept = (struct dj_desc_part*)d_desc_internal_arena_get(
+               _session->scratch,
+               sizeof(*kept) * flat.count);
 
     // a spent arena keeps no parts
     if (kept == NULL)
@@ -1198,14 +1200,14 @@ d_internal_desc_tie_group(
 }
 
 /*
-d_desc_rank_readings
+d_desc_internal_rank_readings
   The report's readings, in order of cost, are taken in groups of one cost, each
 ranked by d_internal_desc_tie_group and then sorted by rank, a stable insertion
 sort so that readings of one rank stay as read. The first group says whether the
 best readings tied, and which rule parted them.
 */
 void
-d_desc_rank_readings(
+d_desc_internal_rank_readings(
     struct dj_desc*        _session,
     struct dj_desc_report* _report
 )

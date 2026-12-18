@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
 // djinterp
@@ -195,7 +195,7 @@ d_internal_desc_en_listed(
         // the letters alike, as far as the listed word goes
         for (k = 0;
              (k < n) &&
-             (d_desc_lower(_word[k]) == _list[i][k]);
+             (d_desc_internal_lower(_word[k]) == _list[i][k]);
              ++k)
         {
         }
@@ -780,8 +780,8 @@ d_internal_desc_en_number_write(
     (void)_features;
 
     // a whole number: in words
-    if (d_desc_number_integer(_value,
-                              &integer) == 0)
+    if (d_desc_internal_number_integer(_value,
+                                       &integer) == 0)
     {
         return d_internal_desc_en_number(integer,
                                          _flags,
@@ -797,12 +797,12 @@ d_internal_desc_en_number_write(
     }
 
     // a decimal: its whole part, "point", and each digit after
-    const size_t n = d_desc_number_write_digits(_value,
-                                                ",",
-                                                ".",
-                                                0,
-                                                digits,
-                                                sizeof(digits));
+    const size_t n = d_desc_internal_number_write_digits(_value,
+                                                         ",",
+                                                         ".",
+                                                         0,
+                                                         digits,
+                                                         sizeof(digits));
 
     // the digits up to the point
     for (point = 0;

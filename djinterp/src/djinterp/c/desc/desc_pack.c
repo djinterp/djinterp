@@ -3,16 +3,16 @@
 *
 *   Packs (desc_pack.h): a pack's text held to its specs by readers made from
 * them, its header and parts read, its words, messages and corpus kept, its
-* grammar given to the session to compose (d_desc_compose), and the set it
-* makes with the rest checked - or trusted, when its "checked" digest names
-* that set. A load that fails leaves the session as it was: the pack taken
-* out, and the session composed again.
+* grammar given to the session to compose (d_desc_internal_compose), and the set
+* it makes with the rest checked - or trusted, when its "checked" digest names
+* that set. A load that fails leaves the session as it was: the pack taken out,
+* and the session composed again.
 *
 *
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // djinterp
@@ -339,8 +339,8 @@ d_internal_desc_spec_make(
     size_t                              size = 0;
     int                                 status = -1;
 
-    char* text = d_desc_join_lines(spec->lines,
-                                   &size);
+    char* text = d_desc_internal_join_lines(spec->lines,
+                                            &size);
 
     // no memory for the spec's text or its sink
     if ( (text == NULL) ||
@@ -1926,14 +1926,14 @@ d_internal_desc_next_name(
 }
 
 /*
-d_desc_pack_scope
+d_desc_internal_pack_scope
   The pack's scope: its prefix its name, its base the categories before it. Each
 category it extends must be one of those, and open; each it defines must be new
 to the grammar, D_DESC_CATEGORIES_MOST at most. The first that is not answers 1
 with why.
 */
 int
-d_desc_pack_scope(
+d_desc_internal_pack_scope(
     struct dj_desc*            _session,
     const struct dj_desc_pack* _pack,
     size_t                     _base,
@@ -2033,11 +2033,11 @@ d_desc_pack_scope(
 }
 
 /*
-d_desc_pack_lexicon
+d_desc_internal_pack_lexicon
   The pack's words, or `NULL` when it has none.
 */
 struct dj_desc_lexicon*
-d_desc_pack_lexicon(
+d_desc_internal_pack_lexicon(
     const struct dj_desc_pack* _pack
 )
 {
@@ -2045,12 +2045,12 @@ d_desc_pack_lexicon(
 }
 
 /*
-d_desc_pack_grammar
+d_desc_internal_pack_grammar
   The grammar part's lines and their size; `NULL` when the pack holds no
 grammar.
 */
 const char*
-d_desc_pack_grammar(
+d_desc_internal_pack_grammar(
     const struct dj_desc_pack* _pack,
     size_t*                    _size
 )
@@ -2336,9 +2336,9 @@ d_internal_desc_pack_join(
     _session->packs[i] = _pack;
     ++_session->pack_count;
     why[0]             = '\0';
-    const int line = d_desc_compose(_session,
-                                    why,
-                                    sizeof(why));
+    const int line = d_desc_internal_compose(_session,
+                                             why,
+                                             sizeof(why));
 
     // a pack whose words the lexicon refused
     if (line != 0)
@@ -2369,9 +2369,9 @@ d_internal_desc_pack_join(
     {
         d_internal_desc_pack_out(_session,
                                  _pack);
-        (void)d_desc_compose(_session,
-                             NULL,
-                             0u);
+        (void)d_desc_internal_compose(_session,
+                                      NULL,
+                                      0u);
     }
 
     return status;
@@ -2591,9 +2591,9 @@ d_desc_pack_unload(
             {
                 d_internal_desc_pack_out(_session,
                                          _pack);
-                (void)d_desc_compose(_session,
-                                     NULL,
-                                     0u);
+                (void)d_desc_internal_compose(_session,
+                                              NULL,
+                                              0u);
                 d_internal_desc_pack_free(_pack);
             }
 
@@ -2605,12 +2605,12 @@ d_desc_pack_unload(
 }
 
 /*
-d_desc_packs_free
+d_desc_internal_packs_free
   Every pack the session holds, last first, whatever its holds, then the specs'
 readers.
 */
 void
-d_desc_packs_free(
+d_desc_internal_packs_free(
     struct dj_desc* _session
 )
 {
@@ -2778,13 +2778,13 @@ d_internal_desc_mix(
         bytes[i] = (char)(unsigned char)(_value >> (8u * i));
     }
 
-    return d_desc_fnv(bytes,
-                      8u,
-                      _hash);
+    return d_desc_internal_fnv(bytes,
+                               8u,
+                               _hash);
 }
 
 /*
-d_desc_grammar_digest
+d_desc_internal_grammar_digest
   The digest of what the session's grammar is made of: the core's text, the
 program's texts and each pack's name and grammar, in the order they are
 composed, which makes the same grammar each time; kept until the set changes. A
@@ -2793,7 +2793,7 @@ parsers a session keeps are kept by it, since tables are made of the grammar
 alone. Never 0.
 */
 uint64_t
-d_desc_grammar_digest(
+d_desc_internal_grammar_digest(
     struct dj_desc* _session
 )
 {
@@ -2805,33 +2805,33 @@ d_desc_grammar_digest(
         return _session->digest;
     }
 
-    uint64_t hash = d_desc_fnv(_session->core_text,
-                               _session->core_size,
-                               D_DESC_FNV_OFFSET);
+    uint64_t hash = d_desc_internal_fnv(_session->core_text,
+                                        _session->core_size,
+                                        D_DESC_FNV_OFFSET);
 
     // each grammar text of the program
     for (size_t i = 0; i < _session->text_count; ++i)
     {
         hash = d_internal_desc_mix(hash,
                                    (uint64_t)_session->texts[i].size);
-        hash = d_desc_fnv(_session->texts[i].text,
-                          _session->texts[i].size,
-                          hash);
+        hash = d_desc_internal_fnv(_session->texts[i].text,
+                                   _session->texts[i].size,
+                                   hash);
     }
 
     // and each pack's grammar
     for (size_t i = 0; i < _session->pack_count; ++i)
     {
-        const char* text = d_desc_pack_grammar(_session->packs[i],
-                                               &size);
-        hash = d_desc_fnv(_session->packs[i]->name,
-                          strlen(_session->packs[i]->name) + 1u,
-                          hash);
+        const char* text = d_desc_internal_pack_grammar(_session->packs[i],
+                                                        &size);
+        hash = d_desc_internal_fnv(_session->packs[i]->name,
+                                   strlen(_session->packs[i]->name) + 1u,
+                                   hash);
         hash = d_internal_desc_mix(hash,
                                    (uint64_t)size);
-        hash = (text != NULL) ? d_desc_fnv(text,
-                                           size,
-                                           hash) : hash;
+        hash = (text != NULL) ? d_desc_internal_fnv(text,
+                                                    size,
+                                                    hash) : hash;
     }
 
     _session->digest = (hash != 0u) ? hash : 1u;
@@ -2841,14 +2841,14 @@ d_desc_grammar_digest(
 
 /*
 d_desc_digest
-  d_desc_grammar_digest; 0 with no session.
+  d_desc_internal_grammar_digest; 0 with no session.
 */
 uint64_t
 d_desc_digest(
     struct dj_desc* _session
 )
 {
-    return (_session != NULL) ? d_desc_grammar_digest(_session) : 0u;
+    return (_session != NULL) ? d_desc_internal_grammar_digest(_session) : 0u;
 }
 
 /**

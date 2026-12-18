@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -93,7 +93,7 @@ static const struct dj_tests_desc_calc_read
  * @return the reading's status.
  */
 static int
-d_tests_desc_calc_meanings(
+d_internal_tests_desc_calc_meanings(
     struct dj_desc* _session,
     const char*     _said,
     char*           _out,
@@ -173,14 +173,14 @@ d_tests_desc_calc_read(
     {
         (void)d_desc_set_reader(session,
                                 D_DESC_READER_GLR);
-        first = d_tests_desc_calc_meanings(
+        first = d_internal_tests_desc_calc_meanings(
                     session,
                     dj_internal_tests_desc_calc_reads[i].said,
                     parser,
                     sizeof(parser));
         (void)d_desc_set_reader(session,
                                 D_DESC_READER_CHART);
-        second = d_tests_desc_calc_meanings(
+        second = d_internal_tests_desc_calc_meanings(
                      session,
                      dj_internal_tests_desc_calc_reads[i].said,
                      chart,
@@ -214,7 +214,7 @@ d_tests_desc_calc_read(
                               &report) == D_DESC_NO_READING));
     D_TEST_CHECK(_suite,
                  (session != NULL)  &&
-                 (d_tests_desc_calc_meanings(
+                 (d_internal_tests_desc_calc_meanings(
                      session,
                      "push the quantity 2 plus 3 to the "
                      "power of 2",
@@ -497,7 +497,7 @@ struct dj_tests_desc_calc_random
  * @return the number, from 0 to _n - 1.
  */
 static unsigned
-d_tests_desc_calc_next(
+d_internal_tests_desc_calc_next(
     struct dj_tests_desc_calc_random* _r,
     unsigned                          _n
 )
@@ -519,7 +519,7 @@ d_tests_desc_calc_next(
  * sum; its numbers small, now and then a half or negative.
  */
 static void
-d_tests_desc_calc_tree(
+d_internal_tests_desc_calc_tree(
     struct dj_tests_desc_calc_random* _r,
     char*                             _out,
     size_t                            _size,
@@ -535,28 +535,28 @@ d_tests_desc_calc_tree(
 
     // at the deepest, or by chance: a number
     if ( (_depth == 0u) ||
-         (d_tests_desc_calc_next(_r,
-                                 4u) == 0u) )
+         (d_internal_tests_desc_calc_next(_r,
+                                          4u) == 0u) )
     {
-        op = d_tests_desc_calc_next(_r,
-                                    10u);
+        op = d_internal_tests_desc_calc_next(_r,
+                                             10u);
         (void)snprintf(_out + at,
                        _size - at,
                        (op == 0u) ? "%u.5" : (op == 1u) ? "-%u" : "%u",
-                       (op == 1u) ? 1u + d_tests_desc_calc_next(_r,
-                                                                9u)
-                                  : d_tests_desc_calc_next(_r,
-                                                           13u));
+                       (op == 1u) ? 1u + d_internal_tests_desc_calc_next(_r,
+                                                                         9u)
+                                  : d_internal_tests_desc_calc_next(_r,
+                                                                    13u));
 
         return;
     }
 
-    op    = d_tests_desc_calc_next(_r,
-                                   7u);
+    op    = d_internal_tests_desc_calc_next(_r,
+                                            7u);
     count = ( (op == 0u) ||
               (op == 2u) ) &&
-            (d_tests_desc_calc_next(_r,
-                                    4u) == 0u) ? 3u
+            (d_internal_tests_desc_calc_next(_r,
+                                             4u) == 0u) ? 3u
                                                : (op == 6u) ? 1u : 2u;
     (void)snprintf(_out + at,
                    _size - at,
@@ -577,10 +577,10 @@ d_tests_desc_calc_tree(
             (void)snprintf(_out + at + 1u,
                            _size - at - 1u,
                            "(+ 1 ");
-            d_tests_desc_calc_tree(_r,
-                                   _out,
-                                   _size,
-                                   _depth - 1u);
+            d_internal_tests_desc_calc_tree(_r,
+                                            _out,
+                                            _size,
+                                            _depth - 1u);
             at = strlen(_out);
             (void)snprintf(_out + at,
                            _size - at,
@@ -588,10 +588,10 @@ d_tests_desc_calc_tree(
         }
         else
         {
-            d_tests_desc_calc_tree(_r,
-                                   _out,
-                                   _size,
-                                   _depth - 1u);
+            d_internal_tests_desc_calc_tree(_r,
+                                            _out,
+                                            _size,
+                                            _depth - 1u);
         }
     }
 
@@ -651,10 +651,10 @@ d_tests_desc_calc_trip(
              ++i)
         {
             sum[0] = '\0';
-            d_tests_desc_calc_tree(&random,
-                                   sum,
-                                   sizeof(sum),
-                                   1u + (i % 2u));
+            d_internal_tests_desc_calc_tree(&random,
+                                            sum,
+                                            sizeof(sum),
+                                            1u + (i % 2u));
 
             // a number alone is no sum
             if (sum[0] != '(')

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_mem_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -46,7 +46,7 @@
  */
 static
 void*
-d_tests_of_allocate(
+d_internal_tests_of_allocate(
     void*       _context,
     dj_mem_size _bytes,
     dj_mem_size _align
@@ -74,7 +74,7 @@ d_tests_of_allocate(
  */
 static
 void
-d_tests_of_release(
+d_internal_tests_of_release(
     void*       _context,
     void*       _ptr,
     dj_mem_size _bytes,
@@ -92,8 +92,8 @@ d_tests_of_release(
 // the suite's source's table, laid out as the suite's knobs say
 static const struct dj_mem_source_vtable dj_internal_tests_of_vtable =
 {
-    d_tests_of_allocate,
-    d_tests_of_release
+    d_internal_tests_of_allocate,
+    d_internal_tests_of_release
 #if (D_INTERNAL_MEM_SOURCE_REALLOC == 1)
     , NULL
 #endif
@@ -112,7 +112,7 @@ static const struct dj_mem_source_vtable dj_internal_tests_of_vtable =
  */
 static
 struct dj_mem_source
-d_tests_of_source(void)
+d_internal_tests_of_source(void)
 {
     struct dj_mem_source source = { 0 };
 
@@ -319,7 +319,7 @@ d_tests_desc_of_mem_arena(
     }
 
     // never asked for a region; the suite's, so its name is known
-    arena.source = d_tests_of_source();
+    arena.source = d_internal_tests_of_source();
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_arena),
                          &arena,
@@ -445,7 +445,7 @@ d_tests_desc_of_mem_chain(
     (void)d_test_suite_test(_suite,
                             "an arena that grows");
     struct dj_arena_config config = d_arena_config_default();
-    config.source        = d_tests_of_source();
+    config.source        = d_internal_tests_of_source();
     config.initial_bytes = 1024u;
     config.max_bytes     = 65536u;
     // an arena that does not start
@@ -564,7 +564,7 @@ d_tests_desc_of_mem_pool(
     struct dj_pool_config config = d_pool_config_default(32u,
                                                          8u);
     config.initial_slots = 8u;
-    config.source        = d_tests_of_source();
+    config.source        = d_internal_tests_of_source();
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
     config.policy        = D_POOL_POLICY_FREE_LIST;
 #endif
@@ -729,7 +729,7 @@ d_tests_desc_of_mem_source(
                     "default stands in for it.");
 #endif
 
-    source = d_tests_of_source();
+    source = d_internal_tests_of_source();
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_mem_source),
                                      &source,
@@ -753,7 +753,7 @@ d_tests_desc_of_mem_source(
                    (d_tests_of_text(&keep,
                                     "name",
                                     d_mem_source_name(&source))) ));
-    source = d_tests_of_source();
+    source = d_internal_tests_of_source();
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_mem_source),
                          &source,

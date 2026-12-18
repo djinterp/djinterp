@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -98,7 +98,7 @@ static unsigned dj_internal_tests_shelf_reads[D_TESTS_SHELF_FIELDS];
  */
 static
 uint32_t
-d_tests_shelf_plan(
+d_internal_tests_shelf_plan(
     const void* _object,
     uint32_t    _ring
 )
@@ -135,7 +135,7 @@ d_tests_shelf_plan(
  */
 static
 struct dj_ostream_value
-d_tests_shelf_read(
+d_internal_tests_shelf_read(
     const void* _object,
     uint32_t    _field
 )
@@ -174,7 +174,7 @@ d_tests_shelf_read(
  */
 static
 int
-d_tests_shelf_contents(
+d_internal_tests_shelf_contents(
     const void*          _object,
     struct dj_desc_sink* _sink
 )
@@ -401,9 +401,9 @@ static const struct dj_desc_type dj_desc_type_dj_tests_shelf =
     "shelf",
     D_DESC_UNITS_TABLE(dj_internal_tests_shelf_units),
     D_DESC_FIELDS_TABLE(dj_internal_tests_shelf_fields),
-    d_tests_shelf_plan,
-    d_tests_shelf_read,
-    d_tests_shelf_contents
+    d_internal_tests_shelf_plan,
+    d_internal_tests_shelf_read,
+    d_internal_tests_shelf_contents
 };
 
 /**
@@ -415,7 +415,7 @@ static const struct dj_desc_type dj_desc_type_dj_tests_shelf =
  */
 static
 void
-d_tests_shelf_fill(
+d_internal_tests_shelf_fill(
     struct dj_tests_shelf* _shelf,
     size_t                 _count
 )
@@ -454,7 +454,7 @@ d_tests_shelf_fill(
  */
 static
 int
-d_tests_shelf_say(
+d_internal_tests_shelf_say(
     const struct dj_tests_shelf* _shelf,
     uint32_t                     _ring,
     uint32_t                     _layers,
@@ -532,57 +532,57 @@ d_tests_desc_units_rings(
 
     (void)d_test_suite_test(_suite,
                             "each ring, inside out");
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
     shelf.ordered = 1u;
 
     D_TEST_CHECK(_suite,
-                 d_tests_shelf_say(&shelf,
-                                   D_DESC_RING_NAME,
-                                   D_DESC_LAYERS_ALL,
-                                   0u,
-                                   text,
-                                   sizeof(text)) == 0);
+                 d_internal_tests_shelf_say(&shelf,
+                                            D_DESC_RING_NAME,
+                                            D_DESC_LAYERS_ALL,
+                                            0u,
+                                            text,
+                                            sizeof(text)) == 0);
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         "shelf") == 0);
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_LINE,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_LINE,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf with 3 books") == 0);
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_SENTENCE,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_SENTENCE,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_AN "ordered shelf of books, "
                         "with 3 books. Its first book is Emma.") == 0);
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_DETAILED,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_DETAILED,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_AN "8-slot ordered shelf of "
                         "books, with 3 books. Its first book is "
                         "Emma. It weighs 2.5 kilograms. It holds at "
                         "most 8 books.") == 0);
-    (void)d_tests_shelf_say(&shelf,
-                            0xFFFFFFFFu,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     0xFFFFFFFFu,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  ( (strncmp(text,
                             D_TESTS_AN "8-slot",
@@ -596,21 +596,21 @@ d_tests_desc_units_rings(
 
     (void)d_test_suite_test(_suite,
                             "a ring past the build's is its last");
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
     shelf.ordered = 1u;
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_DETAILED,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
-    (void)d_tests_shelf_say(&shelf,
-                            (uint32_t)D_CFG_DESC_RING_MAX,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            last,
-                            sizeof(last));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_DETAILED,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     (uint32_t)D_CFG_DESC_RING_MAX,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     last,
+                                     sizeof(last));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         last) == 0);
@@ -643,56 +643,56 @@ d_tests_desc_units_grammar(
 
     (void)d_test_suite_test(_suite,
                             "numbers, commas, articles, capitals");
-    d_tests_shelf_fill(&shelf,
-                       1u);
+    d_internal_tests_shelf_fill(&shelf,
+                                1u);
     shelf.labelled = 1u;
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_LINE,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_LINE,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf with 1 book and a "
                         "label") == 0);
 
-    d_tests_shelf_fill(&shelf,
-                       0u);
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_LINE,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    d_internal_tests_shelf_fill(&shelf,
+                                0u);
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_LINE,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_AN "empty shelf") == 0);
 
-    d_tests_shelf_fill(&shelf,
-                       8u);
+    d_internal_tests_shelf_fill(&shelf,
+                                8u);
     shelf.dusty = 1u;
     shelf.old   = 1u;
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_LINE,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_LINE,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "full dusty, old shelf with "
                         "8 books") == 0);
 
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
     shelf.weight = 1.0;
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_DETAILED,
-                            D_DESC_LAYERS_ALL,
-                            D_DESC_CAPITAL,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_DETAILED,
+                                     D_DESC_LAYERS_ALL,
+                                     D_DESC_CAPITAL,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_CFG_DESC_ARTICLES ? "An 8-slot shelf "
@@ -731,15 +731,15 @@ d_tests_desc_units_layers(
 
     (void)d_test_suite_test(_suite,
                             "layers, and lazy reads");
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
     shelf.ordered = 1u;
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_DETAILED,
-                            no_policy,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_DETAILED,
+                                     no_policy,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf of books, with 3 "
@@ -749,12 +749,12 @@ d_tests_desc_units_layers(
     D_TEST_CHECK(_suite,
                  dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 0u);
 
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_LINE,
-                            (uint32_t)1u << D_DESC_LAYER_TYPE,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_LINE,
+                                     (uint32_t)1u << D_DESC_LAYER_TYPE,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf") == 0);
@@ -762,22 +762,22 @@ d_tests_desc_units_layers(
         _suite,
         ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 0u) &&
           (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) ));
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_SENTENCE,
-                            (uint32_t)1u << D_DESC_LAYER_STATE,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_SENTENCE,
+                                     (uint32_t)1u << D_DESC_LAYER_STATE,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf with 3 books") == 0);
 
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_DETAILED,
-                            D_DESC_LAYERS_ALL,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_DETAILED,
+                                     D_DESC_LAYERS_ALL,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(
         _suite,
         ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u)  &&
@@ -801,7 +801,7 @@ d_tests_desc_units_layers(
  */
 static
 int
-d_tests_desc_put_refuse(
+d_internal_tests_desc_put_refuse(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -836,16 +836,16 @@ d_tests_desc_units_stop(
 
     (void)d_test_suite_test(_suite,
                             "a put that stops, and null arguments");
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
 #if D_TESTS_DESC_FULL_BUILD && D_CFG_DESC_ARTICLES
     D_TEST_CHECK(_suite,
-                 d_tests_shelf_say(&shelf,
-                                   D_DESC_RING_LINE,
-                                   D_DESC_LAYERS_ALL,
-                                   0u,
-                                   text,
-                                   sizeof(text)) == 1);
+                 d_internal_tests_shelf_say(&shelf,
+                                            D_DESC_RING_LINE,
+                                            D_DESC_LAYERS_ALL,
+                                            0u,
+                                            text,
+                                            sizeof(text)) == 1);
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         "a shelf") == 0);
@@ -860,7 +860,7 @@ d_tests_desc_units_stop(
                                       D_DESC_RING_NAME,
                                       D_DESC_LAYERS_ALL,
                                       D_DESC_CAPITAL,
-                                      d_tests_desc_put_refuse,
+                                      d_internal_tests_desc_put_refuse,
                                       &calls) == 1);
         D_TEST_CHECK(_suite,
                      calls == 1u);
@@ -869,20 +869,20 @@ d_tests_desc_units_stop(
 #if D_TESTS_DESC_FULL_BUILD && D_CFG_DESC_ARTICLES
 #elif !(D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS)
     D_TEST_CHECK(_suite,
-                 d_tests_shelf_say(&shelf,
-                                   D_DESC_RING_LINE,
-                                   D_DESC_LAYERS_ALL,
-                                   0u,
-                                   text,
-                                   sizeof(text)) == -1);
+                 d_internal_tests_shelf_say(&shelf,
+                                            D_DESC_RING_LINE,
+                                            D_DESC_LAYERS_ALL,
+                                            0u,
+                                            text,
+                                            sizeof(text)) == -1);
 #else
     D_TEST_CHECK(_suite,
-                 d_tests_shelf_say(&shelf,
-                                   D_DESC_RING_NAME,
-                                   D_DESC_LAYERS_ALL,
-                                   0u,
-                                   text,
-                                   sizeof(text)) == 0);
+                 d_internal_tests_shelf_say(&shelf,
+                                            D_DESC_RING_NAME,
+                                            D_DESC_LAYERS_ALL,
+                                            0u,
+                                            text,
+                                            sizeof(text)) == 0);
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         "shelf") == 0);
@@ -943,7 +943,7 @@ struct dj_tests_desc_keep
  */
 static
 int
-d_tests_desc_keep_fact(
+d_internal_tests_desc_keep_fact(
     void*                      _context,
     const struct dj_desc_fact* _fact
 )
@@ -971,7 +971,7 @@ d_tests_desc_keep_fact(
  */
 static
 int
-d_tests_desc_keep_begin(
+d_internal_tests_desc_keep_begin(
     void* _context
 )
 {
@@ -987,7 +987,7 @@ d_tests_desc_keep_begin(
  */
 static
 void
-d_tests_desc_keep_end(
+d_internal_tests_desc_keep_end(
     void* _context
 )
 {
@@ -998,8 +998,8 @@ d_tests_desc_keep_end(
 
 static const struct dj_desc_machine dj_internal_tests_desc_keeping =
 {
-    d_tests_desc_keep_begin, d_tests_desc_keep_fact, NULL, NULL, NULL,
-    d_tests_desc_keep_end
+    d_internal_tests_desc_keep_begin, d_internal_tests_desc_keep_fact, NULL,
+    NULL, NULL, d_internal_tests_desc_keep_end
 };
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
@@ -1027,8 +1027,8 @@ d_tests_desc_units_facts(
 
     (void)d_test_suite_test(_suite,
                             "facts from the field list");
-    d_tests_shelf_fill(&shelf,
-                       2u);
+    d_internal_tests_shelf_fill(&shelf,
+                                2u);
     memset(&keep,
            0,
            sizeof(keep));
@@ -1335,8 +1335,8 @@ d_tests_desc_units_say_options(
 
     (void)d_test_suite_test(_suite,
                             "describing as the options say");
-    d_tests_shelf_fill(&shelf,
-                       3u);
+    d_internal_tests_shelf_fill(&shelf,
+                                3u);
     shelf.ordered = 1u;
     (void)d_option_env_put(d_desc_djin(),
                            "shelf.ring=sentence");
@@ -1344,12 +1344,12 @@ d_tests_desc_units_say_options(
                            "layers=all");
     (void)d_option_env_put(d_desc_djin(),
                            "layers=-policy");
-    (void)d_tests_shelf_say(&shelf,
-                            D_DESC_RING_OPTION,
-                            D_DESC_LAYERS_OPTION,
-                            0u,
-                            text,
-                            sizeof(text));
+    (void)d_internal_tests_shelf_say(&shelf,
+                                     D_DESC_RING_OPTION,
+                                     D_DESC_LAYERS_OPTION,
+                                     0u,
+                                     text,
+                                     sizeof(text));
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf of books, with 3 "

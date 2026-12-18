@@ -63,7 +63,7 @@ struct dj_tests_desc_elicit_run
  *         "1", its first choice (one), or "none" (pick, or a type question).
  */
 static const char*
-d_tests_desc_elicit_answer(
+d_internal_tests_desc_elicit_answer(
     const char* const*                    _script,
     const struct dj_desc_elicit_question* _q,
     struct dj_tests_desc_elicit_run*      _run
@@ -93,8 +93,8 @@ d_tests_desc_elicit_answer(
 
 /**
  * @brief Asks a form every question it gives, answered as the script says
- *        (d_tests_desc_elicit_answer), until it is settled, it fails, or it has
- *        asked D_TESTS_DESC_ELICIT_STEPS questions.
+ *        (d_internal_tests_desc_elicit_answer), until it is settled, it fails,
+ *        or it has asked D_TESTS_DESC_ELICIT_STEPS questions.
  *
  * @param[in,out] _form    the form.
  * @param[in]     _script  the script, "NAME=answer" lines, NULL-ended.
@@ -102,7 +102,7 @@ d_tests_desc_elicit_answer(
  *                         order, and the answers it refused.
  */
 static void
-d_tests_desc_elicit_drive(
+d_internal_tests_desc_elicit_drive(
     struct dj_desc_elicit*           _form,
     const char* const*               _script,
     struct dj_tests_desc_elicit_run* _run
@@ -120,9 +120,9 @@ d_tests_desc_elicit_drive(
             ((_run->last = d_desc_elicit_next(_form,
                                               &q)) == 1) )
     {
-        const char*  answer = d_tests_desc_elicit_answer(_script,
-                                                         &q,
-                                                         _run);
+        const char*  answer = d_internal_tests_desc_elicit_answer(_script,
+                                                                  &q,
+                                                                  _run);
         const size_t at     = strlen(_run->asked);
 
         (void)snprintf(_run->asked + at,
@@ -146,7 +146,7 @@ d_tests_desc_elicit_drive(
 
 /**
  * @brief Makes a form on a word in a session, drives it by a script
- *        (d_tests_desc_elicit_drive), and writes its line.
+ *        (d_internal_tests_desc_elicit_drive), and writes its line.
  *
  * @param[in,out] _session   the session.
  * @param[in]     _category  the word's category.
@@ -158,7 +158,7 @@ d_tests_desc_elicit_drive(
  * @return the form, which the caller frees; NULL where it could not be made.
  */
 static struct dj_desc_elicit*
-d_tests_desc_elicit_word(
+d_internal_tests_desc_elicit_word(
     struct dj_desc*                  _session,
     unsigned                         _category,
     const char*                      _lemma,
@@ -184,9 +184,9 @@ d_tests_desc_elicit_word(
     // a form: driven
     if (form != NULL)
     {
-        d_tests_desc_elicit_drive(form,
-                                  _script,
-                                  _run);
+        d_internal_tests_desc_elicit_drive(form,
+                                           _script,
+                                           _run);
         (void)d_desc_elicit_line(form,
                                  _line,
                                  _capacity);
@@ -203,7 +203,7 @@ d_tests_desc_elicit_word(
  * @return 1 when it did; else 0.
  */
 static int
-d_tests_desc_elicit_settled(
+d_internal_tests_desc_elicit_settled(
     const struct dj_tests_desc_elicit_run* _run
 )
 {
@@ -391,17 +391,17 @@ d_tests_desc_elicit_verb(
     char                            line[1024] = { 0 };
     char                            out[4096]  = { 0 };
     struct dj_desc_elicit*          form       =
-        d_tests_desc_elicit_word(session,
-                                 D_DESC_CATEGORY_VERB,
-                                 "push",
-                                 dj_internal_tests_desc_elicit_push,
-                                 &run,
-                                 line,
-                                 sizeof(line));
+        d_internal_tests_desc_elicit_word(session,
+                                          D_DESC_CATEGORY_VERB,
+                                          "push",
+                                          dj_internal_tests_desc_elicit_push,
+                                          &run,
+                                          line,
+                                          sizeof(line));
 
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
 
     (void)d_test_suite_test(_suite,
                             "its frame, the fewest that let what was "
@@ -546,16 +546,16 @@ d_tests_desc_elicit_frames(
             script[n++] = tail[k];
         }
 
-        form = d_tests_desc_elicit_word(session,
-                                        D_DESC_CATEGORY_VERB,
-                                        cases[i].lemma,
-                                        script,
-                                        &run,
-                                        line,
-                                        sizeof(line));
-        each = each                               &&
-               (form != NULL)                     &&
-               d_tests_desc_elicit_settled(&run)  &&
+        form = d_internal_tests_desc_elicit_word(session,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 cases[i].lemma,
+                                                 script,
+                                                 &run,
+                                                 line,
+                                                 sizeof(line));
+        each = each                                        &&
+               (form != NULL)                              &&
+               d_internal_tests_desc_elicit_settled(&run)  &&
                (strstr(line,
                        cases[i].frame) != NULL);
         d_desc_elicit_free(form);
@@ -633,16 +633,16 @@ d_tests_desc_elicit_needed(
             script[n++] = tail[k];
         }
 
-        form = d_tests_desc_elicit_word(session,
-                                        D_DESC_CATEGORY_VERB,
-                                        "seem",
-                                        script,
-                                        &run,
-                                        line,
-                                        sizeof(line));
+        form = d_internal_tests_desc_elicit_word(session,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 "seem",
+                                                 script,
+                                                 &run,
+                                                 line,
+                                                 sizeof(line));
         D_TEST_CHECK(_suite,
                      (form != NULL) &&
-                     d_tests_desc_elicit_settled(&run));
+                     d_internal_tests_desc_elicit_settled(&run));
         D_TEST_CHECK_TEXT(_suite,
                           cases[i].takes,
                           d_test_text_cstr( (strstr(line,
@@ -757,16 +757,16 @@ d_tests_desc_elicit_forms(
                                             "do not make, as the "
                                             "flag double");
 
-        form = d_tests_desc_elicit_word(session,
-                                        D_DESC_CATEGORY_VERB,
-                                        lemmas[w],
-                                        script,
-                                        &run,
-                                        line,
-                                        sizeof(line));
+        form = d_internal_tests_desc_elicit_word(session,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 lemmas[w],
+                                                 script,
+                                                 &run,
+                                                 line,
+                                                 sizeof(line));
         D_TEST_CHECK(_suite,
-                     (form != NULL)                     &&
-                     d_tests_desc_elicit_settled(&run)  &&
+                     (form != NULL)                              &&
+                     d_internal_tests_desc_elicit_settled(&run)  &&
                      (strncmp(line,
                               wanted[w],
                               strlen(wanted[w])) == 0));
@@ -865,13 +865,13 @@ d_tests_desc_elicit_roles(
     struct dj_tests_desc_elicit_run run = { 0 };
     char                            line[1024] = { 0 };
     struct dj_desc_elicit*          form       =
-        d_tests_desc_elicit_word(session,
-                                 D_DESC_CATEGORY_VERB,
-                                 "place",
-                                 script,
-                                 &run,
-                                 line,
-                                 sizeof(line));
+        d_internal_tests_desc_elicit_word(session,
+                                          D_DESC_CATEGORY_VERB,
+                                          "place",
+                                          script,
+                                          &run,
+                                          line,
+                                          sizeof(line));
 
     (void)d_test_suite_test(_suite,
                             "on, said to mark onto, in the frame as "
@@ -879,7 +879,7 @@ d_tests_desc_elicit_roles(
 
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  (strstr(run.asked,
                          "verb.role.on ") != NULL) &&
@@ -907,7 +907,7 @@ d_tests_desc_elicit_roles(
  * @return 1 when it asked it; else 0.
  */
 static int
-d_tests_desc_elicit_until(
+d_internal_tests_desc_elicit_until(
     struct dj_desc_elicit*          _form,
     const char* const*              _script,
     const char*                     _name,
@@ -930,9 +930,9 @@ d_tests_desc_elicit_until(
         }
 
         (void)d_desc_elicit_answer(_form,
-                                   d_tests_desc_elicit_answer(_script,
-                                                              _q,
-                                                              &run),
+                                   d_internal_tests_desc_elicit_answer(_script,
+                                                                       _q,
+                                                                       &run),
                                    NULL,
                                    0u);
     }
@@ -948,7 +948,7 @@ d_tests_desc_elicit_until(
  * @return 1 when it has; else 0.
  */
 static int
-d_tests_desc_elicit_offers(
+d_internal_tests_desc_elicit_offers(
     const struct dj_desc_elicit_question* _q,
     const char*                           _text
 )
@@ -995,17 +995,18 @@ d_tests_desc_elicit_perfect(
     (void)d_test_suite_test(_suite,
                             "since asked in the perfect, the when group's "
                             "other phrases as before");
-    D_TEST_CHECK(_suite,
-                 d_tests_desc_elicit_until(form,
+    D_TEST_CHECK(
+        _suite,
+        d_internal_tests_desc_elicit_until(form,
                                            dj_internal_tests_desc_elicit_push,
                                            "verb.adjuncts.when",
                                            &q)                               &&
-                 d_tests_desc_elicit_offers(&q,
+        d_internal_tests_desc_elicit_offers(&q,
                                             "you have pushed it since the "
                                             "start")                         &&
-                 d_tests_desc_elicit_offers(&q,
+        d_internal_tests_desc_elicit_offers(&q,
                                             "you push it during the night")  &&
-                 !d_tests_desc_elicit_offers(&q,
+        !d_internal_tests_desc_elicit_offers(&q,
                                              "you push it since the start"));
     d_desc_elicit_free(form);
 
@@ -1128,19 +1129,19 @@ d_tests_desc_elicit_nouns(
 
         (void)d_test_suite_test(_suite,
                                 nouns[i].lemma);
-        form = d_tests_desc_elicit_word(session,
-                                        D_DESC_CATEGORY_NOUN,
-                                        nouns[i].lemma,
-                                        script,
-                                        &run,
-                                        line,
-                                        sizeof(line));
+        form = d_internal_tests_desc_elicit_word(session,
+                                                 D_DESC_CATEGORY_NOUN,
+                                                 nouns[i].lemma,
+                                                 script,
+                                                 &run,
+                                                 line,
+                                                 sizeof(line));
         (void)d_desc_elicit_row(form,
                                 out,
                                 sizeof(out));
         D_TEST_CHECK(_suite,
                      (form != NULL) &&
-                     d_tests_desc_elicit_settled(&run));
+                     d_internal_tests_desc_elicit_settled(&run));
         D_TEST_CHECK(_suite,
                      (strncmp(line,
                               nouns[i].wanted,
@@ -1189,13 +1190,13 @@ d_tests_desc_elicit_sense(
     char                            line[1024] = { 0 };
     struct dj_desc_elicit*          form       =
         (stack != NULL)
-        ? d_tests_desc_elicit_word(session,
-                                   D_DESC_CATEGORY_NOUN,
-                                   "stack",
-                                   script,
-                                   &run,
-                                   line,
-                                   sizeof(line))
+        ? d_internal_tests_desc_elicit_word(session,
+                                            D_DESC_CATEGORY_NOUN,
+                                            "stack",
+                                            script,
+                                            &run,
+                                            line,
+                                            sizeof(line))
         : NULL;
 
     (void)d_test_suite_test(_suite,
@@ -1204,7 +1205,7 @@ d_tests_desc_elicit_sense(
 
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  strstr(run.asked,
                         "noun.sense ") != NULL);
@@ -1294,16 +1295,16 @@ d_tests_desc_elicit_adj_adv(
                             "an adjective: graded, its forms the "
                             "rules', none listed");
 
-    form = d_tests_desc_elicit_word(session,
-                                    D_DESC_CATEGORY_ADJ,
-                                    "big",
-                                    big,
-                                    &run,
-                                    line,
-                                    sizeof(line));
+    form = d_internal_tests_desc_elicit_word(session,
+                                             D_DESC_CATEGORY_ADJ,
+                                             "big",
+                                             big,
+                                             &run,
+                                             line,
+                                             sizeof(line));
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj big gloss=\"of more than usual size\"") == 0);
@@ -1313,19 +1314,19 @@ d_tests_desc_elicit_adj_adv(
                             "forms the rules do not give, typed: listed "
                             "in the entry, and checked");
 
-    form = d_tests_desc_elicit_word(session,
-                                    D_DESC_CATEGORY_ADJ,
-                                    "narrow",
-                                    narrow,
-                                    &run,
-                                    line,
-                                    sizeof(line));
+    form = d_internal_tests_desc_elicit_word(session,
+                                             D_DESC_CATEGORY_ADJ,
+                                             "narrow",
+                                             narrow,
+                                             &run,
+                                             line,
+                                             sizeof(line));
     (void)d_desc_elicit_row(form,
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
-                 (form != NULL)                     &&
-                 d_tests_desc_elicit_settled(&run)  &&
+                 (form != NULL)                              &&
+                 d_internal_tests_desc_elicit_settled(&run)  &&
                  (strstr(out,
                          "found\t") == NULL));
     D_TEST_CHECK(_suite,
@@ -1339,16 +1340,16 @@ d_tests_desc_elicit_adj_adv(
                             "forms said with \"more\" where the rules "
                             "give -er: the flag more");
 
-    form = d_tests_desc_elicit_word(session,
-                                    D_DESC_CATEGORY_ADJ,
-                                    "prone",
-                                    prone,
-                                    &run,
-                                    line,
-                                    sizeof(line));
+    form = d_internal_tests_desc_elicit_word(session,
+                                             D_DESC_CATEGORY_ADJ,
+                                             "prone",
+                                             prone,
+                                             &run,
+                                             line,
+                                             sizeof(line));
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj prone more gloss=\"ready to do it\"") == 0);
@@ -1404,16 +1405,16 @@ d_tests_desc_elicit_adj_adv(
                             "an ungraded adjective: no form asked; the "
                             "flag ungraded");
 
-    form = d_tests_desc_elicit_word(session,
-                                    D_DESC_CATEGORY_ADJ,
-                                    "total",
-                                    total,
-                                    &run,
-                                    line,
-                                    sizeof(line));
+    form = d_internal_tests_desc_elicit_word(session,
+                                             D_DESC_CATEGORY_ADJ,
+                                             "total",
+                                             total,
+                                             &run,
+                                             line,
+                                             sizeof(line));
     D_TEST_CHECK(_suite,
-                 (form != NULL)                     &&
-                 d_tests_desc_elicit_settled(&run)  &&
+                 (form != NULL)                              &&
+                 d_internal_tests_desc_elicit_settled(&run)  &&
                  (strstr(run.asked,
                          "adj.form") == NULL));
     D_TEST_CHECK(_suite,
@@ -1425,19 +1426,19 @@ d_tests_desc_elicit_adj_adv(
                             "an adverb: where it stands and what it "
                             "says, in the row");
 
-    form = d_tests_desc_elicit_word(session,
-                                    D_DESC_CATEGORY_ADV,
-                                    "slowly",
-                                    slowly,
-                                    &run,
-                                    line,
-                                    sizeof(line));
+    form = d_internal_tests_desc_elicit_word(session,
+                                             D_DESC_CATEGORY_ADV,
+                                             "slowly",
+                                             slowly,
+                                             &run,
+                                             line,
+                                             sizeof(line));
     (void)d_desc_elicit_row(form,
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
                  (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run));
+                 d_internal_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  (strstr(line,
                          "adv slowly") == line)                  &&
@@ -1780,9 +1781,9 @@ d_tests_desc_elicit_check(
         while (d_desc_elicit_next(form,
                                   &q) == 1)
         {
-            const char* a = d_tests_desc_elicit_answer(script,
-                                                       &q,
-                                                       &run);
+            const char* a = d_internal_tests_desc_elicit_answer(script,
+                                                                &q,
+                                                                &run);
 
             // the check, counted
             if (strcmp(q.name,

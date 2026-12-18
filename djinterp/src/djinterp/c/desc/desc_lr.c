@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // corresponding header
 // djinterp
@@ -73,7 +73,7 @@
 //   struct: a piece the build made a rule of.
 struct dj_internal_desc_lr_piece
 {
-    const char*   name;   // its rule's name (d_desc_piece_name)
+    const char*   name;   // its rule's name (d_desc_internal_piece_name)
     size_t        elem;   // the element it was first made from
 };
 
@@ -369,9 +369,9 @@ d_internal_desc_lr_usable(
 
 /**
  * @brief The terminal an element is - a word, a mark, the article, a word slot,
- *        a lemma - as a new token node, named as d_desc_terminal_name names it.
- *        The first element of each name is kept, or the article's: "a" takes
- *        "an" too.
+ *        a lemma - as a new token node, named as d_desc_internal_terminal_name
+ *        names it. The first element of each name is kept, or the article's:
+ *        "a" takes "an" too.
  *
  * @param[in,out] _lr  the build: its grammar and terminals.
  * @param[in]     _e   the element.
@@ -387,10 +387,10 @@ d_internal_desc_lr_token(
     char                                   name[256] = { 0 };
     size_t                                 id = 0u;
 
-    const size_t n = d_desc_terminal_name(_lr->session,
-                                          _e,
-                                          name,
-                                          sizeof(name));
+    const size_t n = d_desc_internal_terminal_name(_lr->session,
+                                                   _e,
+                                                   name,
+                                                   sizeof(name));
 
     // no name, or one too long for a terminal
     if ( (n == 0u) ||
@@ -421,10 +421,10 @@ d_internal_desc_lr_token(
          ++_lr->terminal_count)
     {
         grown = (struct dj_internal_desc_lr_terminal*)d_internal_desc_lr_grow(
-            _lr->terminals,
-            &_lr->terminal_capacity,
-            _lr->terminal_count,
-            sizeof(*grown));
+                    _lr->terminals,
+                    &_lr->terminal_capacity,
+                    _lr->terminal_count,
+                    sizeof(*grown));
 
         // no memory for it
         if (grown == NULL)
@@ -636,8 +636,8 @@ d_internal_desc_lr_run(
     // each piece of the run, a part
     for (size_t i = _lo;
          i < _hi;
-         i = d_desc_piece_end(g,
-                              i))
+         i = d_desc_internal_piece_end(g,
+                                       i))
     {
         // a run of too many pieces
         if (count == D_INTERNAL_DESC_LR_PARTS)
@@ -1051,10 +1051,10 @@ d_internal_desc_lr_piece(
     struct dj_internal_desc_lr_piece*   grown = NULL;
     char                                name[D_INTERNAL_DESC_LR_NAME] = { 0 };
 
-    const size_t n = d_desc_piece_name(_lr->session,
-                                       _index,
-                                       name,
-                                       sizeof(name) - 16u);
+    const size_t n = d_desc_internal_piece_name(_lr->session,
+                                                _index,
+                                                name,
+                                                sizeof(name) - 16u);
 
     // no room for the piece's name
     if (n >= sizeof(name) - 16u)
@@ -1073,10 +1073,10 @@ d_internal_desc_lr_piece(
     }
 
     grown = (struct dj_internal_desc_lr_piece*)d_internal_desc_lr_grow(
-        _lr->pieces,
-        &_lr->piece_capacity,
-        _lr->piece_count,
-        sizeof(*grown));
+                _lr->pieces,
+                &_lr->piece_capacity,
+                _lr->piece_count,
+                sizeof(*grown));
 
     // no memory for the piece
     if (grown == NULL)
@@ -1301,10 +1301,10 @@ d_internal_desc_lr_said(
     char                               second[24] = { 0 };
 
     grown = (struct dj_internal_desc_lr_said*)d_internal_desc_lr_grow(
-        _lr->said,
-        &_lr->said_capacity,
-        _lr->said_count,
-        sizeof(*grown));
+                _lr->said,
+                &_lr->said_capacity,
+                _lr->said_count,
+                sizeof(*grown));
 
     // no memory for the declaration
     if (grown == NULL)
@@ -1631,11 +1631,11 @@ d_internal_desc_lr_example(
     // a lemma: the word itself
     if (e->type == D_DESC_ELEM_LEMMA)
     {
-        entry = d_desc_find_word(lr->session,
-                                 d_desc_symbol_text(lr->session,
-                                                    e->symbol),
-                                 0u,
-                                 &lexicon);
+        entry = d_desc_internal_find_word(lr->session,
+                                          d_desc_symbol_text(lr->session,
+                                                             e->symbol),
+                                          0u,
+                                          &lexicon);
         category = (entry != NULL) ? entry->category : 0u;
     }
     else if (e->type != D_DESC_ELEM_SLOT)
@@ -1831,10 +1831,10 @@ d_internal_desc_lr_find(
     struct dj_desc_lr_finding*   grown = NULL;
 
     grown = (struct dj_desc_lr_finding*)d_internal_desc_lr_grow(
-        _lr->findings,
-        &_lr->finding_capacity,
-        _lr->finding_count,
-        sizeof(*grown));
+                _lr->findings,
+                &_lr->finding_capacity,
+                _lr->finding_count,
+                sizeof(*grown));
 
     // no memory for the finding
     if (grown == NULL)
@@ -2745,12 +2745,12 @@ d_desc_lr_tables(
 }
 
 /*
-d_desc_lr_terminal_elem
+d_desc_internal_lr_terminal_elem
   The element a table terminal was first made from, through by_table; `NULL` for
 one desc did not make.
 */
 const struct dj_desc_elem*
-d_desc_lr_terminal_elem(
+d_desc_internal_lr_terminal_elem(
     const struct dj_desc_lr* _lr,
     uint32_t                 _terminal
 )
@@ -2768,12 +2768,12 @@ d_desc_lr_terminal_elem(
 }
 
 /*
-d_desc_lr_piece_elem
+d_desc_internal_lr_piece_elem
   The element a piece's handle was first made from; `NULL` for a handle that is
 not a piece's.
 */
 const struct dj_desc_elem*
-d_desc_lr_piece_elem(
+d_desc_internal_lr_piece_elem(
     const struct dj_desc_lr* _lr,
     uint32_t                 _handle
 )

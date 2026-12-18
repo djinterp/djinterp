@@ -1,15 +1,15 @@
 /*******************************************************************************
 * djinterp [desc]                                                      desc_lr.h
 *
-*   desc's grammar as parsegen's, and its LR tables (desc's parser plan,
-* steps 3 and 4). Each category is a rule and each construction a production
-* of it, its handle the construction's number. Each piece of a pattern ([the],
-* {a|b}, {is|are@1}, {many X}, {list X and}, {join X ;}) is a rule of its own,
-* named as the piece is named (d_desc_piece_name), and every production made
-* of it has the piece's handle: a list's helper, {list X and}.tail, too.
-* Each word, mark, word slot and lemma is a terminal, named as
-* d_desc_terminal_name names it ("on", {noun.pl}, {=be.past}). The tables
-* are IELR(1)'s (L17 A) or LALR(1)'s, over S and Q.
+*   desc's grammar as parsegen's, and its LR tables (desc's parser plan, steps 3
+* and 4). Each category is a rule and each construction a production of it, its
+* handle the construction's number. Each piece of a pattern ([the], {a|b},
+* {is|are@1}, {many X}, {list X and}, {join X ;}) is a rule of its own, named as
+* the piece is named (d_desc_internal_piece_name), and every production made of
+* it has the piece's handle: a list's helper, {list X and}.tail, too. Each word,
+* mark, word slot and lemma is a terminal, named as
+* d_desc_internal_terminal_name names it ("on", {noun.pl}, {=be.past}). The
+* tables are IELR(1)'s (L17 A) or LALR(1)'s, over S and Q.
 *
 *   A grammar's expect lines (DS3 A) are declared to parsegen, a construction
 * or a piece by its handle. What a build finds is a list: each conflict of
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/desc/desc_lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

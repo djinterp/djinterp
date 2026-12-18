@@ -38,7 +38,7 @@
 #include <stdlib.h>  // calloc, free, qsort, strtoul
 #include <string.h>  // memchr, memcmp, memcpy, strchr, strcmp, strlen
 // djinterp
-#include "./desc_internal.h"  // dj_desc, dj_desc_frame, d_desc_frame_read
+#include "./desc_internal.h"  // dj_desc, dj_desc_frame, d_desc_internal_frame_read
 
 
 //==============================================================================
@@ -2063,9 +2063,10 @@ d_internal_desc_elicit_ruled(
     if ( (d_desc_lexicon_add(_form->scratch,
                              &plain,
                              D_DESC_POLICY_REPLACE) < 0) ||
-         ((x = d_desc_lexicon_find_own(_form->scratch,
-                                       _form->lemma,
-                                       _form->kind->category)) == NULL) )
+         ((x = d_desc_internal_lexicon_find_own(
+                   _form->scratch,
+                   _form->lemma,
+                   _form->kind->category)) == NULL) )
     {
         return;
     }
@@ -2295,9 +2296,10 @@ d_internal_desc_elicit_unlisted(
     if ( (d_desc_lexicon_add(_form->scratch,
                              &plain,
                              D_DESC_POLICY_REPLACE) < 0) ||
-         ((x = d_desc_lexicon_find_own(_form->scratch,
-                                       _form->lemma,
-                                       _form->kind->category)) == NULL) )
+         ((x = d_desc_internal_lexicon_find_own(
+                   _form->scratch,
+                   _form->lemma,
+                   _form->kind->category)) == NULL) )
     {
         return;
     }
@@ -2381,9 +2383,10 @@ d_internal_desc_elicit_doubles(
         if ( (d_desc_lexicon_add(_form->scratch,
                                  (k == 0u) ? _e : &alt,
                                  D_DESC_POLICY_REPLACE) < 0) ||
-             ((x = d_desc_lexicon_find_own(_form->scratch,
-                                           _form->lemma,
-                                           D_DESC_CATEGORY_VERB)) == NULL) )
+             ((x = d_desc_internal_lexicon_find_own(
+                       _form->scratch,
+                       _form->lemma,
+                       D_DESC_CATEGORY_VERB)) == NULL) )
         {
             return 0;
         }
@@ -2469,9 +2472,9 @@ d_internal_desc_elicit_entry(
                            &e,
                            D_DESC_POLICY_REPLACE) == 0)
     {
-        _form->now = d_desc_lexicon_find_own(_form->scratch,
-                                             _form->lemma,
-                                             _form->kind->category);
+        _form->now = d_desc_internal_lexicon_find_own(_form->scratch,
+                                                      _form->lemma,
+                                                      _form->kind->category);
     }
 
     return _form->now;
@@ -4006,9 +4009,9 @@ d_internal_desc_elicit_frame_takes(
         struct dj_desc_frame f;  // filled before it is read
 
         // a frame that reads: its markers
-        if (d_desc_frame_read(at,
-                              n,
-                              &f) == 0)
+        if (d_desc_internal_frame_read(at,
+                                       n,
+                                       &f) == 0)
         {
             // each marker, for the preposition
             for (unsigned m = 0u;
@@ -6174,9 +6177,9 @@ d_desc_elicit_new(
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
         const struct dj_desc_entry* e =
-            d_desc_lexicon_find_own(_session->layers[l],
-                                    form->lemma,
-                                    _category);
+            d_desc_internal_lexicon_find_own(_session->layers[l],
+                                             form->lemma,
+                                             _category);
 
         // a sense, while there is room
         if ( (e != NULL) &&

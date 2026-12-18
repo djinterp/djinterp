@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -51,7 +51,7 @@ struct dj_tests_box
  */
 static
 struct dj_ostream_value
-d_tests_box_read(
+d_internal_tests_box_read(
     const void* _object,
     uint32_t    _field
 )
@@ -86,7 +86,7 @@ static const char* const dj_internal_tests_keys[] = { "0", "1", "2" };
  */
 static
 int
-d_tests_box_contents(
+d_internal_tests_box_contents(
     const void*          _object,
     struct dj_desc_sink* _sink
 )
@@ -133,7 +133,7 @@ d_tests_box_contents(
  */
 static
 int
-d_tests_box_words(
+d_internal_tests_box_words(
     const void* _object,
     fn_desc_put _put,
     void*       _context
@@ -219,8 +219,8 @@ static const struct dj_desc_type dj_desc_type_dj_tests_box =
     D_DESC_UNITS_TABLE(dj_internal_tests_box_units),
     D_DESC_FIELDS_TABLE(dj_internal_tests_box_fields),
     NULL,
-    d_tests_box_read,
-    d_tests_box_contents
+    d_internal_tests_box_read,
+    d_internal_tests_box_contents
 };
 
 // D_TESTS_DESC_DEFAULTS
@@ -280,7 +280,7 @@ static const struct dj_desc_type dj_desc_type_dj_tests_box =
  */
 static
 void
-d_tests_box_fill(
+d_internal_tests_box_fill(
     struct dj_tests_box* _box
 )
 {
@@ -311,7 +311,7 @@ struct dj_tests_out
  */
 static
 struct dj_ostream*
-d_tests_out_init(
+d_internal_tests_out_init(
     struct dj_tests_out* _out
 )
 {
@@ -333,7 +333,7 @@ d_tests_out_init(
  */
 static
 int
-d_tests_out_is(
+d_internal_tests_out_is(
     struct dj_tests_out* _out,
     const char*          _expected
 )
@@ -384,10 +384,10 @@ d_tests_desc_machines_text(
 
     (void)d_test_suite_test(_suite,
                             "the text machine: report and line");
-    d_tests_box_fill(&box);
+    d_internal_tests_box_fill(&box);
 
     d_desc_text_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_TEXT_REPORT,
                      0u);
     d_desc_sink_init(&sink,
@@ -398,11 +398,11 @@ d_tests_desc_machines_text(
                                   &dj_desc_type_dj_tests_box,
                                   &box) == 0);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_REPORT));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_REPORT));
 
     d_desc_text_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_TEXT_REPORT,
                      D_DESC_TEXT_SHOW_KEYS | D_DESC_TEXT_SHOW_TRUTH);
     state.key_width = 0u;
@@ -414,13 +414,14 @@ d_tests_desc_machines_text(
                            &box);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(&out,
-                       "type: box (guaranteed)\ncount: 2 (observed)\n"
-                       "name: crate a (observed)\nratio: 0.5 (build)\nitems:\n"
-                       "  0: nail (observed)\n  1: screw \"x\" (observed)\n"));
+        d_internal_tests_out_is(
+            &out,
+            "type: box (guaranteed)\ncount: 2 (observed)\n"
+            "name: crate a (observed)\nratio: 0.5 (build)\nitems:\n"
+            "  0: nail (observed)\n  1: screw \"x\" (observed)\n"));
 
     d_desc_text_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_TEXT_LINE,
                      D_DESC_TEXT_NEWLINE);
     d_desc_sink_init(&sink,
@@ -430,45 +431,46 @@ d_tests_desc_machines_text(
                            &dj_desc_type_dj_tests_box,
                            &box);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_LINE));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_LINE));
 
 #if D_CFG_DESC_TEXT
     d_desc_text_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_TEXT_LINE,
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_text_machine(),
                      &state);
     (void)d_desc_run_text(&sink,
-                          d_tests_box_words,
+                          d_internal_tests_box_words,
                           &box);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "text=\"He said \\\"hi\\\"\\n\\tthen \xC3\xA9t\xC3\xA9.\""));
 
     d_desc_text_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_TEXT_REPORT,
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_text_machine(),
                      &state);
     (void)d_desc_run_text(&sink,
-                          d_tests_box_words,
+                          d_internal_tests_box_words,
                           &box);
-    D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
+    D_TEST_CHECK(
+        _suite,
+        d_internal_tests_out_is(&out,
                                 "He said \"hi\"\n\tthen \xC3\xA9t\xC3\xA9.\n"));
 #endif
 #else
     (void)_suite;
-    (void)d_tests_box_words;
-    (void)d_tests_box_fill;
-    (void)d_tests_out_is;
+    (void)d_internal_tests_box_words;
+    (void)d_internal_tests_box_fill;
+    (void)d_internal_tests_out_is;
 #endif
 
     return;
@@ -500,10 +502,10 @@ d_tests_desc_machines_json(
 
     (void)d_test_suite_test(_suite,
                             "the JSON machine");
-    d_tests_box_fill(&box);
+    d_internal_tests_box_fill(&box);
 
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -513,11 +515,11 @@ d_tests_desc_machines_json(
                                   &dj_desc_type_dj_tests_box,
                                   &box) == 0);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_JSON));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_JSON));
 
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_JSON_PRETTY | D_DESC_JSON_INTEGER_STRINGS |
                      D_DESC_JSON_NEWLINE);
     d_desc_sink_init(&sink,
@@ -528,7 +530,7 @@ d_tests_desc_machines_json(
                            &box);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "{\n  \"type\": \"box\",\n  \"count\": \"2\",\n"
             "  \"name\": \"crate a\",\n  \"ratio\": 0.5,\n  \"items\": {\n"
@@ -536,7 +538,7 @@ d_tests_desc_machines_json(
 
     // non-finite reals: strings when asked, else null
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_JSON_NONFINITE_STRINGS);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -566,10 +568,11 @@ d_tests_desc_machines_json(
     d_desc_json_machine()->end(&state);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(&out,
-                       "{\"a\":\"NaN\",\"b\":\"-Infinity\",\"c\":1.5}"));
+        d_internal_tests_out_is(
+            &out,
+            "{\"a\":\"NaN\",\"b\":\"-Infinity\",\"c\":1.5}"));
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -584,29 +587,29 @@ d_tests_desc_machines_json(
                       0u);
     d_desc_json_machine()->end(&state);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "{\"a\":null}"));
+                 d_internal_tests_out_is(&out,
+                                         "{\"a\":null}"));
 
 #if D_CFG_DESC_TEXT
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
                      &state);
     (void)d_desc_run_text(&sink,
-                          d_tests_box_words,
+                          d_internal_tests_box_words,
                           &box);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "{\"text\":\"He said \\\"hi\\\"\\n\\tthen \xC3\xA9t\xC3\xA9.\"}"));
 #endif
 
     // bare, and a level left open
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_JSON_BARE);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -632,8 +635,8 @@ d_tests_desc_machines_json(
                       0u);
     d_desc_json_machine()->end(&state);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "\"k\":-3,\"inner\":{\"t\":true}"));
+                 d_internal_tests_out_is(&out,
+                                         "\"k\":-3,\"inner\":{\"t\":true}"));
 #else
     (void)_suite;
 #endif
@@ -656,7 +659,7 @@ d_tests_desc_machines_json(
  */
 static
 int
-d_tests_count_enter(
+d_internal_tests_count_enter(
     void*       _context,
     const char* _key,
     const char* _label,
@@ -680,7 +683,7 @@ d_tests_count_enter(
  */
 static
 int
-d_tests_count_leave(
+d_internal_tests_count_leave(
     void*    _context,
     uint32_t _depth
 )
@@ -718,7 +721,7 @@ d_tests_desc_machines_collect(
 
     (void)d_test_suite_test(_suite,
                             "the collecting machine and replay");
-    d_tests_box_fill(&box);
+    d_internal_tests_box_fill(&box);
 
     d_desc_collect_init(&state,
                         items,
@@ -737,7 +740,7 @@ d_tests_desc_machines_collect(
                    (items[4].kind == D_DESC_ITEM_ENTER) ));
 
     d_desc_json_init(&json,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     (void)d_desc_json_machine()->begin(&json);
     D_TEST_CHECK(_suite,
@@ -746,8 +749,8 @@ d_tests_desc_machines_collect(
                                &json) == 0);
     d_desc_json_machine()->end(&json);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_JSON));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_JSON));
 
     // three kept: type, count, name; the ratio and both items counted
     d_desc_collect_init(&state,
@@ -763,7 +766,7 @@ d_tests_desc_machines_collect(
                  ( (state.count == 3u) &&
                    (state.dropped == 3u) ));
     d_desc_json_init(&json,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     (void)d_desc_json_machine()->begin(&json);
     (void)d_desc_replay(&state,
@@ -772,14 +775,17 @@ d_tests_desc_machines_collect(
     d_desc_json_machine()->end(&json);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(&out,
-                       "{\"type\":\"box\",\"count\":2,\"name\":\"crate a\"}"));
+        d_internal_tests_out_is(
+            &out,
+            "{\"type\":\"box\",\"count\":2,\"name\":\"crate a\"}"));
 
     // every level opened is closed, the last at the end
     {
-        static const struct dj_desc_machine COUNTING =
-            { NULL, NULL, d_tests_count_enter, d_tests_count_leave, NULL,
-              NULL };
+        static const struct dj_desc_machine counting =
+        {
+            NULL, NULL, d_internal_tests_count_enter,
+            d_internal_tests_count_leave, NULL, NULL
+        };
         int levels = 0;
 
         d_desc_collect_init(&state,
@@ -793,7 +799,7 @@ d_tests_desc_machines_collect(
                            &sink);
         D_TEST_CHECK(_suite,
                      ( (d_desc_replay(&state,
-                                      &COUNTING,
+                                      &counting,
                                       &levels) ==
                         0) &&
                        (levels == 0) ));
@@ -836,7 +842,7 @@ d_tests_desc_machines_options(
 
     (void)d_test_suite_test(_suite,
                             "describing as the options say");
-    d_tests_box_fill(&box);
+    d_internal_tests_box_fill(&box);
 
     D_TEST_CHECK(
         _suite,
@@ -849,28 +855,28 @@ d_tests_desc_machines_options(
                                  &dj_desc_type_dj_tests_box,
                                  &box,
                                  0u) == -1) &&
-                   (d_desc_write(d_tests_out_init(&out),
+                   (d_desc_write(d_internal_tests_out_init(&out),
                                  NULL,
                                  &box,
                                  0u) == -1) ));
 
 #if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT && D_TESTS_BOX_FACTS
     D_TEST_CHECK(_suite,
-                 d_desc_write(d_tests_out_init(&out),
+                 d_desc_write(d_internal_tests_out_init(&out),
                               &dj_desc_type_dj_tests_box,
                               &box,
                               D_DESC_CHOICE_OPTION) == 0);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "A box with 2 items\n"));
+                 d_internal_tests_out_is(&out,
+                                         "A box with 2 items\n"));
     D_TEST_CHECK(_suite,
-                 d_desc_write(d_tests_out_init(&out),
+                 d_desc_write(d_internal_tests_out_init(&out),
                               &dj_desc_type_dj_tests_box,
                               &box,
                               D_DESC_STYLE_FACTS) == 0);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_REPORT));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_REPORT));
 
 #if (D_CFG_DESC_SCOPES >= 2)
     // the box's own scope: JSON, as facts
@@ -886,56 +892,57 @@ d_tests_desc_machines_options(
                     D_DESC_FORMAT_JSON) &&
                    (d_desc_option_format(NULL) ==
                     D_DESC_FORMAT_TEXT) ));
-    (void)d_desc_write(d_tests_out_init(&out),
+    (void)d_desc_write(d_internal_tests_out_init(&out),
                        &dj_desc_type_dj_tests_box,
                        &box,
                        D_DESC_CHOICE_OPTION);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                D_TESTS_BOX_JSON "\n"));
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_BOX_JSON "\n"));
 #endif
     D_TEST_CHECK(_suite,
                  !d_option_env_put(d_desc_djin(),
                                    "format=yaml").is_ok);
 
     // the form: facts by default, text when asked, the other when absent
-    (void)d_desc_write_with(d_tests_out_init(&out),
+    (void)d_desc_write_with(d_internal_tests_out_init(&out),
                             NULL,
-                            d_tests_box_contents,
-                            d_tests_box_words,
+                            d_internal_tests_box_contents,
+                            d_internal_tests_box_words,
                             &box);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "items:\n  0                 nail\n"
-                                "  1                 screw \"x\"\n"));
+                 d_internal_tests_out_is(&out,
+                                         "items:\n  0                 nail\n"
+                                         "  1                 screw \"x\"\n"));
 #if D_CFG_DESC_TEXT
     D_TEST_CHECK(_suite,
                  d_option_env_put(d_desc_djin(),
                                   "form=text").is_ok);
-    (void)d_desc_write_with(d_tests_out_init(&out),
+    (void)d_desc_write_with(d_internal_tests_out_init(&out),
                             NULL,
-                            d_tests_box_contents,
-                            d_tests_box_words,
+                            d_internal_tests_box_contents,
+                            d_internal_tests_box_words,
                             &box);
-    D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
+    D_TEST_CHECK(
+        _suite,
+        d_internal_tests_out_is(&out,
                                 "He said \"hi\"\n\tthen \xC3\xA9t\xC3\xA9.\n"));
-    (void)d_desc_write_with(d_tests_out_init(&out),
+    (void)d_desc_write_with(d_internal_tests_out_init(&out),
                             NULL,
-                            d_tests_box_contents,
+                            d_internal_tests_box_contents,
                             NULL,
                             &box);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "items:\n  0                 nail\n"
-                                "  1                 screw \"x\"\n"));
+                 d_internal_tests_out_is(&out,
+                                         "items:\n  0                 nail\n"
+                                         "  1                 screw \"x\"\n"));
 #else
     D_TEST_CHECK(_suite,
                  !d_option_env_put(d_desc_djin(),
                                    "form=text").is_ok);
 #endif
     D_TEST_CHECK(_suite,
-                 d_desc_write_with(d_tests_out_init(&out),
+                 d_desc_write_with(d_internal_tests_out_init(&out),
                                    NULL,
                                    NULL,
                                    NULL,
@@ -950,12 +957,13 @@ d_tests_desc_machines_options(
     if (setlocale(LC_NUMERIC,
                   "de_DE.UTF-8") != NULL)
     {
-        (void)d_desc_write(d_tests_out_init(&out),
+        (void)d_desc_write(d_internal_tests_out_init(&out),
                            &dj_desc_type_dj_tests_box,
                            &box,
                            D_DESC_STYLE_UNITS);
-        D_TEST_CHECK(_suite,
-                     d_tests_out_is(&out,
+        D_TEST_CHECK(
+            _suite,
+            d_internal_tests_out_is(&out,
                                     "A box with 2 items. Its ratio is 0.5.\n"));
         (void)setlocale(LC_NUMERIC,
                         "C");
@@ -998,10 +1006,10 @@ d_tests_desc_machines_shape(
 
     (void)d_test_suite_test(_suite,
                             "a JSON shape, and JSON's options");
-    d_tests_box_fill(&box);
+    d_internal_tests_box_fill(&box);
 
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_json_shape(&state,
                       "t.box/1");
@@ -1013,7 +1021,7 @@ d_tests_desc_machines_shape(
                            &box);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "{\"format\":\"t.box/1\",\"type\":\"box\",\"count\":2,"
             "\"name\":\"crate a\",\"ratio\":0.5,\"items\":{\"0\":\"nail\","
@@ -1021,7 +1029,7 @@ d_tests_desc_machines_shape(
 
     // bare: the caller writes the object, and any shape with it
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      D_DESC_JSON_BARE);
     d_desc_json_shape(&state,
                       "t.box/1");
@@ -1037,14 +1045,14 @@ d_tests_desc_machines_shape(
                       0u,
                       0u);
     D_TEST_CHECK(_suite,
-                 d_tests_out_is(&out,
-                                "\"a\":1"));
+                 d_internal_tests_out_is(&out,
+                                         "\"a\":1"));
 
 #if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT
     // text has no shape member
     D_TEST_CHECK(_suite,
                  d_desc_output_init(&output,
-                                    d_tests_out_init(&out),
+                                    d_internal_tests_out_init(&out),
                                     NULL,
                                     D_DESC_FORMAT_TEXT,
                                     0u)
@@ -1064,17 +1072,18 @@ d_tests_desc_machines_shape(
                  ( (d_desc_option_json_integers(NULL) == 1u) &&
                    (d_desc_option_json_nonfinite(NULL) == 0u) ));
     D_TEST_CHECK(_suite,
-                 d_desc_write_shaped(d_tests_out_init(&out),
+                 d_desc_write_shaped(d_internal_tests_out_init(&out),
                                      NULL,
-                                     d_tests_box_contents,
+                                     d_internal_tests_box_contents,
                                      NULL,
                                      &box,
                                      "t.box/1") == 0);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(&out,
-                       "{\"format\":\"t.box/1\",\"items\":{\"0\":\"nail\","
-                       "\"1\":\"screw \\\"x\\\"\"}}\n"));
+        d_internal_tests_out_is(
+            &out,
+            "{\"format\":\"t.box/1\",\"items\":{\"0\":\"nail\","
+            "\"1\":\"screw \\\"x\\\"\"}}\n"));
     D_TEST_CHECK(_suite,
                  ( (d_option_env_put(d_desc_djin(),
                                      "json_nonfinite=string").is_ok) &&
@@ -1082,7 +1091,7 @@ d_tests_desc_machines_shape(
                                       "json_nonfinite=zero").is_ok) ));
     D_TEST_CHECK(_suite,
                  d_desc_output_init(&output,
-                                    d_tests_out_init(&out),
+                                    d_internal_tests_out_init(&out),
                                     NULL,
                                     D_DESC_CHOICE_OPTION,
                                     0u)
@@ -1115,7 +1124,7 @@ d_tests_desc_machines_shape(
  */
 static
 struct dj_ostream*
-d_tests_desc_machines_utf8_fact(
+d_internal_tests_desc_machines_utf8_fact(
     struct dj_tests_out*       _out,
     struct dj_desc_json_state* _state,
     uint32_t                   _flags,
@@ -1123,7 +1132,7 @@ d_tests_desc_machines_utf8_fact(
 )
 {
     struct dj_desc_sink sink = { 0 };
-    struct dj_ostream*  os = d_tests_out_init(_out);
+    struct dj_ostream*  os = d_internal_tests_out_init(_out);
 
     (void)d_ostream_set_utf8(os,
                              _stream);
@@ -1173,41 +1182,41 @@ d_tests_desc_machines_utf8(
 
     // the machine's own switch wins over the stream's
     struct dj_ostream* os =
-        d_tests_desc_machines_utf8_fact(&out,
-                                        &state,
-                                        D_DESC_JSON_UTF8_REPLACE,
-                                        D_OSTREAM_UTF8_REFUSE);
+        d_internal_tests_desc_machines_utf8_fact(&out,
+                                                 &state,
+                                                 D_DESC_JSON_UTF8_REPLACE,
+                                                 D_OSTREAM_UTF8_REFUSE);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_out_is(&out,
-                                   "\"a\":\"x\xEF\xBF\xBDy\"")) &&
+                 ( (d_internal_tests_out_is(&out,
+                                            "\"a\":\"x\xEF\xBF\xBDy\"")) &&
                    (d_ostream_is_ok(os)) ));
-    os = d_tests_desc_machines_utf8_fact(&out,
-                                         &state,
-                                         D_DESC_JSON_UTF8_REFUSE,
-                                         D_OSTREAM_UTF8_REPLACE);
+    os = d_internal_tests_desc_machines_utf8_fact(&out,
+                                                  &state,
+                                                  D_DESC_JSON_UTF8_REFUSE,
+                                                  D_OSTREAM_UTF8_REPLACE);
     D_TEST_CHECK(_suite,
                  ( (d_ostream_status(os) == (int32_t)D_OSTREAM_INVALID) &&
                    (d_ostream_last_errno(os) == EILSEQ) ));
 
     // with neither, the stream's
-    os = d_tests_desc_machines_utf8_fact(&out,
-                                         &state,
-                                         0u,
-                                         D_OSTREAM_UTF8_REPLACE);
+    os = d_internal_tests_desc_machines_utf8_fact(&out,
+                                                  &state,
+                                                  0u,
+                                                  D_OSTREAM_UTF8_REPLACE);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_out_is(&out,
-                                   "\"a\":\"x\xEF\xBF\xBDy\"")) &&
+                 ( (d_internal_tests_out_is(&out,
+                                            "\"a\":\"x\xEF\xBF\xBDy\"")) &&
                    (d_ostream_is_ok(os)) ));
-    os = d_tests_desc_machines_utf8_fact(&out,
-                                         &state,
-                                         0u,
-                                         D_OSTREAM_UTF8_REFUSE);
+    os = d_internal_tests_desc_machines_utf8_fact(&out,
+                                                  &state,
+                                                  0u,
+                                                  D_OSTREAM_UTF8_REFUSE);
     D_TEST_CHECK(_suite,
                  d_ostream_is_ok(os) == 0);
 
 #if D_CFG_DESC_TEXT
     // words in pieces: replaced, or a refusal that fails the stream
-    os = d_tests_out_init(&out);
+    os = d_internal_tests_out_init(&out);
     d_desc_json_init(&state,
                      os,
                      D_DESC_JSON_BARE | D_DESC_JSON_UTF8_REPLACE);
@@ -1216,10 +1225,10 @@ d_tests_desc_machines_utf8(
                                       "x\xFFy",
                                       3u);
     D_TEST_CHECK(_suite,
-                 ( (d_tests_out_is(&out,
-                                   "\"text\":\"x\xEF\xBF\xBDy")) &&
+                 ( (d_internal_tests_out_is(&out,
+                                            "\"text\":\"x\xEF\xBF\xBDy")) &&
                    (d_ostream_is_ok(os)) ));
-    os = d_tests_out_init(&out);
+    os = d_internal_tests_out_init(&out);
     (void)d_ostream_set_utf8(os,
                              D_OSTREAM_UTF8_REFUSE);
     d_desc_json_init(&state,
@@ -1246,7 +1255,7 @@ d_tests_desc_machines_utf8(
                                       "json_utf8=escape").is_ok) ));
     D_TEST_CHECK(_suite,
                  d_desc_output_init(&output,
-                                    d_tests_out_init(&out),
+                                    d_internal_tests_out_init(&out),
                                     NULL,
                                     D_DESC_CHOICE_OPTION,
                                     0u)
@@ -1258,7 +1267,7 @@ d_tests_desc_machines_utf8(
                                   "json_utf8=replace").is_ok);
     D_TEST_CHECK(_suite,
                  d_desc_output_init(&output,
-                                    d_tests_out_init(&out),
+                                    d_internal_tests_out_init(&out),
                                     NULL,
                                     D_DESC_CHOICE_OPTION,
                                     0u)
@@ -1298,24 +1307,24 @@ d_tests_desc_machines_frame(
 {
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS &&      \
     RE_STD_HAS_INT64
-    static const struct dj_option_env_name MODES[] =
+    static const struct dj_option_env_name modes[] =
     {
         { "fast", 1 }, { "safe", 2 }
     };
-    static const struct dj_option_env_name UNBOUNDED[] =
+    static const struct dj_option_env_name unbounded[] =
     {
         { "unbounded", -1 }
     };
-    static const struct dj_option_env_var ROWS[] =
+    static const struct dj_option_env_var rows[] =
     {
         D_OPTION_ENV_INT_RANGE_NAMED("depth",
                                      5,
                                      1,
                                      9,
-                                     UNBOUNDED,
+                                     unbounded,
                                      "how deep"),
         D_OPTION_ENV_FLAGS("mode",
-                           MODES,
+                           modes,
                            2,
                            NULL),
         D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT,
@@ -1334,7 +1343,7 @@ d_tests_desc_machines_frame(
                                   NULL,
                                   D_OPTION_ENV_REFUSES_CALLER)
     };
-    static const char* const SCOPES[] = { "inner" };
+    static const char* const scopes[] = { "inner" };
     D_OPTION_ENV_DECLARE(dj_tests_frame_storage,
                          16u,
                          3u,
@@ -1351,10 +1360,10 @@ d_tests_desc_machines_frame(
                             storage);
     D_TEST_CHECK(_suite,
                  ( (d_option_env_declare_all(&env,
-                                             ROWS,
+                                             rows,
                                              3u).is_ok) &&
                    (d_option_env_set_scopes(&env,
-                                            SCOPES,
+                                            scopes,
                                             1u).is_ok) ));
     D_TEST_CHECK(_suite,
                  ( (d_option_env_assign_from(&env,
@@ -1370,7 +1379,7 @@ d_tests_desc_machines_frame(
                                      "inner.depth=unbounded").is_ok) ));
 
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -1383,7 +1392,7 @@ d_tests_desc_machines_frame(
     d_desc_json_machine()->end(&state);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "{\"depth\":{\"value\":7,\"source\":\"file\",\"default\":5,"
             "\"kind\":\"int\",\"help\":\"how deep\"},"
@@ -1395,7 +1404,7 @@ d_tests_desc_machines_frame(
 
     // what it accepts, its layers, and the scope's own
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -1424,7 +1433,7 @@ d_tests_desc_machines_frame(
 
     // the state layer alone: the values
     d_desc_json_init(&state,
-                     d_tests_out_init(&out),
+                     d_internal_tests_out_init(&out),
                      0u);
     d_desc_sink_init(&sink,
                      d_desc_json_machine(),
@@ -1437,14 +1446,14 @@ d_tests_desc_machines_frame(
     d_desc_json_machine()->end(&state);
     D_TEST_CHECK(
         _suite,
-        d_tests_out_is(
+        d_internal_tests_out_is(
             &out,
             "{\"depth\":{\"value\":7},\"mode\":{\"value\":{\"fast\":true,"
             "\"safe\":true}},\"plugin_search\":{\"value\":\"/usr/lib\"}}"));
 
     // the describer form, and null arguments
     D_TEST_CHECK(_suite,
-                 d_desc_write_with(d_tests_out_init(&out),
+                 d_desc_write_with(d_internal_tests_out_init(&out),
                                    NULL,
                                    d_option_env_describer,
                                    NULL,

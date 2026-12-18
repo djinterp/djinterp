@@ -103,7 +103,7 @@ struct dj_desc_chart;
  * @return The memory, or NULL when the arena cannot meet the request.
  */
 void*
-d_desc_arena_get(
+d_desc_internal_arena_get(
     struct dj_arena* _arena,
     size_t           _size
 );
@@ -117,7 +117,7 @@ d_desc_arena_get(
  * @return The copy, or NULL when the arena cannot meet the request.
  */
 char*
-d_desc_arena_text(
+d_desc_internal_arena_text(
     struct dj_arena* _arena,
     const char*      _text,
     size_t           _size
@@ -192,7 +192,7 @@ struct dj_desc_token
  * @return The suffix's length, or 0 for none.
  */
 size_t
-d_desc_ordinal_suffix(
+d_desc_internal_ordinal_suffix(
     const struct dj_desc_language* _language,
     const char*                    _text,
     size_t                         _size
@@ -215,7 +215,7 @@ d_desc_ordinal_suffix(
  * @return How many, _capacity + 1 when there are more, or 0 for no memory.
  */
 size_t
-d_desc_tokenize(
+d_desc_internal_tokenize(
     struct dj_desc*       _session,
     const char*           _text,
     size_t                _size,
@@ -231,7 +231,7 @@ d_desc_tokenize(
 // the ligature oe; any other character is its own case.
 
 // D_DESC_SPACE_SHOWN
-//   constant: a space that shows between two words (d_desc_space_at).
+//   constant: a space that shows between two words (d_desc_internal_space_at).
 #define D_DESC_SPACE_SHOWN   0x1u
 
 // D_DESC_NOT_UTF8
@@ -249,7 +249,7 @@ d_desc_tokenize(
  * @return Its bytes, or 0 past the end.
  */
 size_t
-d_desc_char_at(
+d_desc_internal_char_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -257,15 +257,15 @@ d_desc_char_at(
 );
 
 /**
- * @brief Where the character before _text[_at] begins, as d_desc_char_at
- *        walks forward.
+ * @brief Where the character before _text[_at] begins, as
+ *        d_desc_internal_char_at walks forward.
  *
  * @param[in] _text  the text.
  * @param[in] _at    a character's first byte.
  * @return Its first byte, or 0 at the start.
  */
 size_t
-d_desc_char_before(
+d_desc_internal_char_before(
     const char* _text,
     size_t      _at
 );
@@ -281,7 +281,7 @@ d_desc_char_before(
  *         that are not UTF-8.
  */
 size_t
-d_desc_letter_at(
+d_desc_internal_letter_at(
     const char* _text,
     size_t      _size,
     size_t      _at
@@ -299,7 +299,7 @@ d_desc_letter_at(
  * @return Its length, or 0 for none.
  */
 size_t
-d_desc_space_at(
+d_desc_internal_space_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -317,7 +317,7 @@ d_desc_space_at(
  * @return Its length, or 0 for none.
  */
 size_t
-d_desc_group_at(
+d_desc_internal_group_at(
     const char* _text,
     size_t      _size,
     size_t      _at,
@@ -331,7 +331,7 @@ d_desc_group_at(
  * @return Its lower case; any other code point is its own.
  */
 uint32_t
-d_desc_lower_code(
+d_desc_internal_lower_code(
     uint32_t _code
 );
 
@@ -342,7 +342,7 @@ d_desc_lower_code(
  * @return Its upper case; any other code point is its own.
  */
 uint32_t
-d_desc_upper_code(
+d_desc_internal_upper_code(
     uint32_t _code
 );
 
@@ -353,20 +353,20 @@ d_desc_upper_code(
  * @return Its small letter; any other byte is its own.
  */
 char
-d_desc_lower(
+d_desc_internal_lower(
     char _c
 );
 
 /**
  * @brief Writes a text lower-cased a character at a time, as
- *        d_desc_lower_code cases, each character as long as before.
+ *        d_desc_internal_lower_code cases, each character as long as before.
  *
  * @param[in]  _text  the text.
  * @param[in]  _size  its size in bytes.
  * @param[out] _out   _size bytes; may be _text.
  */
 void
-d_desc_fold(
+d_desc_internal_fold(
     const char* _text,
     size_t      _size,
     char*       _out
@@ -374,14 +374,14 @@ d_desc_fold(
 
 /**
  * @brief Whether two terminated words are one, case ignored as
- *        d_desc_lower_code cases.
+ *        d_desc_internal_lower_code cases.
  *
  * @param[in] _a  the first.
  * @param[in] _b  the second.
  * @return 1 when they are, else 0.
  */
 int
-d_desc_same_word(
+d_desc_internal_same_word(
     const char* _a,
     const char* _b
 );
@@ -401,7 +401,7 @@ d_desc_same_word(
  * @return The distance, or _most + 1 when it is past _most.
  */
 unsigned
-d_desc_distance(
+d_desc_internal_distance(
     const char* _a,
     size_t      _a_size,
     const char* _b,
@@ -419,7 +419,7 @@ d_desc_distance(
  * @return The hash.
  */
 uint64_t
-d_desc_fnv(
+d_desc_internal_fnv(
     const char* _text,
     size_t      _size,
     uint64_t    _hash
@@ -447,7 +447,7 @@ d_desc_fnv(
  *         than 18 digits.
  */
 int
-d_desc_number_digits(
+d_desc_internal_number_digits(
     const char*            _text,
     size_t                 _size,
     const char*            _group,
@@ -468,7 +468,7 @@ d_desc_number_digits(
  * @return The bytes the text needs, the NUL aside, as snprintf counts them.
  */
 size_t
-d_desc_number_write_digits(
+d_desc_internal_number_write_digits(
     const struct dj_desc_number* _value,
     const char*                  _group,
     const char*                  _decimal,
@@ -485,7 +485,7 @@ d_desc_number_write_digits(
  * @return 0, or -1 for a fraction or an integer past 64 bits.
  */
 int
-d_desc_number_integer(
+d_desc_internal_number_integer(
     const struct dj_desc_number* _value,
     int64_t*                     _out
 );
@@ -501,7 +501,7 @@ d_desc_number_integer(
  *         cannot be had.
  */
 char*
-d_desc_join_lines(
+d_desc_internal_join_lines(
     const char* const* _lines,
     size_t*            _size
 );
@@ -571,7 +571,7 @@ struct dj_desc_lexicon
  * @return The entry, or NULL for none.
  */
 const struct dj_desc_entry*
-d_desc_lexicon_find_own(
+d_desc_internal_lexicon_find_own(
     const struct dj_desc_lexicon* _lexicon,
     const char*                   _lemma,
     unsigned                      _category
@@ -593,7 +593,7 @@ d_desc_lexicon_find_own(
  * @return The form, or NULL when the pack lists none.
  */
 const struct dj_desc_form_spec*
-d_desc_form_spec(
+d_desc_internal_form_spec(
     const struct dj_desc_language* _language,
     unsigned                       _category,
     unsigned                       _form
@@ -610,7 +610,7 @@ d_desc_form_spec(
  * @return The form, or NULL when the pack lists none.
  */
 const struct dj_desc_form_spec*
-d_desc_form_named(
+d_desc_internal_form_named(
     const struct dj_desc_language* _language,
     unsigned                       _category,
     const char*                    _name,
@@ -627,7 +627,7 @@ d_desc_form_named(
  * @return The features.
  */
 dj_desc_features
-d_desc_form_features(
+d_desc_internal_form_features(
     const struct dj_desc_language* _language,
     const struct dj_desc_entry*    _entry,
     unsigned                       _form
@@ -647,7 +647,7 @@ d_desc_form_features(
  * @return The form, or 0 when none agrees.
  */
 unsigned
-d_desc_form_choose(
+d_desc_internal_form_choose(
     const struct dj_desc_language* _language,
     const struct dj_desc_entry*    _entry,
     dj_desc_features               _wanted
@@ -666,7 +666,7 @@ d_desc_form_choose(
  *         text for a form its category does not have.
  */
 size_t
-d_desc_entry_form(
+d_desc_internal_entry_form(
     const struct dj_desc_language* _language,
     const struct dj_desc_entry*    _entry,
     unsigned                       _form,
@@ -683,7 +683,7 @@ d_desc_entry_form(
  * @return Its name; "" for 0 and past the last.
  */
 const char*
-d_desc_category_name(
+d_desc_internal_category_name(
     unsigned _category
 );
 
@@ -695,7 +695,7 @@ d_desc_category_name(
  * @return The category, or 0 for none.
  */
 unsigned
-d_desc_category_find(
+d_desc_internal_category_find(
     const char* _name,
     size_t      _size
 );
@@ -949,10 +949,10 @@ struct dj_desc_construction
 // dj_desc_expect
 //   struct: a conflict a grammar declares it expects (DS3 A): "expect A B on
 // W... # why", or "expect A shift on W...". A and B are each a construction's
-// name or a piece, which step 4's frontend makes a rule of, by the piece's
-// name (d_desc_piece_name: [that], {many PRE}); the words are terminals, as
-// the report names them (d_desc_terminal_name). Step 4's frontend checks
-// them against the tables (desc_lr.c).
+// name or a piece, which step 4's frontend makes a rule of, by the piece's name
+// (d_desc_internal_piece_name: [that], {many PRE}); the words are terminals, as
+// the report names them (d_desc_internal_terminal_name). Step 4's frontend
+// checks them against the tables (desc_lr.c).
 struct dj_desc_expect
 {
     uint32_t   first;       // a symbol: a name, or a piece's name
@@ -1021,7 +1021,7 @@ struct dj_desc_grammar
  * @return Its id, or -1 past D_DESC_CATEGORIES_MOST.
  */
 int
-d_desc_grammar_category(
+d_desc_internal_grammar_category(
     struct dj_desc* _session,
     const char*     _name,
     size_t          _size
@@ -1049,7 +1049,7 @@ d_desc_grammar_category(
  *         terminal.
  */
 size_t
-d_desc_terminal_name(
+d_desc_internal_terminal_name(
     const struct dj_desc*      _session,
     const struct dj_desc_elem* _e,
     char*                      _out,
@@ -1073,7 +1073,7 @@ d_desc_terminal_name(
  * @return Its length, as snprintf counts it.
  */
 size_t
-d_desc_piece_name(
+d_desc_internal_piece_name(
     const struct dj_desc* _session,
     size_t                _index,
     char*                 _out,
@@ -1089,7 +1089,7 @@ d_desc_piece_name(
  * @return The element after it.
  */
 size_t
-d_desc_piece_end(
+d_desc_internal_piece_end(
     const struct dj_desc_grammar* _grammar,
     size_t                        _index
 );
@@ -1111,7 +1111,7 @@ struct dj_desc_lr;
  *         desc did not make.
  */
 const struct dj_desc_elem*
-d_desc_lr_terminal_elem(
+d_desc_internal_lr_terminal_elem(
     const struct dj_desc_lr* _lr,
     uint32_t                 _terminal
 );
@@ -1125,14 +1125,14 @@ d_desc_lr_terminal_elem(
  *         not a piece's.
  */
 const struct dj_desc_elem*
-d_desc_lr_piece_elem(
+d_desc_internal_lr_piece_elem(
     const struct dj_desc_lr* _lr,
     uint32_t                 _handle
 );
 
 // 4.7    A pack's grammar
 //------------------------------------------------------------------------------
-//   a pack's grammar, as d_desc_compose adds it (desc_grammar.c): its
+//   a pack's grammar, as d_desc_internal_compose adds it (desc_grammar.c): its
 // constructions named by the pack, each in a category it may use.
 
 // dj_desc_scope
@@ -1165,7 +1165,7 @@ struct dj_desc_scope
  *         and nothing more, or one that reads no words.
  */
 int
-d_desc_grammar_scoped(
+d_desc_internal_grammar_scoped(
     struct dj_desc*             _session,
     const char*                 _text,
     size_t                      _size,
@@ -1327,7 +1327,7 @@ struct dj_desc_refusal
  *       complement twice, a preposition twice, or more than D_DESC_FRAME_MARKS
  *       phrases, or is longer than D_DESC_FRAME_TEXT, is refused. A lexicon
  *       holds its frames to its own limit as it reads them
- *       (d_desc_frame_phrases).
+ *       (d_desc_internal_frame_phrases).
  *
  * @param[in]  _text   the frame.
  * @param[in]  _size   its size in bytes.
@@ -1338,7 +1338,7 @@ struct dj_desc_refusal
  * @return 0, or -1 when it is no frame.
  */
 int
-d_desc_frame_read(
+d_desc_internal_frame_read(
     const char*           _text,
     size_t                _size,
     struct dj_desc_frame* _frame
@@ -1354,22 +1354,22 @@ d_desc_frame_read(
  * @return the count.
  */
 size_t
-d_desc_frame_phrases(
+d_desc_internal_frame_phrases(
     const char* _text,
     size_t      _size
 );
 
 /**
  * @brief Plans a construction for its verb's frames: where its meaning says a
- *        clause, the verb's own (d_desc_frames_fit), and which slots read its
- *        phrases, those that take the category ARG or PP.
+ *        clause, the verb's own (d_desc_internal_frames_fit), and which slots
+ *        read its phrases, those that take the category ARG or PP.
  *
  * @param[in,out] _session  the session: its grammar and symbols.
  * @param[in,out] _x        the construction, its pattern and meaning made:
  *                          its clause and phrases are set.
  */
 void
-d_desc_frames_plan(
+d_desc_internal_frames_plan(
     struct dj_desc*              _session,
     struct dj_desc_construction* _x
 );
@@ -1384,7 +1384,7 @@ d_desc_frames_plan(
  * @return 1 when it has, else 0.
  */
 int
-d_desc_frames_has(
+d_desc_internal_frames_has(
     struct dj_desc* _session,
     const char*     _lemma
 );
@@ -1408,7 +1408,7 @@ d_desc_frames_has(
  *         spent.
  */
 int
-d_desc_frames_fit(
+d_desc_internal_frames_fit(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term* const*  _slots,
@@ -1431,7 +1431,7 @@ d_desc_frames_fit(
  *         scratch is spent.
  */
 const struct dj_desc_term*
-d_desc_frames_unmap(
+d_desc_internal_frames_unmap(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term*         _term
@@ -1452,7 +1452,7 @@ d_desc_frames_unmap(
  * @return The term, or NULL when the arena cannot meet it.
  */
 struct dj_desc_term*
-d_desc_term_new(
+d_desc_internal_term_new(
     struct dj_arena* _arena,
     unsigned         _kind
 );
@@ -1467,7 +1467,7 @@ d_desc_term_new(
  *         stays in the arena.
  */
 const struct dj_desc_term*
-d_desc_term_copy(
+d_desc_internal_term_copy(
     struct dj_arena*           _arena,
     const struct dj_desc_term* _term
 );
@@ -1483,7 +1483,7 @@ d_desc_term_copy(
  * @return The term, or NULL for a text that is not one term.
  */
 const struct dj_desc_term*
-d_desc_term_parse(
+d_desc_internal_term_parse(
     struct dj_desc*  _session,
     struct dj_arena* _arena,
     const char*      _text,
@@ -1544,7 +1544,7 @@ struct dj_desc_calc;
  * @return The operator, or NULL for none.
  */
 const struct dj_desc_calc_op*
-d_desc_calc_op(
+d_desc_internal_calc_op(
     const char* _sense
 );
 
@@ -1556,7 +1556,7 @@ d_desc_calc_op(
  * @return The operator, or NULL for a head no sum has.
  */
 const struct dj_desc_calc_op*
-d_desc_calc_head(
+d_desc_internal_calc_head(
     const char* _head
 );
 
@@ -1568,7 +1568,7 @@ d_desc_calc_head(
  * @return The words, or NULL where no lexicon has them.
  */
 const char*
-d_desc_calc_words(
+d_desc_internal_calc_words(
     const struct dj_desc* _session,
     const char*           _sense
 );
@@ -1585,7 +1585,7 @@ d_desc_calc_words(
  *         a number the slot reads already, or a spent scratch.
  */
 const struct dj_desc_term*
-d_desc_calc_read(
+d_desc_internal_calc_read(
     struct dj_desc*       _session,
     struct dj_desc_chart* _chart,
     size_t                _at,
@@ -1598,7 +1598,7 @@ d_desc_calc_read(
  * @param[in,out] _session  the session.
  */
 void
-d_desc_calc_free(
+d_desc_internal_calc_free(
     struct dj_desc* _session
 );
 
@@ -1612,7 +1612,7 @@ d_desc_calc_free(
  * @return 0 one, 1 more than one, 2 not known.
  */
 unsigned
-d_desc_plural(
+d_desc_internal_plural(
     const struct dj_desc*      _session,
     const struct dj_desc_term* _term
 );
@@ -1769,7 +1769,7 @@ struct dj_desc_chart
  * @return 0, or -1 when the scratch is spent.
  */
 int
-d_desc_chart_open(
+d_desc_internal_chart_open(
     struct dj_desc*             _session,
     struct dj_desc_chart*       _chart,
     const struct dj_desc_token* _tokens,
@@ -1786,7 +1786,7 @@ d_desc_chart_open(
  * @return The readings, copies in the scratch, or NULL for none.
  */
 struct dj_desc_result*
-d_desc_chart_read(
+d_desc_internal_chart_read(
     struct dj_desc*       _session,
     struct dj_desc_chart* _chart,
     uint32_t              _category
@@ -1807,7 +1807,7 @@ d_desc_chart_read(
  * @return The token's spot; found once a chart.
  */
 const struct dj_desc_spot*
-d_desc_spot(
+d_desc_internal_spot(
     struct dj_desc*       _session,
     struct dj_desc_chart* _chart,
     size_t                _at
@@ -1827,7 +1827,7 @@ d_desc_spot(
  * @return 1 when it is such a word, else 0.
  */
 int
-d_desc_function_word(
+d_desc_internal_function_word(
     const struct dj_desc_entry* _entry
 );
 
@@ -1842,7 +1842,7 @@ d_desc_function_word(
  * @return The tokens it takes, 0 for none.
  */
 size_t
-d_desc_read_number(
+d_desc_internal_read_number(
     struct dj_desc*             _session,
     struct dj_desc_chart*       _chart,
     size_t                      _at,
@@ -1892,7 +1892,7 @@ d_desc_read_number(
 // D_DESC_PIECE_EMPTY
 //   constant: a construction that read no words: handle its number, kids its
 // pieces, and no result, since an empty reading has no token to stand at: it
-// is read where it is used (d_desc_read_empty).
+// is read where it is used (d_desc_internal_read_empty).
 #define D_DESC_PIECE_EMPTY    9u
 
 // D_DESC_PIECE_NOWHERE
@@ -1935,7 +1935,7 @@ struct dj_desc_piece
  * @return The readings, or NULL for none and for a slot of a category.
  */
 struct dj_desc_result*
-d_desc_read_slot(
+d_desc_internal_read_slot(
     struct dj_desc*            _session,
     struct dj_desc_chart*      _chart,
     const struct dj_desc_elem* _e,
@@ -1955,7 +1955,7 @@ d_desc_read_slot(
  * @return How many.
  */
 size_t
-d_desc_read_lemma(
+d_desc_internal_read_lemma(
     struct dj_desc*            _session,
     struct dj_desc_chart*      _chart,
     const struct dj_desc_elem* _e,
@@ -1978,7 +1978,7 @@ d_desc_read_lemma(
  * @param[in]     _at       the token.
  */
 void
-d_desc_read_expect(
+d_desc_internal_read_expect(
     struct dj_desc*            _session,
     struct dj_desc_chart*      _chart,
     const struct dj_desc_elem* _e,
@@ -2017,7 +2017,7 @@ struct dj_desc_into
  *         read the pieces so.
  */
 int
-d_desc_read_expect_after(
+d_desc_internal_read_expect_after(
     struct dj_desc*                    _session,
     struct dj_desc_chart*              _chart,
     const struct dj_desc_construction* _x,
@@ -2050,7 +2050,7 @@ d_desc_read_expect_after(
  * @return The result, or NULL when the reader would not read it so.
  */
 struct dj_desc_result*
-d_desc_read_empty(
+d_desc_internal_read_empty(
     struct dj_desc*             _session,
     struct dj_desc_chart*       _chart,
     const struct dj_desc_piece* _piece,
@@ -2072,7 +2072,7 @@ d_desc_read_empty(
  * @return The result, or NULL.
  */
 struct dj_desc_result*
-d_desc_read_construction(
+d_desc_internal_read_construction(
     struct dj_desc*                    _session,
     struct dj_desc_chart*              _chart,
     const struct dj_desc_construction* _x,
@@ -2095,7 +2095,7 @@ d_desc_read_construction(
  * @return The result, or NULL.
  */
 struct dj_desc_result*
-d_desc_read_list(
+d_desc_internal_read_list(
     struct dj_desc*              _session,
     struct dj_desc_chart*        _chart,
     const struct dj_desc_elem*   _e,
@@ -2117,7 +2117,7 @@ d_desc_read_list(
  * @return The result, or NULL.
  */
 struct dj_desc_result*
-d_desc_read_join(
+d_desc_internal_read_join(
     struct dj_desc*              _session,
     struct dj_desc_chart*        _chart,
     size_t                       _at,
@@ -2137,7 +2137,7 @@ d_desc_read_join(
  * @return The result, or NULL.
  */
 struct dj_desc_result*
-d_desc_read_run(
+d_desc_internal_read_run(
     struct dj_desc*              _session,
     struct dj_desc_chart*        _chart,
     size_t                       _at,
@@ -2149,9 +2149,9 @@ d_desc_read_run(
 //------------------------------------------------------------------------------
 // dj_desc_stop
 //   struct: where step 5's parser stopped when nothing read, as the chart
-// reader keeps it for the message: the furthest token the parse was alive
-// at, and what could have come there (d_desc_read_expect's, in the order of
-// the grammar's terminals), for the session to write as it writes the chart
+// reader keeps it for the message: the furthest token the parse was alive at,
+// and what could have come there (d_desc_internal_read_expect's, in the order
+// of the grammar's terminals), for the session to write as it writes the chart
 // reader's (DS8 A); and what a verb's frames refused last (4.8).
 struct dj_desc_stop
 {
@@ -2189,7 +2189,7 @@ struct dj_desc_glr;
  *         D_DESC_NO_MEMORY or D_DESC_BAD_TEXT.
  */
 int
-d_desc_glr_read(
+d_desc_internal_glr_read(
     struct dj_desc*             _session,
     const struct dj_desc_token* _tokens,
     size_t                      _count,
@@ -2205,7 +2205,7 @@ d_desc_glr_read(
  * @param[in] _glr  the parser; may be NULL.
  */
 void
-d_desc_glr_free(
+d_desc_internal_glr_free(
     struct dj_desc_glr* _glr
 );
 
@@ -2215,7 +2215,7 @@ d_desc_glr_free(
  * @param[in,out] _session  the session: it keeps none after.
  */
 void
-d_desc_parsers_free(
+d_desc_internal_parsers_free(
     struct dj_desc* _session
 );
 
@@ -2309,11 +2309,11 @@ struct dj_desc
     struct dj_desc_glr*              glr;
     // what it reads sums with, made at its first (desc_calc.c)
     struct dj_desc_calc*             calc;
-    // a reading's parts, as d_desc_reading_parts finds them, before it
+    // a reading's parts, as d_desc_internal_reading_parts finds them, before it
     // copies them to the reading's arena
     struct dj_desc_part              parts[D_CFG_DESC_PARTS];
-    // what its grammar and its layers are made of, made again each time a
-    // pack comes or goes (d_desc_compose): the core's grammar, as it was
+    // what its grammar and its layers are made of, made again each time a pack
+    // comes or goes (d_desc_internal_compose): the core's grammar, as it was
     // loaded; the program's own texts (d_desc_grammar, d_desc_grammar_lines)
     // and lexicons (d_desc_use), in the order given; and its packs, by name
     const char*                      core_text;
@@ -2355,7 +2355,7 @@ struct dj_desc
  * @return The entry, or NULL for none.
  */
 const struct dj_desc_entry*
-d_desc_find_word(
+d_desc_internal_find_word(
     const struct dj_desc*          _session,
     const char*                    _word,
     unsigned                       _category,
@@ -2376,7 +2376,7 @@ d_desc_find_word(
  *         or -1 when the scratch is spent.
  */
 int
-d_desc_reading_parts(
+d_desc_internal_reading_parts(
     struct dj_desc*             _session,
     const struct dj_desc_trace* _trace,
     const struct dj_desc_part** _parts,
@@ -2392,7 +2392,7 @@ d_desc_reading_parts(
  * @param[in,out] _report   the report.
  */
 void
-d_desc_rank_readings(
+d_desc_internal_rank_readings(
     struct dj_desc*        _session,
     struct dj_desc_report* _report
 );
@@ -2412,7 +2412,7 @@ d_desc_rank_readings(
  *         was refused.
  */
 int
-d_desc_compose(
+d_desc_internal_compose(
     struct dj_desc* _session,
     char*           _why,
     size_t          _why_capacity
@@ -2427,7 +2427,7 @@ d_desc_compose(
  * @return The digest; never 0.
  */
 uint64_t
-d_desc_grammar_digest(
+d_desc_internal_grammar_digest(
     struct dj_desc* _session
 );
 
@@ -2442,7 +2442,7 @@ d_desc_grammar_digest(
  * @return Its words, or NULL when it has none.
  */
 struct dj_desc_lexicon*
-d_desc_pack_lexicon(
+d_desc_internal_pack_lexicon(
     const struct dj_desc_pack* _pack
 );
 
@@ -2454,7 +2454,7 @@ d_desc_pack_lexicon(
  * @return Its lines, or NULL when the pack holds no grammar.
  */
 const char*
-d_desc_pack_grammar(
+d_desc_internal_pack_grammar(
     const struct dj_desc_pack* _pack,
     size_t*                    _size
 );
@@ -2472,7 +2472,7 @@ d_desc_pack_grammar(
  * @return 0, or 1 with why for a category it may not extend or define.
  */
 int
-d_desc_pack_scope(
+d_desc_internal_pack_scope(
     struct dj_desc*            _session,
     const struct dj_desc_pack* _pack,
     size_t                     _base,
@@ -2487,7 +2487,7 @@ d_desc_pack_scope(
  * @param[in,out] _session  the session.
  */
 void
-d_desc_packs_free(
+d_desc_internal_packs_free(
     struct dj_desc* _session
 );
 
@@ -2501,7 +2501,7 @@ d_desc_packs_free(
  * @param[out] _style    the style.
  */
 void
-d_desc_style_default(
+d_desc_internal_style_default(
     const struct dj_desc* _session,
     struct dj_desc_style* _style
 );
@@ -2520,7 +2520,7 @@ d_desc_style_default(
  *         inside a character; "" and 0 for nothing said.
  */
 size_t
-d_desc_say_in(
+d_desc_internal_say_in(
     struct dj_desc*             _session,
     const struct dj_desc_term*  _term,
     uint32_t                    _category,

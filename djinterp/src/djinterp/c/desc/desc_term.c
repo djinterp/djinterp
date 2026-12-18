@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -101,20 +101,21 @@ d_desc_symbol_text(
 //==============================================================================
 
 /*
-d_desc_term_new
+d_desc_internal_term_new
   A term of the kind from the arena, which gives it zeroed: no flags, no symbol,
 no items.
 */
 struct dj_desc_term*
-d_desc_term_new(
+d_desc_internal_term_new(
     struct dj_arena* _arena,
     unsigned         _kind
 )
 {
     struct dj_desc_term* term = NULL;
 
-    term = (struct dj_desc_term*)d_desc_arena_get(_arena,
-                                                  sizeof(struct dj_desc_term));
+    term = (struct dj_desc_term*)d_desc_internal_arena_get(
+               _arena,
+               sizeof(struct dj_desc_term));
 
     // a new term, its kind set and the rest zero
     if (term != NULL)
@@ -126,14 +127,14 @@ d_desc_term_new(
 }
 
 /*
-d_desc_term_copy
+d_desc_internal_term_copy
   The term is copied whole into the arena, and so are a list's items, and a
 word's senses in other domains, each in turn: a copy shares nothing with the
 term. A copy the arena cannot finish is `NULL`, and what it made of it stays in
 the arena.
 */
 const struct dj_desc_term*
-d_desc_term_copy(
+d_desc_internal_term_copy(
     struct dj_arena*           _arena,
     const struct dj_desc_term* _term
 )
@@ -146,8 +147,8 @@ d_desc_term_copy(
         return NULL;
     }
 
-    struct dj_desc_term* copy = d_desc_term_new(_arena,
-                                                _term->kind);
+    struct dj_desc_term* copy = d_desc_internal_term_new(_arena,
+                                                         _term->kind);
 
     // a spent arena makes no copy
     if (copy == NULL)
@@ -162,9 +163,9 @@ d_desc_term_copy(
            (_term->flags & D_DESC_TERM_FLAG_SENSES) ) &&
          (_term->count != 0u) )
     {
-        items = (const struct dj_desc_term**)d_desc_arena_get(
-            _arena,
-            sizeof(*items) * _term->count);
+        items = (const struct dj_desc_term**)d_desc_internal_arena_get(
+                    _arena,
+                    sizeof(*items) * _term->count);
 
         // a spent arena makes no list
         if (items == NULL)
@@ -175,8 +176,8 @@ d_desc_term_copy(
         // each item, copied in turn
         for (size_t i = 0; i < _term->count; ++i)
         {
-            items[i] = d_desc_term_copy(_arena,
-                                        _term->items[i]);
+            items[i] = d_desc_internal_term_copy(_arena,
+                                                 _term->items[i]);
 
             // an item that could not be copied: no copy
             if (items[i] == NULL)
@@ -208,8 +209,8 @@ d_desc_term_symbol(
         return NULL;
     }
 
-    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_SYMBOL);
+    struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_SYMBOL);
 
     if (term != NULL)
     {
@@ -238,8 +239,8 @@ d_desc_term_integer(
         return NULL;
     }
 
-    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_NUMBER);
+    struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_NUMBER);
 
     if (term != NULL)
     {
@@ -266,8 +267,8 @@ d_desc_term_number(
         return NULL;
     }
 
-    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_NUMBER);
+    struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_NUMBER);
 
     if (term != NULL)
     {
@@ -295,8 +296,8 @@ d_desc_term_text(
         return NULL;
     }
 
-    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_TEXT);
+    struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_TEXT);
 
     if (term != NULL)
     {
@@ -332,11 +333,11 @@ d_desc_term_list(
         return NULL;
     }
 
-    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_LIST);
-    items = (const struct dj_desc_term**)d_desc_arena_get(
-        _session->scratch,
-        sizeof(*items) * (_count + 1u));
+    struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_LIST);
+    items = (const struct dj_desc_term**)d_desc_internal_arena_get(
+                _session->scratch,
+                sizeof(*items) * (_count + 1u));
 
     // a spent arena makes no list
     if ( (term == NULL) ||
@@ -364,7 +365,7 @@ d_desc_term_list(
 
 /*
 d_desc_term_keep
-  d_desc_term_copy into the session's keep, which outlives the scratch.
+  d_desc_internal_term_copy into the session's keep, which outlives the scratch.
 */
 const struct dj_desc_term*
 d_desc_term_keep(
@@ -378,8 +379,8 @@ d_desc_term_keep(
         return NULL;
     }
 
-    return d_desc_term_copy(&_session->keep,
-                            _term);
+    return d_desc_internal_term_copy(&_session->keep,
+                                     _term);
 }
 
 
@@ -459,8 +460,8 @@ d_internal_desc_sexp_text(
 {
     size_t                 n = 0;
 
-    char* buffer = (char*)d_desc_arena_get(_s->arena,
-                                           _s->size + 1u);
+    char* buffer = (char*)d_desc_internal_arena_get(_s->arena,
+                                                    _s->size + 1u);
 
     // a spent arena reads no text
     if (buffer == NULL)
@@ -491,8 +492,8 @@ d_internal_desc_sexp_text(
     }
 
     ++_s->at;
-    struct dj_desc_term* term = d_desc_term_new(_s->arena,
-                                                D_DESC_TERM_TEXT);
+    struct dj_desc_term* term = d_desc_internal_term_new(_s->arena,
+                                                         D_DESC_TERM_TEXT);
 
     if (term != NULL)
     {
@@ -583,11 +584,11 @@ d_internal_desc_sexp_list(
     }
 
     --_s->depth;
-    struct dj_desc_term* term = d_desc_term_new(_s->arena,
-                                                D_DESC_TERM_LIST);
-    kept = (const struct dj_desc_term**)d_desc_arena_get(
-        _s->arena,
-        sizeof(*kept) * (count + 1u));
+    struct dj_desc_term* term = d_desc_internal_term_new(_s->arena,
+                                                         D_DESC_TERM_LIST);
+    kept = (const struct dj_desc_term**)d_desc_internal_arena_get(
+               _s->arena,
+               sizeof(*kept) * (count + 1u));
 
     // a spent arena keeps no list
     if ( (term == NULL) ||
@@ -629,8 +630,8 @@ d_internal_desc_sexp_slot(
     size_t                 at = 0u;
     unsigned               n = 0;
 
-    struct dj_desc_term* term = d_desc_term_new(_s->arena,
-                                                D_DESC_TERM_SLOT);
+    struct dj_desc_term* term = d_desc_internal_term_new(_s->arena,
+                                                         D_DESC_TERM_SLOT);
 
     if (term == NULL)
     {
@@ -757,16 +758,16 @@ d_internal_desc_sexp_term(
     if (d_internal_desc_sexp_numeric(_s->text + start,
                                      end - start))
     {
-        term = d_desc_term_new(_s->arena,
-                               D_DESC_TERM_NUMBER);
+        term = d_desc_internal_term_new(_s->arena,
+                                        D_DESC_TERM_NUMBER);
 
         // a number, read as its digits; one that does not read is no term
         if ( (term == NULL) ||
-             (d_desc_number_digits(_s->text + start,
-                                   end - start,
-                                   "\x01",
-                                   ".",
-                                   &term->number) != 0) )
+             (d_desc_internal_number_digits(_s->text + start,
+                                            end - start,
+                                            "\x01",
+                                            ".",
+                                            &term->number) != 0) )
         {
             return NULL;
         }
@@ -776,8 +777,8 @@ d_internal_desc_sexp_term(
         return term;
     }
 
-    term = d_desc_term_new(_s->arena,
-                           D_DESC_TERM_SYMBOL);
+    term = d_desc_internal_term_new(_s->arena,
+                                    D_DESC_TERM_SYMBOL);
 
     if (term == NULL)
     {
@@ -800,12 +801,12 @@ d_internal_desc_sexp_term(
 }
 
 /*
-d_desc_term_parse
+d_desc_internal_term_parse
   One term, by d_internal_desc_sexp_term, then white space; anything after it
 refuses the text.
 */
 const struct dj_desc_term*
-d_desc_term_parse(
+d_desc_internal_term_parse(
     struct dj_desc*  _session,
     struct dj_arena* _arena,
     const char*      _text,
@@ -830,7 +831,7 @@ d_desc_term_parse(
 
 /*
 d_desc_term_read
-  d_desc_term_parse into the session's scratch, slots read.
+  d_desc_internal_term_parse into the session's scratch, slots read.
 */
 const struct dj_desc_term*
 d_desc_term_read(
@@ -846,11 +847,11 @@ d_desc_term_read(
         return NULL;
     }
 
-    return d_desc_term_parse(_session,
-                             _session->scratch,
-                             _text,
-                             _size,
-                             1);
+    return d_desc_internal_term_parse(_session,
+                                      _session->scratch,
+                                      _text,
+                                      _size,
+                                      1);
 }
 
 
@@ -1075,12 +1076,12 @@ d_internal_desc_term_out(
             break;
 
         case D_DESC_TERM_NUMBER:
-            n = d_desc_number_write_digits(&_term->number,
-                                           ",",
-                                           ".",
-                                           0,
-                                           number,
-                                           sizeof(number));
+            n = d_desc_internal_number_write_digits(&_term->number,
+                                                    ",",
+                                                    ".",
+                                                    0,
+                                                    number,
+                                                    sizeof(number));
             d_internal_desc_out(_out,
                                 _capacity,
                                 _at,
@@ -1284,7 +1285,7 @@ d_desc_term_equal(
 
 /*
 d_desc_term_integer_of
-  A number term's integer, by d_desc_number_integer.
+  A number term's integer, by d_desc_internal_number_integer.
 */
 int
 d_desc_term_integer_of(
@@ -1300,8 +1301,8 @@ d_desc_term_integer_of(
         return -1;
     }
 
-    return d_desc_number_integer(&_term->number,
-                                 _out);
+    return d_desc_internal_number_integer(&_term->number,
+                                          _out);
 }
 
 /*

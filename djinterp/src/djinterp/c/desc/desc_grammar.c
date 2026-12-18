@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -34,12 +34,12 @@
 //==============================================================================
 
 /*
-d_desc_grammar_category
+d_desc_internal_grammar_category
   A category by its name: the grammar's, or a new one at the end; -1 past
 D_DESC_CATEGORIES_MOST.
 */
 int
-d_desc_grammar_category(
+d_desc_internal_grammar_category(
     struct dj_desc* _session,
     const char*     _name,
     size_t          _size
@@ -132,10 +132,10 @@ d_internal_desc_refuse(
  * @brief Whether a pack's grammar may use category _id, as a construction's
  *        (_construction 1) or as a slot's (0), refused with why when not: a
  *        construction adds to a category of the core's or the program's only
- *        where the pack extends it, which the core opens (d_desc_pack_scope
- *        checks that), and a slot may take any of theirs; any later category
- *        must be one the pack defines, so no pack reads another's. With no
- *        scope, any.
+ *        where the pack extends it, which the core opens
+ *        (d_desc_internal_pack_scope checks that), and a slot may take any of
+ *        theirs; any later category must be one the pack defines, so no pack
+ *        reads another's. With no scope, any.
  *
  * @param[in,out] _c             the compiling.
  * @param[in]     _id            the category.
@@ -434,9 +434,9 @@ d_internal_desc_lit(
         return;
     }
 
-    d_desc_fold(_text,
-                _size,
-                lower);
+    d_desc_internal_fold(_text,
+                         _size,
+                         lower);
 
     struct dj_desc_elem* e = d_internal_desc_elem(_c);
 
@@ -533,9 +533,9 @@ d_internal_desc_spec_head(
          (_text[0] >= 'A')  &&
          (_text[0] <= 'Z') )
     {
-        const int id = d_desc_grammar_category(_c->session,
-                                               _text,
-                                               _n);
+        const int id = d_desc_internal_grammar_category(_c->session,
+                                                        _text,
+                                                        _n);
 
         // too many categories
         if (id < 0)
@@ -986,9 +986,9 @@ d_internal_desc_list_braces(
         return;
     }
 
-    d_desc_fold(_text + _words[2][0],
-                t,
-                lower);
+    d_desc_internal_fold(_text + _words[2][0],
+                         t,
+                         lower);
     _e->symbol    = d_desc_symbol(_c->session,
                                   lower,
                                   t);
@@ -1618,9 +1618,9 @@ d_internal_desc_header_category(
         return -1;
     }
 
-    const int category = d_desc_grammar_category(_c->session,
-                                                 _text,
-                                                 _size);
+    const int category = d_desc_internal_grammar_category(_c->session,
+                                                          _text,
+                                                          _size);
 
     // too many categories
     if (category < 0)
@@ -1798,11 +1798,12 @@ d_internal_desc_meaning(
     size_t                           _size
 )
 {
-    const struct dj_desc_term* m = d_desc_term_parse(_c->session,
-                                                     &_c->session->keep,
-                                                     _text,
-                                                     _size,
-                                                     1);
+    const struct dj_desc_term* m =
+        d_desc_internal_term_parse(_c->session,
+                                   &_c->session->keep,
+                                   _text,
+                                   _size,
+                                   1);
 
     // a meaning that does not read
     if (m == NULL)
@@ -1889,9 +1890,9 @@ d_internal_desc_construction(
     if (g->count == g->capacity)
     {
         const size_t capacity = (g->capacity == 0u) ? 64u : g->capacity * 2u;
-        grown    = (struct dj_desc_construction*)realloc(
-            g->constructions,
-            sizeof(*grown) * capacity);
+        grown    =
+            (struct dj_desc_construction*)realloc(g->constructions,
+                                                  sizeof(*grown) * capacity);
 
         // no memory for them
         if (grown == NULL)
@@ -1957,8 +1958,8 @@ d_internal_desc_construction(
         return -1;
     }
 
-    d_desc_frames_plan(_c->session,
-                       x);
+    d_desc_internal_frames_plan(_c->session,
+                                x);
     ++g->count;
 
     return 0;
@@ -2068,8 +2069,8 @@ d_internal_desc_walk(
     // each element, as reading takes it
     for (size_t i = _x->lo;
          i < _x->hi;
-         i = d_desc_piece_end(_g,
-                              i))
+         i = d_desc_internal_piece_end(_g,
+                                       i))
     {
         e = &_g->elems[i];
 
@@ -2088,8 +2089,8 @@ d_internal_desc_walk(
     // a category element is alone when every other element may read none
     for (size_t i = _x->lo;
          i < _x->hi;
-         i = d_desc_piece_end(_g,
-                              i))
+         i = d_desc_internal_piece_end(_g,
+                                       i))
     {
         e = &_g->elems[i];
 
@@ -2375,7 +2376,7 @@ d_internal_desc_terminal_want(
 }
 
 /*
-d_desc_terminal_name
+d_desc_internal_terminal_name
   A terminal's name, one for each way of reading the same words: a word or a
 mark as it is, the article as "a"; a word slot or a lemma in braces, with its
 modes and the features it wants ({noun.new.pl}, {=be.past}). A verb slot that
@@ -2385,7 +2386,7 @@ agrees with nothing and wants nothing, which reads only the lemma, is another.
 Anything else is no terminal: 0.
 */
 size_t
-d_desc_terminal_name(
+d_desc_internal_terminal_name(
     const struct dj_desc*      _session,
     const struct dj_desc_elem* _e,
     char*                      _out,
@@ -2488,12 +2489,12 @@ d_desc_terminal_name(
 }
 
 /*
-d_desc_piece_end
+d_desc_internal_piece_end
   An option's or a choice's elements are one piece with it: the element after
 them; any other piece, the next element.
 */
 size_t
-d_desc_piece_end(
+d_desc_internal_piece_end(
     const struct dj_desc_grammar* _grammar,
     size_t                        _index
 )
@@ -2543,10 +2544,10 @@ d_internal_desc_item_name(
     }
 
     slot.type = D_DESC_ELEM_SLOT;
-    const size_t n = d_desc_terminal_name(_session,
-                                          &slot,
-                                          name,
-                                          sizeof(name));
+    const size_t n = d_desc_internal_terminal_name(_session,
+                                                   &slot,
+                                                   name,
+                                                   sizeof(name));
 
     // the spec's closing brace left out
     if ( (n >= 2u) &&
@@ -2742,8 +2743,9 @@ d_internal_desc_items_name(
 
 /**
  * @brief One piece's name after the *_length bytes written
- *        (d_desc_piece_name): [...], {a|b}, {is|are}, {many X}, {list X w},
- *        {list1 X w}, {join X w}, {CATEGORY}, or a terminal's name.
+ *        (d_desc_internal_piece_name): [...], {a|b}, {is|are}, {many X},
+ *        {list X w}, {list1 X w}, {join X w}, {CATEGORY}, or a terminal's
+ *        name.
  *
  * @param[in]     _session   the session.
  * @param[in]     _index     the piece's element.
@@ -2827,10 +2829,10 @@ d_internal_desc_piece_name(
                                     _length,
                                     "}");
             }
-            else if (d_desc_terminal_name(_session,
-                                          e,
-                                          name,
-                                          sizeof(name)) < sizeof(name))
+            else if (d_desc_internal_terminal_name(_session,
+                                                   e,
+                                                   name,
+                                                   sizeof(name)) < sizeof(name))
             {
                 d_internal_desc_put(_out,
                                     _capacity,
@@ -2862,8 +2864,8 @@ d_internal_desc_run_name(
     // each piece of the run, named
     for (size_t i = _lo;
          i < _hi;
-         i = d_desc_piece_end(&_session->grammar,
-                              i))
+         i = d_desc_internal_piece_end(&_session->grammar,
+                                       i))
     {
         d_internal_desc_put(_out,
                             _capacity,
@@ -2880,13 +2882,13 @@ d_internal_desc_run_name(
 }
 
 /*
-d_desc_piece_name
+d_desc_internal_piece_name
   The piece's name by d_internal_desc_piece_name, from "": one name for every
 way of writing the same piece. It answers the bytes the name needs, as snprintf
 counts them.
 */
 size_t
-d_desc_piece_name(
+d_desc_internal_piece_name(
     const struct dj_desc* _session,
     size_t                _index,
     char*                 _out,
@@ -3013,8 +3015,9 @@ d_internal_desc_expect_own(
 /**
  * @brief An expect line's A or B, as a symbol: a construction's name, or a
  *        piece ([that], {many PRE}) by its name, one way for every way of
- *        writing it (d_desc_piece_name): the piece is compiled as a pattern of
- *        one piece, named, and taken back, with any category it named first.
+ *        writing it (d_desc_internal_piece_name): the piece is compiled as a
+ *        pattern of one piece, named, and taken back, with any category it
+ *        named first.
  *
  * @param[in,out] _c     the compiling; failed when the piece is no piece.
  * @param[in]     _text  the name or the piece.
@@ -3075,13 +3078,13 @@ d_internal_desc_expect_name(
                                   _size,
                                   0) == 0)  &&
          (g->elem_count > elems)            &&
-         (d_desc_piece_end(g,
-                           elems) == g->elem_count) )
+         (d_desc_internal_piece_end(g,
+                                    elems) == g->elem_count) )
     {
-        const size_t n = d_desc_piece_name(_c->session,
-                                           elems,
-                                           name,
-                                           sizeof(name));
+        const size_t n = d_desc_internal_piece_name(_c->session,
+                                                    elems,
+                                                    name,
+                                                    sizeof(name));
         symbol = (n < sizeof(name)) ? d_desc_symbol(_c->session,
                                                     name,
                                                     n)
@@ -3103,9 +3106,10 @@ d_internal_desc_expect_name(
 }
 
 /**
- * @brief An expect line's word, as a terminal's name (d_desc_terminal_name), as
- *        a symbol: a word or a mark, folded, or "quoted"; a word slot or a
- *        lemma in braces ({noun.sg}, {=be.past}).
+ * @brief An expect line's word, as a terminal's name
+ *        (d_desc_internal_terminal_name), as a symbol: a word or a mark,
+ *        folded, or "quoted"; a word slot or a lemma in braces ({noun.sg},
+ *        {=be.past}).
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the word.
@@ -3177,18 +3181,18 @@ d_internal_desc_expect_word(
             return 0;
         }
 
-        d_desc_fold(_text,
-                    _size,
-                    name);
+        d_desc_internal_fold(_text,
+                             _size,
+                             name);
         e.symbol = d_desc_symbol(_c->session,
                                  name,
                                  _size);
     }
 
-    const size_t n = d_desc_terminal_name(_c->session,
-                                          &e,
-                                          name,
-                                          sizeof(name));
+    const size_t n = d_desc_internal_terminal_name(_c->session,
+                                                   &e,
+                                                   name,
+                                                   sizeof(name));
 
     return ( (n == 0u) ||
              (n >= sizeof(name)) )
@@ -3570,9 +3574,9 @@ d_internal_desc_adjunct_item(
     {
         const size_t capacity = (g->adjunct_capacity == 0u)
                                     ? 32u : g->adjunct_capacity * 2u;
-        struct dj_desc_adjunct* grown = (struct dj_desc_adjunct*)realloc(
-            g->adjuncts,
-            sizeof(*grown) * capacity);
+        struct dj_desc_adjunct* grown =
+            (struct dj_desc_adjunct*)realloc(g->adjuncts,
+                                             sizeof(*grown) * capacity);
 
         // no memory for the adjunct
         if (grown == NULL)
@@ -4144,7 +4148,7 @@ d_internal_desc_grammar_line(
 }
 
 /*
-d_desc_grammar_scoped
+d_desc_internal_grammar_scoped
   Logical line by logical line (d_internal_desc_grammar_line): an expect line,
 an open line, or a construction; a line that begins with white space carries on
 none, and one longer than D_CFG_DESC_LINE is refused. Then the categories that
@@ -4152,7 +4156,7 @@ read no words and left recursion are checked. A text refused leaves the grammar
 as it was, and answers the line it was refused at, or -1.
 */
 int
-d_desc_grammar_scoped(
+d_desc_internal_grammar_scoped(
     struct dj_desc*             _session,
     const char*                 _text,
     size_t                      _size,

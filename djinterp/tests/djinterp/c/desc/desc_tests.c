@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -51,7 +51,7 @@ struct dj_tests_desc_collector
  */
 static
 int
-d_tests_desc_begin(
+d_internal_tests_desc_begin(
     void* _context
 )
 {
@@ -72,7 +72,7 @@ d_tests_desc_begin(
  */
 static
 int
-d_tests_desc_collect(
+d_internal_tests_desc_collect(
     void*                      _context,
     const struct dj_desc_fact* _fact
 )
@@ -104,7 +104,7 @@ d_tests_desc_collect(
  */
 static
 int
-d_tests_desc_enter_level(
+d_internal_tests_desc_enter_level(
     void*       _context,
     const char* _key,
     const char* _label,
@@ -132,7 +132,7 @@ d_tests_desc_enter_level(
  */
 static
 int
-d_tests_desc_leave_level(
+d_internal_tests_desc_leave_level(
     void*    _context,
     uint32_t _depth
 )
@@ -156,7 +156,7 @@ d_tests_desc_leave_level(
  */
 static
 int
-d_tests_desc_write(
+d_internal_tests_desc_write(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -189,7 +189,7 @@ d_tests_desc_write(
  */
 static
 void
-d_tests_desc_end(
+d_internal_tests_desc_end(
     void* _context
 )
 {
@@ -201,18 +201,18 @@ d_tests_desc_end(
 // the collecting machine, every operation present
 static const struct dj_desc_machine dj_internal_tests_desc_machine =
 {
-    d_tests_desc_begin,
-    d_tests_desc_collect,
-    d_tests_desc_enter_level,
-    d_tests_desc_leave_level,
-    d_tests_desc_write,
-    d_tests_desc_end
+    d_internal_tests_desc_begin,
+    d_internal_tests_desc_collect,
+    d_internal_tests_desc_enter_level,
+    d_internal_tests_desc_leave_level,
+    d_internal_tests_desc_write,
+    d_internal_tests_desc_end
 };
 
 // a machine with facts only, so text arrives as a fact
 static const struct dj_desc_machine dj_internal_tests_desc_facts_only =
 {
-    NULL, d_tests_desc_collect, NULL, NULL, NULL, NULL
+    NULL, d_internal_tests_desc_collect, NULL, NULL, NULL, NULL
 };
 
 // a machine with no operation at all
@@ -498,7 +498,7 @@ struct dj_tests_desc_node
  */
 static
 int
-d_tests_desc_node_describe(
+d_internal_tests_desc_node_describe(
     const void*          _object,
     struct dj_desc_sink* _sink
 )
@@ -521,8 +521,8 @@ d_tests_desc_node_describe(
                        "holds",
                        "holding") != 0) )
     {
-        stopped = d_tests_desc_node_describe(node->holds,
-                                             _sink);
+        stopped = d_internal_tests_desc_node_describe(node->holds,
+                                                      _sink);
         d_desc_leave(_sink);
     }
 
@@ -539,7 +539,7 @@ d_tests_desc_node_describe(
  */
 static
 int
-d_tests_desc_node_say(
+d_internal_tests_desc_node_say(
     const void* _object,
     fn_desc_put _put,
     void*       _context
@@ -571,7 +571,7 @@ d_tests_desc_node_say(
  */
 static
 int
-d_tests_desc_count_calls(
+d_internal_tests_desc_count_calls(
     const void*          _object,
     struct dj_desc_sink* _sink
 )
@@ -601,7 +601,8 @@ d_tests_desc_nesting(
     struct dj_test_suite* _suite
 )
 {
-    fn_desc_describer               describe = d_tests_desc_node_describe;
+    fn_desc_describer               describe =
+        d_internal_tests_desc_node_describe;
     struct dj_tests_desc_collector  collector = { 0 };
     struct dj_desc_sink             sink = { 0 };
     struct dj_tests_desc_node       loop = { "loop", NULL };
@@ -842,7 +843,7 @@ d_tests_desc_run(
 
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
-                            d_tests_desc_node_describe,
+                            d_internal_tests_desc_node_describe,
                             &leaf) == 0);
     D_TEST_CHECK(_suite,
                  ( (collector.begins == 1u)  &&
@@ -858,7 +859,7 @@ d_tests_desc_run(
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
-                            d_tests_desc_count_calls,
+                            d_internal_tests_desc_count_calls,
                             &counter) == 1);
     D_TEST_CHECK(_suite,
                  ( (calls == 0) &&
@@ -869,7 +870,7 @@ d_tests_desc_run(
                      NULL);
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
-                            d_tests_desc_count_calls,
+                            d_internal_tests_desc_count_calls,
                             &counter) == 0);
     D_TEST_CHECK(_suite,
                  calls == 0);
@@ -882,7 +883,7 @@ d_tests_desc_run(
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run_text(&sink,
-                                 d_tests_desc_node_say,
+                                 d_internal_tests_desc_node_say,
                                  &leaf) == 0);
     D_TEST_CHECK(_suite,
                  ( (strcmp(collector.text,
@@ -898,7 +899,7 @@ d_tests_desc_run(
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run_text(&sink,
-                                 d_tests_desc_node_say,
+                                 d_internal_tests_desc_node_say,
                                  &leaf) == 0);
     D_TEST_CHECK(_suite,
                  ( (collector.count == 2u) &&
@@ -953,11 +954,11 @@ d_tests_desc_no_ops(
     d_desc_leave(&sink);
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
-                            d_tests_desc_node_describe,
+                            d_internal_tests_desc_node_describe,
                             &loop) == 0);
     D_TEST_CHECK(_suite,
                  d_desc_run_text(&sink,
-                                 d_tests_desc_node_say,
+                                 d_internal_tests_desc_node_say,
                                  &loop) == 0);
     D_TEST_CHECK(_suite,
                  ( (sink.depth == 0u) &&
@@ -982,7 +983,7 @@ d_tests_desc_no_ops(
     d_desc_leave(&sink);
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
-                            d_tests_desc_node_describe,
+                            d_internal_tests_desc_node_describe,
                             &loop) == 0);
 
     return;

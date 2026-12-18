@@ -217,14 +217,14 @@ d_internal_desc_frame_item(
 }
 
 /*
-d_desc_frame_read
+d_desc_internal_frame_read
   Item by item, as runs of anything but a space; an empty frame, or one of
 spaces, takes nothing. A frame longer than D_DESC_FRAME_TEXT is refused. Only
 what it needs and may take and its count are cleared first, not its marks:
 none is read past the count, and a frame is read each time a verb is fitted.
 */
 int
-d_desc_frame_read(
+d_desc_internal_frame_read(
     const char*           _text,
     size_t                _size,
     struct dj_desc_frame* _frame
@@ -279,11 +279,11 @@ d_desc_frame_read(
 }
 
 /*
-d_desc_frame_phrases
+d_desc_internal_frame_phrases
   The items between spaces that hold a '>', counted without reading them.
 */
 size_t
-d_desc_frame_phrases(
+d_desc_internal_frame_phrases(
     const char* _text,
     size_t      _size
 )
@@ -436,14 +436,14 @@ d_internal_desc_frames_said(
 }
 
 /*
-d_desc_frames_plan
+d_desc_internal_frames_plan
   The clause's place (d_internal_desc_frames_where), marked relative under
 (rel ...) where a slot reads its verb, and passive where the clause says
 (voice passive); and each slot element that takes the category ARG or PP, by
 its slot, among the first 16.
 */
 void
-d_desc_frames_plan(
+d_desc_internal_frames_plan(
     struct dj_desc*              _session,
     struct dj_desc_construction* _x
 )
@@ -658,9 +658,9 @@ d_internal_desc_frames_word(
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
         const struct dj_desc_entry* entry =
-            d_desc_lexicon_find_own(_session->layers[l],
-                                    _lemma,
-                                    _category);
+            d_desc_internal_lexicon_find_own(_session->layers[l],
+                                             _lemma,
+                                             _category);
 
         if (entry != NULL)
         {
@@ -674,11 +674,11 @@ d_internal_desc_frames_word(
 }
 
 /*
-d_desc_frames_has
+d_desc_internal_frames_has
   Its lemma's entry as a verb (d_internal_desc_frames_word), and its frames.
 */
 int
-d_desc_frames_has(
+d_desc_internal_frames_has(
     struct dj_desc* _session,
     const char*     _lemma
 )
@@ -1145,13 +1145,13 @@ d_internal_desc_frames_best(
                                    '|');
         const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
 
-        if ( (d_desc_frame_read(at,
-                                size,
-                                &frame) == 0)   &&
+        if ( (d_desc_internal_frame_read(at,
+                                         size,
+                                         &frame) == 0)  &&
              d_internal_desc_frames_try(_session,
                                         &frame,
                                         _c,
-                                        &cost)  &&
+                                        &cost)          &&
              ( !found ||
                (cost < *_cost) ) )
         {
@@ -1213,11 +1213,12 @@ d_internal_desc_frames_map(
 
         const struct dj_desc_term* head = d_desc_term_symbol(_session,
                                                              role);
-        struct dj_desc_term*       mapped = d_desc_term_new(_session->scratch,
-                                                            D_DESC_TERM_LIST);
+        struct dj_desc_term*       mapped =
+            d_desc_internal_term_new(_session->scratch,
+                                     D_DESC_TERM_LIST);
         const struct dj_desc_term** items = (const struct dj_desc_term**)
-            d_desc_arena_get(_session->scratch,
-                             sizeof(*items) * (was->count + 1u));
+            d_desc_internal_arena_get(_session->scratch,
+                                      sizeof(*items) * (was->count + 1u));
 
         // a spent arena: no clause
         if ( (head == NULL)    ||
@@ -1365,9 +1366,9 @@ d_internal_desc_frames_blame(
                                    '|');
         const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
 
-        if (d_desc_frame_read(at,
-                              size,
-                              &frame) == 0)
+        if (d_desc_internal_frame_read(at,
+                                       size,
+                                       &frame) == 0)
         {
             takes  |= (unsigned)(frame.need | frame.may);
             needs  &= (unsigned)frame.need;
@@ -1421,7 +1422,7 @@ d_internal_desc_frames_blame(
 }
 
 /*
-d_desc_frames_fit
+d_desc_internal_frames_fit
   The clause where the construction's plan says; its verb's frames, through
 the session's layers, when one of them has any. A verb with none reads as it
 did, but a relative clause's takes no phrase. Else its parts
@@ -1433,7 +1434,7 @@ Long as it takes those steps in their order, each a call, with its check
 between.
 */
 int
-d_desc_frames_fit(
+d_desc_internal_frames_fit(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term* const*  _slots,
@@ -1581,9 +1582,9 @@ d_internal_desc_frames_marker(
                                        '|');
         const size_t   span   = (bar != NULL) ? (size_t)(bar - at)
                                               : strlen(at);
-        const unsigned listed = (d_desc_frame_read(at,
-                                                   span,
-                                                   &frame) == 0)
+        const unsigned listed = (d_desc_internal_frame_read(at,
+                                                            span,
+                                                            &frame) == 0)
                                     ? frame.count
                                     : 0u;
 
@@ -1655,11 +1656,12 @@ d_internal_desc_frames_with(
     const struct dj_desc_term* _item
 )
 {
-    struct dj_desc_term*        copy = d_desc_term_new(_session->scratch,
-                                                       D_DESC_TERM_LIST);
+    struct dj_desc_term*        copy =
+        d_desc_internal_term_new(_session->scratch,
+                                 D_DESC_TERM_LIST);
     const struct dj_desc_term** items = (const struct dj_desc_term**)
-        d_desc_arena_get(_session->scratch,
-                         sizeof(*items) * (_list->count + 1u));
+        d_desc_internal_arena_get(_session->scratch,
+                                  sizeof(*items) * (_list->count + 1u));
 
     // a spent arena: no copy
     if ( (copy == NULL) ||
@@ -1722,8 +1724,8 @@ d_internal_desc_frames_unmap_item(
         return _clause;
     }
 
-    struct dj_desc_term* head = d_desc_term_new(_session->scratch,
-                                                D_DESC_TERM_SYMBOL);
+    struct dj_desc_term* head = d_desc_internal_term_new(_session->scratch,
+                                                         D_DESC_TERM_SYMBOL);
 
     // a spent arena: no clause
     if (head == NULL)
@@ -1747,14 +1749,14 @@ d_internal_desc_frames_unmap_item(
 }
 
 /*
-d_desc_frames_unmap
+d_desc_internal_frames_unmap
   The clause where the construction's plan says, and its verb's frames
 through the layers; each of its phrases written as they mark its role
 (d_internal_desc_frames_unmap_item), and the term around the clause copied
 with it (d_internal_desc_frames_with).
 */
 const struct dj_desc_term*
-d_desc_frames_unmap(
+d_desc_internal_frames_unmap(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term*         _term

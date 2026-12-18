@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -302,7 +302,7 @@ struct dj_tests_desc_heard
  * @return 0: go on; 1 when the line does not fit.
  */
 static int
-d_tests_desc_hear(
+d_internal_tests_desc_hear(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -379,7 +379,7 @@ d_tests_desc_converse(
                               strlen(_exchanges[i].said),
                               d_min_stack_desc_receiver(stack),
                               &style,
-                              d_tests_desc_hear,
+                              d_internal_tests_desc_hear,
                               &heard);
         D_TEST_CHECK_TEXT(_suite,
                           _exchanges[i].said,
@@ -652,7 +652,7 @@ d_tests_desc_name_kept(
                           19,
                           d_min_stack_desc_receiver(stack),
                           &style,
-                          d_tests_desc_hear,
+                          d_internal_tests_desc_hear,
                           &heard);
     D_TEST_CHECK_TEXT(_suite,
                       "preferred",

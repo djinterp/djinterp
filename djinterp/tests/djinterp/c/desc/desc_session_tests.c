@@ -40,7 +40,7 @@
  *         nothing reads.
  */
 static const char*
-d_tests_desc_meaning(
+d_internal_tests_desc_meaning(
     struct dj_desc* _session,
     const char*     _sentence
 )
@@ -247,7 +247,7 @@ d_tests_desc_articles(
  * @return 1 when every character in it decodes; else 0.
  */
 static int
-d_tests_desc_utf8(
+d_internal_tests_desc_utf8(
     const char* _text
 )
 {
@@ -331,7 +331,7 @@ d_tests_desc_characters(
                            &report) == D_DESC_NO_READING)  &&
               (strstr(report.message,
                       "\xEF\xBF\xBD") != NULL)             &&
-              d_tests_desc_utf8(report.message);
+              d_internal_tests_desc_utf8(report.message);
     }
 
     D_TEST_CHECK(_suite,
@@ -1013,11 +1013,12 @@ d_tests_desc_grammar(
                                 strlen(note),
                                 why,
                                 sizeof(why)) == 0);
-    D_TEST_CHECK_TEXT(_suite,
-                      "zork zap",
-                      d_test_text_cstr(d_tests_desc_meaning(session,
-                                                            "zork zap")),
-                      d_test_text_cstr("(statement (say \"a # b\"))"));
+    D_TEST_CHECK_TEXT(
+        _suite,
+        "zork zap",
+        d_test_text_cstr(d_internal_tests_desc_meaning(session,
+                                                       "zork zap")),
+        d_test_text_cstr("(statement (say \"a # b\"))"));
 
     words = d_desc_lexicon_new(&dj_desc_en,
                                "stack");
@@ -1039,7 +1040,7 @@ d_tests_desc_grammar(
         D_TEST_CHECK_TEXT(
             _suite,
             dj_internal_tests_desc_readings[i].said,
-            d_test_text_cstr(d_tests_desc_meaning(
+            d_test_text_cstr(d_internal_tests_desc_meaning(
                                  session,
                                  dj_internal_tests_desc_readings[i].said)),
             d_test_text_cstr(dj_internal_tests_desc_readings[i].means));
@@ -1258,7 +1259,7 @@ static const char* const dj_internal_tests_desc_tie_grammar =
  *         the chain leaves a tie, or nothing reads.
  */
 static const char*
-d_tests_desc_tie_first(
+d_internal_tests_desc_tie_first(
     struct dj_desc*        _session,
     const char*            _rules,
     const char*            _sentence,
@@ -1302,7 +1303,7 @@ d_tests_desc_tie_first(
  * @return 1 when it is a list headed "statement"; else 0.
  */
 static int
-d_tests_desc_tie_statement(
+d_internal_tests_desc_tie_statement(
     const struct dj_desc*      _session,
     const struct dj_desc_term* _meaning
 )
@@ -1328,7 +1329,7 @@ d_tests_desc_tie_statement(
  * @return D_DESC_REFUSED for a statement it refuses; else D_DESC_OK.
  */
 static int
-d_tests_desc_tie_take(
+d_internal_tests_desc_tie_take(
     void*                      _context,
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
@@ -1340,8 +1341,8 @@ d_tests_desc_tie_take(
 
     // a statement offered: refused, saying why
     if ( (_context != NULL) &&
-         d_tests_desc_tie_statement(_session,
-                                    _meaning) )
+         d_internal_tests_desc_tie_statement(_session,
+                                             _meaning) )
     {
         memcpy(_reply->why,
                "No statements.",
@@ -1365,7 +1366,7 @@ d_tests_desc_tie_take(
  * @return 1 when given a context, so that all are kept; else 0.
  */
 static int
-d_tests_desc_tie_machine(
+d_internal_tests_desc_tie_machine(
     void*                         _context,
     const struct dj_desc*         _session,
     const struct dj_desc_reading* _tied,
@@ -1376,8 +1377,9 @@ d_tests_desc_tie_machine(
     // each tied reading: kept where it is a statement
     for (size_t i = 0; i < _count; ++i)
     {
-        _keep[i] = (uint8_t)d_tests_desc_tie_statement(_session,
-                                                       _tied[i].meaning);
+        _keep[i] =
+            (uint8_t)d_internal_tests_desc_tie_statement(_session,
+                                                         _tied[i].meaning);
     }
 
     return (_context != NULL) ? 1 : 0;
@@ -1558,7 +1560,7 @@ d_tests_desc_tie_reading(
     struct dj_desc_receiver    take =
         D_DESC_RECEIVER_INIT("take",
                              NULL,
-                             &d_tests_desc_tie_take,
+                             &d_internal_tests_desc_tie_take,
                              NULL);
     struct dj_desc_report      report = { 0 };
     struct dj_desc_reply       reply = { 0 };
@@ -1572,10 +1574,10 @@ d_tests_desc_tie_reading(
                             "nearer noun; far, the farther");
 
     D_TEST_CHECK(_suite,
-                 strstr(d_tests_desc_tie_first(_session,
-                                               "near",
-                                               top,
-                                               &report),
+                 strstr(d_internal_tests_desc_tie_first(_session,
+                                                        "near",
+                                                        top,
+                                                        &report),
                         "(of (np stack (det the) (rel") != NULL);
     D_TEST_CHECK(_suite,
                  (report.tied == 2u)                 &&
@@ -1590,10 +1592,10 @@ d_tests_desc_tie_reading(
                                &report,
                                &reply) == D_DESC_OK));
     D_TEST_CHECK(_suite,
-                 strstr(d_tests_desc_tie_first(_session,
-                                               "far",
-                                               top,
-                                               &report),
+                 strstr(d_internal_tests_desc_tie_first(_session,
+                                                        "far",
+                                                        top,
+                                                        &report),
                         "(of (np stack (det the))) (rel") != NULL);
 
     (void)d_test_suite_test(_suite,
@@ -1623,10 +1625,10 @@ d_tests_desc_tie_reading(
                               &report,
                               &reply) == D_DESC_AMBIGUOUS);
     D_TEST_CHECK(_suite,
-                 d_tests_desc_tie_first(_session,
-                                        "rank",
-                                        top,
-                                        &report)[0] == '\0');
+                 d_internal_tests_desc_tie_first(_session,
+                                                 "rank",
+                                                 top,
+                                                 &report)[0] == '\0');
     D_TEST_CHECK(_suite,
                  d_desc_offer(_session,
                               top,
@@ -1725,7 +1727,7 @@ d_tests_desc_tie_rules(
     struct dj_desc_receiver    picky =
         D_DESC_RECEIVER_INIT("picky",
                              &picky,
-                             &d_tests_desc_tie_take,
+                             &d_internal_tests_desc_tie_take,
                              NULL);
     struct dj_desc_report      report = { 0 };
     struct dj_desc_reply       reply = { 0 };
@@ -1736,64 +1738,64 @@ d_tests_desc_tie_rules(
                             "best");
 
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "near",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "near",
+                                                         "push 5",
+                                                         &report),
                          flat) == 0) &&
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "far",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "far",
+                                                         "push 5",
+                                                         &report),
                          core) == 0));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "fewer",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "fewer",
+                                                         "push 5",
+                                                         &report),
                          flat) == 0) &&
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "more",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "more",
+                                                         "push 5",
+                                                         &report),
                          core) == 0));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "shallow",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "shallow",
+                                                         "push 5",
+                                                         &report),
                          flat) == 0) &&
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "deep",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "deep",
+                                                         "push 5",
+                                                         &report),
                          core) == 0));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "order",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "order",
+                                                         "push 5",
+                                                         &report),
                          core) == 0) &&
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "rank",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "rank",
+                                                         "push 5",
+                                                         &report),
                          flat) == 0));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "known",
-                                                "push the zork",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "known",
+                                                         "push the zork",
+                                                         &report),
                          "(statement (zork))") == 0) &&
-                 (d_tests_desc_tie_first(_session,
-                                         "known",
-                                         "push 5",
-                                         &report)[0] == '\0'));
+                 (d_internal_tests_desc_tie_first(_session,
+                                                  "known",
+                                                  "push 5",
+                                                  &report)[0] == '\0'));
     D_TEST_CHECK(_suite,
-                 (d_tests_desc_tie_first(_session,
-                                         "first",
-                                         "push 5",
-                                         &report)[0] != '\0') &&
+                 (d_internal_tests_desc_tie_first(_session,
+                                                  "first",
+                                                  "push 5",
+                                                  &report)[0] != '\0') &&
                  (report.parted == D_DESC_TIE_FIRST));
 
     (void)d_test_suite_test(_suite,
@@ -1801,35 +1803,35 @@ d_tests_desc_tie_rules(
                             "keeps all when it cannot tell");
 
     ties          = *d_desc_ties(_session);
-    ties.machine  = &d_tests_desc_tie_machine;
+    ties.machine  = &d_internal_tests_desc_tie_machine;
     ties.context  = NULL;
     (void)d_desc_set_ties(_session,
                           &ties);
     D_TEST_CHECK(_suite,
-                 (strcmp(d_tests_desc_tie_first(_session,
-                                                "machine",
-                                                "push 5",
-                                                &report),
+                 (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                         "machine",
+                                                         "push 5",
+                                                         &report),
                          flat) == 0) &&
                  (report.parted == D_DESC_TIE_MACHINE));
     ties.context = &ties;
     (void)d_desc_set_ties(_session,
                           &ties);
     D_TEST_CHECK(_suite,
-                 d_tests_desc_tie_first(_session,
-                                        "machine",
-                                        "push 5",
-                                        &report)[0] ==
+                 d_internal_tests_desc_tie_first(_session,
+                                                 "machine",
+                                                 "push 5",
+                                                 &report)[0] ==
                  '\0');
 
     (void)d_test_suite_test(_suite,
                             "a reading the rules set aside is "
                             "offered when the first is refused, or never");
 
-    (void)d_tests_desc_tie_first(_session,
-                                 "fewer",
-                                 "push 5",
-                                 &report);
+    (void)d_internal_tests_desc_tie_first(_session,
+                                          "fewer",
+                                          "push 5",
+                                          &report);
     D_TEST_CHECK(_suite,
                  d_desc_offer(_session,
                               "push 5",
@@ -1866,7 +1868,7 @@ d_tests_desc_tie_rules(
  * @return the session, which the caller frees; NULL when it could not be made.
  */
 static struct dj_desc*
-d_tests_desc_tie_session(
+d_internal_tests_desc_tie_session(
     const struct dj_desc_lexicon* _words
 )
 {
@@ -1902,8 +1904,8 @@ d_tests_desc_tie_heard(
     const struct dj_desc_lexicon* _words
 )
 {
-    struct dj_desc*         flat = d_tests_desc_tie_session(_words);
-    struct dj_desc*         core = d_tests_desc_tie_session(_words);
+    struct dj_desc*         flat = d_internal_tests_desc_tie_session(_words);
+    struct dj_desc*         core = d_internal_tests_desc_tie_session(_words);
     struct dj_desc_report   report = { 0 };
     int                     seen = 0;
 
@@ -1920,10 +1922,10 @@ d_tests_desc_tie_heard(
     if ( (flat != NULL) &&
          (core != NULL) )
     {
-        (void)d_tests_desc_tie_first(flat,
-                                     "fewer",
-                                     "push 5",
-                                     &report);
+        (void)d_internal_tests_desc_tie_first(flat,
+                                              "fewer",
+                                              "push 5",
+                                              &report);
 
         // each construction seen, for the one heard
         for (size_t i = 0; i < report.seen.used; ++i)
@@ -1940,20 +1942,20 @@ d_tests_desc_tie_heard(
                      (report.readings[1].seen->used >
                       report.readings[0].seen->used));
         D_TEST_CHECK(_suite,
-                     strcmp(d_tests_desc_tie_first(flat,
-                                                   "heard",
-                                                   "push 6",
-                                                   &report),
+                     strcmp(d_internal_tests_desc_tie_first(flat,
+                                                            "heard",
+                                                            "push 6",
+                                                            &report),
                             "(statement (flat 6))") == 0);
-        (void)d_tests_desc_tie_first(core,
-                                     "more",
-                                     "push 5",
-                                     &report);
+        (void)d_internal_tests_desc_tie_first(core,
+                                              "more",
+                                              "push 5",
+                                              &report);
         D_TEST_CHECK(_suite,
-                     strcmp(d_tests_desc_tie_first(core,
-                                                   "heard",
-                                                   "push 6",
-                                                   &report),
+                     strcmp(d_internal_tests_desc_tie_first(core,
+                                                            "heard",
+                                                            "push 6",
+                                                            &report),
                             "(command (clause push (obj 6)))") ==
                      0);
     }
@@ -2013,7 +2015,7 @@ d_tests_desc_ties(
         d_desc_free(session);
     }
 
-    session = d_tests_desc_tie_session(words);
+    session = d_internal_tests_desc_tie_session(words);
     D_TEST_CHECK(_suite,
                  session != NULL);
 

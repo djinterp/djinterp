@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/desc/desc_book.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std
@@ -1958,8 +1958,8 @@ d_internal_desc_book_extract(
     }
 
     _book->entries = (struct dj_archive_entry*)calloc(
-        (layout.entry_count > 0u) ? layout.entry_count : 1u,
-        sizeof(struct dj_archive_entry));
+                         (layout.entry_count > 0u) ? layout.entry_count : 1u,
+                         sizeof(struct dj_archive_entry));
     _book->arena   = malloc((layout.arena_size > 0u) ? layout.arena_size
                                                      : 1u);
 
@@ -3356,10 +3356,9 @@ d_internal_desc_book_new_part(
 )
 {
     struct dj_internal_desc_book_text text = { NULL, 0u, 0u };
-    struct dj_archive_entry* const    grown =
-        (struct dj_archive_entry*)realloc(
-            _book->entries,
-            (_book->count + 1u) * sizeof(struct dj_archive_entry));
+    struct dj_archive_entry* const    grown = (struct dj_archive_entry*)realloc(
+        _book->entries,
+        (_book->count + 1u) * sizeof(struct dj_archive_entry));
     char* name = NULL;
     int   held = (grown != NULL) ? 0 : -1;
 
@@ -4246,7 +4245,7 @@ d_desc_book_save(
     }
 
     entries = (struct dj_archive_entry*)malloc(
-        (_book->count + 1u) * sizeof(*entries));
+                  (_book->count + 1u) * sizeof(*entries));
     parts   = (struct dj_internal_desc_book_text*)calloc(_book->tab_count + 1u,
                                                          sizeof(*parts));
     held    = ( (entries != NULL) &&
