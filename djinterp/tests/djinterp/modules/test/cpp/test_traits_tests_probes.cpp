@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_probes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -269,9 +269,13 @@ bool tests_constexpr_probe()
     D_TT_CHECK(!is_detected<p_sizeof_ce, fixtures::void_type>::value);
 
     // THE CAVEAT, row by row.
-    // ill-formed: no such constructor
+    // ill-formed: no such constructor (an error, not false, on MSVC itself:
+    // see the macro)
     D_TT_CHECK(!is_detected<p_literal_expr, fixtures::DEmpty>::value);
+
+#if D_TT_CONSTEXPR_PROBE_SAYS_NO
     D_TT_CHECK(!is_detected<p_literal_ce, fixtures::DEmpty>::value);
+#endif  // D_TT_CONSTEXPR_PROBE_SAYS_NO
 
     // well-formed AND constant
     D_TT_CHECK(is_detected<p_literal_expr, fixtures::DLiteral>::value);

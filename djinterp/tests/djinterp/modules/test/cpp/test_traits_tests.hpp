@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -675,10 +675,12 @@ struct DRuntimeValued
 };
 
 // D_TT_CONSTEXPR_PROBE_SAYS_NO
-//   macro: 1 where a D_TEST_CONSTEXPR_PROBE over an expression that is
-// well-formed but not constant answers false. MSVC itself (cl, not clang-cl)
-// makes it an error (C2975) instead, so the checks of that row are left out
-// there; the rows of a constant and of an ill-formed expression stay.
+//   macro: 1 where a D_TEST_CONSTEXPR_PROBE answers false over an expression
+// that is well-formed but not constant, and over a cast to a type with no
+// such constructor. MSVC itself (cl, not clang-cl) makes each an error (C2975,
+// C2440) instead, so the checks of those rows are left out there; the rows
+// of a constant expression, and of the ill-formed ones cl does refuse
+// quietly (sizeof(void), an abstract type made), stay.
 #if defined(D_ENV_COMPILER_MSVC)
     #define D_TT_CONSTEXPR_PROBE_SAYS_NO 0
 #else
