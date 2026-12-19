@@ -278,6 +278,7 @@ SPLIT_DATE = "2026.11.28"
 SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
+                "exact_arithmetic.h": "2026.12.18", "coord_cpp.h": "2026.12.18",
                 "exponential_dbl.h": "2026.12.17",
                 "exponential_dbl_log.h": "2026.12.11",
                 "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",

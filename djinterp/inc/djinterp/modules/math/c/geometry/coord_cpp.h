@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/geometry/coord_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -1041,16 +1041,17 @@ d_coord_spherical_gradient_scale(
 // C++ only. Each kernel with two bodies under one name, _auto, for every
 // family and level: at run time its one name, which calls the body the
 // program's D_CFG_MATH_LIBRARY picks, and from C++20 the pure body when
-// std::is_constant_evaluated says so. Then, for
-// an element type no family holds, a template through double - the
-// subframework's generic path - for the _auto names and for the exact
-// one-form kernels alike.
+// std::is_constant_evaluated says so, but in a testing build that strips
+// constexpr, where it is the run-time name alone (math_common.h's
+// D_MATH_CONSTANT_EVALUATION). Then, for an element type no family holds,
+// a template through double - the subframework's generic path - for the
+// _auto names and for the exact one-form kernels alike.
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
     #include <type_traits>  // std::is_constant_evaluated
 #endif
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_to_cartesian_auto(
     float*       _out,
@@ -1079,9 +1080,9 @@ d_coord_polar_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_from_cartesian_auto(
     float*       _out,
@@ -1110,9 +1111,9 @@ d_coord_polar_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_polar_distance_auto(
     const float* _a,
@@ -1135,9 +1136,9 @@ d_coord_polar_distance_auto(
 {
     return d_coord_polar_distance_f(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_cartesian_auto(
     float*       _out,
@@ -1166,9 +1167,9 @@ d_coord_cylindrical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_from_cartesian_auto(
     float*       _out,
@@ -1197,9 +1198,9 @@ d_coord_cylindrical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_spherical_auto(
     float*       _out,
@@ -1228,9 +1229,9 @@ d_coord_cylindrical_to_spherical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cylindrical_auto(
     float*       _out,
@@ -1259,9 +1260,9 @@ d_coord_spherical_to_cylindrical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_cylindrical_distance_auto(
     const float* _a,
@@ -1284,9 +1285,9 @@ d_coord_cylindrical_distance_auto(
 {
     return d_coord_cylindrical_distance_f(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_cylindrical_norm_auto(
     const float* _p
@@ -1307,9 +1308,9 @@ d_coord_cylindrical_norm_auto(
 {
     return d_coord_cylindrical_norm_f(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cartesian_auto(
     float*       _out,
@@ -1338,9 +1339,9 @@ d_coord_spherical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_from_cartesian_auto(
     float*       _out,
@@ -1369,9 +1370,9 @@ d_coord_spherical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_spherical_distance_auto(
     const float* _a,
@@ -1394,9 +1395,9 @@ d_coord_spherical_distance_auto(
 {
     return d_coord_spherical_distance_f(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_spherical_angular_distance_auto(
     const float* _a,
@@ -1419,9 +1420,9 @@ d_coord_spherical_angular_distance_auto(
 {
     return d_coord_spherical_angular_distance_f(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_scale_factors_auto(
     float*       _out,
@@ -1450,9 +1451,9 @@ d_coord_spherical_scale_factors_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr float
 d_coord_spherical_jacobian_auto(
     const float* _p
@@ -1473,9 +1474,9 @@ d_coord_spherical_jacobian_auto(
 {
     return d_coord_spherical_jacobian_f(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_gradient_scale_auto(
     float*       _out,
@@ -1504,9 +1505,9 @@ d_coord_spherical_gradient_scale_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_to_cartesian_auto(
     double*       _out,
@@ -1535,9 +1536,9 @@ d_coord_polar_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_from_cartesian_auto(
     double*       _out,
@@ -1566,9 +1567,9 @@ d_coord_polar_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_polar_distance_auto(
     const double* _a,
@@ -1591,9 +1592,9 @@ d_coord_polar_distance_auto(
 {
     return d_coord_polar_distance_dbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_cartesian_auto(
     double*       _out,
@@ -1622,9 +1623,9 @@ d_coord_cylindrical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_from_cartesian_auto(
     double*       _out,
@@ -1653,9 +1654,9 @@ d_coord_cylindrical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_spherical_auto(
     double*       _out,
@@ -1684,9 +1685,9 @@ d_coord_cylindrical_to_spherical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cylindrical_auto(
     double*       _out,
@@ -1715,9 +1716,9 @@ d_coord_spherical_to_cylindrical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_cylindrical_distance_auto(
     const double* _a,
@@ -1740,9 +1741,9 @@ d_coord_cylindrical_distance_auto(
 {
     return d_coord_cylindrical_distance_dbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_cylindrical_norm_auto(
     const double* _p
@@ -1763,9 +1764,9 @@ d_coord_cylindrical_norm_auto(
 {
     return d_coord_cylindrical_norm_dbl(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cartesian_auto(
     double*       _out,
@@ -1794,9 +1795,9 @@ d_coord_spherical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_from_cartesian_auto(
     double*       _out,
@@ -1825,9 +1826,9 @@ d_coord_spherical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_spherical_distance_auto(
     const double* _a,
@@ -1850,9 +1851,9 @@ d_coord_spherical_distance_auto(
 {
     return d_coord_spherical_distance_dbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_spherical_angular_distance_auto(
     const double* _a,
@@ -1875,9 +1876,9 @@ d_coord_spherical_angular_distance_auto(
 {
     return d_coord_spherical_angular_distance_dbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_scale_factors_auto(
     double*       _out,
@@ -1906,9 +1907,9 @@ d_coord_spherical_scale_factors_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr double
 d_coord_spherical_jacobian_auto(
     const double* _p
@@ -1929,9 +1930,9 @@ d_coord_spherical_jacobian_auto(
 {
     return d_coord_spherical_jacobian_dbl(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_gradient_scale_auto(
     double*       _out,
@@ -1960,9 +1961,9 @@ d_coord_spherical_gradient_scale_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_to_cartesian_auto(
     long double*       _out,
@@ -1991,9 +1992,9 @@ d_coord_polar_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_polar_from_cartesian_auto(
     long double*       _out,
@@ -2022,9 +2023,9 @@ d_coord_polar_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_polar_distance_auto(
     const long double* _a,
@@ -2047,9 +2048,9 @@ d_coord_polar_distance_auto(
 {
     return d_coord_polar_distance_ldbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_cartesian_auto(
     long double*       _out,
@@ -2078,9 +2079,9 @@ d_coord_cylindrical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_from_cartesian_auto(
     long double*       _out,
@@ -2109,9 +2110,9 @@ d_coord_cylindrical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_cylindrical_to_spherical_auto(
     long double*       _out,
@@ -2140,9 +2141,9 @@ d_coord_cylindrical_to_spherical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cylindrical_auto(
     long double*       _out,
@@ -2171,9 +2172,9 @@ d_coord_spherical_to_cylindrical_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_cylindrical_distance_auto(
     const long double* _a,
@@ -2196,9 +2197,9 @@ d_coord_cylindrical_distance_auto(
 {
     return d_coord_cylindrical_distance_ldbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_cylindrical_norm_auto(
     const long double* _p
@@ -2219,9 +2220,9 @@ d_coord_cylindrical_norm_auto(
 {
     return d_coord_cylindrical_norm_ldbl(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_to_cartesian_auto(
     long double*       _out,
@@ -2250,9 +2251,9 @@ d_coord_spherical_to_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_from_cartesian_auto(
     long double*       _out,
@@ -2281,9 +2282,9 @@ d_coord_spherical_from_cartesian_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_spherical_distance_auto(
     const long double* _a,
@@ -2306,9 +2307,9 @@ d_coord_spherical_distance_auto(
 {
     return d_coord_spherical_distance_ldbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_spherical_angular_distance_auto(
     const long double* _a,
@@ -2331,9 +2332,9 @@ d_coord_spherical_angular_distance_auto(
 {
     return d_coord_spherical_angular_distance_ldbl(_a, _b);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_scale_factors_auto(
     long double*       _out,
@@ -2362,9 +2363,9 @@ d_coord_spherical_scale_factors_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr long double
 d_coord_spherical_jacobian_auto(
     const long double* _p
@@ -2385,9 +2386,9 @@ d_coord_spherical_jacobian_auto(
 {
     return d_coord_spherical_jacobian_ldbl(_p);
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
 constexpr void
 d_coord_spherical_gradient_scale_auto(
     long double*       _out,
@@ -2416,7 +2417,7 @@ d_coord_spherical_gradient_scale_auto(
 
     return;
 }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
 // for any other element type, through double
 template<typename Type>

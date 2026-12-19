@@ -6,9 +6,9 @@
 *   WHAT IT ADDS to the shared parser (chunk 12's probe and chunk 27's
 * findings, roadmap Phase 2): calls with argument lists, f(a, b); vector and
 * matrix literals, [1, 2, 3] and [1, 2; 3, 4]; indexing, v[i] and A[i, j]; a
-* unary minus told from a binary one by where it stands; and gate G5's
-* options. A name before an open round bracket is a call, a name the standard
-* constant table has is a constant, and any other name is a variable.
+* unary minus told from a binary one by where it stands; and the surface
+* syntax's options. A name before an open round bracket is a call, a name the
+* standard constant table has is a constant, and any other name is a variable.
 *   HOW IT PARSES. The tokens are read once before the shared parser sees
 * them, each given its role: a number an atom, its value read exactly by
 * literal.h (0.1 is 1/10, gate G3) and its text kept as its literal; a name a
@@ -16,12 +16,12 @@
 * or and not; + and - unary at the start, after an open bracket, a comma and
 * an operator, and binary after an operand; * / ^ their operators, ! the
 * factorial, ' the transpose, and = != < <= > >= the relations, the longer
-* symbol first, so that 3!=6 is 3 != 6. With G5's implied multiplication on,
-* a * stands between an operand's end and the next one's start, as tight as
+* symbol first, so that 3!=6 is 3 != 6. With the syntax's implied multiplication
+* on, a * stands between an operand's end and the next one's start, as tight as
 * any *: 2x, 2(x + 1), (a)(b), x y, 2 pi, 2 sin(x); never between two numbers,
 * never before a call's bracket, and never at a word, which is an operator.
-* With G5's bars on, a | closes where an operand ends before it and a bar is
-* the innermost group open, and opens anywhere else.
+* With the syntax's bars on, a | closes where an operand ends before it and a
+* bar is the innermost group open, and opens anywhere else.
 *   Then the brackets and the bars are matched, each closing the innermost
 * open of its own kind. Then each group, a call, a pair of bars, a pair of
 * round brackets, a literal or an index, is read as one (S215): its arguments,
@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/parse.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -464,8 +464,8 @@ NS_INTERNAL
     //   function: a symbol token as its operator: + and - by where they
     // stand, unary where no operand ends before them; * / ^ and the
     // relations their own; ! the factorial and ' the transpose, whose place
-    // the climber judges; and where _bars, G5's bars, are on, a bar, closing
-    // where an operand ends before it and _bar_inside, a bar being the
+    // the climber judges; and where _bars, the syntax's bars, are on, a bar,
+    // closing where an operand ends before it and _bar_inside, a bar being the
     // innermost group open, and opening otherwise.
     inline expr_result<expr_parse_token>
     expr_role_of_symbol(
@@ -1800,7 +1800,7 @@ NS_END  // internal
  *
  * @param[in] _tokens  the tokens, as expr_tokenize cuts them; an end token
  *                     ends them.
- * @param[in] _syntax  gate G5's options.
+ * @param[in] _syntax  the surface syntax's options.
  * @return the term all the tokens mean; or the error unexpected_token,
  *         missing_operand, unbalanced, wrong_arity or bad_shape, at the
  *         offset of its token, the end being past the last token's text.
@@ -1835,7 +1835,7 @@ expr_parse_tokens(
  * @brief Math text to a term.
  *
  * @param[in] _text    the text.
- * @param[in] _syntax  gate G5's options.
+ * @param[in] _syntax  the surface syntax's options.
  * @return the term the whole text means, each number a literal of its text;
  *         or the error bad_character, unexpected_token, missing_operand,
  *         unbalanced, wrong_arity or bad_shape, at its place in _text, the

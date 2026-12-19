@@ -2498,6 +2498,23 @@ pass's columns, written by the generator, every function's bits the same
 (S644, S645). Three reports wait for the first window after the freeze:
 MSVC's C4127 in the square root's kernel, the stripped build's two and
 the roadmap gate's code in two headers (S646).</p>
+<p><strong>The freeze's three reports.</strong> Chunk 90 (S647 to S651),
+for the first window after the features freeze of 2026.12.18; the
+owner's rulings of 2026.12.18 at 07:42 accepted chunks 88's and 89's
+decisions, each as recommended. The square root's kernel tests its
+precision against 64 in the preprocessor, so that no family keeps a
+branch it never takes, which MSVC reported as a constant condition,
+C4127; every family's bits the same (S647). <code>math_common.h</code>
+has two levels, <code>D_MATH_CONSTANT_KERNELS</code> from C++14 and
+<code>D_MATH_CONSTANT_EVALUATION</code> from C++20, both off in a
+testing build that strips constexpr, and every C++ name of math's that
+asks <code>std::is_constant_evaluated</code> asks only where they allow:
+stripped, math's headers build with the tests' flags at every level,
+where 70 of 209 failed at C++20 (S648).
+<code>expr_matrix_storage_for</code>'s forms are inline, so that a
+stripped build defines each once (S649), and the roadmap gate's code in
+<code>parse.hpp</code> and <code>operator.hpp</code> names what it
+settles, the surface syntax (S650). Cut over chunk 89's tip (S651).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3233,6 +3250,12 @@ chunk 88, the double pow on log's and exp's phases (S523),
 and the style pass; chunk 89, chunk 88 cut again over it for the second
 kit</td>
 </tr>
+<tr class="odd">
+<td>2026.12.18</td>
+<td>chunks 88's and 89's decisions as recommended (07:42): 217 to 225;
+chunk 90, the freeze's three reports (S646), for the first window after
+it</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3316,9 +3339,10 @@ chunks 83 to 85 are cut again over his main of 2026.12.11,
 them (S632), and chunk 87's after chunk 86's (S637), and chunk 88's
 after chunk 87's (S643). Chunks 83 to 87 are in his main of 2026.12.17,
 <code>52f365f9a</code>; chunk 88 is cut again over it, and chunk 89's
-after chunk 88's (S645). From 2026.11.18 the lane's notes and deliveries
-go out once a day. From 2026.11.26 the module's documents are HTML pages
-in <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+after chunk 88's (S645), and chunk 90's after chunk 89's (S651). From
+2026.11.18 the lane's notes and deliveries go out once a day. From
+2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his
 conversion did, the pages of his main coming out byte for byte

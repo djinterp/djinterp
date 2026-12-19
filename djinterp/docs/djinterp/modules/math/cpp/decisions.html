@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s646">djinterp math: the
-lane's decisions, S1 to S646</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s651">djinterp math: the
+lane's decisions, S1 to S651</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S637 stand, his own rulings of 2026.10.27 on complex numbers and
+to S646 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -299,9 +299,13 @@ phases, and the plain double expm1 ours, which stand by his rulings of
 2026.12.12 at 15:25, each as recommended. S638 to S643 are chunk 88's,
 the double pow correctly rounded on log's and exp's phases, the plain
 double pow ours, <code>power.h</code> split and S20's sign helper moved,
-open; S644 to S646 are chunk 89's, the constexpr kit's and the style
-pass's rules kept and chunk 88 cut again over the owner's main of
-2026.12.17, open. His word of 2026.11.14 on the language's names, which
+and S644 to S646 chunk 89's, the constexpr kit's and the style pass's
+rules kept and chunk 88 cut again over the owner's main of 2026.12.17,
+which stand by his rulings of 2026.12.18 at 07:42, each as recommended.
+S647 to S651 are chunk 90's, the freeze's three reports done: the square
+root's precision tested in the preprocessor, math's tests of constant
+evaluation kept out of a stripped testing build, and the gate's code
+reworded, open. His word of 2026.11.14 on the language's names, which
 kept them flat in <code>djinterp::math</code>, is S397's. Where a later
 decision changes an earlier one, the later one says so; the earlier one
 stays here as it was taken.</p>
@@ -349,9 +353,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 31 flagged decisions, the outstanding ones,
-come first, in eleven groups by what they concern, the most urgent first
-in each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 30 flagged decisions, the outstanding ones,
+come first, in ten groups by what they concern, the most urgent first in
+each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -359,14 +363,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk89_2026.12.18/tools/decisions_c89.py</code>.</p>
+<code>_handoffs/math98_chunk90_2026.12.18/tools/decisions_c90.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 31 flagged decisions: those whose review recommends what is not
+<p>The 30 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c89.md</code>'s, in chunk 89's record.</p>
+<code>decisions_outstanding_c90.md</code>'s, in chunk 90's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -586,7 +590,8 @@ from a published list when one is to hand. Taken. Ruled 2026.12.12
 <li>S641. When: when a published search of pow's hardest cases is to
 hand, with S636's; minor. Minor: pow's hardest cases to be read from a
 published search, with S636's. Recommended: as taken; pow's runs read
-from a published search when one is to hand. Taken.</li>
+from a published search when one is to hand. Taken. Ruled 2026.12.18
+(07:42): A, as recommended.</li>
 </ul>
 <h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
 <ul>
@@ -610,19 +615,6 @@ when a step next touches <code>tangent.h</code>. Ruled 2026.12.05
 split, the double family's checks by phase in a harness of their own, by
 the next chunk that adds to it. Recommended: as taken. Taken. Ruled
 2026.12.12 (15:25): A, as recommended.</li>
-</ul>
-<h3 id="111-warnings-and-the-trees-checks">1.11 Warnings and the tree's
-checks</h3>
-<ul>
-<li>S646. When: at the first window after the freeze of 2026.12.18:
-MSVC's C4127 in the square root's kernel, the strip build's two, the
-gate's code in two headers; minor. Minor: the three reports, at the
-first window after the freeze. Recommended: as taken, the three fixed at
-the first window after the freeze, the warning by a preprocessor test in
-the generator, the strip's two by
-<code>std::is_constant_evaluated()</code> kept out of plain functions
-and <code>inline</code> on the storage, and the gate's code reworded to
-name the roadmap's operator table. Taken.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -19202,7 +19194,8 @@ instructions, built plain; the third phase's correctness rests on no
 pair of doubles lying so near a rounding boundary, which no search for
 pow has shown (S641). The alternatives: the long double body kept,
 slower and its accuracy not proven; a table and polynomial of pow's own,
-a fourth set of phases to prove. Recommended: as taken. Taken.</p>
+a fourth set of phases to prove. Recommended: as taken. Taken. Ruled
+2026.12.18 (07:42): A, as recommended.</p>
 </blockquote>
 <p><strong>S639. <code>power.h</code> split as
 <code>exponential.h</code> was (S436), by the generator's
@@ -19232,7 +19225,8 @@ unlike its kin's.</li>
 each family, each building alone; every other function's bits shown the
 same. Against: five new files where there was one. The alternative: the
 double family alone split out, the umbrella unlike its kin's.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.18 (07:42): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S640. The plain double pow is <code>pow_pure</code>, as
 ruling 12 has it for a function within about twice the C library's time:
@@ -19262,7 +19256,8 @@ pairs in 10,000. Against: twice the instructions, built plain; the
 complex pow's library body changes its last bit for a real exponent
 where glibc's misrounded. The alternative: the library's kept, half the
 instructions, not correctly rounded, the platform's bits. Recommended:
-as taken, as expm1's 2.12 was (S635). Taken.</p>
+as taken, as expm1's 2.12 was (S635). Taken. Ruled 2026.12.18 (07:42):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S641. How the chunk proves itself:
 <code>proofs/pow_phases.py</code>, in exact rationals and mpmath's
@@ -19327,9 +19322,9 @@ its bound, 2^-197.8 for |y| below 2^20 and 2^-155.3 at worst, and on the
 chance, 2^-39.3 in all, that a pair lies so near a boundary. The
 alternatives: Gappa, not in the workspace; a search of pow's hardest
 cases here, far beyond it. Recommended: as taken; pow's runs read from a
-published search when one is to hand. Taken. <strong>Flag:</strong>
-minor: pow's hardest cases to be read from a published search, with
-S636's.</p>
+published search when one is to hand. Taken. Ruled 2026.12.18 (07:42):
+A, as recommended. <strong>Flag:</strong> minor: pow's hardest cases to
+be read from a published search, with S636's.</p>
 </blockquote>
 <p><strong>S642. S20's ruling, due at any step that touches
 <code>power.h</code>: the sign helper,
@@ -19358,7 +19353,8 @@ order helpers, as S20's ruling has it, <code>power.h</code> no longer
 including <code>tangent.h</code>; every header builds alone, the
 helper's text and bits the same. Against: twelve more headers' comments
 changed, and their dates. The alternative: left again for a step of its
-own, past the step S20 names. Recommended: as taken. Taken.</p>
+own, past the step S20 names. Recommended: as taken. Taken. Ruled
+2026.12.18 (07:42): A, as recommended.</p>
 </blockquote>
 <p><strong>S643. The delivery: chunk 88's zip, cut over chunk 87's tip,
 for the window after the interfaces' freeze, with chunks 83's to 87's
@@ -19391,7 +19387,8 @@ lost; the zips share the parts and the pages, which
 interface changed, the headers within 3,000 lines,
 <code>t_power.c</code> within 4,000. Against: a zip that needs five
 before it. The alternative: waiting for chunks 83 to 87 to land, days of
-the window lost. Recommended: as taken. Taken.</p>
+the window lost. Recommended: as taken. Taken. Ruled 2026.12.18 (07:42):
+A, as recommended.</p>
 </blockquote>
 <h3 id="s644-to-s646-chunk-89-20261218">S644 to S646: chunk 89,
 2026.12.18</h3>
@@ -19454,7 +19451,8 @@ whose every line must be read again against main's, and one page line
 that pandoc fills otherwise than the kit's hand. The alternatives:
 2026.12.17's zip as it is, which does not build over main; the headers
 brought to the rules by hand, which <code>--check</code> refuses.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.18 (07:42): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S645. Chunk 88 cut again over <code>52f365f9a</code>, and
 chunk 89's pages after it: two zips,
@@ -19486,7 +19484,8 @@ closes the features, chunk 88's history and message kept, each zip
 naming its base; main with the two is math's tree, the window ready.
 Against: a zip of pages alone, and chunk 88 delivered a second time. The
 alternatives: one zip for the two, a commit that mixes a chunk and its
-cut; chunk 88 past the freeze. Recommended: as taken. Taken.</p>
+cut; chunk 88 past the freeze. Recommended: as taken. Taken. Ruled
+2026.12.18 (07:42): A, as recommended.</p>
 </blockquote>
 <p><strong>S646. Three reports for after the freeze, each named, none
 changed now: MSVC's C4127 at <code>core/exact_arithmetic.h</code>'s
@@ -19522,9 +19521,164 @@ again. Recommended: as taken, the three fixed at the first window after
 the freeze, the warning by a preprocessor test in the generator, the
 strip's two by <code>std::is_constant_evaluated()</code> kept out of
 plain functions and <code>inline</code> on the storage, and the gate's
-code reworded to name the roadmap's operator table. Taken.
-<strong>Flag:</strong> minor: the three reports, at the first window
-after the freeze.</p>
+code reworded to name the roadmap's operator table. Taken. Ruled
+2026.12.18 (07:42): A, as recommended. Done in chunk 90 (S647 to S650),
+for the first window after the freeze: the square root's kernel tests
+its precision in the preprocessor; every test of constant evaluation in
+math's headers asks math_common.h's two new levels, which a stripped
+build turns off, and the storage's forms are inline; the gate's code is
+reworded.</p>
+</blockquote>
+<h3 id="s647-to-s651-chunk-90-20261218">S647 to S651: chunk 90,
+2026.12.18</h3>
+<p>The record:
+<code>_handoffs/math98_chunk90_2026.12.18/README.md</code>.</p>
+<p>Chunk 90's decisions, S647 to S651: S646's three reports done, as the
+owner's ruling of 2026.12.18 at 07:42 took S646, for the first window
+after the features freeze: MSVC's C4127 in the square root's kernel, the
+testing build that strips constexpr, and the roadmap gate's code in two
+of the language's headers. His rulings of 07:42 accepted chunks 88's and
+89's decisions, S638 to S646, each as recommended.</p>
+<p><strong>S647. The square root's kernel, <code>sqrt_unit</code>, tests
+the family's precision against 64 in the preprocessor, not in an
+<code>if</code>: below 64 bits it returns the settle in 16-bit digits,
+under the test's <code>#else</code> it runs the Dekker loop, the loop's
+counter declared in the block that uses it; so that no family keeps a
+branch it never takes, which MSVC reports as a constant condition,
+C4127, at <code>exact_arithmetic.h</code>'s lines 791, 1446 and
+2074.</strong> <code>elementary.py</code>'s text;
+<code>exact_arithmetic.h</code> written again by the generator. The
+bits: each family's pure square root hashed over 2,000,000 arguments,
+the same before and after in nine builds - gcc and clang at C99, and at
+C99 -m32 on the x87; gcc at C99 -m32 on SSE, for x86-64-v3, and as
+C++14; and gcc with long double a double (<code>-mlong-double-64</code>,
+the digits' branch) and a quad (<code>-mlong-double-128</code>,
+Dekker's). There is no MSVC here: the warning is judged from the code,
+whose test is no longer an <code>if</code>.</p>
+<ul>
+<li>Alternative: a pragma that silences the warning around the test: the
+branch kept in every family, and a pragma for one compiler.</li>
+<li>Alternative: the test hidden from MSVC behind a call: a constant the
+compiler still folds, its intent hidden.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no family keeps a branch it
+never takes, which is what MSVC's C4127 reports; the bits of every
+family's square root the same in nine builds, both branches among them;
+the generator writes it. Against: a preprocessor test in a constant
+expression's body, where an <code>if</code> read as plain C++; no MSVC
+here to see the warning gone. The alternatives: a pragma for one
+compiler around the test, the branch kept; the test hidden behind a
+call. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S648. A C++ name of math's that asks whether it is evaluated
+as a constant asks only where <code>math_common.h</code>'s two new
+levels allow it: <code>D_MATH_CONSTANT_KERNELS</code>, 1 from C++14,
+where the pure bodies are constant expressions, and
+<code>D_MATH_CONSTANT_EVALUATION</code>, 1 from C++20, where a name may
+ask <code>std::is_constant_evaluated</code>; both 0 in a testing build
+that strips constexpr (the root's
+<code>D_QUAL_CONSTEXPR_IS_STRIPPED</code>), where no body is a constant
+expression, and there a name calls its run-time body, as the question
+would answer at run time. <code>coord_cpp.h</code>'s 48 one names (the
+generator's <code>common.py</code>), <code>number_traits.hpp</code>'s
+root, <code>linalg_common.hpp</code>'s sixteen questions in four blocks,
+<code>decomposition.hpp</code>'s seven in one, and
+<code>complex.hpp</code>'s <code>complex_at_compile_time</code> take
+them.</strong> The relay named <code>coord_cpp.h:1060</code> (S646).
+With the tests' flags, which make warnings errors, GCC refuses more:
+stripped, at C++20, 70 of math's 209 headers failed, 62 first at
+<code>number_traits.hpp</code>'s question, which GCC finds always false
+in a function the strip makes plain, and 8 at
+<code>coord_cpp.h</code>'s; at C++11 to C++17, two. After it, none fails
+at C++11, 14, 17 or 20 but those two, <code>functional.hpp</code> and
+<code>math.hpp</code>, at the framework's
+<code>function_traits.hpp:151</code>, which is not math's. The test lays
+the fix the relay names for the framework's <code>maybe.hpp:126</code>
+in its own copy, since every header that includes it fails there first.
+Outside the strip, every header of math's preprocesses to the same
+tokens as before, at C99, C11, ISO strict C++98 and C++11 to C++20, but
+for S647's and S649's changes.</p>
+<ul>
+<li>Alternative: <code>coord_cpp.h</code>'s names alone, as the relay
+named them: 62 headers still refused where warnings are errors.</li>
+<li>Alternative: the condition written out at each block: the rule in
+seven places by hand and 48 by the generator.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, math's headers build in a
+testing build that strips constexpr, with the tests' flags, from C++11
+to C++20, where 70 failed at C++20; the rule written once, in
+math_common.h, and asked by name; outside the strip every header
+preprocesses to the same tokens as before. Against: two more macros in
+math_common.h, and seven blocks in four headers and 48 generated names
+that ask them; a stripped build calls the run-time bodies, not the pure
+ones it may have meant to instrument. The alternatives: coord_cpp.h's
+names alone, the report's, 62 headers left; the condition written out at
+each block. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S649. <code>expr_matrix_storage_for</code>'s primary form and
+its nine specializations are <code>D_CONSTEXPR_INLINE</code>, where they
+were <code>D_CONSTEXPR</code>: an explicit specialization is inline only
+where it is declared so, and the strip empties <code>D_CONSTEXPR</code>,
+so that each translation unit defined each form.</strong> Two units that
+include <code>matrix_kind_arithmetic.hpp</code>, linked, stripped:
+before, multiple definitions at C++11 and C++20; after, none. The
+relay's <code>expr_matrix_storage</code> is these forms.</p>
+<ul>
+<li>Alternative: the forms in a source file: math's C++ faces have
+none.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each translation unit that
+includes the header shares one definition of each form, as a template's
+would, stripped or below C++11, where D_CONSTEXPR is empty; the forms
+the same constant expressions elsewhere. Against: inline spelled where
+constexpr implied it. The alternative: the forms in a source file, where
+math's C++ faces have none. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S650. The roadmap gate's code, G5, in
+<code>expr/parse.hpp</code> (6 lines) and <code>expr/operator.hpp</code>
+(5) reworded to name what the gate settles, the surface syntax: its
+table, its levels, its arithmetic, its options, its implied
+multiplication and its bars. Comments only; each paragraph refilled from
+the changed line only as far as it must.</strong>
+<code>check_lane_names.py --all</code> over the tree finds neither
+header: 631 findings in 65 files, where there were 642 in 67.</p>
+<ul>
+<li>Alternative: the check taught the roadmap's gates, so that G2 and G5
+pass in math's tests and pages too: another lane's tool.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the two headers name what the
+roadmap's gate settled, the surface syntax, rather than its code, which
+the lane-name check reads as a lane's; comments only. Against: eleven
+lines and the lines their paragraphs refill. The alternative: the check
+taught the roadmap's codes, another lane's tool. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S651. Chunk 90 cut over chunk 89's tip: the owner's main of
+2026.12.17, <code>52f365f9a</code>, with chunks 88's and 89's zips of
+2026.12.18, for the first window after the features freeze; its zip
+names that base.</strong> Its files: the generator's
+<code>elementary.py</code>, <code>common.py</code> and
+<code>split.py</code>, the two headers it writes again,
+<code>exact_arithmetic.h</code> and <code>coord_cpp.h</code>;
+<code>math_common.h</code>; the seven C++ headers of S648 to S650,
+<code>number_traits.hpp</code>, <code>complex.hpp</code>,
+<code>linalg_common.hpp</code>, <code>decomposition.hpp</code>,
+<code>matrix_kind_arithmetic.hpp</code>, <code>parse.hpp</code> and
+<code>operator.hpp</code>; and the module's pages.</p>
+<ul>
+<li>Alternative: waiting for the second kit to land and cutting over the
+main after it: the same files, a day later.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the three reports ready for the
+first window after the freeze, over the tree the second kit makes, its
+base named. Against: a zip that needs chunks 88's and 89's of 2026.12.18
+before it. The alternative: waiting for the kit to land, the same files
+a day later. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

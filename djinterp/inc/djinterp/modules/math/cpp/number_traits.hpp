@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/math/cpp/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -122,14 +122,14 @@ NS_INTERNAL
         Type _x
     ) D_NOEXCEPT
     {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         if (std::is_constant_evaluated())
         {
             return d_internal_math_sqrt_pure(_x);
         }
 
         return d_math_sqrt(_x);
-#elif D_ENV_LANG_IS_CPP14_OR_HIGHER
+#elif D_MATH_CONSTANT_KERNELS
         return d_internal_math_sqrt_pure(_x);
 #else
         return d_math_sqrt(_x);

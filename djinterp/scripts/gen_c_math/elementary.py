@@ -1438,9 +1438,8 @@ d_internal_math_@S@_sqrt_unit(
     @T@ _m
 )
 {
-    @T@ root  = (@T@)0.6 + ((@T@)0.4 * _m);
-    int i     = 0;
-    int tries = 0;
+    @T@ root = (@T@)0.6 + ((@T@)0.4 * _m);
+    int i    = 0;
 
     // Newton's iteration
     for (i = 0; i < 6; ++i)
@@ -1456,38 +1455,43 @@ d_internal_math_@S@_sqrt_unit(
 
     // in digits where they do not, for a precision below 64: Dekker's
     // product, below, might be evaluated wider than the family - on the
-    // x87, by clang even where long double is a double
-    if (@P@ < 64)
+    // x87, by clang even where long double is a double. The precision is
+    // tested by the preprocessor, so that no family keeps a branch it never
+    // takes, which MSVC reports as a constant condition (C4127).
+#if (@P@ < 64)
+    return d_internal_math_@S@_sqrt_settle_digits(_m, root);
+#else
     {
-        return d_internal_math_@S@_sqrt_settle_digits(_m, root);
-    }
+        int tries = 0;
 
-    // the last bit: up past the upper midpoint, down past the lower one
-    for (tries = 0; tries < 3; ++tries)
-    {
-        const struct dj_internal_math_@S@_pair square =
-            d_internal_math_@S@_square_exact(root);
-        const @T@ residual = (_m - square.high) - square.low;
-        const struct dj_internal_math_@S@_binade b =
-            d_internal_math_@S@_binade_of(root);
-        const @T@ above = b.power * @EPS@;
-        const @T@ below = (root == b.power) ? (above / (@T@)2) : above;
+        // the last bit: up past the upper midpoint, down past the lower one
+        for (tries = 0; tries < 3; ++tries)
+        {
+            const struct dj_internal_math_@S@_pair square =
+                d_internal_math_@S@_square_exact(root);
+            const @T@ residual = (_m - square.high) - square.low;
+            const struct dj_internal_math_@S@_binade b =
+                d_internal_math_@S@_binade_of(root);
+            const @T@ above = b.power * @EPS@;
+            const @T@ below = (root == b.power) ? (above / (@T@)2) : above;
 
-        if ((residual - (root * above)) > ((above * above) / (@T@)4))
-        {
-            root = d_math_@S@_next_up(root);
-        }
-        else if ((residual + (root * below)) < ((below * below) / (@T@)4))
-        {
-            root = d_math_@S@_next_down(root);
-        }
-        else
-        {
-            break;
+            if ((residual - (root * above)) > ((above * above) / (@T@)4))
+            {
+                root = d_math_@S@_next_up(root);
+            }
+            else if ((residual + (root * below)) < ((below * below) / (@T@)4))
+            {
+                root = d_math_@S@_next_down(root);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
     return root;
+#endif  // @P@ < 64
 }
 
 // @SECTION@.2    Square root
