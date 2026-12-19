@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s643">djinterp math: the
-lane's decisions, S1 to S643</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s646">djinterp math: the
+lane's decisions, S1 to S646</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -299,10 +299,12 @@ phases, and the plain double expm1 ours, which stand by his rulings of
 2026.12.12 at 15:25, each as recommended. S638 to S643 are chunk 88's,
 the double pow correctly rounded on log's and exp's phases, the plain
 double pow ours, <code>power.h</code> split and S20's sign helper moved,
-open. His word of 2026.11.14 on the language's names, which kept them
-flat in <code>djinterp::math</code>, is S397's. Where a later decision
-changes an earlier one, the later one says so; the earlier one stays
-here as it was taken.</p>
+open; S644 to S646 are chunk 89's, the constexpr kit's and the style
+pass's rules kept and chunk 88 cut again over the owner's main of
+2026.12.17, open. His word of 2026.11.14 on the language's names, which
+kept them flat in <code>djinterp::math</code>, is S397's. Where a later
+decision changes an earlier one, the later one says so; the earlier one
+stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -347,9 +349,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 30 flagged decisions, the outstanding ones,
-come first, in ten groups by what they concern, the most urgent first in
-each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 31 flagged decisions, the outstanding ones,
+come first, in eleven groups by what they concern, the most urgent first
+in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -357,14 +359,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk88_2026.12.17/tools/decisions_c88.py</code>.</p>
+<code>_handoffs/math98_chunk89_2026.12.18/tools/decisions_c89.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 30 flagged decisions: those whose review recommends what is not
+<p>The 31 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c88.md</code>'s, in chunk 88's record.</p>
+<code>decisions_outstanding_c89.md</code>'s, in chunk 89's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -608,6 +610,19 @@ when a step next touches <code>tangent.h</code>. Ruled 2026.12.05
 split, the double family's checks by phase in a harness of their own, by
 the next chunk that adds to it. Recommended: as taken. Taken. Ruled
 2026.12.12 (15:25): A, as recommended.</li>
+</ul>
+<h3 id="111-warnings-and-the-trees-checks">1.11 Warnings and the tree's
+checks</h3>
+<ul>
+<li>S646. When: at the first window after the freeze of 2026.12.18:
+MSVC's C4127 in the square root's kernel, the strip build's two, the
+gate's code in two headers; minor. Minor: the three reports, at the
+first window after the freeze. Recommended: as taken, the three fixed at
+the first window after the freeze, the warning by a preprocessor test in
+the generator, the strip's two by
+<code>std::is_constant_evaluated()</code> kept out of plain functions
+and <code>inline</code> on the storage, and the gate's code reworded to
+name the roadmap's operator table. Taken.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -19377,6 +19392,139 @@ interface changed, the headers within 3,000 lines,
 <code>t_power.c</code> within 4,000. Against: a zip that needs five
 before it. The alternative: waiting for chunks 83 to 87 to land, days of
 the window lost. Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s644-to-s646-chunk-89-20261218">S644 to S646: chunk 89,
+2026.12.18</h3>
+<p>The record:
+<code>_handoffs/math98_chunk89_2026.12.18/README.md</code>.</p>
+<p>Chunk 89's decisions, S644 to S646: chunk 88 cut again over the
+owner's main of 2026.12.17, <code>52f365f9a</code> (tree
+<code>3824cd76</code>), which holds chunks 83 to 87, the constexpr kit
+of 2026.12.13 and that evening's style pass, as the relay of that
+afternoon asks: "Cut it over main once the owner has pushed tonight's
+window, tree 3824cd76, and name that base." No new code: chunk 88's work
+as delivered on 2026.12.17, its decisions, S638 to S643, as taken. Chunk
+88's decisions are still open.</p>
+<p><strong>S644. The kit's rules and the style pass's kept, and chunk
+88's new text written in them. The root's two qualifiers,
+<code>D_CONSTEXPR_CPP14_INLINE</code> and <code>D_INLINE</code>, stand
+for <code>math_common.h</code>'s <code>D_MATH_FN</code> and
+<code>D_MATH_FN_RT</code>, which main no longer defines: in
+<code>pow_d.py</code>'s ten pure functions and its plain pow,
+<code>D_MATH_FN_COLD</code> kept on its slow path, and in the sign
+helper <code>float_order.py</code> takes from <code>tangent.py</code>
+(S642). The generator's driver, which in main writes every header
+through <code>scripts/ci/bool_operators.py</code>'s rule, lines up the
+new functions' operators; <code>t_power.c</code>, written by hand, takes
+the rule's fix, four lines. Chunk 88's change over main is its change
+over chunk 87's tip, line for line, but for these: of its 10,086 changed
+lines, 195 differ, 136 a qualifier, 46 an operator's column, 12 a test's
+parentheses the driver takes out, and one the anchor by which
+<code>pow_d.py</code> finds the plain pow.</strong> Five files met the
+kit's text when chunk 88's change was laid over main:
+<code>power.py</code>'s and <code>tangent.py</code>'s includes, the
+comments of <code>scalar.py</code> and <code>complex_text.py</code> that
+name the helper's header, and <code>math_common.h</code>'s date; each
+keeps the kit's words with chunk 88's change. The module's README, whose
+paragraph on kernels the kit rewrote in the page, has the paragraph in
+its Markdown now, so that the page made from it keeps it; pandoc fills
+one of its lines otherwise than the hand-edited page. Over main,
+<code>--check</code> passes. The bits: 19 functions' hashes over 200,000
+arguments each the same built over chunk 88's tree, over main and over
+the cut; the double pow's values at 300,000 pairs in six regions the
+same over chunk 88's tree and the cut. The proof's 55 claims hold over
+the cut's headers, and the references header is as its tool makes
+it.</p>
+<ul>
+<li>Alternative: 2026.12.17's zip laid as it is: its headers name
+<code>D_MATH_FN</code>, which main no longer defines, so nothing that
+includes <code>power.h</code> builds, and five of its files conflict
+with main's.</li>
+<li>Alternative: the generated headers brought to the rules by hand:
+<code>--check</code> fails until the generator agrees, and the driver's
+rule is the one place the rule is written.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, chunk 88's code in the words
+main now has, the root's qualifiers and the style pass's columns,
+written by the generator, so that <code>--check</code> passes and the
+window lays the zip as cut; every function's bits the same as chunk 88's
+and main's, the proof and the references as before. Against: 35 files
+whose every line must be read again against main's, and one page line
+that pandoc fills otherwise than the kit's hand. The alternatives:
+2026.12.17's zip as it is, which does not build over main; the headers
+brought to the rules by hand, which <code>--check</code> refuses.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S645. Chunk 88 cut again over <code>52f365f9a</code>, and
+chunk 89's pages after it: two zips,
+<code>math98_chunk88_2026.12.18.zip</code> and
+<code>math98_chunk89_2026.12.18.zip</code>, for the second kit of
+2026.12.18, each naming its base, <code>52f365f9a</code>, and the one
+before it. They replace 2026.12.17's chunk 88. Chunk 88's holds its 35
+files as cut and its three pages with the kernels paragraph; chunk 89's
+the three pages again, with S644 to S646. Main with the two is math's
+tree, file for file, and the window over them is ready.</strong> Each
+zip is made by the record's tools from the scratch repository's commits
+over a commit of main's tree, and checked against them; its message is
+chunk 88's of 2026.12.17, the base named. The tests:
+<code>t_power.c</code> in eleven builds by hand, each build's count of
+checks the same as chunk 88's; the smoke tier, and the full and fused
+tiers over <code>t_power</code>, <code>t_exponential</code>,
+<code>t_stumpff</code> and <code>t_complex</code>; each header chunk 88
+changes compiled alone; style, hyphens, banner tags, empty lines and the
+include order clean.</p>
+<ul>
+<li>Alternative: one zip for the two: chunk 88's history and its message
+in one commit with a cut that adds nothing of its own.</li>
+<li>Alternative: chunk 88 held past the freeze and cut over the next
+main: the double pow out of the kit that closes the features.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double pow in the kit that
+closes the features, chunk 88's history and message kept, each zip
+naming its base; main with the two is math's tree, the window ready.
+Against: a zip of pages alone, and chunk 88 delivered a second time. The
+alternatives: one zip for the two, a commit that mixes a chunk and its
+cut; chunk 88 past the freeze. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S646. Three reports for after the freeze, each named, none
+changed now: MSVC's C4127 at <code>core/exact_arithmetic.h</code>'s
+lines 791, 1446 and 2074, <code>sqrt_unit</code>'s test of the family's
+precision against 64, a condition constant in each family; the stripped
+testing build's <code>coord_cpp.h:1060</code>,
+<code>std::is_constant_evaluated()</code> in a function the strip makes
+plain, which GCC refuses at C++20, and <code>expr_matrix_storage</code>,
+defined in a header without <code>inline</code>; and the lane-name
+check's codes in <code>expr/parse.hpp</code> (6 lines) and
+<code>expr/operator.hpp</code> (5), each the roadmap's gate G5, named as
+S191 and S206 name it.</strong> The first is the generator's: the test
+of the precision against 64 in <code>elementary.py</code>'s text becomes
+a preprocessor test, the Dekker branch under its <code>#else</code>, so
+that no family keeps code it cannot reach. The second and third change
+no bits. No gate builds the strip, and the check runs over a zip's own
+lines, so none holds the kit back; each waits for the first window after
+the freeze.</p>
+<ul>
+<li>Alternative: each fixed in this cut: a change to
+<code>sqrt_unit</code>, on which every family's correctly rounded square
+root rests, on the day the features close, where the cut otherwise
+changes no bits.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the cut changes no bits on the
+day the features close; each report named, its fix written down, the
+generator's for the warning. Against: MSVC warns at three lines until it
+is done, the strip build fails at C++20 where no gate builds it, and the
+check finds eleven lines of math's. The alternative: each fixed in this
+cut, a change to the square root's kernel with no time to run its tiers
+again. Recommended: as taken, the three fixed at the first window after
+the freeze, the warning by a preprocessor test in the generator, the
+strip's two by <code>std::is_constant_evaluated()</code> kept out of
+plain functions and <code>inline</code> on the storage, and the gate's
+code reworded to name the roadmap's operator table. Taken.
+<strong>Flag:</strong> minor: the three reports, at the first window
+after the freeze.</p>
 </blockquote>
 </body>
 </html>
