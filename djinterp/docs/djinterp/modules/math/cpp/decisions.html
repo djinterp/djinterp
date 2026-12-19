@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s651">djinterp math: the
-lane's decisions, S1 to S651</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s653">djinterp math: the
+lane's decisions, S1 to S653</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S646 stand, his own rulings of 2026.10.27 on complex numbers and
+to S651 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -305,10 +305,13 @@ which stand by his rulings of 2026.12.18 at 07:42, each as recommended.
 S647 to S651 are chunk 90's, the freeze's three reports done: the square
 root's precision tested in the preprocessor, math's tests of constant
 evaluation kept out of a stripped testing build, and the gate's code
-reworded, open. His word of 2026.11.14 on the language's names, which
-kept them flat in <code>djinterp::math</code>, is S397's. Where a later
-decision changes an earlier one, the later one says so; the earlier one
-stays here as it was taken.</p>
+reworded, which stand by his rulings of 2026.12.18 at 11:15, each as
+recommended. S652 and S653 are chunk 91's, Phase 4, calculus in
+expressions, proposed to come next, and its pages, open. His word of
+2026.11.14 on the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -353,7 +356,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 30 flagged decisions, the outstanding ones,
+a significant drawback. The 31 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -363,14 +366,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk90_2026.12.18/tools/decisions_c90.py</code>.</p>
+<code>_handoffs/math98_chunk91_2026.12.18/tools/decisions_c91.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 30 flagged decisions: those whose review recommends what is not
+<p>The 31 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c90.md</code>'s, in chunk 90's record.</p>
+<code>decisions_outstanding_c91.md</code>'s, in chunk 91's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -380,7 +383,10 @@ operator make the layer larger. Ruled 2026.11.04: decided on 2026.11.06
 with lane F against expression core v2's design: core v2 if its parser
 holds postfix operators and calls, S209 and S252 then following it;
 otherwise the language's own precedence parser, as S190's review
-recommends.</li>
+recommends. Ruled 2026.11.08 for core v2, as expression core v2's design
+records (its section 0), core v2's parser holding postfix operators with
+operands and calls; the move is the first part of step 25 (4a) by
+S652.</li>
 <li>S209. When: with S190. Follows from S190. Recommended: S190's
 alternative would make it unnecessary. Ruled 2026.11.04: decided on
 2026.11.06 with lane F against expression core v2's design: core v2 if
@@ -394,6 +400,10 @@ holds calls. Ruled 2026.11.04: decided on 2026.11.06 with lane F against
 expression core v2's design: core v2 if its parser holds postfix
 operators and calls, S209 and S252 then following it; otherwise the
 language's own precedence parser, as S190's review recommends.</li>
+<li>S652. When: from chunk 92, as the owner rules it: 4a's three parts,
+the language onto core v2's parser, declared domains and the symbolic
+derivative, then 4b and 4c; a plan. A plan, from chunk 92, 4a's three
+parts, then 4b and 4c. Recommended: the plan, Phase 4 next.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -4051,8 +4061,10 @@ operator make the layer larger. Ruled 2026.11.04: decided on 2026.11.06
 with lane F against expression core v2's design: core v2 if its parser
 holds postfix operators and calls, S209 and S252 then following it;
 otherwise the language's own precedence parser, as S190's review
-recommends. <strong>Flag:</strong> not the recommendation; a growing
-cost.</p>
+recommends. Ruled 2026.11.08 for core v2, as expression core v2's design
+records (its section 0), core v2's parser holding postfix operators with
+operands and calls; the move is the first part of step 25 (4a) by S652.
+<strong>Flag:</strong> not the recommendation; a growing cost.</p>
 </blockquote>
 <p><strong>S191. G5's precedences as the table's, ten apart: relations
 10, <code>or</code> 20, <code>and</code> 30, <code>not</code> 40,
@@ -19569,7 +19581,8 @@ the generator writes it. Against: a preprocessor test in a constant
 expression's body, where an <code>if</code> read as plain C++; no MSVC
 here to see the warning gone. The alternatives: a pragma for one
 compiler around the test, the branch kept; the test hidden behind a
-call. Recommended: as taken. Taken.</p>
+call. Recommended: as taken. Taken. Ruled 2026.12.18 (11:15): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S648. A C++ name of math's that asks whether it is evaluated
 as a constant asks only where <code>math_common.h</code>'s two new
@@ -19615,7 +19628,8 @@ math_common.h, and seven blocks in four headers and 48 generated names
 that ask them; a stripped build calls the run-time bodies, not the pure
 ones it may have meant to instrument. The alternatives: coord_cpp.h's
 names alone, the report's, 62 headers left; the condition written out at
-each block. Recommended: as taken. Taken.</p>
+each block. Recommended: as taken. Taken. Ruled 2026.12.18 (11:15): A,
+as recommended.</p>
 </blockquote>
 <p><strong>S649. <code>expr_matrix_storage_for</code>'s primary form and
 its nine specializations are <code>D_CONSTEXPR_INLINE</code>, where they
@@ -19635,7 +19649,8 @@ includes the header shares one definition of each form, as a template's
 would, stripped or below C++11, where D_CONSTEXPR is empty; the forms
 the same constant expressions elsewhere. Against: inline spelled where
 constexpr implied it. The alternative: the forms in a source file, where
-math's C++ faces have none. Recommended: as taken. Taken.</p>
+math's C++ faces have none. Recommended: as taken. Taken. Ruled
+2026.12.18 (11:15): A, as recommended.</p>
 </blockquote>
 <p><strong>S650. The roadmap gate's code, G5, in
 <code>expr/parse.hpp</code> (6 lines) and <code>expr/operator.hpp</code>
@@ -19655,7 +19670,7 @@ roadmap's gate settled, the surface syntax, rather than its code, which
 the lane-name check reads as a lane's; comments only. Against: eleven
 lines and the lines their paragraphs refill. The alternative: the check
 taught the roadmap's codes, another lane's tool. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.18 (11:15): A, as recommended.</p>
 </blockquote>
 <p><strong>S651. Chunk 90 cut over chunk 89's tip: the owner's main of
 2026.12.17, <code>52f365f9a</code>, with chunks 88's and 89's zips of
@@ -19678,7 +19693,93 @@ main after it: the same files, a day later.</li>
 first window after the freeze, over the tree the second kit makes, its
 base named. Against: a zip that needs chunks 88's and 89's of 2026.12.18
 before it. The alternative: waiting for the kit to land, the same files
-a day later. Recommended: as taken. Taken.</p>
+a day later. Recommended: as taken. Taken. Ruled 2026.12.18 (11:15): A,
+as recommended.</p>
+</blockquote>
+<h3 id="s652-and-s653-chunk-91-20261218">S652 and S653: chunk 91,
+2026.12.18</h3>
+<p>The record:
+<code>_handoffs/math98_chunk91_2026.12.18/README.md</code>.</p>
+<p>Chunk 91's decisions, S652 and S653: when Phase 4, calculus in
+expressions, starts, as the owner asked on 2026.12.18 at 11:15, with his
+rulings of that time, which accepted chunk 90's decisions, S647 to S651,
+each as recommended. A plan; no code.</p>
+<p><strong>S652. Phase 4, calculus in expressions (steps 25 to 28),
+comes next: from chunk 92, ahead of the speed plan's remaining groups
+(S523) and of steps 56 to 62, which follow step 27 (4c). Nothing outside
+the lane holds it back: Phases 1 to 3 and 5 are done, the calculus
+headers compile from C++11 (chunk 58), <code>expr/derivative.hpp</code>,
+<code>numeric.hpp</code>, <code>summation.hpp</code> and
+<code>antiderivative.hpp</code> wait as stubs, and expression core v2,
+whose parser the owner ruled for S190 on 2026.11.08, as its design
+records (its section 0), is in his main under
+<code>parse/cpp/expr/</code>. Only ruling 15's order puts it later. The
+features froze on 2026.12.18 at 12:00, so its zips wait for the first
+window after 0.9.0 (2026.12.30), whichever order stands.</strong> Its
+order, some 5 to 8 chunks for 4a to 4c:</p>
+<ol type="1">
+<li>4a, first part: the language onto core v2's parser, S209 and S252
+following S190. The parser layer's own passes - a role for each token
+before the climb, calls and bars read as atoms, indexing's second table,
+a bracketed operand read before the climb - give way to core v2's roles,
+its mixfix calls and indexing and its grouped nodes. Every term parses,
+prints and evaluates as before, on the language's harnesses and their
+random terms. The framework's own harness of the parser stays its
+owner's.</li>
+<li>4a, second part: declared domains (S251, S274, S376): a binding's or
+the syntax's mark that a name is a real or complex number, a quaternion,
+or a matrix of a shape where known, simplification keeping factors that
+do not commute in their order.</li>
+<li>4a, third part: the symbolic derivative: a rule for each operator
+(sum, product, quotient, power, the chain rule) and for each function of
+the table, then simplification; partial derivatives and the gradient;
+<code>diff</code> a handle of the derivative, where it is
+<code>not_yet</code> now; checked against references made by SymPy and
+against the numeric derivative.</li>
+<li>4b (step 26): definite integrals by
+<code>calculus/integration.hpp</code>'s quadrature rules on typed
+evaluation, and the derivative at a point.</li>
+<li>4c (step 27): sums, products, sequences and series; Taylor series
+from 4a; limits, numeric first. 4d (step 28), antiderivatives from a
+table of elementary forms, stays later work. Proposed: the owner's to
+take or leave.</li>
+</ol>
+<ul>
+<li>Alternative: ruling 15's order as it stands: the rest of the speed
+plan's first group - the hyperbolic functions and their inverses, the
+inverse trigonometric functions, the roots and <code>hypot</code>, the
+float family, some 6 to 10 chunks - then steps 56 to 62, then Phase
+4.</li>
+<li>Alternative: Phase 4 and the speed plan by turns, a chunk each: both
+move, each at half the pace.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the calculus the owner asked
+after, with nothing outside the lane before it; the move to core v2's
+parser that he ruled for S190, the declared domains he ruled for S251,
+and the derivative itself, in that order, each part a chunk or two; its
+zips held for the first window after 0.9.0 whichever order stands.
+Against: the speed plan's remaining groups and the terps' steps 56 to 62
+wait some 5 to 8 chunks more, against ruling 15's order; the move to
+core v2 touches every header of the language's parser layer. The
+alternatives: ruling 15's order as it stands, calculus after some 6 to
+10 chunks of the speed plan and Phase 9's seven steps; Phase 4 and the
+speed plan by turns, each at half the pace. Recommended: the plan, Phase
+4 next. <strong>Flag:</strong> a plan, from chunk 92, 4a's three parts,
+then 4b and 4c.</p>
+</blockquote>
+<p><strong>S653. Chunk 91's zip holds the module's pages alone, with
+S652 and S653, over chunk 90's tip, for the first window after the
+freeze, after chunk 90's; its zip names that base.</strong></p>
+<ul>
+<li>Alternative: the pages held until chunk 92's code: the decision then
+in no page until 4a's first part is cut.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the plan in the module's pages
+beside the rulings it follows, laid after chunk 90's zip. Against: a zip
+of pages alone. The alternative: the pages held for chunk 92's code, the
+decision in no page until then. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>
