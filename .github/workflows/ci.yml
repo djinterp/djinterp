@@ -14,7 +14,8 @@
 # for wasm32 with clang 18 and run in node 22, against the same programs
 # built natively. And filesys's two: its width harnesses run natively and in
 # 32-bit processes, and its sources built for the platforms a Linux runner
-# cannot run, with its WASI harnesses run under wasmtime.
+# cannot run, with its WASI harnesses run under wasmtime. And re_std's
+# dstdint.h, its checks built in every configuration they were written for.
 #   One run says every failure it can: each gate runs whatever an earlier gate
 # found, the build keeps going past a unit that fails, and the tests run over
 # whatever was built (a test whose program didn't build fails as not run).
@@ -324,11 +325,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash tests/djinterp/modules/wasm/c/check/module.sh
 
-  #   filesys's two checks. Neither passes a row it cannot run, so the job
-  # gives them every tool their rows need: gcc's 32-bit libraries, and zig
-  # and wasmtime from pip at the versions scripts/ci/filesys_requirements.txt
-  # pins (pip's downloads kept between runs, keyed by that file). A job of
-  # its own, so that the gates wait on none of it.
+  #   filesys's two checks, and dstdint's, which needs the same tools. None
+  # passes a row it cannot run, so the job gives them every tool their rows
+  # need: gcc's 32-bit libraries, and zig and wasmtime from pip at the
+  # versions scripts/ci/filesys_requirements.txt pins (pip's downloads kept
+  # between runs, keyed by that file). A job of its own, so that the gates
+  # wait on none of it.
   filesys:
     runs-on: ubuntu-24.04
     steps:
@@ -352,3 +354,7 @@ jobs:
       - name: filesys on the platforms the runner cannot run, and on WASI
         if: ${{ !cancelled() }}
         run: bash scripts/ci/check_filesys_platforms.sh
+
+      - name: dstdint, in every configuration its checks were written for
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci/check_dstdint.sh

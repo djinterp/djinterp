@@ -37,7 +37,8 @@
 *     clang --target=arm-none-eabi -ffreestanding -nostdlibinc -fsyntax-only  \
 *           -Wformat -Werror -DT_DSTDINT_FREESTANDING                         \
 *           tests/re_std/c/cstdint/t_dstdint.c
-*   ci/check_dstdint.sh runs the whole matrix.
+*   scripts/ci/check_dstdint.sh runs the whole matrix, these builds with
+* dstdint.c's own, and CI runs it on every push and pull request.
 *   Built with -DT_DSTDINT_DTEST and DTest's C face
 * (src/djinterp/modules/test/c/test_suite.c), as the leaf
 * build/cmake/config/testing/re_std/c/cstdint builds it, the harness is a
