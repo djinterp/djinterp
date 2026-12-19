@@ -50,7 +50,7 @@
  */
 D_STATIC
 int
-d_arg_internal_help_written(
+d_internal_help_written(
     const struct dj_arg_command* _command,
     bool                         _footer,
     struct dj_arg_buffer*        _text
@@ -82,7 +82,7 @@ d_arg_internal_help_written(
  */
 D_STATIC
 int
-d_arg_internal_help_requirement(
+d_internal_help_requirement(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -180,8 +180,8 @@ d_arg_format_description_default(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_requirement(_command,
-                                               _out)
+             ? d_internal_help_requirement(_command,
+                                           _out)
              : status;
 
     return ( (status == D_ARG_OK) &&
@@ -204,7 +204,7 @@ d_arg_format_description_default(
  */
 D_STATIC
 bool
-d_arg_internal_help_named(
+d_internal_help_named(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -227,7 +227,7 @@ d_arg_internal_help_named(
  */
 D_STATIC
 bool
-d_arg_internal_help_shown_positional(
+d_internal_help_shown_positional(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -251,7 +251,7 @@ d_arg_internal_help_shown_positional(
  */
 D_STATIC
 int
-d_arg_internal_help_badge(
+d_internal_help_badge(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -261,7 +261,7 @@ d_arg_internal_help_badge(
     int                       status =
         d_arg_internal_command_options_where(_command,
                                              true,
-                                             d_arg_internal_help_named,
+                                             d_internal_help_named,
                                              NULL,
                                              &named);
 
@@ -303,23 +303,22 @@ d_arg_internal_help_badge(
  */
 D_STATIC
 int
-d_arg_internal_help_usage_options(
+d_internal_help_usage_options(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
 )
 {
     struct dj_arg_option_list positionals = D_ARG_LIST_INIT;
-    int                       status      =
-        d_arg_internal_help_badge(_formatter,
-                                  _command,
-                                  _out);
+    int                       status      = d_internal_help_badge(_formatter,
+                                                                  _command,
+                                                                  _out);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_command_options_where(
                    _command,
                    true,
-                   d_arg_internal_help_shown_positional,
+                   d_internal_help_shown_positional,
                    NULL,
                    &positionals)
              : status;
@@ -359,7 +358,7 @@ d_arg_internal_help_usage_options(
  */
 D_STATIC
 int
-d_arg_internal_help_usage_marker(
+d_internal_help_usage_marker(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_arg_buffer*          _out
@@ -419,7 +418,7 @@ d_arg_internal_help_usage_marker(
  */
 D_STATIC
 int
-d_arg_internal_help_usage_line(
+d_internal_help_usage_line(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _name,
@@ -443,14 +442,14 @@ d_arg_internal_help_usage_line(
                                         ':')
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_usage_options(_formatter,
-                                                 _command,
-                                                 _out)
+             ? d_internal_help_usage_options(_formatter,
+                                             _command,
+                                             _out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_usage_marker(_formatter,
-                                                _command,
-                                                _out)
+             ? d_internal_help_usage_marker(_formatter,
+                                            _command,
+                                            _out)
              : status;
 
     return (status == D_ARG_OK)
@@ -481,9 +480,9 @@ d_arg_format_usage_default(
     }
 
     struct dj_arg_buffer usage  = D_ARG_BUFFER_INIT;
-    int                  status = d_arg_internal_help_written(_command,
-                                                              false,
-                                                              &usage);
+    int                  status = d_internal_help_written(_command,
+                                                          false,
+                                                          &usage);
     const bool           own    = ( (status != D_ARG_OK) ||
                                     (usage.length > 0u) );
 
@@ -504,10 +503,10 @@ d_arg_format_usage_default(
 
     return (own)
            ? status
-           : d_arg_internal_help_usage_line(_formatter,
-                                            _command,
-                                            _name,
-                                            _out);
+           : d_internal_help_usage_line(_formatter,
+                                        _command,
+                                        _name,
+                                        _out);
 }
 
 /*
@@ -530,9 +529,9 @@ d_arg_format_footer_default(
     }
 
     struct dj_arg_buffer footer = D_ARG_BUFFER_INIT;
-    int                  status = d_arg_internal_help_written(_command,
-                                                              true,
-                                                              &footer);
+    int                  status = d_internal_help_written(_command,
+                                                          true,
+                                                          &footer);
 
     // a footer goes between line feeds
     if ( (status == D_ARG_OK) &&
@@ -585,7 +584,7 @@ d_arg_format_positionals_default(
     int                       status = d_arg_internal_command_options_where(
                                            _command,
                                            true,
-                                           d_arg_internal_help_shown_positional,
+                                           d_internal_help_shown_positional,
                                            NULL,
                                            &chosen);
 
@@ -634,7 +633,7 @@ struct dj_arg_internal_help_groups
  */
 D_STATIC
 bool
-d_arg_internal_help_in_group(
+d_internal_help_in_group(
     const struct dj_arg_option* _option,
     const void*                 _context
 )
@@ -663,7 +662,7 @@ d_arg_internal_help_in_group(
  */
 D_STATIC
 int
-d_arg_internal_help_group_visit(
+d_internal_help_group_visit(
     struct dj_pack_text _group,
     void*               _context
 )
@@ -678,7 +677,7 @@ d_arg_internal_help_group_visit(
     int status =
         d_arg_internal_command_options_where(groups->command,
                                              true,
-                                             d_arg_internal_help_in_group,
+                                             d_internal_help_in_group,
                                              groups,
                                              &chosen);
 
@@ -733,7 +732,7 @@ d_arg_format_groups(
     };
 
     return d_arg_command_each_group(_command,
-                                    d_arg_internal_help_group_visit,
+                                    d_internal_help_group_visit,
                                     &groups);
 }
 
@@ -822,7 +821,7 @@ d_arg_format_subcommand_default(
  */
 D_STATIC
 bool
-d_arg_internal_help_seen(
+d_internal_help_seen(
     const struct dj_arg_text_list* _seen,
     struct dj_pack_text            _group
 )
@@ -860,7 +859,7 @@ d_arg_internal_help_seen(
  */
 D_STATIC
 int
-d_arg_internal_help_subgroup(
+d_internal_help_subgroup(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     struct dj_pack_text            _group,
@@ -936,7 +935,7 @@ d_arg_internal_help_subgroup(
  */
 D_STATIC
 int
-d_arg_internal_help_gather(
+d_internal_help_gather(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -968,8 +967,8 @@ d_arg_internal_help_gather(
                      : D_ARG_OK;
         }
         else if ( (group.length > 0u) &&
-                  (!d_arg_internal_help_seen(_seen,
-                                             group)) )
+                  (!d_internal_help_seen(_seen,
+                                         group)) )
         {
             status = d_arg_internal_text_push(_seen,
                                               group);
@@ -1002,11 +1001,11 @@ d_arg_format_subcommands_default(
     }
 
     struct dj_arg_text_list seen   = D_ARG_LIST_INIT;
-    int                     status = d_arg_internal_help_gather(_formatter,
-                                                                _command,
-                                                                _mode,
-                                                                &seen,
-                                                                _out);
+    int                     status = d_internal_help_gather(_formatter,
+                                                            _command,
+                                                            _mode,
+                                                            &seen,
+                                                            _out);
 
     // each group's subcommands
     for (size_t index = 0u;
@@ -1014,11 +1013,11 @@ d_arg_format_subcommands_default(
            (index < seen.count) );
          ++index)
     {
-        status = d_arg_internal_help_subgroup(_formatter,
-                                              _command,
-                                              seen.items[index],
-                                              _mode,
-                                              _out);
+        status = d_internal_help_subgroup(_formatter,
+                                          _command,
+                                          seen.items[index],
+                                          _mode,
+                                          _out);
     }
 
     d_arg_text_list_release(&seen);
@@ -1044,7 +1043,7 @@ d_arg_format_subcommands_default(
  */
 D_STATIC
 int
-d_arg_internal_help_indent(
+d_internal_help_indent(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     size_t                _indent
@@ -1094,7 +1093,7 @@ d_arg_internal_help_indent(
  */
 D_STATIC
 int
-d_arg_internal_help_aliases(
+d_internal_help_aliases(
     struct dj_arg_buffer*            _out,
     const struct dj_arg_string_list* _aliases,
     size_t                           _width
@@ -1165,7 +1164,7 @@ d_arg_internal_help_aliases(
  */
 D_STATIC
 int
-d_arg_internal_help_described(
+d_internal_help_described(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     size_t                         _indent,
@@ -1196,9 +1195,9 @@ d_arg_internal_help_described(
     else
     {
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_help_indent(_out,
-                                              d_arg_buffer_text(&text),
-                                              _indent)
+                 ? d_internal_help_indent(_out,
+                                          d_arg_buffer_text(&text),
+                                          _indent)
                  : status;
         status = ( (status == D_ARG_OK) &&
                    (_expanded) )
@@ -1225,7 +1224,7 @@ d_arg_internal_help_described(
  */
 D_STATIC
 int
-d_arg_internal_help_footed(
+d_internal_help_footed(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _footer,
     struct dj_arg_buffer*          _out
@@ -1260,7 +1259,7 @@ d_arg_internal_help_footed(
  */
 D_STATIC
 int
-d_arg_internal_help_body(
+d_internal_help_body(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1274,9 +1273,9 @@ d_arg_internal_help_body(
                                                            &part);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_indent(_out,
-                                          d_arg_buffer_text(&part),
-                                          _indent)
+             ? d_internal_help_indent(_out,
+                                      d_arg_buffer_text(&part),
+                                      _indent)
              : status;
     d_arg_buffer_clear(&part);
     status = (status == D_ARG_OK)
@@ -1286,9 +1285,9 @@ d_arg_internal_help_body(
                                    &part)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_indent(_out,
-                                          d_arg_buffer_text(&part),
-                                          _indent)
+             ? d_internal_help_indent(_out,
+                                      d_arg_buffer_text(&part),
+                                      _indent)
              : status;
     d_arg_buffer_clear(&part);
     status = (status == D_ARG_OK)
@@ -1298,9 +1297,9 @@ d_arg_internal_help_body(
                                         &part)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_indent(_out,
-                                          d_arg_buffer_text(&part),
-                                          _indent)
+             ? d_internal_help_indent(_out,
+                                      d_arg_buffer_text(&part),
+                                      _indent)
              : status;
     d_arg_buffer_release(&part);
 
@@ -1322,7 +1321,7 @@ d_arg_internal_help_body(
  */
 D_STATIC
 int
-d_arg_internal_help_expanded_footer(
+d_internal_help_expanded_footer(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1356,9 +1355,9 @@ d_arg_internal_help_expanded_footer(
 
     status = ( (status == D_ARG_OK) &&
                (footer.length > 0u) )
-             ? d_arg_internal_help_footed(_formatter,
-                                          d_arg_buffer_text(&footer),
-                                          _out)
+             ? d_internal_help_footed(_formatter,
+                                      d_arg_buffer_text(&footer),
+                                      _out)
              : status;
     d_arg_buffer_release(&parent);
     d_arg_buffer_release(&footer);
@@ -1381,7 +1380,7 @@ d_arg_internal_help_expanded_footer(
  */
 D_STATIC
 int
-d_arg_internal_help_heading(
+d_internal_help_heading(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     size_t                         _indent,
@@ -1397,19 +1396,19 @@ d_arg_internal_help_heading(
                                         '\n')
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_described(_formatter,
-                                             _command,
-                                             _indent,
-                                             true,
-                                             _out)
+             ? d_internal_help_described(_formatter,
+                                         _command,
+                                         _indent,
+                                         true,
+                                         _out)
              : status;
 
     return ( (status == D_ARG_OK)                       &&
              (d_arg_command_name(_command)[0] == '\0')  &&
              (_command->aliases.count > 0u) )
-           ? d_arg_internal_help_aliases(_out,
-                                         &_command->aliases,
-                                         _formatter->column_width + 2u)
+           ? d_internal_help_aliases(_out,
+                                     &_command->aliases,
+                                     _formatter->column_width + 2u)
            : status;
 }
 
@@ -1450,24 +1449,24 @@ d_arg_format_expanded_default(
                             : 1u;
     }
 
-    int status = d_arg_internal_help_heading(&nested,
-                                             _command,
-                                             indent,
-                                             _out);
+    int status = d_internal_help_heading(&nested,
+                                         _command,
+                                         indent,
+                                         _out);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_body(&nested,
-                                        _command,
-                                        _mode,
-                                        indent,
-                                        _out)
+             ? d_internal_help_body(&nested,
+                                    _command,
+                                    _mode,
+                                    indent,
+                                    _out)
              : status;
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_help_expanded_footer(_formatter,
-                                                 _command,
-                                                 _mode,
-                                                 _out)
+           ? d_internal_help_expanded_footer(_formatter,
+                                             _command,
+                                             _mode,
+                                             _out)
            : status;
 }
 
@@ -1486,7 +1485,7 @@ d_arg_format_expanded_default(
  */
 D_STATIC
 int
-d_arg_internal_help_rest(
+d_internal_help_rest(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_command*   _command,
     int                            _mode,
@@ -1516,9 +1515,9 @@ d_arg_internal_help_rest(
                                    &footer)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_footed(_formatter,
-                                          d_arg_buffer_text(&footer),
-                                          _out)
+             ? d_internal_help_footed(_formatter,
+                                      d_arg_buffer_text(&footer),
+                                      _out)
              : status;
     d_arg_buffer_release(&footer);
 
@@ -1540,7 +1539,7 @@ d_arg_internal_help_rest(
  */
 D_STATIC
 int
-d_arg_internal_help_group_name(
+d_internal_help_group_name(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -1598,15 +1597,15 @@ d_arg_format_help_default(
                                      _out);
     }
 
-    int status = d_arg_internal_help_group_name(_command,
-                                                _out);
+    int status = d_internal_help_group_name(_command,
+                                            _out);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_described(_formatter,
-                                             _command,
-                                             0u,
-                                             false,
-                                             _out)
+             ? d_internal_help_described(_formatter,
+                                         _command,
+                                         0u,
+                                         false,
+                                         _out)
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_format_usage(_formatter,
@@ -1616,9 +1615,9 @@ d_arg_format_help_default(
              : status;
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_help_rest(_formatter,
-                                      _command,
-                                      _mode,
-                                      _out)
+           ? d_internal_help_rest(_formatter,
+                                  _command,
+                                  _mode,
+                                  _out)
            : status;
 }

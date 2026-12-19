@@ -46,7 +46,7 @@
  */
 D_STATIC
 const char*
-d_arg_internal_command_clash(
+d_internal_command_clash(
     const struct dj_arg_command* _command
 )
 {
@@ -94,7 +94,7 @@ d_arg_command_set_name(
     _command->name = name;
 
     // a clash puts the old name back
-    if (d_arg_internal_command_clash(_command) != NULL)
+    if (d_internal_command_clash(_command) != NULL)
     {
         _command->name = old;
         free(name);
@@ -160,7 +160,7 @@ d_arg_command_add_alias(
     }
 
     // a clash takes it off again
-    if (d_arg_internal_command_clash(_command) != NULL)
+    if (d_internal_command_clash(_command) != NULL)
     {
         d_arg_internal_string_truncate(&_command->aliases,
                                        _command->aliases.count - 1u);
@@ -210,7 +210,7 @@ d_arg_command_clear_aliases(
  */
 D_STATIC
 int
-d_arg_internal_command_replace_text(
+d_internal_command_replace_text(
     struct dj_arg_command* _command,
     char**                 _field,
     const char*            _text
@@ -248,9 +248,9 @@ d_arg_command_set_description(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_replace_text(_command,
-                                                 &_command->description,
-                                                 _description)
+           ? d_internal_command_replace_text(_command,
+                                             &_command->description,
+                                             _description)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 
@@ -266,9 +266,9 @@ d_arg_command_set_usage(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_replace_text(_command,
-                                                 &_command->usage,
-                                                 _usage)
+           ? d_internal_command_replace_text(_command,
+                                             &_command->usage,
+                                             _usage)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 
@@ -284,9 +284,9 @@ d_arg_command_set_footer(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_replace_text(_command,
-                                                 &_command->footer,
-                                                 _footer)
+           ? d_internal_command_replace_text(_command,
+                                             &_command->footer,
+                                             _footer)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 
@@ -301,9 +301,9 @@ d_arg_command_set_group(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_replace_text(_command,
-                                                 &_command->group,
-                                                 _group)
+           ? d_internal_command_replace_text(_command,
+                                             &_command->group,
+                                             _group)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 
@@ -322,7 +322,7 @@ d_arg_command_set_group(
  */
 D_STATIC
 void
-d_arg_internal_command_keep_callback(
+d_internal_command_keep_callback(
     bool               _given,
     void**             _context,
     dj_arg_release_fn* _release,
@@ -369,11 +369,11 @@ d_arg_command_set_usage_fn(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_write != NULL,
-                                         &_command->usage_context,
-                                         &_command->usage_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_write != NULL,
+                                     &_command->usage_context,
+                                     &_command->usage_release,
+                                     _context,
+                                     _release);
     _command->usage_fn = _write;
 
     return;
@@ -403,11 +403,11 @@ d_arg_command_set_footer_fn(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_write != NULL,
-                                         &_command->footer_context,
-                                         &_command->footer_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_write != NULL,
+                                     &_command->footer_context,
+                                     &_command->footer_release,
+                                     _context,
+                                     _release);
     _command->footer_fn = _write;
 
     return;
@@ -523,7 +523,7 @@ d_arg_command_set_allow_config_extras_bool(
  */
 D_STATIC
 void
-d_arg_internal_command_switch(
+d_internal_command_switch(
     struct dj_arg_command* _command,
     uint32_t               _flag,
     bool                   _value
@@ -552,9 +552,9 @@ d_arg_command_set_required(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_REQUIRED,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_REQUIRED,
+                              _value);
 
     return;
 }
@@ -569,9 +569,9 @@ d_arg_command_set_disabled(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_DISABLED,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_DISABLED,
+                              _value);
 
     return;
 }
@@ -586,9 +586,9 @@ d_arg_command_set_silent(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_SILENT,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_SILENT,
+                              _value);
 
     return;
 }
@@ -603,9 +603,9 @@ d_arg_command_set_windows_style(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_WINDOWS_STYLE,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_WINDOWS_STYLE,
+                              _value);
 
     return;
 }
@@ -620,9 +620,9 @@ d_arg_command_set_positionals_at_end(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_POSITIONALS_AT_END,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_POSITIONALS_AT_END,
+                              _value);
 
     return;
 }
@@ -637,9 +637,9 @@ d_arg_command_set_configurable(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_CONFIGURABLE,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_CONFIGURABLE,
+                              _value);
 
     return;
 }
@@ -654,9 +654,9 @@ d_arg_command_set_validate_positionals(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_VALIDATE_POSITIONALS,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_VALIDATE_POSITIONALS,
+                              _value);
 
     return;
 }
@@ -671,9 +671,9 @@ d_arg_command_set_validate_optional_arguments(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_VALIDATE_OPTIONAL_ARGUMENTS,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_VALIDATE_OPTIONAL_ARGUMENTS,
+                              _value);
 
     return;
 }
@@ -688,9 +688,9 @@ d_arg_command_set_non_standard_names(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_NON_STANDARD_NAMES,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_NON_STANDARD_NAMES,
+                              _value);
 
     return;
 }
@@ -705,9 +705,9 @@ d_arg_command_set_prefix_matching(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_PREFIX_MATCHING,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_PREFIX_MATCHING,
+                              _value);
 
     return;
 }
@@ -722,9 +722,9 @@ d_arg_command_set_fallthrough(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_FALLTHROUGH,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_FALLTHROUGH,
+                              _value);
 
     return;
 }
@@ -739,9 +739,9 @@ d_arg_command_set_subcommand_fallthrough(
     bool                   _value
 )
 {
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_SUBCOMMAND_FALLTHROUGH,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_SUBCOMMAND_FALLTHROUGH,
+                              _value);
 
     return;
 }
@@ -766,7 +766,7 @@ d_arg_command_set_subcommand_fallthrough(
  */
 D_STATIC
 int
-d_arg_internal_command_set_matching(
+d_internal_command_set_matching(
     struct dj_arg_command* _command,
     uint32_t               _flag,
     bool                   _value,
@@ -808,16 +808,16 @@ d_arg_internal_command_set_matching(
         }
     }
 
-    d_arg_internal_command_switch(_command,
-                                  _flag,
-                                  _value);
+    d_internal_command_switch(_command,
+                              _flag,
+                              _value);
 
     return D_ARG_OK;
 }
 
 /*
 d_arg_command_set_ignore_case
-  Through d_arg_internal_command_set_matching: the flag is set first and the
+  Through d_internal_command_set_matching: the flag is set first and the
 siblings checked with it in force, and a clash takes it off again and records
 the definition error, so the command is never left matching ambiguously. Turning
 it off needs no check.
@@ -828,15 +828,15 @@ d_arg_command_set_ignore_case(
     bool                   _value
 )
 {
-    return d_arg_internal_command_set_matching(_command,
-                                               D_ARG_COMMAND_IGNORE_CASE,
-                                               _value,
-                                               "case");
+    return d_internal_command_set_matching(_command,
+                                           D_ARG_COMMAND_IGNORE_CASE,
+                                           _value,
+                                           "case");
 }
 
 /*
 d_arg_command_set_ignore_underscore
-  Through d_arg_internal_command_set_matching: the flag is set first and the
+  Through d_internal_command_set_matching: the flag is set first and the
 siblings checked with it in force, and a clash takes it off again and records
 the definition error, so the command is never left matching ambiguously. Turning
 it off needs no check.
@@ -847,10 +847,10 @@ d_arg_command_set_ignore_underscore(
     bool                   _value
 )
 {
-    return d_arg_internal_command_set_matching(_command,
-                                               D_ARG_COMMAND_IGNORE_UNDERSCORE,
-                                               _value,
-                                               "underscore");
+    return d_internal_command_set_matching(_command,
+                                           D_ARG_COMMAND_IGNORE_UNDERSCORE,
+                                           _value,
+                                           "underscore");
 }
 
 /**
@@ -863,7 +863,7 @@ d_arg_command_set_ignore_underscore(
  */
 D_STATIC
 void
-d_arg_internal_command_swap_callbacks(
+d_internal_command_swap_callbacks(
     struct dj_arg_command* _command
 )
 {
@@ -899,9 +899,9 @@ d_arg_command_set_immediate_callback(
         return;
     }
 
-    d_arg_internal_command_switch(_command,
-                                  D_ARG_COMMAND_IMMEDIATE_CALLBACK,
-                                  _value);
+    d_internal_command_switch(_command,
+                              D_ARG_COMMAND_IMMEDIATE_CALLBACK,
+                              _value);
 
     // the callback set alone moves to where the switch now runs it
     if ( ( (_value)                      &&
@@ -911,7 +911,7 @@ d_arg_command_set_immediate_callback(
            (_command->final_fn == NULL)  &&
            (_command->parse_complete_fn != NULL) ) )
     {
-        d_arg_internal_command_swap_callbacks(_command);
+        d_internal_command_swap_callbacks(_command);
     }
 
     return;
@@ -987,7 +987,7 @@ d_arg_command_set_enabled_by_default(
  */
 D_STATIC
 void
-d_arg_internal_command_count_limits(
+d_internal_command_count_limits(
     int     _value,
     size_t* _minimum,
     size_t* _maximum
@@ -1042,9 +1042,9 @@ d_arg_command_require_subcommand_count(
     // nothing to set without a command
     if (_command != NULL)
     {
-        d_arg_internal_command_count_limits(_value,
-                                            &_command->require_subcommand_min,
-                                            &_command->require_subcommand_max);
+        d_internal_command_count_limits(_value,
+                                        &_command->require_subcommand_min,
+                                        &_command->require_subcommand_max);
     }
 
     return;
@@ -1084,9 +1084,9 @@ d_arg_command_require_option_count(
     // nothing to set without a command
     if (_command != NULL)
     {
-        d_arg_internal_command_count_limits(_value,
-                                            &_command->require_option_min,
-                                            &_command->require_option_max);
+        d_internal_command_count_limits(_value,
+                                        &_command->require_option_min,
+                                        &_command->require_option_max);
     }
 
     return;
@@ -1121,11 +1121,11 @@ d_arg_command_set_final_callback(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_callback != NULL,
-                                         &_command->final_context,
-                                         &_command->final_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_callback != NULL,
+                                     &_command->final_context,
+                                     &_command->final_release,
+                                     _context,
+                                     _release);
     _command->final_fn = _callback;
 
     return;
@@ -1155,11 +1155,11 @@ d_arg_command_set_parse_complete_callback(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_callback != NULL,
-                                         &_command->parse_complete_context,
-                                         &_command->parse_complete_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_callback != NULL,
+                                     &_command->parse_complete_context,
+                                     &_command->parse_complete_release,
+                                     _context,
+                                     _release);
     _command->parse_complete_fn = _callback;
 
     return;
@@ -1222,11 +1222,11 @@ d_arg_command_set_preparse_callback(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_callback != NULL,
-                                         &_command->preparse_context,
-                                         &_command->preparse_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_callback != NULL,
+                                     &_command->preparse_context,
+                                     &_command->preparse_release,
+                                     _context,
+                                     _release);
     _command->preparse_fn = _callback;
 
     return;
@@ -1256,11 +1256,11 @@ d_arg_command_set_pre_callback(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_callback != NULL,
-                                         &_command->pre_callback_context,
-                                         &_command->pre_callback_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_callback != NULL,
+                                     &_command->pre_callback_context,
+                                     &_command->pre_callback_release,
+                                     _context,
+                                     _release);
     _command->pre_callback_fn = _callback;
 
     return;
@@ -1290,11 +1290,11 @@ d_arg_command_set_failure_message(
         return;
     }
 
-    d_arg_internal_command_keep_callback(_write != NULL,
-                                         &_command->failure_context,
-                                         &_command->failure_release,
-                                         _context,
-                                         _release);
+    d_internal_command_keep_callback(_write != NULL,
+                                     &_command->failure_context,
+                                     &_command->failure_release,
+                                     _context,
+                                     _release);
     _command->failure_fn = _write;
 
     return;
@@ -1319,7 +1319,7 @@ d_arg_command_set_failure_message(
  */
 D_STATIC
 int
-d_arg_internal_command_check_option(
+d_internal_command_check_option(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
 )
@@ -1359,7 +1359,7 @@ d_arg_internal_command_check_option(
  */
 D_STATIC
 int
-d_arg_internal_command_check_command(
+d_internal_command_check_command(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _other,
     const char*                  _relation
@@ -1408,7 +1408,7 @@ d_arg_internal_command_check_command(
  */
 D_STATIC
 int
-d_arg_internal_command_keep_option(
+d_internal_command_keep_option(
     struct dj_arg_command*     _command,
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
@@ -1427,7 +1427,7 @@ d_arg_internal_command_keep_option(
 
 /*
 d_arg_command_excludes_option
-  d_arg_internal_command_check_option refuses NULL and an option of another
+  d_internal_command_check_option refuses NULL and an option of another
 parser; an option already in the list is not added twice.
 */
 int
@@ -1442,19 +1442,19 @@ d_arg_command_excludes_option(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const int status = d_arg_internal_command_check_option(_command,
-                                                           _option);
+    const int status = d_internal_command_check_option(_command,
+                                                       _option);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_command_keep_option(_command,
-                                                &_command->exclude_options,
-                                                _option)
+           ? d_internal_command_keep_option(_command,
+                                            &_command->exclude_options,
+                                            _option)
            : status;
 }
 
 /*
 d_arg_command_needs_option
-  d_arg_internal_command_check_option refuses NULL and an option of another
+  d_internal_command_check_option refuses NULL and an option of another
 parser; an option already in the list is not added twice.
 */
 int
@@ -1469,13 +1469,13 @@ d_arg_command_needs_option(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const int status = d_arg_internal_command_check_option(_command,
-                                                           _option);
+    const int status = d_internal_command_check_option(_command,
+                                                       _option);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_command_keep_option(_command,
-                                                &_command->need_options,
-                                                _option)
+           ? d_internal_command_keep_option(_command,
+                                            &_command->need_options,
+                                            _option)
            : status;
 }
 
@@ -1497,9 +1497,9 @@ d_arg_command_excludes_command(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int status = d_arg_internal_command_check_command(_command,
-                                                      _other,
-                                                      "excludes");
+    int status = d_internal_command_check_command(_command,
+                                                  _other,
+                                                  "excludes");
 
     // already excluded
     if ( (status != D_ARG_OK) ||
@@ -1535,7 +1535,7 @@ d_arg_command_excludes_command(
 
 /*
 d_arg_command_needs_command
-  d_arg_internal_command_check_command refuses NULL, the command itself and a
+  d_internal_command_check_command refuses NULL, the command itself and a
 command of another parser; one already needed is not added twice.
 */
 int
@@ -1550,9 +1550,9 @@ d_arg_command_needs_command(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int status = d_arg_internal_command_check_command(_command,
-                                                      _other,
-                                                      "needs");
+    int status = d_internal_command_check_command(_command,
+                                                  _other,
+                                                  "needs");
 
     // kept, as in CLI11's set
     if (status == D_ARG_OK)

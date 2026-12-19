@@ -51,7 +51,7 @@ static const struct dj_arg_command COMMAND_EMPTY;
  */
 D_STATIC
 void
-d_arg_internal_command_defaults(
+d_internal_command_defaults(
     struct dj_arg_command* _command,
     struct dj_arg_parser*  _parser,
     struct dj_arg_command* _parent
@@ -97,7 +97,7 @@ d_arg_internal_command_defaults(
  */
 D_STATIC
 int
-d_arg_internal_command_copy_flag(
+d_internal_command_copy_flag(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _source,
     bool                        _all
@@ -143,7 +143,7 @@ d_arg_internal_command_copy_flag(
  */
 D_STATIC
 int
-d_arg_internal_command_copy_help(
+d_internal_command_copy_help(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _parent
 )
@@ -153,18 +153,18 @@ d_arg_internal_command_copy_help(
     // the help flag
     if (_parent->help != NULL)
     {
-        status = d_arg_internal_command_copy_flag(_command,
-                                                  _parent->help,
-                                                  false);
+        status = d_internal_command_copy_flag(_command,
+                                              _parent->help,
+                                              false);
     }
 
     // the help-all flag
     if ( (status == D_ARG_OK) &&
          (_parent->help_all != NULL) )
     {
-        status = d_arg_internal_command_copy_flag(_command,
-                                                  _parent->help_all,
-                                                  true);
+        status = d_internal_command_copy_flag(_command,
+                                              _parent->help_all,
+                                              true);
     }
 
     return status;
@@ -181,7 +181,7 @@ d_arg_internal_command_copy_help(
  */
 D_STATIC
 int
-d_arg_internal_command_copy_text(
+d_internal_command_copy_text(
     const char* _text,
     char**      _field
 )
@@ -212,7 +212,7 @@ d_arg_internal_command_copy_text(
  */
 D_STATIC
 int
-d_arg_internal_command_inherit(
+d_internal_command_inherit(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _parent
 )
@@ -238,26 +238,25 @@ d_arg_internal_command_inherit(
     _command->config_format          = _parent->config_format;
     _command->require_subcommand_max = _parent->require_subcommand_max;
 
-    int status =
-        d_arg_internal_command_copy_text(_parent->option_defaults.group,
-                                         &_command->option_defaults.group);
+    int status = d_internal_command_copy_text(_parent->option_defaults.group,
+                                              &_command->option_defaults.group);
 
     // the three texts
     if (status == D_ARG_OK)
     {
-        status = d_arg_internal_command_copy_text(_parent->group,
-                                                  &_command->group);
+        status = d_internal_command_copy_text(_parent->group,
+                                              &_command->group);
     }
 
     if (status == D_ARG_OK)
     {
-        status = d_arg_internal_command_copy_text(_parent->usage,
-                                                  &_command->usage);
+        status = d_internal_command_copy_text(_parent->usage,
+                                              &_command->usage);
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_command_copy_text(_parent->footer,
-                                              &_command->footer)
+           ? d_internal_command_copy_text(_parent->footer,
+                                          &_command->footer)
            : status;
 }
 
@@ -277,31 +276,31 @@ d_arg_internal_command_init(
     const char*            _description
 )
 {
-    d_arg_internal_command_defaults(_command,
-                                    _parser,
-                                    _parent);
+    d_internal_command_defaults(_command,
+                                _parser,
+                                _parent);
 
-    int status = d_arg_internal_command_copy_text(( (_name != NULL) &&
-                                                    (_name[0] != '\0') )
-                                                  ? _name
-                                                  : NULL,
-                                                  &_command->name);
+    int status = d_internal_command_copy_text(( (_name != NULL) &&
+                                                (_name[0] != '\0') )
+                                              ? _name
+                                              : NULL,
+                                              &_command->name);
 
     if (status == D_ARG_OK)
     {
-        status = d_arg_internal_command_copy_text(_description,
-                                                  &_command->description);
+        status = d_internal_command_copy_text(_description,
+                                              &_command->description);
     }
 
     // a subcommand copies its parent's help flags, then the rest
     if ( (status == D_ARG_OK) &&
          (_parent != NULL) )
     {
-        status = d_arg_internal_command_copy_help(_command,
-                                                  _parent);
+        status = d_internal_command_copy_help(_command,
+                                              _parent);
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_command_inherit(_command,
-                                                  _parent)
+                 ? d_internal_command_inherit(_command,
+                                              _parent)
                  : status;
     }
 
@@ -325,7 +324,7 @@ d_arg_internal_command_init(
  */
 D_STATIC
 void
-d_arg_internal_command_release_contexts(
+d_internal_command_release_contexts(
     struct dj_arg_command* _command
 )
 {
@@ -359,7 +358,7 @@ d_arg_internal_command_release_contexts(
  */
 D_STATIC
 void
-d_arg_internal_command_release_lists(
+d_internal_command_release_lists(
     struct dj_arg_command* _command
 )
 {
@@ -394,7 +393,7 @@ d_arg_internal_command_release(
     d_arg_internal_unreport(_command->parser,
                             _command,
                             NULL);
-    d_arg_internal_command_release_contexts(_command);
+    d_internal_command_release_contexts(_command);
     free(_command->name);
     free(_command->description);
     free(_command->group);
@@ -419,7 +418,7 @@ d_arg_internal_command_release(
 
     d_arg_internal_option_list_release(&_command->options);
     d_arg_internal_command_list_release(&_command->subcommands);
-    d_arg_internal_command_release_lists(_command);
+    d_internal_command_release_lists(_command);
     *_command = COMMAND_EMPTY;
 
     return;
@@ -443,7 +442,7 @@ d_arg_internal_command_release(
  */
 D_STATIC
 size_t
-d_arg_internal_command_skip(
+d_internal_command_skip(
     struct dj_pack_text _text,
     size_t              _at,
     bool                _underscore
@@ -480,7 +479,7 @@ d_arg_internal_command_skip(
  */
 D_STATIC
 int
-d_arg_internal_command_compare(
+d_internal_command_compare(
     struct dj_pack_text _name,
     struct dj_pack_text _local,
     bool                _case,
@@ -488,12 +487,12 @@ d_arg_internal_command_compare(
     bool                _prefix
 )
 {
-    size_t in_name  = d_arg_internal_command_skip(_name,
-                                                  0u,
-                                                  _underscore);
-    size_t in_local = d_arg_internal_command_skip(_local,
-                                                  0u,
-                                                  _underscore);
+    size_t in_name  = d_internal_command_skip(_name,
+                                              0u,
+                                              _underscore);
+    size_t in_local = d_internal_command_skip(_local,
+                                              0u,
+                                              _underscore);
 
     // the characters both have, folded as asked
     while ( (in_name < _name.length) &&
@@ -511,12 +510,12 @@ d_arg_internal_command_compare(
             return (int)D_ARG_NAME_MATCH_NONE;
         }
 
-        in_name  = d_arg_internal_command_skip(_name,
-                                               in_name + 1u,
-                                               _underscore);
-        in_local = d_arg_internal_command_skip(_local,
-                                               in_local + 1u,
-                                               _underscore);
+        in_name  = d_internal_command_skip(_name,
+                                           in_name + 1u,
+                                           _underscore);
+        in_local = d_internal_command_skip(_local,
+                                           in_local + 1u,
+                                           _underscore);
     }
 
     // the same, or the name a beginning of the other
@@ -532,7 +531,7 @@ d_arg_internal_command_compare(
 /*
 d_arg_command_check_name_detail
   CLI11's check_name_detail: the name, then each alias, as
-d_arg_internal_command_compare reads them, the first match deciding.
+d_internal_command_compare reads them, the first match deciding.
 */
 int
 d_arg_command_check_name_detail(
@@ -555,11 +554,11 @@ d_arg_command_check_name_detail(
         d_arg_command_has_flag(_command,
                                D_ARG_COMMAND_PREFIX_MATCHING);
     int        match      =
-        d_arg_internal_command_compare(_name,
-                                       d_arg_internal_text_of(_command->name),
-                                       case_free,
-                                       underscore,
-                                       prefix);
+        d_internal_command_compare(_name,
+                                   d_arg_internal_text_of(_command->name),
+                                   case_free,
+                                   underscore,
+                                   prefix);
 
     // then the aliases, until one matches
     for (size_t index = 0u;
@@ -567,7 +566,7 @@ d_arg_command_check_name_detail(
            (index < _command->aliases.count) );
          ++index)
     {
-        match = d_arg_internal_command_compare(
+        match = d_internal_command_compare(
                     _name,
                     d_arg_internal_text_of(_command->aliases.items[index]),
                     case_free,
@@ -626,7 +625,7 @@ d_arg_command_is_option_group(
  */
 D_STATIC
 bool
-d_arg_internal_command_named(
+d_internal_command_named(
     const struct dj_arg_command* _command
 )
 {
@@ -650,7 +649,7 @@ d_arg_internal_fallthrough_parent(
     // past the option groups
     while ( (parent != NULL)          &&
             (parent->parent != NULL)  &&
-            (!d_arg_internal_command_named(parent)) )
+            (!d_internal_command_named(parent)) )
     {
         parent = parent->parent;
     }
@@ -673,20 +672,20 @@ d_arg_internal_fallthrough_parent(
  */
 D_STATIC
 const char*
-d_arg_internal_command_names_clash(
+d_internal_command_names_clash(
     const struct dj_arg_command* _subcommand,
     const struct dj_arg_command* _other
 )
 {
     // the names
-    if ( (d_arg_internal_command_named(_subcommand)) &&
+    if ( (d_internal_command_named(_subcommand)) &&
          (d_arg_command_check_name(_other,
                                    d_arg_internal_text_of(_subcommand->name))) )
     {
         return _subcommand->name;
     }
 
-    if ( (d_arg_internal_command_named(_other)) &&
+    if ( (d_internal_command_named(_other)) &&
          (d_arg_command_check_name(_subcommand,
                                    d_arg_internal_text_of(_other->name))) )
     {
@@ -749,16 +748,16 @@ d_arg_internal_subcommand_clash(
             continue;
         }
 
-        const char* clash = d_arg_internal_command_names_clash(_subcommand,
-                                                               other);
+        const char* clash = d_internal_command_names_clash(_subcommand,
+                                                           other);
 
         clash = ( (clash == NULL) &&
-                  (!d_arg_internal_command_named(other)) )
+                  (!d_internal_command_named(other)) )
                 ? d_arg_internal_subcommand_clash(_subcommand,
                                                   other)
                 : clash;
         clash = ( (clash == NULL) &&
-                  (!d_arg_internal_command_named(_subcommand)) )
+                  (!d_internal_command_named(_subcommand)) )
                 ? d_arg_internal_subcommand_clash(other,
                                                   _subcommand)
                 : clash;
@@ -798,7 +797,7 @@ struct dj_arg_internal_command_search
  */
 D_STATIC
 bool
-d_arg_internal_command_offer(
+d_internal_command_offer(
     struct dj_arg_internal_command_search* _search,
     struct dj_arg_command*                 _candidate,
     bool                                   _prefix
@@ -831,7 +830,7 @@ d_arg_internal_command_offer(
  */
 D_STATIC
 bool
-d_arg_internal_command_search_group(
+d_internal_command_search_group(
     struct dj_arg_command*                 _group,
     struct dj_arg_internal_command_search* _search,
     bool                                   _prefix
@@ -844,9 +843,9 @@ d_arg_internal_command_search_group(
                                        _search->ignore_used);
 
     return ( (inner != NULL) &&
-             (d_arg_internal_command_offer(_search,
-                                           inner,
-                                           _prefix)) );
+             (d_internal_command_offer(_search,
+                                       inner,
+                                       _prefix)) );
 }
 
 /**
@@ -864,7 +863,7 @@ d_arg_internal_command_search_group(
  */
 D_STATIC
 bool
-d_arg_internal_command_search_name(
+d_internal_command_search_name(
     struct dj_arg_command*                 _candidate,
     struct dj_arg_internal_command_search* _search,
     bool                                   _prefix
@@ -890,9 +889,9 @@ d_arg_internal_command_search_name(
         return true;
     }
 
-    return d_arg_internal_command_offer(_search,
-                                        _candidate,
-                                        _prefix);
+    return d_internal_command_offer(_search,
+                                    _candidate,
+                                    _prefix);
 }
 
 /**
@@ -909,7 +908,7 @@ d_arg_internal_command_search_name(
  */
 D_STATIC
 bool
-d_arg_internal_command_search_in(
+d_internal_command_search_in(
     const struct dj_arg_command*           _command,
     struct dj_arg_internal_command_search* _search
 )
@@ -931,13 +930,13 @@ d_arg_internal_command_search_in(
         }
 
         // inside an option group, then by its own name
-        if ( ( (!d_arg_internal_command_named(candidate)) &&
-               (d_arg_internal_command_search_group(candidate,
-                                                    _search,
-                                                    prefix)) ) ||
-             (d_arg_internal_command_search_name(candidate,
-                                                 _search,
-                                                 prefix)) )
+        if ( ( (!d_internal_command_named(candidate)) &&
+               (d_internal_command_search_group(candidate,
+                                                _search,
+                                                prefix)) ) ||
+             (d_internal_command_search_name(candidate,
+                                             _search,
+                                             prefix)) )
         {
             return true;
         }
@@ -970,8 +969,8 @@ d_arg_internal_find_subcommand(
                                                      _skip_used,
                                                      NULL };
 
-    (void)d_arg_internal_command_search_in(_command,
-                                           &search);
+    (void)d_internal_command_search_in(_command,
+                                       &search);
 
     return search.found;
 }
@@ -1004,7 +1003,7 @@ d_arg_internal_find_option(
         const struct dj_arg_command* const group =
             _command->subcommands.items[index];
         struct dj_arg_option* const        found =
-            (!d_arg_internal_command_named(group))
+            (!d_internal_command_named(group))
             ? d_arg_internal_find_option(group,
                                          _name)
             : NULL;
@@ -1018,7 +1017,7 @@ d_arg_internal_find_option(
     return ( (d_arg_command_has_flag(_command,
                                      D_ARG_COMMAND_FALLTHROUGH))  &&
              (_command->parent != NULL)                           &&
-             (d_arg_internal_command_named(_command)) )
+             (d_internal_command_named(_command)) )
            ? d_arg_internal_find_option(
                  d_arg_internal_fallthrough_parent(_command),
                  _name)
@@ -1084,7 +1083,7 @@ d_arg_internal_parser_of(
  */
 D_STATIC
 int
-d_arg_internal_command_has_display(
+d_internal_command_has_display(
     const struct dj_arg_option_list* _list,
     const struct dj_arg_option*      _option,
     bool*                            _found
@@ -1134,7 +1133,7 @@ d_arg_internal_command_has_display(
  */
 D_STATIC
 int
-d_arg_internal_command_collect_parent(
+d_internal_command_collect_parent(
     const struct dj_arg_command* _command,
     bool                         _help,
     dj_arg_internal_filter_fn    _test,
@@ -1159,9 +1158,9 @@ d_arg_internal_command_collect_parent(
     {
         bool shadowed = false;
 
-        status = d_arg_internal_command_has_display(_out,
-                                                    parent.items[index],
-                                                    &shadowed);
+        status = d_internal_command_has_display(_out,
+                                                parent.items[index],
+                                                &shadowed);
         status = ( (status == D_ARG_OK) &&
                    (!shadowed) )
                  ? d_arg_internal_option_push(_out,
@@ -1187,14 +1186,14 @@ d_arg_internal_command_collect_parent(
  */
 D_STATIC
 bool
-d_arg_internal_command_merges(
+d_internal_command_merges(
     const struct dj_arg_command* _sub,
     bool                         _help
 )
 {
     const bool plus  = ( (_sub->group != NULL) &&
                          (_sub->group[0] == '+') );
-    const bool named = d_arg_internal_command_named(_sub);
+    const bool named = d_internal_command_named(_sub);
 
     return (_help)
            ? ( (!named) &&
@@ -1240,7 +1239,7 @@ d_arg_internal_command_options_where(
            (index < _command->subcommands.count) );
          ++index)
     {
-        status = (d_arg_internal_command_merges(
+        status = (d_internal_command_merges(
                       _command->subcommands.items[index],
                       _help))
                  ? d_arg_internal_command_options_where(
@@ -1256,12 +1255,12 @@ d_arg_internal_command_options_where(
              (d_arg_command_has_flag(_command,
                                      D_ARG_COMMAND_FALLTHROUGH))  &&
              (_command->parent != NULL)                           &&
-             (d_arg_internal_command_named(_command)) )
-           ? d_arg_internal_command_collect_parent(_command,
-                                                   _help,
-                                                   _test,
-                                                   _context,
-                                                   _out)
+             (d_internal_command_named(_command)) )
+           ? d_internal_command_collect_parent(_command,
+                                               _help,
+                                               _test,
+                                               _context,
+                                               _out)
            : status;
 }
 

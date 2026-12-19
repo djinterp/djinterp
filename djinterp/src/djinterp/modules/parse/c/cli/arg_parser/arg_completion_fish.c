@@ -35,13 +35,13 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// KIND_LETTERS
+// dj_internal_kind_letters
 //   constant: each dj_arg_internal_complete_kind as the script spells it:
 // `-` for none, `c` for choices, `f` for files, `d` for directories and `n`
 // for nothing.
-static const char KIND_LETTERS[] = "-cfdn";
+static const char dj_internal_kind_letters[] = "-cfdn";
 
-// FISH_LINES
+// dj_internal_fish_lines
 //   constant: the script's functions: a row of a table; the checks and the
 // unquoting of a word; the walk over the words before the cursor - whose
 // state the functions run with -S keep in the caller's variables: cmd and
@@ -51,7 +51,7 @@ static const char KIND_LETTERS[] = "-cfdn";
 // counts, the subcommands each command was given and the values each
 // positional took; extra, the switches of the command a word no positional
 // takes ends at - and what may come at the cursor.
-static const char* const FISH_LINES[] =
+static const char* const dj_internal_fish_lines[] =
 {
     "function __djarg_@@_row",
     "    # the fields of row `$argv[2]` of table `$argv[1]`",
@@ -456,9 +456,9 @@ static const char* const FISH_LINES[] =
 };
 
 // FISH_LINE_COUNT
-//   constant: how many lines FISH_LINES holds.
+//   constant: how many lines dj_internal_fish_lines holds.
 static const size_t FISH_LINE_COUNT =
-    sizeof(FISH_LINES) / sizeof(FISH_LINES[0]);
+    sizeof(dj_internal_fish_lines) / sizeof(dj_internal_fish_lines[0]);
 
 
 //==============================================================================
@@ -483,7 +483,7 @@ static const size_t FISH_LINE_COUNT =
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_word(
+d_internal_complete_fish_word(
     struct dj_arg_buffer* _out,
     const char*           _dashes,
     struct dj_pack_text   _text,
@@ -534,7 +534,7 @@ d_arg_internal_complete_fish_word(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_line(
+d_internal_complete_fish_line(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text
 )
@@ -593,7 +593,7 @@ struct dj_arg_internal_complete_fish_table
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_list(
+d_internal_complete_fish_list(
     const struct dj_arg_internal_model*               _model,
     struct dj_pack_text                               _ident,
     const struct dj_arg_internal_complete_fish_table* _table,
@@ -631,7 +631,7 @@ d_arg_internal_complete_fish_list(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_next(
+d_internal_complete_fish_next(
     struct dj_arg_buffer* _out
 )
 {
@@ -655,7 +655,7 @@ d_arg_internal_complete_fish_next(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_cmds(
+d_internal_complete_fish_cmds(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -664,7 +664,7 @@ d_arg_internal_complete_fish_cmds(
     const struct dj_arg_internal_complete_command* const command =
         &_model->commands[_index];
 
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " '%zu %s %zu %zu %zu %zu %zu'",
                               command->parent,
@@ -690,7 +690,7 @@ d_arg_internal_complete_fish_cmds(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_sk(
+d_internal_complete_fish_sk(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -701,8 +701,8 @@ d_arg_internal_complete_fish_sk(
     (void)d_arg_buffer_printf(&prefix,
                               "%zu:",
                               _model->names[_index].command);
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(
         _out,
         (prefix.data != NULL) ? prefix.data : "",
         d_arg_internal_text_of(_model->names[_index].name),
@@ -725,14 +725,14 @@ d_arg_internal_complete_fish_sk(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_sn(
+d_internal_complete_fish_sn(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(
         _out,
         "",
         d_arg_internal_text_of(_model->names[_index].name),
@@ -753,13 +753,13 @@ d_arg_internal_complete_fish_sn(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_st(
+d_internal_complete_fish_st(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " %zu",
                               _model->names[_index].target);
@@ -779,17 +779,17 @@ d_arg_internal_complete_fish_st(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_sd(
+d_internal_complete_fish_sd(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(_out,
-                                      "",
-                                      _model->names[_index].summary,
-                                      true);
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(_out,
+                                  "",
+                                  _model->names[_index].summary,
+                                  true);
 
     return;
 }
@@ -807,7 +807,7 @@ d_arg_internal_complete_fish_sd(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_ok(
+d_internal_complete_fish_ok(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -822,11 +822,11 @@ d_arg_internal_complete_fish_ok(
                               "%zu:%s",
                               _model->options[entry->option].command,
                               (entry->long_name) ? "--" : "-");
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(_out,
-                                      (prefix.data != NULL) ? prefix.data : "",
-                                      d_arg_internal_text_of(entry->name),
-                                      false);
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(_out,
+                                  (prefix.data != NULL) ? prefix.data : "",
+                                  d_arg_internal_text_of(entry->name),
+                                  false);
     _out->failed |= prefix.failed;
     d_arg_buffer_release(&prefix);
 
@@ -845,7 +845,7 @@ d_arg_internal_complete_fish_ok(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_on(
+d_internal_complete_fish_on(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -854,11 +854,11 @@ d_arg_internal_complete_fish_on(
     const struct dj_arg_internal_complete_entry* const entry =
         &_model->entries[_index];
 
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(_out,
-                                      (entry->long_name) ? "--" : "-",
-                                      d_arg_internal_text_of(entry->name),
-                                      false);
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(_out,
+                                  (entry->long_name) ? "--" : "-",
+                                  d_arg_internal_text_of(entry->name),
+                                  false);
 
     return;
 }
@@ -875,13 +875,13 @@ d_arg_internal_complete_fish_on(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_ov(
+d_internal_complete_fish_ov(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " %zu",
                               _model->entries[_index].option);
@@ -901,14 +901,14 @@ d_arg_internal_complete_fish_ov(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_od(
+d_internal_complete_fish_od(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(
         _out,
         "",
         _model->options[_model->entries[_index].option].summary,
@@ -930,7 +930,7 @@ d_arg_internal_complete_fish_od(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_info(
+d_internal_complete_fish_info(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -939,12 +939,12 @@ d_arg_internal_complete_fish_info(
     const struct dj_arg_internal_complete_option* const option =
         &_model->options[_index];
 
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " '%d %d %c %zu %zu'",
                               option->least,
                               option->most,
-                              KIND_LETTERS[option->kind],
+                              dj_internal_kind_letters[option->kind],
                               option->first_choice + 1u,
                               option->choices);
 
@@ -963,7 +963,7 @@ d_arg_internal_complete_fish_info(
  */
 D_STATIC
 size_t
-d_arg_internal_complete_fish_slot(
+d_internal_complete_fish_slot(
     const struct dj_arg_internal_model* _model,
     size_t                              _index
 )
@@ -997,7 +997,7 @@ d_arg_internal_complete_fish_slot(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_pk(
+d_internal_complete_fish_pk(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1009,12 +1009,12 @@ d_arg_internal_complete_fish_pk(
         return;
     }
 
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " '%zu:%zu'",
                               _model->options[_index].command,
-                              d_arg_internal_complete_fish_slot(_model,
-                                                                _index));
+                              d_internal_complete_fish_slot(_model,
+                                                            _index));
 
     return;
 }
@@ -1033,7 +1033,7 @@ d_arg_internal_complete_fish_pk(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_pv(
+d_internal_complete_fish_pv(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1045,7 +1045,7 @@ d_arg_internal_complete_fish_pv(
         return;
     }
 
-    d_arg_internal_complete_fish_next(_out);
+    d_internal_complete_fish_next(_out);
     (void)d_arg_buffer_printf(_out,
                               " '%zu %d'",
                               _index,
@@ -1066,14 +1066,14 @@ d_arg_internal_complete_fish_pv(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_vv(
+d_internal_complete_fish_vv(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_fish_next(_out);
-    d_arg_internal_complete_fish_word(
+    d_internal_complete_fish_next(_out);
+    d_internal_complete_fish_word(
         _out,
         "",
         d_arg_internal_text_of(_model->choices.items[_index]),
@@ -1094,7 +1094,7 @@ d_arg_internal_complete_fish_vv(
  */
 D_STATIC
 void
-d_arg_internal_complete_fish_data(
+d_internal_complete_fish_data(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -1102,29 +1102,29 @@ d_arg_internal_complete_fish_data(
 {
     const struct dj_arg_internal_complete_fish_table lists[] =
     {
-        { "cmds", _model->command_count, d_arg_internal_complete_fish_cmds },
-        { "sk",   _model->name_count,    d_arg_internal_complete_fish_sk   },
-        { "sn",   _model->name_count,    d_arg_internal_complete_fish_sn   },
-        { "st",   _model->name_count,    d_arg_internal_complete_fish_st   },
-        { "sd",   _model->name_count,    d_arg_internal_complete_fish_sd   },
-        { "ok",   _model->entry_count,   d_arg_internal_complete_fish_ok   },
-        { "on",   _model->entry_count,   d_arg_internal_complete_fish_on   },
-        { "ov",   _model->entry_count,   d_arg_internal_complete_fish_ov   },
-        { "od",   _model->entry_count,   d_arg_internal_complete_fish_od   },
-        { "info", _model->option_count,  d_arg_internal_complete_fish_info },
-        { "pk",   _model->option_count,  d_arg_internal_complete_fish_pk   },
-        { "pv",   _model->option_count,  d_arg_internal_complete_fish_pv   },
-        { "vv",   _model->choices.count, d_arg_internal_complete_fish_vv   }
+        { "cmds", _model->command_count, d_internal_complete_fish_cmds },
+        { "sk",   _model->name_count,    d_internal_complete_fish_sk   },
+        { "sn",   _model->name_count,    d_internal_complete_fish_sn   },
+        { "st",   _model->name_count,    d_internal_complete_fish_st   },
+        { "sd",   _model->name_count,    d_internal_complete_fish_sd   },
+        { "ok",   _model->entry_count,   d_internal_complete_fish_ok   },
+        { "on",   _model->entry_count,   d_internal_complete_fish_on   },
+        { "ov",   _model->entry_count,   d_internal_complete_fish_ov   },
+        { "od",   _model->entry_count,   d_internal_complete_fish_od   },
+        { "info", _model->option_count,  d_internal_complete_fish_info },
+        { "pk",   _model->option_count,  d_internal_complete_fish_pk   },
+        { "pv",   _model->option_count,  d_internal_complete_fish_pv   },
+        { "vv",   _model->choices.count, d_internal_complete_fish_vv   }
     };
     const size_t count = sizeof(lists) / sizeof(lists[0]);
 
     // each list
     for (size_t index = 0u; index < count; ++index)
     {
-        d_arg_internal_complete_fish_list(_model,
-                                          _ident,
-                                          &lists[index],
-                                          _out);
+        d_internal_complete_fish_list(_model,
+                                      _ident,
+                                      &lists[index],
+                                      _out);
     }
 
     return;
@@ -1153,34 +1153,34 @@ d_arg_internal_complete_fish(
 
     (void)d_arg_buffer_append_cstr(_out,
                                    "# fish completion for ");
-    d_arg_internal_complete_fish_line(_out,
-                                      _program);
+    d_internal_complete_fish_line(_out,
+                                  _program);
     (void)d_arg_buffer_append_cstr(
         _out,
         ", generated by djinterp's arg_parser.\n"
         "# Source it in fish, or save it as <program>.fish in a directory "
         "of\n# $fish_complete_path.\n\n");
-    d_arg_internal_complete_fish_data(_model,
-                                      d_arg_buffer_text(&ident),
-                                      _out);
+    d_internal_complete_fish_data(_model,
+                                  d_arg_buffer_text(&ident),
+                                  _out);
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
-    (void)d_arg_internal_complete_lines(FISH_LINES,
+    (void)d_arg_internal_complete_lines(dj_internal_fish_lines,
                                         FISH_LINE_COUNT,
                                         d_arg_buffer_text(&ident),
                                         _out);
     (void)d_arg_buffer_append_cstr(_out,
                                    "\ncomplete -c");
-    d_arg_internal_complete_fish_word(_out,
-                                      "",
-                                      _program,
-                                      false);
+    d_internal_complete_fish_word(_out,
+                                  "",
+                                  _program,
+                                  false);
     (void)d_arg_buffer_append_cstr(_out,
                                    " -e\ncomplete -c");
-    d_arg_internal_complete_fish_word(_out,
-                                      "",
-                                      _program,
-                                      false);
+    d_internal_complete_fish_word(_out,
+                                  "",
+                                  _program,
+                                  false);
     (void)d_arg_buffer_append_cstr(_out,
                                    " -f -a '(__djarg_");
     (void)d_arg_buffer_append_text(_out,

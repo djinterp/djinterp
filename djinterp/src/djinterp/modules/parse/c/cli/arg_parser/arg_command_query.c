@@ -304,7 +304,7 @@ d_arg_command_each_option(
  */
 D_STATIC
 bool
-d_arg_internal_command_group_seen(
+d_internal_command_group_seen(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -327,7 +327,7 @@ d_arg_internal_command_group_seen(
 
 /*
 d_arg_command_each_group
-  d_arg_internal_command_group_seen looks back over the options before each one,
+  d_internal_command_group_seen looks back over the options before each one,
 so the walk costs the square of the options but needs no storage. The first
 status that is not D_ARG_OK ends it.
 */
@@ -353,8 +353,8 @@ d_arg_command_each_group(
            (index < _command->options.count) );
          ++index)
     {
-        if (!d_arg_internal_command_group_seen(_command,
-                                               index))
+        if (!d_internal_command_group_seen(_command,
+                                           index))
         {
             status = _visit(d_arg_internal_text_of(
                                 d_arg_option_group(
@@ -384,7 +384,7 @@ d_arg_command_each_group(
  */
 D_STATIC
 int
-d_arg_internal_command_visit_extras(
+d_internal_command_visit_extras(
     const struct dj_arg_extra_list* _list,
     dj_arg_extra_visit_fn           _visit,
     void*                           _context
@@ -419,7 +419,7 @@ d_arg_internal_command_visit_extras(
  */
 D_STATIC
 int
-d_arg_internal_command_visit_groups(
+d_internal_command_visit_groups(
     const struct dj_arg_command* _command,
     dj_arg_extra_visit_fn        _visit,
     void*                        _context
@@ -445,9 +445,9 @@ d_arg_internal_command_visit_groups(
 
         if (d_arg_command_name(group)[0] == '\0')
         {
-            status = d_arg_internal_command_visit_extras(&group->missing,
-                                                         _visit,
-                                                         _context);
+            status = d_internal_command_visit_extras(&group->missing,
+                                                     _visit,
+                                                     _context);
         }
     }
 
@@ -474,17 +474,17 @@ d_arg_command_each_remaining(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int status = d_arg_internal_command_visit_extras(&_command->missing,
-                                                     _visit,
-                                                     _context);
+    int status = d_internal_command_visit_extras(&_command->missing,
+                                                 _visit,
+                                                 _context);
 
     // the option groups', then the parsed subcommands'
     if ( (status == D_ARG_OK) &&
          (_recurse) )
     {
-        status = d_arg_internal_command_visit_groups(_command,
-                                                     _visit,
-                                                     _context);
+        status = d_internal_command_visit_groups(_command,
+                                                 _visit,
+                                                 _context);
     }
 
     for (size_t index = 0u;
@@ -566,7 +566,7 @@ d_arg_command_remaining_size(
  */
 D_STATIC
 int
-d_arg_internal_command_write_text(
+d_internal_command_write_text(
     const struct dj_arg_command* _command,
     dj_arg_command_text_fn       _write,
     void*                        _context,
@@ -597,7 +597,7 @@ d_arg_internal_command_write_text(
 
 /*
 d_arg_command_usage
-  Both parts go through d_arg_internal_command_write_text, which stops at the
+  Both parts go through d_internal_command_write_text, which stops at the
 first status that is not D_ARG_OK, so a failing function leaves the fixed text
 unwritten.
 */
@@ -608,17 +608,17 @@ d_arg_command_usage(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_write_text(_command,
-                                               _command->usage_fn,
-                                               _command->usage_context,
-                                               _command->usage,
-                                               _sink)
+           ? d_internal_command_write_text(_command,
+                                           _command->usage_fn,
+                                           _command->usage_context,
+                                           _command->usage,
+                                           _sink)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 
 /*
 d_arg_command_footer
-  Both parts go through d_arg_internal_command_write_text, which stops at the
+  Both parts go through d_internal_command_write_text, which stops at the
 first status that is not D_ARG_OK, so a failing function leaves the fixed text
 unwritten.
 */
@@ -629,11 +629,11 @@ d_arg_command_footer(
 )
 {
     return (_command != NULL)
-           ? d_arg_internal_command_write_text(_command,
-                                               _command->footer_fn,
-                                               _command->footer_context,
-                                               _command->footer,
-                                               _sink)
+           ? d_internal_command_write_text(_command,
+                                           _command->footer_fn,
+                                           _command->footer_context,
+                                           _command->footer,
+                                           _sink)
            : D_ARG_ERROR_BAD_ARGUMENT;
 }
 

@@ -528,7 +528,7 @@ d_arg_internal_extra_push(
  */
 D_STATIC
 int
-d_arg_internal_validator_room(
+d_internal_validator_room(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator*      _validator
 )
@@ -570,8 +570,8 @@ d_arg_internal_validator_push(
     struct dj_arg_validator       _validator
 )
 {
-    const int status = d_arg_internal_validator_room(_list,
-                                                     &_validator);
+    const int status = d_internal_validator_room(_list,
+                                                 &_validator);
 
     // the list could not grow
     if (status != D_ARG_OK)
@@ -595,8 +595,8 @@ d_arg_internal_validator_insert(
     struct dj_arg_validator       _validator
 )
 {
-    const int status = d_arg_internal_validator_room(_list,
-                                                     &_validator);
+    const int status = d_internal_validator_room(_list,
+                                                 &_validator);
 
     // the list could not grow
     if (status != D_ARG_OK)

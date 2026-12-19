@@ -57,7 +57,7 @@ static const size_t LONG_VALUE = 100u;
  */
 D_STATIC
 bool
-d_arg_internal_ini_printable(
+d_internal_ini_printable(
     char _c
 )
 {
@@ -76,7 +76,7 @@ d_arg_internal_ini_printable(
  */
 D_STATIC
 bool
-d_arg_internal_ini_word(
+d_internal_ini_word(
     struct dj_pack_text _value
 )
 {
@@ -101,7 +101,7 @@ d_arg_internal_ini_word(
  */
 D_STATIC
 size_t
-d_arg_internal_ini_digits(
+d_internal_ini_digits(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -129,7 +129,7 @@ d_arg_internal_ini_digits(
  */
 D_STATIC
 bool
-d_arg_internal_ini_signed(
+d_internal_ini_signed(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -153,7 +153,7 @@ d_arg_internal_ini_signed(
  */
 D_STATIC
 size_t
-d_arg_internal_ini_exponent(
+d_internal_ini_exponent(
     struct dj_pack_text _value,
     size_t              _at
 )
@@ -166,10 +166,10 @@ d_arg_internal_ini_exponent(
         return 0u;
     }
 
-    const size_t sign   = (d_arg_internal_ini_signed(_value,
-                                                     _at + 1u)) ? 1u : 0u;
-    const size_t digits = d_arg_internal_ini_digits(_value,
-                                                    _at + 1u + sign);
+    const size_t sign   = (d_internal_ini_signed(_value,
+                                                 _at + 1u)) ? 1u : 0u;
+    const size_t digits = d_internal_ini_digits(_value,
+                                                _at + 1u + sign);
 
     return (digits > 0u)
            ? (1u + sign + digits)
@@ -191,14 +191,14 @@ d_arg_internal_ini_exponent(
  */
 D_STATIC
 bool
-d_arg_internal_ini_number(
+d_internal_ini_number(
     struct dj_pack_text _value
 )
 {
-    size_t at       = (d_arg_internal_ini_signed(_value,
-                                                 0u)) ? 1u : 0u;
-    size_t mantissa = d_arg_internal_ini_digits(_value,
-                                                at);
+    size_t at       = (d_internal_ini_signed(_value,
+                                             0u)) ? 1u : 0u;
+    size_t mantissa = d_internal_ini_digits(_value,
+                                            at);
 
     at += mantissa;
 
@@ -206,16 +206,16 @@ d_arg_internal_ini_number(
     if ( (at < _value.length) &&
          (_value.data[at] == '.') )
     {
-        const size_t fraction = d_arg_internal_ini_digits(_value,
-                                                          at + 1u);
+        const size_t fraction = d_internal_ini_digits(_value,
+                                                      at + 1u);
 
         mantissa += fraction;
         at       += 1u + fraction;
     }
 
     return ( (mantissa > 0u) &&
-             ((at + d_arg_internal_ini_exponent(_value,
-                                                at)) == _value.length) );
+             ((at + d_internal_ini_exponent(_value,
+                                            at)) == _value.length) );
 }
 
 /**
@@ -230,7 +230,7 @@ d_arg_internal_ini_number(
  */
 D_STATIC
 bool
-d_arg_internal_ini_radix_digit(
+d_internal_ini_radix_digit(
     char _base,
     char _c
 )
@@ -263,7 +263,7 @@ d_arg_internal_ini_radix_digit(
  */
 D_STATIC
 bool
-d_arg_internal_ini_radix(
+d_internal_ini_radix(
     struct dj_pack_text _value
 )
 {
@@ -280,8 +280,8 @@ d_arg_internal_ini_radix(
     // the base's digits after them
     for (size_t at = 2u; at < _value.length; ++at)
     {
-        if (!d_arg_internal_ini_radix_digit(_value.data[1],
-                                            _value.data[at]))
+        if (!d_internal_ini_radix_digit(_value.data[1],
+                                        _value.data[at]))
         {
             return false;
         }
@@ -301,7 +301,7 @@ d_arg_internal_ini_radix(
  */
 D_STATIC
 bool
-d_arg_internal_ini_prints(
+d_internal_ini_prints(
     struct dj_pack_text _value
 )
 {
@@ -310,8 +310,8 @@ d_arg_internal_ini_prints(
     {
         const char c = _value.data[at];
 
-        if ( (!d_arg_internal_ini_printable(c))  &&
-             (c != '\n')                         &&
+        if ( (!d_internal_ini_printable(c))  &&
+             (c != '\n')                     &&
              (c != '\t') )
         {
             return false;
@@ -331,7 +331,7 @@ d_arg_internal_ini_prints(
  */
 D_STATIC
 bool
-d_arg_internal_ini_triple(
+d_internal_ini_triple(
     struct dj_pack_text _value
 )
 {
@@ -362,7 +362,7 @@ d_arg_internal_ini_triple(
  */
 D_STATIC
 int
-d_arg_internal_ini_quoted(
+d_internal_ini_quoted(
     struct dj_pack_text   _value,
     char                  _quote,
     bool                  _escaped,
@@ -402,26 +402,26 @@ d_arg_internal_ini_quoted(
  */
 D_STATIC
 int
-d_arg_internal_ini_character(
+d_internal_ini_character(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     struct dj_arg_buffer*              _out
 )
 {
     // a byte that does not print
-    if (!d_arg_internal_ini_printable(_value.data[0]))
+    if (!d_internal_ini_printable(_value.data[0]))
     {
         return d_arg_internal_binary_escape(_value,
                                             false,
                                             _out);
     }
 
-    return d_arg_internal_ini_quoted(_value,
-                                     (_value.data[0] == '\'')
-                                     ? _format->string_quote
-                                     : _format->literal_quote,
-                                     false,
-                                     _out);
+    return d_internal_ini_quoted(_value,
+                                 (_value.data[0] == '\'')
+                                 ? _format->string_quote
+                                 : _format->literal_quote,
+                                 false,
+                                 _out);
 }
 
 /**
@@ -441,7 +441,7 @@ d_arg_internal_ini_character(
  */
 D_STATIC
 int
-d_arg_internal_ini_escaped(
+d_internal_ini_escaped(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     bool                               _single_line,
@@ -452,14 +452,14 @@ d_arg_internal_ini_escaped(
     if ( (_value.length <= LONG_VALUE) ||
          (_single_line) )
     {
-        return d_arg_internal_ini_quoted(_value,
-                                         _format->string_quote,
-                                         true,
-                                         _out);
+        return d_internal_ini_quoted(_value,
+                                     _format->string_quote,
+                                     true,
+                                     _out);
     }
 
     // holding `'''`: a binary string, wrapped whatever it holds
-    if (d_arg_internal_ini_triple(_value))
+    if (d_internal_ini_triple(_value))
     {
         return d_arg_internal_binary_escape(_value,
                                             true,
@@ -489,14 +489,14 @@ d_arg_internal_ini_escaped(
  *
  * CLI11's convert_arg_for_ini: an empty value as two string quotes; a word
  * or number TOML reads as itself bare; a single byte as
- * d_arg_internal_ini_character writes it; a hexadecimal, octal or binary
+ * d_internal_ini_character writes it; a hexadecimal, octal or binary
  * number bare; bytes that do not print as a binary string; escapable
- * characters as d_arg_internal_ini_escaped writes them; any other value
+ * characters as d_internal_ini_escaped writes them; any other value
  * between string quotes.
  */
 D_STATIC
 int
-d_arg_internal_ini_value(
+d_internal_ini_value(
     struct dj_pack_text                _value,
     const struct dj_arg_config_format* _format,
     bool                               _single_line,
@@ -514,8 +514,8 @@ d_arg_internal_ini_value(
     }
 
     // read back as itself, bare
-    if ( (d_arg_internal_ini_word(_value))   ||
-         (d_arg_internal_ini_number(_value)) )
+    if ( (d_internal_ini_word(_value))   ||
+         (d_internal_ini_number(_value)) )
     {
         return d_arg_buffer_append_text(_out,
                                         _value);
@@ -524,19 +524,19 @@ d_arg_internal_ini_value(
     // a single byte
     if (_value.length == 1u)
     {
-        return d_arg_internal_ini_character(_value,
-                                            _format,
-                                            _out);
+        return d_internal_ini_character(_value,
+                                        _format,
+                                        _out);
     }
 
     // a number in another base, bare; or bytes that do not print
-    if (d_arg_internal_ini_radix(_value))
+    if (d_internal_ini_radix(_value))
     {
         return d_arg_buffer_append_text(_out,
                                         _value);
     }
 
-    if (!d_arg_internal_ini_prints(_value))
+    if (!d_internal_ini_prints(_value))
     {
         return d_arg_internal_binary_escape(_value,
                                             false,
@@ -544,14 +544,14 @@ d_arg_internal_ini_value(
     }
 
     return (d_arg_internal_escapable(_value))
-           ? d_arg_internal_ini_escaped(_value,
-                                        _format,
-                                        _single_line,
-                                        _out)
-           : d_arg_internal_ini_quoted(_value,
-                                       _format->string_quote,
-                                       false,
-                                       _out);
+           ? d_internal_ini_escaped(_value,
+                                    _format,
+                                    _single_line,
+                                    _out)
+           : d_internal_ini_quoted(_value,
+                                   _format->string_quote,
+                                   false,
+                                   _out);
 }
 
 /**
@@ -562,14 +562,14 @@ d_arg_internal_ini_value(
  * @param[in,out] _out     the buffer that gains them.
  * @return D_ARG_OK, or the buffer's status.
  *
- * CLI11's ini_join: the values as d_arg_internal_ini_value writes them -
+ * CLI11's ini_join: the values as d_internal_ini_value writes them -
  * several between the array's brackets, where the format has them, each then
  * on one line - separated by the array separator and, unless it is
  * whitespace, a space.
  */
 D_STATIC
 int
-d_arg_internal_ini_join(
+d_internal_ini_join(
     const struct dj_arg_text_list*     _values,
     const struct dj_arg_config_format* _format,
     struct dj_arg_buffer*              _out
@@ -604,10 +604,10 @@ d_arg_internal_ini_join(
                 : " ");
         }
 
-        status = d_arg_internal_ini_value(_values->items[index],
-                                          _format,
-                                          array,
-                                          _out);
+        status = d_internal_ini_value(_values->items[index],
+                                      _format,
+                                      array,
+                                      _out);
     }
 
     // the array's closing
@@ -657,7 +657,7 @@ struct dj_arg_internal_ini_writer
  */
 D_STATIC
 bool
-d_arg_internal_ini_has_any(
+d_internal_ini_has_any(
     struct dj_pack_text _text,
     const char*         _set,
     size_t              _count
@@ -692,7 +692,7 @@ d_arg_internal_ini_has_any(
  */
 D_STATIC
 int
-d_arg_internal_ini_clean(
+d_internal_ini_clean(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_pack_text                      _name,
     struct dj_arg_buffer*                    _out
@@ -703,13 +703,13 @@ d_arg_internal_ini_clean(
                              (_name.data[_name.length - 1u] == ']') );
 
     // a name that reads as it is
-    if ( (!d_arg_internal_ini_has_any(_name,
-                                      _writer->keys,
-                                      sizeof _writer->keys))  &&
-         (!bracketed)                                         &&
-         (!d_arg_internal_ini_has_any(_name,
-                                      "'`\"\\",
-                                      4u)) )
+    if ( (!d_internal_ini_has_any(_name,
+                                  _writer->keys,
+                                  sizeof _writer->keys))  &&
+         (!bracketed)                                     &&
+         (!d_internal_ini_has_any(_name,
+                                  "'`\"\\",
+                                  4u)) )
     {
         return d_arg_buffer_append_text(_out,
                                         _name);
@@ -718,14 +718,14 @@ d_arg_internal_ini_clean(
     return (memchr(_name.data,
                    '\'',
                    _name.length) == NULL)
-           ? d_arg_internal_ini_quoted(_name,
-                                       '\'',
-                                       false,
-                                       _out)
-           : d_arg_internal_ini_quoted(_name,
-                                       '"',
-                                       d_arg_internal_escapable(_name),
-                                       _out);
+           ? d_internal_ini_quoted(_name,
+                                   '\'',
+                                   false,
+                                   _out)
+           : d_internal_ini_quoted(_name,
+                                   '"',
+                                   d_arg_internal_escapable(_name),
+                                   _out);
 }
 
 /**
@@ -742,7 +742,7 @@ d_arg_internal_ini_clean(
  */
 D_STATIC
 int
-d_arg_internal_ini_newlines(
+d_internal_ini_newlines(
     struct dj_pack_text   _leader,
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
@@ -783,7 +783,7 @@ d_arg_internal_ini_newlines(
  */
 D_STATIC
 int
-d_arg_internal_ini_comment(
+d_internal_ini_comment(
     struct dj_pack_text   _lead,
     const char*           _description,
     struct dj_arg_buffer* _out
@@ -791,9 +791,9 @@ d_arg_internal_ini_comment(
 {
     (void)d_arg_buffer_append_text(_out,
                                    _lead);
-    (void)d_arg_internal_ini_newlines(_lead,
-                                      d_arg_internal_text_of(_description),
-                                      _out);
+    (void)d_internal_ini_newlines(_lead,
+                                  d_arg_internal_text_of(_description),
+                                  _out);
 
     return d_arg_buffer_append_char(_out,
                                     '\n');
@@ -811,7 +811,7 @@ d_arg_internal_ini_comment(
  */
 D_STATIC
 int
-d_arg_internal_ini_header(
+d_internal_ini_header(
     const struct dj_arg_internal_ini_writer* _writer,
     const char*                              _group
 )
@@ -856,7 +856,7 @@ d_arg_internal_ini_header(
  */
 D_STATIC
 int
-d_arg_internal_ini_results_convert(
+d_internal_ini_results_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -905,7 +905,7 @@ d_arg_internal_ini_results_convert(
 static const struct dj_arg_type RESULTS_TYPE =
 {
     "TEXT",                                  // name
-    d_arg_internal_ini_results_convert,      // convert
+    d_internal_ini_results_convert,      // convert
     NULL,                                    // format
     NULL,                                    // data
     sizeof(struct dj_arg_text_list),          // size
@@ -928,7 +928,7 @@ static const struct dj_arg_type RESULTS_TYPE =
  */
 D_STATIC
 int
-d_arg_internal_ini_given(
+d_internal_ini_given(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values
 )
@@ -958,7 +958,7 @@ d_arg_internal_ini_given(
  */
 D_STATIC
 int
-d_arg_internal_ini_sum(
+d_internal_ini_sum(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values,
     struct dj_arg_buffer*       _scratch
@@ -976,8 +976,8 @@ d_arg_internal_ini_sum(
     if ( (status == D_ARG_OK) &&
          (message.length > 0u) )
     {
-        status = d_arg_internal_ini_given(_option,
-                                          _values);
+        status = d_internal_ini_given(_option,
+                                      _values);
     }
     else if (status == D_ARG_OK)
     {
@@ -1003,7 +1003,7 @@ d_arg_internal_ini_sum(
  */
 D_STATIC
 int
-d_arg_internal_ini_joined(
+d_internal_ini_joined(
     const struct dj_arg_option* _option,
     struct dj_arg_text_list*    _values
 )
@@ -1016,8 +1016,8 @@ d_arg_internal_ini_joined(
          (_values->count == 0u) )
     {
         return (delimiter == '\0')
-               ? d_arg_internal_ini_given(_option,
-                                          _values)
+               ? d_internal_ini_given(_option,
+                                      _values)
                : D_ARG_OK;
     }
 
@@ -1039,8 +1039,8 @@ d_arg_internal_ini_joined(
                (joined.data[joined.length - 1u] == delimiter) )  ||
              (d_arg_option_count(_option) <= count)              ||
              (doubled) )
-           ? d_arg_internal_ini_given(_option,
-                                      _values)
+           ? d_internal_ini_given(_option,
+                                  _values)
            : D_ARG_OK;
 }
 
@@ -1060,7 +1060,7 @@ d_arg_internal_ini_joined(
  */
 D_STATIC
 int
-d_arg_internal_ini_results(
+d_internal_ini_results(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _values,
     struct dj_arg_buffer*    _scratch
@@ -1091,16 +1091,16 @@ d_arg_internal_ini_results(
               (given >= 1u)                     &&
               (_values->count == 1u) )
     {
-        status = d_arg_internal_ini_sum(_option,
-                                        _values,
-                                        _scratch);
+        status = d_internal_ini_sum(_option,
+                                    _values,
+                                    _scratch);
     }
     else if ( (status == D_ARG_OK)               &&
               (policy == (int)D_ARG_MULTI_JOIN)  &&
               (given > 1u) )
     {
-        status = d_arg_internal_ini_joined(_option,
-                                           _values);
+        status = d_internal_ini_joined(_option,
+                                       _values);
     }
 
     return status;
@@ -1120,7 +1120,7 @@ d_arg_internal_ini_results(
  */
 D_STATIC
 int
-d_arg_internal_ini_given_value(
+d_internal_ini_given_value(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value
@@ -1128,9 +1128,9 @@ d_arg_internal_ini_given_value(
 {
     struct dj_arg_text_list values  = D_ARG_LIST_INIT;
     struct dj_arg_buffer    scratch = D_ARG_BUFFER_INIT;
-    int                     status  = d_arg_internal_ini_results(_option,
-                                                                 &values,
-                                                                 &scratch);
+    int                     status  = d_internal_ini_results(_option,
+                                                             &values,
+                                                             &scratch);
 
     // `{}` with its separator, or the values joined
     if ( (status == D_ARG_OK)                 &&
@@ -1146,9 +1146,9 @@ d_arg_internal_ini_given_value(
     }
     else if (status == D_ARG_OK)
     {
-        status = d_arg_internal_ini_join(&values,
-                                         _writer->format,
-                                         _value);
+        status = d_internal_ini_join(&values,
+                                     _writer->format,
+                                     _value);
     }
 
     d_arg_text_list_release(&values);
@@ -1173,7 +1173,7 @@ d_arg_internal_ini_given_value(
  */
 D_STATIC
 int
-d_arg_internal_ini_default(
+d_internal_ini_default(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value
@@ -1188,9 +1188,9 @@ d_arg_internal_ini_default(
                                                          &values);
 
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_ini_join(&values,
-                                           _writer->format,
-                                           _value)
+                 ? d_internal_ini_join(&values,
+                                       _writer->format,
+                                       _value)
                  : status;
         d_arg_text_list_release(&values);
 
@@ -1237,7 +1237,7 @@ d_arg_internal_ini_default(
  */
 D_STATIC
 int
-d_arg_internal_ini_flag_as(
+d_internal_ini_flag_as(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     struct dj_arg_buffer* _value,
@@ -1296,7 +1296,7 @@ d_arg_internal_ini_flag_as(
  */
 D_STATIC
 int
-d_arg_internal_ini_flag_names(
+d_internal_ini_flag_names(
     struct dj_arg_option* _option,
     struct dj_pack_text*  _name,
     struct dj_arg_buffer* _value,
@@ -1315,10 +1315,10 @@ d_arg_internal_ini_flag_names(
             d_arg_internal_text_of(_option->flag_names.items[index]);
         bool                      took = false;
 
-        status = d_arg_internal_ini_flag_as(_option,
-                                            name,
-                                            _value,
-                                            &took);
+        status = d_internal_ini_flag_as(_option,
+                                        name,
+                                        _value,
+                                        &took);
 
         // the last name that accepted
         if (took)
@@ -1343,12 +1343,12 @@ d_arg_internal_ini_flag_names(
  * @return D_ARG_OK, or the failure.
  *
  * CLI11's reading of a written flag's value by its names: by the single name;
- * refused, by every flag name as d_arg_internal_ini_flag_names reads it;
+ * refused, by every flag name as d_internal_ini_flag_names reads it;
  * refused by all, the values as given.
  */
 D_STATIC
 int
-d_arg_internal_ini_flag(
+d_internal_ini_flag(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_pack_text*                     _name,
@@ -1356,19 +1356,19 @@ d_arg_internal_ini_flag(
 )
 {
     bool valid  = false;
-    int  status = d_arg_internal_ini_flag_as(_option,
-                                             *_name,
-                                             _value,
-                                             &valid);
+    int  status = d_internal_ini_flag_as(_option,
+                                         *_name,
+                                         _value,
+                                         &valid);
 
     // refused by the single name: every flag name
     if ( (status == D_ARG_OK) &&
          (!valid) )
     {
-        status = d_arg_internal_ini_flag_names(_option,
-                                               _name,
-                                               _value,
-                                               &valid);
+        status = d_internal_ini_flag_names(_option,
+                                           _name,
+                                           _value,
+                                           &valid);
     }
 
     // refused by every name: the values as given
@@ -1376,9 +1376,9 @@ d_arg_internal_ini_flag(
          (!valid) )
     {
         d_arg_buffer_clear(_value);
-        status = d_arg_internal_ini_join(&_option->results,
-                                         _writer->format,
-                                         _value);
+        status = d_internal_ini_join(&_option->results,
+                                     _writer->format,
+                                     _value);
     }
 
     return status;
@@ -1403,7 +1403,7 @@ d_arg_internal_ini_flag(
  */
 D_STATIC
 int
-d_arg_internal_ini_line(
+d_internal_ini_line(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option,
     struct dj_arg_buffer*                    _value,
@@ -1415,10 +1415,10 @@ d_arg_internal_ini_line(
     struct dj_pack_text   name    =
         d_arg_internal_text_of(d_arg_option_single_name(_option));
     int                   status  = (_option->flag_names.count > 0u)
-                                    ? d_arg_internal_ini_flag(_writer,
-                                                              _option,
-                                                              &name,
-                                                              _value)
+                                    ? d_internal_ini_flag(_writer,
+                                                          _option,
+                                                          &name,
+                                                          _value)
                                     : D_ARG_OK;
 
     // the description, as a comment
@@ -1428,10 +1428,10 @@ d_arg_internal_ini_line(
     {
         (void)d_arg_buffer_append_cstr(out,
                                        (out->length > 0u) ? "\n" : "");
-        status = d_arg_internal_ini_comment(d_arg_internal_span(lead,
-                                                                2u),
-                                            d_arg_option_description(_option),
-                                            out);
+        status = d_internal_ini_comment(d_arg_internal_span(lead,
+                                                            2u),
+                                        d_arg_option_description(_option),
+                                        out);
     }
 
     // a default commented out
@@ -1444,9 +1444,9 @@ d_arg_internal_ini_line(
 
     (void)d_arg_buffer_append_text(out,
                                    _writer->prefix);
-    (void)d_arg_internal_ini_clean(_writer,
-                                   name,
-                                   out);
+    (void)d_internal_ini_clean(_writer,
+                               name,
+                               out);
     (void)d_arg_buffer_append_char(out,
                                    _writer->format->value_delimiter);
     (void)d_arg_buffer_append_text(out,
@@ -1473,34 +1473,34 @@ d_arg_internal_ini_line(
  */
 D_STATIC
 int
-d_arg_internal_ini_option(
+d_internal_ini_option(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_option*                    _option
 )
 {
     struct dj_arg_buffer value      = D_ARG_BUFFER_INIT;
     bool                 is_default = false;
-    int                  status     = d_arg_internal_ini_given_value(_writer,
-                                                                     _option,
-                                                                     &value);
+    int                  status     = d_internal_ini_given_value(_writer,
+                                                                 _option,
+                                                                 &value);
 
     // nothing given: the default, when asked for
     if ( (status == D_ARG_OK)  &&
          (value.length == 0u)  &&
          (_writer->mode != (int)D_ARG_CONFIG_OUTPUT_ACTIVE) )
     {
-        status     = d_arg_internal_ini_default(_writer,
-                                                _option,
-                                                &value);
+        status     = d_internal_ini_default(_writer,
+                                            _option,
+                                            &value);
         is_default = true;
     }
 
     status = ( (status == D_ARG_OK) &&
                (value.length > 0u) )
-             ? d_arg_internal_ini_line(_writer,
-                                       _option,
-                                       &value,
-                                       is_default)
+             ? d_internal_ini_line(_writer,
+                                   _option,
+                                   &value,
+                                   is_default)
              : status;
     d_arg_buffer_release(&value);
 
@@ -1525,7 +1525,7 @@ d_arg_internal_ini_option(
  */
 D_STATIC
 bool
-d_arg_internal_ini_matches(
+d_internal_ini_matches(
     const struct dj_arg_option* _option,
     const char*                 _group
 )
@@ -1560,7 +1560,7 @@ d_arg_internal_ini_matches(
  */
 D_STATIC
 int
-d_arg_internal_ini_group(
+d_internal_ini_group(
     const struct dj_arg_internal_ini_writer* _writer,
     const char*                              _group
 )
@@ -1574,8 +1574,8 @@ d_arg_internal_ini_group(
                  "OPTIONS") != 0)  &&
          (_group[0] != '\0') )
     {
-        status = d_arg_internal_ini_header(_writer,
-                                           _group);
+        status = d_internal_ini_header(_writer,
+                                       _group);
     }
 
     // each option of the group
@@ -1586,11 +1586,11 @@ d_arg_internal_ini_group(
     {
         struct dj_arg_option* const option = command->options.items[index];
 
-        if (d_arg_internal_ini_matches(option,
-                                       _group))
+        if (d_internal_ini_matches(option,
+                                   _group))
         {
-            status = d_arg_internal_ini_option(_writer,
-                                               option);
+            status = d_internal_ini_option(_writer,
+                                           option);
         }
     }
 
@@ -1609,7 +1609,7 @@ d_arg_internal_ini_group(
  */
 D_STATIC
 bool
-d_arg_internal_ini_first_seen(
+d_internal_ini_first_seen(
     const struct dj_arg_command* _command,
     size_t                       _index
 )
@@ -1641,14 +1641,14 @@ d_arg_internal_ini_first_seen(
  */
 D_STATIC
 int
-d_arg_internal_ini_options(
+d_internal_ini_options(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
     const struct dj_arg_command* const command = _writer->command;
     int                                status  =
-        d_arg_internal_ini_group(_writer,
-                                 "OPTIONS");
+        d_internal_ini_group(_writer,
+                             "OPTIONS");
 
     // each other group, once
     for (size_t index = 0u;
@@ -1662,11 +1662,11 @@ d_arg_internal_ini_options(
         if ( (strcmp(group,
                      "OPTIONS") != 0)  &&
              (group[0] != '\0')        &&
-             (d_arg_internal_ini_first_seen(command,
-                                            index)) )
+             (d_internal_ini_first_seen(command,
+                                        index)) )
         {
-            status = d_arg_internal_ini_group(_writer,
-                                              group);
+            status = d_internal_ini_group(_writer,
+                                          group);
         }
     }
 
@@ -1691,7 +1691,7 @@ d_arg_internal_ini_options(
  */
 D_STATIC
 int
-d_arg_internal_ini_nameless(
+d_internal_ini_nameless(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
@@ -1721,8 +1721,8 @@ d_arg_internal_ini_nameless(
              (group[0] != '\0')   &&
              (group[0] != '+') )
         {
-            status = d_arg_internal_ini_header(_writer,
-                                               group);
+            status = d_internal_ini_header(_writer,
+                                           group);
         }
 
         status = (status == D_ARG_OK)
@@ -1750,7 +1750,7 @@ d_arg_internal_ini_nameless(
  */
 D_STATIC
 void
-d_arg_internal_ini_ancestors(
+d_internal_ini_ancestors(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _command
 )
@@ -1761,12 +1761,12 @@ d_arg_internal_ini_ancestors(
         return;
     }
 
-    d_arg_internal_ini_ancestors(_writer,
-                                 _command->parent);
-    (void)d_arg_internal_ini_clean(_writer,
-                                   d_arg_internal_text_of(
-                                       d_arg_command_name(_command)),
-                                   _writer->out);
+    d_internal_ini_ancestors(_writer,
+                             _command->parent);
+    (void)d_internal_ini_clean(_writer,
+                               d_arg_internal_text_of(
+                                   d_arg_command_name(_command)),
+                               _writer->out);
     (void)d_arg_buffer_append_char(_writer->out,
                                    _writer->format->parent_separator);
 
@@ -1786,7 +1786,7 @@ d_arg_internal_ini_ancestors(
  */
 D_STATIC
 int
-d_arg_internal_ini_section(
+d_internal_ini_section(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _sub
 )
@@ -1805,14 +1805,14 @@ d_arg_internal_ini_section(
     }
     else
     {
-        d_arg_internal_ini_ancestors(_writer,
-                                     _writer->command);
+        d_internal_ini_ancestors(_writer,
+                                 _writer->command);
     }
 
-    (void)d_arg_internal_ini_clean(_writer,
-                                   d_arg_internal_text_of(
-                                       d_arg_command_name(_sub)),
-                                   out);
+    (void)d_internal_ini_clean(_writer,
+                               d_arg_internal_text_of(
+                                   d_arg_command_name(_sub)),
+                               out);
 
     return d_arg_buffer_append_cstr(out,
                                     "]\n");
@@ -1833,7 +1833,7 @@ d_arg_internal_ini_section(
  */
 D_STATIC
 int
-d_arg_internal_ini_subcommand(
+d_internal_ini_subcommand(
     const struct dj_arg_internal_ini_writer* _writer,
     const struct dj_arg_command*             _sub
 )
@@ -1850,17 +1850,17 @@ d_arg_internal_ini_subcommand(
     // a section of its own, or a longer prefix
     if (section)
     {
-        status = d_arg_internal_ini_section(_writer,
-                                            _sub);
+        status = d_internal_ini_section(_writer,
+                                        _sub);
     }
     else
     {
         (void)d_arg_buffer_append_text(&prefix,
                                        _writer->prefix);
-        (void)d_arg_internal_ini_clean(_writer,
-                                       d_arg_internal_text_of(
-                                           d_arg_command_name(_sub)),
-                                       &prefix);
+        (void)d_internal_ini_clean(_writer,
+                                   d_arg_internal_text_of(
+                                       d_arg_command_name(_sub)),
+                                   &prefix);
         status = d_arg_buffer_append_char(&prefix,
                                           _writer->format->parent_separator);
     }
@@ -1886,11 +1886,11 @@ d_arg_internal_ini_subcommand(
  *
  * CLI11's pass over the named subcommands: each with a value - or each,
  * when defaults are asked for, but for the defaults of the subcommands used
- * alone, each used - written as d_arg_internal_ini_subcommand writes it.
+ * alone, each used - written as d_internal_ini_subcommand writes it.
  */
 D_STATIC
 int
-d_arg_internal_ini_named(
+d_internal_ini_named(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
@@ -1918,8 +1918,8 @@ d_arg_internal_ini_named(
             continue;
         }
 
-        status = d_arg_internal_ini_subcommand(_writer,
-                                               sub);
+        status = d_internal_ini_subcommand(_writer,
+                                           sub);
     }
 
     return status;
@@ -1940,7 +1940,7 @@ d_arg_internal_ini_named(
  */
 D_STATIC
 bool
-d_arg_internal_ini_mode(
+d_internal_ini_mode(
     int _mode
 )
 {
@@ -1960,18 +1960,18 @@ d_arg_internal_ini_mode(
  */
 D_STATIC
 int
-d_arg_internal_ini_write(
+d_internal_ini_write(
     const struct dj_arg_internal_ini_writer* _writer
 )
 {
-    int status = d_arg_internal_ini_options(_writer);
+    int status = d_internal_ini_options(_writer);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_ini_nameless(_writer)
+             ? d_internal_ini_nameless(_writer)
              : status;
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_ini_named(_writer)
+           ? d_internal_ini_named(_writer)
            : status;
 }
 
@@ -1989,7 +1989,7 @@ d_arg_internal_ini_write(
  */
 D_STATIC
 int
-d_arg_internal_ini_emit(
+d_internal_ini_emit(
     const struct dj_arg_internal_ini_writer* _writer,
     struct dj_arg_buffer*                    _out
 )
@@ -1997,14 +1997,14 @@ d_arg_internal_ini_emit(
     const char lead[3] = { _writer->format->comment,
                            _writer->format->comment,
                            ' ' };
-    int        status  = d_arg_internal_ini_write(_writer);
+    int        status  = d_internal_ini_write(_writer);
 
     // the command's description heads its text
     if ( (status == D_ARG_OK)  &&
          (_writer->describe)   &&
          (_writer->out->length > 0u) )
     {
-        status = d_arg_internal_ini_comment(
+        status = d_internal_ini_comment(
                      d_arg_internal_span(lead,
                                          3u),
                      d_arg_command_description(_writer->command),
@@ -2034,10 +2034,10 @@ d_arg_config_to_text_default(
 )
 {
     // validate the parameters
-    if ( (!_format)                         ||
-         (!_command)                        ||
-         (!_out)                            ||
-         (!d_arg_internal_ini_mode(_mode))  ||
+    if ( (!_format)                     ||
+         (!_command)                    ||
+         (!_out)                        ||
+         (!d_internal_ini_mode(_mode))  ||
          ( (!_prefix.data) &&
            (_prefix.length > 0u) ) )
     {
@@ -2062,8 +2062,8 @@ d_arg_config_to_text_default(
         &text                                             // out
     };
     const int                               status =
-        d_arg_internal_ini_emit(&writer,
-                                _out);
+        d_internal_ini_emit(&writer,
+                            _out);
 
     d_arg_buffer_release(&text);
 

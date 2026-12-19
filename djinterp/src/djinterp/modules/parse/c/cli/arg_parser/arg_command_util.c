@@ -55,7 +55,7 @@ struct dj_arg_internal_command_trigger
  */
 D_STATIC
 int
-d_arg_internal_command_trigger_fn(
+d_internal_command_trigger_fn(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -92,7 +92,7 @@ d_arg_internal_command_trigger_fn(
  */
 D_STATIC
 int
-d_arg_internal_command_check_targets(
+d_internal_command_check_targets(
     const struct dj_arg_command*  _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count
@@ -148,7 +148,7 @@ d_arg_internal_command_check_targets(
  */
 D_STATIC
 int
-d_arg_internal_command_install_trigger(
+d_internal_command_install_trigger(
     struct dj_arg_command*        _trigger,
     struct dj_arg_command* const* _targets,
     size_t                        _count,
@@ -156,9 +156,9 @@ d_arg_internal_command_install_trigger(
 )
 {
     const int status = (_trigger != NULL)
-                       ? d_arg_internal_command_check_targets(_trigger,
-                                                              _targets,
-                                                              _count)
+                       ? d_internal_command_check_targets(_trigger,
+                                                          _targets,
+                                                          _count)
                        : D_ARG_ERROR_BAD_ARGUMENT;
 
     // refused, and recorded where it should be
@@ -199,7 +199,7 @@ d_arg_internal_command_install_trigger(
     }
 
     d_arg_command_set_preparse_callback(_trigger,
-                                        d_arg_internal_command_trigger_fn,
+                                        d_internal_command_trigger_fn,
                                         trigger,
                                         free);
 
@@ -208,7 +208,7 @@ d_arg_internal_command_install_trigger(
 
 /*
 d_arg_command_trigger_on
-  Through d_arg_internal_command_install_trigger: the targets are checked,
+  Through d_internal_command_install_trigger: the targets are checked,
 copied into one allocation behind the trigger record, whose size is checked for
 overflow, and each set to start disabled. The record becomes the command's
 pre-parse callback, with free as its release, replacing any pre-parse callback
@@ -221,15 +221,15 @@ d_arg_command_trigger_on(
     size_t                        _count
 )
 {
-    return d_arg_internal_command_install_trigger(_trigger,
-                                                  _targets,
-                                                  _count,
-                                                  true);
+    return d_internal_command_install_trigger(_trigger,
+                                              _targets,
+                                              _count,
+                                              true);
 }
 
 /*
 d_arg_command_trigger_off
-  Through d_arg_internal_command_install_trigger: the targets are checked,
+  Through d_internal_command_install_trigger: the targets are checked,
 copied into one allocation behind the trigger record, whose size is checked for
 overflow, and each set to start enabled. The record becomes the command's
 pre-parse callback, with free as its release, replacing any pre-parse callback
@@ -242,10 +242,10 @@ d_arg_command_trigger_off(
     size_t                        _count
 )
 {
-    return d_arg_internal_command_install_trigger(_trigger,
-                                                  _targets,
-                                                  _count,
-                                                  false);
+    return d_internal_command_install_trigger(_trigger,
+                                              _targets,
+                                              _count,
+                                              false);
 }
 
 /*
@@ -261,7 +261,7 @@ d_arg_internal_command_untrigger(
 )
 {
     // only a trigger's callback holds targets
-    if (_trigger->preparse_fn != d_arg_internal_command_trigger_fn)
+    if (_trigger->preparse_fn != d_internal_command_trigger_fn)
     {
         return;
     }
@@ -304,7 +304,7 @@ d_arg_internal_command_untrigger(
  */
 D_STATIC
 void
-d_arg_internal_command_warn(
+d_internal_command_warn(
     const struct dj_arg_option* _option,
     const char*                 _before,
     const char*                 _after
@@ -345,7 +345,7 @@ d_arg_internal_command_warn(
  */
 D_STATIC
 int
-d_arg_internal_command_deprecated(
+d_internal_command_deprecated(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -359,9 +359,9 @@ d_arg_internal_command_deprecated(
     // the warning, when it could be built
     if (status == D_ARG_OK)
     {
-        d_arg_internal_command_warn(_validation->option,
-                                    "",
-                                    d_arg_buffer_text(&after).data);
+        d_internal_command_warn(_validation->option,
+                                "",
+                                d_arg_buffer_text(&after).data);
     }
 
     d_arg_buffer_release(&after);
@@ -380,7 +380,7 @@ d_arg_internal_command_deprecated(
  */
 D_STATIC
 void*
-d_arg_internal_command_copy_context(
+d_internal_command_copy_context(
     const void* _context
 )
 {
@@ -404,7 +404,7 @@ d_arg_internal_command_copy_context(
  */
 D_STATIC
 int
-d_arg_internal_command_warning(
+d_internal_command_warning(
     struct dj_arg_option* _option,
     dj_arg_validate_fn    _warn,
     char*                 _context,
@@ -429,7 +429,7 @@ d_arg_internal_command_warning(
 
     d_arg_validator_own_context(&warning,
                                 (_context != NULL)
-                                ? d_arg_internal_command_copy_context
+                                ? d_internal_command_copy_context
                                 : NULL,
                                 (_context != NULL)
                                 ? free
@@ -455,7 +455,7 @@ d_arg_internal_command_warning(
  */
 D_STATIC
 int
-d_arg_internal_command_deprecate_text(
+d_internal_command_deprecate_text(
     struct dj_arg_option* _option,
     const char*           _replacement
 )
@@ -511,16 +511,15 @@ d_arg_command_deprecate_option(
                                               NULL);
     }
 
-    const int status =
-        d_arg_internal_command_warning(_option,
-                                       d_arg_internal_command_deprecated,
-                                       context,
-                                       "DEPRECATED");
+    const int status = d_internal_command_warning(_option,
+                                                  d_internal_command_deprecated,
+                                                  context,
+                                                  "DEPRECATED");
 
     return ( (status == D_ARG_OK) &&
              (replacement[0] != '\0') )
-           ? d_arg_internal_command_deprecate_text(_option,
-                                                   replacement)
+           ? d_internal_command_deprecate_text(_option,
+                                               replacement)
            : status;
 }
 
@@ -572,16 +571,16 @@ d_arg_command_deprecate_option_name(
  */
 D_STATIC
 int
-d_arg_internal_command_retired(
+d_internal_command_retired(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     (void)_validator;
 
-    d_arg_internal_command_warn(_validation->option,
-                                "WARNING ",
-                                " is retired and has no effect");
+    d_internal_command_warn(_validation->option,
+                            "WARNING ",
+                            " is retired and has no effect");
 
     return D_ARG_OK;
 }
@@ -601,7 +600,7 @@ d_arg_internal_command_retired(
  */
 D_STATIC
 bool
-d_arg_internal_command_try_names(
+d_internal_command_try_names(
     struct dj_arg_command* _command,
     const char*            _names
 )
@@ -656,7 +655,7 @@ struct dj_arg_internal_command_shape
  */
 D_STATIC
 int
-d_arg_internal_command_retire_shape(
+d_internal_command_retire_shape(
     struct dj_arg_option*                       _retired,
     const struct dj_arg_internal_command_shape* _shape
 )
@@ -683,10 +682,10 @@ d_arg_internal_command_retire_shape(
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_command_warning(_retired,
-                                            d_arg_internal_command_retired,
-                                            NULL,
-                                            NULL)
+           ? d_internal_command_warning(_retired,
+                                        d_internal_command_retired,
+                                        NULL,
+                                        NULL)
            : status;
 }
 
@@ -709,7 +708,7 @@ d_arg_internal_command_retire_shape(
  */
 D_STATIC
 struct dj_arg_option*
-d_arg_internal_command_retire_in_place(
+d_internal_command_retire_in_place(
     struct dj_arg_command*                      _command,
     struct dj_arg_option*                       _option,
     const char*                                 _names,
@@ -730,8 +729,8 @@ d_arg_internal_command_retire_in_place(
         return NULL;
     }
 
-    const int shaped = d_arg_internal_command_retire_shape(retired,
-                                                           _shape);
+    const int shaped = d_internal_command_retire_shape(retired,
+                                                       _shape);
 
     return (shaped == D_ARG_OK)
            ? retired
@@ -783,10 +782,10 @@ d_arg_command_retire_option(
                                              status,
                                              NULL);
     }
-    else if (d_arg_internal_command_try_names(_command,
-                                              d_arg_buffer_text(&names).data))
+    else if (d_internal_command_try_names(_command,
+                                          d_arg_buffer_text(&names).data))
     {
-        retired = d_arg_internal_command_retire_in_place(
+        retired = d_internal_command_retire_in_place(
                       _command,
                       _option,
                       d_arg_buffer_text(&names).data,
@@ -852,10 +851,10 @@ d_arg_command_retire_option_name(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_command_warning(retired,
-                                              d_arg_internal_command_retired,
-                                              NULL,
-                                              NULL)
+             ? d_internal_command_warning(retired,
+                                          d_internal_command_retired,
+                                          NULL,
+                                          NULL)
              : status;
 
     return (status == D_ARG_OK)

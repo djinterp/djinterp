@@ -48,7 +48,7 @@
  */
 D_STATIC
 bool
-d_arg_internal_parse_open(
+d_internal_parse_open(
     const struct dj_arg_option* _option,
     bool                        _required
 )
@@ -83,13 +83,13 @@ d_arg_internal_parse_open(
  * @return D_ARG_OK, or the error a validator stopped with, recorded.
  *
  * The first of the command's options open to a positional, as
- * d_arg_internal_parse_open asks it, whose validators - when the command
+ * d_internal_parse_open asks it, whose validators - when the command
  * validates positionals - accept it; `_option` is left as it was when none
  * is.
  */
 D_STATIC
 int
-d_arg_internal_parse_scan(
+d_internal_parse_scan(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _positional,
     bool                         _required,
@@ -107,8 +107,8 @@ d_arg_internal_parse_scan(
         bool                        accepted = true;
         int                         status   = D_ARG_OK;
 
-        if (d_arg_internal_parse_open(option,
-                                      _required))
+        if (d_internal_parse_open(option,
+                                  _required))
         {
             status = (validate)
                      ? d_arg_internal_parse_judge(_command,
@@ -145,7 +145,7 @@ d_arg_internal_parse_scan(
  */
 D_STATIC
 int
-d_arg_internal_parse_choose(
+d_internal_parse_choose(
     const struct dj_arg_command* _command,
     struct dj_arg_option**       _option
 )
@@ -162,19 +162,19 @@ d_arg_internal_parse_choose(
           d_arg_internal_parse_remaining(_command,
                                          true)) )
     {
-        status = d_arg_internal_parse_scan(_command,
-                                           positional,
-                                           true,
-                                           _option);
+        status = d_internal_parse_scan(_command,
+                                       positional,
+                                       true,
+                                       _option);
     }
 
     return ( (status != D_ARG_OK) ||
              (*_option != NULL) )
            ? status
-           : d_arg_internal_parse_scan(_command,
-                                       positional,
-                                       false,
-                                       _option);
+           : d_internal_parse_scan(_command,
+                                   positional,
+                                   false,
+                                   _option);
 }
 
 
@@ -197,7 +197,7 @@ d_arg_internal_parse_choose(
  */
 D_STATIC
 int
-d_arg_internal_parse_flag_like(
+d_internal_parse_flag_like(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option,
     struct dj_pack_text    _positional
@@ -238,7 +238,7 @@ d_arg_internal_parse_flag_like(
  */
 D_STATIC
 int
-d_arg_internal_parse_triggered(
+d_internal_parse_triggered(
     struct dj_arg_option*          _option,
     const struct dj_arg_text_list* _set_aside
 )
@@ -281,7 +281,7 @@ d_arg_internal_parse_triggered(
  */
 D_STATIC
 int
-d_arg_internal_parse_place(
+d_internal_parse_place(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option
 )
@@ -313,9 +313,9 @@ d_arg_internal_parse_place(
     if (status == D_ARG_OK)
     {
         status = (_option->expected_min == 0)
-                 ? d_arg_internal_parse_flag_like(_command,
-                                                  _option,
-                                                  positional)
+                 ? d_internal_parse_flag_like(_command,
+                                              _option,
+                                              positional)
                  : d_arg_internal_parse_add(_option,
                                             positional,
                                             NULL);
@@ -323,8 +323,8 @@ d_arg_internal_parse_place(
 
     status = ( (status == D_ARG_OK) &&
                (trigger) )
-             ? d_arg_internal_parse_triggered(_option,
-                                              &set_aside)
+             ? d_internal_parse_triggered(_option,
+                                          &set_aside)
              : status;
     d_arg_text_list_release(&set_aside);
     d_arg_internal_parse_pop(_command);
@@ -350,7 +350,7 @@ d_arg_internal_parse_place(
  */
 D_STATIC
 int
-d_arg_internal_parse_group_positional(
+d_internal_parse_group_positional(
     struct dj_arg_command* _command,
     bool*                  _taken
 )
@@ -398,7 +398,7 @@ d_arg_internal_parse_group_positional(
  */
 D_STATIC
 bool
-d_arg_internal_parse_parent_takes(
+d_internal_parse_parent_takes(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument
 )
@@ -431,7 +431,7 @@ d_arg_internal_parse_parent_takes(
  */
 D_STATIC
 int
-d_arg_internal_parse_unused(
+d_internal_parse_unused(
     struct dj_arg_command* _command,
     struct dj_pack_text    _argument
 )
@@ -466,7 +466,7 @@ d_arg_internal_parse_unused(
  */
 D_STATIC
 int
-d_arg_internal_parse_nowhere(
+d_internal_parse_nowhere(
     struct dj_arg_command* _command,
     struct dj_pack_text    _argument,
     bool*                  _go_on
@@ -475,8 +475,8 @@ d_arg_internal_parse_nowhere(
     // a parent's subcommand
     if ( (d_arg_command_has_flag(_command,
                                  D_ARG_COMMAND_SUBCOMMAND_FALLTHROUGH)) &&
-         (d_arg_internal_parse_parent_takes(_command,
-                                            _argument)) )
+         (d_internal_parse_parent_takes(_command,
+                                        _argument)) )
     {
         *_go_on = false;
 
@@ -503,8 +503,8 @@ d_arg_internal_parse_nowhere(
         return D_ARG_OK;
     }
 
-    return d_arg_internal_parse_unused(_command,
-                                       _argument);
+    return d_internal_parse_unused(_command,
+                                   _argument);
 }
 
 /**
@@ -521,12 +521,12 @@ d_arg_internal_parse_nowhere(
  * The end of CLI11's _parse_positional, when no option took the argument:
  * a subcommand of the command's met again, which the command can take once
  * more, is parsed again - without being listed again - unless the caller
- * halts at one; anything else goes where d_arg_internal_parse_nowhere sends
+ * halts at one; anything else goes where d_internal_parse_nowhere sends
  * it.
  */
 D_STATIC
 int
-d_arg_internal_parse_leftover(
+d_internal_parse_leftover(
     struct dj_arg_command* _command,
     bool                   _halt,
     bool*                  _go_on
@@ -543,9 +543,9 @@ d_arg_internal_parse_leftover(
     if ( (!again)                                      ||
          (!d_arg_internal_parse_below_max(_command)) )
     {
-        return d_arg_internal_parse_nowhere(_command,
-                                            argument,
-                                            _go_on);
+        return d_internal_parse_nowhere(_command,
+                                        argument,
+                                        _go_on);
     }
 
     // halted at it, for the caller
@@ -577,8 +577,8 @@ d_arg_internal_parse_positional(
 {
     struct dj_arg_option* option = NULL;
     bool                  taken  = false;
-    int                   status = d_arg_internal_parse_choose(_command,
-                                                               &option);
+    int                   status = d_internal_parse_choose(_command,
+                                                           &option);
 
     *_go_on = true;
 
@@ -587,13 +587,13 @@ d_arg_internal_parse_positional(
          (option != NULL) )
     {
         return (status == D_ARG_OK)
-               ? d_arg_internal_parse_place(_command,
-                                            option)
+               ? d_internal_parse_place(_command,
+                                        option)
                : status;
     }
 
-    status = d_arg_internal_parse_group_positional(_command,
-                                                   &taken);
+    status = d_internal_parse_group_positional(_command,
+                                               &taken);
 
     // an option group's took it
     if ( (status != D_ARG_OK) ||
@@ -613,7 +613,7 @@ d_arg_internal_parse_positional(
                    _go_on);
     }
 
-    return d_arg_internal_parse_leftover(_command,
-                                         _halt,
-                                         _go_on);
+    return d_internal_parse_leftover(_command,
+                                     _halt,
+                                     _go_on);
 }

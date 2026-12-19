@@ -1388,7 +1388,7 @@ struct dj_tests_arg_extra_word
  * WORD_MAX of them; the word `full` runs out of memory.
  */
 static int
-d_tests_arg_extra_word_convert(
+d_internal_extra_word_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -1445,7 +1445,7 @@ d_tests_arg_extra_word_convert(
 static const struct dj_arg_type WORD_TYPE =
 {
     "WORD",
-    d_tests_arg_extra_word_convert,
+    d_internal_extra_word_convert,
     NULL,
     NULL,
     sizeof(struct dj_tests_arg_extra_word),
@@ -1467,7 +1467,7 @@ static const struct dj_arg_type WORD_TYPE =
  * expected.
  */
 static bool
-d_tests_arg_extra_numbers(
+d_internal_extra_numbers(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -1491,13 +1491,13 @@ d_tests_arg_extra_numbers(
  * CLI11's TypeValidator of a built-in type, run over NUMBERS.
  */
 static bool
-d_tests_arg_extra_typed(
+d_internal_extra_typed(
     const char* _what,
     int         _builtin,
     const char* _expected
 )
 {
-    return d_tests_arg_extra_numbers(
+    return d_internal_extra_numbers(
                _what,
                d_arg_validator_type(d_arg_type_builtin(_builtin)),
                _expected);
@@ -1513,7 +1513,7 @@ d_tests_arg_extra_typed(
  * CLI11's Bound over `int`.
  */
 static struct dj_arg_validator
-d_tests_arg_extra_int_bound(
+d_internal_extra_int_bound(
     int _low,
     int _high
 )
@@ -1533,7 +1533,7 @@ d_tests_arg_extra_int_bound(
  * CLI11's Range over `int`.
  */
 static struct dj_arg_validator
-d_tests_arg_extra_int_range(
+d_internal_extra_int_range(
     int _low,
     int _high
 )
@@ -1554,7 +1554,7 @@ d_tests_arg_extra_int_range(
  * D_ARG_ERROR_BAD_ARGUMENT, and runs as that error. The check is released.
  */
 static bool
-d_tests_arg_extra_unmade(
+d_internal_extra_unmade(
     struct dj_arg_validator _validator
 )
 {
@@ -1601,18 +1601,18 @@ d_tests_arg_extra_type_integers
 bool
 d_tests_arg_extra_type_integers(void)
 {
-    const bool whole   = d_tests_arg_extra_typed("T_INT",
-                                                 D_ARG_BUILTIN_INT,
-                                                 T_INT);
-    const bool natural = d_tests_arg_extra_typed("T_UINT",
-                                                 D_ARG_BUILTIN_UNSIGNED_INT,
-                                                 T_UINT);
-    const bool small   = d_tests_arg_extra_typed("T_I8",
-                                                 D_ARG_BUILTIN_INT8,
-                                                 T_I8);
-    const bool wide    = d_tests_arg_extra_typed("T_U64",
-                                                 D_ARG_BUILTIN_UINT64,
-                                                 T_U64);
+    const bool whole   = d_internal_extra_typed("T_INT",
+                                                D_ARG_BUILTIN_INT,
+                                                T_INT);
+    const bool natural = d_internal_extra_typed("T_UINT",
+                                                D_ARG_BUILTIN_UNSIGNED_INT,
+                                                T_UINT);
+    const bool small   = d_internal_extra_typed("T_I8",
+                                                D_ARG_BUILTIN_INT8,
+                                                T_I8);
+    const bool wide    = d_internal_extra_typed("T_U64",
+                                                D_ARG_BUILTIN_UINT64,
+                                                T_U64);
 
     return ( (whole)    &&
              (natural)  &&
@@ -1635,24 +1635,24 @@ Number.
 bool
 d_tests_arg_extra_type_others(void)
 {
-    const bool real   = d_tests_arg_extra_typed("T_DBL",
-                                                D_ARG_BUILTIN_DOUBLE,
-                                                T_DBL);
-    const bool single = d_tests_arg_extra_typed("T_FLT",
-                                                D_ARG_BUILTIN_FLOAT,
-                                                T_FLT);
-    const bool letter = d_tests_arg_extra_typed("T_CHR",
-                                                D_ARG_BUILTIN_CHAR,
-                                                T_CHR);
-    const bool truth  = d_tests_arg_extra_typed("T_BOOL",
-                                                D_ARG_BUILTIN_BOOL,
-                                                T_BOOL);
-    const bool text   = d_tests_arg_extra_typed("T_STR",
-                                                D_ARG_BUILTIN_STRING,
-                                                T_STR);
-    const bool number = d_tests_arg_extra_numbers("T_NUMBER",
-                                                  d_arg_validator_number(),
-                                                  T_NUMBER);
+    const bool real   = d_internal_extra_typed("T_DBL",
+                                               D_ARG_BUILTIN_DOUBLE,
+                                               T_DBL);
+    const bool single = d_internal_extra_typed("T_FLT",
+                                               D_ARG_BUILTIN_FLOAT,
+                                               T_FLT);
+    const bool letter = d_internal_extra_typed("T_CHR",
+                                               D_ARG_BUILTIN_CHAR,
+                                               T_CHR);
+    const bool truth  = d_internal_extra_typed("T_BOOL",
+                                               D_ARG_BUILTIN_BOOL,
+                                               T_BOOL);
+    const bool text   = d_internal_extra_typed("T_STR",
+                                               D_ARG_BUILTIN_STRING,
+                                               T_STR);
+    const bool number = d_internal_extra_numbers("T_NUMBER",
+                                                 d_arg_validator_number(),
+                                                 T_NUMBER);
 
     return ( (real)    &&
              (single)  &&
@@ -1714,32 +1714,32 @@ d_tests_arg_extra_bound_integers(void)
     const struct dj_arg_type* const wide_type    =
         d_arg_type_builtin(D_ARG_BUILTIN_LONG_LONG);
     const bool                      whole        =
-        d_tests_arg_extra_numbers("B_INT",
-                                  d_tests_arg_extra_int_bound(0,
-                                                              10),
-                                  B_INT);
+        d_internal_extra_numbers("B_INT",
+                                 d_internal_extra_int_bound(0,
+                                                            10),
+                                 B_INT);
     const bool                      natural      =
-        d_tests_arg_extra_numbers("B_UINT",
-                                  d_arg_validator_bound(natural_type,
-                                                        &u_low,
-                                                        &u_high),
-                                  B_UINT);
+        d_internal_extra_numbers("B_UINT",
+                                 d_arg_validator_bound(natural_type,
+                                                       &u_low,
+                                                       &u_high),
+                                 B_UINT);
     const bool                      longer       =
-        d_tests_arg_extra_numbers("B_LONG",
-                                  d_arg_validator_bound_long(-5L,
-                                                             5L),
-                                  B_LONG);
+        d_internal_extra_numbers("B_LONG",
+                                 d_arg_validator_bound_long(-5L,
+                                                            5L),
+                                 B_LONG);
     const bool                      wide         =
-        d_tests_arg_extra_numbers("B_LL",
-                                  d_arg_validator_bound(wide_type,
-                                                        &w_low,
-                                                        &w_high),
-                                  B_LL);
+        d_internal_extra_numbers("B_LL",
+                                 d_arg_validator_bound(wide_type,
+                                                       &w_low,
+                                                       &w_high),
+                                 B_LL);
     const bool                      one          =
-        d_tests_arg_extra_numbers("B_ONE",
-                                  d_tests_arg_extra_int_bound(0,
-                                                              7),
-                                  B_ONE);
+        d_internal_extra_numbers("B_ONE",
+                                 d_internal_extra_int_bound(0,
+                                                            7),
+                                 B_ONE);
 
     return ( (whole)    &&
              (natural)  &&
@@ -1762,22 +1762,22 @@ d_tests_arg_extra_bound_others(void)
     const char c_low  = 'a';
     const char c_high = 'f';
     const bool real   =
-        d_tests_arg_extra_numbers("B_DBL",
-                                  d_arg_validator_bound_double(0.5,
-                                                               2.5),
-                                  B_DBL);
+        d_internal_extra_numbers("B_DBL",
+                                 d_arg_validator_bound_double(0.5,
+                                                              2.5),
+                                 B_DBL);
     const bool letter =
-        d_tests_arg_extra_numbers("B_CHR",
-                                  d_arg_validator_bound(
-                                      d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
-                                      &c_low,
-                                      &c_high),
-                                  B_CHR);
+        d_internal_extra_numbers("B_CHR",
+                                 d_arg_validator_bound(
+                                     d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
+                                     &c_low,
+                                     &c_high),
+                                 B_CHR);
     const bool below  =
-        d_tests_arg_extra_numbers("B_NEG",
-                                  d_arg_validator_bound_double(-1.5,
-                                                               -0.5),
-                                  B_NEG);
+        d_internal_extra_numbers("B_NEG",
+                                 d_arg_validator_bound_double(-1.5,
+                                                              -0.5),
+                                 B_NEG);
 
     return ( (real)    &&
              (letter)  &&
@@ -1834,13 +1834,13 @@ d_tests_arg_extra_composites(void)
                                            ADDRESS_COUNT,
                                            K_NOT);
     const bool bounded =
-        d_tests_arg_extra_numbers("K_BOUND",
-                                  d_arg_validator_and(
-                                      d_tests_arg_extra_int_bound(0,
-                                                                  10),
-                                      d_tests_arg_extra_int_range(5,
-                                                                  7)),
-                                  K_BOUND);
+        d_internal_extra_numbers("K_BOUND",
+                                 d_arg_validator_and(
+                                     d_internal_extra_int_bound(0,
+                                                                10),
+                                     d_internal_extra_int_range(5,
+                                                                7)),
+                                 K_BOUND);
 
     return ( (negated) &&
              (bounded) );
@@ -1936,27 +1936,27 @@ d_tests_arg_extra_construction(void)
     mute.convert = NULL;
     list.flags  |= D_ARG_TYPE_FLAG_CONTAINER;
 
-    return ( (d_tests_arg_extra_unmade(d_arg_validator_type(NULL)))    &&
-             (d_tests_arg_extra_unmade(d_arg_validator_type(&mute)))   &&
-             (d_tests_arg_extra_unmade(d_arg_validator_type(&list)))   &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(NULL,
-                                                             &low,
-                                                             &high)))  &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(text,
-                                                             &low,
-                                                             &high)))  &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(&mute,
-                                                             &low,
-                                                             &high)))  &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(&list,
-                                                             &low,
-                                                             &high)))  &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(whole,
-                                                             NULL,
-                                                             &high)))  &&
-             (d_tests_arg_extra_unmade(d_arg_validator_bound(whole,
-                                                             &low,
-                                                             NULL))) );
+    return ( (d_internal_extra_unmade(d_arg_validator_type(NULL)))    &&
+             (d_internal_extra_unmade(d_arg_validator_type(&mute)))   &&
+             (d_internal_extra_unmade(d_arg_validator_type(&list)))   &&
+             (d_internal_extra_unmade(d_arg_validator_bound(NULL,
+                                                            &low,
+                                                            &high)))  &&
+             (d_internal_extra_unmade(d_arg_validator_bound(text,
+                                                            &low,
+                                                            &high)))  &&
+             (d_internal_extra_unmade(d_arg_validator_bound(&mute,
+                                                            &low,
+                                                            &high)))  &&
+             (d_internal_extra_unmade(d_arg_validator_bound(&list,
+                                                            &low,
+                                                            &high)))  &&
+             (d_internal_extra_unmade(d_arg_validator_bound(whole,
+                                                            NULL,
+                                                            &high)))  &&
+             (d_internal_extra_unmade(d_arg_validator_bound(whole,
+                                                            &low,
+                                                            NULL))) );
 }
 
 /*
@@ -2030,18 +2030,18 @@ d_tests_arg_extra_in_a_parse(void)
                                              "2.5",
                                              P_RATIO);
     const bool high  = d_tests_arg_validates(&COUNT_OPTION,
-                                             d_tests_arg_extra_int_bound(0,
-                                                                         10),
+                                             d_internal_extra_int_bound(0,
+                                                                        10),
                                              "20",
                                              P_COUNT_HIGH);
     const bool low   = d_tests_arg_validates(&COUNT_OPTION,
-                                             d_tests_arg_extra_int_bound(0,
-                                                                         10),
+                                             d_internal_extra_int_bound(0,
+                                                                        10),
                                              "-3",
                                              P_COUNT_LOW);
     const bool bad   = d_tests_arg_validates(&COUNT_OPTION,
-                                             d_tests_arg_extra_int_bound(0,
-                                                                         10),
+                                             d_internal_extra_int_bound(0,
+                                                                        10),
                                              "x",
                                              P_COUNT_WORD);
 

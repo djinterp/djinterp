@@ -98,7 +98,7 @@ d_arg_internal_option_replace_text(
  */
 D_STATIC
 int
-d_arg_internal_option_take_short(
+d_internal_option_take_short(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     bool                  _non_standard
@@ -170,7 +170,7 @@ d_arg_internal_option_take_short(
  */
 D_STATIC
 int
-d_arg_internal_option_take_long(
+d_internal_option_take_long(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name
 )
@@ -208,7 +208,7 @@ d_arg_internal_option_take_long(
  */
 D_STATIC
 int
-d_arg_internal_option_take_positional(
+d_internal_option_take_positional(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name
 )
@@ -276,7 +276,7 @@ d_arg_internal_option_take_positional(
  */
 D_STATIC
 int
-d_arg_internal_option_take_name(
+d_internal_option_take_name(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     bool                  _non_standard
@@ -287,9 +287,9 @@ d_arg_internal_option_take_name(
          (_name.data[0] == '-')  &&
          (_name.data[1] != '-') )
     {
-        return d_arg_internal_option_take_short(_option,
-                                                _name,
-                                                _non_standard);
+        return d_internal_option_take_short(_option,
+                                            _name,
+                                            _non_standard);
     }
 
     // two dashes and more
@@ -297,12 +297,12 @@ d_arg_internal_option_take_name(
          (_name.data[0] == '-')  &&
          (_name.data[1] == '-') )
     {
-        return d_arg_internal_option_take_long(_option,
-                                               _name);
+        return d_internal_option_take_long(_option,
+                                           _name);
     }
 
-    return d_arg_internal_option_take_positional(_option,
-                                                 _name);
+    return d_internal_option_take_positional(_option,
+                                             _name);
 }
 
 /**
@@ -321,7 +321,7 @@ d_arg_internal_option_take_name(
  */
 D_STATIC
 int
-d_arg_internal_option_take_names(
+d_internal_option_take_names(
     struct dj_arg_option* _option,
     struct dj_pack_text   _names,
     bool                  _non_standard
@@ -349,9 +349,9 @@ d_arg_internal_option_take_names(
         // an empty piece names nothing; the first bad one fails the option
         if (piece.length > 0u)
         {
-            const int status = d_arg_internal_option_take_name(_option,
-                                                               piece,
-                                                               _non_standard);
+            const int status = d_internal_option_take_name(_option,
+                                                           piece,
+                                                           _non_standard);
 
             if (status != D_ARG_OK)
             {
@@ -376,7 +376,7 @@ d_arg_internal_option_take_names(
  */
 D_STATIC
 void
-d_arg_internal_option_defaults(
+d_internal_option_defaults(
     struct dj_arg_option*  _option,
     struct dj_arg_command* _command
 )
@@ -423,10 +423,10 @@ d_arg_internal_option_create(
         return NULL;
     }
 
-    d_arg_internal_option_defaults(option,
-                                   _command);
+    d_internal_option_defaults(option,
+                               _command);
 
-    int status = d_arg_internal_option_take_names(
+    int status = d_internal_option_take_names(
                      option,
                      _names,
                      d_arg_command_has_flag(_command,
@@ -536,7 +536,7 @@ struct dj_arg_internal_name_writer
  */
 D_STATIC
 int
-d_arg_internal_option_append_names(
+d_internal_option_append_names(
     const struct dj_arg_option*         _option,
     const struct dj_arg_string_list*    _names,
     const char*                         _dashes,
@@ -604,7 +604,7 @@ d_arg_internal_option_append_names(
  */
 D_STATIC
 int
-d_arg_internal_option_name_all(
+d_internal_option_name_all(
     const struct dj_arg_option* _option,
     uint32_t                    _form,
     struct dj_arg_buffer*       _out
@@ -629,16 +629,16 @@ d_arg_internal_option_name_all(
         writer.first = false;
     }
 
-    const int status = d_arg_internal_option_append_names(_option,
-                                                          &_option->short_names,
-                                                          "-",
-                                                          &writer);
+    const int status = d_internal_option_append_names(_option,
+                                                      &_option->short_names,
+                                                      "-",
+                                                      &writer);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_option_append_names(_option,
-                                                &_option->long_names,
-                                                "--",
-                                                &writer)
+           ? d_internal_option_append_names(_option,
+                                            &_option->long_names,
+                                            "--",
+                                            &writer)
            : status;
 }
 
@@ -672,9 +672,9 @@ d_arg_option_name(
     // every name, comma-separated
     if ((_form & D_ARG_NAME_ALL) != 0u)
     {
-        return d_arg_internal_option_name_all(_option,
-                                              _form,
-                                              _out);
+        return d_internal_option_name_all(_option,
+                                          _form,
+                                          _out);
     }
 
     // the positional name when asked; else long, short, positional
@@ -876,7 +876,7 @@ d_arg_option_check_flag_name(
  */
 D_STATIC
 const char*
-d_arg_internal_option_matching_dashed(
+d_internal_option_matching_dashed(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other,
     bool                        _both_configurable
@@ -933,7 +933,7 @@ d_arg_internal_option_matching_dashed(
  */
 D_STATIC
 const char*
-d_arg_internal_option_matching_positional(
+d_internal_option_matching_positional(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 )
@@ -1001,16 +1001,16 @@ d_arg_option_matching_name(
                                                  D_ARG_OPTION_CONFIGURABLE)) &&
                           (d_arg_option_has_flag(_other,
                                                  D_ARG_OPTION_CONFIGURABLE)) );
-    const char* match = d_arg_internal_option_matching_dashed(_option,
-                                                              _other,
-                                                              both);
+    const char* match = d_internal_option_matching_dashed(_option,
+                                                          _other,
+                                                          both);
 
     // then the positional names, when both are configurable
     if ( (match == NULL) &&
          (both) )
     {
-        match = d_arg_internal_option_matching_positional(_option,
-                                                          _other);
+        match = d_internal_option_matching_positional(_option,
+                                                      _other);
     }
 
     // the reverse search, when this option folds its names

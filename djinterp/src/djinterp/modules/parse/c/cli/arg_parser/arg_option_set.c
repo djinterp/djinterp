@@ -494,7 +494,7 @@ d_arg_option_set_integer_rule(
  */
 D_STATIC
 void
-d_arg_internal_option_switch(
+d_internal_option_switch(
     struct dj_arg_option* _option,
     uint32_t              _flag,
     bool                  _value
@@ -529,9 +529,9 @@ d_arg_option_set_required(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_REQUIRED,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_REQUIRED,
+                             _value);
 
     return;
 }
@@ -546,9 +546,9 @@ d_arg_option_set_configurable(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_CONFIGURABLE,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_CONFIGURABLE,
+                             _value);
 
     return;
 }
@@ -563,9 +563,9 @@ d_arg_option_set_disable_flag_override(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_DISABLE_FLAG_OVERRIDE,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_DISABLE_FLAG_OVERRIDE,
+                             _value);
 
     return;
 }
@@ -580,9 +580,9 @@ d_arg_option_set_always_capture_default(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT,
+                             _value);
 
     return;
 }
@@ -597,9 +597,9 @@ d_arg_option_set_allow_extra_args(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_ALLOW_EXTRA_ARGS,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_ALLOW_EXTRA_ARGS,
+                             _value);
 
     return;
 }
@@ -614,9 +614,9 @@ d_arg_option_set_trigger_on_parse(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_TRIGGER_ON_PARSE,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_TRIGGER_ON_PARSE,
+                             _value);
 
     return;
 }
@@ -631,9 +631,9 @@ d_arg_option_set_force_callback(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_FORCE_CALLBACK,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_FORCE_CALLBACK,
+                             _value);
 
     return;
 }
@@ -648,9 +648,9 @@ d_arg_option_set_run_callback_for_default(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT,
+                             _value);
 
     return;
 }
@@ -665,9 +665,9 @@ d_arg_option_set_inject_separator(
     bool                  _value
 )
 {
-    d_arg_internal_option_switch(_option,
-                                 D_ARG_OPTION_INJECT_SEPARATOR,
-                                 _value);
+    d_internal_option_switch(_option,
+                             D_ARG_OPTION_INJECT_SEPARATOR,
+                             _value);
 
     return;
 }
@@ -691,7 +691,7 @@ d_arg_option_set_inject_separator(
  */
 D_STATIC
 int
-d_arg_internal_option_fold(
+d_internal_option_fold(
     struct dj_arg_option* _option,
     uint32_t              _flag,
     bool                  _value,
@@ -703,9 +703,9 @@ d_arg_internal_option_fold(
          (d_arg_option_has_flag(_option,
                                 _flag)) )
     {
-        d_arg_internal_option_switch(_option,
-                                     _flag,
-                                     _value);
+        d_internal_option_switch(_option,
+                                 _flag,
+                                 _value);
 
         return D_ARG_OK;
     }
@@ -748,7 +748,7 @@ d_arg_internal_option_fold(
 
 /*
 d_arg_option_set_ignore_case
-  d_arg_internal_option_fold with CLI11's wording for case.
+  d_internal_option_fold with CLI11's wording for case.
 */
 int
 d_arg_option_set_ignore_case(
@@ -762,15 +762,15 @@ d_arg_option_set_ignore_case(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_arg_internal_option_fold(_option,
-                                      D_ARG_OPTION_IGNORE_CASE,
-                                      _value,
-                                      "ignore case");
+    return d_internal_option_fold(_option,
+                                  D_ARG_OPTION_IGNORE_CASE,
+                                  _value,
+                                  "ignore case");
 }
 
 /*
 d_arg_option_set_ignore_underscore
-  d_arg_internal_option_fold with CLI11's wording for underscores.
+  d_internal_option_fold with CLI11's wording for underscores.
 */
 int
 d_arg_option_set_ignore_underscore(
@@ -784,10 +784,10 @@ d_arg_option_set_ignore_underscore(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_arg_internal_option_fold(_option,
-                                      D_ARG_OPTION_IGNORE_UNDERSCORE,
-                                      _value,
-                                      "ignore underscore");
+    return d_internal_option_fold(_option,
+                                  D_ARG_OPTION_IGNORE_UNDERSCORE,
+                                  _value,
+                                  "ignore underscore");
 }
 
 /*
@@ -835,7 +835,7 @@ struct dj_arg_internal_option_trial
  */
 D_STATIC
 void
-d_arg_internal_option_trial_begin(
+d_internal_option_trial_begin(
     struct dj_arg_option*                _option,
     struct dj_arg_parser*                _parser,
     struct dj_arg_internal_option_trial* _trial
@@ -871,7 +871,7 @@ d_arg_internal_option_trial_begin(
  */
 D_STATIC
 void
-d_arg_internal_option_flip(
+d_internal_option_flip(
     char** _items,
     size_t _from,
     size_t _to
@@ -908,7 +908,7 @@ d_arg_internal_option_flip(
  */
 D_STATIC
 void
-d_arg_internal_option_keep(
+d_internal_option_keep(
     struct dj_arg_option* _option,
     size_t                _first
 )
@@ -925,15 +925,15 @@ d_arg_internal_option_keep(
 
     char** const items = _option->owned.items;
 
-    d_arg_internal_option_flip(items,
-                               kept,
-                               _first);
-    d_arg_internal_option_flip(items,
-                               _first,
-                               count);
-    d_arg_internal_option_flip(items,
-                               kept,
-                               count);
+    d_internal_option_flip(items,
+                           kept,
+                           _first);
+    d_internal_option_flip(items,
+                           _first,
+                           count);
+    d_internal_option_flip(items,
+                           kept,
+                           count);
     _option->kept = kept + (count - _first);
 
     return;
@@ -957,7 +957,7 @@ d_arg_internal_option_keep(
  */
 D_STATIC
 void
-d_arg_internal_option_trial_end(
+d_internal_option_trial_end(
     struct dj_arg_option*                _option,
     struct dj_arg_parser*                _parser,
     struct dj_arg_internal_option_trial* _trial,
@@ -984,8 +984,8 @@ d_arg_internal_option_trial_end(
     _option->state   = _callback
                        ? (int)D_ARG_OPTION_STATE_PARSING
                        : _trial->state;
-    d_arg_internal_option_keep(_option,
-                               _trial->first);
+    d_internal_option_keep(_option,
+                           _trial->first);
 
     return;
 }
@@ -1005,7 +1005,7 @@ d_arg_internal_option_trial_end(
  */
 D_STATIC
 int
-d_arg_internal_option_try_default(
+d_internal_option_try_default(
     struct dj_arg_option* _option,
     const char*           _text,
     struct dj_arg_buffer* _message
@@ -1023,9 +1023,9 @@ d_arg_internal_option_try_default(
                                                      0u,
                                                      0 };
 
-    d_arg_internal_option_trial_begin(_option,
-                                      parser,
-                                      &trial);
+    d_internal_option_trial_begin(_option,
+                                  parser,
+                                  &trial);
 
     int status = d_arg_internal_option_add(_option,
                                            &_option->results,
@@ -1042,11 +1042,11 @@ d_arg_internal_option_try_default(
                                                   &_option->results);
     }
 
-    d_arg_internal_option_trial_end(_option,
-                                    parser,
-                                    &trial,
-                                    callback,
-                                    _message);
+    d_internal_option_trial_end(_option,
+                                parser,
+                                &trial,
+                                callback,
+                                _message);
 
     return status;
 }
@@ -1074,9 +1074,9 @@ d_arg_option_set_default_value(
 
     struct dj_arg_buffer message = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer name    = D_ARG_BUFFER_INIT;
-    int                  status  = d_arg_internal_option_try_default(_option,
-                                                                     _text,
-                                                                     &message);
+    int                  status  = d_internal_option_try_default(_option,
+                                                                 _text,
+                                                                 &message);
 
     // a conversion failure in CLI11's words
     if (status == D_ARG_ERROR_CONVERSION)

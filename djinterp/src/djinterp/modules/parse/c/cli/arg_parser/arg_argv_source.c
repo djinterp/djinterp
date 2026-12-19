@@ -53,7 +53,7 @@ static const size_t NPOS = (size_t)-1;
  */
 D_STATIC
 size_t
-d_arg_internal_program_space(
+d_internal_program_space(
     struct dj_pack_text _line,
     size_t              _from
 )
@@ -86,7 +86,7 @@ d_arg_internal_program_space(
  */
 D_STATIC
 int
-d_arg_internal_program_is_file(
+d_internal_program_is_file(
     struct dj_pack_text   _line,
     size_t                _end,
     struct dj_arg_buffer* _scratch,
@@ -123,32 +123,32 @@ d_arg_internal_program_is_file(
  */
 D_STATIC
 int
-d_arg_internal_program_find(
+d_internal_program_find(
     struct dj_pack_text _line,
     size_t*             _end,
     bool*               _found
 )
 {
     struct dj_arg_buffer scratch = D_ARG_BUFFER_INIT;
-    size_t               end     = d_arg_internal_program_space(_line,
-                                                                1u);
+    size_t               end     = d_internal_program_space(_line,
+                                                            1u);
     bool                 found   = false;
-    int                  status  = d_arg_internal_program_is_file(_line,
-                                                                  end,
-                                                                  &scratch,
-                                                                  &found);
+    int                  status  = d_internal_program_is_file(_line,
+                                                              end,
+                                                              &scratch,
+                                                              &found);
 
     // each longer run of words, until one is a file or the line ends
     while ( (status == D_ARG_OK)  &&
             (!found)              &&
             (end != NPOS) )
     {
-        end    = d_arg_internal_program_space(_line,
-                                              end + 1u);
-        status = d_arg_internal_program_is_file(_line,
-                                                end,
-                                                &scratch,
-                                                &found);
+        end    = d_internal_program_space(_line,
+                                          end + 1u);
+        status = d_internal_program_is_file(_line,
+                                            end,
+                                            &scratch,
+                                            &found);
     }
 
     d_arg_buffer_release(&scratch);
@@ -173,7 +173,7 @@ d_arg_internal_program_find(
  */
 D_STATIC
 int
-d_arg_internal_program_unescape(
+d_internal_program_unescape(
     struct dj_pack_text   _name,
     char                  _key,
     struct dj_arg_buffer* _out
@@ -218,7 +218,7 @@ d_arg_internal_program_unescape(
  */
 D_STATIC
 int
-d_arg_internal_program_quoted(
+d_internal_program_quoted(
     struct dj_pack_text   _line,
     struct dj_arg_buffer* _name,
     size_t*               _end
@@ -251,10 +251,10 @@ d_arg_internal_program_quoted(
         return D_ARG_OK;
     }
 
-    return d_arg_internal_program_unescape(d_arg_internal_span(_line.data + 1u,
-                                                               close - 1u),
-                                           key,
-                                           _name);
+    return d_internal_program_unescape(d_arg_internal_span(_line.data + 1u,
+                                                           close - 1u),
+                                       key,
+                                       _name);
 }
 
 /**
@@ -275,7 +275,7 @@ d_arg_internal_program_quoted(
  */
 D_STATIC
 int
-d_arg_internal_program_name(
+d_internal_program_name(
     struct dj_pack_text   _line,
     bool                  _found,
     struct dj_arg_buffer* _name,
@@ -289,17 +289,17 @@ d_arg_internal_program_name(
                               (_line.data[0] == '\'')  ||
                               (_line.data[0] == '`') ) );
     int          status = (quote)
-                          ? d_arg_internal_program_quoted(_line,
-                                                          _name,
-                                                          _end)
+                          ? d_internal_program_quoted(_line,
+                                                      _name,
+                                                      _end)
                           : D_ARG_OK;
 
     // without a file or a closed quote, the first word
     if ( (!_found) &&
          (*_end == NPOS) )
     {
-        *_end = d_arg_internal_program_space(_line,
-                                             1u);
+        *_end = d_internal_program_space(_line,
+                                         1u);
     }
 
     // a name not taken from a quote, or an empty one, is the run itself
@@ -348,15 +348,15 @@ d_arg_split_program_name(
     const size_t              before = _name->length;
     size_t                    end    = NPOS;
     bool                      found  = false;
-    int                       status = d_arg_internal_program_find(line,
-                                                                   &end,
-                                                                   &found);
+    int                       status = d_internal_program_find(line,
+                                                               &end,
+                                                               &found);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_program_name(line,
-                                           found,
-                                           _name,
-                                           &end)
+             ? d_internal_program_name(line,
+                                       found,
+                                       _name,
+                                       &end)
              : status;
 
     const size_t start = ( (end != NPOS) &&
@@ -400,7 +400,7 @@ d_arg_split_program_name(
  */
 D_STATIC
 int
-d_arg_internal_response_utf16(
+d_internal_response_utf16(
     struct dj_pack_text   _bytes,
     bool                  _big_endian,
     struct dj_arg_buffer* _out
@@ -452,7 +452,7 @@ d_arg_internal_response_utf16(
  */
 D_STATIC
 int
-d_arg_internal_response_text(
+d_internal_response_text(
     struct dj_pack_text   _bytes,
     struct dj_arg_buffer* _converted,
     struct dj_pack_text*  _text
@@ -489,10 +489,10 @@ d_arg_internal_response_text(
     }
 
     const int status =
-        d_arg_internal_response_utf16(d_arg_internal_span(_bytes.data + 2u,
-                                                          _bytes.length - 2u),
-                                      big,
-                                      _converted);
+        d_internal_response_utf16(d_arg_internal_span(_bytes.data + 2u,
+                                                      _bytes.length - 2u),
+                                  big,
+                                  _converted);
 
     *_text = d_arg_buffer_text(_converted);
 
@@ -517,7 +517,7 @@ d_arg_internal_response_text(
  */
 D_STATIC
 int
-d_arg_internal_response_words(
+d_internal_response_words(
     const char*                         _path,
     int                                 _quoting,
     const struct dj_arg_internal_words* _words,
@@ -550,9 +550,9 @@ d_arg_internal_response_words(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_response_text(d_arg_buffer_text(&bytes),
-                                            &converted,
-                                            &text)
+             ? d_internal_response_text(d_arg_buffer_text(&bytes),
+                                        &converted,
+                                        &text)
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_internal_split_words(text,
@@ -569,7 +569,7 @@ d_arg_internal_response_words(
 
 /*
 d_arg_read_response_file
-  d_arg_internal_response_words into a string list alone.
+  d_internal_response_words into a string list alone.
 */
 int
 d_arg_read_response_file(
@@ -582,10 +582,10 @@ d_arg_read_response_file(
     const struct dj_arg_internal_words words = { _out,
                                                  NULL };
 
-    return d_arg_internal_response_words(_path,
-                                         _quoting,
-                                         &words,
-                                         _error);
+    return d_internal_response_words(_path,
+                                     _quoting,
+                                     &words,
+                                     _error);
 }
 
 // dj_arg_internal_response_walk
@@ -615,7 +615,7 @@ struct dj_arg_internal_response_walk
  */
 D_STATIC
 int
-d_arg_internal_response_word(
+d_internal_response_word(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
@@ -635,7 +635,7 @@ d_arg_internal_response_word(
  */
 D_STATIC
 int
-d_arg_internal_response_refuse(
+d_internal_response_refuse(
     const struct dj_arg_parser* _parser,
     const char*                 _path,
     int                         _status,
@@ -673,7 +673,7 @@ d_arg_internal_response_refuse(
  */
 D_STATIC
 int
-d_arg_internal_response_read(
+d_internal_response_read(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     bool*                                 _read
@@ -685,10 +685,10 @@ d_arg_internal_response_read(
                                                   &_walk->words };
     struct dj_arg_buffer               error  = D_ARG_BUFFER_INIT;
     int                                status =
-        d_arg_internal_response_words(path,
-                                      parser->response_quoting,
-                                      &words,
-                                      &error);
+        d_internal_response_words(path,
+                                  parser->response_quoting,
+                                  &words,
+                                  &error);
 
     *_read = (status == D_ARG_OK);
 
@@ -702,10 +702,10 @@ d_arg_internal_response_read(
     }
     else if (status != D_ARG_OK)
     {
-        status = d_arg_internal_response_refuse(parser,
-                                                path,
-                                                status,
-                                                &error);
+        status = d_internal_response_refuse(parser,
+                                            path,
+                                            status,
+                                            &error);
     }
 
     d_arg_buffer_release(&error);
@@ -727,7 +727,7 @@ d_arg_internal_response_read(
  */
 D_STATIC
 int
-d_arg_internal_response_file(
+d_internal_response_file(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
@@ -749,9 +749,9 @@ d_arg_internal_response_file(
 
     const size_t first  = _walk->words.count;
     bool         read   = false;
-    int          status = d_arg_internal_response_read(_walk,
-                                                       _word,
-                                                       &read);
+    int          status = d_internal_response_read(_walk,
+                                                   _word,
+                                                   &read);
     const size_t last   = (read) ? _walk->words.count : first;
 
     // each of the file's own words, expanded in turn; the words of files
@@ -761,23 +761,23 @@ d_arg_internal_response_file(
            (index < last) );
          ++index)
     {
-        status = d_arg_internal_response_word(_walk,
-                                              _walk->words.items[index],
-                                              _depth + 1);
+        status = d_internal_response_word(_walk,
+                                          _walk->words.items[index],
+                                          _depth + 1);
     }
 
     return status;
 }
 
 /*
-d_arg_internal_response_word
+d_internal_response_word
   One argument met in order: one starting with `@` before any `--` stands for
 its file's words - unless it holds a NUL byte, which no path can; anything else,
 the `--` included, is kept.
 */
 D_STATIC
 int
-d_arg_internal_response_word(
+d_internal_response_word(
     struct dj_arg_internal_response_walk* _walk,
     struct dj_pack_text                   _word,
     int                                   _depth
@@ -795,9 +795,9 @@ d_arg_internal_response_word(
                                                 "--")) );
 
     return (file)
-           ? d_arg_internal_response_file(_walk,
-                                          _word,
-                                          _depth)
+           ? d_internal_response_file(_walk,
+                                      _word,
+                                      _depth)
            : d_arg_internal_parse_stored(&_walk->parser->command,
                                          d_arg_internal_text_push(&_walk->out,
                                                                   _word));
@@ -827,9 +827,9 @@ d_arg_internal_expand_responses(
            (index > 0u) );
          --index)
     {
-        status = d_arg_internal_response_word(&walk,
-                                              pending->items[index - 1u],
-                                              0);
+        status = d_internal_response_word(&walk,
+                                          pending->items[index - 1u],
+                                          0);
     }
 
     // the expansion back onto the stack, the first argument last
@@ -959,7 +959,7 @@ d_arg_utf8_from_wide(
  */
 D_STATIC
 size_t
-d_arg_internal_wide_units(
+d_internal_wide_units(
     struct dj_pack_text _text
 )
 {
@@ -990,7 +990,7 @@ d_arg_internal_wide_units(
 /**
  * @brief Writes well-formed UTF-8 text as `wchar_t` units.
  *
- * @param[in]  _text  the text, which d_arg_internal_wide_units counted.
+ * @param[in]  _text  the text, which d_internal_wide_units counted.
  * @param[out] _out   receives the units; room for as many as were counted.
  *
  * A code point past U+FFFF becomes a surrogate pair where `wchar_t` has 16
@@ -998,7 +998,7 @@ d_arg_internal_wide_units(
  */
 D_STATIC
 void
-d_arg_internal_wide_write(
+d_internal_wide_write(
     struct dj_pack_text _text,
     wchar_t*            _out
 )
@@ -1053,7 +1053,7 @@ d_arg_wide_from_utf8(
     }
 
     const struct dj_pack_text text  = { _text, _length };
-    const size_t              units = d_arg_internal_wide_units(text);
+    const size_t              units = d_internal_wide_units(text);
 
     // text that is not UTF-8 converts to nothing
     if (units == NPOS)
@@ -1064,8 +1064,8 @@ d_arg_wide_from_utf8(
     // the units, when there is room for them
     if (units <= _capacity)
     {
-        d_arg_internal_wide_write(text,
-                                  _out);
+        d_internal_wide_write(text,
+                              _out);
     }
 
     *_needed = units;

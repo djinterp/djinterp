@@ -147,7 +147,7 @@ __wrap_free(
  * @return `true` for the allocation the ledger refuses.
  */
 static bool
-d_tests_arg_sweep_refused(void)
+d_internal_sweep_refused(void)
 {
     ++d_tests_arg_sweep_book.asked;
 
@@ -168,7 +168,7 @@ __wrap_malloc(
 )
 {
     // the refused allocation
-    if (d_tests_arg_sweep_refused())
+    if (d_internal_sweep_refused())
     {
         return NULL;
     }
@@ -194,7 +194,7 @@ __wrap_calloc(
 )
 {
     // the refused allocation
-    if (d_tests_arg_sweep_refused())
+    if (d_internal_sweep_refused())
     {
         return NULL;
     }
@@ -225,7 +225,7 @@ __wrap_realloc(
 )
 {
     // the refused allocation
-    if (d_tests_arg_sweep_refused())
+    if (d_internal_sweep_refused())
     {
         return NULL;
     }
@@ -264,7 +264,7 @@ __wrap_free(
  * @return `_size`: all of them taken.
  */
 static size_t
-d_tests_arg_sweep_discard(
+d_internal_sweep_discard(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -280,7 +280,7 @@ d_tests_arg_sweep_discard(
 //   constant: the sink every scenario writes to.
 static const struct dj_pack_sink DISCARD =
 {
-    d_tests_arg_sweep_discard,
+    d_internal_sweep_discard,
     NULL
 };
 
@@ -293,7 +293,7 @@ static const struct dj_pack_sink DISCARD =
  * @return `_size`: all of them taken.
  */
 static size_t
-d_tests_arg_sweep_digest_write(
+d_internal_sweep_digest_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -321,11 +321,11 @@ d_tests_arg_sweep_digest_write(
  * @return the sink.
  */
 static struct dj_pack_sink
-d_tests_arg_sweep_digest_sink(
+d_internal_sweep_digest_sink(
     struct dj_tests_arg_sweep_digest* _digest
 )
 {
-    const struct dj_pack_sink sink = { d_tests_arg_sweep_digest_write,
+    const struct dj_pack_sink sink = { d_internal_sweep_digest_write,
                                        _digest };
 
     _digest->length = 0u;
@@ -345,7 +345,7 @@ d_tests_arg_sweep_digest_sink(
  * @param[in] _second_text  what it wrote.
  */
 static void
-d_tests_arg_sweep_whole(
+d_internal_sweep_whole(
     int                                     _first,
     const struct dj_tests_arg_sweep_digest* _first_text,
     int                                     _second,
@@ -372,7 +372,7 @@ d_tests_arg_sweep_whole(
  *         then there is no context to give.
  */
 static void*
-d_tests_arg_sweep_context(void)
+d_internal_sweep_context(void)
 {
     int* const context = malloc(sizeof(*context));
 
@@ -392,7 +392,7 @@ d_tests_arg_sweep_context(void)
  * @return the copy; NULL when it could not be made.
  */
 static void*
-d_tests_arg_sweep_copy(
+d_internal_sweep_copy(
     const void* _context
 )
 {
@@ -421,7 +421,7 @@ d_tests_arg_sweep_copy(
  * call stands in for a later one's.
  */
 static void
-d_tests_arg_sweep_recorded(
+d_internal_sweep_recorded(
     const struct dj_arg_command* _command,
     bool                         _refused
 )
@@ -452,7 +452,7 @@ d_tests_arg_sweep_recorded(
  * @param[in] _made     what the call returned.
  */
 static void
-d_tests_arg_sweep_option_held(
+d_internal_sweep_option_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_option*  _made
@@ -466,8 +466,8 @@ d_tests_arg_sweep_option_held(
         ++d_tests_arg_sweep_book.left_behind;
     }
 
-    d_tests_arg_sweep_recorded(_command,
-                               (_made == NULL));
+    d_internal_sweep_recorded(_command,
+                              (_made == NULL));
 
     return;
 }
@@ -485,27 +485,27 @@ d_tests_arg_sweep_option_held(
  * in, and the refusals a definition makes by design are its own business.
  */
 static void
-d_tests_arg_sweep_set(
+d_internal_sweep_set(
     const struct dj_arg_command* _command,
     int                          _status
 )
 {
-    d_tests_arg_sweep_recorded(_command,
-                               (_status == (int)D_ARG_ERROR_OUT_OF_MEMORY));
+    d_internal_sweep_recorded(_command,
+                              (_status == (int)D_ARG_ERROR_OUT_OF_MEMORY));
 
     return;
 }
 
 /**
  * @brief Holds a call that makes a subcommand or an option group as
- *        d_tests_arg_sweep_option_held holds an option.
+ *        d_internal_sweep_option_held holds an option.
  *
  * @param[in] _command  the command it was made in.
  * @param[in] _before   how many subcommands it had before the call.
  * @param[in] _made     what the call returned.
  */
 static void
-d_tests_arg_sweep_command_held(
+d_internal_sweep_command_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_command* _made
@@ -519,8 +519,8 @@ d_tests_arg_sweep_command_held(
         ++d_tests_arg_sweep_book.left_behind;
     }
 
-    d_tests_arg_sweep_recorded(_command,
-                               (_made == NULL));
+    d_internal_sweep_recorded(_command,
+                              (_made == NULL));
 
     return;
 }
@@ -536,16 +536,16 @@ d_tests_arg_sweep_command_held(
  * @param[in] _slot     the command's pointer to the option, after the call.
  */
 static void
-d_tests_arg_sweep_special_held(
+d_internal_sweep_special_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_option*  _made,
     const struct dj_arg_option*  _slot
 )
 {
-    d_tests_arg_sweep_option_held(_command,
-                                  _before,
-                                  _made);
+    d_internal_sweep_option_held(_command,
+                                 _before,
+                                 _made);
 
     // the slot holds what was made, or nothing
     if (_slot != _made)
@@ -564,7 +564,7 @@ d_tests_arg_sweep_special_held(
  * @return the count, the special option left out when the command owns it.
  */
 static size_t
-d_tests_arg_sweep_without(
+d_internal_sweep_without(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _special
 )
@@ -592,7 +592,7 @@ typedef void (*dj_tests_arg_sweep_fn)(void);
  *                        for none.
  */
 static void
-d_tests_arg_sweep_reset(
+d_internal_sweep_reset(
     size_t _refuse_at
 )
 {
@@ -617,7 +617,7 @@ d_tests_arg_sweep_reset(
  * @return whether the run held on every count.
  */
 static bool
-d_tests_arg_sweep_judge(
+d_internal_sweep_judge(
     const char* _name,
     size_t      _at,
     size_t      _total
@@ -689,13 +689,13 @@ d_tests_arg_sweep_judge(
  *         whole.
  */
 static bool
-d_tests_arg_sweep_run(
+d_internal_sweep_run(
     const char*           _name,
     dj_tests_arg_sweep_fn _scenario
 )
 {
     // the scenario as it is, counting
-    d_tests_arg_sweep_reset(0u);
+    d_internal_sweep_reset(0u);
     _scenario();
 
     const size_t total = d_tests_arg_sweep_book.asked;
@@ -704,11 +704,11 @@ d_tests_arg_sweep_run(
     // each allocation refused in turn; 0 is the run with none refused
     for (size_t at = 0u; at <= total; ++at)
     {
-        d_tests_arg_sweep_reset(at);
+        d_internal_sweep_reset(at);
         _scenario();
-        held = ( (d_tests_arg_sweep_judge(_name,
-                                          at,
-                                          total)) &&
+        held = ( (d_internal_sweep_judge(_name,
+                                         at,
+                                         total)) &&
                  (held) );
     }
 
@@ -727,7 +727,7 @@ d_tests_arg_sweep_run(
  *                      parser can then still be used and released.
  */
 static void
-d_tests_arg_sweep_parser(
+d_internal_sweep_parser(
     struct dj_arg_parser* _parser
 )
 {
@@ -751,7 +751,7 @@ d_tests_arg_sweep_parser(
  * @param[in]     _argv    the arguments.
  */
 static void
-d_tests_arg_sweep_parse(
+d_internal_sweep_parse(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -776,7 +776,7 @@ d_tests_arg_sweep_parse(
  * @param[in] _command  the command.
  */
 static void
-d_tests_arg_sweep_help(
+d_internal_sweep_help(
     const struct dj_arg_command* _command
 )
 {
@@ -797,17 +797,17 @@ d_tests_arg_sweep_help(
             d_arg_help(_command,
                        d_pack_text_from_cstr(""),
                        MODES[index],
-                       d_tests_arg_sweep_digest_sink(&first));
+                       d_internal_sweep_digest_sink(&first));
         const int                        again  =
             d_arg_help(_command,
                        d_pack_text_from_cstr(""),
                        MODES[index],
-                       d_tests_arg_sweep_digest_sink(&second));
+                       d_internal_sweep_digest_sink(&second));
 
-        d_tests_arg_sweep_whole(wrote,
-                                &first,
-                                again,
-                                &second);
+        d_internal_sweep_whole(wrote,
+                               &first,
+                               again,
+                               &second);
     }
 
     return;
@@ -828,7 +828,7 @@ d_tests_arg_sweep_help(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_values(
+d_internal_sweep_on_values(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -852,7 +852,7 @@ d_tests_arg_sweep_on_values(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_each(
+d_internal_sweep_on_each(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -874,7 +874,7 @@ d_tests_arg_sweep_on_each(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_flag(
+d_internal_sweep_on_flag(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -897,7 +897,7 @@ d_tests_arg_sweep_on_flag(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_wide(
+d_internal_sweep_on_wide(
     struct dj_arg_option* _option,
     intmax_t              _count,
     void*                 _context
@@ -918,7 +918,7 @@ d_tests_arg_sweep_on_wide(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_command(
+d_internal_sweep_on_command(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -938,7 +938,7 @@ d_tests_arg_sweep_on_command(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_on_preparse(
+d_internal_sweep_on_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -960,7 +960,7 @@ d_tests_arg_sweep_on_preparse(
  * @return the sink's status.
  */
 static int
-d_tests_arg_sweep_command_text(
+d_internal_sweep_command_text(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -982,7 +982,7 @@ d_tests_arg_sweep_command_text(
  * @return the sink's status.
  */
 static int
-d_tests_arg_sweep_option_text(
+d_internal_sweep_option_text(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -1006,7 +1006,7 @@ d_tests_arg_sweep_option_text(
  * @return the first failure among the writes; D_ARG_OK.
  */
 static int
-d_tests_arg_sweep_failure(
+d_internal_sweep_failure(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -1035,7 +1035,7 @@ d_tests_arg_sweep_failure(
  * @return D_ARG_OK, or the status of keeping the reason.
  */
 static int
-d_tests_arg_sweep_validate(
+d_internal_sweep_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1058,11 +1058,11 @@ d_tests_arg_sweep_validate(
  *         context then freed here, as nothing took it.
  */
 static struct dj_arg_validator
-d_tests_arg_sweep_custom(void)
+d_internal_sweep_custom(void)
 {
-    void* const             context   = d_tests_arg_sweep_context();
+    void* const             context   = d_internal_sweep_context();
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_tests_arg_sweep_validate,
+        d_arg_validator_custom(d_internal_sweep_validate,
                                context,
                                "CUSTOM");
 
@@ -1075,7 +1075,7 @@ d_tests_arg_sweep_custom(void)
     }
 
     d_arg_validator_own_context(&validator,
-                                (context != NULL) ? d_tests_arg_sweep_copy
+                                (context != NULL) ? d_internal_sweep_copy
                                                   : NULL,
                                 (context != NULL) ? free : NULL);
 
@@ -1102,7 +1102,7 @@ d_tests_arg_sweep_custom(void)
  * @return the name's option; NULL when it was refused.
  */
 static struct dj_arg_option*
-d_tests_arg_sweep_options_bound(
+d_internal_sweep_options_bound(
     struct dj_arg_command* _app,
     int*                   _count,
     double*                _ratio,
@@ -1118,14 +1118,14 @@ d_tests_arg_sweep_options_bound(
                                      _count,
                                      d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
                                      "a count");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_default_typed(
-                              made,
-                              d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
-                              &SEVEN));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_default_typed(
+                             made,
+                             d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
+                             &SEVEN));
 
     before = _app->options.count;
     made   = d_arg_command_add_option_bound(
@@ -1134,12 +1134,12 @@ d_tests_arg_sweep_options_bound(
                  _ratio,
                  d_arg_type_builtin((int)D_ARG_BUILTIN_DOUBLE),
                  "a ratio");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_env_name(made,
-                                                    "D_TESTS_ARG_SWEEP_RATIO"));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_env_name(made,
+                                                   "D_TESTS_ARG_SWEEP_RATIO"));
 
     before = _app->options.count;
     made   = d_arg_command_add_option_bound(
@@ -1148,12 +1148,12 @@ d_tests_arg_sweep_options_bound(
                  _name,
                  d_arg_type_builtin((int)D_ARG_BUILTIN_STRING),
                  "a name");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_default_value(made,
-                                                         "nobody"));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_default_value(made,
+                                                        "nobody"));
 
     return made;
 }
@@ -1166,7 +1166,7 @@ d_tests_arg_sweep_options_bound(
  * @return the option; NULL when it was refused.
  */
 static struct dj_arg_option*
-d_tests_arg_sweep_options_plain(
+d_internal_sweep_options_plain(
     struct dj_arg_command* _app
 )
 {
@@ -1176,22 +1176,22 @@ d_tests_arg_sweep_options_plain(
                                  "--plain",
                                  "values taken as they come");
 
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  plain);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 plain);
     d_arg_option_set_expected_range(plain,
                                     1,
                                     3);
     d_arg_option_set_multi_option_policy(plain,
                                          (int)D_ARG_MULTI_TAKE_ALL);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_type_name(plain,
-                                                     "WORD"));
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_description(
-                              plain,
-                              "values taken as they come, up to three of "
-                              "them, each a word"));
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_type_name(plain,
+                                                    "WORD"));
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_description(
+                             plain,
+                             "values taken as they come, up to three of "
+                             "them, each a word"));
 
     return plain;
 }
@@ -1205,7 +1205,7 @@ d_tests_arg_sweep_options_plain(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_options_called(
+d_internal_sweep_options_called(
     struct dj_arg_command* _app
 )
 {
@@ -1213,48 +1213,48 @@ d_tests_arg_sweep_options_called(
     struct dj_arg_option* made =
         d_arg_command_add_option_callback(_app,
                                           "--cb",
-                                          d_tests_arg_sweep_on_values,
-                                          d_tests_arg_sweep_context(),
+                                          d_internal_sweep_on_values,
+                                          d_internal_sweep_context(),
                                           free,
                                           "a callback");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--each",
                                       "each value seen");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_each(made,
-                                            d_tests_arg_sweep_on_each,
-                                            d_tests_arg_sweep_context(),
-                                            free));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_each(made,
+                                           d_internal_sweep_on_each,
+                                           d_internal_sweep_context(),
+                                           free));
 
     // a type name and a default from functions owning their contexts
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--case",
                                       "case does not matter");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_ignore_case(made,
-                                                       true));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_ignore_case(made,
+                                                      true));
     d_arg_option_set_type_name_fn(made,
-                                  d_tests_arg_sweep_option_text,
-                                  d_tests_arg_sweep_context(),
+                                  d_internal_sweep_option_text,
+                                  d_internal_sweep_context(),
                                   free);
     d_arg_option_set_default_fn(made,
-                                d_tests_arg_sweep_option_text,
-                                d_tests_arg_sweep_context(),
+                                d_internal_sweep_option_text,
+                                d_internal_sweep_context(),
                                 free);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_capture_default(made));
+    d_internal_sweep_set(_app,
+                         d_arg_option_capture_default(made));
 
     return;
 }
@@ -1269,7 +1269,7 @@ d_tests_arg_sweep_options_called(
  * @param[in]     _named  the name's option, which the positional needs.
  */
 static void
-d_tests_arg_sweep_options_linked(
+d_internal_sweep_options_linked(
     struct dj_arg_command* _app,
     struct dj_arg_option*  _named
 )
@@ -1278,15 +1278,15 @@ d_tests_arg_sweep_options_linked(
     struct dj_arg_option* made = d_arg_command_add_option(_app,
                                                           "pos",
                                                           "a positional");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_needs(made,
-                                             _named));
-    d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_group(made,
-                                                 "Positionals"));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_option_needs(made,
+                                            _named));
+    d_internal_sweep_set(_app,
+                         d_arg_option_set_group(made,
+                                                "Positionals"));
 
     // a short name longer than a character, where the command takes one
     d_arg_command_set_non_standard_names(_app,
@@ -1295,9 +1295,9 @@ d_tests_arg_sweep_options_linked(
     made   = d_arg_command_add_option(_app,
                                       "-vv,--very",
                                       "a non-standard short name");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     return;
 }
@@ -1308,7 +1308,7 @@ d_tests_arg_sweep_options_linked(
  *        name, parsed and described.
  */
 static void
-d_tests_arg_sweep_options_run(void)
+d_internal_sweep_options_run(void)
 {
     static char* ARGV[] =
     {
@@ -1322,7 +1322,7 @@ d_tests_arg_sweep_options_run(void)
     const char*            name    = NULL;
     size_t                 results = 0u;
 
-    d_tests_arg_sweep_parser(&parser);
+    d_internal_sweep_parser(&parser);
 
     // the defaults the new options take
     (void)d_arg_option_defaults_set_group(d_arg_command_option_defaults(app),
@@ -1331,21 +1331,21 @@ d_tests_arg_sweep_options_run(void)
                                    D_ARG_OPTION_ALWAYS_CAPTURE_DEFAULT,
                                    true);
 
-    struct dj_arg_option* const named = d_tests_arg_sweep_options_bound(app,
-                                                                        &count,
-                                                                        &ratio,
-                                                                        &name);
-    struct dj_arg_option* const plain = d_tests_arg_sweep_options_plain(app);
+    struct dj_arg_option* const named = d_internal_sweep_options_bound(app,
+                                                                       &count,
+                                                                       &ratio,
+                                                                       &name);
+    struct dj_arg_option* const plain = d_internal_sweep_options_plain(app);
 
-    d_tests_arg_sweep_options_called(app);
-    d_tests_arg_sweep_options_linked(app,
-                                     named);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(ARGV) / sizeof(ARGV[0])),
-                            ARGV);
+    d_internal_sweep_options_called(app);
+    d_internal_sweep_options_linked(app,
+                                    named);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(ARGV) / sizeof(ARGV[0])),
+                           ARGV);
     (void)d_arg_option_results(plain,
                                &results);
-    d_tests_arg_sweep_help(app);
+    d_internal_sweep_help(app);
     d_arg_parser_release(&parser);
 
     return;
@@ -1361,7 +1361,7 @@ d_tests_arg_sweep_options_run(void)
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_flags_plain(
+d_internal_sweep_flags_plain(
     struct dj_arg_command* _app
 )
 {
@@ -1369,25 +1369,25 @@ d_tests_arg_sweep_flags_plain(
     struct dj_arg_option* made = d_arg_command_add_flag(_app,
                                                         "-v,--verbose",
                                                         "say more");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_flag(_app,
                                     "--level{5}",
                                     "a level, given");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_flag(_app,
                                     "-q,--quiet,!--no-quiet",
                                     "say less, or not");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     return;
 }
@@ -1401,7 +1401,7 @@ d_tests_arg_sweep_flags_plain(
  * @param[in,out] _on     the bool, which the flag is bound to.
  */
 static void
-d_tests_arg_sweep_flags_bound(
+d_internal_sweep_flags_bound(
     struct dj_arg_command* _app,
     int*                   _count,
     bool*                  _on
@@ -1416,9 +1416,9 @@ d_tests_arg_sweep_flags_bound(
                                      _count,
                                      d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
                                      "counted");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_flag_bound(
@@ -1427,9 +1427,9 @@ d_tests_arg_sweep_flags_bound(
                  _on,
                  d_arg_type_builtin((int)D_ARG_BUILTIN_BOOL),
                  "on or off");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     return;
 }
@@ -1442,7 +1442,7 @@ d_tests_arg_sweep_flags_bound(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_flags_called(
+d_internal_sweep_flags_called(
     struct dj_arg_command* _app
 )
 {
@@ -1450,35 +1450,35 @@ d_tests_arg_sweep_flags_called(
     struct dj_arg_option* made =
         d_arg_command_add_flag_callback(_app,
                                         "--trigger",
-                                        d_tests_arg_sweep_on_flag,
-                                        d_tests_arg_sweep_context(),
+                                        d_internal_sweep_on_flag,
+                                        d_internal_sweep_context(),
                                         free,
                                         "calls back");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_flag_function(_app,
                                              "--sum",
-                                             d_tests_arg_sweep_on_flag,
-                                             d_tests_arg_sweep_context(),
+                                             d_internal_sweep_on_flag,
+                                             d_internal_sweep_context(),
                                              free,
                                              "sums");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_flag_function_intmax(_app,
                                                     "--wide",
-                                                    d_tests_arg_sweep_on_wide,
-                                                    d_tests_arg_sweep_context(),
+                                                    d_internal_sweep_on_wide,
+                                                    d_internal_sweep_context(),
                                                     free,
                                                     "sums widely");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     return;
 }
@@ -1490,7 +1490,7 @@ d_tests_arg_sweep_flags_called(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_flags_refused(
+d_internal_sweep_flags_refused(
     struct dj_arg_command* _app
 )
 {
@@ -1499,9 +1499,9 @@ d_tests_arg_sweep_flags_refused(
         d_arg_command_add_flag(_app,
                                "--Mixed",
                                "made before the defaults change");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
     d_arg_option_defaults_set_flag(d_arg_command_option_defaults(_app),
                                    D_ARG_OPTION_IGNORE_CASE,
                                    true);
@@ -1509,9 +1509,9 @@ d_tests_arg_sweep_flags_refused(
     made   = d_arg_command_add_flag(_app,
                                     "--mixed",
                                     "refused: --Mixed takes the name");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     return;
 }
@@ -1523,7 +1523,7 @@ d_tests_arg_sweep_flags_refused(
  *        which the option defaults refuse.
  */
 static void
-d_tests_arg_sweep_flags_run(void)
+d_internal_sweep_flags_run(void)
 {
     static char* ARGV[] =
     {
@@ -1535,21 +1535,21 @@ d_tests_arg_sweep_flags_run(void)
     int                    count  = 0;
     bool                   on     = false;
 
-    d_tests_arg_sweep_parser(&parser);
-    d_tests_arg_sweep_flags_plain(app);
-    d_tests_arg_sweep_flags_bound(app,
-                                  &count,
-                                  &on);
-    d_tests_arg_sweep_flags_called(app);
-    d_tests_arg_sweep_flags_refused(app);
+    d_internal_sweep_parser(&parser);
+    d_internal_sweep_flags_plain(app);
+    d_internal_sweep_flags_bound(app,
+                                 &count,
+                                 &on);
+    d_internal_sweep_flags_called(app);
+    d_internal_sweep_flags_refused(app);
 
     // the refusal recorded, then cleared, so that the parse runs
     d_arg_parser_clear_definition_error(&parser);
 
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(ARGV) / sizeof(ARGV[0])),
-                            ARGV);
-    d_tests_arg_sweep_help(app);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(ARGV) / sizeof(ARGV[0])),
+                           ARGV);
+    d_internal_sweep_help(app);
     d_arg_parser_release(&parser);
 
     return;
@@ -1566,7 +1566,7 @@ d_tests_arg_sweep_flags_run(void)
  * @return the subcommand; NULL when it was refused.
  */
 static struct dj_arg_command*
-d_tests_arg_sweep_commands_sub(
+d_internal_sweep_commands_sub(
     struct dj_arg_command* _app
 )
 {
@@ -1576,15 +1576,15 @@ d_tests_arg_sweep_commands_sub(
     struct dj_arg_command* sub = d_arg_command_add_subcommand(_app,
                                                               "sub",
                                                               "a subcommand");
-    d_tests_arg_sweep_command_held(_app,
-                                   before,
-                                   sub);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_command_add_alias(sub,
-                                                  "s"));
-    d_tests_arg_sweep_set(_app,
-                          d_arg_command_set_footer(sub,
-                                                   "the subcommand's footer"));
+    d_internal_sweep_command_held(_app,
+                                  before,
+                                  sub);
+    d_internal_sweep_set(_app,
+                         d_arg_command_add_alias(sub,
+                                                 "s"));
+    d_internal_sweep_set(_app,
+                         d_arg_command_set_footer(sub,
+                                                  "the subcommand's footer"));
 
     // an option of the subcommand's
     if (sub != NULL)
@@ -1593,9 +1593,9 @@ d_tests_arg_sweep_commands_sub(
         made   = d_arg_command_add_option(sub,
                                           "--inner",
                                           "an option of the subcommand");
-        d_tests_arg_sweep_option_held(sub,
-                                      before,
-                                      made);
+        d_internal_sweep_option_held(sub,
+                                     before,
+                                     made);
     }
 
     return sub;
@@ -1608,7 +1608,7 @@ d_tests_arg_sweep_commands_sub(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_commands_groups(
+d_internal_sweep_commands_groups(
     struct dj_arg_command* _app
 )
 {
@@ -1619,9 +1619,9 @@ d_tests_arg_sweep_commands_groups(
     struct dj_arg_command* group = d_arg_command_add_option_group(_app,
                                                                   "Group",
                                                                   "a group");
-    d_tests_arg_sweep_command_held(_app,
-                                   before,
-                                   group);
+    d_internal_sweep_command_held(_app,
+                                  before,
+                                  group);
 
     // the group's own option, and a group inside it
     if (group != NULL)
@@ -1630,28 +1630,28 @@ d_tests_arg_sweep_commands_groups(
         made   = d_arg_command_add_option(group,
                                           "--grouped",
                                           "an option of the group");
-        d_tests_arg_sweep_option_held(group,
-                                      before,
-                                      made);
+        d_internal_sweep_option_held(group,
+                                     before,
+                                     made);
         before = group->subcommands.count;
         inner  = d_arg_command_add_option_group(group,
                                                 "Inner",
                                                 "a group in the group");
-        d_tests_arg_sweep_command_held(group,
-                                       before,
-                                       inner);
+        d_internal_sweep_command_held(group,
+                                      before,
+                                      inner);
     }
 
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--moved",
                                       "moved into the group");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_command_group_add_option(group,
-                                                         made));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_command_group_add_option(group,
+                                                        made));
 
     return;
 }
@@ -1664,56 +1664,56 @@ d_tests_arg_sweep_commands_groups(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_commands_special(
+d_internal_sweep_commands_special(
     struct dj_arg_command* _app
 )
 {
-    size_t before = d_tests_arg_sweep_without(_app,
-                                              _app->help_all);
+    size_t before = d_internal_sweep_without(_app,
+                                             _app->help_all);
     struct dj_arg_option* made =
         d_arg_command_set_help_all_flag(_app,
                                         "--help-all",
                                         "all the help");
-    d_tests_arg_sweep_special_held(_app,
-                                   before,
-                                   made,
-                                   _app->help_all);
+    d_internal_sweep_special_held(_app,
+                                  before,
+                                  made,
+                                  _app->help_all);
 
-    before = d_tests_arg_sweep_without(_app,
-                                       _app->version);
+    before = d_internal_sweep_without(_app,
+                                      _app->version);
     made   = d_arg_command_set_version_flag(_app,
                                             "-V,--version",
                                             "1.2.3",
                                             NULL);
-    d_tests_arg_sweep_special_held(_app,
-                                   before,
-                                   made,
-                                   _app->version);
+    d_internal_sweep_special_held(_app,
+                                  before,
+                                  made,
+                                  _app->version);
 
-    before = d_tests_arg_sweep_without(_app,
-                                       _app->version);
+    before = d_internal_sweep_without(_app,
+                                      _app->version);
     made   = d_arg_command_set_version_fn(_app,
                                           "--version",
-                                          d_tests_arg_sweep_command_text,
-                                          d_tests_arg_sweep_context(),
+                                          d_internal_sweep_command_text,
+                                          d_internal_sweep_context(),
                                           free,
                                           "the version, written");
-    d_tests_arg_sweep_special_held(_app,
-                                   before,
-                                   made,
-                                   _app->version);
+    d_internal_sweep_special_held(_app,
+                                  before,
+                                  made,
+                                  _app->version);
 
-    before = d_tests_arg_sweep_without(_app,
-                                       _app->config);
+    before = d_internal_sweep_without(_app,
+                                      _app->config);
     made   = d_arg_command_set_config(_app,
                                       "--config",
                                       NULL,
                                       "read a file",
                                       false);
-    d_tests_arg_sweep_special_held(_app,
-                                   before,
-                                   made,
-                                   _app->config);
+    d_internal_sweep_special_held(_app,
+                                  before,
+                                  made,
+                                  _app->config);
 
     return;
 }
@@ -1726,24 +1726,24 @@ d_tests_arg_sweep_commands_special(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_commands_retired(
+d_internal_sweep_commands_retired(
     struct dj_arg_command* _app
 )
 {
     size_t before = _app->options.count;
     struct dj_arg_option* made = d_arg_command_retire_option_name(_app,
                                                                   "--gone");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--old",
                                       "to be retired");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     // retired in place: one option out, one in; refused, the old one may
     // stay, untouched, so only what is made is held
@@ -1756,9 +1756,9 @@ d_tests_arg_sweep_commands_retired(
         // the retired one in the old one's place
         if (made != NULL)
         {
-            d_tests_arg_sweep_option_held(_app,
-                                          before,
-                                          made);
+            d_internal_sweep_option_held(_app,
+                                         before,
+                                         made);
         }
     }
 
@@ -1766,19 +1766,19 @@ d_tests_arg_sweep_commands_retired(
     made   = d_arg_command_add_option(_app,
                                       "--new",
                                       "the replacement");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--dep",
                                       "deprecated");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
-    d_tests_arg_sweep_set(_app,
-                          d_arg_command_deprecate_option(made,
-                                                         "--new"));
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
+    d_internal_sweep_set(_app,
+                         d_arg_command_deprecate_option(made,
+                                                        "--new"));
 
     return;
 }
@@ -1793,34 +1793,34 @@ d_tests_arg_sweep_commands_retired(
  * @param[in,out] _sub  the subcommand; NULL when it was refused.
  */
 static void
-d_tests_arg_sweep_commands_called(
+d_internal_sweep_commands_called(
     struct dj_arg_command* _app,
     struct dj_arg_command* _sub
 )
 {
     d_arg_command_set_callback(_sub,
-                               d_tests_arg_sweep_on_command,
-                               d_tests_arg_sweep_context(),
+                               d_internal_sweep_on_command,
+                               d_internal_sweep_context(),
                                free);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_sweep_on_command,
-                                     d_tests_arg_sweep_context(),
+                                     d_internal_sweep_on_command,
+                                     d_internal_sweep_context(),
                                      free);
     d_arg_command_set_preparse_callback(_app,
-                                        d_tests_arg_sweep_on_preparse,
-                                        d_tests_arg_sweep_context(),
+                                        d_internal_sweep_on_preparse,
+                                        d_internal_sweep_context(),
                                         free);
     d_arg_command_set_usage_fn(_app,
-                               d_tests_arg_sweep_command_text,
-                               d_tests_arg_sweep_context(),
+                               d_internal_sweep_command_text,
+                               d_internal_sweep_context(),
                                free);
     d_arg_command_set_footer_fn(_app,
-                                d_tests_arg_sweep_command_text,
-                                d_tests_arg_sweep_context(),
+                                d_internal_sweep_command_text,
+                                d_internal_sweep_context(),
                                 free);
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_sweep_failure,
-                                      d_tests_arg_sweep_context(),
+                                      d_internal_sweep_failure,
+                                      d_internal_sweep_context(),
                                       free);
     d_arg_command_require_subcommand(_app,
                                      0u,
@@ -1838,7 +1838,7 @@ d_tests_arg_sweep_commands_called(
  *        subcommand, and one that fails and is written as a main writes it.
  */
 static void
-d_tests_arg_sweep_commands_run(void)
+d_internal_sweep_commands_run(void)
 {
     static char* GOOD[] =
     {
@@ -1852,27 +1852,27 @@ d_tests_arg_sweep_commands_run(void)
     struct dj_arg_parser   parser = {0};
     struct dj_arg_command* app = &parser.command;
 
-    d_tests_arg_sweep_parser(&parser);
+    d_internal_sweep_parser(&parser);
 
-    struct dj_arg_command* const sub = d_tests_arg_sweep_commands_sub(app);
+    struct dj_arg_command* const sub = d_internal_sweep_commands_sub(app);
 
-    d_tests_arg_sweep_commands_groups(app);
-    d_tests_arg_sweep_commands_special(app);
-    d_tests_arg_sweep_commands_retired(app);
-    d_tests_arg_sweep_commands_called(app,
-                                      sub);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(GOOD) / sizeof(GOOD[0])),
-                            GOOD);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(BAD) / sizeof(BAD[0])),
-                            BAD);
-    d_tests_arg_sweep_help(app);
+    d_internal_sweep_commands_groups(app);
+    d_internal_sweep_commands_special(app);
+    d_internal_sweep_commands_retired(app);
+    d_internal_sweep_commands_called(app,
+                                     sub);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(GOOD) / sizeof(GOOD[0])),
+                           GOOD);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(BAD) / sizeof(BAD[0])),
+                           BAD);
+    d_internal_sweep_help(app);
 
     // the subcommand's own help
     if (sub != NULL)
     {
-        d_tests_arg_sweep_help(sub);
+        d_internal_sweep_help(sub);
     }
 
     d_arg_parser_release(&parser);
@@ -1893,7 +1893,7 @@ d_tests_arg_sweep_commands_run(void)
  * @param[in]     _transform  whether it is given as a transformation.
  */
 static void
-d_tests_arg_sweep_checked(
+d_internal_sweep_checked(
     struct dj_arg_command*  _app,
     const char*             _names,
     struct dj_arg_validator _validator,
@@ -1906,25 +1906,25 @@ d_tests_arg_sweep_checked(
                                  _names,
                                  "a checked option");
 
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
 
     // a transformation, or a check
     if (_transform)
     {
-        d_tests_arg_sweep_set(_app,
-                              d_arg_option_transform(made,
-                                                     _validator,
-                                                     NULL,
-                                                     NULL));
+        d_internal_sweep_set(_app,
+                             d_arg_option_transform(made,
+                                                    _validator,
+                                                    NULL,
+                                                    NULL));
     }
     else
     {
-        d_tests_arg_sweep_set(_app,
-                              d_arg_option_check(made,
-                                                 _validator,
-                                                 NULL));
+        d_internal_sweep_set(_app,
+                             d_arg_option_check(made,
+                                                _validator,
+                                                NULL));
     }
 
     return;
@@ -1941,7 +1941,7 @@ d_tests_arg_sweep_checked(
  * @return the buffer's status.
  */
 static int
-d_tests_arg_sweep_filter(
+d_internal_sweep_filter(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1960,16 +1960,16 @@ d_tests_arg_sweep_filter(
  * @param[in,out] _app  the command.
  */
 static void
-d_tests_arg_sweep_extra_numbers(
+d_internal_sweep_extra_numbers(
     struct dj_arg_command* _app
 )
 {
-    d_tests_arg_sweep_checked(_app,
-                              "--bound",
-                              d_arg_validator_bound_long(1,
-                                                         10),
-                              true);
-    d_tests_arg_sweep_checked(
+    d_internal_sweep_checked(_app,
+                             "--bound",
+                             d_arg_validator_bound_long(1,
+                                                        10),
+                             true);
+    d_internal_sweep_checked(
         _app,
         "--number",
         d_arg_validator_and(d_arg_validator_number(),
@@ -1977,10 +1977,10 @@ d_tests_arg_sweep_extra_numbers(
                                 d_arg_type_builtin(
                                     (int)D_ARG_BUILTIN_DOUBLE))),
         false);
-    d_tests_arg_sweep_checked(_app,
-                              "--bytes",
-                              d_arg_validator_as_size_value(false),
-                              true);
+    d_internal_sweep_checked(_app,
+                             "--bytes",
+                             d_arg_validator_as_size_value(false),
+                             true);
 
     return;
 }
@@ -1993,7 +1993,7 @@ d_tests_arg_sweep_extra_numbers(
  * @param[in]     _filter  the filter, whose context each copies.
  */
 static void
-d_tests_arg_sweep_extra_sets(
+d_internal_sweep_extra_sets(
     struct dj_arg_command*      _app,
     const struct dj_arg_filter* _filter
 )
@@ -2008,27 +2008,27 @@ d_tests_arg_sweep_extra_sets(
         { "two", "2" }
     };
 
-    d_tests_arg_sweep_checked(_app,
-                              "--member",
-                              d_arg_validator_is_member(NULL,
-                                                        MEMBERS,
-                                                        3u,
-                                                        _filter),
-                              false);
-    d_tests_arg_sweep_checked(_app,
-                              "--mapped",
-                              d_arg_validator_transformer(NULL,
-                                                          PAIRS,
-                                                          2u,
-                                                          _filter),
-                              true);
-    d_tests_arg_sweep_checked(_app,
-                              "--checked",
-                              d_arg_validator_checked_transformer(NULL,
-                                                                  PAIRS,
-                                                                  2u,
-                                                                  _filter),
-                              true);
+    d_internal_sweep_checked(_app,
+                             "--member",
+                             d_arg_validator_is_member(NULL,
+                                                       MEMBERS,
+                                                       3u,
+                                                       _filter),
+                             false);
+    d_internal_sweep_checked(_app,
+                             "--mapped",
+                             d_arg_validator_transformer(NULL,
+                                                         PAIRS,
+                                                         2u,
+                                                         _filter),
+                             true);
+    d_internal_sweep_checked(_app,
+                             "--checked",
+                             d_arg_validator_checked_transformer(NULL,
+                                                                 PAIRS,
+                                                                 2u,
+                                                                 _filter),
+                             true);
 
     return;
 }
@@ -2042,7 +2042,7 @@ d_tests_arg_sweep_extra_sets(
  * @param[in,out] _app  the command.
  */
 static void
-d_tests_arg_sweep_extra(
+d_internal_sweep_extra(
     struct dj_arg_command* _app
 )
 {
@@ -2051,28 +2051,28 @@ d_tests_arg_sweep_extra(
         { "k", "1000" },
         { "m", "1000000" }
     };
-    void* const                context = d_tests_arg_sweep_context();
+    void* const                context = d_internal_sweep_context();
     const struct dj_arg_filter filter  =
     {
         D_ARG_FILTER_IGNORE_CASE | D_ARG_FILTER_IGNORE_UNDERSCORE,
-        d_tests_arg_sweep_filter,
+        d_internal_sweep_filter,
         context,
-        (context != NULL) ? d_tests_arg_sweep_copy : NULL,
+        (context != NULL) ? d_internal_sweep_copy : NULL,
         (context != NULL) ? free : NULL
     };
 
-    d_tests_arg_sweep_extra_numbers(_app);
-    d_tests_arg_sweep_extra_sets(_app,
-                                 &filter);
-    d_tests_arg_sweep_checked(_app,
-                              "--size",
-                              d_arg_validator_as_number_with_unit(
-                                  d_arg_type_builtin((int)D_ARG_BUILTIN_DOUBLE),
-                                  UNITS,
-                                  2u,
-                                  D_ARG_UNIT_DEFAULT,
-                                  "SIZE"),
-                              true);
+    d_internal_sweep_extra_numbers(_app);
+    d_internal_sweep_extra_sets(_app,
+                                &filter);
+    d_internal_sweep_checked(_app,
+                             "--size",
+                             d_arg_validator_as_number_with_unit(
+                                 d_arg_type_builtin((int)D_ARG_BUILTIN_DOUBLE),
+                                 UNITS,
+                                 2u,
+                                 D_ARG_UNIT_DEFAULT,
+                                 "SIZE"),
+                             true);
 
     // each set kept a copy of its own
     free(context);
@@ -2090,20 +2090,20 @@ d_tests_arg_sweep_extra(
  * @param[in,out] _app  the command.
  */
 static void
-d_tests_arg_sweep_validators_core(
+d_internal_sweep_validators_core(
     struct dj_arg_command* _app
 )
 {
-    d_tests_arg_sweep_checked(_app,
-                              "--range",
-                              d_arg_validator_range_long(1,
-                                                         10),
-                              false);
-    d_tests_arg_sweep_checked(_app,
-                              "--custom",
-                              d_tests_arg_sweep_custom(),
-                              false);
-    d_tests_arg_sweep_checked(
+    d_internal_sweep_checked(_app,
+                             "--range",
+                             d_arg_validator_range_long(1,
+                                                        10),
+                             false);
+    d_internal_sweep_checked(_app,
+                             "--custom",
+                             d_internal_sweep_custom(),
+                             false);
+    d_internal_sweep_checked(
         _app,
         "--either",
         d_arg_validator_or(d_arg_validator_range_long(1,
@@ -2112,10 +2112,10 @@ d_tests_arg_sweep_validators_core(
                                d_arg_validator_range_long(0,
                                                           100))),
         false);
-    d_tests_arg_sweep_checked(_app,
-                              "--escaped",
-                              d_arg_validator_escaped_string(),
-                              true);
+    d_internal_sweep_checked(_app,
+                             "--escaped",
+                             d_arg_validator_escaped_string(),
+                             true);
 
     return;
 }
@@ -2128,7 +2128,7 @@ d_tests_arg_sweep_validators_core(
  *        do not.
  */
 static void
-d_tests_arg_sweep_validators_run(void)
+d_internal_sweep_validators_run(void)
 {
     static char* GOOD[] =
     {
@@ -2149,29 +2149,29 @@ d_tests_arg_sweep_validators_run(void)
     struct dj_arg_parser   parser = {0};
     struct dj_arg_command* app = &parser.command;
 
-    d_tests_arg_sweep_parser(&parser);
-    d_tests_arg_sweep_validators_core(app);
+    d_internal_sweep_parser(&parser);
+    d_internal_sweep_validators_core(app);
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
-    d_tests_arg_sweep_extra(app);
+    d_internal_sweep_extra(app);
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
-    d_tests_arg_sweep_checked(app,
-                              "--dir",
-                              d_arg_validator_existing_directory(),
-                              false);
-    d_tests_arg_sweep_checked(app,
-                              "--absent",
-                              d_arg_validator_nonexistent_path(),
-                              false);
+    d_internal_sweep_checked(app,
+                             "--dir",
+                             d_arg_validator_existing_directory(),
+                             false);
+    d_internal_sweep_checked(app,
+                             "--absent",
+                             d_arg_validator_nonexistent_path(),
+                             false);
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
 
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(GOOD) / sizeof(GOOD[0])),
-                            GOOD);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(BAD) / sizeof(BAD[0])),
-                            BAD);
-    d_tests_arg_sweep_help(app);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(GOOD) / sizeof(GOOD[0])),
+                           GOOD);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(BAD) / sizeof(BAD[0])),
+                           BAD);
+    d_internal_sweep_help(app);
     d_arg_parser_release(&parser);
 
     return;
@@ -2186,7 +2186,7 @@ d_tests_arg_sweep_validators_run(void)
  * @param[in] _line  the line.
  */
 static void
-d_tests_arg_sweep_split(
+d_internal_sweep_split(
     const char* _line
 )
 {
@@ -2236,7 +2236,7 @@ d_tests_arg_sweep_split(
  * @param[in] _write_description  whether descriptions are written.
  */
 static void
-d_tests_arg_sweep_config(
+d_internal_sweep_config(
     const struct dj_arg_command* _command,
     int                          _mode,
     bool                         _write_description
@@ -2248,17 +2248,17 @@ d_tests_arg_sweep_config(
         d_arg_command_config_to_sink(_command,
                                      _mode,
                                      _write_description,
-                                     d_tests_arg_sweep_digest_sink(&first));
+                                     d_internal_sweep_digest_sink(&first));
     const int                        again  =
         d_arg_command_config_to_sink(_command,
                                      _mode,
                                      _write_description,
-                                     d_tests_arg_sweep_digest_sink(&second));
+                                     d_internal_sweep_digest_sink(&second));
 
-    d_tests_arg_sweep_whole(wrote,
-                            &first,
-                            again,
-                            &second);
+    d_internal_sweep_whole(wrote,
+                           &first,
+                           again,
+                           &second);
 
     return;
 }
@@ -2273,7 +2273,7 @@ d_tests_arg_sweep_config(
  * @param[in,out] _app  the root.
  */
 static void
-d_tests_arg_sweep_text_defined(
+d_internal_sweep_text_defined(
     struct dj_arg_command* _app
 )
 {
@@ -2281,23 +2281,23 @@ d_tests_arg_sweep_text_defined(
     struct dj_arg_option* made = d_arg_command_add_flag(_app,
                                                         "-v,--verbose",
                                                         "say more");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--name",
                                       "a name");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
     before = _app->options.count;
     made   = d_arg_command_add_option(_app,
                                       "--list",
                                       "a list");
-    d_tests_arg_sweep_option_held(_app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(_app,
+                                 before,
+                                 made);
     d_arg_option_set_expected_range(made,
                                     1,
                                     D_ARG_EXPECTED_UNLIMITED);
@@ -2305,9 +2305,9 @@ d_tests_arg_sweep_text_defined(
     struct dj_arg_command* sub = d_arg_command_add_subcommand(_app,
                                                               "sub",
                                                               "a subcommand");
-    d_tests_arg_sweep_command_held(_app,
-                                   before,
-                                   sub);
+    d_internal_sweep_command_held(_app,
+                                  before,
+                                  sub);
 
     return;
 }
@@ -2321,7 +2321,7 @@ d_tests_arg_sweep_text_defined(
  * @param[in,out] _parser  the parser.
  */
 static void
-d_tests_arg_sweep_text_config(
+d_internal_sweep_text_config(
     struct dj_arg_parser* _parser
 )
 {
@@ -2332,12 +2332,12 @@ d_tests_arg_sweep_text_config(
                                         "verbose = true\n"
                                         "[sub]\n"
                                         "unknown = 4\n"));
-    d_tests_arg_sweep_config(&_parser->command,
-                             (int)D_ARG_CONFIG_OUTPUT_ACTIVE,
-                             true);
-    d_tests_arg_sweep_config(&_parser->command,
-                             (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS,
-                             false);
+    d_internal_sweep_config(&_parser->command,
+                            (int)D_ARG_CONFIG_OUTPUT_ACTIVE,
+                            true);
+    d_internal_sweep_config(&_parser->command,
+                            (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS,
+                            false);
 
     return;
 }
@@ -2352,7 +2352,7 @@ d_tests_arg_sweep_text_config(
  * @param[in,out] _parser  the parser.
  */
 static void
-d_tests_arg_sweep_text_completion(
+d_internal_sweep_text_completion(
     struct dj_arg_parser* _parser
 )
 {
@@ -2363,9 +2363,9 @@ d_tests_arg_sweep_text_completion(
                                          "--completion",
                                          NULL);
 
-    d_tests_arg_sweep_option_held(app,
-                                  before,
-                                  made);
+    d_internal_sweep_option_held(app,
+                                 before,
+                                 made);
 
     // each shell, twice
     for (int shell = 0; shell < (int)D_ARG_SHELL_COUNT; ++shell)
@@ -2376,17 +2376,17 @@ d_tests_arg_sweep_text_completion(
             d_arg_completion_script(app,
                                     shell,
                                     d_pack_text_from_cstr(""),
-                                    d_tests_arg_sweep_digest_sink(&first));
+                                    d_internal_sweep_digest_sink(&first));
         const int                        again  =
             d_arg_completion_script(app,
                                     shell,
                                     d_pack_text_from_cstr(""),
-                                    d_tests_arg_sweep_digest_sink(&second));
+                                    d_internal_sweep_digest_sink(&second));
 
-        d_tests_arg_sweep_whole(wrote,
-                                &first,
-                                again,
-                                &second);
+        d_internal_sweep_whole(wrote,
+                               &first,
+                               again,
+                               &second);
     }
 
     return;
@@ -2401,7 +2401,7 @@ d_tests_arg_sweep_text_completion(
  *        wrong, which the parse answers with the one it most likely meant.
  */
 static void
-d_tests_arg_sweep_text_run(void)
+d_internal_sweep_text_run(void)
 {
     static char* MISSPELT[] =
     {
@@ -2409,10 +2409,10 @@ d_tests_arg_sweep_text_run(void)
     };
     struct dj_arg_parser parser = {0};
 
-    d_tests_arg_sweep_split("prog --name \"two words\" 'quoted' a\\ b "
-                            "--list=1,2 \"unclosed");
-    d_tests_arg_sweep_parser(&parser);
-    d_tests_arg_sweep_text_defined(&parser.command);
+    d_internal_sweep_split("prog --name \"two words\" 'quoted' a\\ b "
+                           "--list=1,2 \"unclosed");
+    d_internal_sweep_parser(&parser);
+    d_internal_sweep_text_defined(&parser.command);
 
     // a line, parsed whole
     (void)d_arg_parser_parse_line(&parser,
@@ -2420,16 +2420,16 @@ d_tests_arg_sweep_text_run(void)
                                       "prog --name \"two words\" -v"),
                                   true);
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
-    d_tests_arg_sweep_text_config(&parser);
+    d_internal_sweep_text_config(&parser);
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    d_tests_arg_sweep_text_completion(&parser);
+    d_internal_sweep_text_completion(&parser);
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
     // a name given wrong
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(MISSPELT) / sizeof(MISSPELT[0])),
-                            MISSPELT);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(MISSPELT) / sizeof(MISSPELT[0])),
+                           MISSPELT);
     d_arg_parser_release(&parser);
 
     return;
@@ -2449,7 +2449,7 @@ d_tests_arg_sweep_text_run(void)
  * @return how many arguments it took, 0, or -1.
  */
 static int
-d_tests_arg_sweep_setting_hook(
+d_internal_sweep_setting_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -2491,7 +2491,7 @@ d_tests_arg_sweep_setting_hook(
  *        more after it, each run ended as main ends one.
  */
 static void
-d_tests_arg_sweep_settings_run(void)
+d_internal_sweep_settings_run(void)
 {
     static char* TAKEN[] =
     {
@@ -2504,11 +2504,11 @@ d_tests_arg_sweep_settings_run(void)
     };
     struct dj_arg_parser parser = {0};
 
-    d_tests_arg_sweep_parser(&parser);
+    d_internal_sweep_parser(&parser);
     d_arg_parser_set_abbreviations(&parser,
                                    true);
     d_arg_parser_set_setting_hook(&parser,
-                                  d_tests_arg_sweep_setting_hook,
+                                  d_internal_sweep_setting_hook,
                                   NULL);
 
     struct dj_arg_command* const app = &parser.command;
@@ -2526,15 +2526,15 @@ d_tests_arg_sweep_settings_run(void)
     (void)d_arg_command_add_option(sub,
                                    "word",
                                    "a word");
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(TAKEN) / sizeof(TAKEN[0])),
-                            TAKEN);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(REFUSED) / sizeof(REFUSED[0])),
-                            REFUSED);
-    d_tests_arg_sweep_parse(&parser,
-                            (int)(sizeof(TAKEN) / sizeof(TAKEN[0])),
-                            TAKEN);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(TAKEN) / sizeof(TAKEN[0])),
+                           TAKEN);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(REFUSED) / sizeof(REFUSED[0])),
+                           REFUSED);
+    d_internal_sweep_parse(&parser,
+                           (int)(sizeof(TAKEN) / sizeof(TAKEN[0])),
+                           TAKEN);
     d_arg_parser_release(&parser);
 
     return;
@@ -2560,8 +2560,8 @@ d_tests_arg_sweep_options
 bool
 d_tests_arg_sweep_options(void)
 {
-    return d_tests_arg_sweep_run("options",
-                                 d_tests_arg_sweep_options_run);
+    return d_internal_sweep_run("options",
+                                d_internal_sweep_options_run);
 }
 
 /*
@@ -2576,8 +2576,8 @@ d_tests_arg_sweep_flags
 bool
 d_tests_arg_sweep_flags(void)
 {
-    return d_tests_arg_sweep_run("flags",
-                                 d_tests_arg_sweep_flags_run);
+    return d_internal_sweep_run("flags",
+                                d_internal_sweep_flags_run);
 }
 
 /*
@@ -2596,8 +2596,8 @@ d_tests_arg_sweep_commands
 bool
 d_tests_arg_sweep_commands(void)
 {
-    return d_tests_arg_sweep_run("commands",
-                                 d_tests_arg_sweep_commands_run);
+    return d_internal_sweep_run("commands",
+                                d_internal_sweep_commands_run);
 }
 
 /*
@@ -2615,8 +2615,8 @@ d_tests_arg_sweep_validators
 bool
 d_tests_arg_sweep_validators(void)
 {
-    return d_tests_arg_sweep_run("validators",
-                                 d_tests_arg_sweep_validators_run);
+    return d_internal_sweep_run("validators",
+                                d_internal_sweep_validators_run);
 }
 
 /*
@@ -2635,8 +2635,8 @@ d_tests_arg_sweep_text
 bool
 d_tests_arg_sweep_text(void)
 {
-    return d_tests_arg_sweep_run("text",
-                                 d_tests_arg_sweep_text_run);
+    return d_internal_sweep_run("text",
+                                d_internal_sweep_text_run);
 }
 
 /*
@@ -2651,8 +2651,8 @@ d_tests_arg_sweep_settings
 bool
 d_tests_arg_sweep_settings(void)
 {
-    return d_tests_arg_sweep_run("settings",
-                                 d_tests_arg_sweep_settings_run);
+    return d_internal_sweep_run("settings",
+                                d_internal_sweep_settings_run);
 }
 
 

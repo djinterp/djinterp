@@ -31,11 +31,11 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// STATUS_NAMES
+// dj_internal_status_names
 //   constant: d_arg_status_name's text for each status, one row per
 // enumerator in the enumeration's order: CLI11's class names, and names in
 // their style for the statuses CLI11 lacks.
-static const char* const STATUS_NAMES[] =
+static const char* const dj_internal_status_names[] =
 {
     "OK",                     // D_ARG_OK
     "CallForHelp",            // D_ARG_CALL_FOR_HELP
@@ -67,16 +67,16 @@ static const char* const STATUS_NAMES[] =
     "SettingError"            // D_ARG_ERROR_SETTING
 };
 
-D_STATIC_ASSERT( (sizeof(STATUS_NAMES) / sizeof(STATUS_NAMES[0])) ==
+D_STATIC_ASSERT( D_ARRAY_COUNT(dj_internal_status_names) ==
                  (size_t)D_ARG_STATUS_COUNT,
                  "every dj_arg_status needs a name" );
 
-// STATUS_EXIT_CODES
+// dj_internal_status_exit_codes
 //   constant: d_arg_status_exit_code's code for each status, in the same
 // order: CLI11's ExitCodes, 1 for RuntimeError as CLI11's default, 2 for a
 // setting the hook refused, and BaseClass for the other statuses CLI11
 // lacks.
-static const int STATUS_EXIT_CODES[] =
+static const int dj_internal_status_exit_codes[] =
 {
     D_ARG_EXIT_SUCCESS,                 // D_ARG_OK
     D_ARG_EXIT_SUCCESS,                 // D_ARG_CALL_FOR_HELP
@@ -108,8 +108,8 @@ static const int STATUS_EXIT_CODES[] =
     D_ARG_EXIT_SETTING_ERROR            // D_ARG_ERROR_SETTING
 };
 
-D_STATIC_ASSERT( (sizeof(STATUS_EXIT_CODES) /
-                  sizeof(STATUS_EXIT_CODES[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_status_exit_codes) /
+                  sizeof(dj_internal_status_exit_codes[0])) ==
                  (size_t)D_ARG_STATUS_COUNT,
                  "every dj_arg_status needs an exit code" );
 
@@ -119,11 +119,11 @@ D_STATIC_ASSERT( (sizeof(STATUS_EXIT_CODES) /
 #define D_INTERNAL_ARG_CAUGHT                                                  \
     "This should be caught in your main function, see examples"
 
-// STATUS_MESSAGES
+// dj_internal_status_messages
 //   constant: d_arg_status_message's text for each status, in the same
 // order - what d_arg_error_message reads for a status recorded without a
 // message: CLI11's default messages where CLI11 has one.
-static const char* const STATUS_MESSAGES[] =
+static const char* const dj_internal_status_messages[] =
 {
     "",                         // D_ARG_OK
     D_INTERNAL_ARG_CAUGHT,      // D_ARG_CALL_FOR_HELP
@@ -155,16 +155,16 @@ static const char* const STATUS_MESSAGES[] =
     "Setting refused"           // D_ARG_ERROR_SETTING
 };
 
-D_STATIC_ASSERT( (sizeof(STATUS_MESSAGES) /
-                  sizeof(STATUS_MESSAGES[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_status_messages) /
+                  sizeof(dj_internal_status_messages[0])) ==
                  (size_t)D_ARG_STATUS_COUNT,
                  "every dj_arg_status needs a default message" );
 
-// dj_arg_internal_empty
+// dj_internal_empty
 //   variable: what an empty buffer's `data` points at, so that `data` is a
 // NUL-terminated string even before anything is stored. Never written: a
 // buffer with no capacity of its own allocates before its first write.
-static char dj_arg_internal_empty[1] = { '\0' };
+static char dj_internal_empty[1] = { '\0' };
 
 // D_INTERNAL_ARG_BUFFER_MINIMUM
 //   constant: the least capacity a buffer grows to, so that short messages
@@ -182,7 +182,7 @@ static char dj_arg_internal_empty[1] = { '\0' };
  */
 D_STATIC
 int
-d_arg_internal_status_index(
+d_internal_status_index(
     int _status
 )
 {
@@ -206,12 +206,12 @@ d_arg_internal_status_index(
  *
  * Grows a buffer's storage to hold `_needed` bytes, doubling so that a run of
  * appends costs amortized constant time. A buffer whose `data` is not its own
- * - dj_arg_internal_empty, or NULL in a zeroed buffer - has capacity 0 and so
+ * - dj_internal_empty, or NULL in a zeroed buffer - has capacity 0 and so
  * allocates afresh; `realloc(NULL, ...)` covers both.
  */
 D_STATIC
 int
-d_arg_internal_buffer_grow(
+d_internal_buffer_grow(
     struct dj_arg_buffer* _buffer,
     size_t                _needed
 )
@@ -280,7 +280,7 @@ d_arg_internal_buffer_grow(
  */
 D_STATIC
 size_t
-d_arg_internal_buffer_write(
+d_internal_buffer_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -306,7 +306,7 @@ d_arg_internal_buffer_write(
  */
 D_STATIC
 size_t
-d_arg_internal_file_write(
+d_internal_file_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -363,10 +363,10 @@ d_arg_internal_vformat(
     }
 
     const size_t start  = _buffer->length;
-    const int    status = d_arg_internal_buffer_grow(_buffer,
-                                                     start +
-                                                     (size_t)length +
-                                                     1u);
+    const int    status = d_internal_buffer_grow(_buffer,
+                                                 start +
+                                                 (size_t)length +
+                                                 1u);
 
     // the storage could not hold the expansion
     if (status != D_ARG_OK)
@@ -391,45 +391,45 @@ d_arg_internal_vformat(
 
 /*
 d_arg_status_name
-  A table lookup; see STATUS_NAMES.
+  A table lookup; see dj_internal_status_names.
 */
 const char*
 d_arg_status_name(
     int _status
 )
 {
-    const int index = d_arg_internal_status_index(_status);
+    const int index = d_internal_status_index(_status);
 
-    return (index >= 0) ? STATUS_NAMES[index] : "Error";
+    return (index >= 0) ? dj_internal_status_names[index] : "Error";
 }
 
 /*
 d_arg_status_message
-  A table lookup; see STATUS_MESSAGES.
+  A table lookup; see dj_internal_status_messages.
 */
 const char*
 d_arg_status_message(
     int _status
 )
 {
-    const int index = d_arg_internal_status_index(_status);
+    const int index = d_internal_status_index(_status);
 
-    return (index >= 0) ? STATUS_MESSAGES[index] : "Error";
+    return (index >= 0) ? dj_internal_status_messages[index] : "Error";
 }
 
 /*
 d_arg_status_exit_code
-  A table lookup; see STATUS_EXIT_CODES.
+  A table lookup; see dj_internal_status_exit_codes.
 */
 int
 d_arg_status_exit_code(
     int _status
 )
 {
-    const int index = d_arg_internal_status_index(_status);
+    const int index = d_internal_status_index(_status);
 
     return (index >= 0)
-           ? STATUS_EXIT_CODES[index]
+           ? dj_internal_status_exit_codes[index]
            : (int)D_ARG_EXIT_BASE_CLASS;
 }
 
@@ -440,7 +440,7 @@ d_arg_status_exit_code(
 
 /*
 d_arg_buffer_init
-  Points `data` at dj_arg_internal_empty rather than NULL, so the buffer reads
+  Points `data` at dj_internal_empty rather than NULL, so the buffer reads
 as an empty string before anything is stored.
 */
 void
@@ -454,7 +454,7 @@ d_arg_buffer_init(
         return;
     }
 
-    _buffer->data     = dj_arg_internal_empty;
+    _buffer->data     = dj_internal_empty;
     _buffer->length   = 0u;
     _buffer->capacity = 0u;
     _buffer->failed   = 0;
@@ -556,7 +556,7 @@ d_arg_buffer_truncate(
  */
 D_STATIC
 int
-d_arg_internal_buffer_admit(
+d_internal_buffer_admit(
     struct dj_arg_buffer* _buffer,
     const char*           _data,
     size_t                _length
@@ -602,9 +602,9 @@ d_arg_buffer_append(
     size_t                _length
 )
 {
-    const int admitted = d_arg_internal_buffer_admit(_buffer,
-                                                     _data,
-                                                     _length);
+    const int admitted = d_internal_buffer_admit(_buffer,
+                                                 _data,
+                                                 _length);
 
     // refused, or nothing to append
     if ( (admitted != D_ARG_OK) ||
@@ -619,10 +619,10 @@ d_arg_buffer_append(
                                 (source >= first)         &&
                                 (source <  first + _buffer->capacity) );
     const size_t    offset  = aliased ? (size_t)(source - first) : 0u;
-    const int       status  = d_arg_internal_buffer_grow(_buffer,
-                                                         _buffer->length +
-                                                         _length +
-                                                         1u);
+    const int       status  = d_internal_buffer_grow(_buffer,
+                                                     _buffer->length +
+                                                     _length +
+                                                     1u);
 
     // growth was refused; the content is unchanged
     if (status != D_ARG_OK)
@@ -726,7 +726,7 @@ d_arg_buffer_printf(
 
 /*
 d_arg_buffer_detach
-  Hands over the storage only when the buffer owns some; dj_arg_internal_empty
+  Hands over the storage only when the buffer owns some; dj_internal_empty
 is never handed out, since the caller would free it.
 */
 char*
@@ -752,7 +752,7 @@ d_arg_buffer_detach(
 
 /*
 d_arg_buffer_text
-  A view of the content, dj_arg_internal_empty included; a NULL or zeroed
+  A view of the content, dj_internal_empty included; a NULL or zeroed
 buffer views the empty string.
 */
 struct dj_pack_text
@@ -764,7 +764,7 @@ d_arg_buffer_text(
     if ( (_buffer == NULL) ||
          (_buffer->data == NULL) )
     {
-        return d_arg_internal_span(dj_arg_internal_empty,
+        return d_arg_internal_span(dj_internal_empty,
                                    0u);
     }
 
@@ -781,7 +781,7 @@ d_arg_buffer_sink(
     struct dj_arg_buffer* _buffer
 )
 {
-    const struct dj_pack_sink sink = { d_arg_internal_buffer_write,
+    const struct dj_pack_sink sink = { d_internal_buffer_write,
                                        _buffer };
 
     return sink;
@@ -797,7 +797,7 @@ d_arg_sink_file(
     FILE* _stream
 )
 {
-    const struct dj_pack_sink sink = { d_arg_internal_file_write,
+    const struct dj_pack_sink sink = { d_internal_file_write,
                                        _stream };
 
     return sink;

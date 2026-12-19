@@ -1537,7 +1537,7 @@ static const char WIDE_PARSE[] =
  * @return `_held`.
  */
 static bool
-d_tests_arg_argv_held(
+d_internal_argv_held(
     bool        _held,
     const char* _what
 )
@@ -1559,7 +1559,7 @@ d_tests_arg_argv_held(
  * @return `posix`, `windows`, `cli11` or `gnu`; `?` for any other value.
  */
 static const char*
-d_tests_arg_argv_rules(
+d_internal_argv_rules(
     int _quoting
 )
 {
@@ -1601,7 +1601,7 @@ d_tests_arg_argv_rules(
  *         storage could not be had.
  */
 static char*
-d_tests_arg_argv_exact(
+d_internal_argv_exact(
     struct dj_pack_text _text,
     bool*               _had
 )
@@ -1633,7 +1633,7 @@ d_tests_arg_argv_exact(
  * @param[in]     _from   the first word written.
  */
 static void
-d_tests_arg_argv_words(
+d_internal_argv_words(
     struct dj_arg_buffer*            _out,
     const struct dj_arg_string_list* _list,
     size_t                           _from
@@ -1669,7 +1669,7 @@ d_tests_arg_argv_words(
  * @param[in]     _error      the description of a failure.
  */
 static void
-d_tests_arg_argv_outcome(
+d_internal_argv_outcome(
     struct dj_arg_buffer*            _out,
     bool                             _described,
     int                              _status,
@@ -1680,9 +1680,9 @@ d_tests_arg_argv_outcome(
     // the words, or the failure
     if (_status == D_ARG_OK)
     {
-        d_tests_arg_argv_words(_out,
-                               _words,
-                               0u);
+        d_internal_argv_words(_out,
+                              _words,
+                              0u);
     }
     else
     {
@@ -1716,7 +1716,7 @@ d_tests_arg_argv_outcome(
  * @return whether the storage was had and the words and description kept.
  */
 static bool
-d_tests_arg_argv_split_row(
+d_internal_argv_split_row(
     struct dj_arg_buffer*                 _out,
     const struct dj_tests_arg_argv_split* _row
 )
@@ -1724,8 +1724,8 @@ d_tests_arg_argv_split_row(
     const struct dj_pack_text text   = d_pack_text_from_span(_row->text,
                                                              _row->length);
     bool                      had    = false;
-    char* const               exact  = d_tests_arg_argv_exact(text,
-                                                              &had);
+    char* const               exact  = d_internal_argv_exact(text,
+                                                             &had);
     struct dj_arg_string_list words  = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error  = D_ARG_BUFFER_INIT;
     const int                 status =
@@ -1739,17 +1739,17 @@ d_tests_arg_argv_split_row(
     (void)d_arg_buffer_printf(_out,
                               "%s %s %lu [",
                               _row->tag,
-                              d_tests_arg_argv_rules(_row->quoting),
+                              d_internal_argv_rules(_row->quoting),
                               (unsigned long)_row->flags);
     d_tests_arg_escape(_out,
                        text);
     (void)d_arg_buffer_append_cstr(_out,
                                    "]: ");
-    d_tests_arg_argv_outcome(_out,
-                             (_row->quoting != (int)D_ARG_QUOTING_POSIX),
-                             status,
-                             &words,
-                             &error);
+    d_internal_argv_outcome(_out,
+                            (_row->quoting != (int)D_ARG_QUOTING_POSIX),
+                            status,
+                            &words,
+                            &error);
 
     const bool kept = (error.failed == 0);
 
@@ -1757,9 +1757,9 @@ d_tests_arg_argv_split_row(
     d_arg_buffer_release(&error);
     free(exact);
 
-    return d_tests_arg_argv_held(( (had) &&
-                                   (kept) ),
-                                 _row->tag);
+    return d_internal_argv_held(( (had) &&
+                                  (kept) ),
+                                _row->tag);
 }
 
 /**
@@ -1773,7 +1773,7 @@ d_tests_arg_argv_split_row(
  * @return whether every line was split and the transcript was as expected.
  */
 static bool
-d_tests_arg_argv_splits(
+d_internal_argv_splits(
     const char*                           _name,
     const struct dj_tests_arg_argv_split* _rows,
     size_t                                _count,
@@ -1786,8 +1786,8 @@ d_tests_arg_argv_splits(
     // each line
     for (size_t index = 0u; index < _count; ++index)
     {
-        held = ( (d_tests_arg_argv_split_row(&written,
-                                             &_rows[index])) &&
+        held = ( (d_internal_argv_split_row(&written,
+                                            &_rows[index])) &&
                  (held) );
     }
 
@@ -1816,7 +1816,7 @@ d_tests_arg_argv_splits(
  *         description kept.
  */
 static bool
-d_tests_arg_argv_splits_back(
+d_internal_argv_splits_back(
     struct dj_arg_buffer*                 _out,
     const struct dj_tests_arg_argv_quote* _row,
     struct dj_pack_text                   _quoted,
@@ -1824,8 +1824,8 @@ d_tests_arg_argv_splits_back(
 )
 {
     bool                      had    = false;
-    char* const               exact  = d_tests_arg_argv_exact(_quoted,
-                                                              &had);
+    char* const               exact  = d_internal_argv_exact(_quoted,
+                                                             &had);
     struct dj_arg_string_list words  = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error  = D_ARG_BUFFER_INIT;
     const int                 status =
@@ -1850,11 +1850,11 @@ d_tests_arg_argv_splits_back(
                                   "%s splits back by %lu to ",
                                   _row->tag,
                                   (unsigned long)_flags);
-        d_tests_arg_argv_outcome(_out,
-                                 true,
-                                 status,
-                                 &words,
-                                 &error);
+        d_internal_argv_outcome(_out,
+                                true,
+                                status,
+                                &words,
+                                &error);
     }
 
     const bool kept = (error.failed == 0);
@@ -1879,7 +1879,7 @@ d_tests_arg_argv_splits_back(
  * @return whether the word was quoted and came back alone in each reading.
  */
 static bool
-d_tests_arg_argv_quote_row(
+d_internal_argv_quote_row(
     struct dj_arg_buffer*                 _out,
     const struct dj_tests_arg_argv_quote* _row
 )
@@ -1887,8 +1887,8 @@ d_tests_arg_argv_quote_row(
     const struct dj_pack_text word   = d_pack_text_from_span(_row->word,
                                                              _row->length);
     bool                      had    = false;
-    char* const               exact  = d_tests_arg_argv_exact(word,
-                                                              &had);
+    char* const               exact  = d_internal_argv_exact(word,
+                                                             &had);
     struct dj_arg_buffer      quoted = D_ARG_BUFFER_INIT;
     const int                 status =
         d_arg_quote_word(d_pack_text_from_span(exact,
@@ -1905,7 +1905,7 @@ d_tests_arg_argv_quote_row(
     (void)d_arg_buffer_printf(_out,
                               "%s %s [",
                               _row->tag,
-                              d_tests_arg_argv_rules(_row->quoting));
+                              d_internal_argv_rules(_row->quoting));
     d_tests_arg_escape(_out,
                        word);
     (void)d_arg_buffer_append_cstr(_out,
@@ -1915,24 +1915,24 @@ d_tests_arg_argv_quote_row(
     (void)d_arg_buffer_append_cstr(_out,
                                    "]\n");
 
-    const bool back = ( (d_tests_arg_argv_splits_back(_out,
-                                                      _row,
-                                                      d_arg_buffer_text(
-                                                          &quoted),
-                                                      0u))     &&
-                        (d_tests_arg_argv_splits_back(_out,
-                                                      _row,
-                                                      d_arg_buffer_text(
-                                                          &quoted),
-                                                      second)) );
+    const bool back = ( (d_internal_argv_splits_back(_out,
+                                                     _row,
+                                                     d_arg_buffer_text(
+                                                         &quoted),
+                                                     0u))     &&
+                        (d_internal_argv_splits_back(_out,
+                                                     _row,
+                                                     d_arg_buffer_text(
+                                                         &quoted),
+                                                     second)) );
 
     d_arg_buffer_release(&quoted);
     free(exact);
 
-    return d_tests_arg_argv_held(( (status == D_ARG_OK)  &&
-                                   (had)                 &&
-                                   (back) ),
-                                 _row->tag);
+    return d_internal_argv_held(( (status == D_ARG_OK)  &&
+                                  (had)                 &&
+                                  (back) ),
+                                _row->tag);
 }
 
 /**
@@ -1947,7 +1947,7 @@ d_tests_arg_argv_quote_row(
  *         was as expected.
  */
 static bool
-d_tests_arg_argv_quotes(
+d_internal_argv_quotes(
     const char*                           _name,
     const struct dj_tests_arg_argv_quote* _rows,
     size_t                                _count,
@@ -1960,8 +1960,8 @@ d_tests_arg_argv_quotes(
     // each word
     for (size_t index = 0u; index < _count; ++index)
     {
-        held = ( (d_tests_arg_argv_quote_row(&written,
-                                             &_rows[index])) &&
+        held = ( (d_internal_argv_quote_row(&written,
+                                            &_rows[index])) &&
                  (held) );
     }
 
@@ -1988,15 +1988,15 @@ d_tests_arg_argv_quotes(
  *         storage had.
  */
 static bool
-d_tests_arg_argv_program_row(
+d_internal_argv_program_row(
     struct dj_arg_buffer*                   _out,
     const struct dj_tests_arg_argv_program* _row
 )
 {
     const struct dj_pack_text line   = d_pack_text_from_cstr(_row->line);
     bool                      had    = false;
-    char* const               exact  = d_tests_arg_argv_exact(line,
-                                                              &had);
+    char* const               exact  = d_internal_argv_exact(line,
+                                                             &had);
     struct dj_arg_buffer      name   = D_ARG_BUFFER_INIT;
     struct dj_pack_text       rest   = { NULL, 0u };
     const int                 status =
@@ -2028,10 +2028,10 @@ d_tests_arg_argv_program_row(
     d_arg_buffer_release(&name);
     free(exact);
 
-    return d_tests_arg_argv_held(( (status == D_ARG_OK)  &&
-                                   (within)              &&
-                                   (had) ),
-                                 _row->tag);
+    return d_internal_argv_held(( (status == D_ARG_OK)  &&
+                                  (within)              &&
+                                  (had) ),
+                                _row->tag);
 }
 
 /**
@@ -2042,7 +2042,7 @@ d_tests_arg_argv_program_row(
  * @return whether every one was made.
  */
 static bool
-d_tests_arg_argv_places(
+d_internal_argv_places(
     struct dj_tests_arg_files* _scratch
 )
 {
@@ -2076,7 +2076,7 @@ d_tests_arg_argv_places(
  *         transcript was as expected.
  */
 static bool
-d_tests_arg_argv_programs(
+d_internal_argv_programs(
     const char*                             _name,
     const struct dj_tests_arg_argv_program* _rows,
     size_t                                  _count,
@@ -2087,7 +2087,7 @@ d_tests_arg_argv_programs(
     struct dj_arg_buffer      written = D_ARG_BUFFER_INIT;
     const bool                entered = d_tests_arg_files_enter(&scratch);
     bool                      held    = ( (entered) &&
-                                          (d_tests_arg_argv_places(&scratch)) );
+                                          (d_internal_argv_places(&scratch)) );
 
     // each line, among the places made
     for (size_t index = 0u;
@@ -2095,8 +2095,8 @@ d_tests_arg_argv_programs(
            (index < _count) );
          ++index)
     {
-        held = ( (d_tests_arg_argv_program_row(&written,
-                                               &_rows[index])) &&
+        held = ( (d_internal_argv_program_row(&written,
+                                              &_rows[index])) &&
                  (held) );
     }
 
@@ -2125,7 +2125,7 @@ d_tests_arg_argv_programs(
  * @return whether every one was made.
  */
 static bool
-d_tests_arg_argv_responses(
+d_internal_argv_responses(
     struct dj_tests_arg_files* _scratch,
     unsigned int               _use
 )
@@ -2164,7 +2164,7 @@ d_tests_arg_argv_responses(
  * @return whether the words and description were kept.
  */
 static bool
-d_tests_arg_argv_read_row(
+d_internal_argv_read_row(
     struct dj_arg_buffer*                _out,
     const struct dj_tests_arg_argv_read* _row
 )
@@ -2179,21 +2179,21 @@ d_tests_arg_argv_read_row(
     (void)d_arg_buffer_printf(_out,
                               "%s %s %s: ",
                               _row->tag,
-                              d_tests_arg_argv_rules(_row->quoting),
+                              d_internal_argv_rules(_row->quoting),
                               _row->file);
-    d_tests_arg_argv_outcome(_out,
-                             (_row->quoting != (int)D_ARG_QUOTING_POSIX),
-                             status,
-                             &words,
-                             &error);
+    d_internal_argv_outcome(_out,
+                            (_row->quoting != (int)D_ARG_QUOTING_POSIX),
+                            status,
+                            &words,
+                            &error);
 
     const bool kept = (error.failed == 0);
 
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_tests_arg_argv_held(kept,
-                                 _row->tag);
+    return d_internal_argv_held(kept,
+                                _row->tag);
 }
 
 /**
@@ -2209,7 +2209,7 @@ d_tests_arg_argv_read_row(
  *         expected.
  */
 static bool
-d_tests_arg_argv_reads(
+d_internal_argv_reads(
     const char*                          _name,
     const struct dj_tests_arg_argv_read* _rows,
     size_t                               _count,
@@ -2221,8 +2221,8 @@ d_tests_arg_argv_reads(
     const bool                entered = d_tests_arg_files_enter(&scratch);
     bool                      held    =
         ( (entered) &&
-          (d_tests_arg_argv_responses(&scratch,
-                                      USE_READ)) );
+          (d_internal_argv_responses(&scratch,
+                                     USE_READ)) );
 
     // each file, among the files made
     for (size_t index = 0u;
@@ -2230,8 +2230,8 @@ d_tests_arg_argv_reads(
            (index < _count) );
          ++index)
     {
-        held = ( (d_tests_arg_argv_read_row(&written,
-                                            &_rows[index])) &&
+        held = ( (d_internal_argv_read_row(&written,
+                                           &_rows[index])) &&
                  (held) );
     }
 
@@ -2258,7 +2258,7 @@ d_tests_arg_argv_reads(
  * @param[in]     _count  how many arguments it has.
  */
 static void
-d_tests_arg_argv_expand_line(
+d_internal_argv_expand_line(
     struct dj_arg_buffer*                  _out,
     const struct dj_tests_arg_argv_expand* _row,
     size_t                                 _count
@@ -2267,7 +2267,7 @@ d_tests_arg_argv_expand_line(
     (void)d_arg_buffer_printf(_out,
                               "%s %s [",
                               _row->tag,
-                              d_tests_arg_argv_rules(_row->quoting));
+                              d_internal_argv_rules(_row->quoting));
 
     // each argument, after a space when one comes before it
     for (size_t index = 0u; index < _count; ++index)
@@ -2300,7 +2300,7 @@ d_tests_arg_argv_expand_line(
  *         arguments that could not be built.
  */
 static int
-d_tests_arg_argv_expand_parse(
+d_internal_argv_expand_parse(
     struct dj_tests_arg_run*               _run,
     const struct dj_tests_arg_argv_expand* _row,
     size_t                                 _count
@@ -2353,7 +2353,7 @@ d_tests_arg_argv_expand_parse(
  * @return whether the run was made and its report kept.
  */
 static bool
-d_tests_arg_argv_expand_row(
+d_internal_argv_expand_row(
     struct dj_arg_buffer*                  _out,
     const struct dj_tests_arg_argv_expand* _row
 )
@@ -2369,18 +2369,18 @@ d_tests_arg_argv_expand_row(
         count++;
     }
 
-    d_tests_arg_argv_expand_line(_out,
-                                 _row,
-                                 count);
+    d_internal_argv_expand_line(_out,
+                                _row,
+                                count);
     d_arg_command_set_allow_extras(app,
                                    (int)D_ARG_EXTRAS_CAPTURE);
     d_arg_parser_set_response_files(&run.parser,
                                     true,
                                     _row->quoting);
     d_tests_arg_record(&run,
-                       d_tests_arg_argv_expand_parse(&run,
-                                                     _row,
-                                                     count));
+                       d_internal_argv_expand_parse(&run,
+                                                    _row,
+                                                    count));
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
@@ -2390,8 +2390,8 @@ d_tests_arg_argv_expand_row(
 
     d_tests_arg_end(&run);
 
-    return d_tests_arg_argv_held(held,
-                                 _row->tag);
+    return d_internal_argv_held(held,
+                                _row->tag);
 }
 
 /**
@@ -2408,7 +2408,7 @@ d_tests_arg_argv_expand_row(
  *         was as expected.
  */
 static bool
-d_tests_arg_argv_expand_rows(
+d_internal_argv_expand_rows(
     const char*                            _name,
     const struct dj_tests_arg_argv_expand* _rows,
     size_t                                 _count,
@@ -2421,8 +2421,8 @@ d_tests_arg_argv_expand_rows(
     const bool                entered = d_tests_arg_files_enter(&scratch);
     bool                      held    =
         ( (entered) &&
-          (d_tests_arg_argv_responses(&scratch,
-                                      _use)) );
+          (d_internal_argv_responses(&scratch,
+                                     _use)) );
 
     // each parse, among the files made
     for (size_t index = 0u;
@@ -2430,8 +2430,8 @@ d_tests_arg_argv_expand_rows(
            (index < _count) );
          ++index)
     {
-        held = ( (d_tests_arg_argv_expand_row(&written,
-                                              &_rows[index])) &&
+        held = ( (d_internal_argv_expand_row(&written,
+                                             &_rows[index])) &&
                  (held) );
     }
 
@@ -2451,7 +2451,7 @@ d_tests_arg_argv_expand_rows(
 
 /**
  * @brief Parses the arguments of each row of GCC's or Windows' table, among
- *        the files those sections use, as d_tests_arg_argv_expand_rows does.
+ *        the files those sections use, as d_internal_argv_expand_rows does.
  *
  * @param[in] _name      what the transcript is, for a printed mismatch.
  * @param[in] _rows      the parses.
@@ -2461,23 +2461,23 @@ d_tests_arg_argv_expand_rows(
  *         was as expected.
  */
 static bool
-d_tests_arg_argv_expands(
+d_internal_argv_expands(
     const char*                            _name,
     const struct dj_tests_arg_argv_expand* _rows,
     size_t                                 _count,
     const char*                            _expected
 )
 {
-    return d_tests_arg_argv_expand_rows(_name,
-                                        _rows,
-                                        _count,
-                                        _expected,
-                                        USE_EXPAND);
+    return d_internal_argv_expand_rows(_name,
+                                       _rows,
+                                       _count,
+                                       _expected,
+                                       USE_EXPAND);
 }
 
 /**
  * @brief Parses the arguments of each row of the module's own table, among
- *        the files that section uses, as d_tests_arg_argv_expand_rows does.
+ *        the files that section uses, as d_internal_argv_expand_rows does.
  *
  * @param[in] _name      what the transcript is, for a printed mismatch.
  * @param[in] _rows      the parses.
@@ -2487,18 +2487,18 @@ d_tests_arg_argv_expands(
  *         was as expected.
  */
 static bool
-d_tests_arg_argv_own_expands(
+d_internal_argv_own_expands(
     const char*                            _name,
     const struct dj_tests_arg_argv_expand* _rows,
     size_t                                 _count,
     const char*                            _expected
 )
 {
-    return d_tests_arg_argv_expand_rows(_name,
-                                        _rows,
-                                        _count,
-                                        _expected,
-                                        USE_OWN);
+    return d_internal_argv_expand_rows(_name,
+                                       _rows,
+                                       _count,
+                                       _expected,
+                                       USE_OWN);
 }
 
 /**
@@ -2510,7 +2510,7 @@ d_tests_arg_argv_own_expands(
  * @param[in]     _row  the parse.
  */
 static void
-d_tests_arg_argv_entry_line(
+d_internal_argv_entry_line(
     struct dj_arg_buffer*                 _out,
     const struct dj_tests_arg_argv_entry* _row
 )
@@ -2525,7 +2525,7 @@ d_tests_arg_argv_entry_line(
                               "%s %s %s [",
                               _row->tag,
                               HOW[_row->entry],
-                              d_tests_arg_argv_rules(_row->quoting));
+                              d_internal_argv_rules(_row->quoting));
 
     // each word, after a space when one comes before it
     for (size_t index = 0u; index < _row->count; ++index)
@@ -2552,7 +2552,7 @@ d_tests_arg_argv_entry_line(
  * @return the parse's status.
  */
 static int
-d_tests_arg_argv_entry_parse(
+d_internal_argv_entry_parse(
     struct dj_arg_parser*                 _parser,
     const struct dj_tests_arg_argv_entry* _row
 )
@@ -2583,7 +2583,7 @@ d_tests_arg_argv_entry_parse(
  * @return whether the run was made and its report kept.
  */
 static bool
-d_tests_arg_argv_entry_row(
+d_internal_argv_entry_row(
     struct dj_arg_buffer*                 _out,
     const struct dj_tests_arg_argv_entry* _row
 )
@@ -2591,16 +2591,16 @@ d_tests_arg_argv_entry_row(
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
 
-    d_tests_arg_argv_entry_line(_out,
-                                _row);
+    d_internal_argv_entry_line(_out,
+                               _row);
     d_arg_command_set_allow_extras(app,
                                    (int)D_ARG_EXTRAS_CAPTURE);
     d_arg_parser_set_response_files(&run.parser,
                                     true,
                                     _row->quoting);
     d_tests_arg_record(&run,
-                       d_tests_arg_argv_entry_parse(&run.parser,
-                                                    _row));
+                       d_internal_argv_entry_parse(&run.parser,
+                                                   _row));
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
@@ -2610,8 +2610,8 @@ d_tests_arg_argv_entry_row(
 
     d_tests_arg_end(&run);
 
-    return d_tests_arg_argv_held(held,
-                                 _row->tag);
+    return d_internal_argv_held(held,
+                                _row->tag);
 }
 
 /**
@@ -2628,7 +2628,7 @@ d_tests_arg_argv_entry_row(
  *         was as expected.
  */
 static bool
-d_tests_arg_argv_entries(
+d_internal_argv_entries(
     const char*                           _name,
     const struct dj_tests_arg_argv_entry* _rows,
     size_t                                _count,
@@ -2640,8 +2640,8 @@ d_tests_arg_argv_entries(
     const bool                entered = d_tests_arg_files_enter(&scratch);
     bool                      held    =
         ( (entered) &&
-          (d_tests_arg_argv_responses(&scratch,
-                                      USE_EXPAND)) );
+          (d_internal_argv_responses(&scratch,
+                                     USE_EXPAND)) );
 
     // each parse, among the files made
     for (size_t index = 0u;
@@ -2649,8 +2649,8 @@ d_tests_arg_argv_entries(
            (index < _count) );
          ++index)
     {
-        held = ( (d_tests_arg_argv_entry_row(&written,
-                                             &_rows[index])) &&
+        held = ( (d_internal_argv_entry_row(&written,
+                                            &_rows[index])) &&
                  (held) );
     }
 
@@ -2750,10 +2750,10 @@ d_tests_arg_argv_split_posix
 bool
 d_tests_arg_argv_split_posix(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_POSIX",
-                                   SPLIT_POSIX_ROWS,
-                                   SPLIT_POSIX_COUNT,
-                                   SPLIT_POSIX);
+    return d_internal_argv_splits("SPLIT_POSIX",
+                                  SPLIT_POSIX_ROWS,
+                                  SPLIT_POSIX_COUNT,
+                                  SPLIT_POSIX);
 }
 
 
@@ -2816,10 +2816,10 @@ parse_command_line.
 bool
 d_tests_arg_argv_split_windows(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_WINDOWS",
-                                   SPLIT_WINDOWS_ROWS,
-                                   SPLIT_WINDOWS_COUNT,
-                                   SPLIT_WINDOWS);
+    return d_internal_argv_splits("SPLIT_WINDOWS",
+                                  SPLIT_WINDOWS_ROWS,
+                                  SPLIT_WINDOWS_COUNT,
+                                  SPLIT_WINDOWS);
 }
 
 
@@ -2891,10 +2891,10 @@ d_tests_arg_argv_split_windows_breaks
 bool
 d_tests_arg_argv_split_windows_breaks(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_WINDOWS_BREAKS",
-                                   SPLIT_WINDOWS_BREAKS_ROWS,
-                                   SPLIT_WINDOWS_BREAKS_COUNT,
-                                   SPLIT_WINDOWS_BREAKS);
+    return d_internal_argv_splits("SPLIT_WINDOWS_BREAKS",
+                                  SPLIT_WINDOWS_BREAKS_ROWS,
+                                  SPLIT_WINDOWS_BREAKS_COUNT,
+                                  SPLIT_WINDOWS_BREAKS);
 }
 
 
@@ -2988,10 +2988,10 @@ which its rule of its own reads.
 bool
 d_tests_arg_argv_split_windows_names(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_WINDOWS_NAMES",
-                                   SPLIT_WINDOWS_NAMES_ROWS,
-                                   SPLIT_WINDOWS_NAMES_COUNT,
-                                   SPLIT_WINDOWS_NAMES);
+    return d_internal_argv_splits("SPLIT_WINDOWS_NAMES",
+                                  SPLIT_WINDOWS_NAMES_ROWS,
+                                  SPLIT_WINDOWS_NAMES_COUNT,
+                                  SPLIT_WINDOWS_NAMES);
 }
 
 
@@ -3149,10 +3149,10 @@ d_tests_arg_argv_split_windows_names_breaks
 bool
 d_tests_arg_argv_split_windows_names_breaks(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_WINDOWS_NAMES_BREAKS",
-                                   SPLIT_WINDOWS_NAMES_BREAKS_ROWS,
-                                   SPLIT_WINDOWS_NAMES_BREAKS_COUNT,
-                                   SPLIT_WINDOWS_NAMES_BREAKS);
+    return d_internal_argv_splits("SPLIT_WINDOWS_NAMES_BREAKS",
+                                  SPLIT_WINDOWS_NAMES_BREAKS_ROWS,
+                                  SPLIT_WINDOWS_NAMES_BREAKS_COUNT,
+                                  SPLIT_WINDOWS_NAMES_BREAKS);
 }
 
 
@@ -3249,10 +3249,10 @@ string splits one.
 bool
 d_tests_arg_argv_split_cli11(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_CLI11",
-                                   SPLIT_CLI11_ROWS,
-                                   SPLIT_CLI11_COUNT,
-                                   SPLIT_CLI11);
+    return d_internal_argv_splits("SPLIT_CLI11",
+                                  SPLIT_CLI11_ROWS,
+                                  SPLIT_CLI11_COUNT,
+                                  SPLIT_CLI11);
 }
 
 
@@ -3368,10 +3368,10 @@ d_tests_arg_argv_split_cli11_windows
 bool
 d_tests_arg_argv_split_cli11_windows(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_CLI11_WINDOWS",
-                                   SPLIT_CLI11_WINDOWS_ROWS,
-                                   SPLIT_CLI11_WINDOWS_COUNT,
-                                   SPLIT_CLI11_WINDOWS);
+    return d_internal_argv_splits("SPLIT_CLI11_WINDOWS",
+                                  SPLIT_CLI11_WINDOWS_ROWS,
+                                  SPLIT_CLI11_WINDOWS_COUNT,
+                                  SPLIT_CLI11_WINDOWS);
 }
 
 
@@ -3429,10 +3429,10 @@ d_tests_arg_argv_split_gnu
 bool
 d_tests_arg_argv_split_gnu(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_GNU",
-                                   SPLIT_GNU_ROWS,
-                                   SPLIT_GNU_COUNT,
-                                   SPLIT_GNU);
+    return d_internal_argv_splits("SPLIT_GNU",
+                                  SPLIT_GNU_ROWS,
+                                  SPLIT_GNU_COUNT,
+                                  SPLIT_GNU);
 }
 
 
@@ -3492,10 +3492,10 @@ d_tests_arg_argv_split_flags
 bool
 d_tests_arg_argv_split_flags(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_FLAGS",
-                                   SPLIT_FLAGS_ROWS,
-                                   SPLIT_FLAGS_COUNT,
-                                   SPLIT_FLAGS);
+    return d_internal_argv_splits("SPLIT_FLAGS",
+                                  SPLIT_FLAGS_ROWS,
+                                  SPLIT_FLAGS_COUNT,
+                                  SPLIT_FLAGS);
 }
 
 
@@ -3552,10 +3552,10 @@ d_tests_arg_argv_split_own
 bool
 d_tests_arg_argv_split_own(void)
 {
-    return d_tests_arg_argv_splits("SPLIT_OWN",
-                                   SPLIT_OWN_ROWS,
-                                   SPLIT_OWN_COUNT,
-                                   SPLIT_OWN);
+    return d_internal_argv_splits("SPLIT_OWN",
+                                  SPLIT_OWN_ROWS,
+                                  SPLIT_OWN_COUNT,
+                                  SPLIT_OWN);
 }
 
 
@@ -3571,7 +3571,7 @@ d_tests_arg_argv_split_own(void)
  *         description as they were.
  */
 static bool
-d_tests_arg_argv_split_refused(void)
+d_internal_argv_split_refused(void)
 {
     struct dj_arg_string_list words = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error = D_ARG_BUFFER_INIT;
@@ -3601,9 +3601,9 @@ d_tests_arg_argv_split_refused(void)
           (words.count == 0u)                                     &&
           (error.length == 0u) );
 
-    return d_tests_arg_argv_held(held,
-                                 "splitting without a list or text, or by "
-                                 "rules that are none");
+    return d_internal_argv_held(held,
+                                "splitting without a list or text, or by "
+                                "rules that are none");
 }
 
 /**
@@ -3614,7 +3614,7 @@ d_tests_arg_argv_split_refused(void)
  * @return whether each split came to that.
  */
 static bool
-d_tests_arg_argv_split_nothing(void)
+d_internal_argv_split_nothing(void)
 {
     // RULES
     //   constant: the four sets of rules.
@@ -3655,9 +3655,9 @@ d_tests_arg_argv_split_nothing(void)
              (words.items[0][0] == '\0') );
     d_arg_string_list_release(&words);
 
-    return d_tests_arg_argv_held(held,
-                                 "nothing split by each set of rules, and "
-                                 "the C runtime's program name");
+    return d_internal_argv_held(held,
+                                "nothing split by each set of rules, and "
+                                "the C runtime's program name");
 }
 
 /**
@@ -3669,7 +3669,7 @@ d_tests_arg_argv_split_nothing(void)
  * @return whether the list held what it should after each.
  */
 static bool
-d_tests_arg_argv_split_kept(void)
+d_internal_argv_split_kept(void)
 {
     struct dj_arg_string_list words = D_ARG_LIST_INIT;
     const int                 first =
@@ -3708,9 +3708,9 @@ d_tests_arg_argv_split_kept(void)
 
     d_arg_string_list_release(&words);
 
-    return d_tests_arg_argv_held(held,
-                                 "words appended, and a failure leaving the "
-                                 "list as it was");
+    return d_internal_argv_held(held,
+                                "words appended, and a failure leaving the "
+                                "list as it was");
 }
 
 /**
@@ -3721,7 +3721,7 @@ d_tests_arg_argv_split_kept(void)
  * @return whether the buffer held the descriptions, in order.
  */
 static bool
-d_tests_arg_argv_split_described(void)
+d_internal_argv_split_described(void)
 {
     struct dj_arg_string_list words  = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error  = D_ARG_BUFFER_INIT;
@@ -3767,8 +3767,8 @@ d_tests_arg_argv_split_described(void)
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_tests_arg_argv_held(held,
-                                 "each failure's description appended");
+    return d_internal_argv_held(held,
+                                "each failure's description appended");
 }
 
 /**
@@ -3780,7 +3780,7 @@ d_tests_arg_argv_split_described(void)
  * @return whether the two are as documented and split by.
  */
 static bool
-d_tests_arg_argv_split_native(void)
+d_internal_argv_split_native(void)
 {
     const bool                windows  =
         ((int)D_ARG_QUOTING_NATIVE == (int)D_ARG_QUOTING_WINDOWS);
@@ -3810,9 +3810,9 @@ d_tests_arg_argv_split_native(void)
 
     d_arg_string_list_release(&words);
 
-    return d_tests_arg_argv_held(held,
-                                 "the platform's rules, for lines and for "
-                                 "response files");
+    return d_internal_argv_held(held,
+                                "the platform's rules, for lines and for "
+                                "response files");
 }
 
 /*
@@ -3832,11 +3832,11 @@ keeps, and the platform's rules.
 bool
 d_tests_arg_argv_split_refusals(void)
 {
-    const bool refused   = d_tests_arg_argv_split_refused();
-    const bool nothing   = d_tests_arg_argv_split_nothing();
-    const bool kept      = d_tests_arg_argv_split_kept();
-    const bool described = d_tests_arg_argv_split_described();
-    const bool native    = d_tests_arg_argv_split_native();
+    const bool refused   = d_internal_argv_split_refused();
+    const bool nothing   = d_internal_argv_split_nothing();
+    const bool kept      = d_internal_argv_split_kept();
+    const bool described = d_internal_argv_split_described();
+    const bool native    = d_internal_argv_split_native();
 
     return ( (refused)    &&
              (nothing)    &&
@@ -3920,10 +3920,10 @@ d_tests_arg_argv_quote_posix
 bool
 d_tests_arg_argv_quote_posix(void)
 {
-    return d_tests_arg_argv_quotes("QUOTE_POSIX",
-                                   QUOTE_POSIX_ROWS,
-                                   QUOTE_POSIX_COUNT,
-                                   QUOTE_POSIX);
+    return d_internal_argv_quotes("QUOTE_POSIX",
+                                  QUOTE_POSIX_ROWS,
+                                  QUOTE_POSIX_COUNT,
+                                  QUOTE_POSIX);
 }
 
 
@@ -4002,10 +4002,10 @@ d_tests_arg_argv_quote_windows
 bool
 d_tests_arg_argv_quote_windows(void)
 {
-    return d_tests_arg_argv_quotes("QUOTE_WINDOWS",
-                                   QUOTE_WINDOWS_ROWS,
-                                   QUOTE_WINDOWS_COUNT,
-                                   QUOTE_WINDOWS);
+    return d_internal_argv_quotes("QUOTE_WINDOWS",
+                                  QUOTE_WINDOWS_ROWS,
+                                  QUOTE_WINDOWS_COUNT,
+                                  QUOTE_WINDOWS);
 }
 
 
@@ -4083,10 +4083,10 @@ d_tests_arg_argv_quote_cli11
 bool
 d_tests_arg_argv_quote_cli11(void)
 {
-    return d_tests_arg_argv_quotes("QUOTE_CLI11",
-                                   QUOTE_CLI11_ROWS,
-                                   QUOTE_CLI11_COUNT,
-                                   QUOTE_CLI11);
+    return d_internal_argv_quotes("QUOTE_CLI11",
+                                  QUOTE_CLI11_ROWS,
+                                  QUOTE_CLI11_COUNT,
+                                  QUOTE_CLI11);
 }
 
 
@@ -4163,10 +4163,10 @@ d_tests_arg_argv_quote_gnu
 bool
 d_tests_arg_argv_quote_gnu(void)
 {
-    return d_tests_arg_argv_quotes("QUOTE_GNU",
-                                   QUOTE_GNU_ROWS,
-                                   QUOTE_GNU_COUNT,
-                                   QUOTE_GNU);
+    return d_internal_argv_quotes("QUOTE_GNU",
+                                  QUOTE_GNU_ROWS,
+                                  QUOTE_GNU_COUNT,
+                                  QUOTE_GNU);
 }
 
 
@@ -4181,7 +4181,7 @@ d_tests_arg_argv_quote_gnu(void)
  * @return whether every call was refused, leaving the buffer as it was.
  */
 static bool
-d_tests_arg_argv_quote_refused(void)
+d_internal_argv_quote_refused(void)
 {
     struct dj_arg_buffer      out  = D_ARG_BUFFER_INIT;
     const struct dj_pack_text word = d_pack_text_from_cstr("a b");
@@ -4201,9 +4201,9 @@ d_tests_arg_argv_quote_refused(void)
                             &out) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (out.length == 0u) );
 
-    return d_tests_arg_argv_held(held,
-                                 "quoting without a buffer or a word, or by "
-                                 "rules that are none");
+    return d_internal_argv_held(held,
+                                "quoting without a buffer or a word, or by "
+                                "rules that are none");
 }
 
 /**
@@ -4217,7 +4217,7 @@ d_tests_arg_argv_quote_refused(void)
  * @return whether the word was quoted to what was expected.
  */
 static bool
-d_tests_arg_argv_quote_bytes(
+d_internal_argv_quote_bytes(
     struct dj_pack_text _word,
     int                 _quoting,
     const char*         _expected,
@@ -4252,7 +4252,7 @@ d_tests_arg_argv_quote_bytes(
  * @return whether each came to its bytes.
  */
 static bool
-d_tests_arg_argv_quote_kept(void)
+d_internal_argv_quote_kept(void)
 {
     const struct dj_pack_text none = { NULL, 0u };
     const struct dj_pack_text nul  = d_pack_text_from_span("a\0b",
@@ -4260,45 +4260,45 @@ d_tests_arg_argv_quote_kept(void)
     const struct dj_pack_text both = d_pack_text_from_span("a b\0",
                                                            4u);
     const bool                held =
-        ( (d_tests_arg_argv_quote_bytes(none,
-                                        (int)D_ARG_QUOTING_POSIX,
-                                        "''",
-                                        2u))  &&
-          (d_tests_arg_argv_quote_bytes(none,
-                                        (int)D_ARG_QUOTING_WINDOWS,
-                                        "\"\"",
-                                        2u))  &&
-          (d_tests_arg_argv_quote_bytes(none,
-                                        (int)D_ARG_QUOTING_CLI11,
-                                        "\"\"",
-                                        2u))  &&
-          (d_tests_arg_argv_quote_bytes(none,
-                                        (int)D_ARG_QUOTING_GNU,
-                                        "''",
-                                        2u))  &&
-          (d_tests_arg_argv_quote_bytes(nul,
-                                        (int)D_ARG_QUOTING_POSIX,
-                                        "'a\0b'",
-                                        5u))  &&
-          (d_tests_arg_argv_quote_bytes(nul,
-                                        (int)D_ARG_QUOTING_WINDOWS,
-                                        "a\0b",
-                                        3u))  &&
-          (d_tests_arg_argv_quote_bytes(nul,
-                                        (int)D_ARG_QUOTING_CLI11,
-                                        "a\0b",
-                                        3u))  &&
-          (d_tests_arg_argv_quote_bytes(nul,
-                                        (int)D_ARG_QUOTING_GNU,
-                                        "a\0b",
-                                        3u))  &&
-          (d_tests_arg_argv_quote_bytes(both,
-                                        (int)D_ARG_QUOTING_CLI11,
-                                        "\"a b\0\"",
-                                        6u)) );
+        ( (d_internal_argv_quote_bytes(none,
+                                       (int)D_ARG_QUOTING_POSIX,
+                                       "''",
+                                       2u))  &&
+          (d_internal_argv_quote_bytes(none,
+                                       (int)D_ARG_QUOTING_WINDOWS,
+                                       "\"\"",
+                                       2u))  &&
+          (d_internal_argv_quote_bytes(none,
+                                       (int)D_ARG_QUOTING_CLI11,
+                                       "\"\"",
+                                       2u))  &&
+          (d_internal_argv_quote_bytes(none,
+                                       (int)D_ARG_QUOTING_GNU,
+                                       "''",
+                                       2u))  &&
+          (d_internal_argv_quote_bytes(nul,
+                                       (int)D_ARG_QUOTING_POSIX,
+                                       "'a\0b'",
+                                       5u))  &&
+          (d_internal_argv_quote_bytes(nul,
+                                       (int)D_ARG_QUOTING_WINDOWS,
+                                       "a\0b",
+                                       3u))  &&
+          (d_internal_argv_quote_bytes(nul,
+                                       (int)D_ARG_QUOTING_CLI11,
+                                       "a\0b",
+                                       3u))  &&
+          (d_internal_argv_quote_bytes(nul,
+                                       (int)D_ARG_QUOTING_GNU,
+                                       "a\0b",
+                                       3u))  &&
+          (d_internal_argv_quote_bytes(both,
+                                       (int)D_ARG_QUOTING_CLI11,
+                                       "\"a b\0\"",
+                                       6u)) );
 
-    return d_tests_arg_argv_held(held,
-                                 "the empty word, and NUL bytes, appended");
+    return d_internal_argv_held(held,
+                                "the empty word, and NUL bytes, appended");
 }
 
 /*
@@ -4315,8 +4315,8 @@ it keeps.
 bool
 d_tests_arg_argv_quote_refusals(void)
 {
-    const bool refused = d_tests_arg_argv_quote_refused();
-    const bool kept    = d_tests_arg_argv_quote_kept();
+    const bool refused = d_internal_argv_quote_refused();
+    const bool kept    = d_internal_argv_quote_kept();
 
     return ( (refused) &&
              (kept) );
@@ -4396,10 +4396,10 @@ found among files made in a scratch directory.
 bool
 d_tests_arg_argv_program_names(void)
 {
-    return d_tests_arg_argv_programs("PROGRAM_NAMES",
-                                     PROGRAM_ROWS,
-                                     PROGRAM_COUNT,
-                                     PROGRAM_NAMES);
+    return d_internal_argv_programs("PROGRAM_NAMES",
+                                    PROGRAM_ROWS,
+                                    PROGRAM_COUNT,
+                                    PROGRAM_NAMES);
 }
 
 
@@ -4415,7 +4415,7 @@ d_tests_arg_argv_program_names(void)
  *         they were.
  */
 static bool
-d_tests_arg_argv_program_refused(void)
+d_internal_argv_program_refused(void)
 {
     struct dj_arg_buffer      name = D_ARG_BUFFER_INIT;
     const struct dj_pack_text line = d_pack_text_from_cstr("prog a");
@@ -4436,9 +4436,9 @@ d_tests_arg_argv_program_refused(void)
           (rest.data == kept.data)                                       &&
           (rest.length == kept.length) );
 
-    return d_tests_arg_argv_held(held,
-                                 "a program's name without a buffer, a "
-                                 "span or a line");
+    return d_internal_argv_held(held,
+                                "a program's name without a buffer, a "
+                                "span or a line");
 }
 
 /**
@@ -4449,7 +4449,7 @@ d_tests_arg_argv_program_refused(void)
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_argv_program_kept(void)
+d_internal_argv_program_kept(void)
 {
     // LINE
     //   constant: a line whose first word names no file.
@@ -4490,9 +4490,9 @@ d_tests_arg_argv_program_kept(void)
 
     d_arg_buffer_release(&name);
 
-    return d_tests_arg_argv_held(held,
-                                 "an empty line, a blank one, and a name "
-                                 "appended");
+    return d_internal_argv_held(held,
+                                "an empty line, a blank one, and a name "
+                                "appended");
 }
 
 /*
@@ -4509,8 +4509,8 @@ and what it keeps.
 bool
 d_tests_arg_argv_program_refusals(void)
 {
-    const bool refused = d_tests_arg_argv_program_refused();
-    const bool kept    = d_tests_arg_argv_program_kept();
+    const bool refused = d_internal_argv_program_refused();
+    const bool kept    = d_internal_argv_program_kept();
 
     return ( (refused) &&
              (kept) );
@@ -4598,10 +4598,10 @@ d_tests_arg_argv_response_read
 bool
 d_tests_arg_argv_response_read(void)
 {
-    return d_tests_arg_argv_reads("RESPONSE_READ",
-                                  READ_ROWS,
-                                  READ_COUNT,
-                                  RESPONSE_READ);
+    return d_internal_argv_reads("RESPONSE_READ",
+                                 READ_ROWS,
+                                 READ_COUNT,
+                                 RESPONSE_READ);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4668,10 +4668,10 @@ expands them.
 bool
 d_tests_arg_argv_response_expand_gnu(void)
 {
-    return d_tests_arg_argv_expands("RESPONSE_EXPAND_GNU",
-                                    EXPAND_GNU_ROWS,
-                                    EXPAND_GNU_COUNT,
-                                    RESPONSE_EXPAND_GNU);
+    return d_internal_argv_expands("RESPONSE_EXPAND_GNU",
+                                   EXPAND_GNU_ROWS,
+                                   EXPAND_GNU_COUNT,
+                                   RESPONSE_EXPAND_GNU);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4741,10 +4741,10 @@ LLVM's ExpansionContext expands them for clang-cl.
 bool
 d_tests_arg_argv_response_expand_windows(void)
 {
-    return d_tests_arg_argv_expands("RESPONSE_EXPAND_WINDOWS",
-                                    EXPAND_WINDOWS_ROWS,
-                                    EXPAND_WINDOWS_COUNT,
-                                    RESPONSE_EXPAND_WINDOWS);
+    return d_internal_argv_expands("RESPONSE_EXPAND_WINDOWS",
+                                   EXPAND_WINDOWS_ROWS,
+                                   EXPAND_WINDOWS_COUNT,
+                                   RESPONSE_EXPAND_WINDOWS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4821,10 +4821,10 @@ d_tests_arg_argv_response_expand_own
 bool
 d_tests_arg_argv_response_expand_own(void)
 {
-    return d_tests_arg_argv_own_expands("RESPONSE_EXPAND_OWN",
-                                        EXPAND_OWN_ROWS,
-                                        EXPAND_OWN_COUNT,
-                                        RESPONSE_EXPAND_OWN);
+    return d_internal_argv_own_expands("RESPONSE_EXPAND_OWN",
+                                       EXPAND_OWN_ROWS,
+                                       EXPAND_OWN_COUNT,
+                                       RESPONSE_EXPAND_OWN);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4886,10 +4886,10 @@ otherwise than main's: d_arg_parser_parse_args and d_arg_parser_parse_line.
 bool
 d_tests_arg_argv_response_expand_entries(void)
 {
-    return d_tests_arg_argv_entries("RESPONSE_EXPAND_ENTRIES",
-                                    ENTRY_ROWS,
-                                    ENTRY_COUNT,
-                                    RESPONSE_EXPAND_ENTRIES);
+    return d_internal_argv_entries("RESPONSE_EXPAND_ENTRIES",
+                                   ENTRY_ROWS,
+                                   ENTRY_COUNT,
+                                   RESPONSE_EXPAND_ENTRIES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4910,7 +4910,7 @@ d_tests_arg_argv_response_expand_entries(void)
  *         description as they were.
  */
 static bool
-d_tests_arg_argv_response_refused(void)
+d_internal_argv_response_refused(void)
 {
     struct dj_arg_string_list words = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error = D_ARG_BUFFER_INIT;
@@ -4934,9 +4934,9 @@ d_tests_arg_argv_response_refused(void)
           (words.count == 0u)                                             &&
           (error.length == 0u) );
 
-    return d_tests_arg_argv_held(held,
-                                 "reading without a path or a list, or by "
-                                 "rules that are none");
+    return d_internal_argv_held(held,
+                                "reading without a path or a list, or by "
+                                "rules that are none");
 }
 
 /**
@@ -4948,7 +4948,7 @@ d_tests_arg_argv_response_refused(void)
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_argv_response_kept(void)
+d_internal_argv_response_kept(void)
 {
     struct dj_arg_string_list words   = D_ARG_LIST_INIT;
     struct dj_arg_buffer      error   = D_ARG_BUFFER_INIT;
@@ -5001,9 +5001,9 @@ d_tests_arg_argv_response_kept(void)
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_tests_arg_argv_held(held,
-                                 "files that cannot be read or break their "
-                                 "rules, and words appended");
+    return d_internal_argv_held(held,
+                                "files that cannot be read or break their "
+                                "rules, and words appended");
 }
 
 /**
@@ -5015,7 +5015,7 @@ d_tests_arg_argv_response_kept(void)
  * @return whether the file was read to each of its words.
  */
 static bool
-d_tests_arg_argv_response_whole(
+d_internal_argv_response_whole(
     int    _quoting,
     size_t _count
 )
@@ -5057,7 +5057,7 @@ d_tests_arg_argv_response_whole(
  * @return whether the file was made, and each set of rules read all of it.
  */
 static bool
-d_tests_arg_argv_response_long(
+d_internal_argv_response_long(
     struct dj_tests_arg_files* _scratch
 )
 {
@@ -5098,12 +5098,12 @@ d_tests_arg_argv_response_long(
     for (size_t index = 0u; index < (sizeof(RULES) / sizeof(RULES[0])); ++index)
     {
         held = ( (held) &&
-                 (d_tests_arg_argv_response_whole(RULES[index],
-                                                  (size_t)LONG_WORDS)) );
+                 (d_internal_argv_response_whole(RULES[index],
+                                                 (size_t)LONG_WORDS)) );
     }
 
-    return d_tests_arg_argv_held(held,
-                                 "a file longer than a read, read whole");
+    return d_internal_argv_held(held,
+                                "a file longer than a read, read whole");
 }
 
 /**
@@ -5115,7 +5115,7 @@ d_tests_arg_argv_response_long(
  * @return whether the parser's switch and rules are those.
  */
 static bool
-d_tests_arg_argv_response_state(
+d_internal_argv_response_state(
     const struct dj_arg_parser* _parser,
     bool                        _enabled,
     int                         _quoting
@@ -5136,7 +5136,7 @@ d_tests_arg_argv_response_state(
  * @return whether the parser held each setting, and parsed as it said.
  */
 static bool
-d_tests_arg_argv_response_switch(void)
+d_internal_argv_response_switch(void)
 {
     // ARGS
     //   constant: the arguments parsed with response files off.
@@ -5145,26 +5145,26 @@ d_tests_arg_argv_response_switch(void)
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
     const bool                   first =
-        d_tests_arg_argv_response_state(&run.parser,
-                                        false,
-                                        (int)D_ARG_QUOTING_NATIVE_RESPONSE);
+        d_internal_argv_response_state(&run.parser,
+                                       false,
+                                       (int)D_ARG_QUOTING_NATIVE_RESPONSE);
 
     d_arg_parser_set_response_files(&run.parser,
                                     true,
                                     (int)D_ARG_QUOTING_CLI11);
 
-    const bool on = d_tests_arg_argv_response_state(&run.parser,
-                                                    true,
-                                                    (int)D_ARG_QUOTING_CLI11);
+    const bool on = d_internal_argv_response_state(&run.parser,
+                                                   true,
+                                                   (int)D_ARG_QUOTING_CLI11);
 
     d_arg_parser_set_response_files(&run.parser,
                                     true,
                                     (int)D_ARG_QUOTING_GNU + 1);
 
     const bool unknown =
-        d_tests_arg_argv_response_state(&run.parser,
-                                        true,
-                                        (int)D_ARG_QUOTING_CLI11);
+        d_internal_argv_response_state(&run.parser,
+                                       true,
+                                       (int)D_ARG_QUOTING_CLI11);
 
     d_arg_parser_set_response_files(&run.parser,
                                     false,
@@ -5175,21 +5175,21 @@ d_tests_arg_argv_response_switch(void)
     d_arg_command_set_allow_extras(app,
                                    (int)D_ARG_EXTRAS_CAPTURE);
 
-    const bool off  = d_tests_arg_argv_response_state(&run.parser,
-                                                      false,
-                                                      (int)D_ARG_QUOTING_POSIX);
+    const bool off  = d_internal_argv_response_state(&run.parser,
+                                                     false,
+                                                     (int)D_ARG_QUOTING_POSIX);
     const bool kept = d_tests_arg_expect(&run,
                                          ARGS,
                                          1u,
                                          "cmd app n=1 miss=[@simple.rsp] "
                                          "subs=[] order=[]\n");
 
-    return d_tests_arg_argv_held(( (first)    &&
-                                   (on)       &&
-                                   (unknown)  &&
-                                   (off)      &&
-                                   (kept) ),
-                                 "the parser's switch for response files");
+    return d_internal_argv_held(( (first)    &&
+                                  (on)       &&
+                                  (unknown)  &&
+                                  (off)      &&
+                                  (kept) ),
+                                "the parser's switch for response files");
 }
 
 /*
@@ -5212,18 +5212,18 @@ d_tests_arg_argv_response_refusals(void)
     struct dj_tests_arg_files scratch = { 0 };
     const bool                entered = d_tests_arg_files_enter(&scratch);
     const bool                made    = ( (entered) &&
-                                          (d_tests_arg_argv_responses(
+                                          (d_internal_argv_responses(
                                                &scratch,
                                                USE_REFUSALS)) );
-    const bool                refused = d_tests_arg_argv_response_refused();
+    const bool                refused = d_internal_argv_response_refused();
     const bool                kept    = ( (made) &&
-                                          (d_tests_arg_argv_response_kept()) );
+                                          (d_internal_argv_response_kept()) );
     const bool                whole   = ( (entered) &&
-                                          (d_tests_arg_argv_response_long(
+                                          (d_internal_argv_response_long(
                                                &scratch)) );
     const bool                toggled =
         ( (made) &&
-          (d_tests_arg_argv_response_switch()) );
+          (d_internal_argv_response_switch()) );
 
     d_tests_arg_files_leave(&scratch);
 
@@ -5251,7 +5251,7 @@ d_tests_arg_argv_response_refusals(void)
  * @return whether the storage was had and the text converted.
  */
 static bool
-d_tests_arg_argv_wide_row(
+d_internal_argv_wide_row(
     struct dj_arg_buffer*                _out,
     const struct dj_tests_arg_argv_wide* _row
 )
@@ -5297,8 +5297,8 @@ d_tests_arg_argv_wide_row(
     d_arg_buffer_release(&text);
     free(exact);
 
-    return d_tests_arg_argv_held((status == D_ARG_OK),
-                                 _row->tag);
+    return d_internal_argv_held((status == D_ARG_OK),
+                                _row->tag);
 }
 
 /**
@@ -5309,7 +5309,7 @@ d_tests_arg_argv_wide_row(
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_argv_wide_kept(void)
+d_internal_argv_wide_kept(void)
 {
     // TEXT
     //   constant: wide text, `ab`.
@@ -5338,9 +5338,9 @@ d_tests_arg_argv_wide_kept(void)
 
     d_arg_buffer_release(&out);
 
-    return d_tests_arg_argv_held(held,
-                                 "converting without a buffer or text, and "
-                                 "appended");
+    return d_internal_argv_held(held,
+                                "converting without a buffer or text, and "
+                                "appended");
 }
 
 /*
@@ -5372,8 +5372,8 @@ d_tests_arg_argv_wide_text(void)
     // each row of the build's table
     for (size_t index = 0u; index < count; ++index)
     {
-        held = ( (d_tests_arg_argv_wide_row(&written,
-                                            &rows[index])) &&
+        held = ( (d_internal_argv_wide_row(&written,
+                                           &rows[index])) &&
                  (held) );
     }
 
@@ -5387,7 +5387,7 @@ d_tests_arg_argv_wide_text(void)
                                                   d_arg_buffer_text(&written),
                                                   expected);
     const bool        kept     = ( (written.failed == 0) &&
-                                   (d_tests_arg_argv_wide_kept()) );
+                                   (d_internal_argv_wide_kept()) );
 
     d_arg_buffer_release(&written);
 
@@ -5414,7 +5414,7 @@ d_tests_arg_argv_wide_text(void)
  * @param[in]     _count  how many.
  */
 static void
-d_tests_arg_argv_units(
+d_internal_argv_units(
     struct dj_arg_buffer* _out,
     const wchar_t*        _units,
     size_t                _count
@@ -5451,7 +5451,7 @@ d_tests_arg_argv_units(
  *         expected, and every unit kept its mark.
  */
 static bool
-d_tests_arg_argv_untouched(
+d_internal_argv_untouched(
     const char* _text,
     size_t      _length,
     size_t      _capacity,
@@ -5515,7 +5515,7 @@ d_tests_arg_argv_untouched(
  *         wrote nothing.
  */
 static bool
-d_tests_arg_argv_utf8_units(
+d_internal_argv_utf8_units(
     struct dj_arg_buffer* _out,
     const char*           _text,
     size_t                _length,
@@ -5538,9 +5538,9 @@ d_tests_arg_argv_utf8_units(
                                    : D_ARG_ERROR_OUT_OF_MEMORY;
     struct dj_arg_buffer back    = D_ARG_BUFFER_INIT;
 
-    d_tests_arg_argv_units(_out,
-                           units,
-                           (status == D_ARG_OK) ? written : 0u);
+    d_internal_argv_units(_out,
+                          units,
+                          (status == D_ARG_OK) ? written : 0u);
 
     // the units, as UTF-8 again, are the bytes they came from
     const bool returned =
@@ -5555,11 +5555,11 @@ d_tests_arg_argv_utf8_units(
                     _text,
                     _length) == 0) ) );
     const bool short_kept = ( (_needed == 0u) ||
-                              (d_tests_arg_argv_untouched(_text,
-                                                          _length,
-                                                          _needed - 1u,
-                                                          D_ARG_OK,
-                                                          _needed)) );
+                              (d_internal_argv_untouched(_text,
+                                                         _length,
+                                                         _needed - 1u,
+                                                         D_ARG_OK,
+                                                         _needed)) );
 
     d_arg_buffer_release(&back);
     free(units);
@@ -5580,7 +5580,7 @@ d_tests_arg_argv_utf8_units(
  *         conversion refused it again without a unit or the count written.
  */
 static bool
-d_tests_arg_argv_utf8_refused(
+d_internal_argv_utf8_refused(
     struct dj_arg_buffer* _out,
     const char*           _text,
     size_t                _length,
@@ -5591,11 +5591,11 @@ d_tests_arg_argv_utf8_refused(
                                    "refused");
 
     return ( (_measured == D_ARG_ERROR_CONVERSION) &&
-             (d_tests_arg_argv_untouched(_text,
-                                         _length,
-                                         _length + 1u,
-                                         D_ARG_ERROR_CONVERSION,
-                                         (size_t)-1)) );
+             (d_internal_argv_untouched(_text,
+                                        _length,
+                                        _length + 1u,
+                                        D_ARG_ERROR_CONVERSION,
+                                        (size_t)-1)) );
 }
 
 /**
@@ -5606,11 +5606,11 @@ d_tests_arg_argv_utf8_refused(
  * @param[in,out] _out  the transcript.
  * @param[in]     _row  the row.
  * @return whether the storage was had, text measured was converted as
- *         d_tests_arg_argv_utf8_units checks, and text refused was refused
+ *         d_internal_argv_utf8_units checks, and text refused was refused
  *         again, given room, without a unit or the count written.
  */
 static bool
-d_tests_arg_argv_utf8_row(
+d_internal_argv_utf8_row(
     struct dj_arg_buffer*                _out,
     const struct dj_tests_arg_argv_utf8* _row
 )
@@ -5618,9 +5618,9 @@ d_tests_arg_argv_utf8_row(
     const unsigned char* const bytes    = (const unsigned char*)_row->text;
     bool                       had      = false;
     char* const                exact    =
-        d_tests_arg_argv_exact(d_pack_text_from_span(_row->text,
-                                                     _row->length),
-                               &had);
+        d_internal_argv_exact(d_pack_text_from_span(_row->text,
+                                                    _row->length),
+                              &had);
     size_t                     needed   = 0u;
     const int                  measured = d_arg_wide_from_utf8(exact,
                                                                _row->length,
@@ -5645,22 +5645,22 @@ d_tests_arg_argv_utf8_row(
 
     // text measured converted, text refused refused again
     const bool held = (measured == D_ARG_OK)
-                      ? d_tests_arg_argv_utf8_units(_out,
-                                                    exact,
-                                                    _row->length,
-                                                    needed)
-                      : d_tests_arg_argv_utf8_refused(_out,
-                                                      exact,
-                                                      _row->length,
-                                                      measured);
+                      ? d_internal_argv_utf8_units(_out,
+                                                   exact,
+                                                   _row->length,
+                                                   needed)
+                      : d_internal_argv_utf8_refused(_out,
+                                                     exact,
+                                                     _row->length,
+                                                     measured);
 
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
     free(exact);
 
-    return d_tests_arg_argv_held(( (had) &&
-                                   (held) ),
-                                 _row->tag);
+    return d_internal_argv_held(( (had) &&
+                                  (held) ),
+                                _row->tag);
 }
 
 /**
@@ -5671,7 +5671,7 @@ d_tests_arg_argv_utf8_row(
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_argv_wide_back_kept(void)
+d_internal_argv_wide_back_kept(void)
 {
     wchar_t    room[2] = { L'x', L'x' };
     size_t     needed  = 7u;
@@ -5701,9 +5701,9 @@ d_tests_arg_argv_wide_back_kept(void)
                                 &needed) == D_ARG_OK)                  &&
           (needed == 0u) );
 
-    return d_tests_arg_argv_held(held,
-                                 "converting without a count, text or room, "
-                                 "and converting no text");
+    return d_internal_argv_held(held,
+                                "converting without a count, text or room, "
+                                "and converting no text");
 }
 
 /*
@@ -5732,8 +5732,8 @@ d_tests_arg_argv_wide_back(void)
     // each row
     for (size_t index = 0u; index < WIDE_BACK_COUNT; ++index)
     {
-        held = ( (d_tests_arg_argv_utf8_row(&written,
-                                            &WIDE_BACK_ROWS[index])) &&
+        held = ( (d_internal_argv_utf8_row(&written,
+                                           &WIDE_BACK_ROWS[index])) &&
                  (held) );
     }
 
@@ -5747,7 +5747,7 @@ d_tests_arg_argv_wide_back(void)
                                                   d_arg_buffer_text(&written),
                                                   expected);
     const bool        kept     = ( (written.failed == 0) &&
-                                   (d_tests_arg_argv_wide_back_kept()) );
+                                   (d_internal_argv_wide_back_kept()) );
 
     d_arg_buffer_release(&written);
 
@@ -5774,7 +5774,7 @@ d_tests_arg_argv_wide_back(void)
  * @return the root; NULL when the run could not be made, which fails it.
  */
 static struct dj_arg_command*
-d_tests_arg_argv_wide_begin(
+d_internal_argv_wide_begin(
     struct dj_tests_arg_run* _run
 )
 {
@@ -5801,7 +5801,7 @@ d_tests_arg_argv_wide_begin(
  * @return whether the run was made and its report kept.
  */
 static bool
-d_tests_arg_argv_wide_record(
+d_internal_argv_wide_record(
     struct dj_arg_buffer*    _out,
     const char*              _line,
     struct dj_tests_arg_run* _run,
@@ -5832,7 +5832,7 @@ d_tests_arg_argv_wide_record(
  * @return whether the parse ran and kept the program's name.
  */
 static bool
-d_tests_arg_argv_wide_args(
+d_internal_argv_wide_args(
     struct dj_arg_buffer* _out
 )
 {
@@ -5849,7 +5849,7 @@ d_tests_arg_argv_wide_args(
                                "\xf0\x9f\x98\x80]\n";
 
     struct dj_tests_arg_run      run    = { 0 };
-    struct dj_arg_command* const app    = d_tests_arg_argv_wide_begin(&run);
+    struct dj_arg_command* const app    = d_internal_argv_wide_begin(&run);
     const int                    status = d_arg_parser_parse_wide(&run.parser,
                                                                   5,
                                                                   ARGS);
@@ -5857,15 +5857,15 @@ d_tests_arg_argv_wide_args(
         ( (run.parser.program != NULL)   &&
           (strcmp(run.parser.program,
                   "prog") == 0) );
-    const bool                   held   = d_tests_arg_argv_wide_record(_out,
-                                                                       LINE,
-                                                                       &run,
-                                                                       status);
+    const bool                   held   = d_internal_argv_wide_record(_out,
+                                                                      LINE,
+                                                                      &run,
+                                                                      status);
 
-    return d_tests_arg_argv_held(( (app != NULL)  &&
-                                   (named)        &&
-                                   (held) ),
-                                 "V01");
+    return d_internal_argv_held(( (app != NULL)  &&
+                                  (named)        &&
+                                  (held) ),
+                                "V01");
 }
 
 /**
@@ -5881,7 +5881,7 @@ d_tests_arg_argv_wide_args(
  * @return whether the parse ran and the line was converted.
  */
 static bool
-d_tests_arg_argv_wide_line(
+d_internal_argv_wide_line(
     struct dj_arg_buffer* _out,
     const char*           _tag,
     const wchar_t*        _line,
@@ -5889,7 +5889,7 @@ d_tests_arg_argv_wide_line(
 )
 {
     struct dj_tests_arg_run      run    = { 0 };
-    struct dj_arg_command* const app    = d_tests_arg_argv_wide_begin(&run);
+    struct dj_arg_command* const app    = d_internal_argv_wide_begin(&run);
     const int                    status =
         d_arg_parser_parse_line_wide(&run.parser,
                                      _line,
@@ -5909,22 +5909,22 @@ d_tests_arg_argv_wide_line(
     (void)d_arg_buffer_append_cstr(&line,
                                    "]\n");
 
-    const bool held = d_tests_arg_argv_wide_record(_out,
-                                                   (line.data != NULL)
-                                                   ? line.data
-                                                   : "",
-                                                   &run,
-                                                   status);
+    const bool held = d_internal_argv_wide_record(_out,
+                                                  (line.data != NULL)
+                                                  ? line.data
+                                                  : "",
+                                                  &run,
+                                                  status);
     const bool kept = ( (made == D_ARG_OK) &&
                         (line.failed == 0) );
 
     d_arg_buffer_release(&line);
     d_arg_buffer_release(&utf8);
 
-    return d_tests_arg_argv_held(( (app != NULL)  &&
-                                   (held)         &&
-                                   (kept) ),
-                                 _tag);
+    return d_internal_argv_held(( (app != NULL)  &&
+                                  (held)         &&
+                                  (kept) ),
+                                _tag);
 }
 
 /**
@@ -5937,7 +5937,7 @@ d_tests_arg_argv_wide_line(
  * @return whether every parse ran.
  */
 static bool
-d_tests_arg_argv_wide_lines(
+d_internal_argv_wide_lines(
     struct dj_arg_buffer* _out
 )
 {
@@ -5948,21 +5948,21 @@ d_tests_arg_argv_wide_lines(
     static const wchar_t V03[] = L"prog --name \"\\q\" x";
     static const wchar_t V04[] = L"prog --name a\0b \"c\\0d\"";
 
-    const bool wide    = d_tests_arg_argv_wide_line(_out,
-                                                    "V02",
-                                                    V02,
-                                                    (sizeof V02 /
-                                                     sizeof V02[0]) - 1u);
-    const bool escaped = d_tests_arg_argv_wide_line(_out,
-                                                    "V03",
-                                                    V03,
-                                                    (sizeof V03 /
-                                                     sizeof V03[0]) - 1u);
-    const bool nul     = d_tests_arg_argv_wide_line(_out,
-                                                    "V04",
-                                                    V04,
-                                                    (sizeof V04 /
-                                                     sizeof V04[0]) - 1u);
+    const bool wide    = d_internal_argv_wide_line(_out,
+                                                   "V02",
+                                                   V02,
+                                                   (sizeof V02 /
+                                                    sizeof V02[0]) - 1u);
+    const bool escaped = d_internal_argv_wide_line(_out,
+                                                   "V03",
+                                                   V03,
+                                                   (sizeof V03 /
+                                                    sizeof V03[0]) - 1u);
+    const bool nul     = d_internal_argv_wide_line(_out,
+                                                   "V04",
+                                                   V04,
+                                                   (sizeof V04 /
+                                                    sizeof V04[0]) - 1u);
 
     return ( (wide)     &&
              (escaped)  &&
@@ -5976,7 +5976,7 @@ d_tests_arg_argv_wide_lines(
  * @return whether the two parses reported the same.
  */
 static bool
-d_tests_arg_argv_wide_repaired(void)
+d_internal_argv_wide_repaired(void)
 {
     // BROKEN
     //   constant: an argument whose first unit is an unpaired surrogate.
@@ -5993,8 +5993,8 @@ d_tests_arg_argv_wide_repaired(void)
 
     struct dj_tests_arg_run      wide  = { 0 };
     struct dj_tests_arg_run      utf8  = { 0 };
-    struct dj_arg_command* const first = d_tests_arg_argv_wide_begin(&wide);
-    struct dj_arg_command* const again = d_tests_arg_argv_wide_begin(&utf8);
+    struct dj_arg_command* const first = d_internal_argv_wide_begin(&wide);
+    struct dj_arg_command* const again = d_internal_argv_wide_begin(&utf8);
 
     d_tests_arg_record(&wide,
                        d_arg_parser_parse_wide(&wide.parser,
@@ -6014,9 +6014,9 @@ d_tests_arg_argv_wide_repaired(void)
     d_tests_arg_end(&wide);
     d_tests_arg_end(&utf8);
 
-    return d_tests_arg_argv_held(held,
-                                 "an unpaired surrogate among the "
-                                 "arguments");
+    return d_internal_argv_held(held,
+                                "an unpaired surrogate among the "
+                                "arguments");
 }
 
 /**
@@ -6030,7 +6030,7 @@ d_tests_arg_argv_wide_repaired(void)
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_argv_wide_refusals(
+d_internal_argv_wide_refusals(
     struct dj_tests_arg_run* _run
 )
 {
@@ -6092,7 +6092,7 @@ d_tests_arg_argv_wide_refusals(
  * @return whether every call came to that.
  */
 static bool
-d_tests_arg_argv_wide_refused(void)
+d_internal_argv_wide_refused(void)
 {
     // ALONE
     //   constant: the program's name, and no argument after it.
@@ -6103,8 +6103,7 @@ d_tests_arg_argv_wide_refused(void)
     const int                    alone    = d_arg_parser_parse_wide(&run.parser,
                                                                     1,
                                                                     ALONE);
-    const bool                   refused  =
-        d_tests_arg_argv_wide_refusals(&run);
+    const bool                   refused  = d_internal_argv_wide_refusals(&run);
     const bool                   kept     =
         ( (run.parser.program != NULL)   &&
           (strcmp(run.parser.program,
@@ -6128,8 +6127,8 @@ d_tests_arg_argv_wide_refused(void)
 
     d_tests_arg_end(&run);
 
-    return d_tests_arg_argv_held(held,
-                                 "wide parses refused, and none given");
+    return d_internal_argv_held(held,
+                                "wide parses refused, and none given");
 }
 
 #if (D_ENV_ARG_PARSER_COMMAND_LINE == D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS)
@@ -6142,7 +6141,7 @@ d_tests_arg_argv_wide_refused(void)
  * @return whether every byte is below 0x80.
  */
 static bool
-d_tests_arg_argv_wide_ascii(
+d_internal_argv_wide_ascii(
     const char* _text
 )
 {
@@ -6168,7 +6167,7 @@ d_tests_arg_argv_wide_ascii(
  * @return whether they are.
  */
 static bool
-d_tests_arg_argv_wide_runtime(
+d_internal_argv_wide_runtime(
     char* const* _got,
     size_t       _count
 )
@@ -6180,7 +6179,7 @@ d_tests_arg_argv_wide_runtime(
     for (size_t index = 0u; ( (held) &&
                               (index < _count) ); ++index)
     {
-        held = ( (!d_tests_arg_argv_wide_ascii(__argv[index])) ||
+        held = ( (!d_internal_argv_wide_ascii(__argv[index])) ||
                  (strcmp(_got[index],
                          __argv[index]) == 0) );
     }
@@ -6199,7 +6198,7 @@ d_tests_arg_argv_wide_runtime(
  * @return true.
  */
 static bool
-d_tests_arg_argv_wide_runtime(
+d_internal_argv_wide_runtime(
     char* const* _got,
     size_t       _count
 )
@@ -6222,7 +6221,7 @@ d_tests_arg_argv_wide_runtime(
  * @return whether each call returned the `argv` it was given.
  */
 static bool
-d_tests_arg_argv_wide_untouched(
+d_internal_argv_wide_untouched(
     struct dj_tests_arg_run* _run,
     char**                   _full
 )
@@ -6248,12 +6247,12 @@ d_tests_arg_argv_wide_untouched(
  *        process's wide command line, as copies the parser keeps, ending in
  *        a NULL within their storage, each the runtime's own argument; for
  *        every other count, and everywhere else, `argv` itself, as the
- *        calls d_tests_arg_argv_wide_untouched makes give it.
+ *        calls d_internal_argv_wide_untouched makes give it.
  *
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_argv_wide_ensured(void)
+d_internal_argv_wide_ensured(void)
 {
     // ENSURE_MAX
     //   constant: the most arguments tried, past the suite's own.
@@ -6288,8 +6287,8 @@ d_tests_arg_argv_wide_ensured(void)
             held = ( ( (got[count] == NULL)                     &&
                        (run.parser.utf8_argv.count == count)    &&
                        (run.parser.utf8_argv.capacity > count)  &&
-                       (d_tests_arg_argv_wide_runtime(got,
-                                                      count)) ) &&
+                       (d_internal_argv_wide_runtime(got,
+                                                     count)) ) &&
                      (held) );
         }
 
@@ -6299,12 +6298,12 @@ d_tests_arg_argv_wide_ensured(void)
     held = ( (held)                                &&
              (begun)                               &&
              (recovered == ((windows) ? 1u : 0u))  &&
-             (d_tests_arg_argv_wide_untouched(&run,
-                                              fake)) );
+             (d_internal_argv_wide_untouched(&run,
+                                             fake)) );
     d_tests_arg_end(&run);
 
-    return d_tests_arg_argv_held(held,
-                                 "main's arguments recovered in UTF-8");
+    return d_internal_argv_held(held,
+                                "main's arguments recovered in UTF-8");
 }
 
 /*
@@ -6330,16 +6329,16 @@ bool
 d_tests_arg_argv_wide_parse(void)
 {
     struct dj_arg_buffer written  = D_ARG_BUFFER_INIT;
-    const bool           args     = d_tests_arg_argv_wide_args(&written);
-    const bool           lines    = d_tests_arg_argv_wide_lines(&written);
+    const bool           args     = d_internal_argv_wide_args(&written);
+    const bool           lines    = d_internal_argv_wide_lines(&written);
     const bool           same     = d_tests_arg_same("WIDE_PARSE",
                                                      d_arg_buffer_text(
                                                          &written),
                                                      WIDE_PARSE);
     const bool           kept     = (written.failed == 0);
-    const bool           repaired = d_tests_arg_argv_wide_repaired();
-    const bool           refused  = d_tests_arg_argv_wide_refused();
-    const bool           ensured  = d_tests_arg_argv_wide_ensured();
+    const bool           repaired = d_internal_argv_wide_repaired();
+    const bool           refused  = d_internal_argv_wide_refused();
+    const bool           ensured  = d_internal_argv_wide_ensured();
 
     d_arg_buffer_release(&written);
 

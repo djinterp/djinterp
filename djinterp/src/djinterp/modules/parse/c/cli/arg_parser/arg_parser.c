@@ -50,7 +50,7 @@
 D_STATIC
 D_FORMAT_PRINTF(1, 0)
 char*
-d_arg_internal_parser_message(
+d_internal_parser_message(
     const char* _format,
     va_list     _arguments
 );
@@ -74,7 +74,7 @@ d_arg_internal_parser_message(
 D_STATIC
 D_FORMAT_PRINTF(4, 0)
 int
-d_arg_internal_parser_vfail(
+d_internal_parser_vfail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -93,7 +93,7 @@ d_arg_internal_parser_vfail(
  */
 D_STATIC
 struct dj_arg_parser*
-d_arg_internal_parser_for(
+d_internal_parser_for(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
 )
@@ -104,13 +104,13 @@ d_arg_internal_parser_for(
 }
 
 /*
-d_arg_internal_parser_message
+d_internal_parser_message
   A failure's message, formatted onto the heap: NULL for no format - the status
 then speaks for itself - or for one that could not be expanded.
 */
 D_STATIC
 char*
-d_arg_internal_parser_message(
+d_internal_parser_message(
     const char* _format,
     va_list     _arguments
 )
@@ -158,7 +158,7 @@ d_arg_internal_parser_message(
  */
 D_STATIC
 void
-d_arg_internal_parser_store(
+d_internal_parser_store(
     struct dj_arg_error*         _report,
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
@@ -181,13 +181,13 @@ d_arg_internal_parser_store(
 }
 
 /*
-d_arg_internal_parser_vfail
+d_internal_parser_vfail
   A failure of the parse, recorded in place of whatever the parser's error held;
 with no parser to record in, only the status stands.
 */
 D_STATIC
 int
-d_arg_internal_parser_vfail(
+d_internal_parser_vfail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -195,8 +195,8 @@ d_arg_internal_parser_vfail(
     va_list                      _arguments
 )
 {
-    struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                   _option);
+    struct dj_arg_parser* const parser = d_internal_parser_for(_command,
+                                                               _option);
 
     // nowhere to record it
     if (!parser)
@@ -204,12 +204,12 @@ d_arg_internal_parser_vfail(
         return _status;
     }
 
-    d_arg_internal_parser_store(&parser->error,
-                                _command,
-                                _option,
-                                _status,
-                                d_arg_internal_parser_message(_format,
-                                                              _arguments));
+    d_internal_parser_store(&parser->error,
+                            _command,
+                            _option,
+                            _status,
+                            d_internal_parser_message(_format,
+                                                      _arguments));
 
     return _status;
 }
@@ -227,8 +227,8 @@ d_arg_internal_fail_definition(
     ...
 )
 {
-    struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                   _option);
+    struct dj_arg_parser* const parser = d_internal_parser_for(_command,
+                                                               _option);
 
     // nowhere to record it, or the first is kept
     if ( (!parser) ||
@@ -241,12 +241,12 @@ d_arg_internal_fail_definition(
 
     va_start(arguments,
              _format);
-    d_arg_internal_parser_store(&parser->definition,
-                                _command,
-                                _option,
-                                _status,
-                                d_arg_internal_parser_message(_format,
-                                                              arguments));
+    d_internal_parser_store(&parser->definition,
+                            _command,
+                            _option,
+                            _status,
+                            d_internal_parser_message(_format,
+                                                      arguments));
     va_end(arguments);
 
     return _status;
@@ -254,7 +254,7 @@ d_arg_internal_fail_definition(
 
 /*
 d_arg_internal_fail
-  Packs its variable arguments into a va_list for d_arg_internal_parser_vfail,
+  Packs its variable arguments into a va_list for d_internal_parser_vfail,
 which does the work.
 */
 int
@@ -271,11 +271,11 @@ d_arg_internal_fail(
     va_start(arguments,
              _format);
 
-    const int status = d_arg_internal_parser_vfail(_command,
-                                                   _option,
-                                                   _status,
-                                                   _format,
-                                                   arguments);
+    const int status = d_internal_parser_vfail(_command,
+                                               _option,
+                                               _status,
+                                               _format,
+                                               arguments);
 
     va_end(arguments);
 
@@ -296,8 +296,8 @@ d_arg_internal_fail_adopt(
     char*                        _message
 )
 {
-    struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                   _option);
+    struct dj_arg_parser* const parser = d_internal_parser_for(_command,
+                                                               _option);
     const bool                  lost   =
         ( (!_message) &&
           ( (_status == (int)D_ARG_CALL_FOR_VERSION) ||
@@ -314,11 +314,11 @@ d_arg_internal_fail_adopt(
         return status;
     }
 
-    d_arg_internal_parser_store(&parser->error,
-                                _command,
-                                _option,
-                                status,
-                                _message);
+    d_internal_parser_store(&parser->error,
+                            _command,
+                            _option,
+                            status,
+                            _message);
 
     return status;
 }
@@ -607,7 +607,7 @@ d_arg_parser_clear(
  */
 D_STATIC
 void
-d_arg_internal_command_request(
+d_internal_command_request(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _out
@@ -661,7 +661,7 @@ d_arg_internal_command_request(
  */
 D_STATIC
 void
-d_arg_internal_command_failure(
+d_internal_command_failure(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _err
@@ -725,16 +725,16 @@ d_arg_command_exit_to(
     if ( (_error->status >= (int)D_ARG_CALL_FOR_HELP) &&
          (_error->status <= (int)D_ARG_CALL_FOR_COMPLETION) )
     {
-        d_arg_internal_command_request(_command,
-                                       _error,
-                                       _out);
+        d_internal_command_request(_command,
+                                   _error,
+                                   _out);
     }
     else if ( (_error->status != (int)D_ARG_RUNTIME_ERROR) &&
               (_error->exit_code != (int)D_ARG_EXIT_SUCCESS) )
     {
-        d_arg_internal_command_failure(_command,
-                                       _error,
-                                       _err);
+        d_internal_command_failure(_command,
+                                   _error,
+                                   _err);
     }
 
     return _error->exit_code;
@@ -827,7 +827,7 @@ d_arg_parser_exit(
  */
 D_STATIC
 int
-d_arg_internal_parser_run_with(
+d_internal_parser_run_with(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _text
 )
@@ -885,7 +885,7 @@ d_arg_internal_parser_run_with(
  */
 D_STATIC
 int
-d_arg_internal_parser_emit(
+d_internal_parser_emit(
     struct dj_arg_buffer* _text,
     int                   _status,
     struct dj_pack_sink   _sink
@@ -935,18 +935,18 @@ d_arg_failure_simple(
     if ( (status == D_ARG_OK) &&
          (_command != NULL) )
     {
-        status = d_arg_internal_parser_run_with(_command,
-                                                &text);
+        status = d_internal_parser_run_with(_command,
+                                            &text);
     }
 
-    return d_arg_internal_parser_emit(&text,
-                                      status,
-                                      _sink);
+    return d_internal_parser_emit(&text,
+                                  status,
+                                  _sink);
 }
 
 /*
 d_arg_failure_help
-  The ERROR line goes out through d_arg_internal_parser_emit, and the help
+  The ERROR line goes out through d_internal_parser_emit, and the help
 follows only when that write succeeded and there is a command.
 */
 int
@@ -966,9 +966,9 @@ d_arg_failure_help(
                                 ? _error->status
                                 : (int)D_ARG_OK),
                             d_arg_error_message(_error));
-    const int            written = d_arg_internal_parser_emit(&text,
-                                                              status,
-                                                              _sink);
+    const int            written = d_internal_parser_emit(&text,
+                                                          status,
+                                                          _sink);
 
     (void)_context;
 
@@ -1005,11 +1005,11 @@ d_arg_command_fail(
     va_start(arguments,
              _format);
 
-    const int status = d_arg_internal_parser_vfail(_command,
-                                                   NULL,
-                                                   _status,
-                                                   _format,
-                                                   arguments);
+    const int status = d_internal_parser_vfail(_command,
+                                               NULL,
+                                               _status,
+                                               _format,
+                                               arguments);
 
     va_end(arguments);
 
@@ -1018,7 +1018,7 @@ d_arg_command_fail(
 
 /*
 d_arg_option_fail
-  No command goes to d_arg_internal_parser_vfail, which finds the parser through
+  No command goes to d_internal_parser_vfail, which finds the parser through
 the option.
 */
 int
@@ -1040,11 +1040,11 @@ d_arg_option_fail(
     va_start(arguments,
              _format);
 
-    const int status = d_arg_internal_parser_vfail(NULL,
-                                                   _option,
-                                                   _status,
-                                                   _format,
-                                                   arguments);
+    const int status = d_internal_parser_vfail(NULL,
+                                               _option,
+                                               _status,
+                                               _format,
+                                               arguments);
 
     va_end(arguments);
 
@@ -1071,11 +1071,11 @@ d_arg_command_fail_runtime(
     // recorded where there is a parser to record in
     if (_command->parser != NULL)
     {
-        d_arg_internal_parser_store(&_command->parser->error,
-                                    _command,
-                                    NULL,
-                                    (int)D_ARG_RUNTIME_ERROR,
-                                    NULL);
+        d_internal_parser_store(&_command->parser->error,
+                                _command,
+                                NULL,
+                                (int)D_ARG_RUNTIME_ERROR,
+                                NULL);
         _command->parser->error.exit_code = _exit_code;
     }
 

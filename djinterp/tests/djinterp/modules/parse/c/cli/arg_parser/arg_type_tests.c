@@ -665,7 +665,7 @@ static const char* const COLOR_NAMES[] =
  * for anything else.
  */
 static int
-d_tests_arg_type_convert_color(
+d_internal_type_convert_color(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -717,7 +717,7 @@ d_tests_arg_type_convert_color(
  * A color's name, written as the converter reads it.
  */
 static int
-d_tests_arg_type_format_color(
+d_internal_type_format_color(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -738,8 +738,8 @@ d_tests_arg_type_format_color(
 static const struct dj_arg_type COLOR =
 {
     "COLOR",
-    d_tests_arg_type_convert_color,
-    d_tests_arg_type_format_color,
+    d_internal_type_convert_color,
+    d_internal_type_format_color,
     NULL,
     sizeof(int),
     1,
@@ -753,7 +753,7 @@ static const struct dj_arg_type COLOR =
 static const struct dj_arg_type NO_FORMAT =
 {
     "OPAQUE",
-    d_tests_arg_type_convert_color,
+    d_internal_type_convert_color,
     NULL,
     NULL,
     sizeof(int),
@@ -871,7 +871,7 @@ static const struct dj_tests_arg_type_format_row FORMAT_ROWS[] =
  * C rule, and returns the descriptor's status.
  */
 static int
-d_tests_arg_type_convert(
+d_internal_type_convert(
     int                            _builtin,
     const char*                    _text,
     union dj_tests_arg_type_value* _value
@@ -896,7 +896,7 @@ d_tests_arg_type_convert(
  * The value a signed built-in type left in the union, widened.
  */
 static long long
-d_tests_arg_type_signed_of(
+d_internal_type_signed_of(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -928,7 +928,7 @@ d_tests_arg_type_signed_of(
  * The value an unsigned built-in type left in the union, widened.
  */
 static unsigned long long
-d_tests_arg_type_unsigned_of(
+d_internal_type_unsigned_of(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -964,7 +964,7 @@ d_tests_arg_type_unsigned_of(
  * `false`, NUL, empty text.
  */
 static bool
-d_tests_arg_type_zero(
+d_internal_type_zero(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -981,10 +981,10 @@ d_tests_arg_type_zero(
                      (_value->string[0] == '\0') );
         case D_ARG_BUILTIN_TEXT:        return (_value->text.length == 0u);
         default:
-            return ( (d_tests_arg_type_signed_of(_builtin,
-                                                 _value) == 0LL) &&
-                     (d_tests_arg_type_unsigned_of(_builtin,
-                                                   _value) == 0ULL) );
+            return ( (d_internal_type_signed_of(_builtin,
+                                                _value) == 0LL) &&
+                     (d_internal_type_unsigned_of(_builtin,
+                                                  _value) == 0ULL) );
     }
 }
 
@@ -1000,7 +1000,7 @@ d_tests_arg_type_zero(
  * Whether a built-in type writes a value as the text expected.
  */
 static bool
-d_tests_arg_type_writes(
+d_internal_type_writes(
     int         _builtin,
     const void* _value,
     const char* _expected
@@ -1032,7 +1032,7 @@ d_tests_arg_type_writes(
  * does not come out as the table says.
  */
 static bool
-d_tests_arg_type_long_rows(
+d_internal_type_long_rows(
     const struct dj_tests_arg_type_long_row* _rows,
     size_t                                   _count,
     int                                      _rule
@@ -1157,10 +1157,10 @@ d_tests_arg_type_long_c_rule
 bool
 d_tests_arg_type_long_c_rule(void)
 {
-    return d_tests_arg_type_long_rows(LONG_C_ROWS,
-                                      sizeof(LONG_C_ROWS) /
-                                      sizeof(LONG_C_ROWS[0]),
-                                      D_ARG_INTEGER_C);
+    return d_internal_type_long_rows(LONG_C_ROWS,
+                                     sizeof(LONG_C_ROWS) /
+                                     sizeof(LONG_C_ROWS[0]),
+                                     D_ARG_INTEGER_C);
 }
 
 /*
@@ -1173,10 +1173,10 @@ d_tests_arg_type_long_decimal_rule
 bool
 d_tests_arg_type_long_decimal_rule(void)
 {
-    return d_tests_arg_type_long_rows(LONG_DECIMAL_ROWS,
-                                      sizeof(LONG_DECIMAL_ROWS) /
-                                      sizeof(LONG_DECIMAL_ROWS[0]),
-                                      D_ARG_INTEGER_DECIMAL);
+    return d_internal_type_long_rows(LONG_DECIMAL_ROWS,
+                                     sizeof(LONG_DECIMAL_ROWS) /
+                                     sizeof(LONG_DECIMAL_ROWS[0]),
+                                     D_ARG_INTEGER_DECIMAL);
 }
 
 /*
@@ -1300,15 +1300,15 @@ d_tests_arg_type_integer_widths(void)
             &SIGNED_ROWS[index];
         union dj_tests_arg_type_value                    value  = { false };
         const int                                        status =
-            d_tests_arg_type_convert(row->builtin,
-                                     row->text,
-                                     &value);
+            d_internal_type_convert(row->builtin,
+                                    row->text,
+                                    &value);
 
         held = ( (held) &&
                  (( (row->converts)
                     ? ( (status == D_ARG_OK) &&
-                        (d_tests_arg_type_signed_of(row->builtin,
-                                                    &value) == row->value) )
+                        (d_internal_type_signed_of(row->builtin,
+                                                   &value) == row->value) )
                     : (status == D_ARG_ERROR_CONVERSION) )) );
     }
 
@@ -1321,15 +1321,15 @@ d_tests_arg_type_integer_widths(void)
             &UNSIGNED_ROWS[index];
         union dj_tests_arg_type_value                      value  = { false };
         const int                                          status =
-            d_tests_arg_type_convert(row->builtin,
-                                     row->text,
-                                     &value);
+            d_internal_type_convert(row->builtin,
+                                    row->text,
+                                    &value);
 
         held = ( (held) &&
                  (( (row->converts)
                     ? ( (status == D_ARG_OK) &&
-                        (d_tests_arg_type_unsigned_of(row->builtin,
-                                                      &value) == row->value) )
+                        (d_internal_type_unsigned_of(row->builtin,
+                                                     &value) == row->value) )
                     : (status == D_ARG_ERROR_CONVERSION) )) );
     }
 
@@ -1358,9 +1358,9 @@ d_tests_arg_type_characters(void)
             &CHAR_ROWS[index];
         union dj_tests_arg_type_value                  value  = { false };
         const int                                      status =
-            d_tests_arg_type_convert(row->builtin,
-                                     row->text,
-                                     &value);
+            d_internal_type_convert(row->builtin,
+                                    row->text,
+                                    &value);
         const int                                      got    =
             (row->builtin == D_ARG_BUILTIN_CHAR)
             ? (int)(signed char)value.character
@@ -1421,17 +1421,17 @@ d_tests_arg_type_floating(void)
     union dj_tests_arg_type_value over  = { false };
     long double                   wide  = 0.0L;
 
-    const bool narrow = ( (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
-                                                    "0.1",
-                                                    &tenth) == D_ARG_OK)  &&
-                          (tenth.single == TENTH)                         &&
-                          (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
-                                                    "3.4028235e38",
-                                                    &most) == D_ARG_OK)   &&
-                          (most.single == FLT_MAX)                        &&
-                          (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
-                                                    "3.5e38",
-                                                    &over) == D_ARG_OK)   &&
+    const bool narrow = ( (d_internal_type_convert(D_ARG_BUILTIN_FLOAT,
+                                                   "0.1",
+                                                   &tenth) == D_ARG_OK)  &&
+                          (tenth.single == TENTH)                        &&
+                          (d_internal_type_convert(D_ARG_BUILTIN_FLOAT,
+                                                   "3.4028235e38",
+                                                   &most) == D_ARG_OK)   &&
+                          (most.single == FLT_MAX)                       &&
+                          (d_internal_type_convert(D_ARG_BUILTIN_FLOAT,
+                                                   "3.5e38",
+                                                   &over) == D_ARG_OK)   &&
                           (isinf(over.single)) );
     const bool extended =
         ( (d_arg_parse_long_double(d_pack_text_from_cstr("2.5"),
@@ -1545,9 +1545,9 @@ d_tests_arg_type_floating_locale(void)
                                                  &comma)
                               == D_ARG_ERROR_CONVERSION) );
     const double quarter = 2.25;
-    const bool   written = d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
-                                                   &quarter,
-                                                   "2.25");
+    const bool   written = d_internal_type_writes(D_ARG_BUILTIN_DOUBLE,
+                                                  &quarter,
+                                                  "2.25");
 
     (void)setlocale(LC_NUMERIC,
                     "C");
@@ -1759,13 +1759,13 @@ d_tests_arg_type_empty_is_zero(void)
                                          &empty,
                                          NULL);
 
-        held = ( (held)                         &&
-                 (first == D_ARG_OK)            &&
-                 (second == D_ARG_OK)           &&
-                 (d_tests_arg_type_zero(builtin,
-                                        &one))  &&
-                 (d_tests_arg_type_zero(builtin,
-                                        &empty)) );
+        held = ( (held)                        &&
+                 (first == D_ARG_OK)           &&
+                 (second == D_ARG_OK)          &&
+                 (d_internal_type_zero(builtin,
+                                       &one))  &&
+                 (d_internal_type_zero(builtin,
+                                       &empty)) );
     }
 
     return held;
@@ -1796,9 +1796,9 @@ d_tests_arg_type_failure_keeps_target(void)
                &value,
                sizeof(value));
 
-        const int status = d_tests_arg_type_convert(builtin,
-                                                    "x7",
-                                                    &value);
+        const int status = d_internal_type_convert(builtin,
+                                                   "x7",
+                                                   &value);
 
         held = ( (held)                              &&
                  (status == D_ARG_ERROR_CONVERSION)  &&
@@ -1865,25 +1865,25 @@ d_tests_arg_type_format(void)
          ++index)
     {
         held = ( (held) &&
-                 (d_tests_arg_type_writes(FORMAT_ROWS[index].builtin,
-                                          FORMAT_ROWS[index].value,
-                                          FORMAT_ROWS[index].text)) );
+                 (d_internal_type_writes(FORMAT_ROWS[index].builtin,
+                                         FORMAT_ROWS[index].value,
+                                         FORMAT_ROWS[index].text)) );
     }
 
     const double infinite = HUGE_VAL;
     const double below    = -HUGE_VAL;
     const double missing  = (double)NAN;
 
-    return ( (held)                             &&
-             (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
-                                      &infinite,
-                                      "inf"))   &&
-             (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
-                                      &below,
-                                      "-inf"))  &&
-             (d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
-                                      &missing,
-                                      "nan")) );
+    return ( (held)                            &&
+             (d_internal_type_writes(D_ARG_BUILTIN_DOUBLE,
+                                     &infinite,
+                                     "inf"))   &&
+             (d_internal_type_writes(D_ARG_BUILTIN_DOUBLE,
+                                     &below,
+                                     "-inf"))  &&
+             (d_internal_type_writes(D_ARG_BUILTIN_DOUBLE,
+                                     &missing,
+                                     "nan")) );
 }
 
 /*

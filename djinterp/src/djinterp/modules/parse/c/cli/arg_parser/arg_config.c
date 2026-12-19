@@ -347,7 +347,7 @@ d_arg_config_item_list_release(
  */
 D_STATIC
 int
-d_arg_internal_config_keep(
+d_internal_config_keep(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text,
     struct dj_pack_text*       _copy
@@ -382,7 +382,7 @@ d_arg_internal_config_keep(
  */
 D_STATIC
 int
-d_arg_internal_config_append(
+d_internal_config_append(
     struct dj_arg_config_item* _item,
     struct dj_arg_text_list*   _list,
     struct dj_pack_text        _text
@@ -394,9 +394,9 @@ d_arg_internal_config_append(
                                                              _list->count + 1u);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_keep(_item,
-                                          _text,
-                                          &copy)
+             ? d_internal_config_keep(_item,
+                                      _text,
+                                      &copy)
              : status;
 
     return (status == D_ARG_OK)
@@ -417,7 +417,7 @@ d_arg_internal_config_append(
  */
 D_STATIC
 bool
-d_arg_internal_config_text(
+d_internal_config_text(
     struct dj_pack_text* _text
 )
 {
@@ -452,19 +452,19 @@ d_arg_config_item_set_name(
 
     // validate the parameters
     if ( (!_item) ||
-         (!d_arg_internal_config_text(&text)) )
+         (!d_internal_config_text(&text)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_arg_internal_config_keep(_item,
-                                      text,
-                                      &_item->name);
+    return d_internal_config_keep(_item,
+                                  text,
+                                  &_item->name);
 }
 
 /*
 d_arg_config_item_add_parent
-  d_arg_internal_config_text checks the text, and d_arg_internal_config_append
+  d_internal_config_text checks the text, and d_internal_config_append
 reserves the slot before copying it, so a failed copy leaves the list as it was.
 */
 int
@@ -477,14 +477,14 @@ d_arg_config_item_add_parent(
 
     // validate the parameters
     if ( (!_item) ||
-         (!d_arg_internal_config_text(&text)) )
+         (!d_internal_config_text(&text)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_arg_internal_config_append(_item,
-                                        &_item->parents,
-                                        text);
+    return d_internal_config_append(_item,
+                                    &_item->parents,
+                                    text);
 }
 
 /*
@@ -501,14 +501,14 @@ d_arg_config_item_add_input(
 
     // validate the parameters
     if ( (!_item) ||
-         (!d_arg_internal_config_text(&text)) )
+         (!d_internal_config_text(&text)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_arg_internal_config_append(_item,
-                                        &_item->inputs,
-                                        text);
+    return d_internal_config_append(_item,
+                                    &_item->inputs,
+                                    text);
 }
 
 /*

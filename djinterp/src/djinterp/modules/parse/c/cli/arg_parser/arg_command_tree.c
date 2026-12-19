@@ -45,7 +45,7 @@
  */
 D_STATIC
 bool
-d_arg_internal_command_names_given(
+d_internal_command_names_given(
     const char* _names
 )
 {
@@ -67,7 +67,7 @@ d_arg_internal_command_names_given(
  */
 D_STATIC
 void
-d_arg_internal_command_drop_special(
+d_internal_command_drop_special(
     struct dj_arg_command* _command,
     struct dj_arg_option** _slot
 )
@@ -95,7 +95,7 @@ d_arg_internal_command_drop_special(
  */
 D_STATIC
 struct dj_arg_option*
-d_arg_internal_command_mark_special(
+d_internal_command_mark_special(
     struct dj_arg_option* _option
 )
 {
@@ -128,13 +128,13 @@ d_arg_command_set_help_flag(
         return NULL;
     }
 
-    d_arg_internal_command_drop_special(_command,
-                                        &_command->help);
+    d_internal_command_drop_special(_command,
+                                    &_command->help);
 
     // a name, for a new flag
-    if (d_arg_internal_command_names_given(_names))
+    if (d_internal_command_names_given(_names))
     {
-        _command->help = d_arg_internal_command_mark_special(
+        _command->help = d_internal_command_mark_special(
                              d_arg_command_add_flag(_command,
                                                     _names,
                                                     _description));
@@ -160,13 +160,13 @@ d_arg_command_set_help_all_flag(
         return NULL;
     }
 
-    d_arg_internal_command_drop_special(_command,
-                                        &_command->help_all);
+    d_internal_command_drop_special(_command,
+                                    &_command->help_all);
 
     // a name, for a new flag
-    if (d_arg_internal_command_names_given(_names))
+    if (d_internal_command_names_given(_names))
     {
-        _command->help_all = d_arg_internal_command_mark_special(
+        _command->help_all = d_internal_command_mark_special(
                                  d_arg_command_add_flag(_command,
                                                         _names,
                                                         _description));
@@ -184,12 +184,12 @@ d_arg_command_set_help_all_flag(
  */
 D_STATIC
 void
-d_arg_internal_command_drop_version(
+d_internal_command_drop_version(
     struct dj_arg_command* _command
 )
 {
-    d_arg_internal_command_drop_special(_command,
-                                        &_command->version);
+    d_internal_command_drop_special(_command,
+                                    &_command->version);
     free(_command->version_text);
     _command->version_text = NULL;
     _command->version_fn   = NULL;
@@ -212,7 +212,7 @@ d_arg_internal_command_drop_version(
  */
 D_STATIC
 int
-d_arg_internal_command_version_noop(
+d_internal_command_version_noop(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -241,7 +241,7 @@ d_arg_internal_command_version_noop(
  */
 D_STATIC
 struct dj_arg_option*
-d_arg_internal_command_add_version(
+d_internal_command_add_version(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description
@@ -251,19 +251,19 @@ d_arg_internal_command_add_version(
         d_arg_command_add_flag_callback(
             _command,
             _names,
-            d_arg_internal_command_version_noop,
+            d_internal_command_version_noop,
             NULL,
             NULL,
             (_description != NULL)
             ? _description
             : "Display program version information and exit");
 
-    _command->version = d_arg_internal_command_mark_special(flag);
+    _command->version = d_internal_command_mark_special(flag);
 
     // a refused flag leaves no version behind
     if (!flag)
     {
-        d_arg_internal_command_drop_version(_command);
+        d_internal_command_drop_version(_command);
     }
 
     return flag;
@@ -288,10 +288,10 @@ d_arg_command_set_version_flag(
         return NULL;
     }
 
-    d_arg_internal_command_drop_version(_command);
+    d_internal_command_drop_version(_command);
 
     // no name, no flag
-    if (!d_arg_internal_command_names_given(_names))
+    if (!d_internal_command_names_given(_names))
     {
         return NULL;
     }
@@ -312,9 +312,9 @@ d_arg_command_set_version_flag(
         return NULL;
     }
 
-    return d_arg_internal_command_add_version(_command,
-                                              _names,
-                                              _description);
+    return d_internal_command_add_version(_command,
+                                          _names,
+                                          _description);
 }
 
 /*
@@ -352,10 +352,10 @@ d_arg_command_set_version_fn(
         _command->version_release = NULL;
     }
 
-    d_arg_internal_command_drop_version(_command);
+    d_internal_command_drop_version(_command);
 
     // no name, no flag, and nothing to keep the context for
-    if (!d_arg_internal_command_names_given(_names))
+    if (!d_internal_command_names_given(_names))
     {
         void*             context = _context;
         dj_arg_release_fn release = _release;
@@ -370,9 +370,9 @@ d_arg_command_set_version_fn(
     _command->version_context = _context;
     _command->version_release = _release;
 
-    return d_arg_internal_command_add_version(_command,
-                                              _names,
-                                              _description);
+    return d_internal_command_add_version(_command,
+                                          _names,
+                                          _description);
 }
 
 /**
@@ -389,7 +389,7 @@ d_arg_command_set_version_fn(
  */
 D_STATIC
 int
-d_arg_internal_command_config_default(
+d_internal_command_config_default(
     struct dj_arg_option* _option,
     const char*           _default_file
 )
@@ -436,11 +436,11 @@ d_arg_command_set_config(
         return NULL;
     }
 
-    d_arg_internal_command_drop_special(_command,
-                                        &_command->config);
+    d_internal_command_drop_special(_command,
+                                    &_command->config);
 
     // no name, no option
-    if (!d_arg_internal_command_names_given(_names))
+    if (!d_internal_command_names_given(_names))
     {
         return NULL;
     }
@@ -454,8 +454,8 @@ d_arg_command_set_config(
 
     // refused, recorded; or without the default it was given
     if ( (!option) ||
-         (d_arg_internal_command_config_default(option,
-                                                _default_file) != D_ARG_OK) )
+         (d_internal_command_config_default(option,
+                                            _default_file) != D_ARG_OK) )
     {
         (void)d_arg_command_remove_option(_command,
                                           option);
@@ -498,7 +498,7 @@ d_arg_command_set_config(
  */
 D_STATIC
 int
-d_arg_internal_command_check_subcommand_name(
+d_internal_command_check_subcommand_name(
     const struct dj_arg_command* _command,
     const char*                  _name
 )
@@ -552,7 +552,7 @@ d_arg_internal_command_check_subcommand_name(
  */
 D_STATIC
 void
-d_arg_internal_command_discard(
+d_internal_command_discard(
     struct dj_arg_command* _subcommand
 )
 {
@@ -577,7 +577,7 @@ d_arg_internal_command_discard(
  */
 D_STATIC
 struct dj_arg_command*
-d_arg_internal_command_make(
+d_internal_command_make(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _description
@@ -604,7 +604,7 @@ d_arg_internal_command_make(
                                     _name,
                                     _description) != D_ARG_OK)
     {
-        d_arg_internal_command_discard(subcommand);
+        d_internal_command_discard(subcommand);
 
         return NULL;
     }
@@ -626,7 +626,7 @@ d_arg_internal_command_make(
  */
 D_STATIC
 struct dj_arg_command*
-d_arg_internal_command_adopt(
+d_internal_command_adopt(
     struct dj_arg_command* _command,
     struct dj_arg_command* _subcommand
 )
@@ -664,7 +664,7 @@ d_arg_internal_command_adopt(
     // a refused subcommand is not kept
     if (status != D_ARG_OK)
     {
-        d_arg_internal_command_discard(_subcommand);
+        d_internal_command_discard(_subcommand);
 
         return NULL;
     }
@@ -691,16 +691,16 @@ d_arg_command_add_subcommand(
     }
 
     struct dj_arg_command* const subcommand =
-        (d_arg_internal_command_check_subcommand_name(_command,
-                                                      _name) == D_ARG_OK)
-        ? d_arg_internal_command_make(_command,
-                                      _name,
-                                      _description)
+        (d_internal_command_check_subcommand_name(_command,
+                                                  _name) == D_ARG_OK)
+        ? d_internal_command_make(_command,
+                                  _name,
+                                  _description)
         : NULL;
 
     return (subcommand != NULL)
-           ? d_arg_internal_command_adopt(_command,
-                                          subcommand)
+           ? d_internal_command_adopt(_command,
+                                      subcommand)
            : NULL;
 }
 
@@ -719,7 +719,7 @@ d_arg_command_add_subcommand(
  */
 D_STATIC
 int
-d_arg_internal_command_make_group(
+d_internal_command_make_group(
     struct dj_arg_command* _group,
     const char*            _group_name
 )
@@ -791,10 +791,9 @@ d_arg_command_add_option_group(
         return NULL;
     }
 
-    struct dj_arg_command* const group =
-        d_arg_internal_command_make(_command,
-                                    NULL,
-                                    _description);
+    struct dj_arg_command* const group = d_internal_command_make(_command,
+                                                                 NULL,
+                                                                 _description);
 
     // made, finished and adopted; or recorded
     if (!group)
@@ -802,16 +801,16 @@ d_arg_command_add_option_group(
         return NULL;
     }
 
-    if (d_arg_internal_command_make_group(group,
-                                          name) != D_ARG_OK)
+    if (d_internal_command_make_group(group,
+                                      name) != D_ARG_OK)
     {
-        d_arg_internal_command_discard(group);
+        d_internal_command_discard(group);
 
         return NULL;
     }
 
-    return d_arg_internal_command_adopt(_command,
-                                        group);
+    return d_internal_command_adopt(_command,
+                                    group);
 }
 
 
@@ -831,7 +830,7 @@ d_arg_command_add_option_group(
  */
 D_STATIC
 int
-d_arg_internal_command_move_clash(
+d_internal_command_move_clash(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -867,7 +866,7 @@ d_arg_internal_command_move_clash(
  */
 D_STATIC
 bool
-d_arg_internal_command_group_has(
+d_internal_command_group_has(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -902,7 +901,7 @@ d_arg_internal_command_group_has(
  */
 D_STATIC
 int
-d_arg_internal_command_move_check(
+d_internal_command_move_check(
     const struct dj_arg_command* _group,
     const struct dj_arg_option*  _option
 )
@@ -941,10 +940,10 @@ d_arg_internal_command_move_check(
                    "could not locate the given Option not found");
     }
 
-    return (d_arg_internal_command_group_has(_group,
-                                             _option))
-           ? d_arg_internal_command_move_clash(_group,
-                                               _option)
+    return (d_internal_command_group_has(_group,
+                                         _option))
+           ? d_internal_command_move_clash(_group,
+                                           _option)
            : D_ARG_OK;
 }
 
@@ -974,8 +973,8 @@ d_arg_command_group_add_option(
                                               "the option is NULL not found");
     }
 
-    int status = d_arg_internal_command_move_check(_group,
-                                                   _option);
+    int status = d_internal_command_move_check(_group,
+                                               _option);
 
     // into the group first, so that a refused allocation moves nothing
     if (status == D_ARG_OK)
@@ -1012,7 +1011,7 @@ d_arg_command_group_add_option(
  */
 D_STATIC
 bool
-d_arg_internal_command_within(
+d_internal_command_within(
     const struct dj_arg_command* _command,
     const struct dj_arg_command* _ancestor
 )
@@ -1044,7 +1043,7 @@ d_arg_internal_command_within(
  */
 D_STATIC
 void
-d_arg_internal_command_unlink(
+d_internal_command_unlink(
     struct dj_arg_command* _command,
     struct dj_arg_command* _subcommand
 )
@@ -1087,8 +1086,8 @@ d_arg_command_group_add_subcommand(
          (!_subcommand)                            ||
          (!_subcommand->parent)                    ||
          (_subcommand->parser != _group->parser)   ||
-         (d_arg_internal_command_within(_group,
-                                        _subcommand)) )
+         (d_internal_command_within(_group,
+                                    _subcommand)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
@@ -1121,8 +1120,8 @@ d_arg_command_group_add_subcommand(
                                               NULL);
     }
 
-    d_arg_internal_command_unlink(_subcommand->parent,
-                                  _subcommand);
+    d_internal_command_unlink(_subcommand->parent,
+                              _subcommand);
     (void)d_arg_internal_command_remove(&_subcommand->parent->subcommands,
                                         _subcommand);
     _subcommand->parent = _group;
@@ -1222,7 +1221,7 @@ d_arg_command_option_group(
  */
 D_STATIC
 void
-d_arg_internal_command_forget_command(
+d_internal_command_forget_command(
     struct dj_arg_command*       _command,
     const struct dj_arg_command* _gone
 )
@@ -1244,7 +1243,7 @@ d_arg_internal_command_forget_command(
     // the subcommands', in turn
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
-        d_arg_internal_command_forget_command(
+        d_internal_command_forget_command(
             _command->subcommands.items[index],
             _gone);
     }
@@ -1264,7 +1263,7 @@ d_arg_internal_command_forget_command(
  */
 D_STATIC
 void
-d_arg_internal_command_forget_tree(
+d_internal_command_forget_tree(
     struct dj_arg_command*       _root,
     const struct dj_arg_command* _gone
 )
@@ -1279,12 +1278,12 @@ d_arg_internal_command_forget_tree(
     // the commands below it
     for (size_t index = 0u; index < _gone->subcommands.count; ++index)
     {
-        d_arg_internal_command_forget_tree(_root,
-                                           _gone->subcommands.items[index]);
+        d_internal_command_forget_tree(_root,
+                                       _gone->subcommands.items[index]);
     }
 
-    d_arg_internal_command_forget_command(_root,
-                                          _gone);
+    d_internal_command_forget_command(_root,
+                                      _gone);
 
     return;
 }
@@ -1308,8 +1307,8 @@ d_arg_command_remove_subcommand(
         return false;
     }
 
-    d_arg_internal_command_unlink(_command,
-                                  _subcommand);
+    d_internal_command_unlink(_command,
+                              _subcommand);
 
     // only a subcommand the command owns
     if (!d_arg_internal_command_remove(&_command->subcommands,
@@ -1326,9 +1325,9 @@ d_arg_command_remove_subcommand(
         root = root->parent;
     }
 
-    d_arg_internal_command_forget_tree(root,
-                                       _subcommand);
-    d_arg_internal_command_discard(_subcommand);
+    d_internal_command_forget_tree(root,
+                                   _subcommand);
+    d_internal_command_discard(_subcommand);
 
     return true;
 }

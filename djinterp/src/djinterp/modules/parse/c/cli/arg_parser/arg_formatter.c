@@ -117,7 +117,7 @@ d_arg_formatter_release(
  */
 D_STATIC
 int
-d_arg_internal_formatter_copy_labels(
+d_internal_formatter_copy_labels(
     struct dj_arg_formatter*       _destination,
     const struct dj_arg_formatter* _source
 )
@@ -177,8 +177,8 @@ d_arg_formatter_copy(
     _destination->label_keys   = LABELS_EMPTY;
     _destination->label_values = LABELS_EMPTY;
 
-    return d_arg_internal_formatter_copy_labels(_destination,
-                                                _source);
+    return d_internal_formatter_copy_labels(_destination,
+                                            _source);
 }
 
 /*
@@ -1027,7 +1027,7 @@ d_arg_internal_help_pad(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_help_word(
+d_internal_help_word(
     struct dj_pack_text _line,
     size_t*             _at
 )
@@ -1067,7 +1067,7 @@ d_arg_internal_help_word(
  */
 D_STATIC
 int
-d_arg_internal_help_words(
+d_internal_help_words(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _line,
     size_t                _width,
@@ -1076,8 +1076,8 @@ d_arg_internal_help_words(
 {
     size_t              written = 0u;
     size_t              at      = 0u;
-    struct dj_pack_text word    = d_arg_internal_help_word(_line,
-                                                           &at);
+    struct dj_pack_text word    = d_internal_help_word(_line,
+                                                       &at);
     int                 status  = D_ARG_OK;
 
     // each word in turn
@@ -1107,8 +1107,8 @@ d_arg_internal_help_words(
                    ? d_arg_buffer_append_text(_out,
                                               word)
                    : status;
-        word     = d_arg_internal_help_word(_line,
-                                            &at);
+        word     = d_internal_help_word(_line,
+                                        &at);
     }
 
     return status;
@@ -1152,12 +1152,12 @@ d_arg_internal_help_paragraph(
                                               _prefix);
         skip   = false;
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_help_words(_out,
-                                             d_arg_internal_span(
-                                                 _text.data + at,
-                                                 end - at),
-                                             _width,
-                                             _prefix)
+                 ? d_internal_help_words(_out,
+                                         d_arg_internal_span(
+                                             _text.data + at,
+                                             end - at),
+                                         _width,
+                                         _prefix)
                  : status;
 
         // a line that ended in a line feed keeps it
@@ -1310,7 +1310,7 @@ d_arg_internal_help_fitted(
  */
 D_STATIC
 size_t
-d_arg_internal_help_terminal(void)
+d_internal_help_terminal(void)
 {
     return d_arg_terminal_width();
 }
@@ -1327,7 +1327,7 @@ d_arg_internal_help_terminal(void)
  */
 D_STATIC
 size_t
-d_arg_internal_help_terminal(void)
+d_internal_help_terminal(void)
 {
     return 0u;
 }
@@ -1349,7 +1349,7 @@ d_arg_internal_help_terminal(void)
  */
 D_STATIC
 size_t
-d_arg_internal_help_fit(
+d_internal_help_fit(
     const struct dj_arg_formatter* _formatter,
     size_t                         _limit
 )
@@ -1359,7 +1359,7 @@ d_arg_internal_help_fit(
     // the terminal, its last column left free
     if ((_formatter->flags & D_ARG_FORMAT_TERMINAL_WIDTH) != 0u)
     {
-        const size_t columns = d_arg_internal_help_terminal();
+        const size_t columns = d_internal_help_terminal();
 
         // a terminal measured, narrower than the width set
         if ( (columns > 1u) &&
@@ -1394,7 +1394,7 @@ d_arg_internal_help_fit(
  */
 D_STATIC
 const struct dj_arg_command*
-d_arg_internal_help_reached(
+d_internal_help_reached(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _name,
     int*                         _status
@@ -1454,10 +1454,9 @@ d_arg_internal_help_make(
     int                            status    =
         d_arg_buffer_append_text(&name,
                                  _prefix);
-    const struct dj_arg_command*   current   =
-        d_arg_internal_help_reached(_command,
-                                    &name,
-                                    &status);
+    const struct dj_arg_command*   current   = d_internal_help_reached(_command,
+                                                                       &name,
+                                                                       &status);
     const struct dj_arg_formatter* formatter = d_arg_command_formatter(current);
 
     // built with a fitted copy of the formatter
@@ -1466,8 +1465,8 @@ d_arg_internal_help_make(
     {
         struct dj_arg_formatter fitted = *formatter;
 
-        fitted.line_width = d_arg_internal_help_fit(formatter,
-                                                    _limit);
+        fitted.line_width = d_internal_help_fit(formatter,
+                                                _limit);
         status            = d_arg_format_help(&fitted,
                                               current,
                                               d_arg_buffer_text(&name),

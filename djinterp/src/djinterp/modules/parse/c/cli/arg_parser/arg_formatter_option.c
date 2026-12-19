@@ -230,7 +230,7 @@ d_arg_format_option_usage_default(
  */
 D_STATIC
 bool
-d_arg_internal_help_before(
+d_internal_help_before(
     const struct dj_arg_option* _first,
     const struct dj_arg_option* _second,
     struct dj_arg_buffer*       _scratch_first,
@@ -275,7 +275,7 @@ d_arg_internal_help_before(
  */
 D_STATIC
 int
-d_arg_internal_help_sorted(
+d_internal_help_sorted(
     const struct dj_arg_option_list* _options,
     struct dj_arg_option_list*       _sorted
 )
@@ -297,10 +297,10 @@ d_arg_internal_help_sorted(
         for (size_t at = _sorted->count - 1u;
              ( (status == D_ARG_OK)  &&
                (at > 0u)             &&
-               (d_arg_internal_help_before(_sorted->items[at],
-                                           _sorted->items[at - 1u],
-                                           &first,
-                                           &second)) );
+               (d_internal_help_before(_sorted->items[at],
+                                       _sorted->items[at - 1u],
+                                       &first,
+                                       &second)) );
              --at)
         {
             struct dj_arg_option* const moved = _sorted->items[at];
@@ -334,14 +334,14 @@ d_arg_internal_help_sorted(
  */
 D_STATIC
 int
-d_arg_internal_help_linked(
+d_internal_help_linked(
     const struct dj_arg_option_list* _options,
     struct dj_arg_buffer*            _out
 )
 {
     struct dj_arg_option_list sorted = D_ARG_LIST_INIT;
-    int                       status = d_arg_internal_help_sorted(_options,
-                                                                  &sorted);
+    int                       status = d_internal_help_sorted(_options,
+                                                              &sorted);
 
     // each name after a space
     for (size_t index = 0u;
@@ -376,7 +376,7 @@ d_arg_internal_help_linked(
  */
 D_STATIC
 int
-d_arg_internal_help_typed(
+d_internal_help_typed(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -429,7 +429,7 @@ d_arg_internal_help_typed(
  */
 D_STATIC
 int
-d_arg_internal_help_shown_default(
+d_internal_help_shown_default(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -468,7 +468,7 @@ d_arg_internal_help_shown_default(
  */
 D_STATIC
 int
-d_arg_internal_help_shown_count(
+d_internal_help_shown_count(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -509,26 +509,26 @@ d_arg_internal_help_shown_count(
  */
 D_STATIC
 int
-d_arg_internal_help_valued(
+d_internal_help_valued(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
 )
 {
     int status = ((_formatter->flags & D_ARG_FORMAT_OPTION_TYPE_NAMES) != 0u)
-                 ? d_arg_internal_help_typed(_formatter,
-                                             _option,
-                                             _out)
+                 ? d_internal_help_typed(_formatter,
+                                         _option,
+                                         _out)
                  : D_ARG_OK;
 
     status = ( (status == D_ARG_OK) &&
                ((_formatter->flags & D_ARG_FORMAT_OPTION_DEFAULTS) != 0u) )
-             ? d_arg_internal_help_shown_default(_option,
-                                                 _out)
+             ? d_internal_help_shown_default(_option,
+                                             _out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_shown_count(_option,
-                                               _out)
+             ? d_internal_help_shown_count(_option,
+                                           _out)
              : status;
 
     // a required option says so
@@ -561,7 +561,7 @@ d_arg_internal_help_valued(
  */
 D_STATIC
 int
-d_arg_internal_help_links(
+d_internal_help_links(
     const struct dj_arg_formatter*   _formatter,
     const char*                      _key,
     const struct dj_arg_option_list* _options,
@@ -582,8 +582,8 @@ d_arg_internal_help_links(
              : status;
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_help_linked(_options,
-                                        _out)
+           ? d_internal_help_linked(_options,
+                                    _out)
            : status;
 }
 
@@ -600,7 +600,7 @@ d_arg_internal_help_links(
  */
 D_STATIC
 int
-d_arg_internal_help_environment(
+d_internal_help_environment(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _out
@@ -634,7 +634,7 @@ d_arg_internal_help_environment(
 d_arg_format_option_opts_default
   CLI11's make_option_opts: the option text alone, when there is one;
 otherwise, for an option whose type takes values, what
-d_arg_internal_help_valued writes, then for any option its environment
+d_internal_help_valued writes, then for any option its environment
 variable and the options it needs and excludes.
 */
 int
@@ -663,30 +663,30 @@ d_arg_format_option_opts_default(
     }
 
     int status = (_option->type_size_min != 0)
-                 ? d_arg_internal_help_valued(_formatter,
-                                              _option,
-                                              _out)
+                 ? d_internal_help_valued(_formatter,
+                                          _option,
+                                          _out)
                  : D_ARG_OK;
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_environment(_formatter,
-                                               _option,
-                                               _out)
+             ? d_internal_help_environment(_formatter,
+                                           _option,
+                                           _out)
              : status;
     status = ( (status == D_ARG_OK) &&
                (_option->needs.count > 0u) )
-             ? d_arg_internal_help_links(_formatter,
-                                         "Needs",
-                                         &_option->needs,
-                                         _out)
+             ? d_internal_help_links(_formatter,
+                                     "Needs",
+                                     &_option->needs,
+                                     _out)
              : status;
 
     return ( (status == D_ARG_OK) &&
              (_option->excludes.count > 0u) )
-           ? d_arg_internal_help_links(_formatter,
-                                       "Excludes",
-                                       &_option->excludes,
-                                       _out)
+           ? d_internal_help_links(_formatter,
+                                   "Excludes",
+                                   &_option->excludes,
+                                   _out)
            : status;
 }
 
@@ -719,7 +719,7 @@ struct dj_arg_internal_help_names
  */
 D_STATIC
 int
-d_arg_internal_help_sort_name(
+d_internal_help_sort_name(
     struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                _name
 )
@@ -766,15 +766,15 @@ d_arg_internal_help_sort_name(
  */
 D_STATIC
 int
-d_arg_internal_help_split_names(
+d_internal_help_split_names(
     struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                _all
 )
 {
     size_t at     = 0u;
     int    status = (_all.length == 0u)
-                    ? d_arg_internal_help_sort_name(_names,
-                                                    _all)
+                    ? d_internal_help_sort_name(_names,
+                                                _all)
                     : D_ARG_OK;
 
     // each piece up to a comma
@@ -788,10 +788,10 @@ d_arg_internal_help_split_names(
                              ? (size_t)(comma - _all.data)
                              : _all.length;
 
-        status = d_arg_internal_help_sort_name(_names,
-                                               d_arg_internal_span(
-                                                   _all.data + at,
-                                                   end - at));
+        status = d_internal_help_sort_name(_names,
+                                           d_arg_internal_span(
+                                               _all.data + at,
+                                               end - at));
         at     = (comma != NULL) ? end + 1u : _all.length;
     }
 
@@ -816,7 +816,7 @@ d_arg_internal_help_split_names(
  */
 D_STATIC
 int
-d_arg_internal_help_scaled(
+d_internal_help_scaled(
     size_t _width,
     float  _ratio
 )
@@ -845,7 +845,7 @@ d_arg_internal_help_scaled(
  */
 D_STATIC
 bool
-d_arg_internal_help_wide(
+d_internal_help_wide(
     size_t _written,
     int    _width
 )
@@ -872,7 +872,7 @@ d_arg_internal_help_wide(
  */
 D_STATIC
 int
-d_arg_internal_help_short_column(
+d_internal_help_short_column(
     const struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                      _opts,
     int                                      _width,
@@ -905,8 +905,8 @@ d_arg_internal_help_short_column(
 
         // reaching the long names' column, a space and the overrun
         if ( (status == D_ARG_OK) &&
-             (d_arg_internal_help_wide(_out->length - start,
-                                       _width)) )
+             (d_internal_help_wide(_out->length - start,
+                                   _width)) )
         {
             status = d_arg_buffer_append_char(_out,
                                               ' ');
@@ -935,7 +935,7 @@ d_arg_internal_help_short_column(
  */
 D_STATIC
 int
-d_arg_internal_help_long_column(
+d_internal_help_long_column(
     const struct dj_arg_internal_help_names* _names,
     struct dj_pack_text                      _opts,
     int                                      _width,
@@ -957,8 +957,8 @@ d_arg_internal_help_long_column(
 
         // reaching the right column, a space
         if ( (status == D_ARG_OK) &&
-             (d_arg_internal_help_wide(_out->length - start,
-                                       _width)) )
+             (d_internal_help_wide(_out->length - start,
+                                   _width)) )
         {
             status = d_arg_buffer_append_char(_out,
                                               ' ');
@@ -992,7 +992,7 @@ d_arg_internal_help_long_column(
  */
 D_STATIC
 int
-d_arg_internal_help_named_line(
+d_internal_help_named_line(
     const struct dj_arg_formatter*     _formatter,
     const struct dj_arg_option*        _option,
     struct dj_arg_buffer*              _parts,
@@ -1002,8 +1002,8 @@ d_arg_internal_help_named_line(
 {
     const float  ratio  =
         d_arg_internal_help_ratio(_formatter->long_option_alignment_ratio);
-    const int    shorts = d_arg_internal_help_scaled(_formatter->column_width,
-                                                     ratio);
+    const int    shorts = d_internal_help_scaled(_formatter->column_width,
+                                                 ratio);
     const int    longs  = d_arg_internal_help_int(_formatter->column_width) -
                           shorts;
     const size_t start  = _out->length;
@@ -1024,22 +1024,22 @@ d_arg_internal_help_named_line(
                                         &_parts[2])
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_split_names(_names,
-                                               d_arg_buffer_text(&_parts[0]))
+             ? d_internal_help_split_names(_names,
+                                           d_arg_buffer_text(&_parts[0]))
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_short_column(_names,
-                                                d_arg_buffer_text(&_parts[1]),
-                                                shorts,
-                                                &over,
-                                                _out)
+             ? d_internal_help_short_column(_names,
+                                            d_arg_buffer_text(&_parts[1]),
+                                            shorts,
+                                            &over,
+                                            _out)
              : status;
     over   = (over < longs) ? over : longs;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_help_long_column(_names,
-                                               d_arg_buffer_text(&_parts[1]),
-                                               longs - over,
-                                               _out)
+             ? d_internal_help_long_column(_names,
+                                           d_arg_buffer_text(&_parts[1]),
+                                           longs - over,
+                                           _out)
              : status;
 
     return (status == D_ARG_OK)
@@ -1068,7 +1068,7 @@ d_arg_internal_help_named_line(
  */
 D_STATIC
 int
-d_arg_internal_help_positional_line(
+d_internal_help_positional_line(
     const struct dj_arg_formatter* _formatter,
     const struct dj_arg_option*    _option,
     struct dj_arg_buffer*          _description,
@@ -1153,18 +1153,18 @@ d_arg_format_option_default(
     // a positional's line, or a named option's
     if (_positional)
     {
-        status = d_arg_internal_help_positional_line(_formatter,
-                                                     _option,
-                                                     &parts[2],
-                                                     _out);
+        status = d_internal_help_positional_line(_formatter,
+                                                 _option,
+                                                 &parts[2],
+                                                 _out);
     }
     else
     {
-        status = d_arg_internal_help_named_line(_formatter,
-                                                _option,
-                                                parts,
-                                                &names,
-                                                _out);
+        status = d_internal_help_named_line(_formatter,
+                                            _option,
+                                            parts,
+                                            &names,
+                                            _out);
     }
 
     d_arg_buffer_release(&names.longs);

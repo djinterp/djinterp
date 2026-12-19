@@ -35,20 +35,27 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// TRUE_WORDS / FALSE_WORDS
+// dj_internal_true_words / dj_internal_false_words
 //   constant: the words CLI11's to_flag_value reads as true and as false,
 // matched without case.
-static const char* const TRUE_WORDS[]  = { "true", "on", "yes", "enable" };
-static const char* const FALSE_WORDS[] = { "false", "off", "no", "disable" };
+static const char* const dj_internal_true_words[] =
+{
+    "true", "on", "yes", "enable"
+};
+static const char* const dj_internal_false_words[] =
+{
+    "false", "off", "no", "disable"
+};
 
 // D_INTERNAL_ARG_WORD_COUNT
-//   constant: how many words each of TRUE_WORDS and FALSE_WORDS holds.
+//   constant: how many words each of dj_internal_true_words and
+// dj_internal_false_words holds.
 #define D_INTERNAL_ARG_WORD_COUNT 4u
 
-D_STATIC_ASSERT( ( ( (sizeof(TRUE_WORDS) / sizeof(TRUE_WORDS[0])) ==
-                     D_INTERNAL_ARG_WORD_COUNT ) &&
-                   ( (sizeof(FALSE_WORDS) / sizeof(FALSE_WORDS[0])) ==
-                     D_INTERNAL_ARG_WORD_COUNT ) ),
+D_STATIC_ASSERT( ( (D_ARRAY_COUNT(dj_internal_true_words) ==
+                    D_INTERNAL_ARG_WORD_COUNT) &&
+                   (D_ARRAY_COUNT(dj_internal_false_words) ==
+                    D_INTERNAL_ARG_WORD_COUNT) ),
                  "the truth words come in pairs" );
 
 /**
@@ -64,7 +71,7 @@ D_STATIC_ASSERT( ( ( (sizeof(TRUE_WORDS) / sizeof(TRUE_WORDS[0])) ==
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_first_value(
+d_internal_first_value(
     const struct dj_pack_text* _values,
     size_t                     _count
 )
@@ -94,7 +101,7 @@ d_arg_internal_first_value(
  */
 D_STATIC
 int
-d_arg_internal_rule_of(
+d_internal_rule_of(
     const struct dj_arg_convert_context* _context
 )
 {
@@ -118,7 +125,7 @@ d_arg_internal_rule_of(
  */
 D_STATIC
 int
-d_arg_internal_signed_value(
+d_internal_signed_value(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
@@ -177,7 +184,7 @@ d_arg_internal_signed_value(
  */
 D_STATIC
 int
-d_arg_internal_unsigned_value(
+d_internal_unsigned_value(
     struct dj_pack_text _text,
     int                 _rule,
     uintmax_t*          _out
@@ -213,7 +220,7 @@ d_arg_internal_unsigned_value(
  */
 D_STATIC
 bool
-d_arg_internal_flag_character(
+d_internal_flag_character(
     char  _c,
     long* _out
 )
@@ -266,7 +273,7 @@ d_arg_internal_flag_character(
  */
 D_STATIC
 bool
-d_arg_internal_flag_word(
+d_internal_flag_word(
     struct dj_pack_text _text,
     long*               _out
 )
@@ -274,7 +281,7 @@ d_arg_internal_flag_word(
     // a single character has its own table
     if (_text.length == 1u)
     {
-        return d_arg_internal_flag_character(
+        return d_internal_flag_character(
                    d_arg_internal_to_lower(_text.data[0]),
                    _out);
     }
@@ -283,7 +290,7 @@ d_arg_internal_flag_word(
     for (size_t index = 0u; index < D_INTERNAL_ARG_WORD_COUNT; ++index)
     {
         if (d_arg_internal_equal_nocase_cstr(_text,
-                                             TRUE_WORDS[index]))
+                                             dj_internal_true_words[index]))
         {
             *_out = 1;
 
@@ -291,7 +298,7 @@ d_arg_internal_flag_word(
         }
 
         if (d_arg_internal_equal_nocase_cstr(_text,
-                                             FALSE_WORDS[index]))
+                                             dj_internal_false_words[index]))
         {
             *_out = -1;
 
@@ -318,7 +325,7 @@ d_arg_internal_flag_word(
  */
 D_STATIC
 bool
-d_arg_internal_flag_shaped(
+d_internal_flag_shaped(
     struct dj_pack_text _text
 )
 {
@@ -375,7 +382,7 @@ d_arg_internal_flag_shaped(
  */
 D_STATIC
 int
-d_arg_internal_convert_bool(
+d_internal_convert_bool(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -385,8 +392,8 @@ d_arg_internal_convert_bool(
 {
     (void)_type;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -398,7 +405,7 @@ d_arg_internal_convert_bool(
 
     bool      value  = false;
     const int status = d_arg_parse_bool(text,
-                                        d_arg_internal_rule_of(_context),
+                                        d_internal_rule_of(_context),
                                         &value);
 
     // the target is written only with a truth value read
@@ -429,7 +436,7 @@ d_arg_internal_convert_bool(
  */
 D_STATIC
 int
-d_arg_internal_convert_char(
+d_internal_convert_char(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -439,8 +446,8 @@ d_arg_internal_convert_char(
 {
     (void)_type;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -461,10 +468,10 @@ d_arg_internal_convert_char(
     intmax_t value = 0;
 
     // otherwise a small integer
-    if ( (d_arg_internal_signed_value(text,
-                                      d_arg_internal_rule_of(_context),
-                                      &value) != D_ARG_OK)  ||
-         (value < INT8_MIN)                                 ||
+    if ( (d_internal_signed_value(text,
+                                  d_internal_rule_of(_context),
+                                  &value) != D_ARG_OK)  ||
+         (value < INT8_MIN)                             ||
          (value > INT8_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -500,7 +507,7 @@ d_arg_internal_convert_char(
  */
 D_STATIC
 int
-d_arg_internal_convert_integer(
+d_internal_convert_integer(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -508,9 +515,9 @@ d_arg_internal_convert_integer(
     const struct dj_arg_convert_context* _context
 )
 {
-    const struct dj_pack_text     text   = d_arg_internal_first_value(_values,
-                                                                      _count);
-    const int                     rule   = d_arg_internal_rule_of(_context);
+    const struct dj_pack_text     text   = d_internal_first_value(_values,
+                                                                  _count);
+    const int                     rule   = d_internal_rule_of(_context);
     struct dj_arg_internal_number number = D_INTERNAL_ARG_NUMBER_INIT;
 
     memset(&number,
@@ -528,15 +535,15 @@ d_arg_internal_convert_integer(
     // signed and unsigned each by their own rules
     else if (number.kind == D_ARG_INTERNAL_NUMBER_SIGNED)
     {
-        status = d_arg_internal_signed_value(text,
-                                             rule,
-                                             &number.s);
+        status = d_internal_signed_value(text,
+                                         rule,
+                                         &number.s);
     }
     else if (number.kind == D_ARG_INTERNAL_NUMBER_UNSIGNED)
     {
-        status = d_arg_internal_unsigned_value(text,
-                                               rule,
-                                               &number.u);
+        status = d_internal_unsigned_value(text,
+                                           rule,
+                                           &number.u);
     }
 
     // the value must also fit the type
@@ -569,7 +576,7 @@ d_arg_internal_convert_integer(
  */
 D_STATIC
 int
-d_arg_internal_convert_float(
+d_internal_convert_float(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -580,8 +587,8 @@ d_arg_internal_convert_float(
     (void)_type;
     (void)_context;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -609,11 +616,11 @@ d_arg_internal_convert_float(
  *         the type; or D_ARG_ERROR_OUT_OF_MEMORY when a long value could not
  *         be copied.
  *
- * As d_arg_internal_convert_float, through strtod.
+ * As d_internal_convert_float, through strtod.
  */
 D_STATIC
 int
-d_arg_internal_convert_double(
+d_internal_convert_double(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -624,8 +631,8 @@ d_arg_internal_convert_double(
     (void)_type;
     (void)_context;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -653,11 +660,11 @@ d_arg_internal_convert_double(
  *         the type; or D_ARG_ERROR_OUT_OF_MEMORY when a long value could not
  *         be copied.
  *
- * As d_arg_internal_convert_float, through strtold.
+ * As d_internal_convert_float, through strtold.
  */
 D_STATIC
 int
-d_arg_internal_convert_long_double(
+d_internal_convert_long_double(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -668,8 +675,8 @@ d_arg_internal_convert_long_double(
     (void)_type;
     (void)_context;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     // an empty value is the type's zero
     if (text.length == 0u)
@@ -700,7 +707,7 @@ d_arg_internal_convert_long_double(
  */
 D_STATIC
 int
-d_arg_internal_convert_string(
+d_internal_convert_string(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -711,8 +718,8 @@ d_arg_internal_convert_string(
     (void)_type;
     (void)_context;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     memcpy(_target,
            &text.data,
@@ -735,7 +742,7 @@ d_arg_internal_convert_string(
  */
 D_STATIC
 int
-d_arg_internal_convert_text(
+d_internal_convert_text(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -746,8 +753,8 @@ d_arg_internal_convert_text(
     (void)_type;
     (void)_context;
 
-    const struct dj_pack_text text = d_arg_internal_first_value(_values,
-                                                                _count);
+    const struct dj_pack_text text = d_internal_first_value(_values,
+                                                            _count);
 
     memcpy(_target,
            &text,
@@ -768,7 +775,7 @@ d_arg_internal_convert_text(
  */
 D_STATIC
 int
-d_arg_internal_format_bool(
+d_internal_format_bool(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -792,7 +799,7 @@ d_arg_internal_format_bool(
  */
 D_STATIC
 int
-d_arg_internal_format_char(
+d_internal_format_char(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -818,7 +825,7 @@ d_arg_internal_format_char(
  */
 D_STATIC
 int
-d_arg_internal_format_integer(
+d_internal_format_integer(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -868,7 +875,7 @@ d_arg_internal_format_integer(
  */
 D_STATIC
 int
-d_arg_internal_format_real(
+d_internal_format_real(
     int                 _real,
     const void*         _value,
     struct dj_pack_sink _sink
@@ -899,11 +906,11 @@ d_arg_internal_format_real(
  * @return D_ARG_OK; D_ARG_ERROR_UNSUPPORTED when the runtime cannot print the
  *         number; or the sink's refusal.
  *
- * d_arg_internal_format_real for `float`.
+ * d_internal_format_real for `float`.
  */
 D_STATIC
 int
-d_arg_internal_format_float(
+d_internal_format_float(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -911,9 +918,9 @@ d_arg_internal_format_float(
 {
     (void)_type;
 
-    return d_arg_internal_format_real((int)D_ARG_INTERNAL_REAL_FLOAT,
-                                      _value,
-                                      _sink);
+    return d_internal_format_real((int)D_ARG_INTERNAL_REAL_FLOAT,
+                                  _value,
+                                  _sink);
 }
 
 /**
@@ -925,11 +932,11 @@ d_arg_internal_format_float(
  * @return D_ARG_OK; D_ARG_ERROR_UNSUPPORTED when the runtime cannot print the
  *         number; or the sink's refusal.
  *
- * d_arg_internal_format_real for `double`.
+ * d_internal_format_real for `double`.
  */
 D_STATIC
 int
-d_arg_internal_format_double(
+d_internal_format_double(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -937,9 +944,9 @@ d_arg_internal_format_double(
 {
     (void)_type;
 
-    return d_arg_internal_format_real((int)D_ARG_INTERNAL_REAL_DOUBLE,
-                                      _value,
-                                      _sink);
+    return d_internal_format_real((int)D_ARG_INTERNAL_REAL_DOUBLE,
+                                  _value,
+                                  _sink);
 }
 
 /**
@@ -951,11 +958,11 @@ d_arg_internal_format_double(
  * @return D_ARG_OK; D_ARG_ERROR_UNSUPPORTED when the runtime cannot print the
  *         number; or the sink's refusal.
  *
- * d_arg_internal_format_real for `long double`.
+ * d_internal_format_real for `long double`.
  */
 D_STATIC
 int
-d_arg_internal_format_long_double(
+d_internal_format_long_double(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -963,9 +970,9 @@ d_arg_internal_format_long_double(
 {
     (void)_type;
 
-    return d_arg_internal_format_real((int)D_ARG_INTERNAL_REAL_LONG_DOUBLE,
-                                      _value,
-                                      _sink);
+    return d_internal_format_real((int)D_ARG_INTERNAL_REAL_LONG_DOUBLE,
+                                  _value,
+                                  _sink);
 }
 
 /**
@@ -980,7 +987,7 @@ d_arg_internal_format_long_double(
  */
 D_STATIC
 int
-d_arg_internal_format_string(
+d_internal_format_string(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -1010,7 +1017,7 @@ d_arg_internal_format_string(
  */
 D_STATIC
 int
-d_arg_internal_format_text(
+d_internal_format_text(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -1049,74 +1056,74 @@ d_arg_internal_format_text(
 #define D_INTERNAL_ARG_CHAR     (D_ARG_TYPE_FLAG_CHAR |                        \
                                  ((CHAR_MIN < 0) ? D_ARG_TYPE_FLAG_SIGNED : 0u))
 
-// BUILTINS
+// dj_internal_builtins
 //   constant: the built-in descriptors, one row per dj_arg_builtin in the
 // enumeration's order. Every one is a scalar taking one value: name,
 // convert, format, data, size, type sizes, expected items, flags.
-static const struct dj_arg_type BUILTINS[] =
+static const struct dj_arg_type dj_internal_builtins[] =
 {
-    { "BOOLEAN", d_arg_internal_convert_bool, d_arg_internal_format_bool,
+    { "BOOLEAN", d_internal_convert_bool, d_internal_format_bool,
       NULL, sizeof(bool), 1, 1, 1, D_ARG_TYPE_FLAG_BOOL },
-    { "CHAR", d_arg_internal_convert_char, d_arg_internal_format_char,
+    { "CHAR", d_internal_convert_char, d_internal_format_char,
       NULL, sizeof(char), 1, 1, 1, D_INTERNAL_ARG_CHAR },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(signed char), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(unsigned char), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(short), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(unsigned short), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(int), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(unsigned int), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(long), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(unsigned long), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(long long), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(unsigned long long), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(size_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(ptrdiff_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(int8_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(int16_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(int32_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(int64_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(uint8_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(uint16_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(uint32_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(uint64_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "INT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "INT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(intmax_t), 1, 1, 1, D_INTERNAL_ARG_SIGNED },
-    { "UINT", d_arg_internal_convert_integer, d_arg_internal_format_integer,
+    { "UINT", d_internal_convert_integer, d_internal_format_integer,
       NULL, sizeof(uintmax_t), 1, 1, 1, D_INTERNAL_ARG_UNSIGNED },
-    { "FLOAT", d_arg_internal_convert_float, d_arg_internal_format_float,
+    { "FLOAT", d_internal_convert_float, d_internal_format_float,
       NULL, sizeof(float), 1, 1, 1, D_INTERNAL_ARG_REAL },
-    { "FLOAT", d_arg_internal_convert_double, d_arg_internal_format_double,
+    { "FLOAT", d_internal_convert_double, d_internal_format_double,
       NULL, sizeof(double), 1, 1, 1, D_INTERNAL_ARG_REAL },
-    { "FLOAT", d_arg_internal_convert_long_double,
-      d_arg_internal_format_long_double,
+    { "FLOAT", d_internal_convert_long_double,
+      d_internal_format_long_double,
       NULL, sizeof(long double), 1, 1, 1, D_INTERNAL_ARG_REAL },
-    { "TEXT", d_arg_internal_convert_string, d_arg_internal_format_string,
+    { "TEXT", d_internal_convert_string, d_internal_format_string,
       NULL, sizeof(const char*), 1, 1, 1, D_ARG_TYPE_FLAG_STRING },
-    { "TEXT", d_arg_internal_convert_text, d_arg_internal_format_text,
+    { "TEXT", d_internal_convert_text, d_internal_format_text,
       NULL, sizeof(struct dj_pack_text), 1, 1, 1, D_ARG_TYPE_FLAG_STRING }
 };
 
-D_STATIC_ASSERT( (sizeof(BUILTINS) / sizeof(BUILTINS[0])) ==
+D_STATIC_ASSERT( D_ARRAY_COUNT(dj_internal_builtins) ==
                  (size_t)D_ARG_BUILTIN_COUNT,
                  "every dj_arg_builtin needs a descriptor" );
 
@@ -1137,7 +1144,7 @@ D_STATIC_ASSERT( (sizeof(BUILTINS) / sizeof(BUILTINS[0])) ==
  */
 D_STATIC
 bool
-d_arg_internal_sum_integers(
+d_internal_sum_integers(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,
@@ -1151,13 +1158,13 @@ d_arg_internal_sum_integers(
     {
         intmax_t value = 0;
 
-        if ( (d_arg_internal_signed_value(_values[index],
-                                          _rule,
-                                          &value) != D_ARG_OK)  ||
-             (value < INT64_MIN)                                ||
-             (value > INT64_MAX)                                ||
+        if ( (d_internal_signed_value(_values[index],
+                                      _rule,
+                                      &value) != D_ARG_OK)  ||
+             (value < INT64_MIN)                            ||
+             (value > INT64_MAX)                            ||
              ( (value > 0) &&
-               (sum > (INT64_MAX - (int64_t)value)) )           ||
+               (sum > (INT64_MAX - (int64_t)value)) )       ||
              ( (value < 0) &&
                (sum < (INT64_MIN - (int64_t)value)) ) )
         {
@@ -1191,7 +1198,7 @@ d_arg_internal_sum_integers(
  */
 D_STATIC
 bool
-d_arg_internal_sum_reals(
+d_internal_sum_reals(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,
@@ -1236,7 +1243,7 @@ d_arg_internal_sum_reals(
 
 /*
 d_arg_type_builtin
-  A table lookup; see BUILTINS.
+  A table lookup; see dj_internal_builtins.
 */
 const struct dj_arg_type*
 d_arg_type_builtin(
@@ -1250,7 +1257,7 @@ d_arg_type_builtin(
         return NULL;
     }
 
-    return &BUILTINS[_builtin];
+    return &dj_internal_builtins[_builtin];
 }
 
 
@@ -1278,10 +1285,10 @@ d_arg_parse_long(
     intmax_t value = 0;
 
     // an integer within `long`
-    if ( (d_arg_internal_signed_value(_text,
-                                      _rule,
-                                      &value) != D_ARG_OK)  ||
-         (value < LONG_MIN)                                 ||
+    if ( (d_internal_signed_value(_text,
+                                  _rule,
+                                  &value) != D_ARG_OK)  ||
+         (value < LONG_MIN)                             ||
          (value > LONG_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1312,9 +1319,9 @@ d_arg_parse_ulong(
     uintmax_t value = 0u;
 
     // a non-negative integer within `unsigned long`
-    if ( (d_arg_internal_unsigned_value(_text,
-                                        _rule,
-                                        &value) != D_ARG_OK) ||
+    if ( (d_internal_unsigned_value(_text,
+                                    _rule,
+                                    &value) != D_ARG_OK) ||
          (value > ULONG_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1343,9 +1350,9 @@ d_arg_parse_intmax(
     }
 
     intmax_t  value  = 0;
-    const int status = d_arg_internal_signed_value(_text,
-                                                   _rule,
-                                                   &value);
+    const int status = d_internal_signed_value(_text,
+                                               _rule,
+                                               &value);
 
     // the output is written only with a value read
     if (status == D_ARG_OK)
@@ -1374,9 +1381,9 @@ d_arg_parse_uintmax(
     }
 
     uintmax_t value  = 0u;
-    const int status = d_arg_internal_unsigned_value(_text,
-                                                     _rule,
-                                                     &value);
+    const int status = d_internal_unsigned_value(_text,
+                                                 _rule,
+                                                 &value);
 
     // the output is written only with a value read
     if (status == D_ARG_OK)
@@ -1459,8 +1466,8 @@ d_arg_parse_bool(
     }
 
     // a word or a single character decides by its flag value
-    if (d_arg_internal_flag_word(_text,
-                                 &word))
+    if (d_internal_flag_word(_text,
+                             &word))
     {
         *_out = (word > 0);
 
@@ -1472,7 +1479,7 @@ d_arg_parse_bool(
     // otherwise an integer, true above zero, which whitespace may precede
     // but not follow, in the shape strtoll reads
     if ( (d_arg_internal_is_space(_text.data[_text.length - 1u]))  ||
-         (!d_arg_internal_flag_shaped(_text))                      ||
+         (!d_internal_flag_shaped(_text))                          ||
          (d_arg_internal_read_integer(_text,
                                       _rule,
                                       &integer) != D_ARG_OK) )
@@ -1550,8 +1557,8 @@ d_arg_flag_value_intmax(
     }
 
     // a word or a single character has its own value
-    if (d_arg_internal_flag_word(_text,
-                                 &word))
+    if (d_internal_flag_word(_text,
+                             &word))
     {
         *_out = (intmax_t)word;
 
@@ -1563,10 +1570,10 @@ d_arg_flag_value_intmax(
     // otherwise an integer within `long long`, which whitespace may precede
     // but not follow, in the shape strtoll reads
     if ( (d_arg_internal_is_space(_text.data[_text.length - 1u]))  ||
-         (!d_arg_internal_flag_shaped(_text))                      ||
-         (d_arg_internal_signed_value(_text,
-                                      _rule,
-                                      &value) != D_ARG_OK)         ||
+         (!d_internal_flag_shaped(_text))                          ||
+         (d_internal_signed_value(_text,
+                                  _rule,
+                                  &value) != D_ARG_OK)             ||
          (value < LLONG_MIN)                                       ||
          (value > LLONG_MAX) )
     {
@@ -1662,7 +1669,7 @@ d_arg_format(
  */
 D_STATIC
 bool
-d_arg_internal_sum_numbers(
+d_internal_sum_numbers(
     const struct dj_pack_text*          _values,
     size_t                              _count,
     int                                 _rule,
@@ -1672,10 +1679,10 @@ d_arg_internal_sum_numbers(
     int64_t integer = 0;
 
     // every value an integer
-    if (d_arg_internal_sum_integers(_values,
-                                    _count,
-                                    _rule,
-                                    &integer))
+    if (d_internal_sum_integers(_values,
+                                _count,
+                                _rule,
+                                &integer))
     {
         d_arg_internal_text_signed(_text,
                                    (intmax_t)integer);
@@ -1685,10 +1692,10 @@ d_arg_internal_sum_numbers(
 
     double real = 0.0;
 
-    return ( (d_arg_internal_sum_reals(_values,
-                                       _count,
-                                       _rule,
-                                       &real)) &&
+    return ( (d_internal_sum_reals(_values,
+                                   _count,
+                                   _rule,
+                                   &real)) &&
              (d_arg_internal_text_real(_text,
                                        (int)D_ARG_INTERNAL_REAL_DOUBLE,
                                        &real,
@@ -1719,10 +1726,10 @@ d_arg_sum_values(
     struct dj_arg_internal_number_text text = D_INTERNAL_ARG_NUMBER_TEXT_INIT;
 
     // an exact integer sum, else a floating one, when the values allow
-    if (d_arg_internal_sum_numbers(_values,
-                                   _count,
-                                   _rule,
-                                   &text))
+    if (d_internal_sum_numbers(_values,
+                               _count,
+                               _rule,
+                               &text))
     {
         return d_arg_buffer_append(_out,
                                    text.data,

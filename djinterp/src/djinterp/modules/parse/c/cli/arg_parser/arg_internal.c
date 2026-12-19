@@ -68,7 +68,7 @@
  */
 D_STATIC
 bool
-d_arg_internal_next_significant(
+d_internal_next_significant(
     struct dj_pack_text _text,
     size_t*             _index,
     char*               _out
@@ -113,7 +113,7 @@ d_arg_internal_next_significant(
  */
 D_STATIC
 int
-d_arg_internal_integer_base(
+d_internal_integer_base(
     struct dj_pack_text _text,
     int                 _rule,
     size_t*             _index,
@@ -123,9 +123,9 @@ d_arg_internal_integer_base(
     char c = '\0';
 
     // a sign comes first, if any
-    if ( (d_arg_internal_next_significant(_text,
-                                          _index,
-                                          &c)) &&
+    if ( (d_internal_next_significant(_text,
+                                      _index,
+                                      &c)) &&
          ( (c == '+') ||
            (c == '-') ) )
     {
@@ -134,9 +134,9 @@ d_arg_internal_integer_base(
     }
 
     // only a leading 0 followed by something can carry a prefix
-    if ( (!d_arg_internal_next_significant(_text,
-                                           _index,
-                                           &c)) ||
+    if ( (!d_internal_next_significant(_text,
+                                       _index,
+                                       &c)) ||
          (c != '0') )
     {
         return 10;
@@ -146,9 +146,9 @@ d_arg_internal_integer_base(
     char   next  = '\0';
 
     // a lone 0 is decimal under either rule
-    if (!d_arg_internal_next_significant(_text,
-                                         &after,
-                                         &next))
+    if (!d_internal_next_significant(_text,
+                                     &after,
+                                     &next))
     {
         return 10;
     }
@@ -179,7 +179,7 @@ d_arg_internal_integer_base(
  */
 D_STATIC
 const char*
-d_arg_internal_decimal_point(void)
+d_internal_decimal_point(void)
 {
     const struct lconv* const conventions = localeconv();
 
@@ -211,7 +211,7 @@ d_arg_internal_decimal_point(void)
  */
 D_STATIC
 size_t
-d_arg_internal_real_input(
+d_internal_real_input(
     struct dj_pack_text _text,
     const char*         _point,
     char*               _out
@@ -278,7 +278,7 @@ d_arg_internal_real_input(
  */
 D_STATIC
 bool
-d_arg_internal_real_parse(
+d_internal_real_parse(
     const char* _input,
     size_t      _length,
     int         _real,
@@ -334,7 +334,7 @@ d_arg_internal_real_parse(
  */
 D_STATIC
 int
-d_arg_internal_decimal_digits(
+d_internal_decimal_digits(
     int _mantissa
 )
 {
@@ -353,22 +353,22 @@ d_arg_internal_decimal_digits(
  */
 D_STATIC
 int
-d_arg_internal_real_digits(
+d_internal_real_digits(
     int _real
 )
 {
     // the float and double formats, then whatever long double is
     if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
     {
-        return d_arg_internal_decimal_digits(FLT_MANT_DIG);
+        return d_internal_decimal_digits(FLT_MANT_DIG);
     }
 
     if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
     {
-        return d_arg_internal_decimal_digits(DBL_MANT_DIG);
+        return d_internal_decimal_digits(DBL_MANT_DIG);
     }
 
-    return d_arg_internal_decimal_digits(LDBL_MANT_DIG);
+    return d_internal_decimal_digits(LDBL_MANT_DIG);
 }
 
 /**
@@ -383,7 +383,7 @@ d_arg_internal_real_digits(
  */
 D_STATIC
 double
-d_arg_internal_real_as_double(
+d_internal_real_as_double(
     int         _real,
     const void* _value
 )
@@ -425,7 +425,7 @@ d_arg_internal_real_as_double(
  */
 D_STATIC
 bool
-d_arg_internal_real_print(
+d_internal_real_print(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -454,8 +454,8 @@ d_arg_internal_real_print(
                            sizeof(_out->data),
                            "%.*g",
                            _digits,
-                           d_arg_internal_real_as_double(_real,
-                                                         _value));
+                           d_internal_real_as_double(_real,
+                                                     _value));
     }
 
     // a failed or truncated format leaves nothing
@@ -486,7 +486,7 @@ d_arg_internal_real_print(
  */
 D_STATIC
 bool
-d_arg_internal_real_round_trips(
+d_internal_real_round_trips(
     const struct dj_arg_internal_number_text* _text,
     int                                       _real,
     const void*                               _value
@@ -499,10 +499,10 @@ d_arg_internal_real_round_trips(
            sizeof(back));
 
     // the text must read back as a number at all
-    if (!d_arg_internal_real_parse(_text->data,
-                                   _text->length,
-                                   _real,
-                                   &back))
+    if (!d_internal_real_parse(_text->data,
+                               _text->length,
+                               _real,
+                               &back))
     {
         return false;
     }
@@ -556,11 +556,11 @@ d_arg_internal_real_round_trips(
  */
 D_STATIC
 void
-d_arg_internal_real_normalize(
+d_internal_real_normalize(
     struct dj_arg_internal_number_text* _text
 )
 {
-    const char* const point        = d_arg_internal_decimal_point();
+    const char* const point        = d_internal_decimal_point();
     const size_t      point_length = strlen(point);
     char* const       found        = strstr(_text->data,
                                             point);
@@ -614,7 +614,7 @@ d_arg_internal_real_normalize(
  */
 D_STATIC
 int
-d_arg_internal_real_exponent(
+d_internal_real_exponent(
     const struct dj_arg_internal_number_text* _text
 )
 {
@@ -653,7 +653,7 @@ d_arg_internal_real_exponent(
  */
 D_STATIC
 void
-d_arg_internal_text_word(
+d_internal_text_word(
     struct dj_arg_internal_number_text* _out,
     const char*                         _word
 )
@@ -680,7 +680,7 @@ d_arg_internal_text_word(
  */
 D_STATIC
 long double
-d_arg_internal_real_widen(
+d_internal_real_widen(
     int         _real,
     const void* _value
 )
@@ -730,7 +730,7 @@ d_arg_internal_real_widen(
  */
 D_STATIC
 void
-d_arg_internal_write_signed(
+d_internal_write_signed(
     intmax_t _value,
     size_t   _size,
     void*    _object
@@ -793,7 +793,7 @@ d_arg_internal_write_signed(
  */
 D_STATIC
 bool
-d_arg_internal_store_signed(
+d_internal_store_signed(
     intmax_t _value,
     size_t   _size,
     void*    _object
@@ -817,9 +817,9 @@ d_arg_internal_store_signed(
         return false;
     }
 
-    d_arg_internal_write_signed(_value,
-                                _size,
-                                _object);
+    d_internal_write_signed(_value,
+                            _size,
+                            _object);
 
     return true;
 }
@@ -831,11 +831,11 @@ d_arg_internal_store_signed(
  * @param[in]  _size    the object's size: 1, 2, 4 or 8 bytes, or uintmax_t's.
  * @param[out] _object  receives the value.
  *
- * As d_arg_internal_write_signed, for an unsigned value.
+ * As d_internal_write_signed, for an unsigned value.
  */
 D_STATIC
 void
-d_arg_internal_write_unsigned(
+d_internal_write_unsigned(
     uintmax_t _value,
     size_t    _size,
     void*     _object
@@ -897,7 +897,7 @@ d_arg_internal_write_unsigned(
  */
 D_STATIC
 bool
-d_arg_internal_store_unsigned(
+d_internal_store_unsigned(
     uintmax_t _value,
     size_t    _size,
     void*     _object
@@ -915,9 +915,9 @@ d_arg_internal_store_unsigned(
         return false;
     }
 
-    d_arg_internal_write_unsigned(_value,
-                                  _size,
-                                  _object);
+    d_internal_write_unsigned(_value,
+                              _size,
+                              _object);
 
     return true;
 }
@@ -939,7 +939,7 @@ d_arg_internal_store_unsigned(
  */
 D_STATIC
 bool
-d_arg_internal_store_real(
+d_internal_store_real(
     long double _value,
     size_t      _size,
     void*       _object
@@ -999,7 +999,7 @@ d_arg_internal_store_real(
  */
 D_STATIC
 intmax_t
-d_arg_internal_load_signed(
+d_internal_load_signed(
     const void* _object,
     size_t      _size
 )
@@ -1065,11 +1065,11 @@ d_arg_internal_load_signed(
  * @param[in] _size    its size: 1, 2, 4 or 8 bytes, or uintmax_t's.
  * @return the value.
  *
- * As d_arg_internal_load_signed, for an unsigned object.
+ * As d_internal_load_signed, for an unsigned object.
  */
 D_STATIC
 uintmax_t
-d_arg_internal_load_unsigned(
+d_internal_load_unsigned(
     const void* _object,
     size_t      _size
 )
@@ -1494,10 +1494,10 @@ d_arg_internal_read_integer(
     const struct dj_pack_text text     = d_arg_internal_trim(_text);
     size_t                    index    = 0u;
     bool                      negative = false;
-    const int                 base     = d_arg_internal_integer_base(text,
-                                                                     _rule,
-                                                                     &index,
-                                                                     &negative);
+    const int                 base     = d_internal_integer_base(text,
+                                                                 _rule,
+                                                                 &index,
+                                                                 &negative);
     const uintmax_t           ubase    = (uintmax_t)base;
     uintmax_t                 value    = 0u;
     bool                      overflow = false;
@@ -1505,9 +1505,9 @@ d_arg_internal_read_integer(
     char                      c        = '\0';
 
     // every significant byte left must be a digit of the base
-    while (d_arg_internal_next_significant(text,
-                                           &index,
-                                           &c))
+    while (d_internal_next_significant(text,
+                                       &index,
+                                       &c))
     {
         const int digit = d_arg_internal_digit_value(c);
 
@@ -1548,7 +1548,7 @@ d_arg_internal_read_integer(
  * @param[in]  _text   the text.
  * @param[in]  _point  the locale's decimal point.
  * @param[out] _input  receives the strto* input; room for it, as
- *                     d_arg_internal_real_input asks.
+ *                     d_internal_real_input asks.
  * @param[in]  _real   the type, a D_ARG_INTERNAL_REAL_* value.
  * @param[out] _value  receives the number.
  * @return `true` when the whole text was read; `false` otherwise.
@@ -1558,7 +1558,7 @@ d_arg_internal_read_integer(
  */
 D_STATIC
 bool
-d_arg_internal_real_read_into(
+d_internal_real_read_into(
     struct dj_pack_text            _text,
     const char*                    _point,
     char*                          _input,
@@ -1566,15 +1566,15 @@ d_arg_internal_real_read_into(
     union dj_arg_internal_scratch* _value
 )
 {
-    const size_t length = d_arg_internal_real_input(_text,
-                                                    _point,
-                                                    _input);
+    const size_t length = d_internal_real_input(_text,
+                                                _point,
+                                                _input);
 
     return ( (length != (size_t)-1) &&
-             (d_arg_internal_real_parse(_input,
-                                        length,
-                                        _real,
-                                        _value)) );
+             (d_internal_real_parse(_input,
+                                    length,
+                                    _real,
+                                    _value)) );
 }
 
 /*
@@ -1592,7 +1592,7 @@ d_arg_internal_read_real(
 )
 {
     const struct dj_pack_text text   = d_arg_internal_trim(_text);
-    const char* const         point  = d_arg_internal_decimal_point();
+    const char* const         point  = d_internal_decimal_point();
     const size_t              widest = strlen(point);
 
     // nothing to read, or too much to measure
@@ -1615,11 +1615,11 @@ d_arg_internal_read_real(
     }
 
     union dj_arg_internal_scratch value = { 0.0L };
-    const bool                    read  = d_arg_internal_real_read_into(text,
-                                                                        point,
-                                                                        input,
-                                                                        _real,
-                                                                        &value);
+    const bool                    read  = d_internal_real_read_into(text,
+                                                                    point,
+                                                                    input,
+                                                                    _real,
+                                                                    &value);
 
     // a heap copy is freed whatever the outcome
     if (input != local)
@@ -1750,7 +1750,7 @@ d_arg_internal_text_signed(
  */
 D_STATIC
 bool
-d_arg_internal_text_special(
+d_internal_text_special(
     struct dj_arg_internal_number_text* _out,
     long double                         _wide
 )
@@ -1758,8 +1758,8 @@ d_arg_internal_text_special(
     // NaN in one spelling everywhere
     if (isnan(_wide))
     {
-        d_arg_internal_text_word(_out,
-                                 "nan");
+        d_internal_text_word(_out,
+                             "nan");
 
         return true;
     }
@@ -1767,8 +1767,8 @@ d_arg_internal_text_special(
     // the infinities likewise
     if (isinf(_wide))
     {
-        d_arg_internal_text_word(_out,
-                                 (_wide < 0.0L) ? "-inf" : "inf");
+        d_internal_text_word(_out,
+                             (_wide < 0.0L) ? "-inf" : "inf");
 
         return true;
     }
@@ -1794,7 +1794,7 @@ d_arg_internal_text_special(
  */
 D_STATIC
 int
-d_arg_internal_real_shortest(
+d_internal_real_shortest(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -1808,19 +1808,19 @@ d_arg_internal_real_shortest(
     for (; digits <= _last; ++digits)
     {
         // a failed print ends the search
-        if (!d_arg_internal_real_print(_out,
-                                       _real,
-                                       _value,
-                                       digits))
+        if (!d_internal_real_print(_out,
+                                   _real,
+                                   _value,
+                                   digits))
         {
             return 0;
         }
 
         // a fixed precision prints once
         if ( (_precision > 0) ||
-             (d_arg_internal_real_round_trips(_out,
-                                              _real,
-                                              _value)) )
+             (d_internal_real_round_trips(_out,
+                                          _real,
+                                          _value)) )
         {
             break;
         }
@@ -1831,7 +1831,7 @@ d_arg_internal_real_shortest(
 
 /*
 d_arg_internal_text_real
-  Non-finite values are spelled by d_arg_internal_text_special, finite ones
+  Non-finite values are spelled by d_internal_text_special, finite ones
 by the shortest search; then a number `%g` put in scientific notation only
 because the digits were few is written again with as many digits as its
 integer part has, which `%g` writes in fixed notation and which still reads
@@ -1846,21 +1846,21 @@ d_arg_internal_text_real(
 )
 {
     // NaN and the infinities in one spelling everywhere
-    if (d_arg_internal_text_special(_out,
-                                    d_arg_internal_real_widen(_real,
-                                                              _value)))
+    if (d_internal_text_special(_out,
+                                d_internal_real_widen(_real,
+                                                      _value)))
     {
         return true;
     }
 
     const int last   = (_precision > 0)
                        ? _precision
-                       : d_arg_internal_real_digits(_real);
-    const int digits = d_arg_internal_real_shortest(_out,
-                                                    _real,
-                                                    _value,
-                                                    _precision,
-                                                    last);
+                       : d_internal_real_digits(_real);
+    const int digits = d_internal_real_shortest(_out,
+                                                _real,
+                                                _value,
+                                                _precision,
+                                                last);
 
     // the search could not print
     if (digits == 0)
@@ -1868,22 +1868,22 @@ d_arg_internal_text_real(
         return false;
     }
 
-    const int exponent = d_arg_internal_real_exponent(_out);
+    const int exponent = d_internal_real_exponent(_out);
 
     // a shortest number within the type's digits reads better fixed: 100,
     // not 1e+02, as CLI11's to_string writes it
     if ( (_precision == 0)     &&
          (exponent >= digits)  &&
          (exponent < last)     &&
-         (!d_arg_internal_real_print(_out,
-                                     _real,
-                                     _value,
-                                     exponent + 1)) )
+         (!d_internal_real_print(_out,
+                                 _real,
+                                 _value,
+                                 exponent + 1)) )
     {
         return false;
     }
 
-    d_arg_internal_real_normalize(_out);
+    d_internal_real_normalize(_out);
 
     return true;
 }
@@ -1946,7 +1946,7 @@ d_arg_internal_number_of(
  */
 D_STATIC
 int
-d_arg_internal_real_kind(
+d_internal_real_kind(
     size_t _size
 )
 {
@@ -1979,9 +1979,8 @@ d_arg_internal_number_load(
     // floating point through the shared widening
     if (kind == D_ARG_INTERNAL_NUMBER_REAL)
     {
-        _out->r =
-            d_arg_internal_real_widen(d_arg_internal_real_kind(_type->size),
-                                      _object);
+        _out->r = d_internal_real_widen(d_internal_real_kind(_type->size),
+                                        _object);
 
         return true;
     }
@@ -1989,16 +1988,16 @@ d_arg_internal_number_load(
     // integers through their exact-width types
     if (kind == D_ARG_INTERNAL_NUMBER_SIGNED)
     {
-        _out->s = d_arg_internal_load_signed(_object,
-                                             _type->size);
+        _out->s = d_internal_load_signed(_object,
+                                         _type->size);
 
         return true;
     }
 
     if (kind == D_ARG_INTERNAL_NUMBER_UNSIGNED)
     {
-        _out->u = d_arg_internal_load_unsigned(_object,
-                                               _type->size);
+        _out->u = d_internal_load_unsigned(_object,
+                                           _type->size);
 
         return true;
     }
@@ -2029,21 +2028,21 @@ d_arg_internal_number_store(
     // each kind through its narrowing
     if (kind == D_ARG_INTERNAL_NUMBER_SIGNED)
     {
-        return d_arg_internal_store_signed(_number->s,
-                                           _type->size,
-                                           _object);
+        return d_internal_store_signed(_number->s,
+                                       _type->size,
+                                       _object);
     }
 
     if (kind == D_ARG_INTERNAL_NUMBER_UNSIGNED)
     {
-        return d_arg_internal_store_unsigned(_number->u,
-                                             _type->size,
-                                             _object);
+        return d_internal_store_unsigned(_number->u,
+                                         _type->size,
+                                         _object);
     }
 
-    return d_arg_internal_store_real(_number->r,
-                                     _type->size,
-                                     _object);
+    return d_internal_store_real(_number->r,
+                                 _type->size,
+                                 _object);
 }
 
 /*
@@ -2189,7 +2188,7 @@ d_arg_internal_lexical_cast(
  */
 D_STATIC
 int
-d_arg_internal_number_write_plain(
+d_internal_number_write_plain(
     const struct dj_arg_type* _type,
     const void*               _object,
     struct dj_arg_buffer*     _out
@@ -2212,7 +2211,7 @@ d_arg_internal_number_write_plain(
     {
         // a runtime that cannot print the number leaves nothing to write
         if (!d_arg_internal_text_real(&text,
-                                      d_arg_internal_real_kind(_type->size),
+                                      d_internal_real_kind(_type->size),
                                       _object,
                                       0))
         {
@@ -2254,9 +2253,9 @@ d_arg_internal_number_write(
     // a type without a format function
     if (!_type->format)
     {
-        return d_arg_internal_number_write_plain(_type,
-                                                 _object,
-                                                 _out);
+        return d_internal_number_write_plain(_type,
+                                             _object,
+                                             _out);
     }
 
     const int status = _type->format(_type,
