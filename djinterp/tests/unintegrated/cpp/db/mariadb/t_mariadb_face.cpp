@@ -30,7 +30,7 @@
 * path:      /tests/unintegrated/cpp/db/mariadb/t_mariadb_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -89,7 +89,7 @@ int g_failures = 0;
 // g_unopened
 //   a face at namespace scope, constant-initialized: no constructor runs at
 // start-up, since an empty face is made at compile time.
-constinit face::mariadb g_unopened;
+constinit face::DMariadb g_unopened;
 #endif  // C++20 constinit
 
 /*
@@ -244,34 +244,34 @@ void d_tests_mariadb_face_static(
     bool _stubs
 )
 {
-    face::text quoted;
+    face::DText quoted;
 
     std::printf("static members\n");
 
     D_TESTS_MARIADB_FACE_CHECK(
-        (std::strcmp(face::mariadb::client_version(), "") == 0) == _stubs);
+        (std::strcmp(face::DMariadb::client_version(), "") == 0) == _stubs);
     D_TESTS_MARIADB_FACE_CHECK(
-        (face::mariadb::client_version_number() == 0ul) == _stubs);
-    D_TESTS_MARIADB_FACE_CHECK(face::mariadb::client_nonblocking_tls() ==
+        (face::DMariadb::client_version_number() == 0ul) == _stubs);
+    D_TESTS_MARIADB_FACE_CHECK(face::DMariadb::client_nonblocking_tls() ==
                                d_mariadb_client_nonblocking_tls());
     D_TESTS_MARIADB_FACE_CHECK( (!_stubs) ||
-                                (!face::mariadb::client_nonblocking_tls()) );
+                                (!face::DMariadb::client_nonblocking_tls()) );
     D_TESTS_MARIADB_FACE_CHECK(
-        face::mariadb::quote_identifier("a`b") ==
+        face::DMariadb::quote_identifier("a`b") ==
         std::string((_stubs) ? "" : "`a``b`"));
-    D_TESTS_MARIADB_FACE_CHECK(face::mariadb::quote_identifier(0).empty());
+    D_TESTS_MARIADB_FACE_CHECK(face::DMariadb::quote_identifier(0).empty());
 
     // the exact form: the layer's text, owned by the caller's text, which is
     // null where the layer gave none
-    face::mariadb::quote_identifier("a`b", quoted);
+    face::DMariadb::quote_identifier("a`b", quoted);
     D_TESTS_MARIADB_FACE_CHECK(
         (_stubs) ? (quoted.is_null())
                  : (d_tests_mariadb_face_same(quoted.c_str(), "`a``b`")));
-    face::mariadb::quote_identifier(0, quoted);
+    face::DMariadb::quote_identifier(0, quoted);
     D_TESTS_MARIADB_FACE_CHECK(quoted.is_null());
 
     D_TESTS_MARIADB_FACE_CHECK(
-        face::mariadb::result_message(D_DB_NOT_FOUND) != D_NULLPTR);
+        face::DMariadb::result_message(D_DB_NOT_FOUND) != D_NULLPTR);
 
     return;
 }
@@ -287,9 +287,9 @@ void d_tests_mariadb_face_ownership(
 )
 {
     struct dj_mariadb_options nowhere = _where;
-    face::mariadb            db;
-    face::mariadb            other;
-    face::mariadb            borrowed;
+    face::DMariadb            db;
+    face::DMariadb            other;
+    face::DMariadb            borrowed;
 
     std::printf("ownership\n");
 
@@ -322,8 +322,8 @@ void d_tests_mariadb_face_ownership(
         };
         const dj_mariadb_setting wrong = { D_MARIADB_SETTING_INIT_COMMAND, 0ul,
                                           D_NULLPTR, D_NULLPTR };
-        face::mariadb           set;
-        re_std::int64_t         value = 0;
+        face::DMariadb           set;
+        re_std::int64_t          value = 0;
 
         D_TESTS_MARIADB_FACE_CHECK(set.connect_with(&_where, settings) == 0);
         D_TESTS_MARIADB_FACE_CHECK(
@@ -333,7 +333,7 @@ void d_tests_mariadb_face_ownership(
         D_TESTS_MARIADB_FACE_CHECK(set.is_open());
 
         // a reason, where the connect fails, and none where it does not
-        face::text reason;
+        face::DText reason;
 
         D_TESTS_MARIADB_FACE_CHECK(
             set.connect_with(&nowhere, settings, reason) != 0);
@@ -372,17 +372,17 @@ void d_tests_mariadb_face_ownership(
 
     D_TESTS_MARIADB_FACE_CHECK( (raw == first) && (!db.is_open()) );
 
-    face::mariadb adopted(raw);
+    face::DMariadb adopted(raw);
 
     D_TESTS_MARIADB_FACE_CHECK(adopted.exec("SELECT 1") == 0);
 
 #if D_MOVE_ENABLED
-    face::mariadb moved(static_cast<face::mariadb&&>(adopted));
+    face::DMariadb moved(static_cast<face::DMariadb&&>(adopted));
 
     D_TESTS_MARIADB_FACE_CHECK( (!adopted.is_open()) &&
                                 (moved.handle() == raw) );
     D_TESTS_MARIADB_FACE_CHECK(static_cast<bool>(moved));
-    adopted = static_cast<face::mariadb&&>(moved);
+    adopted = static_cast<face::DMariadb&&>(moved);
     D_TESTS_MARIADB_FACE_CHECK(adopted.handle() == raw);
 #endif  // D_MOVE_ENABLED
 
@@ -397,13 +397,13 @@ void d_tests_mariadb_face_ownership(
 
 /*
 d_tests_mariadb_face_conversions
-  string_arg from a C string, a std::string and NULL; a column array; a
+  DStringArg from a C string, a std::string and NULL; a column array; a
 name list and a vector; a column list; text, null and not, and a
 std::string; the numbers and booleans a member writes.
 */
 void d_tests_mariadb_face_conversions(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
     static const struct dj_db_column people[] =
@@ -414,10 +414,10 @@ void d_tests_mariadb_face_conversions(
         { "name", D_DB_TYPE_STRING, D_DB_COLUMN_NOT_NULL,
           "'?'", 40u, 0u, 0, 0u }
     };
-    face::name_list          names;
+    face::DNameList          names;
     std::vector<std::string> copied;
-    face::column_list        columns;
-    face::text               value;
+    face::DColumnList        columns;
+    face::DText               value;
     std::string              plain("unchanged");
     re_std::int64_t          count  = -1;
     bool                     exists = false;
@@ -477,8 +477,8 @@ and for a failure; and guards that deduce their face. Over the notes
 d_tests_mariadb_face_conversions made: 1 NULL, 2 'x'.
 */
 void d_tests_mariadb_face_cpp17(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
     std::printf("C++17 forms\n");
@@ -509,12 +509,12 @@ void d_tests_mariadb_face_cpp17(
 
 #if D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES
     {
-        face::transaction work(_db);
+        face::DTransaction work(_db);
 
         D_TESTS_MARIADB_FACE_CHECK(work.is_active());
 
         {
-            face::savepoint step(_db, "step");
+            face::DSavepoint step(_db, "step");
 
             D_TESTS_MARIADB_FACE_CHECK( (step.is_active()) &&
                                         (step.release() == 0) );
@@ -543,7 +543,7 @@ bool d_tests_mariadb_face_generic(
     Database& _db
 )
 {
-    face::transaction work(_db);
+    face::DTransaction work(_db);
 
     return ( (work.is_active())      &&
              (_db.in_transaction())  &&
@@ -562,8 +562,8 @@ std::span, or anything that makes one; UTF-8 strings; and a format read at
 compile time.
 */
 void d_tests_mariadb_face_cpp20(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
     static const struct dj_db_column columns[] =
@@ -576,8 +576,8 @@ void d_tests_mariadb_face_cpp20(
     std::printf("C++20 forms\n");
 
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(face::connection<face::mariadb>,
-                  "face::mariadb is a face::connection");
+    static_assert(face::connection<face::DMariadb>,
+                  "face::DMariadb is a face::connection");
     D_TESTS_MARIADB_FACE_CHECK(d_tests_mariadb_face_generic(_db));
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
@@ -604,7 +604,7 @@ void d_tests_mariadb_face_cpp20(
 
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
     // a format checked at compile time is a pointer to the literal
-    constexpr face::mariadb::format<const char*, const char*> both(
+    constexpr face::DMariadb::format<const char*, const char*> both(
         "SELECT COUNT(*) FROM %T");
 
     static_assert(sizeof(both) == sizeof(const char*),
@@ -642,8 +642,8 @@ as a std::expected that holds the value or the layer's result. Over the
 notes and people d_tests_mariadb_face_conversions made.
 */
 void d_tests_mariadb_face_cpp23(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
     std::printf("C++23 forms\n");
@@ -660,7 +660,7 @@ void d_tests_mariadb_face_cpp23(
     const auto exists     = _db.has_table_s(0, "people");
     const auto database   = _db.current_database();
     const auto autocommit = _db.get_autocommit();
-    const auto nothing    = face::mariadb().query_int64("SELECT 1");
+    const auto nothing    = face::DMariadb().query_int64("SELECT 1");
 
     D_TESTS_MARIADB_FACE_CHECK( (count.has_value()) && (*count == 2) );
     D_TESTS_MARIADB_FACE_CHECK( (!missing.has_value()) &&
@@ -697,17 +697,17 @@ it empty; from C++11 one moved and swapped, and the f form; from C++23 the
 statement, the rows, a column's place and a conversion returned.
 */
 void d_tests_mariadb_face_statements(
-    face::mariadb& _db
+    face::DMariadb& _db
 )
 {
-    face::mariadb_statement insert;
-    face::mariadb_statement select;
-    face::rows              found;
-    re_std::int64_t         changes = -1;
-    re_std::int64_t         number  = 0;
-    double                  real    = 0.0;
-    bool                    truth   = false;
-    std::size_t             index   = 99u;
+    face::DMariadbStatement  insert;
+    face::DMariadbStatement  select;
+    face::DRows              found;
+    re_std::int64_t          changes = -1;
+    re_std::int64_t          number  = 0;
+    double                   real    = 0.0;
+    bool                     truth   = false;
+    std::size_t              index   = 99u;
 
     std::printf("statements and rows\n");
 
@@ -808,14 +808,14 @@ void d_tests_mariadb_face_statements(
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     {
-        face::mariadb_statement moved(
-            static_cast<face::mariadb_statement&&>(insert));
+        face::DMariadbStatement moved(
+            static_cast<face::DMariadbStatement&&>(insert));
 
         D_TESTS_MARIADB_FACE_CHECK( (moved) && (!insert) );
-        insert = static_cast<face::mariadb_statement&&>(moved);
+        insert = static_cast<face::DMariadbStatement&&>(moved);
         D_TESTS_MARIADB_FACE_CHECK( (insert) && (!moved) );
 
-        face::rows taken(static_cast<face::rows&&>(found));
+        face::DRows taken(static_cast<face::DRows&&>(found));
 
         D_TESTS_MARIADB_FACE_CHECK( (taken.row_count() == 1u) &&
                                     (found.row_count() == 0u) );
@@ -884,11 +884,11 @@ for, and a short one ending the run; the connection the run's until then, and a
 fetch after the end refused; a run closed part-way; from C++23 a page returned.
 */
 void d_tests_mariadb_face_cursors(
-    face::mariadb& _db
+    face::DMariadb& _db
 )
 {
-    face::mariadb_statement select;
-    face::rows              page;
+    face::DMariadbStatement  select;
+    face::DRows              page;
 
     std::printf("rows a few at a time\n");
 
@@ -943,14 +943,14 @@ errors, connections, databases, schema, settings - the session's changes,
 as a list and as strings, among them - and maintenance.
 */
 void d_tests_mariadb_face_modules(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
-    face::text  current;
-    std::string charset;
-    unsigned    seconds = 0u;
-    bool        ok      = false;
+    face::DText  current;
+    std::string  charset;
+    unsigned     seconds = 0u;
+    bool         ok      = false;
 
     std::printf("modules\n");
 
@@ -981,7 +981,7 @@ void d_tests_mariadb_face_modules(
     // the session's changes, where the server and the client track them
     if (_db.supports(D_MARIADB_FEATURE_SESSION_TRACKING))
     {
-        face::name_list          entries;
+        face::DNameList          entries;
         std::vector<std::string> strings(1u, "kept?");
 
         D_TESTS_MARIADB_FACE_CHECK(
@@ -1014,7 +1014,7 @@ savepoint guard: released, rolled back by hand, and rolled back when its
 scope ends, named by a literal or by a string that outlives it.
 */
 void d_tests_mariadb_face_guards(
-    face::mariadb& _db
+    face::DMariadb& _db
 )
 {
     const std::string dropped_name("dropped");
@@ -1026,7 +1026,7 @@ void d_tests_mariadb_face_guards(
         _db.exec("CREATE TABLE g (v INT) ENGINE=InnoDB") == 0);
 
     {
-        face::transaction<face::mariadb> work(_db);
+        face::DTransaction<face::DMariadb> work(_db);
 
         D_TESTS_MARIADB_FACE_CHECK( (work.result() == 0) &&
                                     (_db.in_transaction()) );
@@ -1037,7 +1037,7 @@ void d_tests_mariadb_face_guards(
     }
 
     {
-        face::transaction<face::mariadb> work(
+        face::DTransaction<face::DMariadb> work(
             _db, D_MARIADB_TRANSACTION_CONSISTENT_SNAPSHOT);
 
         D_TESTS_MARIADB_FACE_CHECK(_db.exec("INSERT INTO g VALUES (2)") ==
@@ -1047,10 +1047,10 @@ void d_tests_mariadb_face_guards(
     D_TESTS_MARIADB_FACE_CHECK(!_db.in_transaction());
 
     {
-        face::transaction<face::mariadb> work(_db);
+        face::DTransaction<face::DMariadb> work(_db);
 
         {
-            face::savepoint<face::mariadb> kept(_db, "kept");
+            face::DSavepoint<face::DMariadb> kept(_db, "kept");
 
             D_TESTS_MARIADB_FACE_CHECK(
                 _db.exec("INSERT INTO g VALUES (4)") == 0);
@@ -1058,14 +1058,14 @@ void d_tests_mariadb_face_guards(
         }
 
         {
-            face::savepoint<face::mariadb> dropped(_db, dropped_name);
+            face::DSavepoint<face::DMariadb> dropped(_db, dropped_name);
 
             D_TESTS_MARIADB_FACE_CHECK(
                 _db.exec("INSERT INTO g VALUES (8)") == 0);
         }
 
         {
-            face::savepoint<face::mariadb> undone(_db, "undone");
+            face::DSavepoint<face::DMariadb> undone(_db, "undone");
 
             D_TESTS_MARIADB_FACE_CHECK(
                 _db.exec("INSERT INTO g VALUES (16)") == 0);
@@ -1091,14 +1091,14 @@ SQL, and read back through each kind of result; and a format built at run
 time, through face::runtime_format.
 */
 void d_tests_mariadb_face_variadic(
-    face::mariadb&     _db,
-    const std::string& _schema
+    face::DMariadb&     _db,
+    const std::string&  _schema
 )
 {
-    const std::string built("SELECT COUNT(*) FROM f");
-    re_std::int64_t   count = 0;
-    face::text        value;
-    std::string       plain;
+    const std::string  built("SELECT COUNT(*) FROM f");
+    re_std::int64_t    count = 0;
+    face::DText        value;
+    std::string        plain;
 
     std::printf("f forms\n");
 
@@ -1145,7 +1145,7 @@ void d_tests_mariadb_face_variadic(
     #elif (D_TESTS_MARIADB_FACE_MISUSE == 3)
         D_TESTS_MARIADB_FACE_CHECK(_db.execf(built) == 0);
     #elif (D_TESTS_MARIADB_FACE_MISUSE == 4)
-        face::transaction<face::mariadb>{_db};
+        face::DTransaction<face::DMariadb>{_db};
     #endif
 #endif  // defined(D_TESTS_MARIADB_FACE_MISUSE)
 
@@ -1162,7 +1162,7 @@ void d_tests_mariadb_face_session(
     const struct dj_mariadb_options& _where
 )
 {
-    face::mariadb db;
+    face::DMariadb db;
 
     D_TESTS_MARIADB_FACE_CHECK(db.connect(&_where) == 0);
 
@@ -1263,10 +1263,10 @@ d_tests_mariadb_face_under_tls
 servers report, not empty.
 */
 bool d_tests_mariadb_face_under_tls(
-    face::mariadb& _db
+    face::DMariadb& _db
 )
 {
-    face::rows found;
+    face::DRows found;
 
     // the status, or no TLS to speak of
     if (_db.query_rows(found, "SHOW SESSION STATUS LIKE 'Ssl_cipher'") != 0)
@@ -1291,9 +1291,9 @@ void d_tests_mariadb_face_tls_refused(
     const struct dj_mariadb_options& _where
 )
 {
-    face::mariadb tls;
-    face::mariadb canceller;
-    face::text    why;
+    face::DMariadb tls;
+    face::DMariadb canceller;
+    face::DText    why;
     dj_db_pending  pending;
 
     D_TESTS_MARIADB_FACE_CHECK(tls.connect(&_where) == 0);
@@ -1339,15 +1339,15 @@ void d_tests_mariadb_face_nonblocking(
 )
 {
     struct dj_mariadb_options             wrong   = _where;
-    face::mariadb                        db;
-    face::mariadb                        canceller;
-    face::text                           why;
-    face::rows                           found;
+    face::DMariadb                        db;
+    face::DMariadb                        canceller;
+    face::DText                           why;
+    face::DRows                           found;
     dj_db_pending                         pending;
     re_std::int64_t                      changes = 0;
     int                                  result  = 0;
     const bool                           all     =
-        face::mariadb::client_is_mariadb();
+        face::DMariadb::client_is_mariadb();
     const struct dj_mariadb_setting       plain   =
     {
         D_MARIADB_SETTING_SSL_MODE,
@@ -1357,7 +1357,7 @@ void d_tests_mariadb_face_nonblocking(
     };
     const struct dj_mariadb_setting* const settings =
         ( (all) &&
-          (!face::mariadb::client_nonblocking_tls()) ) ? &plain : D_NULLPTR;
+          (!face::DMariadb::client_nonblocking_tls()) ) ? &plain : D_NULLPTR;
     const std::size_t                    count   = (settings) ? 1u : 0u;
 
     std::printf("without blocking%s\n",
@@ -1468,7 +1468,7 @@ void d_tests_mariadb_face_nonblocking(
                                D_DB_NOT_FOUND);
 
     // a statement prepared, run, and read a page at a time
-    face::mariadb_statement series;
+    face::DMariadbStatement series;
 
     result = db.prepare_start(series,
                               "SELECT ? AS n UNION ALL SELECT 2 UNION ALL "
@@ -1540,11 +1540,11 @@ void d_tests_mariadb_face_stubs(
     const struct dj_mariadb_options& _where
 )
 {
-    face::mariadb            db;
-    std::vector<std::string> names(3u, "kept?");
-    face::text               value;
-    face::mariadb_statement  statement;
-    face::rows               found;
+    face::DMariadb            db;
+    std::vector<std::string>  names(3u, "kept?");
+    face::DText               value;
+    face::DMariadbStatement   statement;
+    face::DRows               found;
 
     std::printf("over the stubs\n");
 
@@ -1574,7 +1574,7 @@ void d_tests_mariadb_face_stubs(
 
     // the forms that do not block: nothing started, the faces empty
     {
-        face::mariadb canceller;
+        face::DMariadb canceller;
         dj_db_pending  pending;
 
         D_TESTS_MARIADB_FACE_CHECK(db.connect_start(&_where, pending) ==
@@ -1610,7 +1610,7 @@ void d_tests_mariadb_face_stubs(
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
     {
-        face::transaction<face::mariadb> work(db);
+        face::DTransaction<face::DMariadb> work(db);
 
         D_TESTS_MARIADB_FACE_CHECK( (work.result() == D_DB_UNSUPPORTED) &&
                                     (!work.is_active()) );
@@ -1630,7 +1630,7 @@ answers, or, over the stubs, what the stubs report.
 */
 int main(void)
 {
-    const bool stubs    = (face::mariadb::client_version_number() == 0ul);
+    const bool stubs    = (face::DMariadb::client_version_number() == 0ul);
     const bool required = (std::strcmp(
         d_tests_mariadb_face_setting("DJINTERP_TEST_MARIADB_REQUIRED", "0"),
         "1") == 0);
@@ -1658,7 +1658,7 @@ int main(void)
     }
     else
     {
-        face::mariadb probe;
+        face::DMariadb probe;
 
         // a server to reach, or the static checks alone
         if (probe.connect(&where) == 0)
@@ -1679,7 +1679,7 @@ int main(void)
                 g_checks,
                 g_failures,
                 (stubs) ? "built without a client" : "client ",
-                face::mariadb::client_version(),
+                face::DMariadb::client_version(),
                 static_cast<long>(__cplusplus),
                 (sizeof(D_TESTS_MARIADB_FACE_FORMS) > 1u)
                     ? D_TESTS_MARIADB_FACE_FORMS

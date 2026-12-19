@@ -31,7 +31,7 @@
  * @return 0 where the harness held, 1 otherwise.
  */
 static int
-d_tests_stress_replay_file(
+d_internal_replay_file(
     const char* _path
 )
 {
@@ -108,7 +108,7 @@ main(
     // each file named on the command line
     for (int i = 1; i < _argc; ++i)
     {
-        failed += d_tests_stress_replay_file(_argv[i]);
+        failed += d_internal_replay_file(_argv[i]);
     }
 
     printf("replay: %d inputs, %d did not hold\n",

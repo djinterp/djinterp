@@ -594,7 +594,7 @@ static const char STATUSES[] =
  * @param[in]     _code  the code the exit returned.
  */
 static void
-d_tests_arg_parser_exited(
+d_internal_parser_exited(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _code
@@ -629,7 +629,7 @@ d_tests_arg_parser_exited(
  *                         it is that error's.
  */
 static void
-d_tests_arg_parser_end(
+d_internal_parser_end(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _status
@@ -640,9 +640,9 @@ d_tests_arg_parser_end(
                                           d_arg_buffer_sink(&_run->out),
                                           d_arg_buffer_sink(&_run->err));
 
-    d_tests_arg_parser_exited(_run,
-                              _tag,
-                              code);
+    d_internal_parser_exited(_run,
+                             _tag,
+                             code);
 
     return;
 }
@@ -659,7 +659,7 @@ d_tests_arg_parser_end(
  * @param[in]     _message  its message; NULL for the status's own.
  */
 static void
-d_tests_arg_parser_end_error(
+d_internal_parser_end_error(
     struct dj_tests_arg_run*     _run,
     const char*                  _tag,
     const struct dj_arg_command* _command,
@@ -680,9 +680,9 @@ d_tests_arg_parser_end_error(
                                            d_arg_buffer_sink(&_run->out),
                                            d_arg_buffer_sink(&_run->err));
 
-    d_tests_arg_parser_exited(_run,
-                              _tag,
-                              code);
+    d_internal_parser_exited(_run,
+                             _tag,
+                             code);
     d_arg_error_release(&error);
 
     return;
@@ -698,7 +698,7 @@ d_tests_arg_parser_end_error(
  * @param[in]     _status  the status.
  */
 static void
-d_tests_arg_parser_own(
+d_internal_parser_own(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _status
@@ -707,9 +707,9 @@ d_tests_arg_parser_own(
     const int code = d_arg_parser_exit(&_run->parser,
                                        _status);
 
-    d_tests_arg_parser_exited(_run,
-                              _tag,
-                              code);
+    d_internal_parser_exited(_run,
+                             _tag,
+                             code);
 
     return;
 }
@@ -726,7 +726,7 @@ d_tests_arg_parser_own(
  * @param[in]     _message  its message; NULL for the status's own.
  */
 static void
-d_tests_arg_parser_own_error(
+d_internal_parser_own_error(
     struct dj_tests_arg_run*     _run,
     const char*                  _tag,
     const struct dj_arg_command* _command,
@@ -745,9 +745,9 @@ d_tests_arg_parser_own_error(
     const int code = d_arg_command_exit(_command,
                                         &error);
 
-    d_tests_arg_parser_exited(_run,
-                              _tag,
-                              code);
+    d_internal_parser_exited(_run,
+                             _tag,
+                             code);
     d_arg_error_release(&error);
 
     return;
@@ -764,7 +764,7 @@ d_tests_arg_parser_own_error(
  * @return the sink's status.
  */
 static int
-d_tests_arg_parser_custom(
+d_internal_parser_custom(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -792,7 +792,7 @@ d_tests_arg_parser_custom(
  * @return D_ARG_ERROR_CONVERSION.
  */
 static int
-d_tests_arg_parser_failing(
+d_internal_parser_failing(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -817,7 +817,7 @@ d_tests_arg_parser_failing(
  * @return D_ARG_RUNTIME_ERROR.
  */
 static int
-d_tests_arg_parser_runtime_three(
+d_internal_parser_runtime_three(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -840,7 +840,7 @@ d_tests_arg_parser_runtime_three(
  * @return D_ARG_RUNTIME_ERROR.
  */
 static int
-d_tests_arg_parser_runtime_five(
+d_internal_parser_runtime_five(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -863,7 +863,7 @@ d_tests_arg_parser_runtime_five(
  * @return D_ARG_SUCCESS.
  */
 static int
-d_tests_arg_parser_success(
+d_internal_parser_success(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -886,7 +886,7 @@ d_tests_arg_parser_success(
  * @return D_ARG_CALL_FOR_HELP.
  */
 static int
-d_tests_arg_parser_flag_help(
+d_internal_parser_flag_help(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -909,7 +909,7 @@ d_tests_arg_parser_flag_help(
  * @return D_ARG_CALL_FOR_VERSION.
  */
 static int
-d_tests_arg_parser_version_two(
+d_internal_parser_version_two(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -932,7 +932,7 @@ d_tests_arg_parser_version_two(
  * @return D_ARG_CALL_FOR_HELP.
  */
 static int
-d_tests_arg_parser_command_help(
+d_internal_parser_command_help(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -952,7 +952,7 @@ d_tests_arg_parser_command_help(
  * @return D_ARG_ERROR_VALIDATION.
  */
 static int
-d_tests_arg_parser_invalid(
+d_internal_parser_invalid(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -973,7 +973,7 @@ d_tests_arg_parser_invalid(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_parser_final(
+d_internal_parser_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -999,7 +999,7 @@ d_tests_arg_parser_final(
  * @param[in]     _words  the words after it, separated by spaces.
  */
 static void
-d_tests_arg_parser_heading(
+d_internal_parser_heading(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _word,
@@ -1033,7 +1033,7 @@ d_tests_arg_parser_heading(
  *         arguments that could not be built.
  */
 static int
-d_tests_arg_parser_parse_argv(
+d_internal_parser_parse_argv(
     struct dj_tests_arg_run* _run,
     const char*              _program,
     const char*              _words
@@ -1061,15 +1061,15 @@ d_tests_arg_parser_parse_argv(
  * @param[in]     _words    the arguments after it, separated by spaces.
  */
 static void
-d_tests_arg_parser_parse_main(
+d_internal_parser_parse_main(
     struct dj_tests_arg_run* _run,
     const char*              _program,
     const char*              _words
 )
 {
-    const int status = d_tests_arg_parser_parse_argv(_run,
-                                                     _program,
-                                                     _words);
+    const int status = d_internal_parser_parse_argv(_run,
+                                                    _program,
+                                                    _words);
 
     d_tests_arg_record_error(_run,
                              status);
@@ -1089,15 +1089,15 @@ d_tests_arg_parser_parse_main(
  * @param[in]     _words    the arguments after it, separated by spaces.
  */
 static void
-d_tests_arg_parser_parse_exit(
+d_internal_parser_parse_exit(
     struct dj_tests_arg_run* _run,
     const char*              _program,
     const char*              _words
 )
 {
-    const int status = d_tests_arg_parser_parse_argv(_run,
-                                                     _program,
-                                                     _words);
+    const int status = d_internal_parser_parse_argv(_run,
+                                                    _program,
+                                                    _words);
     const int code   = (status != (int)D_ARG_OK)
                        ? d_arg_parser_exit_to(&_run->parser,
                                               status,
@@ -1105,9 +1105,9 @@ d_tests_arg_parser_parse_exit(
                                               d_arg_buffer_sink(&_run->err))
                        : 0;
 
-    d_tests_arg_parser_exited(_run,
-                              "",
-                              code);
+    d_internal_parser_exited(_run,
+                             "",
+                             code);
 
     return;
 }
@@ -1118,7 +1118,7 @@ d_tests_arg_parser_parse_exit(
  * @param[in,out] _run  the run.
  */
 static void
-d_tests_arg_parser_name(
+d_internal_parser_name(
     struct dj_tests_arg_run* _run
 )
 {
@@ -1140,22 +1140,22 @@ d_tests_arg_parser_name(
  * @param[in]     _words    the arguments after it, separated by spaces.
  */
 static void
-d_tests_arg_parser_named_main(
+d_internal_parser_named_main(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _program,
     const char*              _words
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "argv",
-                               _program,
-                               _words);
-    d_tests_arg_parser_parse_main(_run,
-                                  _program,
-                                  _words);
-    d_tests_arg_parser_name(_run);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "argv",
+                              _program,
+                              _words);
+    d_internal_parser_parse_main(_run,
+                                 _program,
+                                 _words);
+    d_internal_parser_name(_run);
 
     return;
 }
@@ -1169,16 +1169,16 @@ d_tests_arg_parser_named_main(
  * @param[in]     _tag  the case's tag.
  */
 static void
-d_tests_arg_parser_named_vector(
+d_internal_parser_named_vector(
     struct dj_tests_arg_run* _run,
     const char*              _tag
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "args",
-                               NULL,
-                               "");
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "args",
+                              NULL,
+                              "");
 
     const int status = d_arg_parser_parse_args(&_run->parser,
                                                NULL,
@@ -1187,7 +1187,7 @@ d_tests_arg_parser_named_vector(
 
     d_tests_arg_record_error(_run,
                              status);
-    d_tests_arg_parser_name(_run);
+    d_internal_parser_name(_run);
 
     return;
 }
@@ -1203,21 +1203,21 @@ d_tests_arg_parser_named_vector(
  * @param[in]     _words    the arguments after it, separated by spaces.
  */
 static void
-d_tests_arg_parser_named_ending(
+d_internal_parser_named_ending(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _program,
     const char*              _words
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "argv",
-                               _program,
-                               _words);
-    d_tests_arg_parser_parse_exit(_run,
-                                  _program,
-                                  _words);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "argv",
+                              _program,
+                              _words);
+    d_internal_parser_parse_exit(_run,
+                                 _program,
+                                 _words);
 
     return;
 }
@@ -1238,7 +1238,7 @@ d_tests_arg_parser_named_ending(
  * @param[in]     _length  how many bytes it holds, NUL bytes among them.
  */
 static void
-d_tests_arg_parser_line(
+d_internal_parser_line(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _word,
@@ -1265,7 +1265,7 @@ d_tests_arg_parser_line(
 
     d_tests_arg_record_error(_run,
                              status);
-    d_tests_arg_parser_name(_run);
+    d_internal_parser_name(_run);
 
     return;
 }
@@ -1279,7 +1279,7 @@ d_tests_arg_parser_line(
  * @param[in]     _windows  whether the root takes Windows-style options.
  */
 static void
-d_tests_arg_parser_text_app(
+d_internal_parser_text_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app,
     bool                     _windows
@@ -1330,20 +1330,20 @@ d_tests_arg_parser_text_app(
  * @param[in]     _words  the arguments, separated by spaces.
  */
 static void
-d_tests_arg_parser_ending(
+d_internal_parser_ending(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _words
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "",
-                               NULL,
-                               _words);
-    d_tests_arg_parser_parse_exit(_run,
-                                  "prog",
-                                  _words);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "",
+                              NULL,
+                              _words);
+    d_internal_parser_parse_exit(_run,
+                                 "prog",
+                                 _words);
 
     return;
 }
@@ -1360,7 +1360,7 @@ d_tests_arg_parser_ending(
  *         otherwise.
  */
 static int
-d_tests_arg_parser_program(
+d_internal_parser_program(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -1384,17 +1384,17 @@ d_tests_arg_parser_program(
  * @param[in]     _words  the arguments, separated by spaces.
  */
 static void
-d_tests_arg_parser_macro_ending(
+d_internal_parser_macro_ending(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _words
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "",
-                               NULL,
-                               _words);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "",
+                              NULL,
+                              _words);
 
     int                argc = 0;
     char* const* const argv = d_tests_arg_argv(_run,
@@ -1408,13 +1408,13 @@ d_tests_arg_parser_macro_ending(
         return;
     }
 
-    const int code = d_tests_arg_parser_program(&_run->parser,
-                                                argc,
-                                                argv);
+    const int code = d_internal_parser_program(&_run->parser,
+                                               argc,
+                                               argv);
 
-    d_tests_arg_parser_exited(_run,
-                              "",
-                              code);
+    d_internal_parser_exited(_run,
+                             "",
+                             code);
 
     return;
 }
@@ -1428,20 +1428,20 @@ d_tests_arg_parser_macro_ending(
  * @param[in]     _words  the arguments, separated by spaces.
  */
 static void
-d_tests_arg_parser_step(
+d_internal_parser_step(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _words
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "",
-                               NULL,
-                               _words);
-    d_tests_arg_parser_parse_main(_run,
-                                  "prog",
-                                  _words);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "",
+                              NULL,
+                              _words);
+    d_internal_parser_parse_main(_run,
+                                 "prog",
+                                 _words);
     d_tests_arg_report(_run);
 
     return;
@@ -1468,7 +1468,7 @@ struct dj_tests_arg_parser_alias
  * @return D_ARG_OK, to visit every one.
  */
 static int
-d_tests_arg_parser_alias_visit(
+d_internal_parser_alias_visit(
     const struct dj_arg_extra* _extra,
     void*                      _context
 )
@@ -1505,7 +1505,7 @@ d_tests_arg_parser_alias_visit(
  * @param[in]     _flags  the parse's flags.
  */
 static void
-d_tests_arg_parser_vector_kept(
+d_internal_parser_vector_kept(
     struct dj_tests_arg_run* _run,
     char* const*             _argv,
     size_t                   _count,
@@ -1519,7 +1519,7 @@ d_tests_arg_parser_vector_kept(
     const int                        status =
         d_arg_command_each_remaining(&_run->parser.command,
                                      false,
-                                     d_tests_arg_parser_alias_visit,
+                                     d_internal_parser_alias_visit,
                                      &alias);
     const bool                       copy   =
         ((_flags & D_ARG_ARGS_COPY) != 0u);
@@ -1552,7 +1552,7 @@ d_tests_arg_parser_vector_kept(
  * @brief Parses a vector of arguments as the arguments' cases do: a line
  *        naming them; their spans given in reverse for D_ARG_ARGS_REVERSED,
  *        as CLI11's vector holds them; what the flags asked of them held
- *        (d_tests_arg_parser_vector_kept); and the report.
+ *        (d_internal_parser_vector_kept); and the report.
  *
  * @param[in,out] _run    the run.
  * @param[in]     _tag    the case's tag.
@@ -1560,18 +1560,18 @@ d_tests_arg_parser_vector_kept(
  * @param[in]     _flags  the parse's flags.
  */
 static void
-d_tests_arg_parser_vector(
+d_internal_parser_vector(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _words,
     uint32_t                 _flags
 )
 {
-    d_tests_arg_parser_heading(_run,
-                               _tag,
-                               "",
-                               NULL,
-                               _words);
+    d_internal_parser_heading(_run,
+                              _tag,
+                              "",
+                              NULL,
+                              _words);
 
     int                argc = 0;
     char* const* const argv = d_tests_arg_argv(_run,
@@ -1601,10 +1601,10 @@ d_tests_arg_parser_vector(
                                                count,
                                                _flags);
 
-    d_tests_arg_parser_vector_kept(_run,
-                                   argv,
-                                   count,
-                                   _flags);
+    d_internal_parser_vector_kept(_run,
+                                  argv,
+                                  count,
+                                  _flags);
     d_tests_arg_record(_run,
                        status);
 
@@ -1623,7 +1623,7 @@ d_tests_arg_parser_vector(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e01(
+d_internal_parser_e01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1632,9 +1632,9 @@ d_tests_arg_parser_e01(
                                           D_ARG_ERROR_VALIDATION,
                                           "--x: bad value");
 
-    d_tests_arg_parser_end(_run,
-                           "E01",
-                           status);
+    d_internal_parser_end(_run,
+                          "E01",
+                          status);
 
     return;
 }
@@ -1646,7 +1646,7 @@ d_tests_arg_parser_e01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e02(
+d_internal_parser_e02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1659,9 +1659,9 @@ d_tests_arg_parser_e02(
                                           D_ARG_ERROR_VALIDATION,
                                           "--x: bad value");
 
-    d_tests_arg_parser_end(_run,
-                           "E02",
-                           status);
+    d_internal_parser_end(_run,
+                          "E02",
+                          status);
 
     return;
 }
@@ -1673,7 +1673,7 @@ d_tests_arg_parser_e02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e03(
+d_internal_parser_e03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1689,9 +1689,9 @@ d_tests_arg_parser_e03(
                                           D_ARG_ERROR_REQUIRED,
                                           "--y is required");
 
-    d_tests_arg_parser_end(_run,
-                           "E03",
-                           status);
+    d_internal_parser_end(_run,
+                          "E03",
+                          status);
 
     return;
 }
@@ -1703,7 +1703,7 @@ d_tests_arg_parser_e03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e04(
+d_internal_parser_e04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1717,9 +1717,9 @@ d_tests_arg_parser_e04(
                            D_ARG_ERROR_CONVERSION,
                            "The value --z is not an allowed value for abc");
 
-    d_tests_arg_parser_end(_run,
-                           "E04",
-                           status);
+    d_internal_parser_end(_run,
+                          "E04",
+                          status);
 
     return;
 }
@@ -1731,7 +1731,7 @@ d_tests_arg_parser_e04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e05(
+d_internal_parser_e05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1739,9 +1739,9 @@ d_tests_arg_parser_e05(
     const int status = d_arg_command_fail_runtime(_app,
                                                   3);
 
-    d_tests_arg_parser_end(_run,
-                           "E05",
-                           status);
+    d_internal_parser_end(_run,
+                          "E05",
+                          status);
 
     return;
 }
@@ -1753,7 +1753,7 @@ d_tests_arg_parser_e05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e06(
+d_internal_parser_e06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1762,9 +1762,9 @@ d_tests_arg_parser_e06(
                                           D_ARG_SUCCESS,
                                           NULL);
 
-    d_tests_arg_parser_end(_run,
-                           "E06",
-                           status);
+    d_internal_parser_end(_run,
+                          "E06",
+                          status);
 
     return;
 }
@@ -1776,7 +1776,7 @@ d_tests_arg_parser_e06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e07(
+d_internal_parser_e07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1785,9 +1785,9 @@ d_tests_arg_parser_e07(
                                           D_ARG_CALL_FOR_VERSION,
                                           "1.2.3");
 
-    d_tests_arg_parser_end(_run,
-                           "E07",
-                           status);
+    d_internal_parser_end(_run,
+                          "E07",
+                          status);
 
     return;
 }
@@ -1799,7 +1799,7 @@ d_tests_arg_parser_e07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e08(
+d_internal_parser_e08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1814,9 +1814,9 @@ d_tests_arg_parser_e08(
                            D_ARG_ERROR_EXTRAS,
                            "The following arguments were not expected: a b");
 
-    d_tests_arg_parser_end(_run,
-                           "E08",
-                           status);
+    d_internal_parser_end(_run,
+                          "E08",
+                          status);
 
     return;
 }
@@ -1828,13 +1828,13 @@ d_tests_arg_parser_e08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e09(
+d_internal_parser_e09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
 
@@ -1842,9 +1842,9 @@ d_tests_arg_parser_e09(
                                           D_ARG_ERROR_OPTION_NOT_FOUND,
                                           "--w not found");
 
-    d_tests_arg_parser_end(_run,
-                           "E09",
-                           status);
+    d_internal_parser_end(_run,
+                          "E09",
+                          status);
 
     return;
 }
@@ -1856,7 +1856,7 @@ d_tests_arg_parser_e09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e10(
+d_internal_parser_e10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1869,9 +1869,9 @@ d_tests_arg_parser_e10(
                                           D_ARG_ERROR_REQUIRES,
                                           "--a requires --b");
 
-    d_tests_arg_parser_end(_run,
-                           "E10",
-                           status);
+    d_internal_parser_end(_run,
+                          "E10",
+                          status);
 
     return;
 }
@@ -1883,7 +1883,7 @@ d_tests_arg_parser_e10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e11(
+d_internal_parser_e11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1892,9 +1892,9 @@ d_tests_arg_parser_e11(
                                           D_ARG_RUNTIME_ERROR,
                                           NULL);
 
-    d_tests_arg_parser_end(_run,
-                           "E11",
-                           status);
+    d_internal_parser_end(_run,
+                          "E11",
+                          status);
 
     return;
 }
@@ -1906,7 +1906,7 @@ d_tests_arg_parser_e11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e12(
+d_internal_parser_e12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1917,9 +1917,9 @@ d_tests_arg_parser_e12(
     (void)d_arg_command_add_subcommand(_app,
                                        "s",
                                        "sd");
-    d_tests_arg_parser_end(_run,
-                           "E12",
-                           D_ARG_CALL_FOR_HELP);
+    d_internal_parser_end(_run,
+                          "E12",
+                          D_ARG_CALL_FOR_HELP);
 
     return;
 }
@@ -1931,7 +1931,7 @@ d_tests_arg_parser_e12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e13(
+d_internal_parser_e13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1950,9 +1950,9 @@ d_tests_arg_parser_e13(
     (void)d_arg_command_add_flag(s,
                                  "--g",
                                  "g flag");
-    d_tests_arg_parser_end(_run,
-                           "E13",
-                           D_ARG_CALL_FOR_ALL_HELP);
+    d_internal_parser_end(_run,
+                          "E13",
+                          D_ARG_CALL_FOR_ALL_HELP);
 
     return;
 }
@@ -1964,7 +1964,7 @@ d_tests_arg_parser_e13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e14(
+d_internal_parser_e14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1977,9 +1977,9 @@ d_tests_arg_parser_e14(
                                           D_ARG_ERROR_VALIDATION,
                                           "--x: bad value");
 
-    d_tests_arg_parser_end(_run,
-                           "E14",
-                           status);
+    d_internal_parser_end(_run,
+                          "E14",
+                          status);
 
     return;
 }
@@ -1991,7 +1991,7 @@ d_tests_arg_parser_e14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_e15(
+d_internal_parser_e15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2007,9 +2007,9 @@ d_tests_arg_parser_e15(
                                           D_ARG_ERROR_VALIDATION,
                                           "--x: bad value");
 
-    d_tests_arg_parser_end(_run,
-                           "E15",
-                           status);
+    d_internal_parser_end(_run,
+                          "E15",
+                          status);
 
     return;
 }
@@ -2018,21 +2018,21 @@ d_tests_arg_parser_e15(
 //   constant: the cases of d_tests_arg_parser_exits.
 static const dj_tests_arg_define_fn EXIT_STEPS[] =
 {
-    d_tests_arg_parser_e01,
-    d_tests_arg_parser_e02,
-    d_tests_arg_parser_e03,
-    d_tests_arg_parser_e04,
-    d_tests_arg_parser_e05,
-    d_tests_arg_parser_e06,
-    d_tests_arg_parser_e07,
-    d_tests_arg_parser_e08,
-    d_tests_arg_parser_e09,
-    d_tests_arg_parser_e10,
-    d_tests_arg_parser_e11,
-    d_tests_arg_parser_e12,
-    d_tests_arg_parser_e13,
-    d_tests_arg_parser_e14,
-    d_tests_arg_parser_e15
+    d_internal_parser_e01,
+    d_internal_parser_e02,
+    d_internal_parser_e03,
+    d_internal_parser_e04,
+    d_internal_parser_e05,
+    d_internal_parser_e06,
+    d_internal_parser_e07,
+    d_internal_parser_e08,
+    d_internal_parser_e09,
+    d_internal_parser_e10,
+    d_internal_parser_e11,
+    d_internal_parser_e12,
+    d_internal_parser_e13,
+    d_internal_parser_e14,
+    d_internal_parser_e15
 };
 
 // EXIT_COUNT
@@ -2071,7 +2071,7 @@ d_tests_arg_parser_exits(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f01(
+d_internal_parser_f01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2081,14 +2081,14 @@ d_tests_arg_parser_f01(
                                                                   NULL);
 
     d_arg_command_set_failure_message(s,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F01",
-                                 s,
-                                 D_ARG_ERROR_OPTION_NOT_FOUND,
-                                 "--w not found");
+    d_internal_parser_end_error(_run,
+                                "F01",
+                                s,
+                                D_ARG_ERROR_OPTION_NOT_FOUND,
+                                "--w not found");
 
     return;
 }
@@ -2100,13 +2100,13 @@ d_tests_arg_parser_f01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f02(
+d_internal_parser_f02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
 
@@ -2114,11 +2114,11 @@ d_tests_arg_parser_f02(
                                                                   "s",
                                                                   NULL);
 
-    d_tests_arg_parser_end_error(_run,
-                                 "F02",
-                                 s,
-                                 D_ARG_ERROR_OPTION_NOT_FOUND,
-                                 "--w not found");
+    d_internal_parser_end_error(_run,
+                                "F02",
+                                s,
+                                D_ARG_ERROR_OPTION_NOT_FOUND,
+                                "--w not found");
 
     return;
 }
@@ -2130,7 +2130,7 @@ d_tests_arg_parser_f02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f04(
+d_internal_parser_f04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2142,11 +2142,11 @@ d_tests_arg_parser_f04(
     (void)d_arg_command_set_help_flag(s,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F04",
-                                 s,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_end_error(_run,
+                                "F04",
+                                s,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2158,7 +2158,7 @@ d_tests_arg_parser_f04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f05(
+d_internal_parser_f05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2167,11 +2167,11 @@ d_tests_arg_parser_f05(
                                                                   "s",
                                                                   "sd");
 
-    d_tests_arg_parser_end_error(_run,
-                                 "F05",
-                                 s,
-                                 D_ARG_CALL_FOR_HELP,
-                                 NULL);
+    d_internal_parser_end_error(_run,
+                                "F05",
+                                s,
+                                D_ARG_CALL_FOR_HELP,
+                                NULL);
 
     return;
 }
@@ -2184,7 +2184,7 @@ d_tests_arg_parser_f05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f06(
+d_internal_parser_f06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2196,19 +2196,19 @@ d_tests_arg_parser_f06(
     (void)d_arg_command_add_subcommand(s,
                                        "t",
                                        "td");
-    d_tests_arg_parser_parse_main(_run,
-                                  "prog",
-                                  "s t");
-    d_tests_arg_parser_end_error(_run,
-                                 "F06",
-                                 s,
-                                 D_ARG_CALL_FOR_HELP,
-                                 NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F07",
-                                 _app,
-                                 D_ARG_CALL_FOR_HELP,
-                                 NULL);
+    d_internal_parser_parse_main(_run,
+                                 "prog",
+                                 "s t");
+    d_internal_parser_end_error(_run,
+                                "F06",
+                                s,
+                                D_ARG_CALL_FOR_HELP,
+                                NULL);
+    d_internal_parser_end_error(_run,
+                                "F07",
+                                _app,
+                                D_ARG_CALL_FOR_HELP,
+                                NULL);
 
     return;
 }
@@ -2220,7 +2220,7 @@ d_tests_arg_parser_f06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f08(
+d_internal_parser_f08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2232,11 +2232,11 @@ d_tests_arg_parser_f08(
                                                                     "G",
                                                                     NULL);
 
-    d_tests_arg_parser_end_error(_run,
-                                 "F08",
-                                 g,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_end_error(_run,
+                                "F08",
+                                g,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2249,7 +2249,7 @@ d_tests_arg_parser_f08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f09(
+d_internal_parser_f09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2262,11 +2262,11 @@ d_tests_arg_parser_f09(
                                                                   "s",
                                                                   NULL);
 
-    d_tests_arg_parser_end_error(_run,
-                                 "F09",
-                                 s,
-                                 D_ARG_ERROR_VALIDATION,
-                                 "--x: bad value");
+    d_internal_parser_end_error(_run,
+                                "F09",
+                                s,
+                                D_ARG_ERROR_VALIDATION,
+                                "--x: bad value");
 
     return;
 }
@@ -2280,7 +2280,7 @@ d_tests_arg_parser_f09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f10(
+d_internal_parser_f10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2294,19 +2294,19 @@ d_tests_arg_parser_f10(
                                                                   "s",
                                                                   "sd");
 
-    d_tests_arg_parser_parse_main(_run,
-                                  "prog",
-                                  "s");
-    d_tests_arg_parser_end_error(_run,
-                                 "F10",
-                                 s,
-                                 D_ARG_ERROR_EXTRAS,
-                                 "The following argument was not expected: a");
-    d_tests_arg_parser_end_error(_run,
-                                 "F11",
-                                 _app,
-                                 D_ARG_ERROR_EXTRAS,
-                                 "The following argument was not expected: a");
+    d_internal_parser_parse_main(_run,
+                                 "prog",
+                                 "s");
+    d_internal_parser_end_error(_run,
+                                "F10",
+                                s,
+                                D_ARG_ERROR_EXTRAS,
+                                "The following argument was not expected: a");
+    d_internal_parser_end_error(_run,
+                                "F11",
+                                _app,
+                                D_ARG_ERROR_EXTRAS,
+                                "The following argument was not expected: a");
 
     return;
 }
@@ -2318,7 +2318,7 @@ d_tests_arg_parser_f10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f12(
+d_internal_parser_f12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2330,11 +2330,11 @@ d_tests_arg_parser_f12(
     (void)d_arg_command_add_flag(g,
                                  "--gf",
                                  "a flag");
-    d_tests_arg_parser_end_error(_run,
-                                 "F12",
-                                 g,
-                                 D_ARG_CALL_FOR_HELP,
-                                 NULL);
+    d_internal_parser_end_error(_run,
+                                "F12",
+                                g,
+                                D_ARG_CALL_FOR_HELP,
+                                NULL);
 
     return;
 }
@@ -2343,15 +2343,15 @@ d_tests_arg_parser_f12(
 //   constant: the cases of d_tests_arg_parser_command_exits.
 static const dj_tests_arg_define_fn COMMAND_EXIT_STEPS[] =
 {
-    d_tests_arg_parser_f01,
-    d_tests_arg_parser_f02,
-    d_tests_arg_parser_f04,
-    d_tests_arg_parser_f05,
-    d_tests_arg_parser_f06,
-    d_tests_arg_parser_f08,
-    d_tests_arg_parser_f09,
-    d_tests_arg_parser_f10,
-    d_tests_arg_parser_f12
+    d_internal_parser_f01,
+    d_internal_parser_f02,
+    d_internal_parser_f04,
+    d_internal_parser_f05,
+    d_internal_parser_f06,
+    d_internal_parser_f08,
+    d_internal_parser_f09,
+    d_internal_parser_f10,
+    d_internal_parser_f12
 };
 
 // COMMAND_EXIT_COUNT
@@ -2394,7 +2394,7 @@ d_tests_arg_parser_command_exits(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g01(
+d_internal_parser_g01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2403,9 +2403,9 @@ d_tests_arg_parser_g01(
                                           D_ARG_ERROR_VALIDATION,
                                           "--x: bad value");
 
-    d_tests_arg_parser_own(_run,
-                           "G01",
-                           status);
+    d_internal_parser_own(_run,
+                          "G01",
+                          status);
 
     return;
 }
@@ -2417,7 +2417,7 @@ d_tests_arg_parser_g01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g02(
+d_internal_parser_g02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2425,9 +2425,9 @@ d_tests_arg_parser_g02(
     (void)d_arg_command_add_flag(_app,
                                  "--f",
                                  "a flag");
-    d_tests_arg_parser_own(_run,
-                           "G02",
-                           D_ARG_CALL_FOR_HELP);
+    d_internal_parser_own(_run,
+                          "G02",
+                          D_ARG_CALL_FOR_HELP);
 
     return;
 }
@@ -2439,7 +2439,7 @@ d_tests_arg_parser_g02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g03(
+d_internal_parser_g03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2448,9 +2448,9 @@ d_tests_arg_parser_g03(
                                           D_ARG_CALL_FOR_VERSION,
                                           "1.2.3");
 
-    d_tests_arg_parser_own(_run,
-                           "G03",
-                           status);
+    d_internal_parser_own(_run,
+                          "G03",
+                          status);
 
     return;
 }
@@ -2462,7 +2462,7 @@ d_tests_arg_parser_g03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g04(
+d_internal_parser_g04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2471,11 +2471,11 @@ d_tests_arg_parser_g04(
                                                                   "s",
                                                                   "sd");
 
-    d_tests_arg_parser_own_error(_run,
-                                 "G04",
-                                 s,
-                                 D_ARG_CALL_FOR_HELP,
-                                 NULL);
+    d_internal_parser_own_error(_run,
+                                "G04",
+                                s,
+                                D_ARG_CALL_FOR_HELP,
+                                NULL);
 
     return;
 }
@@ -2488,13 +2488,13 @@ d_tests_arg_parser_g04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g05(
+d_internal_parser_g05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
 
@@ -2502,11 +2502,11 @@ d_tests_arg_parser_g05(
                                                                   "s",
                                                                   NULL);
 
-    d_tests_arg_parser_own_error(_run,
-                                 "G05",
-                                 s,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_own_error(_run,
+                                "G05",
+                                s,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2518,7 +2518,7 @@ d_tests_arg_parser_g05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_g06(
+d_internal_parser_g06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2533,9 +2533,9 @@ d_tests_arg_parser_g06(
     const int code = d_arg_command_exit(s,
                                         d_arg_parser_error(&_run->parser));
 
-    d_tests_arg_parser_exited(_run,
-                              "G06",
-                              code);
+    d_internal_parser_exited(_run,
+                             "G06",
+                             code);
 
     return;
 }
@@ -2544,12 +2544,12 @@ d_tests_arg_parser_g06(
 //   constant: the cases of d_tests_arg_parser_own_sinks.
 static const dj_tests_arg_define_fn OWN_SINK_STEPS[] =
 {
-    d_tests_arg_parser_g01,
-    d_tests_arg_parser_g02,
-    d_tests_arg_parser_g03,
-    d_tests_arg_parser_g04,
-    d_tests_arg_parser_g05,
-    d_tests_arg_parser_g06
+    d_internal_parser_g01,
+    d_internal_parser_g02,
+    d_internal_parser_g03,
+    d_internal_parser_g04,
+    d_internal_parser_g05,
+    d_internal_parser_g06
 };
 
 // OWN_SINK_COUNT
@@ -2589,7 +2589,7 @@ d_tests_arg_parser_own_sinks(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f03(
+d_internal_parser_f03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2599,14 +2599,14 @@ d_tests_arg_parser_f03(
                                                                   NULL);
 
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F03",
-                                 s,
-                                 D_ARG_ERROR_OPTION_NOT_FOUND,
-                                 "--w not found");
+    d_internal_parser_end_error(_run,
+                                "F03",
+                                s,
+                                D_ARG_ERROR_OPTION_NOT_FOUND,
+                                "--w not found");
 
     return;
 }
@@ -2618,7 +2618,7 @@ d_tests_arg_parser_f03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f13(
+d_internal_parser_f13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2627,11 +2627,11 @@ d_tests_arg_parser_f13(
                                       NULL,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F13",
-                                 _app,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_end_error(_run,
+                                "F13",
+                                _app,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2643,13 +2643,13 @@ d_tests_arg_parser_f13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f14(
+d_internal_parser_f14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
 
@@ -2661,11 +2661,11 @@ d_tests_arg_parser_f14(
                                       NULL,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F14",
-                                 s,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_end_error(_run,
+                                "F14",
+                                s,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2678,20 +2678,20 @@ d_tests_arg_parser_f14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_f15(
+d_internal_parser_f15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_failing,
+                                      d_internal_parser_failing,
                                       NULL,
                                       NULL);
-    d_tests_arg_parser_end_error(_run,
-                                 "F15",
-                                 _app,
-                                 D_ARG_ERROR_REQUIRED,
-                                 "--y is required");
+    d_internal_parser_end_error(_run,
+                                "F15",
+                                _app,
+                                D_ARG_ERROR_REQUIRED,
+                                "--y is required");
 
     return;
 }
@@ -2700,10 +2700,10 @@ d_tests_arg_parser_f15(
 //   constant: the cases of d_tests_arg_parser_failure_lookup.
 static const dj_tests_arg_define_fn FAILURE_LOOKUP_STEPS[] =
 {
-    d_tests_arg_parser_f03,
-    d_tests_arg_parser_f13,
-    d_tests_arg_parser_f14,
-    d_tests_arg_parser_f15
+    d_internal_parser_f03,
+    d_internal_parser_f13,
+    d_internal_parser_f14,
+    d_internal_parser_f15
 };
 
 // FAILURE_LOOKUP_COUNT
@@ -2742,7 +2742,7 @@ d_tests_arg_parser_failure_lookup(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k01(
+d_internal_parser_k01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2750,9 +2750,9 @@ d_tests_arg_parser_k01(
     (void)d_arg_command_add_flag(_app,
                                  "--f",
                                  "a flag");
-    d_tests_arg_parser_ending(_run,
-                              "K01",
-                              "--help");
+    d_internal_parser_ending(_run,
+                             "K01",
+                             "--help");
 
     return;
 }
@@ -2764,7 +2764,7 @@ d_tests_arg_parser_k01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k02(
+d_internal_parser_k02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2776,9 +2776,9 @@ d_tests_arg_parser_k02(
     (void)d_arg_command_add_flag(s,
                                  "--g",
                                  "g flag");
-    d_tests_arg_parser_ending(_run,
-                              "K02",
-                              "s --help");
+    d_internal_parser_ending(_run,
+                             "K02",
+                             "s --help");
 
     return;
 }
@@ -2790,7 +2790,7 @@ d_tests_arg_parser_k02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k03(
+d_internal_parser_k03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2806,9 +2806,9 @@ d_tests_arg_parser_k03(
     (void)d_arg_command_add_flag(s,
                                  "--g",
                                  "g flag");
-    d_tests_arg_parser_ending(_run,
-                              "K03",
-                              "--help-all");
+    d_internal_parser_ending(_run,
+                             "K03",
+                             "--help-all");
 
     return;
 }
@@ -2820,7 +2820,7 @@ d_tests_arg_parser_k03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k04(
+d_internal_parser_k04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2829,9 +2829,9 @@ d_tests_arg_parser_k04(
                                          "--version",
                                          "1.2.3",
                                          NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K04",
-                              "--version");
+    d_internal_parser_ending(_run,
+                             "K04",
+                             "--version");
 
     return;
 }
@@ -2843,16 +2843,16 @@ d_tests_arg_parser_k04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k05(
+d_internal_parser_k05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_ending(_run,
-                              "K05",
-                              "a b");
+    d_internal_parser_ending(_run,
+                             "K05",
+                             "a b");
 
     return;
 }
@@ -2864,7 +2864,7 @@ d_tests_arg_parser_k05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k06(
+d_internal_parser_k06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2875,9 +2875,9 @@ d_tests_arg_parser_k06(
 
     d_arg_option_set_required(x,
                               true);
-    d_tests_arg_parser_ending(_run,
-                              "K06",
-                              "");
+    d_internal_parser_ending(_run,
+                             "K06",
+                             "");
 
     return;
 }
@@ -2889,7 +2889,7 @@ d_tests_arg_parser_k06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k07(
+d_internal_parser_k07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2897,9 +2897,9 @@ d_tests_arg_parser_k07(
     (void)d_arg_command_add_option(_app,
                                    "--x",
                                    NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K07",
-                              "--x");
+    d_internal_parser_ending(_run,
+                             "K07",
+                             "--x");
 
     return;
 }
@@ -2911,20 +2911,20 @@ d_tests_arg_parser_k07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k08(
+d_internal_parser_k08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_add_flag_callback(_app,
                                           "--f",
-                                          d_tests_arg_parser_runtime_three,
+                                          d_internal_parser_runtime_three,
                                           NULL,
                                           NULL,
                                           NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K08",
-                              "--f");
+    d_internal_parser_ending(_run,
+                             "K08",
+                             "--f");
 
     return;
 }
@@ -2936,20 +2936,20 @@ d_tests_arg_parser_k08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k09(
+d_internal_parser_k09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_add_flag_callback(_app,
                                           "--f",
-                                          d_tests_arg_parser_success,
+                                          d_internal_parser_success,
                                           NULL,
                                           NULL,
                                           NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K09",
-                              "--f");
+    d_internal_parser_ending(_run,
+                             "K09",
+                             "--f");
 
     return;
 }
@@ -2961,20 +2961,20 @@ d_tests_arg_parser_k09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k10(
+d_internal_parser_k10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_add_flag_callback(_app,
                                           "--f",
-                                          d_tests_arg_parser_flag_help,
+                                          d_internal_parser_flag_help,
                                           NULL,
                                           NULL,
                                           NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K10",
-                              "--f");
+    d_internal_parser_ending(_run,
+                             "K10",
+                             "--f");
 
     return;
 }
@@ -2986,20 +2986,20 @@ d_tests_arg_parser_k10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k11(
+d_internal_parser_k11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_add_flag_callback(_app,
                                           "--f",
-                                          d_tests_arg_parser_version_two,
+                                          d_internal_parser_version_two,
                                           NULL,
                                           NULL,
                                           NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K11",
-                              "--f");
+    d_internal_parser_ending(_run,
+                             "K11",
+                             "--f");
 
     return;
 }
@@ -3011,7 +3011,7 @@ d_tests_arg_parser_k11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k12(
+d_internal_parser_k12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3021,12 +3021,12 @@ d_tests_arg_parser_k12(
                                                                   "sd");
 
     d_arg_command_set_final_callback(s,
-                                     d_tests_arg_parser_command_help,
+                                     d_internal_parser_command_help,
                                      NULL,
                                      NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K12",
-                              "s");
+    d_internal_parser_ending(_run,
+                             "K12",
+                             "s");
 
     return;
 }
@@ -3039,7 +3039,7 @@ d_tests_arg_parser_k12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k13(
+d_internal_parser_k13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3051,9 +3051,9 @@ d_tests_arg_parser_k13(
     (void)d_arg_command_add_subcommand(_app,
                                        "s",
                                        "sd");
-    d_tests_arg_parser_ending(_run,
-                              "K13",
-                              "s a");
+    d_internal_parser_ending(_run,
+                             "K13",
+                             "s a");
 
     return;
 }
@@ -3066,13 +3066,13 @@ d_tests_arg_parser_k13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k14(
+d_internal_parser_k14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_failure_message(_app,
-                                      d_tests_arg_parser_custom,
+                                      d_internal_parser_custom,
                                       NULL,
                                       NULL);
 
@@ -3081,12 +3081,12 @@ d_tests_arg_parser_k14(
                                                                   NULL);
 
     d_arg_command_set_final_callback(s,
-                                     d_tests_arg_parser_invalid,
+                                     d_internal_parser_invalid,
                                      NULL,
                                      NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K14",
-                              "s");
+    d_internal_parser_ending(_run,
+                             "K14",
+                             "s");
 
     return;
 }
@@ -3098,7 +3098,7 @@ d_tests_arg_parser_k14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_k15(
+d_internal_parser_k15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3106,9 +3106,9 @@ d_tests_arg_parser_k15(
     (void)d_arg_command_add_flag(_app,
                                  "--f",
                                  NULL);
-    d_tests_arg_parser_ending(_run,
-                              "K15",
-                              "--f");
+    d_internal_parser_ending(_run,
+                             "K15",
+                             "--f");
 
     return;
 }
@@ -3117,21 +3117,21 @@ d_tests_arg_parser_k15(
 //   constant: the cases of d_tests_arg_parser_endings.
 static const dj_tests_arg_define_fn ENDING_STEPS[] =
 {
-    d_tests_arg_parser_k01,
-    d_tests_arg_parser_k02,
-    d_tests_arg_parser_k03,
-    d_tests_arg_parser_k04,
-    d_tests_arg_parser_k05,
-    d_tests_arg_parser_k06,
-    d_tests_arg_parser_k07,
-    d_tests_arg_parser_k08,
-    d_tests_arg_parser_k09,
-    d_tests_arg_parser_k10,
-    d_tests_arg_parser_k11,
-    d_tests_arg_parser_k12,
-    d_tests_arg_parser_k13,
-    d_tests_arg_parser_k14,
-    d_tests_arg_parser_k15
+    d_internal_parser_k01,
+    d_internal_parser_k02,
+    d_internal_parser_k03,
+    d_internal_parser_k04,
+    d_internal_parser_k05,
+    d_internal_parser_k06,
+    d_internal_parser_k07,
+    d_internal_parser_k08,
+    d_internal_parser_k09,
+    d_internal_parser_k10,
+    d_internal_parser_k11,
+    d_internal_parser_k12,
+    d_internal_parser_k13,
+    d_internal_parser_k14,
+    d_internal_parser_k15
 };
 
 // ENDING_COUNT
@@ -3176,7 +3176,7 @@ d_tests_arg_parser_endings(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_m01(
+d_internal_parser_m01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3184,9 +3184,9 @@ d_tests_arg_parser_m01(
     (void)d_arg_command_add_flag(_app,
                                  "--f",
                                  NULL);
-    d_tests_arg_parser_macro_ending(_run,
-                                    "M01",
-                                    "--f");
+    d_internal_parser_macro_ending(_run,
+                                   "M01",
+                                   "--f");
 
     return;
 }
@@ -3198,16 +3198,16 @@ d_tests_arg_parser_m01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_m02(
+d_internal_parser_m02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_macro_ending(_run,
-                                    "M02",
-                                    "--help");
+    d_internal_parser_macro_ending(_run,
+                                   "M02",
+                                   "--help");
 
     return;
 }
@@ -3219,16 +3219,16 @@ d_tests_arg_parser_m02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_m03(
+d_internal_parser_m03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_macro_ending(_run,
-                                    "M03",
-                                    "a");
+    d_internal_parser_macro_ending(_run,
+                                   "M03",
+                                   "a");
 
     return;
 }
@@ -3240,20 +3240,20 @@ d_tests_arg_parser_m03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_m04(
+d_internal_parser_m04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_add_flag_callback(_app,
                                           "--f",
-                                          d_tests_arg_parser_runtime_five,
+                                          d_internal_parser_runtime_five,
                                           NULL,
                                           NULL,
                                           NULL);
-    d_tests_arg_parser_macro_ending(_run,
-                                    "M04",
-                                    "--f");
+    d_internal_parser_macro_ending(_run,
+                                   "M04",
+                                   "--f");
 
     return;
 }
@@ -3265,7 +3265,7 @@ d_tests_arg_parser_m04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_m05(
+d_internal_parser_m05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3274,9 +3274,9 @@ d_tests_arg_parser_m05(
                                          "--version",
                                          "1.2.3",
                                          NULL);
-    d_tests_arg_parser_macro_ending(_run,
-                                    "M05",
-                                    "--version");
+    d_internal_parser_macro_ending(_run,
+                                   "M05",
+                                   "--version");
 
     return;
 }
@@ -3285,11 +3285,11 @@ d_tests_arg_parser_m05(
 //   constant: the cases of d_tests_arg_parser_macro.
 static const dj_tests_arg_define_fn MACRO_STEPS[] =
 {
-    d_tests_arg_parser_m01,
-    d_tests_arg_parser_m02,
-    d_tests_arg_parser_m03,
-    d_tests_arg_parser_m04,
-    d_tests_arg_parser_m05
+    d_internal_parser_m01,
+    d_internal_parser_m02,
+    d_internal_parser_m03,
+    d_internal_parser_m04,
+    d_internal_parser_m05
 };
 
 // MACRO_COUNT
@@ -3327,7 +3327,7 @@ d_tests_arg_parser_macro(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_q13(
+d_internal_parser_q13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3342,10 +3342,10 @@ d_tests_arg_parser_q13(
                                "--o");
     d_arg_command_set_allow_extras(_app,
                                    D_ARG_EXTRAS_CAPTURE);
-    d_tests_arg_parser_vector(_run,
-                              "Q13",
-                              "--o 1 x --f --o=2",
-                              D_ARG_ARGS_REVERSED);
+    d_internal_parser_vector(_run,
+                             "Q13",
+                             "--o 1 x --f --o=2",
+                             D_ARG_ARGS_REVERSED);
 
     return;
 }
@@ -3357,7 +3357,7 @@ d_tests_arg_parser_q13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_q14(
+d_internal_parser_q14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3372,10 +3372,10 @@ d_tests_arg_parser_q14(
                                "--o");
     d_arg_command_set_allow_extras(_app,
                                    D_ARG_EXTRAS_CAPTURE);
-    d_tests_arg_parser_vector(_run,
-                              "Q14",
-                              "--o 1 x --f --o=2",
-                              D_ARG_ARGS_REVERSED | D_ARG_ARGS_COPY);
+    d_internal_parser_vector(_run,
+                             "Q14",
+                             "--o 1 x --f --o=2",
+                             D_ARG_ARGS_REVERSED | D_ARG_ARGS_COPY);
 
     return;
 }
@@ -3384,8 +3384,8 @@ d_tests_arg_parser_q14(
 //   constant: the cases of d_tests_arg_parser_arguments.
 static const dj_tests_arg_define_fn ARGUMENT_STEPS[] =
 {
-    d_tests_arg_parser_q13,
-    d_tests_arg_parser_q14
+    d_internal_parser_q13,
+    d_internal_parser_q14
 };
 
 // ARGUMENT_COUNT
@@ -3424,19 +3424,19 @@ d_tests_arg_parser_arguments(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l01(
+d_internal_parser_l01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L01",
-                            "",
-                            "-v -o out f1 f2",
-                            15u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L01",
+                           "",
+                           "-v -o out f1 f2",
+                           15u);
     d_tests_arg_report(_run);
 
     return;
@@ -3449,19 +3449,19 @@ d_tests_arg_parser_l01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l02(
+d_internal_parser_l02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L02",
-                            "",
-                            "--out=\"a b\" f",
-                            13u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L02",
+                           "",
+                           "--out=\"a b\" f",
+                           13u);
     d_tests_arg_report(_run);
 
     return;
@@ -3474,19 +3474,19 @@ d_tests_arg_parser_l02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l03(
+d_internal_parser_l03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L03",
-                            "",
-                            "sub --x=\"q r\" f",
-                            15u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L03",
+                           "",
+                           "sub --x=\"q r\" f",
+                           15u);
     d_tests_arg_report(_run);
 
     return;
@@ -3499,19 +3499,19 @@ d_tests_arg_parser_l03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l04(
+d_internal_parser_l04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L04",
-                            "",
-                            "\"bad \\q\"",
-                            8u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L04",
+                           "",
+                           "\"bad \\q\"",
+                           8u);
     d_tests_arg_report(_run);
 
     return;
@@ -3524,19 +3524,19 @@ d_tests_arg_parser_l04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l05(
+d_internal_parser_l05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                true);
-    d_tests_arg_parser_line(_run,
-                            "L05",
-                            "",
-                            "/name:\"v w\" f",
-                            13u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               true);
+    d_internal_parser_line(_run,
+                           "L05",
+                           "",
+                           "/name:\"v w\" f",
+                           13u);
     d_tests_arg_report(_run);
 
     return;
@@ -3549,21 +3549,21 @@ d_tests_arg_parser_l05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l06(
+d_internal_parser_l06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L06",
-                            "named",
-                            "\"quoted name\" -v f",
-                            18u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L06",
+                           "named",
+                           "\"quoted name\" -v f",
+                           18u);
     d_tests_arg_report(_run);
 
     return;
@@ -3576,19 +3576,19 @@ d_tests_arg_parser_l06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l07(
+d_internal_parser_l07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L07",
-                            "named",
-                            "other -v",
-                            8u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L07",
+                           "named",
+                           "other -v",
+                           8u);
     d_tests_arg_report(_run);
 
     return;
@@ -3601,21 +3601,21 @@ d_tests_arg_parser_l07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l08(
+d_internal_parser_l08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L08",
-                            "named",
-                            "",
-                            0u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L08",
+                           "named",
+                           "",
+                           0u);
     d_tests_arg_report(_run);
 
     return;
@@ -3628,19 +3628,19 @@ d_tests_arg_parser_l08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l09(
+d_internal_parser_l09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L09",
-                            "",
-                            "--out \"a\\0b\" f",
-                            14u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L09",
+                           "",
+                           "--out \"a\\0b\" f",
+                           14u);
     d_tests_arg_report(_run);
 
     return;
@@ -3653,19 +3653,19 @@ d_tests_arg_parser_l09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l10(
+d_internal_parser_l10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L10",
-                            "",
-                            "--name=\"x\\u0000y\" -v",
-                            20u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L10",
+                           "",
+                           "--name=\"x\\u0000y\" -v",
+                           20u);
     d_tests_arg_report(_run);
 
     return;
@@ -3678,19 +3678,19 @@ d_tests_arg_parser_l10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l11(
+d_internal_parser_l11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L11",
-                            "",
-                            "sub --x \"p\\0q\"",
-                            14u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L11",
+                           "",
+                           "sub --x \"p\\0q\"",
+                           14u);
     d_tests_arg_report(_run);
 
     return;
@@ -3704,19 +3704,19 @@ d_tests_arg_parser_l11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l12(
+d_internal_parser_l12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L12",
-                            "",
-                            "-o a\x00" "b f\x00g --name=c\x00" "d",
-                            21u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L12",
+                           "",
+                           "-o a\x00" "b f\x00g --name=c\x00" "d",
+                           21u);
     d_tests_arg_report(_run);
 
     return;
@@ -3731,19 +3731,19 @@ d_tests_arg_parser_l12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l13(
+d_internal_parser_l13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                false);
-    d_tests_arg_parser_line(_run,
-                            "L13",
-                            "",
-                            "--verbose\x00 -v\x00 -oa\x00" "b",
-                            20u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               false);
+    d_internal_parser_line(_run,
+                           "L13",
+                           "",
+                           "--verbose\x00 -v\x00 -oa\x00" "b",
+                           20u);
     d_tests_arg_report(_run);
 
     return;
@@ -3756,19 +3756,19 @@ d_tests_arg_parser_l13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_l14(
+d_internal_parser_l14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_parser_text_app(_run,
-                                _app,
-                                true);
-    d_tests_arg_parser_line(_run,
-                            "L14",
-                            "",
-                            "/name:v\x00w \"f\x00\"",
-                            14u);
+    d_internal_parser_text_app(_run,
+                               _app,
+                               true);
+    d_internal_parser_line(_run,
+                           "L14",
+                           "",
+                           "/name:v\x00w \"f\x00\"",
+                           14u);
     d_tests_arg_report(_run);
 
     return;
@@ -3778,20 +3778,20 @@ d_tests_arg_parser_l14(
 //   constant: the cases of d_tests_arg_parser_lines.
 static const dj_tests_arg_define_fn LINE_STEPS[] =
 {
-    d_tests_arg_parser_l01,
-    d_tests_arg_parser_l02,
-    d_tests_arg_parser_l03,
-    d_tests_arg_parser_l04,
-    d_tests_arg_parser_l05,
-    d_tests_arg_parser_l06,
-    d_tests_arg_parser_l07,
-    d_tests_arg_parser_l08,
-    d_tests_arg_parser_l09,
-    d_tests_arg_parser_l10,
-    d_tests_arg_parser_l11,
-    d_tests_arg_parser_l12,
-    d_tests_arg_parser_l13,
-    d_tests_arg_parser_l14
+    d_internal_parser_l01,
+    d_internal_parser_l02,
+    d_internal_parser_l03,
+    d_internal_parser_l04,
+    d_internal_parser_l05,
+    d_internal_parser_l06,
+    d_internal_parser_l07,
+    d_internal_parser_l08,
+    d_internal_parser_l09,
+    d_internal_parser_l10,
+    d_internal_parser_l11,
+    d_internal_parser_l12,
+    d_internal_parser_l13,
+    d_internal_parser_l14
 };
 
 // LINE_COUNT
@@ -3833,7 +3833,7 @@ d_tests_arg_parser_lines(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n01(
+d_internal_parser_n01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3843,14 +3843,14 @@ d_tests_arg_parser_n01(
     (void)d_arg_command_add_flag(_app,
                                  "--f",
                                  NULL);
-    d_tests_arg_parser_named_main(_run,
-                                  "N01",
-                                  "prog1",
-                                  "");
-    d_tests_arg_parser_named_main(_run,
-                                  "N01",
-                                  "prog2",
-                                  "--f");
+    d_internal_parser_named_main(_run,
+                                 "N01",
+                                 "prog1",
+                                 "");
+    d_internal_parser_named_main(_run,
+                                 "N01",
+                                 "prog2",
+                                 "--f");
 
     return;
 }
@@ -3862,17 +3862,17 @@ d_tests_arg_parser_n01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n02(
+d_internal_parser_n02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  "given");
-    d_tests_arg_parser_named_main(_run,
-                                  "N02",
-                                  "prog1",
-                                  "");
+    d_internal_parser_named_main(_run,
+                                 "N02",
+                                 "prog1",
+                                 "");
 
     return;
 }
@@ -3884,21 +3884,21 @@ d_tests_arg_parser_n02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n03(
+d_internal_parser_n03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_named_vector(_run,
-                                    "N03");
-    d_tests_arg_parser_named_main(_run,
-                                  "N03",
-                                  "p3",
-                                  "");
-    d_tests_arg_parser_named_vector(_run,
-                                    "N03");
+    d_internal_parser_named_vector(_run,
+                                   "N03");
+    d_internal_parser_named_main(_run,
+                                 "N03",
+                                 "p3",
+                                 "");
+    d_internal_parser_named_vector(_run,
+                                   "N03");
 
     return;
 }
@@ -3910,23 +3910,23 @@ d_tests_arg_parser_n03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n04(
+d_internal_parser_n04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_named_main(_run,
-                                  "N04",
-                                  "p4",
-                                  "");
+    d_internal_parser_named_main(_run,
+                                 "N04",
+                                 "p4",
+                                 "");
     (void)d_arg_command_set_name(_app,
                                  "fixed");
-    d_tests_arg_parser_named_main(_run,
-                                  "N04",
-                                  "p5",
-                                  "");
+    d_internal_parser_named_main(_run,
+                                 "N04",
+                                 "p5",
+                                 "");
 
     return;
 }
@@ -3938,23 +3938,23 @@ d_tests_arg_parser_n04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n05(
+d_internal_parser_n05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_named_main(_run,
-                                  "N05",
-                                  "p6",
-                                  "");
+    d_internal_parser_named_main(_run,
+                                 "N05",
+                                 "p6",
+                                 "");
     (void)d_arg_command_set_name(_app,
                                  "");
-    d_tests_arg_parser_named_main(_run,
-                                  "N05",
-                                  "p7",
-                                  "");
+    d_internal_parser_named_main(_run,
+                                 "N05",
+                                 "p7",
+                                 "");
 
     return;
 }
@@ -3966,7 +3966,7 @@ d_tests_arg_parser_n05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n06(
+d_internal_parser_n06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3976,16 +3976,16 @@ d_tests_arg_parser_n06(
     (void)d_arg_command_add_flag(_app,
                                  "-f",
                                  NULL);
-    d_tests_arg_parser_line(_run,
-                            "N06",
-                            "named line",
-                            "\"my prog\" -f",
-                            12u);
-    d_tests_arg_parser_line(_run,
-                            "N06",
-                            "named line",
-                            "other",
-                            5u);
+    d_internal_parser_line(_run,
+                           "N06",
+                           "named line",
+                           "\"my prog\" -f",
+                           12u);
+    d_internal_parser_line(_run,
+                           "N06",
+                           "named line",
+                           "other",
+                           5u);
 
     return;
 }
@@ -3997,7 +3997,7 @@ d_tests_arg_parser_n06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n07(
+d_internal_parser_n07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4005,11 +4005,11 @@ d_tests_arg_parser_n07(
     (void)d_arg_command_set_name(_app,
                                  NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_parser_final,
+                                     d_internal_parser_final,
                                      _run,
                                      NULL);
-    d_tests_arg_parser_named_vector(_run,
-                                    "N07");
+    d_internal_parser_named_vector(_run,
+                                   "N07");
 
     return;
 }
@@ -4021,17 +4021,17 @@ d_tests_arg_parser_n07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_n08(
+d_internal_parser_n08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  NULL);
-    d_tests_arg_parser_named_ending(_run,
-                                    "N08",
-                                    "tool",
-                                    "--help");
+    d_internal_parser_named_ending(_run,
+                                   "N08",
+                                   "tool",
+                                   "--help");
 
     return;
 }
@@ -4040,14 +4040,14 @@ d_tests_arg_parser_n08(
 //   constant: the cases of d_tests_arg_parser_names.
 static const dj_tests_arg_define_fn NAME_STEPS[] =
 {
-    d_tests_arg_parser_n01,
-    d_tests_arg_parser_n02,
-    d_tests_arg_parser_n03,
-    d_tests_arg_parser_n04,
-    d_tests_arg_parser_n05,
-    d_tests_arg_parser_n06,
-    d_tests_arg_parser_n07,
-    d_tests_arg_parser_n08
+    d_internal_parser_n01,
+    d_internal_parser_n02,
+    d_internal_parser_n03,
+    d_internal_parser_n04,
+    d_internal_parser_n05,
+    d_internal_parser_n06,
+    d_internal_parser_n07,
+    d_internal_parser_n08
 };
 
 // NAME_COUNT
@@ -4087,7 +4087,7 @@ d_tests_arg_parser_names(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_t01(
+d_internal_parser_t01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4096,16 +4096,16 @@ d_tests_arg_parser_t01(
                                   "x",
                                   _app,
                                   "--x");
-    d_tests_arg_parser_step(_run,
-                            "T01",
-                            "--x 1");
+    d_internal_parser_step(_run,
+                           "T01",
+                           "--x 1");
     d_tests_arg_note(_run,
                      "T01 clear");
     d_arg_parser_clear(&_run->parser);
     d_tests_arg_report(_run);
-    d_tests_arg_parser_step(_run,
-                            "T01",
-                            "--x 2");
+    d_internal_parser_step(_run,
+                           "T01",
+                           "--x 2");
 
     return;
 }
@@ -4117,7 +4117,7 @@ d_tests_arg_parser_t01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_t02(
+d_internal_parser_t02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4130,12 +4130,12 @@ d_tests_arg_parser_t02(
                                   "y",
                                   s,
                                   "--y");
-    d_tests_arg_parser_step(_run,
-                            "T02",
-                            "s --y 1");
-    d_tests_arg_parser_step(_run,
-                            "T02",
-                            "");
+    d_internal_parser_step(_run,
+                           "T02",
+                           "s --y 1");
+    d_internal_parser_step(_run,
+                           "T02",
+                           "");
 
     return;
 }
@@ -4147,7 +4147,7 @@ d_tests_arg_parser_t02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_t03(
+d_internal_parser_t03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4156,12 +4156,12 @@ d_tests_arg_parser_t03(
                                 "f",
                                 _app,
                                 "--f");
-    d_tests_arg_parser_step(_run,
-                            "T03",
-                            "a --f");
-    d_tests_arg_parser_step(_run,
-                            "T03",
-                            "--f");
+    d_internal_parser_step(_run,
+                           "T03",
+                           "a --f");
+    d_internal_parser_step(_run,
+                           "T03",
+                           "--f");
 
     return;
 }
@@ -4170,9 +4170,9 @@ d_tests_arg_parser_t03(
 //   constant: the cases of d_tests_arg_parser_state.
 static const dj_tests_arg_define_fn STATE_STEPS[] =
 {
-    d_tests_arg_parser_t01,
-    d_tests_arg_parser_t02,
-    d_tests_arg_parser_t03
+    d_internal_parser_t01,
+    d_internal_parser_t02,
+    d_internal_parser_t03
 };
 
 // STATE_COUNT
@@ -4209,16 +4209,16 @@ d_tests_arg_parser_state(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_x01(
+d_internal_parser_x01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_end(_run,
-                           "X01",
-                           D_ARG_ERROR_EXTRAS);
+    d_internal_parser_end(_run,
+                          "X01",
+                          D_ARG_ERROR_EXTRAS);
 
     return;
 }
@@ -4230,7 +4230,7 @@ d_tests_arg_parser_x01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_x02(
+d_internal_parser_x02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4238,9 +4238,9 @@ d_tests_arg_parser_x02(
     (void)d_arg_command_fail(_app,
                              D_ARG_ERROR_VALIDATION,
                              "--x: bad value");
-    d_tests_arg_parser_end(_run,
-                           "X02",
-                           D_ARG_ERROR_REQUIRED);
+    d_internal_parser_end(_run,
+                          "X02",
+                          D_ARG_ERROR_REQUIRED);
 
     return;
 }
@@ -4252,16 +4252,16 @@ d_tests_arg_parser_x02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_x03(
+d_internal_parser_x03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_end(_run,
-                           "X03",
-                           D_ARG_OK);
+    d_internal_parser_end(_run,
+                          "X03",
+                          D_ARG_OK);
 
     return;
 }
@@ -4273,16 +4273,16 @@ d_tests_arg_parser_x03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_x04(
+d_internal_parser_x04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_parser_end(_run,
-                           "X04",
-                           D_ARG_RUNTIME_ERROR);
+    d_internal_parser_end(_run,
+                          "X04",
+                          D_ARG_RUNTIME_ERROR);
 
     return;
 }
@@ -4291,10 +4291,10 @@ d_tests_arg_parser_x04(
 //   constant: the cases of d_tests_arg_parser_statuses.
 static const dj_tests_arg_define_fn STATUS_STEPS[] =
 {
-    d_tests_arg_parser_x01,
-    d_tests_arg_parser_x02,
-    d_tests_arg_parser_x03,
-    d_tests_arg_parser_x04
+    d_internal_parser_x01,
+    d_internal_parser_x02,
+    d_internal_parser_x03,
+    d_internal_parser_x04
 };
 
 // STATUS_COUNT
@@ -4336,7 +4336,7 @@ d_tests_arg_parser_statuses(void)
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_parser_nulls_ended(void)
+d_internal_parser_nulls_ended(void)
 {
     struct dj_tests_arg_run      run     = { 0 };
     struct dj_arg_command* const app     = d_tests_arg_begin(&run);
@@ -4402,7 +4402,7 @@ d_tests_arg_parser_nulls_ended(void)
  * @return whether every call returned D_ARG_ERROR_BAD_ARGUMENT.
  */
 static bool
-d_tests_arg_parser_nulls_check(
+d_internal_parser_nulls_check(
     const int*  _codes,
     size_t      _count,
     const char* _what
@@ -4437,7 +4437,7 @@ d_tests_arg_parser_nulls_check(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_parser_nulls_argv(
+d_internal_parser_nulls_argv(
     struct dj_tests_arg_run* _run
 )
 {
@@ -4469,9 +4469,9 @@ d_tests_arg_parser_nulls_argv(
                            HEAD)
     };
 
-    return d_tests_arg_parser_nulls_check(codes,
-                                          sizeof(codes) / sizeof(codes[0]),
-                                          "d_arg_parser_parse refusal");
+    return d_internal_parser_nulls_check(codes,
+                                         sizeof(codes) / sizeof(codes[0]),
+                                         "d_arg_parser_parse refusal");
 }
 
 /**
@@ -4486,7 +4486,7 @@ d_tests_arg_parser_nulls_argv(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_parser_nulls_spans(
+d_internal_parser_nulls_spans(
     struct dj_tests_arg_run* _run
 )
 {
@@ -4518,9 +4518,9 @@ d_tests_arg_parser_nulls_spans(
                                 false)
     };
 
-    return d_tests_arg_parser_nulls_check(codes,
-                                          sizeof(codes) / sizeof(codes[0]),
-                                          "span parse refusal");
+    return d_internal_parser_nulls_check(codes,
+                                         sizeof(codes) / sizeof(codes[0]),
+                                         "span parse refusal");
 }
 
 /**
@@ -4531,7 +4531,7 @@ d_tests_arg_parser_nulls_spans(
  * @return D_ARG_OK, to visit every one.
  */
 static int
-d_tests_arg_parser_nulls_bytes(
+d_internal_parser_nulls_bytes(
     const struct dj_arg_extra* _extra,
     void*                      _context
 )
@@ -4551,7 +4551,7 @@ d_tests_arg_parser_nulls_bytes(
  * @return whether it came to that.
  */
 static bool
-d_tests_arg_parser_nulls_empty(
+d_internal_parser_nulls_empty(
     struct dj_tests_arg_run* _run
 )
 {
@@ -4567,7 +4567,7 @@ d_tests_arg_parser_nulls_empty(
     const int each   =
         d_arg_command_each_remaining(&_run->parser.command,
                                      false,
-                                     d_tests_arg_parser_nulls_bytes,
+                                     d_internal_parser_nulls_bytes,
                                      &bytes);
 
     return ( (status == D_ARG_OK)                         &&
@@ -4588,7 +4588,7 @@ d_tests_arg_parser_nulls_empty(
  * @return whether each came to that.
  */
 static bool
-d_tests_arg_parser_nulls_parsed(void)
+d_internal_parser_nulls_parsed(void)
 {
     // PROGRAM
     //   constant: the program's name.
@@ -4604,8 +4604,8 @@ d_tests_arg_parser_nulls_parsed(void)
                                                               1,
                                                               ALONE);
     const bool                   refused =
-        ( (d_tests_arg_parser_nulls_argv(&run))   &&
-          (d_tests_arg_parser_nulls_spans(&run)) );
+        ( (d_internal_parser_nulls_argv(&run))   &&
+          (d_internal_parser_nulls_spans(&run)) );
     const bool                   kept    =
         ( (run.parser.program != NULL)   &&
           (strcmp(run.parser.program,
@@ -4628,7 +4628,7 @@ d_tests_arg_parser_nulls_parsed(void)
     d_arg_command_set_allow_extras(app,
                                    (int)D_ARG_EXTRAS_CAPTURE);
 
-    const bool empty = d_tests_arg_parser_nulls_empty(&run);
+    const bool empty = d_internal_parser_nulls_empty(&run);
 
     d_tests_arg_end(&run);
 
@@ -4658,8 +4658,8 @@ given nothing to end, and the parses nothing to parse.
 bool
 d_tests_arg_parser_nulls(void)
 {
-    const bool ended  = d_tests_arg_parser_nulls_ended();
-    const bool parsed = d_tests_arg_parser_nulls_parsed();
+    const bool ended  = d_internal_parser_nulls_ended();
+    const bool parsed = d_internal_parser_nulls_parsed();
 
     return ( (ended) &&
              (parsed) );
@@ -4678,7 +4678,7 @@ d_tests_arg_parser_nulls(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_v01(
+d_internal_parser_v01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4696,9 +4696,9 @@ d_tests_arg_parser_v01(
                      ((_run->parser.flags & D_ARG_PARSER_EMPTY_VALUES) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "V01",
-                            "--note= --title=x");
+    d_internal_parser_step(_run,
+                           "V01",
+                           "--note= --title=x");
 
     return;
 }
@@ -4712,7 +4712,7 @@ d_tests_arg_parser_v01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_v02(
+d_internal_parser_v02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4732,15 +4732,15 @@ d_tests_arg_parser_v02(
                      ((_run->parser.flags & D_ARG_PARSER_EMPTY_VALUES) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "V02",
-                            "--note= --title=x");
-    d_tests_arg_parser_step(_run,
-                            "V02",
-                            "--title=x --note=");
-    d_tests_arg_parser_step(_run,
-                            "V02",
-                            "--note=y --title z");
+    d_internal_parser_step(_run,
+                           "V02",
+                           "--note= --title=x");
+    d_internal_parser_step(_run,
+                           "V02",
+                           "--title=x --note=");
+    d_internal_parser_step(_run,
+                           "V02",
+                           "--note=y --title z");
 
     return;
 }
@@ -4754,7 +4754,7 @@ d_tests_arg_parser_v02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_v03(
+d_internal_parser_v03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4773,9 +4773,9 @@ d_tests_arg_parser_v03(
                                   "--note");
     d_arg_parser_set_empty_values(&_run->parser,
                                   true);
-    d_tests_arg_parser_step(_run,
-                            "V03",
-                            "--flag= --colour=");
+    d_internal_parser_step(_run,
+                           "V03",
+                           "--flag= --colour=");
     d_arg_parser_set_empty_values(&_run->parser,
                                   false);
     d_arg_parser_set_empty_values(NULL,
@@ -4785,9 +4785,9 @@ d_tests_arg_parser_v03(
                      ((_run->parser.flags & D_ARG_PARSER_EMPTY_VALUES) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "V03",
-                            "--note=");
+    d_internal_parser_step(_run,
+                           "V03",
+                           "--note=");
 
     return;
 }
@@ -4796,9 +4796,9 @@ d_tests_arg_parser_v03(
 //   constant: the cases of d_tests_arg_parser_empty_values.
 static const dj_tests_arg_define_fn EMPTY_VALUES_STEPS[] =
 {
-    d_tests_arg_parser_v01,
-    d_tests_arg_parser_v02,
-    d_tests_arg_parser_v03
+    d_internal_parser_v01,
+    d_internal_parser_v02,
+    d_internal_parser_v03
 };
 
 // EMPTY_VALUES_COUNT
@@ -4843,7 +4843,7 @@ d_tests_arg_parser_empty_values(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_y01(
+d_internal_parser_y01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4857,9 +4857,9 @@ d_tests_arg_parser_y01(
                      ((_run->parser.flags & D_ARG_PARSER_ABBREVIATIONS) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "Y01",
-                            "--verb");
+    d_internal_parser_step(_run,
+                           "Y01",
+                           "--verb");
 
     return;
 }
@@ -4874,7 +4874,7 @@ d_tests_arg_parser_y01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_y02(
+d_internal_parser_y02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4910,24 +4910,24 @@ d_tests_arg_parser_y02(
                      ((_run->parser.flags & D_ARG_PARSER_ABBREVIATIONS) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--verb --tit x");
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--ti=y --verif");
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--note z");
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--vers --not z");
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--ver");
-    d_tests_arg_parser_step(_run,
-                            "Y02",
-                            "--x");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--verb --tit x");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--ti=y --verif");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--note z");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--vers --not z");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--ver");
+    d_internal_parser_step(_run,
+                           "Y02",
+                           "--x");
 
     return;
 }
@@ -4943,7 +4943,7 @@ d_tests_arg_parser_y02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_parser_y03(
+d_internal_parser_y03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4982,18 +4982,18 @@ d_tests_arg_parser_y03(
                                    true);
     d_arg_parser_set_empty_values(&_run->parser,
                                   true);
-    d_tests_arg_parser_step(_run,
-                            "Y03",
-                            "--col --wid 3");
-    d_tests_arg_parser_step(_run,
-                            "Y03",
-                            "--colou");
-    d_tests_arg_parser_step(_run,
-                            "Y03",
-                            "sub --dep 2 --tit x --wid=4");
-    d_tests_arg_parser_step(_run,
-                            "Y03",
-                            "--ti= --col");
+    d_internal_parser_step(_run,
+                           "Y03",
+                           "--col --wid 3");
+    d_internal_parser_step(_run,
+                           "Y03",
+                           "--colou");
+    d_internal_parser_step(_run,
+                           "Y03",
+                           "sub --dep 2 --tit x --wid=4");
+    d_internal_parser_step(_run,
+                           "Y03",
+                           "--ti= --col");
     d_arg_parser_set_abbreviations(&_run->parser,
                                    false);
     d_arg_parser_set_abbreviations(NULL,
@@ -5003,9 +5003,9 @@ d_tests_arg_parser_y03(
                      ((_run->parser.flags & D_ARG_PARSER_ABBREVIATIONS) != 0u)
                          ? 1
                          : 0);
-    d_tests_arg_parser_step(_run,
-                            "Y03",
-                            "--col");
+    d_internal_parser_step(_run,
+                           "Y03",
+                           "--col");
 
     return;
 }
@@ -5014,9 +5014,9 @@ d_tests_arg_parser_y03(
 //   constant: the cases of d_tests_arg_parser_abbreviations.
 static const dj_tests_arg_define_fn ABBREVIATIONS_STEPS[] =
 {
-    d_tests_arg_parser_y01,
-    d_tests_arg_parser_y02,
-    d_tests_arg_parser_y03
+    d_internal_parser_y01,
+    d_internal_parser_y02,
+    d_internal_parser_y03
 };
 
 // ABBREVIATIONS_COUNT

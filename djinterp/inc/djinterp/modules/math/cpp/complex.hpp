@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/math/cpp/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -174,7 +174,7 @@ NS_INTERNAL
     //   function: whether the call is evaluated as a constant expression:
     // std::is_constant_evaluated() from C++20, and below it false, so that
     // a function that asks takes the plain name (S336).
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
     constexpr bool
     complex_at_compile_time() noexcept
     {
@@ -186,7 +186,7 @@ NS_INTERNAL
     {
         return false;
     }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
 NS_END  // internal
 

@@ -41,17 +41,17 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// KIND_LETTERS
+// dj_internal_kind_letters
 //   constant: each dj_arg_internal_complete_kind as the script spells it:
 // `-` for none, `c` for choices, `f` for files, `d` for directories and `n`
 // for nothing.
-static const char KIND_LETTERS[] = "-cfdn";
+static const char dj_internal_kind_letters[] = "-cfdn";
 
 // REPLACEMENT
 //   constant: U+FFFD, which stands for a byte that starts no UTF-8 sequence.
 static const uint32_t REPLACEMENT = 0xFFFDu;
 
-// PWSH_LINES
+// dj_internal_pwsh_lines
 //   constant: the block's own part: the dictionaries, then the completer -
 // whose functions keep the walk's state in the hash table $s: cmd and cf,
 // the command reached and its switches; opt, need and room, the option
@@ -60,7 +60,7 @@ static const uint32_t REPLACEMENT = 0xFFFDu;
 // counts, the subcommands each command was given and the values each
 // positional took; extra, the switches of the command a word no positional
 // takes ends at.
-static const char* const PWSH_LINES[] =
+static const char* const dj_internal_pwsh_lines[] =
 {
     "    $ordinal = [System.StringComparer]::Ordinal",
     "    $sk = [Collections.Generic.Dictionary[string,int]]::new(",
@@ -516,9 +516,9 @@ static const char* const PWSH_LINES[] =
 };
 
 // PWSH_LINE_COUNT
-//   constant: how many lines PWSH_LINES holds.
+//   constant: how many lines dj_internal_pwsh_lines holds.
 static const size_t PWSH_LINE_COUNT =
-    sizeof(PWSH_LINES) / sizeof(PWSH_LINES[0]);
+    sizeof(dj_internal_pwsh_lines) / sizeof(dj_internal_pwsh_lines[0]);
 
 
 //==============================================================================
@@ -539,7 +539,7 @@ static const size_t PWSH_LINE_COUNT =
  */
 D_STATIC
 uint32_t
-d_arg_internal_complete_pwsh_decode(
+d_internal_complete_pwsh_decode(
     struct dj_pack_text _text,
     size_t              _at,
     size_t*             _size
@@ -607,7 +607,7 @@ d_arg_internal_complete_pwsh_decode(
  */
 D_STATIC
 bool
-d_arg_internal_complete_pwsh_plain(
+d_internal_complete_pwsh_plain(
     uint32_t _point,
     bool     _line
 )
@@ -631,7 +631,7 @@ d_arg_internal_complete_pwsh_plain(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_char(
+d_internal_complete_pwsh_char(
     struct dj_arg_buffer* _out,
     uint32_t              _point
 )
@@ -670,7 +670,7 @@ d_arg_internal_complete_pwsh_char(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_put(
+d_internal_complete_pwsh_put(
     struct dj_arg_buffer* _out,
     uint32_t              _point,
     bool                  _line,
@@ -678,14 +678,14 @@ d_arg_internal_complete_pwsh_put(
 )
 {
     // a character for a [char] value
-    if (!d_arg_internal_complete_pwsh_plain(_point,
-                                            _line))
+    if (!d_internal_complete_pwsh_plain(_point,
+                                        _line))
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        (*_open) ? "'" : "");
         *_open = false;
-        d_arg_internal_complete_pwsh_char(_out,
-                                          _point);
+        d_internal_complete_pwsh_char(_out,
+                                      _point);
 
         return;
     }
@@ -729,7 +729,7 @@ d_arg_internal_complete_pwsh_put(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_text(
+d_internal_complete_pwsh_text(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _line
@@ -742,10 +742,10 @@ d_arg_internal_complete_pwsh_text(
     for (size_t at = 0u; at < _text.length; at += size)
     {
         plain = ( (plain) &&
-                  (d_arg_internal_complete_pwsh_plain(
-                       d_arg_internal_complete_pwsh_decode(_text,
-                                                           at,
-                                                           &size),
+                  (d_internal_complete_pwsh_plain(
+                       d_internal_complete_pwsh_decode(_text,
+                                                       at,
+                                                       &size),
                        _line)) );
     }
 
@@ -757,14 +757,14 @@ d_arg_internal_complete_pwsh_text(
     // each character
     for (size_t at = 0u; at < _text.length; at += size)
     {
-        const uint32_t point = d_arg_internal_complete_pwsh_decode(_text,
-                                                                   at,
-                                                                   &size);
+        const uint32_t point = d_internal_complete_pwsh_decode(_text,
+                                                               at,
+                                                               &size);
 
-        d_arg_internal_complete_pwsh_put(_out,
-                                         point,
-                                         _line,
-                                         &open);
+        d_internal_complete_pwsh_put(_out,
+                                     point,
+                                     _line,
+                                     &open);
     }
 
     (void)d_arg_buffer_append_cstr(_out,
@@ -787,7 +787,7 @@ d_arg_internal_complete_pwsh_text(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_name(
+d_internal_complete_pwsh_name(
     struct dj_arg_buffer*                        _out,
     const struct dj_arg_internal_complete_entry* _entry
 )
@@ -798,9 +798,9 @@ d_arg_internal_complete_pwsh_name(
                                    (_entry->long_name) ? "--" : "-");
     (void)d_arg_buffer_append_cstr(&name,
                                    _entry->name);
-    d_arg_internal_complete_pwsh_text(_out,
-                                      d_arg_buffer_text(&name),
-                                      false);
+    d_internal_complete_pwsh_text(_out,
+                                  d_arg_buffer_text(&name),
+                                  false);
     _out->failed |= name.failed;
     d_arg_buffer_release(&name);
 
@@ -844,7 +844,7 @@ struct dj_arg_internal_complete_pwsh_table
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_array(
+d_internal_complete_pwsh_array(
     const struct dj_arg_internal_model*               _model,
     const struct dj_arg_internal_complete_pwsh_table* _table,
     struct dj_arg_buffer*                             _out
@@ -882,7 +882,7 @@ d_arg_internal_complete_pwsh_array(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_cmds(
+d_internal_complete_pwsh_cmds(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -916,7 +916,7 @@ d_arg_internal_complete_pwsh_cmds(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_sn(
+d_internal_complete_pwsh_sn(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -924,7 +924,7 @@ d_arg_internal_complete_pwsh_sn(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "       ");
-    d_arg_internal_complete_pwsh_text(
+    d_internal_complete_pwsh_text(
         _out,
         d_arg_internal_text_of(_model->names[_index].name),
         false);
@@ -946,7 +946,7 @@ d_arg_internal_complete_pwsh_sn(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_sc(
+d_internal_complete_pwsh_sc(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -971,7 +971,7 @@ d_arg_internal_complete_pwsh_sc(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_st(
+d_internal_complete_pwsh_st(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -996,7 +996,7 @@ d_arg_internal_complete_pwsh_st(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_sd(
+d_internal_complete_pwsh_sd(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1004,9 +1004,9 @@ d_arg_internal_complete_pwsh_sd(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "       ");
-    d_arg_internal_complete_pwsh_text(_out,
-                                      _model->names[_index].summary,
-                                      true);
+    d_internal_complete_pwsh_text(_out,
+                                  _model->names[_index].summary,
+                                  true);
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
 
@@ -1025,7 +1025,7 @@ d_arg_internal_complete_pwsh_sd(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_on(
+d_internal_complete_pwsh_on(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1033,8 +1033,8 @@ d_arg_internal_complete_pwsh_on(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "       ");
-    d_arg_internal_complete_pwsh_name(_out,
-                                      &_model->entries[_index]);
+    d_internal_complete_pwsh_name(_out,
+                                  &_model->entries[_index]);
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
 
@@ -1053,7 +1053,7 @@ d_arg_internal_complete_pwsh_on(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_oc(
+d_internal_complete_pwsh_oc(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1079,7 +1079,7 @@ d_arg_internal_complete_pwsh_oc(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_ov(
+d_internal_complete_pwsh_ov(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1104,7 +1104,7 @@ d_arg_internal_complete_pwsh_ov(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_od(
+d_internal_complete_pwsh_od(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1112,7 +1112,7 @@ d_arg_internal_complete_pwsh_od(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "       ");
-    d_arg_internal_complete_pwsh_text(
+    d_internal_complete_pwsh_text(
         _out,
         _model->options[_model->entries[_index].option].summary,
         true);
@@ -1135,7 +1135,7 @@ d_arg_internal_complete_pwsh_od(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_info(
+d_internal_complete_pwsh_info(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1148,7 +1148,7 @@ d_arg_internal_complete_pwsh_info(
                               "        '%d %d %c %zu %zu'\n",
                               option->least,
                               option->most,
-                              KIND_LETTERS[option->kind],
+                              dj_internal_kind_letters[option->kind],
                               option->first_choice,
                               option->choices);
 
@@ -1167,7 +1167,7 @@ d_arg_internal_complete_pwsh_info(
  */
 D_STATIC
 size_t
-d_arg_internal_complete_pwsh_slot(
+d_internal_complete_pwsh_slot(
     const struct dj_arg_internal_model* _model,
     size_t                              _index
 )
@@ -1201,7 +1201,7 @@ d_arg_internal_complete_pwsh_slot(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_ps(
+d_internal_complete_pwsh_ps(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1216,8 +1216,8 @@ d_arg_internal_complete_pwsh_ps(
     (void)d_arg_buffer_printf(_out,
                               "        '%zu:%zu'\n",
                               _model->options[_index].command,
-                              d_arg_internal_complete_pwsh_slot(_model,
-                                                                _index));
+                              d_internal_complete_pwsh_slot(_model,
+                                                            _index));
 
     return;
 }
@@ -1236,7 +1236,7 @@ d_arg_internal_complete_pwsh_ps(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_pv(
+d_internal_complete_pwsh_pv(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1268,7 +1268,7 @@ d_arg_internal_complete_pwsh_pv(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_vv(
+d_internal_complete_pwsh_vv(
     const struct dj_arg_internal_model* _model,
     size_t                              _index,
     struct dj_arg_buffer*               _out
@@ -1276,7 +1276,7 @@ d_arg_internal_complete_pwsh_vv(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "       ");
-    d_arg_internal_complete_pwsh_text(
+    d_internal_complete_pwsh_text(
         _out,
         d_arg_internal_text_of(_model->choices.items[_index]),
         false);
@@ -1297,35 +1297,35 @@ d_arg_internal_complete_pwsh_vv(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_data(
+d_internal_complete_pwsh_data(
     const struct dj_arg_internal_model* _model,
     struct dj_arg_buffer*               _out
 )
 {
     const struct dj_arg_internal_complete_pwsh_table arrays[] =
     {
-        { "cmds", _model->command_count, d_arg_internal_complete_pwsh_cmds },
-        { "sn",   _model->name_count,    d_arg_internal_complete_pwsh_sn   },
-        { "sc",   _model->name_count,    d_arg_internal_complete_pwsh_sc   },
-        { "st",   _model->name_count,    d_arg_internal_complete_pwsh_st   },
-        { "sd",   _model->name_count,    d_arg_internal_complete_pwsh_sd   },
-        { "on",   _model->entry_count,   d_arg_internal_complete_pwsh_on   },
-        { "oc",   _model->entry_count,   d_arg_internal_complete_pwsh_oc   },
-        { "ov",   _model->entry_count,   d_arg_internal_complete_pwsh_ov   },
-        { "od",   _model->entry_count,   d_arg_internal_complete_pwsh_od   },
-        { "info", _model->option_count,  d_arg_internal_complete_pwsh_info },
-        { "ps",   _model->option_count,  d_arg_internal_complete_pwsh_ps   },
-        { "pv",   _model->option_count,  d_arg_internal_complete_pwsh_pv   },
-        { "vv",   _model->choices.count, d_arg_internal_complete_pwsh_vv   }
+        { "cmds", _model->command_count, d_internal_complete_pwsh_cmds },
+        { "sn",   _model->name_count,    d_internal_complete_pwsh_sn   },
+        { "sc",   _model->name_count,    d_internal_complete_pwsh_sc   },
+        { "st",   _model->name_count,    d_internal_complete_pwsh_st   },
+        { "sd",   _model->name_count,    d_internal_complete_pwsh_sd   },
+        { "on",   _model->entry_count,   d_internal_complete_pwsh_on   },
+        { "oc",   _model->entry_count,   d_internal_complete_pwsh_oc   },
+        { "ov",   _model->entry_count,   d_internal_complete_pwsh_ov   },
+        { "od",   _model->entry_count,   d_internal_complete_pwsh_od   },
+        { "info", _model->option_count,  d_internal_complete_pwsh_info },
+        { "ps",   _model->option_count,  d_internal_complete_pwsh_ps   },
+        { "pv",   _model->option_count,  d_internal_complete_pwsh_pv   },
+        { "vv",   _model->choices.count, d_internal_complete_pwsh_vv   }
     };
     const size_t count = sizeof(arrays) / sizeof(arrays[0]);
 
     // each array
     for (size_t index = 0u; index < count; ++index)
     {
-        d_arg_internal_complete_pwsh_array(_model,
-                                           &arrays[index],
-                                           _out);
+        d_internal_complete_pwsh_array(_model,
+                                       &arrays[index],
+                                       _out);
     }
 
     return;
@@ -1348,7 +1348,7 @@ d_arg_internal_complete_pwsh_data(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_comment(
+d_internal_complete_pwsh_comment(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _program
 )
@@ -1381,7 +1381,7 @@ d_arg_internal_complete_pwsh_comment(
  */
 D_STATIC
 void
-d_arg_internal_complete_pwsh_commands(
+d_internal_complete_pwsh_commands(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _program
 )
@@ -1391,9 +1391,9 @@ d_arg_internal_complete_pwsh_commands(
     (void)d_arg_buffer_append_cstr(_out,
                                    "    Register-ArgumentCompleter -Native "
                                    "-CommandName @(");
-    d_arg_internal_complete_pwsh_text(_out,
-                                      _program,
-                                      false);
+    d_internal_complete_pwsh_text(_out,
+                                  _program,
+                                  false);
 
     // the name with ".exe"
     if ( (_program.length < 4u) ||
@@ -1408,9 +1408,9 @@ d_arg_internal_complete_pwsh_commands(
                                        ".exe");
         (void)d_arg_buffer_append_char(_out,
                                        ',');
-        d_arg_internal_complete_pwsh_text(_out,
-                                          d_arg_buffer_text(&exe),
-                                          false);
+        d_internal_complete_pwsh_text(_out,
+                                      d_arg_buffer_text(&exe),
+                                      false);
         _out->failed |= exe.failed;
     }
 
@@ -1435,21 +1435,21 @@ d_arg_internal_complete_pwsh(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    "# PowerShell completion for ");
-    d_arg_internal_complete_pwsh_comment(_out,
-                                         _program);
+    d_internal_complete_pwsh_comment(_out,
+                                     _program);
     (void)d_arg_buffer_append_cstr(
         _out,
         ", generated by djinterp's arg_parser.\n"
         "# Run it in PowerShell -- from the profile, to keep it.\n\n& {\n");
-    d_arg_internal_complete_pwsh_data(_model,
-                                      _out);
-    (void)d_arg_internal_complete_lines(PWSH_LINES,
+    d_internal_complete_pwsh_data(_model,
+                                  _out);
+    (void)d_arg_internal_complete_lines(dj_internal_pwsh_lines,
                                         PWSH_LINE_COUNT,
                                         d_arg_internal_span("",
                                                             0u),
                                         _out);
-    d_arg_internal_complete_pwsh_commands(_out,
-                                          _program);
+    d_internal_complete_pwsh_commands(_out,
+                                      _program);
     (void)d_arg_buffer_append_cstr(_out,
                                    "}\n");
 

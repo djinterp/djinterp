@@ -2,8 +2,8 @@
 * djinterp [db]                                                 oracle_table.hpp
 *
 * djinterp Oracle table module:
-*   Oracle-specific database_table subclass providing vendor features
-* beyond the generic database_table base, including:
+*   Oracle-specific DDatabaseTable subclass providing vendor features
+* beyond the generic DDatabaseTable base, including:
 *   - Oracle-native type mappings (NUMBER, VARCHAR2, RAW, CLOB, BLOB,
 *     TIMESTAMP WITH TIME ZONE, NCHAR, NVARCHAR2, native JSON since 21c)
 *   - double-quote identifier quoting (SQL-standard)
@@ -15,10 +15,10 @@
 *   - PURGE and recyclebin-aware drop
 *
 *   LAYER DIAGRAM:
-*     oracle_table<Config>
-*       -> database_table<oracle_connection, value, Config>
+*     DOracleTable<Config>
+*       -> DDatabaseTable<DOracleConnection, value, Config>
 *
-*   NOTE: this header forward-declares oracle_connection. The concrete
+*   NOTE: this header forward-declares DOracleConnection. The concrete
 * class definition lives in oracle.hpp. Include oracle.hpp before
 * constructing instances.
 *
@@ -29,14 +29,14 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/oracle/oracle_table.hpp"
 *     using namespace djinterp::db;
-*     oracle::oracle_table<> people(connection, "people");
+*     oracle::DOracleTable<> people(connection, "people");
 *
-*   A preview: the class compiles over oracle_connection, a preview whose
+*   A preview: the class compiles over DOracleConnection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
 * -------
-*   database_table's own, with the owner the table is qualified by and the
+*   DDatabaseTable's own, with the owner the table is qualified by and the
 * tablespace create_table names.
 *
 * CONFIGURATION
@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ORACLE_TABLE_HPP
@@ -62,9 +62,9 @@
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "./oracle.hpp"                  // oracle_connection
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
+#include "./oracle.hpp"                  // DOracleConnection
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
 
 
 NS_DJINTERP
@@ -109,24 +109,24 @@ namespace oracle {
     // II.  ORACLE TABLE
     // =========================================================================
 
-    // oracle_connection
+    // DOracleConnection
     //   class: forward declaration of the Oracle connection implementation.
     // Defined in oracle.hpp.
-    class oracle_connection;
+    class DOracleConnection;
 
-    // oracle_table
+    // DOracleTable
     //   class: Oracle-specific database table. Extends the generic
-    // database_table with Oracle DDL, identifier quoting, optimizer
+    // DDatabaseTable with Oracle DDL, identifier quoting, optimizer
     // hints, flashback queries, and tablespace control.
     template<typename Config = void>
-    class oracle_table
-        : public database_table<oracle_connection,
-                                value,
+    class DOracleTable
+        : public DDatabaseTable<DOracleConnection,
+                                DValue,
                                 Config>
     {
     private:
-        using base_type = database_table<oracle_connection,
-                                         value,
+        using base_type = DDatabaseTable<DOracleConnection,
+                                         DValue,
                                          Config>;
 
     public:
@@ -135,53 +135,53 @@ namespace oracle {
         using typename base_type::row_type;
         using typename base_type::connection_type;
         using typename base_type::schema_type;
-        using self_type = oracle_table<Config>;
+        using self_type = DOracleTable<Config>;
 
         using type_support    = ora_type_support;
         using feature_support = ora_feature_support;
-        using version_info    = ora_version_info;
+        using version_info    = DOraVersionInfo;
 
         // =================================================================
         //  constructors
         // =================================================================
 
-        // oracle_table()
+        // DOracleTable()
         //   constructor: default - empty, disconnected table.
-        oracle_table()
+        DOracleTable()
             : base_type()
         {}
 
-        // oracle_table(connection, name)
+        // DOracleTable(connection, name)
         //   constructor: binds to an Oracle connection and table name.
-        explicit oracle_table(
-                oracle_connection& _conn,
+        explicit DOracleTable(
+                DOracleConnection& _conn,
                 std::string        _table_name,
-                table_kind         _kind = table_kind::base_table
+                DTableKind         _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_table_name),
                             _kind)
         {}
 
-        // oracle_table(connection, schema)
+        // DOracleTable(connection, schema)
         //   constructor: binds with an explicit schema.
-        explicit oracle_table(
-                oracle_connection& _conn,
-                table_schema       _schema,
-                table_kind         _kind = table_kind::base_table
+        explicit DOracleTable(
+                DOracleConnection& _conn,
+                DTableSchema       _schema,
+                DTableKind         _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_schema),
                             _kind)
         {}
 
-        // oracle_table(connection, schema, sync)
+        // DOracleTable(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
-        explicit oracle_table(
-                oracle_connection& _conn,
-                table_schema       _schema,
-                table_kind         _kind,
-                const sync_config& _sync
+        explicit DOracleTable(
+                DOracleConnection& _conn,
+                DTableSchema       _schema,
+                DTableKind         _kind,
+                const DSyncConfig& _sync
             )
                 : base_type(_conn,
                             std::move(_schema),
@@ -190,15 +190,15 @@ namespace oracle {
         {}
 
         // non-virtual: the base is not a polymorphic type.
-        ~oracle_table() = default;
+        ~DOracleTable() = default;
 
         // disable copying
-        oracle_table(const oracle_table&)            = delete;
-        oracle_table& operator=(const oracle_table&) = delete;
+        DOracleTable(const DOracleTable&)            = delete;
+        DOracleTable& operator=(const DOracleTable&) = delete;
 
         // enable moving
-        oracle_table(oracle_table&&) noexcept            = default;
-        oracle_table& operator=(oracle_table&&) noexcept = default;
+        DOracleTable(DOracleTable&&) noexcept            = default;
+        DOracleTable& operator=(DOracleTable&&) noexcept = default;
 
         // =================================================================
         //  owner (schema) qualification
@@ -319,7 +319,7 @@ namespace oracle {
 
         // gather_table_stats
         //   function: runs DBMS_STATS.GATHER_TABLE_STATS for this table
-        // to update optimizer statistics. Fails as database_table's
+        // to update optimizer statistics. Fails as DDatabaseTable's
         // members do.
         D_NODISCARD DResult<void> gather_table_stats()
         {
@@ -344,7 +344,7 @@ namespace oracle {
         // purge_table
         //   function: permanently removes the table from the recycle
         // bin. Call after a DROP TABLE without PURGE. Fails as
-        // database_table's members do.
+        // DDatabaseTable's members do.
         D_NODISCARD DResult<void> purge_table()
         {
             DResult<void> ready = this->validate_connected("purge_table");
@@ -411,52 +411,52 @@ namespace oracle {
         //   function: concrete vendor type mapping for Oracle. Uses Oracle-
         // native types (NUMBER, VARCHAR2, RAW, CLOB, TIMESTAMP WITH
         // TIME ZONE) rather than the defaults.
-        const char* field_type_to_sql(field_type _type) const
+        const char* field_type_to_sql(DFieldType _type) const
         {
             switch (_type)
             {
-                case field_type::boolean:
+                case DFieldType::boolean:
                     // Oracle 23c introduces native BOOLEAN; earlier
                     // versions use NUMBER(1). We emit NUMBER(1) for
                     // portability; override in a subclass if 23c+.
                     return "NUMBER(1)";
-                case field_type::integer:
+                case DFieldType::integer:
                     return "NUMBER(10)";
-                case field_type::big_integer:
+                case DFieldType::big_integer:
                     return "NUMBER(19)";
-                case field_type::floating_point:
+                case DFieldType::floating_point:
                     return "BINARY_DOUBLE";
-                case field_type::decimal:
+                case DFieldType::decimal:
                     return "NUMBER";
-                case field_type::string:
+                case DFieldType::string:
                     return "VARCHAR2(4000)";
-                case field_type::binary:
+                case DFieldType::binary:
                     return "BLOB";
-                case field_type::date:
+                case DFieldType::date:
                     return "DATE";
-                case field_type::time:
+                case DFieldType::time:
                     // Oracle has no TIME type; use INTERVAL DAY TO
                     // SECOND as the closest representation
                     return "INTERVAL DAY(0) TO SECOND";
-                case field_type::datetime:
+                case DFieldType::datetime:
                     return "TIMESTAMP";
-                case field_type::timestamp:
+                case DFieldType::timestamp:
                     return "TIMESTAMP WITH TIME ZONE";
-                case field_type::json:
+                case DFieldType::json:
                     // native JSON data type since 21c; earlier versions
                     // use CLOB with a check constraint
                     return "JSON";
-                case field_type::xml:
+                case DFieldType::xml:
                     return "XMLTYPE";
-                case field_type::uuid:
+                case DFieldType::uuid:
                     // no native UUID; RAW(16) is the standard binary
                     // representation
                     return "RAW(16)";
-                case field_type::array:
+                case DFieldType::array:
                     // Oracle collection types require a named TYPE
                     return "SYS.ODCIVARCHAR2LIST";
-                case field_type::null:
-                case field_type::custom:
+                case DFieldType::null:
+                case DFieldType::custom:
                 default:
                     // common types defer to the connection's type mapping
                     return field_type_to_oracle_sql(_type);
@@ -472,6 +472,10 @@ namespace oracle {
         std::string m_optimizer_hint;
         std::string m_flashback_clause;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using oracle_table = DOracleTable<Config>;
 
 }  // namespace oracle
 NS_END  // db

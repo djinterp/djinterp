@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                 sqlite_codes.hpp
 *
-* The values of sqlite.hpp's enums, as #defines: sqlite_open_flag. Each value is
+* The values of sqlite.hpp's enums, as #defines: DSqliteOpenFlag. Each value is
 * defined and commented here and nowhere else: sqlite.hpp's enums take their
 * values from these names. This file includes nothing and defines nothing but
 * these names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  sqlite_open_flag
+1.  DSqliteOpenFlag
     ----------------
     1.  D_SQLITE_OPEN_FLAG_READONLY_V
     2.  D_SQLITE_OPEN_FLAG_READWRITE_V
@@ -53,9 +53,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  sqlite_open_flag
+// 1.  DSqliteOpenFlag
 //==============================================================================
-// sqlite_open_flag's values (sqlite.hpp, 3.1.1). sqlite3_open_v2's flags, as
+// DSqliteOpenFlag's values (sqlite.hpp, 3.1.1). sqlite3_open_v2's flags, as
 // SQLite numbers them (SQLITE_OPEN_*).
 
 // 1.1

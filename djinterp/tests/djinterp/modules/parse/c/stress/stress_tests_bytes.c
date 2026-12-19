@@ -56,7 +56,7 @@ struct dj_tests_stress_counted
  * @return what the inner source returns.
  */
 static int
-d_tests_stress_counted_next(
+d_internal_counted_next(
     void*                       _ctx,
     uint8_t                     _position,
     uint32_t                    _mode,
@@ -84,7 +84,7 @@ d_tests_stress_counted_next(
  * @return the text's length.
  */
 static size_t
-d_tests_stress_text(
+d_internal_text(
     uint32_t* _rng,
     char*     _out
 )
@@ -116,7 +116,7 @@ d_tests_stress_text(
  * @param[in]  _dawk    whether dawk's two words are wanted.
  */
 static void
-d_tests_stress_config(
+d_internal_config(
     struct dj_parse_expr_scan_config* _config,
     bool                              _dawk
 )
@@ -157,7 +157,7 @@ d_tests_stress_config(
  *         than the bytes; false otherwise.
  */
 static bool
-d_tests_stress_scan_one(
+d_internal_scan_one(
     const struct dj_parse_expr_signature*   _s,
     const struct dj_parse_expr_scan_config* _config,
     const char*                             _text,
@@ -234,7 +234,7 @@ d_tests_stress_scan_one(
  *         every diagnostic inside the text; false otherwise.
  */
 static bool
-d_tests_stress_parse_one(
+d_internal_parse_one(
     const struct dj_parse_expr_signature*   _s,
     const struct dj_parse_expr_scan_config* _config,
     const char*                             _text,
@@ -281,7 +281,7 @@ d_tests_stress_parse_one(
         return false;
     }
 
-    source.next         = d_tests_stress_counted_next;
+    source.next         = d_internal_counted_next;
     source.ctx          = &counted;
     options.text        = _text;
     options.text_length = _length;
@@ -334,25 +334,25 @@ d_tests_stress_scan_bytes(void)
                                                                    true)) &&
                                                 (d_tests_expr_dawk(&sigs[1])) );
 
-    d_tests_stress_config(&configs[0],
-                          false);
-    d_tests_stress_config(&configs[1],
-                          true);
+    d_internal_config(&configs[0],
+                      false);
+    d_internal_config(&configs[1],
+                      true);
 
     // each random text, scanned by one of the signatures
     for (uint32_t i = 0u; ( (ok) &&
                             (i < D_TESTS_PARSE_STRESS_TEXTS) ); ++i)
     {
-        const size_t   length = d_tests_stress_text(&rng,
-                                                    text);
+        const size_t   length = d_internal_text(&rng,
+                                                text);
         const uint32_t which  = i % 2u;
 
         // a text that did not scan cleanly
-        if (!d_tests_stress_scan_one(&sigs[which],
-                                     &configs[which],
-                                     text,
-                                     length,
-                                     &tokens))
+        if (!d_internal_scan_one(&sigs[which],
+                                 &configs[which],
+                                 text,
+                                 length,
+                                 &tokens))
         {
             // only the first few are named
             if (lost < D_INTERNAL_STRESS_SHOWN)
@@ -405,26 +405,26 @@ d_tests_stress_parse_bytes(void)
                              true)) &&
           (d_tests_expr_dawk(&sigs[1])) );
 
-    d_tests_stress_config(&configs[0],
-                          false);
-    d_tests_stress_config(&configs[1],
-                          true);
+    d_internal_config(&configs[0],
+                      false);
+    d_internal_config(&configs[1],
+                      true);
 
     // each random text, parsed by one of the signatures
     for (uint32_t i = 0u; ( (ok) &&
                             (i < D_TESTS_PARSE_STRESS_TEXTS) ); ++i)
     {
-        const size_t   length = d_tests_stress_text(&rng,
-                                                    text);
+        const size_t   length = d_internal_text(&rng,
+                                                text);
         const uint32_t which  = i % 2u;
         int            status = -1;
 
         // a parse that strayed outside the text
-        if (!d_tests_stress_parse_one(&sigs[which],
-                                      &configs[which],
-                                      text,
-                                      length,
-                                      &status))
+        if (!d_internal_parse_one(&sigs[which],
+                                  &configs[which],
+                                  text,
+                                  length,
+                                  &status))
         {
             // only the first few are named
             if (lost < D_INTERNAL_STRESS_SHOWN)
@@ -496,16 +496,16 @@ d_tests_stress_fuzz_one(
             return false;
         }
 
-        d_tests_stress_config(&config,
-                              true);
+        d_internal_config(&config,
+                          true);
         built = true;
     }
 
-    return d_tests_stress_parse_one(&s,
-                                    &config,
-                                    (const char*)_data,
-                                    _size,
-                                    &status);
+    return d_internal_parse_one(&s,
+                                &config,
+                                (const char*)_data,
+                                _size,
+                                &status);
 }
 
 #else

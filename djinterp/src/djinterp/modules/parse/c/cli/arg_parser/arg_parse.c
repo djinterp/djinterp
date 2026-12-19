@@ -44,12 +44,12 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// ONE_NOT_EXPECTED / MANY_NOT_EXPECTED
+// dj_internal_one_not_expected / dj_internal_many_not_expected
 //   constant: how CLI11's ExtrasError opens, for one argument and for
 // several.
-static const char ONE_NOT_EXPECTED[]  =
+static const char dj_internal_one_not_expected[]  =
     "The following argument was not expected:";
-static const char MANY_NOT_EXPECTED[] =
+static const char dj_internal_many_not_expected[] =
     "The following arguments were not expected:";
 
 
@@ -330,7 +330,7 @@ d_arg_internal_parse_name(
  */
 D_STATIC
 int
-d_arg_internal_parse_responses(
+d_internal_parse_responses(
     struct dj_arg_parser* _parser
 )
 {
@@ -351,7 +351,7 @@ d_arg_internal_parse_responses(
  */
 D_STATIC
 int
-d_arg_internal_parse_responses(
+d_internal_parse_responses(
     struct dj_arg_parser* _parser
 )
 {
@@ -378,7 +378,7 @@ d_arg_internal_parse_responses(
  */
 D_STATIC
 int
-d_arg_internal_parse_stack(
+d_internal_parse_stack(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -405,7 +405,7 @@ d_arg_internal_parse_stack(
                                            status);
     }
 
-    return d_arg_internal_parse_responses(_parser);
+    return d_internal_parse_responses(_parser);
 }
 
 /*
@@ -447,9 +447,9 @@ d_arg_parser_parse(
         status = d_arg_internal_parse_name(_parser,
                                            _argv[0]);
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_parse_stack(_parser,
-                                              _argc,
-                                              _argv)
+                 ? d_internal_parse_stack(_parser,
+                                          _argc,
+                                          _argv)
                  : status;
     }
 
@@ -475,7 +475,7 @@ d_arg_parser_parse(
  */
 D_STATIC
 int
-d_arg_internal_parse_stack_args(
+d_internal_parse_stack_args(
     struct dj_arg_parser*      _parser,
     const struct dj_pack_text* _args,
     size_t                     _count,
@@ -515,7 +515,7 @@ d_arg_internal_parse_stack_args(
                                            status);
     }
 
-    return d_arg_internal_parse_responses(_parser);
+    return d_internal_parse_responses(_parser);
 }
 
 /*
@@ -553,7 +553,7 @@ d_arg_internal_parse_words(
                                            status);
     }
 
-    return d_arg_internal_parse_responses(_parser);
+    return d_internal_parse_responses(_parser);
 }
 
 /*
@@ -590,10 +590,10 @@ d_arg_parser_parse_args(
     int status = d_arg_internal_parse_begin(_parser);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_stack_args(_parser,
-                                               _args,
-                                               _count,
-                                               _flags)
+             ? d_internal_parse_stack_args(_parser,
+                                           _args,
+                                           _count,
+                                           _flags)
              : status;
 
     return (status == D_ARG_OK)
@@ -619,7 +619,7 @@ d_arg_parser_parse_args(
  */
 D_STATIC
 size_t
-d_arg_internal_parse_unlimited(
+d_internal_parse_unlimited(
     const struct dj_arg_command* _command,
     bool                         _unrequired
 )
@@ -660,7 +660,7 @@ d_arg_internal_parse_unlimited(
  */
 D_STATIC
 int
-d_arg_internal_parse_check_options(
+d_internal_parse_check_options(
     const struct dj_arg_command* _command,
     size_t                       _nameless
 )
@@ -706,10 +706,10 @@ d_arg_internal_validate(
 )
 {
     // two unlimited positionals cannot share the arguments
-    if ( (d_arg_internal_parse_unlimited(_command,
-                                         false) > 1u) &&
-         (d_arg_internal_parse_unlimited(_command,
-                                         true) > 1u) )
+    if ( (d_internal_parse_unlimited(_command,
+                                     false) > 1u) &&
+         (d_internal_parse_unlimited(_command,
+                                     true) > 1u) )
     {
         return d_arg_internal_fail(_command,
                                    NULL,
@@ -737,8 +737,8 @@ d_arg_internal_validate(
         nameless += (d_arg_command_name(sub)[0] == '\0') ? 1u : 0u;
     }
 
-    return d_arg_internal_parse_check_options(_command,
-                                              nameless);
+    return d_internal_parse_check_options(_command,
+                                          nameless);
 }
 
 /*
@@ -794,7 +794,7 @@ d_arg_internal_configure(
  */
 D_STATIC
 int
-d_arg_internal_parse_keep_args(
+d_internal_parse_keep_args(
     struct dj_arg_parser* _parser
 )
 {
@@ -848,7 +848,7 @@ d_arg_internal_parse_run(
 {
     struct dj_arg_command* const root = &_parser->command;
 
-    int status = d_arg_internal_parse_keep_args(_parser);
+    int status = d_internal_parse_keep_args(_parser);
 
     if (status != D_ARG_OK)
     {
@@ -1014,7 +1014,7 @@ d_arg_internal_parse_split_windows(
  */
 D_STATIC
 bool
-d_arg_internal_parse_valid_subcommand(
+d_internal_parse_valid_subcommand(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
@@ -1031,9 +1031,9 @@ d_arg_internal_parse_valid_subcommand(
           _command->require_subcommand_max) )
     {
         return ( (asks_parent) &&
-                 (d_arg_internal_parse_valid_subcommand(_command->parent,
-                                                        _argument,
-                                                        _ignore_used)) );
+                 (d_internal_parse_valid_subcommand(_command->parent,
+                                                    _argument,
+                                                    _ignore_used)) );
     }
 
     return ( (d_arg_internal_find_subcommand(_command,
@@ -1041,9 +1041,9 @@ d_arg_internal_parse_valid_subcommand(
                                              true,
                                              _ignore_used) != NULL) ||
              ( (asks_parent) &&
-               (d_arg_internal_parse_valid_subcommand(_command->parent,
-                                                      _argument,
-                                                      _ignore_used)) ) );
+               (d_internal_parse_valid_subcommand(_command->parent,
+                                                  _argument,
+                                                  _ignore_used)) ) );
 }
 
 /**
@@ -1061,7 +1061,7 @@ d_arg_internal_parse_valid_subcommand(
  */
 D_STATIC
 bool
-d_arg_internal_parse_numeric(
+d_internal_parse_numeric(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     struct dj_pack_text          _rest
@@ -1102,7 +1102,7 @@ d_arg_internal_parse_numeric(
  */
 D_STATIC
 bool
-d_arg_internal_parse_option_form(
+d_internal_parse_option_form(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     int*                         _class
@@ -1128,9 +1128,9 @@ d_arg_internal_parse_option_form(
                                          &name,
                                          &tail))
     {
-        *_class = d_arg_internal_parse_numeric(_command,
-                                               name,
-                                               tail)
+        *_class = d_internal_parse_numeric(_command,
+                                           name,
+                                           tail)
                   ? (int)D_ARG_CLASS_NONE
                   : (int)D_ARG_CLASS_SHORT;
 
@@ -1160,7 +1160,7 @@ d_arg_internal_parse_option_form(
  */
 D_STATIC
 bool
-d_arg_internal_parse_dotted(
+d_internal_parse_dotted(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
@@ -1214,9 +1214,9 @@ d_arg_internal_recognize(
     }
 
     // a subcommand, here or through subcommand fallthrough
-    if (d_arg_internal_parse_valid_subcommand(_command,
-                                              _argument,
-                                              _ignore_used))
+    if (d_internal_parse_valid_subcommand(_command,
+                                          _argument,
+                                          _ignore_used))
     {
         return (int)D_ARG_CLASS_SUBCOMMAND;
     }
@@ -1224,9 +1224,9 @@ d_arg_internal_recognize(
     int option_class = (int)D_ARG_CLASS_NONE;
 
     // an option
-    if (d_arg_internal_parse_option_form(_command,
-                                         _argument,
-                                         &option_class))
+    if (d_internal_parse_option_form(_command,
+                                     _argument,
+                                     &option_class))
     {
         return option_class;
     }
@@ -1240,9 +1240,9 @@ d_arg_internal_recognize(
         return (int)D_ARG_CLASS_SUBCOMMAND_TERMINATOR;
     }
 
-    return d_arg_internal_parse_dotted(_command,
-                                       _argument,
-                                       _ignore_used)
+    return d_internal_parse_dotted(_command,
+                                   _argument,
+                                   _ignore_used)
            ? (int)D_ARG_CLASS_SUBCOMMAND
            : (int)D_ARG_CLASS_NONE;
 }
@@ -1265,7 +1265,7 @@ d_arg_internal_recognize(
  */
 D_STATIC
 bool
-d_arg_internal_parse_capture(
+d_internal_parse_capture(
     int _mode
 )
 {
@@ -1292,7 +1292,7 @@ d_arg_internal_parse_capture(
  */
 D_STATIC
 void
-d_arg_internal_parse_extras_join(
+d_internal_parse_extras_join(
     struct dj_arg_buffer*      _text,
     const struct dj_pack_text* _stack,
     const struct dj_arg_extra* _unused,
@@ -1327,7 +1327,7 @@ d_arg_internal_parse_extras_join(
 d_arg_internal_parse_extras_error
   CLI11's ExtrasError(name, args): "<name>: The following argument was not
 expected: <arg>", or "arguments were" for several, joined as
-d_arg_internal_parse_extras_join joins them, the name's part left out for
+d_internal_parse_extras_join joins them, the name's part left out for
 a command without a name; then the suggestions the parser asks for.
 */
 int
@@ -1352,12 +1352,12 @@ d_arg_internal_parse_extras_error(
 
     (void)d_arg_buffer_append_cstr(&text,
                                    (_count > 1u)
-                                   ? MANY_NOT_EXPECTED
-                                   : ONE_NOT_EXPECTED);
-    d_arg_internal_parse_extras_join(&text,
-                                     _stack,
-                                     _unused,
-                                     _count);
+                                   ? dj_internal_many_not_expected
+                                   : dj_internal_one_not_expected);
+    d_internal_parse_extras_join(&text,
+                                 _stack,
+                                 _unused,
+                                 _count);
     d_arg_internal_suggest_extras(_command,
                                   _stack,
                                   _unused,
@@ -1391,7 +1391,7 @@ d_arg_internal_parse_extras_error(
  */
 D_STATIC
 int
-d_arg_internal_parse_keep(
+d_internal_parse_keep(
     struct dj_arg_command* _command,
     int                    _class,
     struct dj_pack_text    _argument
@@ -1437,14 +1437,14 @@ d_arg_internal_parse_to_missing(
     }
 
     // kept here
-    if ( (d_arg_internal_parse_capture(mode))  ||
-         (_command->subcommands.count == 0u)   ||
+    if ( (d_internal_parse_capture(mode))     ||
+         (_command->subcommands.count == 0u)  ||
          (_command->prefix_command != (int)D_ARG_PREFIX_OFF) )
     {
         return (kept)
-               ? d_arg_internal_parse_keep(_command,
-                                           _class,
-                                           _argument)
+               ? d_internal_parse_keep(_command,
+                                       _class,
+                                       _argument)
                : D_ARG_OK;
     }
 
@@ -1454,18 +1454,18 @@ d_arg_internal_parse_to_missing(
         struct dj_arg_command* const group = _command->subcommands.items[index];
 
         if ( (d_arg_command_name(group)[0] == '\0') &&
-             (d_arg_internal_parse_capture(group->allow_extras)) )
+             (d_internal_parse_capture(group->allow_extras)) )
         {
-            return d_arg_internal_parse_keep(group,
-                                             _class,
-                                             _argument);
+            return d_internal_parse_keep(group,
+                                         _class,
+                                         _argument);
         }
     }
 
     return (kept)
-           ? d_arg_internal_parse_keep(_command,
-                                       _class,
-                                       _argument)
+           ? d_internal_parse_keep(_command,
+                                   _class,
+                                   _argument)
            : D_ARG_OK;
 }
 
@@ -1485,10 +1485,10 @@ d_arg_internal_parse_rest_to_missing(
     while ( (status == D_ARG_OK)                       &&
             (d_arg_internal_parse_left(_command) > 0u) )
     {
-        status = d_arg_internal_parse_keep(_command,
-                                           (int)D_ARG_CLASS_NONE,
-                                           d_arg_internal_parse_back(
-                                               _command));
+        status = d_internal_parse_keep(_command,
+                                       (int)D_ARG_CLASS_NONE,
+                                       d_arg_internal_parse_back(
+                                           _command));
         d_arg_internal_parse_pop(_command);
     }
 
@@ -1549,7 +1549,7 @@ d_arg_internal_parse_remaining(
  */
 D_STATIC
 bool
-d_arg_internal_parse_has_remaining(
+d_internal_parse_has_remaining(
     const struct dj_arg_command* _command
 )
 {
@@ -1783,7 +1783,7 @@ d_arg_internal_parse_list(
  */
 D_STATIC
 struct dj_arg_command*
-d_arg_internal_parse_take_name(
+d_internal_parse_take_name(
     struct dj_arg_command* _command
 )
 {
@@ -1847,7 +1847,7 @@ d_arg_internal_parse_take_name(
  */
 D_STATIC
 int
-d_arg_internal_parse_enter(
+d_internal_parse_enter(
     struct dj_arg_command* _command,
     struct dj_arg_command* _sub
 )
@@ -1899,7 +1899,7 @@ d_arg_internal_parse_enter(
  */
 D_STATIC
 int
-d_arg_internal_parse_subcommand(
+d_internal_parse_subcommand(
     struct dj_arg_command* _command,
     bool*                  _go_on
 )
@@ -1915,15 +1915,15 @@ d_arg_internal_parse_subcommand(
 
     const struct dj_pack_text    argument = d_arg_internal_parse_back(_command);
     struct dj_arg_command* const sub      =
-        d_arg_internal_parse_take_name(_command);
+        d_internal_parse_take_name(_command);
 
     *_go_on = (sub != NULL);
 
     // a subcommand of the command's
     if (sub != NULL)
     {
-        return d_arg_internal_parse_enter(_command,
-                                          sub);
+        return d_internal_parse_enter(_command,
+                                      sub);
     }
 
     return (_command->parent != NULL)
@@ -1978,7 +1978,7 @@ d_arg_internal_increment_parsed(
  */
 D_STATIC
 int
-d_arg_internal_parse_preparse(
+d_internal_parse_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining
 )
@@ -2011,7 +2011,7 @@ d_arg_internal_parse_preparse(
  */
 D_STATIC
 void
-d_arg_internal_parse_fresh(
+d_internal_parse_fresh(
     struct dj_arg_command* _command
 )
 {
@@ -2047,8 +2047,8 @@ d_arg_internal_trigger_pre_parse(
         _command->flags |= D_ARG_COMMAND_PRE_PARSE_CALLED;
 
         return (_command->preparse_fn != NULL)
-               ? d_arg_internal_parse_preparse(_command,
-                                               _remaining)
+               ? d_internal_parse_preparse(_command,
+                                           _remaining)
                : D_ARG_OK;
     }
 
@@ -2057,7 +2057,7 @@ d_arg_internal_trigger_pre_parse(
                                  D_ARG_COMMAND_IMMEDIATE_CALLBACK)) &&
          (d_arg_command_name(_command)[0] != '\0') )
     {
-        d_arg_internal_parse_fresh(_command);
+        d_internal_parse_fresh(_command);
     }
 
     return D_ARG_OK;
@@ -2079,7 +2079,7 @@ d_arg_internal_trigger_pre_parse(
  */
 D_STATIC
 int
-d_arg_internal_parse_mark(
+d_internal_parse_mark(
     struct dj_arg_command* _command,
     struct dj_pack_text    _mark,
     bool*                  _go_on
@@ -2089,9 +2089,9 @@ d_arg_internal_parse_mark(
     if (_command->prefix_command != (int)D_ARG_PREFIX_OFF)
     {
         const int status =
-            d_arg_internal_parse_keep(_command,
-                                      (int)D_ARG_CLASS_POSITIONAL_MARK,
-                                      _mark);
+            d_internal_parse_keep(_command,
+                                  (int)D_ARG_CLASS_POSITIONAL_MARK,
+                                  _mark);
 
         return (status == D_ARG_OK)
                ? d_arg_internal_parse_rest_to_missing(_command)
@@ -2099,7 +2099,7 @@ d_arg_internal_parse_mark(
     }
 
     // a subcommand done with its positionals
-    if ( (!d_arg_internal_parse_has_remaining(_command)) &&
+    if ( (!d_internal_parse_has_remaining(_command)) &&
          (_command->parent != NULL) )
     {
         *_go_on = false;
@@ -2129,7 +2129,7 @@ d_arg_internal_parse_mark(
  */
 D_STATIC
 int
-d_arg_internal_parse_lone(
+d_internal_parse_lone(
     struct dj_arg_command* _command,
     bool*                  _positional_only,
     bool*                  _go_on
@@ -2168,7 +2168,7 @@ d_arg_internal_parse_lone(
  */
 D_STATIC
 int
-d_arg_internal_parse_single(
+d_internal_parse_single(
     struct dj_arg_command* _command,
     bool*                  _positional_only,
     bool*                  _go_on
@@ -2190,9 +2190,9 @@ d_arg_internal_parse_single(
         case D_ARG_CLASS_POSITIONAL_MARK:
             d_arg_internal_parse_pop(_command);
             *_positional_only = true;
-            status            = d_arg_internal_parse_mark(_command,
-                                                          argument,
-                                                          _go_on);
+            status            = d_internal_parse_mark(_command,
+                                                      argument,
+                                                      _go_on);
             break;
 
         case D_ARG_CLASS_SUBCOMMAND_TERMINATOR:
@@ -2201,8 +2201,8 @@ d_arg_internal_parse_single(
             break;
 
         case D_ARG_CLASS_SUBCOMMAND:
-            status = d_arg_internal_parse_subcommand(_command,
-                                                     _go_on);
+            status = d_internal_parse_subcommand(_command,
+                                                 _go_on);
             break;
 
         case D_ARG_CLASS_LONG:
@@ -2230,9 +2230,9 @@ d_arg_internal_parse_single(
             break;
 
         default:
-            status = d_arg_internal_parse_lone(_command,
-                                               _positional_only,
-                                               _go_on);
+            status = d_internal_parse_lone(_command,
+                                           _positional_only,
+                                           _go_on);
             break;
     }
 
@@ -2266,9 +2266,9 @@ d_arg_internal_parse_command(
             (go_on)               &&
             (d_arg_internal_parse_left(_command) > 0u) )
     {
-        status = d_arg_internal_parse_single(_command,
-                                             &positional_only,
-                                             &go_on);
+        status = d_internal_parse_single(_command,
+                                         &positional_only,
+                                         &go_on);
     }
 
     // a failure, or a subcommand without completion callbacks

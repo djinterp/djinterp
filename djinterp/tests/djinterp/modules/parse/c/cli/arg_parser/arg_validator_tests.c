@@ -654,7 +654,7 @@ struct dj_tests_arg_validator_context
  * CLI11's Range over `int`, as the composites use it.
  */
 static struct dj_arg_validator
-d_tests_arg_validator_int_range(
+d_internal_validator_int_range(
     int _low,
     int _high
 )
@@ -677,7 +677,7 @@ d_tests_arg_validator_int_range(
  * value.
  */
 static int
-d_tests_arg_validator_upper(
+d_internal_validator_upper(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -723,7 +723,7 @@ d_tests_arg_validator_upper(
  * as a CLI11 validator that throws.
  */
 static int
-d_tests_arg_validator_stop(
+d_internal_validator_stop(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -747,7 +747,7 @@ d_tests_arg_validator_stop(
  * `int` its context points at.
  */
 static int
-d_tests_arg_validator_tally(
+d_internal_validator_tally(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -763,13 +763,13 @@ d_tests_arg_validator_tally(
  * @brief Copies an owned context, counting the copy.
  *
  * @param[in] _context  the dj_tests_arg_validator_context to copy.
- * @return the copy, which d_tests_arg_validator_release_context frees; NULL
+ * @return the copy, which d_internal_validator_release_context frees; NULL
  *         when it could not be allocated.
  *
  * Copies an owned context, counting the copy.
  */
 static void*
-d_tests_arg_validator_copy_context(
+d_internal_validator_copy_context(
     const void* _context
 )
 {
@@ -795,7 +795,7 @@ d_tests_arg_validator_copy_context(
  * Frees an owned context, counting the release.
  */
 static void
-d_tests_arg_validator_release_context(
+d_internal_validator_release_context(
     void* _context
 )
 {
@@ -820,7 +820,7 @@ d_tests_arg_validator_release_context(
  * description, each a choice.
  */
 static int
-d_tests_arg_validator_list(
+d_internal_validator_list(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -853,7 +853,7 @@ d_tests_arg_validator_list(
  * A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
  */
 static int
-d_tests_arg_validator_collect(
+d_internal_validator_collect(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -877,7 +877,7 @@ d_tests_arg_validator_collect(
  * A dj_arg_choice_fn that stops the listing at `b`.
  */
 static int
-d_tests_arg_validator_stop_at_b(
+d_internal_validator_stop_at_b(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -900,7 +900,7 @@ d_tests_arg_validator_stop_at_b(
  * A validator that lists the letters of its description as its choices.
  */
 static struct dj_arg_validator
-d_tests_arg_validator_lister(
+d_internal_validator_lister(
     const char* _letters
 )
 {
@@ -909,7 +909,7 @@ d_tests_arg_validator_lister(
                                                                _letters);
 
     d_arg_validator_set_choices(&validator,
-                                d_tests_arg_validator_list);
+                                d_internal_validator_list);
 
     return validator;
 }
@@ -926,7 +926,7 @@ d_tests_arg_validator_lister(
  * the validator.
  */
 static bool
-d_tests_arg_validator_listed(
+d_internal_validator_listed(
     struct dj_arg_validator _validator,
     const char*             _expected
 )
@@ -934,7 +934,7 @@ d_tests_arg_validator_listed(
     struct dj_arg_buffer listed = D_ARG_BUFFER_INIT;
     const int            status =
         d_arg_validator_each_choice(&_validator,
-                                    d_tests_arg_validator_collect,
+                                    d_internal_validator_collect,
                                     &listed);
     const bool           same   = d_tests_arg_same("choices",
                                                    d_arg_buffer_text(&listed),
@@ -957,7 +957,7 @@ d_tests_arg_validator_listed(
  * A validator of the caller's that completes as the kind given.
  */
 static struct dj_arg_validator
-d_tests_arg_validator_kinded(
+d_internal_validator_kinded(
     uint32_t _kind
 )
 {
@@ -1098,8 +1098,8 @@ d_tests_arg_validator_copy
 bool
 d_tests_arg_validator_copy(void)
 {
-    struct dj_arg_validator source = d_tests_arg_validator_int_range(0,
-                                                                     10);
+    struct dj_arg_validator source = d_internal_validator_int_range(0,
+                                                                    10);
 
     (void)d_arg_validator_set_name(&source,
                                    "bounded");
@@ -1160,8 +1160,8 @@ application_index().
 bool
 d_tests_arg_validator_settings(void)
 {
-    struct dj_arg_validator validator = d_tests_arg_validator_int_range(0,
-                                                                        5);
+    struct dj_arg_validator validator = d_internal_validator_int_range(0,
+                                                                       5);
     char                    name[8]   = "first";
 
     const bool set = ( (d_arg_validator_set_name(&validator,
@@ -1216,40 +1216,40 @@ d_tests_arg_validator_choices
 bool
 d_tests_arg_validator_choices(void)
 {
-    struct dj_arg_validator inactive = d_tests_arg_validator_lister("xy");
-    struct dj_arg_validator stopping = d_tests_arg_validator_lister("abc");
+    struct dj_arg_validator inactive = d_internal_validator_lister("xy");
+    struct dj_arg_validator stopping = d_internal_validator_lister("abc");
 
     d_arg_validator_set_active(&inactive,
                                false);
 
     const int stopped =
         d_arg_validator_each_choice(&stopping,
-                                    d_tests_arg_validator_stop_at_b,
+                                    d_internal_validator_stop_at_b,
                                     NULL);
 
     d_arg_validator_release(&stopping);
 
-    return ( (d_tests_arg_validator_listed(
-                  d_tests_arg_validator_lister("ab"),
-                  "a|b|"))                       &&
-             (d_tests_arg_validator_listed(
-                  d_arg_validator_or(d_tests_arg_validator_lister("ab"),
-                                     d_tests_arg_validator_lister("c")),
-                  "a|b|c|"))                     &&
-             (d_tests_arg_validator_listed(
-                  d_arg_validator_and(d_tests_arg_validator_int_range(0,
-                                                                      9),
-                                      d_tests_arg_validator_lister("d")),
-                  "d|"))                         &&
-             (d_tests_arg_validator_listed(
-                  d_arg_validator_not(d_tests_arg_validator_lister("e")),
-                  ""))                           &&
-             (d_tests_arg_validator_listed(inactive,
-                                           ""))  &&
-             (d_tests_arg_validator_listed(
-                  d_tests_arg_validator_int_range(0,
-                                                  9),
-                  ""))                           &&
+    return ( (d_internal_validator_listed(
+                  d_internal_validator_lister("ab"),
+                  "a|b|"))                      &&
+             (d_internal_validator_listed(
+                  d_arg_validator_or(d_internal_validator_lister("ab"),
+                                     d_internal_validator_lister("c")),
+                  "a|b|c|"))                    &&
+             (d_internal_validator_listed(
+                  d_arg_validator_and(d_internal_validator_int_range(0,
+                                                                     9),
+                                      d_internal_validator_lister("d")),
+                  "d|"))                        &&
+             (d_internal_validator_listed(
+                  d_arg_validator_not(d_internal_validator_lister("e")),
+                  ""))                          &&
+             (d_internal_validator_listed(inactive,
+                                          ""))  &&
+             (d_internal_validator_listed(
+                  d_internal_validator_int_range(0,
+                                                 9),
+                  ""))                          &&
              (stopped == D_ARG_ERROR_HORRIBLE) );
 }
 
@@ -1272,27 +1272,27 @@ d_tests_arg_validator_value_kinds(void)
     const unsigned int number    = D_ARG_VALIDATOR_NUMBER;
 
     return ( (d_tests_arg_kind_of(
-                  d_tests_arg_validator_int_range(0,
-                                                  9)) == number)         &&
+                  d_internal_validator_int_range(0,
+                                                 9)) == number)         &&
              (d_tests_arg_kind_of(
-                  d_tests_arg_validator_kinded(
-                      D_ARG_VALIDATOR_DIRECTORY)) == directory)          &&
+                  d_internal_validator_kinded(
+                      D_ARG_VALIDATOR_DIRECTORY)) == directory)         &&
              (d_tests_arg_kind_of(
                   d_arg_validator_and(
-                      d_tests_arg_validator_kinded(path),
-                      d_tests_arg_validator_kinded(number))) == number)  &&
+                      d_internal_validator_kinded(path),
+                      d_internal_validator_kinded(number))) == number)  &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
-                      d_tests_arg_validator_kinded(path),
-                      d_tests_arg_validator_kinded(number))) == path)    &&
+                      d_internal_validator_kinded(path),
+                      d_internal_validator_kinded(number))) == path)    &&
              (d_tests_arg_kind_of(
-                  d_arg_validator_or(d_tests_arg_validator_kinded(directory),
-                                     d_tests_arg_validator_kinded(directory)))
-              == directory)                                              &&
+                  d_arg_validator_or(d_internal_validator_kinded(directory),
+                                     d_internal_validator_kinded(directory)))
+              == directory)                                             &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
-                      d_tests_arg_validator_kinded(directory),
-                      d_tests_arg_validator_kinded(path))) == path) );
+                      d_internal_validator_kinded(directory),
+                      d_internal_validator_kinded(path))) == path) );
 }
 
 
@@ -1313,10 +1313,10 @@ d_tests_arg_validator_and(void)
 {
     return d_tests_arg_holds(
                "AND",
-               d_arg_validator_and(d_tests_arg_validator_int_range(0,
-                                                                   10),
-                                   d_tests_arg_validator_int_range(5,
-                                                                   20)),
+               d_arg_validator_and(d_internal_validator_int_range(0,
+                                                                  10),
+                                   d_internal_validator_int_range(5,
+                                                                  20)),
                NUMBERS,
                NUMBER_COUNT,
                AND);
@@ -1334,10 +1334,10 @@ d_tests_arg_validator_or(void)
 {
     return d_tests_arg_holds(
                "OR",
-               d_arg_validator_or(d_tests_arg_validator_int_range(0,
-                                                                  5),
-                                  d_tests_arg_validator_int_range(10,
-                                                                  15)),
+               d_arg_validator_or(d_internal_validator_int_range(0,
+                                                                 5),
+                                  d_internal_validator_int_range(10,
+                                                                 15)),
                NUMBERS,
                NUMBER_COUNT,
                OR);
@@ -1356,8 +1356,8 @@ d_tests_arg_validator_not(void)
 {
     return d_tests_arg_holds(
                "NOT",
-               d_arg_validator_not(d_tests_arg_validator_int_range(0,
-                                                                   5)),
+               d_arg_validator_not(d_internal_validator_int_range(0,
+                                                                  5)),
                NUMBERS,
                NUMBER_COUNT,
                NOT);
@@ -1375,10 +1375,10 @@ d_tests_arg_validator_not_or(void)
     return d_tests_arg_holds(
                "NOT_OR",
                d_arg_validator_not(
-                   d_arg_validator_or(d_tests_arg_validator_int_range(0,
-                                                                      5),
-                                      d_tests_arg_validator_int_range(10,
-                                                                      15))),
+                   d_arg_validator_or(d_internal_validator_int_range(0,
+                                                                     5),
+                                      d_internal_validator_int_range(10,
+                                                                     15))),
                NUMBERS,
                NUMBER_COUNT,
                NOT_OR);
@@ -1398,8 +1398,8 @@ d_tests_arg_validator_escaped_and(void)
     return d_tests_arg_holds(
                "ESCAPED_AND",
                d_arg_validator_and(d_arg_validator_escaped_string(),
-                                   d_tests_arg_validator_int_range(0,
-                                                                   10)),
+                                   d_internal_validator_int_range(0,
+                                                                  10)),
                NUMBERS,
                NUMBER_COUNT,
                ESCAPED_AND);
@@ -1414,8 +1414,8 @@ d_tests_arg_validator_inactive
 bool
 d_tests_arg_validator_inactive(void)
 {
-    struct dj_arg_validator range = d_tests_arg_validator_int_range(0,
-                                                                    5);
+    struct dj_arg_validator range = d_internal_validator_int_range(0,
+                                                                   5);
 
     d_arg_validator_set_active(&range,
                                false);
@@ -1437,8 +1437,8 @@ d_tests_arg_validator_half_active
 bool
 d_tests_arg_validator_half_active(void)
 {
-    struct dj_arg_validator range = d_tests_arg_validator_int_range(0,
-                                                                    5);
+    struct dj_arg_validator range = d_internal_validator_int_range(0,
+                                                                   5);
 
     d_arg_validator_set_active(&range,
                                false);
@@ -1446,8 +1446,8 @@ d_tests_arg_validator_half_active(void)
     return d_tests_arg_holds(
                "HALF_ACTIVE",
                d_arg_validator_and(range,
-                                   d_tests_arg_validator_int_range(0,
-                                                                   10)),
+                                   d_internal_validator_int_range(0,
+                                                                  10)),
                NUMBERS,
                NUMBER_COUNT,
                HALF_ACTIVE);
@@ -1465,10 +1465,10 @@ d_tests_arg_validator_error_stops(void)
 {
     int                      tally      = 0;
     struct dj_arg_validator  composite  =
-        d_arg_validator_and(d_arg_validator_custom(d_tests_arg_validator_stop,
+        d_arg_validator_and(d_arg_validator_custom(d_internal_validator_stop,
                                                    NULL,
                                                    NULL),
-                            d_arg_validator_custom(d_tests_arg_validator_tally,
+                            d_arg_validator_custom(d_internal_validator_tally,
                                                    &tally,
                                                    NULL));
     struct dj_arg_validation validation =
@@ -1525,8 +1525,8 @@ d_tests_arg_validator_failed(void)
                                                             &validation);
     struct dj_arg_validator composite =
         d_arg_validator_or(copy,
-                           d_tests_arg_validator_int_range(0,
-                                                           9));
+                           d_internal_validator_int_range(0,
+                                                          9));
     const bool              spread    =
         (composite.status == D_ARG_ERROR_BAD_ARGUMENT);
 
@@ -1559,7 +1559,7 @@ d_tests_arg_validator_custom(void)
         "abc", ""
     };
     struct dj_arg_validator checked =
-        d_arg_validator_custom(d_tests_arg_validator_upper,
+        d_arg_validator_custom(d_internal_validator_upper,
                                NULL,
                                "UPPER");
 
@@ -1568,7 +1568,7 @@ d_tests_arg_validator_custom(void)
 
     return ( (d_tests_arg_holds(
                   "upper",
-                  d_arg_validator_custom(d_tests_arg_validator_upper,
+                  d_arg_validator_custom(d_internal_validator_upper,
                                          NULL,
                                          "UPPER"),
                   WORDS,
@@ -1623,8 +1623,8 @@ d_tests_arg_validator_owned_context(void)
                                                               NULL);
 
     d_arg_validator_own_context(&original,
-                                d_tests_arg_validator_copy_context,
-                                d_tests_arg_validator_release_context);
+                                d_internal_validator_copy_context,
+                                d_internal_validator_release_context);
 
     struct dj_arg_validator copy   = d_arg_validator_copy(&original);
     const bool              copied = ( (copy.status == D_ARG_OK)     &&
@@ -1648,8 +1648,8 @@ d_tests_arg_validator_described
 bool
 d_tests_arg_validator_described(void)
 {
-    struct dj_arg_validator range = d_tests_arg_validator_int_range(1,
-                                                                    3);
+    struct dj_arg_validator range = d_internal_validator_int_range(1,
+                                                                   3);
 
     (void)d_arg_validator_set_description(&range,
                                           "MYRANGE");
@@ -1678,8 +1678,8 @@ bool
 d_tests_arg_validator_range_int(void)
 {
     return d_tests_arg_holds("RANGE_INT",
-                             d_tests_arg_validator_int_range(0,
-                                                             10),
+                             d_internal_validator_int_range(0,
+                                                            10),
                              NUMBERS,
                              NUMBER_COUNT,
                              RANGE_INT);

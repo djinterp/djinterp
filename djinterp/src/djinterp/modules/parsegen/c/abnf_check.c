@@ -42,7 +42,7 @@
  * @return 0 on success; -1 when a core rule could not be added.
  */
 static int
-d_parsegen_abnf_check_internal_core(
+d_internal_core(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*  _diag
 )
@@ -84,7 +84,7 @@ d_parsegen_abnf_check_internal_core(
  * @return The number of such references.
  */
 static uint32_t
-d_parsegen_abnf_check_internal_undefined(
+d_internal_undefined(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag
 )
@@ -139,7 +139,7 @@ d_parsegen_abnf_check_internal_undefined(
  * @return The storage, or NULL.
  */
 static void*
-d_parsegen_abnf_check_internal_alloc(
+d_internal_alloc(
     struct dj_arena* _arena,
     uint32_t         _count,
     size_t           _stride
@@ -171,7 +171,7 @@ d_parsegen_abnf_check_internal_alloc(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_check_internal_facts(
+d_internal_facts(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_arena*                  _arena,
     struct dj_parsegen_facts*         _facts
@@ -183,25 +183,23 @@ d_parsegen_abnf_check_internal_facts(
     const uint32_t rules      =
         (_grammar->rule_count > 0u) ? _grammar->rule_count
                                     : 1u;
-    void* const    node_facts = d_parsegen_abnf_check_internal_alloc(
+    void* const    node_facts = d_internal_alloc(
                                     _arena,
                                     nodes,
                                     sizeof(struct dj_parsegen_node_facts));
-    void* const    rule_facts = d_parsegen_abnf_check_internal_alloc(
+    void* const    rule_facts = d_internal_alloc(
                                     _arena,
                                     rules,
                                     sizeof(struct dj_parsegen_rule_facts));
-    void* const    work       =
-        d_parsegen_abnf_check_internal_alloc(_arena,
-                                             rules * 2u,
-                                             sizeof(uint32_t));
-    void* const    mark       = d_parsegen_abnf_check_internal_alloc(_arena,
-                                                                     rules,
-                                                                     1u);
-    void* const    stack      =
-        d_parsegen_abnf_check_internal_alloc(_arena,
-                                             nodes,
-                                             sizeof(int32_t));
+    void* const    work       = d_internal_alloc(_arena,
+                                                 rules * 2u,
+                                                 sizeof(uint32_t));
+    void* const    mark       = d_internal_alloc(_arena,
+                                                 rules,
+                                                 1u);
+    void* const    stack      = d_internal_alloc(_arena,
+                                                 nodes,
+                                                 sizeof(int32_t));
 
     if ( (!node_facts)  ||
          (!rule_facts)  ||
@@ -252,7 +250,7 @@ struct dj_parsegen_internal_abnf_cycles
  * @return 1 if it can; 0 otherwise.
  */
 static int
-d_parsegen_abnf_check_internal_nullable(
+d_internal_nullable(
     const struct dj_parsegen_internal_abnf_cycles* _cycles,
     int32_t                                        _node
 )
@@ -279,7 +277,7 @@ d_parsegen_abnf_check_internal_nullable(
  * @param[in]     _room    its capacity.
  */
 static void
-d_parsegen_abnf_check_internal_unit(
+d_internal_unit(
     const struct dj_parsegen_internal_abnf_cycles* _cycles,
     int32_t                                        _node,
     int32_t*                                       _stack,
@@ -298,8 +296,8 @@ d_parsegen_abnf_check_internal_unit(
              c != D_PARSEGEN_NO_NODE;
              c = _cycles->g->nodes[c].next)
         {
-            if (!d_parsegen_abnf_check_internal_nullable(_cycles,
-                                                         c))
+            if (!d_internal_nullable(_cycles,
+                                     c))
             {
                 only = c;
                 solid++;
@@ -321,8 +319,8 @@ d_parsegen_abnf_check_internal_unit(
     if ( (n->kind == (uint16_t)D_PARSEGEN_NODE_REPEAT)                 &&
          ( ((uint32_t)n->b == 0u)                                    ||
            ( ((uint32_t)n->a > 1u)                                   &&
-             (!d_parsegen_abnf_check_internal_nullable(_cycles,
-                                                       n->child)) ) ) )
+             (!d_internal_nullable(_cycles,
+                                   n->child)) ) ) )
     {
         return;
     }
@@ -358,7 +356,7 @@ d_parsegen_abnf_check_internal_unit(
  * @param[in,out] _stack   scratch of the node count.
  */
 static void
-d_parsegen_abnf_check_internal_edges(
+d_internal_edges(
     struct dj_parsegen_internal_abnf_cycles* _cycles,
     int32_t*                                 _stack
 )
@@ -385,11 +383,11 @@ d_parsegen_abnf_check_internal_edges(
 
             if (n->kind != (uint16_t)D_PARSEGEN_NODE_REF)
             {
-                d_parsegen_abnf_check_internal_unit(_cycles,
-                                                    node,
-                                                    _stack,
-                                                    &depth,
-                                                    g->node_count);
+                d_internal_unit(_cycles,
+                                node,
+                                _stack,
+                                &depth,
+                                g->node_count);
 
                 continue;
             }
@@ -422,7 +420,7 @@ d_parsegen_abnf_check_internal_edges(
  * @param[in,out] _clock   the visit counter; updated.
  */
 static void
-d_parsegen_abnf_check_internal_tarjan(
+d_internal_tarjan(
     struct dj_parsegen_internal_abnf_cycles* _cycles,
     uint32_t                                 _root,
     uint32_t*                                _clock
@@ -512,7 +510,7 @@ d_parsegen_abnf_check_internal_tarjan(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_check_internal_cycles_arrays(
+d_internal_cycles_arrays(
     struct dj_parsegen_internal_abnf_cycles* _cycles,
     struct dj_arena*                         _arena
 )
@@ -521,45 +519,45 @@ d_parsegen_abnf_check_internal_cycles_arrays(
     const uint32_t nodes = _cycles->g->node_count;
 
     _cycles->from     =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        nodes,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    nodes,
+                                    4u);
     _cycles->to       =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        nodes,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    nodes,
+                                    4u);
     _cycles->index    =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules + 1u,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules + 1u,
+                                    4u);
     _cycles->order    =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules,
+                                    4u);
     _cycles->low      =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules,
+                                    4u);
     _cycles->stack    =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules,
+                                    4u);
     _cycles->calls    =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules,
+                                    4u);
     _cycles->cursor   =
-        (uint32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                        rules,
-                                                        4u);
+        (uint32_t*)d_internal_alloc(_arena,
+                                    rules,
+                                    4u);
     _cycles->on_stack =
-        (unsigned char*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                             rules,
-                                                             1u);
+        (unsigned char*)d_internal_alloc(_arena,
+                                         rules,
+                                         1u);
     _cycles->cyclic   =
-        (unsigned char*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                             rules,
-                                                             1u);
+        (unsigned char*)d_internal_alloc(_arena,
+                                         rules,
+                                         1u);
 
     if ( (!_cycles->from)      ||
          (!_cycles->to)        ||
@@ -588,7 +586,7 @@ d_parsegen_abnf_check_internal_cycles_arrays(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_check_internal_cycles(
+d_internal_cycles(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     struct dj_arena*                  _arena,
@@ -599,9 +597,9 @@ d_parsegen_abnf_check_internal_cycles(
     const uint32_t                          rules        = _grammar->rule_count;
     const uint32_t                          nodes        = _grammar->node_count;
     int32_t* const                          stack        =
-        (int32_t*)d_parsegen_abnf_check_internal_alloc(_arena,
-                                                       nodes,
-                                                       sizeof(int32_t));
+        (int32_t*)d_internal_alloc(_arena,
+                                   nodes,
+                                   sizeof(int32_t));
     uint32_t                                clock        = 0u;
     char                                    message[200] = {0};
 
@@ -613,14 +611,14 @@ d_parsegen_abnf_check_internal_cycles(
     cycles.edge_capacity = nodes;
 
     if ( (!stack) ||
-         (d_parsegen_abnf_check_internal_cycles_arrays(&cycles,
-                                                       _arena) != 0) )
+         (d_internal_cycles_arrays(&cycles,
+                                   _arena) != 0) )
     {
         return -1;
     }
 
-    d_parsegen_abnf_check_internal_edges(&cycles,
-                                         stack);
+    d_internal_edges(&cycles,
+                     stack);
 
     // the edges by rule: counted, summed, then placed (`to` re-sorted)
     for (uint32_t e = 0u; e < cycles.edge_count; e++)
@@ -651,9 +649,9 @@ d_parsegen_abnf_check_internal_cycles(
     {
         if (cycles.low[r] == D_INTERNAL_CHECK_NONE)
         {
-            d_parsegen_abnf_check_internal_tarjan(&cycles,
-                                                  r,
-                                                  &clock);
+            d_internal_tarjan(&cycles,
+                              r,
+                              &clock);
         }
     }
 
@@ -697,7 +695,7 @@ d_parsegen_abnf_check_internal_cycles(
  *         or the arena refused.
  */
 static int
-d_parsegen_abnf_check_internal_analyze(
+d_internal_analyze(
     struct dj_parsegen_grammar* _grammar,
     struct dj_arena*            _arena,
     struct dj_parse_diag_sink*  _diag
@@ -705,9 +703,9 @@ d_parsegen_abnf_check_internal_analyze(
 {
     struct dj_parsegen_facts facts = {0};
 
-    if (d_parsegen_abnf_check_internal_facts(_grammar,
-                                             _arena,
-                                             &facts) != 0)
+    if (d_internal_facts(_grammar,
+                         _arena,
+                         &facts) != 0)
     {
         d_parsegen_abnf_internal_report(_diag,
                                         (int)D_PARSE_SEVERITY_ERROR,
@@ -726,10 +724,10 @@ d_parsegen_abnf_check_internal_analyze(
                                             &facts,
                                             _diag);
 
-    if (d_parsegen_abnf_check_internal_cycles(_grammar,
-                                              &facts,
-                                              _arena,
-                                              _diag) != 0)
+    if (d_internal_cycles(_grammar,
+                          &facts,
+                          _arena,
+                          _diag) != 0)
     {
         return -1;
     }
@@ -759,17 +757,17 @@ d_parsegen_abnf_finish(
     // the core rules the spec names but does not define, unless left out
     if ( ( (_options == NULL) ||
            ((_options->flags & D_PARSEGEN_ABNF_NO_CORE) == 0u) ) &&
-         (d_parsegen_abnf_check_internal_core(_grammar,
-                                              _diag) != 0)       )
+         (d_internal_core(_grammar,
+                          _diag) != 0)       )
     {
         return -1;
     }
 
     // a reference to nothing, or a rule only ever extended, ends it here
-    if ( (d_parsegen_abnf_check_internal_undefined(_grammar,
-                                                   _diag) > 0u)  ||
+    if ( (d_internal_undefined(_grammar,
+                               _diag) > 0u)              ||
          (d_parsegen_grammar_compose_check(_grammar,
-                                           _diag) != 0)          ||
+                                           _diag) != 0)  ||
          (d_parsegen_grammar_resolve(_grammar,
                                      _diag) != 0)                )
     {
@@ -791,10 +789,9 @@ d_parsegen_abnf_finish(
         }
     }
 
-    result =
-        d_parsegen_abnf_check_internal_analyze(_grammar,
-                                               (_arena != NULL) ? _arena : &own,
-                                               _diag);
+    result = d_internal_analyze(_grammar,
+                                (_arena != NULL) ? _arena : &own,
+                                _diag);
 
     // an arena of their own is released
     if (!_arena)
@@ -817,7 +814,7 @@ d_parsegen_abnf_finish(
  * @return 0 on success; -1 otherwise.
  */
 static int
-d_parsegen_abnf_internal_frontend_read(
+d_internal_frontend_read(
     void*                       _ctx,
     const char*                 _text,
     size_t                      _length,
@@ -848,7 +845,7 @@ d_parsegen_abnf_internal_frontend_read(
 const struct dj_parsegen_frontend_ops dj_parsegen_abnf_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_frontend_ops),
-    d_parsegen_abnf_internal_frontend_read
+    d_internal_frontend_read
 };
 
 /*

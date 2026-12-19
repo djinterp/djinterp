@@ -33,7 +33,7 @@ struct dj_tests_json_built
  * @param[in]  _options  D_PARSE_JSON_OPT_* bits.
  */
 static void
-d_tests_json_build(
+d_internal_build(
     struct dj_tests_json_built* _b,
     const char*                 _text,
     unsigned                    _options
@@ -63,7 +63,7 @@ d_tests_json_build(
  * @return its D_PARSE_JSON_* kind, or 0.
  */
 static int
-d_tests_json_kind_of(
+d_internal_kind_of(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _index
 )
@@ -89,10 +89,10 @@ d_tests_json_tree_shape(void)
     uint32_t                          n = 0u;
     static const char* const          names[] = { "a", "b", "c" };
 
-    d_tests_json_build(&b,
-                       "{\"a\":1,\"b\":[true,false,null],\"c\":"
-                       "{\"d\":\"x\"}}",
-                       0u);
+    d_internal_build(&b,
+                     "{\"a\":1,\"b\":[true,false,null],\"c\":"
+                     "{\"d\":\"x\"}}",
+                     0u);
     const struct dj_parse_json_node* root =
         d_parse_json_tree_node(&b.tree,
                                d_parse_json_tree_root(&b.tree));
@@ -131,11 +131,11 @@ d_tests_json_tree_shape(void)
     D_TEST_REQUIRE( (array != NULL)                               &&
                     (array->kind == (uint8_t)D_PARSE_JSON_ARRAY)  &&
                     (array->count == 3u)                          &&
-                    (d_tests_json_kind_of(&b.tree,
-                                          array->first) ==
+                    (d_internal_kind_of(&b.tree,
+                                        array->first) ==
                      (int)D_PARSE_JSON_TRUE)                      &&
-                    (d_tests_json_kind_of(&b.tree,
-                                          b.nodes[array->first].next) ==
+                    (d_internal_kind_of(&b.tree,
+                                        b.nodes[array->first].next) ==
                      (int)D_PARSE_JSON_FALSE) );
 
     return true;
@@ -157,10 +157,10 @@ d_tests_json_tree_lookup(void)
     struct dj_parse_json_integer      value = {0};
     uint32_t                          size = 0u;
 
-    d_tests_json_build(&b,
-                       "{\"n\":null,\"tab\\t\":\"x\\u00e9\","
-                       "\"list\":[10,\"y\",-7e1]}",
-                       0u);
+    d_internal_build(&b,
+                     "{\"n\":null,\"tab\\t\":\"x\\u00e9\","
+                     "\"list\":[10,\"y\",-7e1]}",
+                     0u);
     const uint32_t root = d_parse_json_tree_root(&b.tree);
     const uint32_t list = d_parse_json_tree_member(&b.tree,
                                                    root,
@@ -168,11 +168,11 @@ d_tests_json_tree_lookup(void)
                                                    4u);
 
     D_TEST_REQUIRE( (b.read)                  &&
-                    (d_tests_json_kind_of(&b.tree,
-                                          d_parse_json_tree_member(&b.tree,
-                                                                   root,
-                                                                   "n",
-                                                                   1u)) ==
+                    (d_internal_kind_of(&b.tree,
+                                        d_parse_json_tree_member(&b.tree,
+                                                                 root,
+                                                                 "n",
+                                                                 1u)) ==
                      (int)D_PARSE_JSON_NULL)  &&
                     (d_parse_json_tree_member(&b.tree,
                                               root,
@@ -243,9 +243,9 @@ d_tests_json_tree_spans(void)
 {
     static struct dj_tests_json_built b;
 
-    d_tests_json_build(&b,
-                       "{\n  \"k\": [1,\n    2]\n}",
-                       0u);
+    d_internal_build(&b,
+                     "{\n  \"k\": [1,\n    2]\n}",
+                     0u);
     const struct dj_parse_json_node* root =
         d_parse_json_tree_node(&b.tree,
                                d_parse_json_tree_root(&b.tree));
@@ -291,9 +291,9 @@ d_tests_json_tree_duplicates(void)
     static struct dj_tests_json_built b;
     struct dj_parse_json_integer      value = {0};
 
-    d_tests_json_build(&b,
-                       "{\"a\":1,\"b\":2,\"a\":3}",
-                       0u);
+    d_internal_build(&b,
+                     "{\"a\":1,\"b\":2,\"a\":3}",
+                     0u);
     const uint32_t root = d_parse_json_tree_root(&b.tree);
 
     D_TEST_REQUIRE( (b.read)                                            &&
@@ -334,9 +334,9 @@ d_tests_json_tree_duplicates(void)
                     ((b.nodes[3].flags & D_PARSE_JSON_FLAG_DUPLICATE) != 0u)  &&
                     ((b.nodes[1].flags & D_PARSE_JSON_FLAG_DUPLICATE) == 0u) );
 
-    d_tests_json_build(&b,
-                       "{\"a\":1,\"a\":2}",
-                       D_PARSE_JSON_OPT_IJSON);
+    d_internal_build(&b,
+                     "{\"a\":1,\"a\":2}",
+                     D_PARSE_JSON_OPT_IJSON);
     D_TEST_REQUIRE( (!b.read)                                            &&
                     ((b.tree.flags & D_PARSE_JSON_TREE_COMPLETE) != 0u)  &&
                     (d_tests_json_diag_is(&b.run,
@@ -346,9 +346,9 @@ d_tests_json_tree_duplicates(void)
                                           1u,
                                           8u)) );
 
-    d_tests_json_build(&b,
-                       "[{\"a\":1},{\"a\":2,\"b\":{\"a\":3}}]",
-                       D_PARSE_JSON_OPT_IJSON);
+    d_internal_build(&b,
+                     "[{\"a\":1},{\"a\":2,\"b\":{\"a\":3}}]",
+                     D_PARSE_JSON_OPT_IJSON);
     D_TEST_REQUIRE( (b.read) &&
                     (b.run.sink.count == 0u) );
 

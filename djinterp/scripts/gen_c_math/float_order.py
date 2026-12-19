@@ -158,6 +158,29 @@ d_internal_math_@S@_true_min(void)
     return (@MIN@ * @EPS@);
 }
 
+// d_internal_math_@S@_negative
+//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
+// GCC and Clang read it with copysign, a builtin either evaluates in a
+// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
+// constant expression.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_@S@_negative(
+    @T@ _x
+)
+{
+    if (_x != (@T@)0)
+    {
+        return (_x < (@T@)0);
+    }
+
+#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
+      (defined(D_ENV_COMPILER_CLANG)) )
+    return (@COPYSIGN@((@T@)1, _x) < (@T@)0);
+#else
+    return (((@T@)1 / _x) < (@T@)0);
+#endif
+}
+
 // dj_internal_math_@S@_place
 //   a non-negative value's place in the order: binade B and offset O within
 // it, so that its ordinal is B * 2^(P-1) + O. B is 0 for zero and the
@@ -631,11 +654,12 @@ def float_order():
         "neighbour. Subnormals are assumed (IEEE 754): a build that flushes them",
         "to zero sees gaps the order does not know about.",
     ]
-    text = banner("float_order.h", lines, DATE, "2026.12.03")
+    text = banner("float_order.h", lines, DATE, "2026.12.17")
     text += "\n" + FLOAT_ORDER_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = FLOAT_ORDER_TEMPLATE.replace("@SECTION@", str(i + 1)).replace("@UPPER@", upper)
+        body = body.replace("@COPYSIGN@", {"float": "__builtin_copysignf", "double": "__builtin_copysign", "long double": "__builtin_copysignl"}[ctype])
         text += instantiate(body, suffix, ctype, prefix, prose)
     text += overload_section("4.  ONE NAME FOR EVERY FAMILY (C++)", FLOAT_ORDER_OVERLOADS)
     text += FLOAT_ORDER_TAIL

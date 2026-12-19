@@ -1329,7 +1329,7 @@ struct dj_tests_arg_member_drop
  * it.
  */
 static int
-d_tests_arg_member_lower_convert(
+d_internal_member_lower_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -1378,7 +1378,7 @@ d_tests_arg_member_lower_convert(
  * @return D_ARG_OK, or the sink's refusal.
  */
 static int
-d_tests_arg_member_lower_format(
+d_internal_member_lower_format(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -1399,8 +1399,8 @@ d_tests_arg_member_lower_format(
 static const struct dj_arg_type LOWER_TYPE =
 {
     "LOWER",                                  // name
-    d_tests_arg_member_lower_convert,         // convert
-    d_tests_arg_member_lower_format,          // format
+    d_internal_member_lower_convert,         // convert
+    d_internal_member_lower_format,          // format
     NULL,                                     // data
     sizeof(struct dj_tests_arg_member_lower),  // size
     1,                                        // type_size_min
@@ -1419,7 +1419,7 @@ static const struct dj_arg_type LOWER_TYPE =
  * @return D_ARG_OK, or the buffer's status.
  */
 static int
-d_tests_arg_member_prefix(
+d_internal_member_prefix(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1446,7 +1446,7 @@ d_tests_arg_member_prefix(
  * @return D_ARG_OK, or the buffer's status.
  */
 static int
-d_tests_arg_member_drop_upper(
+d_internal_member_drop_upper(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1488,7 +1488,7 @@ d_tests_arg_member_drop_upper(
  * @return D_ARG_OK, or the buffer's status.
  */
 static int
-d_tests_arg_member_drop_filter(
+d_internal_member_drop_filter(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1520,12 +1520,12 @@ d_tests_arg_member_drop_filter(
  * @brief Copies a drop filter's context, counting the copy.
  *
  * @param[in] _context  the dj_tests_arg_member_drop to copy.
- * @return the copy, which d_tests_arg_member_drop_release frees; NULL once
+ * @return the copy, which d_internal_member_drop_release frees; NULL once
  *         the copies its counts allow are made, as a refused allocation
  *         would be, or when one is refused.
  */
 static void*
-d_tests_arg_member_drop_copy(
+d_internal_member_drop_copy(
     const void* _context
 )
 {
@@ -1555,7 +1555,7 @@ d_tests_arg_member_drop_copy(
  * @param[in] _context  the copy.
  */
 static void
-d_tests_arg_member_drop_release(
+d_internal_member_drop_release(
     void* _context
 )
 {
@@ -1577,7 +1577,7 @@ d_tests_arg_member_drop_release(
  *         not grow.
  */
 static int
-d_tests_arg_member_refuse(
+d_internal_member_refuse(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1601,7 +1601,7 @@ d_tests_arg_member_refuse(
  * @return D_ARG_ERROR_CONVERSION.
  */
 static int
-d_tests_arg_member_fail(
+d_internal_member_fail(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1625,7 +1625,7 @@ d_tests_arg_member_fail(
  * @return D_ARG_ERROR_CONVERSION for "Beta"; else the buffer's status.
  */
 static int
-d_tests_arg_member_fail_beta(
+d_internal_member_fail_beta(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1656,7 +1656,7 @@ d_tests_arg_member_fail_beta(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_words(
+d_internal_member_words(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -1678,18 +1678,18 @@ d_tests_arg_member_words(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_set(
+d_internal_member_set(
     const char*                 _what,
     const struct dj_arg_filter* _filter,
     const char*                 _expected
 )
 {
-    return d_tests_arg_member_words(_what,
-                                    d_arg_validator_is_member(NULL,
-                                                              MEMBERS,
-                                                              MEMBER_COUNT,
-                                                              _filter),
-                                    _expected);
+    return d_internal_member_words(_what,
+                                   d_arg_validator_is_member(NULL,
+                                                             MEMBERS,
+                                                             MEMBER_COUNT,
+                                                             _filter),
+                                   _expected);
 }
 
 /**
@@ -1702,7 +1702,7 @@ d_tests_arg_member_set(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_mapped(
+d_internal_member_mapped(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -1725,7 +1725,7 @@ d_tests_arg_member_mapped(
  * @return the set, or a failed validator, as d_arg_validator_is_member's.
  */
 static struct dj_arg_validator
-d_tests_arg_member_dropping(
+d_internal_member_dropping(
     struct dj_tests_arg_member_drop* _drop,
     bool                             _owned
 )
@@ -1733,10 +1733,10 @@ d_tests_arg_member_dropping(
     const struct dj_arg_filter filter =
     {
         0u,                                                // flags
-        d_tests_arg_member_drop_filter,                    // function
+        d_internal_member_drop_filter,                    // function
         _drop,                                             // context
-        (_owned) ? d_tests_arg_member_drop_copy : NULL,    // copy
-        d_tests_arg_member_drop_release                    // release
+        (_owned) ? d_internal_member_drop_copy : NULL,    // copy
+        d_internal_member_drop_release                    // release
     };
 
     return d_arg_validator_is_member(NULL,
@@ -1753,7 +1753,7 @@ d_tests_arg_member_dropping(
  * @return D_ARG_OK, or the buffer's status.
  */
 static int
-d_tests_arg_member_collect(
+d_internal_member_collect(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -1775,7 +1775,7 @@ d_tests_arg_member_collect(
  * @return D_ARG_ERROR_HORRIBLE for `b`; D_ARG_OK for any other choice.
  */
 static int
-d_tests_arg_member_stop_at_b(
+d_internal_member_stop_at_b(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -1796,7 +1796,7 @@ d_tests_arg_member_stop_at_b(
  * @return whether the listing succeeded and was as expected.
  */
 static bool
-d_tests_arg_member_listed(
+d_internal_member_listed(
     struct dj_arg_validator _validator,
     const char*             _expected
 )
@@ -1804,7 +1804,7 @@ d_tests_arg_member_listed(
     struct dj_arg_buffer listed = D_ARG_BUFFER_INIT;
     const int            status =
         d_arg_validator_each_choice(&_validator,
-                                    d_tests_arg_member_collect,
+                                    d_internal_member_collect,
                                     &listed);
     const bool           same   = d_tests_arg_same("choices",
                                                    d_arg_buffer_text(&listed),
@@ -1827,7 +1827,7 @@ d_tests_arg_member_listed(
  * @return whether d_arg_validator_run returned it.
  */
 static bool
-d_tests_arg_member_runs_as(
+d_internal_member_runs_as(
     struct dj_arg_validator _validator,
     const char*             _value,
     int                     _status
@@ -1862,16 +1862,16 @@ d_tests_arg_member_runs_as(
  * @return whether the validator holds the failure and runs as it.
  */
 static bool
-d_tests_arg_member_unmade(
+d_internal_member_unmade(
     struct dj_arg_validator _validator,
     int                     _status
 )
 {
     const bool holds = (_validator.status == _status);
 
-    return ( (d_tests_arg_member_runs_as(_validator,
-                                         "1",
-                                         _status)) &&
+    return ( (d_internal_member_runs_as(_validator,
+                                        "1",
+                                        _status)) &&
              (holds) );
 }
 
@@ -1882,7 +1882,7 @@ d_tests_arg_member_unmade(
  *         D_ARG_ERROR_BAD_ARGUMENT.
  */
 static bool
-d_tests_arg_member_unmade_text(void)
+d_internal_member_unmade_text(void)
 {
     static const char* const           HOLED[]   = { "a", NULL };
     static const struct dj_arg_mapping NO_TO[]   = { { "a", NULL } };
@@ -1890,31 +1890,31 @@ d_tests_arg_member_unmade_text(void)
 
     const int bad = D_ARG_ERROR_BAD_ARGUMENT;
 
-    return ( (d_tests_arg_member_unmade(
+    return ( (d_internal_member_unmade(
                   d_arg_validator_is_member(NULL,
                                             NULL,
                                             2u,
                                             NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_transformer(NULL,
                                               NULL,
                                               1u,
                                               NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_is_member(NULL,
                                             HOLED,
                                             2u,
                                             NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_transformer(NULL,
                                               NO_TO,
                                               1u,
                                               NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_checked_transformer(NULL,
                                                       NO_FROM,
                                                       1u,
@@ -1929,7 +1929,7 @@ d_tests_arg_member_unmade_text(void)
  *         D_ARG_ERROR_BAD_ARGUMENT.
  */
 static bool
-d_tests_arg_member_unmade_types(void)
+d_internal_member_unmade_types(void)
 {
     static const char* const           UNREAD[]     = { "1", "x" };
     static const struct dj_arg_mapping UNREAD_KEY[] = { { "x", "1" } };
@@ -1945,35 +1945,35 @@ d_tests_arg_member_unmade_types(void)
     list.flags  |= D_ARG_TYPE_FLAG_CONTAINER;
     blank.format = NULL;
 
-    return ( (d_tests_arg_member_unmade(
+    return ( (d_internal_member_unmade(
                   d_arg_validator_is_member(whole,
                                             UNREAD,
                                             2u,
                                             NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_transformer(whole,
                                               UNREAD_KEY,
                                               1u,
                                               NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_is_member(&mute,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(
+             (d_internal_member_unmade(
                   d_arg_validator_is_member(&list,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             NULL),
                   bad))  &&
-             (d_tests_arg_member_unmade(d_arg_validator_is_member(&blank,
-                                                                  MEMBERS,
-                                                                  MEMBER_COUNT,
-                                                                  NULL),
-                                        bad)) );
+             (d_internal_member_unmade(d_arg_validator_is_member(&blank,
+                                                                 MEMBERS,
+                                                                 MEMBER_COUNT,
+                                                                 NULL),
+                                       bad)) );
 }
 
 /**
@@ -1984,23 +1984,23 @@ d_tests_arg_member_unmade_types(void)
  *         it frees the context.
  */
 static bool
-d_tests_arg_member_borrowed(void)
+d_internal_member_borrowed(void)
 {
     struct dj_tests_arg_member_counts counts = { 0, 0, 0 };
     struct dj_tests_arg_member_drop   drop   = { '_', &counts };
     struct dj_arg_validator           set    =
-        d_tests_arg_member_dropping(&drop,
-                                    false);
+        d_internal_member_dropping(&drop,
+                                   false);
     const bool                        before =
-        d_tests_arg_member_words("F_UNDER",
-                                 d_arg_validator_copy(&set),
-                                 F_UNDER);
+        d_internal_member_words("F_UNDER",
+                                d_arg_validator_copy(&set),
+                                F_UNDER);
 
     drop.character = 'a';
 
-    const bool after = d_tests_arg_member_words("F_A",
-                                                set,
-                                                F_A);
+    const bool after = d_internal_member_words("F_A",
+                                               set,
+                                               F_A);
 
     return ( (before)              &&
              (after)               &&
@@ -2016,24 +2016,23 @@ d_tests_arg_member_borrowed(void)
  *         set copies it again; and each copy is freed with its set.
  */
 static bool
-d_tests_arg_member_owned(void)
+d_internal_member_owned(void)
 {
     struct dj_tests_arg_member_counts counts = { 0, 0, 8 };
     struct dj_tests_arg_member_drop   drop   = { '_', &counts };
-    struct dj_arg_validator           set    =
-        d_tests_arg_member_dropping(&drop,
-                                    true);
+    struct dj_arg_validator           set    = d_internal_member_dropping(&drop,
+                                                                          true);
     const bool                        made   = ( (set.status == D_ARG_OK) &&
                                                  (counts.copies == 1) );
 
     drop.character = 'a';
 
-    const bool copied = d_tests_arg_member_words("F_UNDER",
-                                                 d_arg_validator_copy(&set),
-                                                 F_UNDER);
-    const bool kept   = d_tests_arg_member_words("F_UNDER",
-                                                 set,
-                                                 F_UNDER);
+    const bool copied = d_internal_member_words("F_UNDER",
+                                                d_arg_validator_copy(&set),
+                                                F_UNDER);
+    const bool kept   = d_internal_member_words("F_UNDER",
+                                                set,
+                                                F_UNDER);
 
     return ( (made)                &&
              (copied)              &&
@@ -2050,18 +2049,18 @@ d_tests_arg_member_owned(void)
  *         failure stops the validation with its status.
  */
 static bool
-d_tests_arg_member_refused(void)
+d_internal_member_refused(void)
 {
     struct dj_tests_arg_member_counts counts = { 0, 0, 0 };
     struct dj_tests_arg_member_drop   drop   = { '_', &counts };
     const bool                        unmade =
-        d_tests_arg_member_unmade(d_tests_arg_member_dropping(&drop,
-                                                              true),
-                                  D_ARG_ERROR_OUT_OF_MEMORY);
+        d_internal_member_unmade(d_internal_member_dropping(&drop,
+                                                            true),
+                                 D_ARG_ERROR_OUT_OF_MEMORY);
     const struct dj_arg_filter        refuse =
     {
         0u,                         // flags
-        d_tests_arg_member_refuse,  // function
+        d_internal_member_refuse,  // function
         NULL,                       // context
         NULL,                       // copy
         NULL                        // release
@@ -2069,8 +2068,8 @@ d_tests_arg_member_refused(void)
 
     counts.allowed = 1;
 
-    struct dj_arg_validator set  = d_tests_arg_member_dropping(&drop,
-                                                               true);
+    struct dj_arg_validator set  = d_internal_member_dropping(&drop,
+                                                              true);
     struct dj_arg_validator copy = d_arg_validator_copy(&set);
     const bool              once =
         ( (set.status == D_ARG_OK)                  &&
@@ -2084,12 +2083,12 @@ d_tests_arg_member_refused(void)
              (once)                  &&
              (counts.copies == 1)    &&
              (counts.releases == 1)  &&
-             (d_tests_arg_member_runs_as(d_arg_validator_is_member(NULL,
-                                                                   MEMBERS,
-                                                                   MEMBER_COUNT,
-                                                                   &refuse),
-                                         "alpha",
-                                         D_ARG_ERROR_OUT_OF_MEMORY)) );
+             (d_internal_member_runs_as(d_arg_validator_is_member(NULL,
+                                                                  MEMBERS,
+                                                                  MEMBER_COUNT,
+                                                                  &refuse),
+                                        "alpha",
+                                        D_ARG_ERROR_OUT_OF_MEMORY)) );
 }
 
 /**
@@ -2102,12 +2101,12 @@ d_tests_arg_member_refused(void)
  *         found before the failing member is still found.
  */
 static bool
-d_tests_arg_member_filter_fails(void)
+d_internal_member_filter_fails(void)
 {
     const struct dj_arg_filter on_value  =
     {
         0u,                       // flags
-        d_tests_arg_member_fail,  // function
+        d_internal_member_fail,  // function
         NULL,                     // context
         NULL,                     // copy
         NULL                      // release
@@ -2115,46 +2114,46 @@ d_tests_arg_member_filter_fails(void)
     const struct dj_arg_filter on_member =
     {
         0u,                            // flags
-        d_tests_arg_member_fail_beta,  // function
+        d_internal_member_fail_beta,  // function
         NULL,                          // context
         NULL,                          // copy
         NULL                           // release
     };
 
-    return ( (d_tests_arg_member_runs_as(
+    return ( (d_internal_member_runs_as(
                   d_arg_validator_is_member(NULL,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             &on_value),
                   "alpha",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_tests_arg_member_runs_as(
+             (d_internal_member_runs_as(
                   d_arg_validator_transformer(NULL,
                                               PAIRS,
                                               PAIR_COUNT,
                                               &on_value),
                   "one",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_tests_arg_member_runs_as(
+             (d_internal_member_runs_as(
                   d_arg_validator_checked_transformer(NULL,
                                                       PAIRS,
                                                       PAIR_COUNT,
                                                       &on_value),
                   "one",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_tests_arg_member_runs_as(
+             (d_internal_member_runs_as(
                   d_arg_validator_is_member(NULL,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             &on_member),
                   "delta",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_tests_arg_member_runs_as(d_arg_validator_is_member(NULL,
-                                                                   MEMBERS,
-                                                                   MEMBER_COUNT,
-                                                                   &on_member),
-                                         "alpha",
-                                         D_ARG_OK)) );
+             (d_internal_member_runs_as(d_arg_validator_is_member(NULL,
+                                                                  MEMBERS,
+                                                                  MEMBER_COUNT,
+                                                                  &on_member),
+                                        "alpha",
+                                        D_ARG_OK)) );
 }
 
 /**
@@ -2165,7 +2164,7 @@ d_tests_arg_member_filter_fails(void)
  *         listing that stops returns the status it stopped with.
  */
 static bool
-d_tests_arg_member_set_choices(void)
+d_internal_member_set_choices(void)
 {
     struct dj_arg_validator stopped = d_arg_validator_is_member(NULL,
                                                                 PICKS,
@@ -2173,25 +2172,25 @@ d_tests_arg_member_set_choices(void)
                                                                 NULL);
     const bool              stops   =
         (d_arg_validator_each_choice(&stopped,
-                                     d_tests_arg_member_stop_at_b,
+                                     d_internal_member_stop_at_b,
                                      NULL) == D_ARG_ERROR_HORRIBLE);
 
     d_arg_validator_release(&stopped);
 
-    return ( (d_tests_arg_member_listed(
+    return ( (d_internal_member_listed(
                   d_arg_validator_is_member(NULL,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             &CASE),
                   "alpha|Beta|gamma_ray|"))  &&
-             (d_tests_arg_member_listed(
+             (d_internal_member_listed(
                   d_arg_validator_is_member(
                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
                       INTEGERS,
                       4u,
                       NULL),
                   "1|2|3|10|"))              &&
-             (d_tests_arg_member_listed(
+             (d_internal_member_listed(
                   d_arg_validator_is_member(NULL,
                                             NULL,
                                             0u,
@@ -2208,7 +2207,7 @@ d_tests_arg_member_set_choices(void)
  *         nor does a set of numbers.
  */
 static bool
-d_tests_arg_member_map_choices(void)
+d_internal_member_map_choices(void)
 {
     static const struct dj_arg_mapping CHAINED[] =
     {
@@ -2217,19 +2216,19 @@ d_tests_arg_member_map_choices(void)
         { "d", "c" }
     };
 
-    return ( (d_tests_arg_member_listed(
+    return ( (d_internal_member_listed(
                   d_arg_validator_transformer(NULL,
                                               PAIRS,
                                               PAIR_COUNT,
                                               NULL),
                   "one|two|Three|"))        &&
-             (d_tests_arg_member_listed(
+             (d_internal_member_listed(
                   d_arg_validator_checked_transformer(NULL,
                                                       PAIRS,
                                                       PAIR_COUNT,
                                                       NULL),
                   "one|two|Three|1|2|3|"))  &&
-             (d_tests_arg_member_listed(
+             (d_internal_member_listed(
                   d_arg_validator_checked_transformer(NULL,
                                                       CHAINED,
                                                       3u,
@@ -2258,7 +2257,7 @@ d_tests_arg_member_map_choices(void)
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_pick(
+d_internal_member_pick(
     const struct dj_tests_arg_checked* _option,
     const char*                        _value,
     const char*                        _expected
@@ -2282,7 +2281,7 @@ d_tests_arg_member_pick(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_level(
+d_internal_member_level(
     const char* _value,
     const char* _expected
 )
@@ -2305,7 +2304,7 @@ d_tests_arg_member_level(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_member_whole(
+d_internal_member_whole(
     const char* _value,
     const char* _expected
 )
@@ -2337,15 +2336,15 @@ d_tests_arg_member_text
 bool
 d_tests_arg_member_text(void)
 {
-    const bool text  = d_tests_arg_member_set("M_TEXT",
-                                              NULL,
-                                              M_TEXT);
-    const bool empty = d_tests_arg_member_words("M_EMPTY",
-                                                d_arg_validator_is_member(NULL,
-                                                                          NULL,
-                                                                          0u,
-                                                                          NULL),
-                                                M_EMPTY);
+    const bool text  = d_internal_member_set("M_TEXT",
+                                             NULL,
+                                             M_TEXT);
+    const bool empty = d_internal_member_words("M_EMPTY",
+                                               d_arg_validator_is_member(NULL,
+                                                                         NULL,
+                                                                         0u,
+                                                                         NULL),
+                                               M_EMPTY);
 
     return ( (text) &&
              (empty) );
@@ -2364,18 +2363,18 @@ d_tests_arg_member_filters
 bool
 d_tests_arg_member_filters(void)
 {
-    const bool lower = d_tests_arg_member_set("M_CASE",
-                                              &CASE,
-                                              M_CASE);
-    const bool under = d_tests_arg_member_set("M_UNDER",
-                                              &UNDERSCORE,
-                                              M_UNDER);
-    const bool both  = d_tests_arg_member_set("M_BOTH",
-                                              &CASE_AND_UNDERSCORE,
-                                              M_BOTH);
-    const bool space = d_tests_arg_member_set("M_SPACE",
-                                              &SPACE,
-                                              M_SPACE);
+    const bool lower = d_internal_member_set("M_CASE",
+                                             &CASE,
+                                             M_CASE);
+    const bool under = d_internal_member_set("M_UNDER",
+                                             &UNDERSCORE,
+                                             M_UNDER);
+    const bool both  = d_internal_member_set("M_BOTH",
+                                             &CASE_AND_UNDERSCORE,
+                                             M_BOTH);
+    const bool space = d_internal_member_set("M_SPACE",
+                                             &SPACE,
+                                             M_SPACE);
 
     return ( (lower)  &&
              (under)  &&
@@ -2398,21 +2397,21 @@ bool
 d_tests_arg_member_typed(void)
 {
     const bool whole =
-        d_tests_arg_member_words("M_INT",
-                                 d_arg_validator_is_member(
-                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                     INTEGERS,
-                                     4u,
-                                     NULL),
-                                 M_INT);
+        d_internal_member_words("M_INT",
+                                d_arg_validator_is_member(
+                                    d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                    INTEGERS,
+                                    4u,
+                                    NULL),
+                                M_INT);
     const bool real  =
-        d_tests_arg_member_words("M_DBL",
-                                 d_arg_validator_is_member(
-                                     d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
-                                     REALS,
-                                     3u,
-                                     NULL),
-                                 M_DBL);
+        d_internal_member_words("M_DBL",
+                                d_arg_validator_is_member(
+                                    d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
+                                    REALS,
+                                    3u,
+                                    NULL),
+                                M_DBL);
 
     return ( (whole) &&
              (real) );
@@ -2469,27 +2468,27 @@ bool
 d_tests_arg_member_transformer(void)
 {
     const bool text  =
-        d_tests_arg_member_words("X_TEXT",
-                                 d_arg_validator_transformer(NULL,
-                                                             PAIRS,
-                                                             PAIR_COUNT,
-                                                             NULL),
-                                 X_TEXT);
+        d_internal_member_words("X_TEXT",
+                                d_arg_validator_transformer(NULL,
+                                                            PAIRS,
+                                                            PAIR_COUNT,
+                                                            NULL),
+                                X_TEXT);
     const bool lower =
-        d_tests_arg_member_words("X_CASE",
-                                 d_arg_validator_transformer(NULL,
-                                                             PAIRS,
-                                                             PAIR_COUNT,
-                                                             &CASE),
-                                 X_CASE);
+        d_internal_member_words("X_CASE",
+                                d_arg_validator_transformer(NULL,
+                                                            PAIRS,
+                                                            PAIR_COUNT,
+                                                            &CASE),
+                                X_CASE);
     const bool whole =
-        d_tests_arg_member_words("X_INT",
-                                 d_arg_validator_transformer(
-                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                     INTEGER_PAIRS,
-                                     3u,
-                                     NULL),
-                                 X_INT);
+        d_internal_member_words("X_INT",
+                                d_arg_validator_transformer(
+                                    d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                    INTEGER_PAIRS,
+                                    3u,
+                                    NULL),
+                                X_INT);
 
     return ( (text)   &&
              (lower)  &&
@@ -2510,27 +2509,27 @@ bool
 d_tests_arg_member_checked(void)
 {
     const bool text  =
-        d_tests_arg_member_words("C_TEXT",
-                                 d_arg_validator_checked_transformer(NULL,
-                                                                     PAIRS,
-                                                                     PAIR_COUNT,
-                                                                     NULL),
-                                 C_TEXT);
+        d_internal_member_words("C_TEXT",
+                                d_arg_validator_checked_transformer(NULL,
+                                                                    PAIRS,
+                                                                    PAIR_COUNT,
+                                                                    NULL),
+                                C_TEXT);
     const bool lower =
-        d_tests_arg_member_words("C_CASE",
-                                 d_arg_validator_checked_transformer(NULL,
-                                                                     PAIRS,
-                                                                     PAIR_COUNT,
-                                                                     &CASE),
-                                 C_CASE);
+        d_internal_member_words("C_CASE",
+                                d_arg_validator_checked_transformer(NULL,
+                                                                    PAIRS,
+                                                                    PAIR_COUNT,
+                                                                    &CASE),
+                                C_CASE);
     const bool whole =
-        d_tests_arg_member_words("C_INT",
-                                 d_arg_validator_checked_transformer(
-                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                     INTEGER_PAIRS,
-                                     3u,
-                                     NULL),
-                                 C_INT);
+        d_internal_member_words("C_INT",
+                                d_arg_validator_checked_transformer(
+                                    d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                    INTEGER_PAIRS,
+                                    3u,
+                                    NULL),
+                                C_INT);
 
     return ( (text)   &&
              (lower)  &&
@@ -2556,7 +2555,7 @@ d_tests_arg_member_composites(void)
     const int low  = 0;
     const int high = 5;
 
-    return d_tests_arg_member_words(
+    return d_internal_member_words(
                "K_AND",
                d_arg_validator_and(
                    d_arg_validator_is_member(
@@ -2592,7 +2591,7 @@ d_tests_arg_member_filter_function(void)
     const struct dj_arg_filter prefix =
     {
         0u,                         // flags
-        d_tests_arg_member_prefix,  // function
+        d_internal_member_prefix,  // function
         NULL,                       // context
         NULL,                       // copy
         NULL                        // release
@@ -2600,32 +2599,32 @@ d_tests_arg_member_filter_function(void)
     const struct dj_arg_filter upper  =
     {
         D_ARG_FILTER_IGNORE_CASE,       // flags
-        d_tests_arg_member_drop_upper,  // function
+        d_internal_member_drop_upper,  // function
         NULL,                           // context
         NULL,                           // copy
         NULL                            // release
     };
-    const bool alone  = d_tests_arg_member_set("F_PREFIX",
-                                               &prefix,
-                                               F_PREFIX);
-    const bool after  = d_tests_arg_member_set("F_ORDER",
-                                               &upper,
-                                               F_ORDER);
+    const bool alone  = d_internal_member_set("F_PREFIX",
+                                              &prefix,
+                                              F_PREFIX);
+    const bool after  = d_internal_member_set("F_ORDER",
+                                              &upper,
+                                              F_ORDER);
     const bool mapped =
-        d_tests_arg_member_mapped("FX_PREFIX",
-                                  d_arg_validator_transformer(NULL,
-                                                              PAIRS,
-                                                              PAIR_COUNT,
-                                                              &prefix),
-                                  FX_PREFIX);
+        d_internal_member_mapped("FX_PREFIX",
+                                 d_arg_validator_transformer(NULL,
+                                                             PAIRS,
+                                                             PAIR_COUNT,
+                                                             &prefix),
+                                 FX_PREFIX);
     const bool held   =
-        d_tests_arg_member_mapped("FC_PREFIX",
-                                  d_arg_validator_checked_transformer(
-                                      NULL,
-                                      PAIRS,
-                                      PAIR_COUNT,
-                                      &prefix),
-                                  FC_PREFIX);
+        d_internal_member_mapped("FC_PREFIX",
+                                 d_arg_validator_checked_transformer(
+                                     NULL,
+                                     PAIRS,
+                                     PAIR_COUNT,
+                                     &prefix),
+                                 FC_PREFIX);
 
     return ( (alone)   &&
              (after)   &&
@@ -2652,10 +2651,10 @@ d_tests_arg_member_filter_context
 bool
 d_tests_arg_member_filter_context(void)
 {
-    const bool borrowed = d_tests_arg_member_borrowed();
-    const bool owned    = d_tests_arg_member_owned();
-    const bool refused  = d_tests_arg_member_refused();
-    const bool fails    = d_tests_arg_member_filter_fails();
+    const bool borrowed = d_internal_member_borrowed();
+    const bool owned    = d_internal_member_owned();
+    const bool refused  = d_internal_member_refused();
+    const bool fails    = d_internal_member_filter_fails();
 
     return ( (borrowed)  &&
              (owned)     &&
@@ -2687,19 +2686,19 @@ d_tests_arg_member_caller_type(void)
     static const char* const GIVEN[] = { "Alpha", "BETA" };
 
     const bool same  =
-        d_tests_arg_member_words("L_SAME",
-                                 d_arg_validator_is_member(&LOWER_TYPE,
-                                                           SAME,
-                                                           2u,
-                                                           NULL),
-                                 L_SAME);
+        d_internal_member_words("L_SAME",
+                                d_arg_validator_is_member(&LOWER_TYPE,
+                                                          SAME,
+                                                          2u,
+                                                          NULL),
+                                L_SAME);
     const bool given =
-        d_tests_arg_member_words("L_GIVEN",
-                                 d_arg_validator_is_member(&LOWER_TYPE,
-                                                           GIVEN,
-                                                           2u,
-                                                           NULL),
-                                 L_GIVEN);
+        d_internal_member_words("L_GIVEN",
+                                d_arg_validator_is_member(&LOWER_TYPE,
+                                                          GIVEN,
+                                                          2u,
+                                                          NULL),
+                                L_GIVEN);
 
     return ( (same) &&
              (given) );
@@ -2725,8 +2724,8 @@ d_tests_arg_member_choices
 bool
 d_tests_arg_member_choices(void)
 {
-    const bool sets     = d_tests_arg_member_set_choices();
-    const bool mappings = d_tests_arg_member_map_choices();
+    const bool sets     = d_internal_member_set_choices();
+    const bool mappings = d_internal_member_map_choices();
 
     return ( (sets) &&
              (mappings) );
@@ -2759,11 +2758,11 @@ d_tests_arg_member_construction(void)
            "omega",
            sizeof(given));
 
-    const bool copied = d_tests_arg_member_listed(set,
-                                                  "alpha|");
+    const bool copied = d_internal_member_listed(set,
+                                                 "alpha|");
 
-    return ( (d_tests_arg_member_unmade_text())   &&
-             (d_tests_arg_member_unmade_types())  &&
+    return ( (d_internal_member_unmade_text())   &&
+             (d_internal_member_unmade_types())  &&
              (copied) );
 }
 
@@ -2791,29 +2790,29 @@ d_tests_arg_member_in_a_parse
 bool
 d_tests_arg_member_in_a_parse(void)
 {
-    const bool picked      = d_tests_arg_member_pick(&PICK_OPTION,
-                                                     "A",
-                                                     P_PICK_CHECKED);
-    const bool refused     = d_tests_arg_member_pick(&PICK_OPTION,
-                                                     "z",
-                                                     P_PICK_REFUSED);
-    const bool transformed = d_tests_arg_member_pick(&PICK_TRANSFORMED,
-                                                     "A",
-                                                     P_PICK_TRANSFORMED);
-    const bool key         = d_tests_arg_member_level("HIGH",
-                                                      P_LEVEL_KEY);
-    const bool value       = d_tests_arg_member_level("2",
-                                                      P_LEVEL_VALUE);
-    const bool other       = d_tests_arg_member_level("3",
-                                                      P_LEVEL_REFUSED);
-    const bool word        = d_tests_arg_member_whole("abc",
-                                                      P_MEMBER_INT_WORD);
-    const bool out         = d_tests_arg_member_whole("3",
-                                                      P_MEMBER_INT_OUT);
-    const bool in          = d_tests_arg_member_whole("2",
-                                                      P_MEMBER_INT_IN);
-    const bool empty       = d_tests_arg_member_whole("",
-                                                      P_MEMBER_INT_EMPTY);
+    const bool picked      = d_internal_member_pick(&PICK_OPTION,
+                                                    "A",
+                                                    P_PICK_CHECKED);
+    const bool refused     = d_internal_member_pick(&PICK_OPTION,
+                                                    "z",
+                                                    P_PICK_REFUSED);
+    const bool transformed = d_internal_member_pick(&PICK_TRANSFORMED,
+                                                    "A",
+                                                    P_PICK_TRANSFORMED);
+    const bool key         = d_internal_member_level("HIGH",
+                                                     P_LEVEL_KEY);
+    const bool value       = d_internal_member_level("2",
+                                                     P_LEVEL_VALUE);
+    const bool other       = d_internal_member_level("3",
+                                                     P_LEVEL_REFUSED);
+    const bool word        = d_internal_member_whole("abc",
+                                                     P_MEMBER_INT_WORD);
+    const bool out         = d_internal_member_whole("3",
+                                                     P_MEMBER_INT_OUT);
+    const bool in          = d_internal_member_whole("2",
+                                                     P_MEMBER_INT_IN);
+    const bool empty       = d_internal_member_whole("",
+                                                     P_MEMBER_INT_EMPTY);
 
     return ( (picked)       &&
              (refused)      &&

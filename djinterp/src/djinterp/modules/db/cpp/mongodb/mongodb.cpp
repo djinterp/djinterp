@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [db]                                                      mongodb.cpp
 *
-* Definitions for mongodb.hpp: mongo_connection's hooks and members, its
+* Definitions for mongodb.hpp: DMongoConnection's hooks and members, its
 * cursors and change streams, and the MongoDB layer's failures, over the
 * layer's face.
 *   Every operation is one call of the face, whose result decides: 0
-* succeeds, anything else is a failure, described by mongodb_layer::fail,
+* succeeds, anything else is a failure, described by DMongodbLayer::fail,
 * with the result - the server's code as it sent it, a failure of the
 * driver's, libbson's or the layer's packed above it, or a negative D_DB_* -
 * as its code, and the server's, the driver's or the layer's own message
@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/cpp/mongodb/mongodb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp"  // corresponding header
 
@@ -40,7 +40,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb.h"  // the layer
 #include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // failure_kind, buffered_result_set
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // DFailureKind, DBufferedResultSet
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -64,12 +64,12 @@ namespace
  * @param[in] _text  the text.
  * @return the argument.
  */
-face::string_arg optional_arg(
+face::DStringArg optional_arg(
     const std::string& _text
 ) noexcept
 {
-    return (_text.empty()) ? face::string_arg()
-                           : face::string_arg(_text);
+    return (_text.empty()) ? face::DStringArg()
+                           : face::DStringArg(_text);
 }
 
 // refuse_nuls - the first of an operation's texts that holds a NUL, refused
@@ -306,19 +306,19 @@ private:
 // auth_mechanism_name
 //   function: a mechanism as the driver names it; "" for none.
 const char* auth_mechanism_name(
-    mongo_auth_mechanism _mechanism
+    DMongoAuthMechanism _mechanism
 ) noexcept
 {
     switch (_mechanism)
     {
-        case mongo_auth_mechanism::scram_sha_1:   return "SCRAM-SHA-1";
-        case mongo_auth_mechanism::scram_sha_256: return "SCRAM-SHA-256";
-        case mongo_auth_mechanism::x509:          return "MONGODB-X509";
-        case mongo_auth_mechanism::ldap:          return "PLAIN";
-        case mongo_auth_mechanism::kerberos:      return "GSSAPI";
-        case mongo_auth_mechanism::oidc:          return "MONGODB-OIDC";
-        case mongo_auth_mechanism::aws:           return "MONGODB-AWS";
-        case mongo_auth_mechanism::none:
+        case DMongoAuthMechanism::scram_sha_1:   return "SCRAM-SHA-1";
+        case DMongoAuthMechanism::scram_sha_256: return "SCRAM-SHA-256";
+        case DMongoAuthMechanism::x509:          return "MONGODB-X509";
+        case DMongoAuthMechanism::ldap:          return "PLAIN";
+        case DMongoAuthMechanism::kerberos:      return "GSSAPI";
+        case DMongoAuthMechanism::oidc:          return "MONGODB-OIDC";
+        case DMongoAuthMechanism::aws:           return "MONGODB-AWS";
+        case DMongoAuthMechanism::none:
         default:                                  return "";
     }
 }
@@ -326,39 +326,39 @@ const char* auth_mechanism_name(
 // read_concern_name, read_preference_name
 //   function: a level, or a mode, as MongoDB spells it.
 const char* read_concern_name(
-    mongo_read_concern _level
+    DMongoReadConcern _level
 ) noexcept
 {
     switch (_level)
     {
-        case mongo_read_concern::available:    return "available";
-        case mongo_read_concern::majority:     return "majority";
-        case mongo_read_concern::linearizable: return "linearizable";
-        case mongo_read_concern::snapshot:     return "snapshot";
-        case mongo_read_concern::local:
+        case DMongoReadConcern::available:    return "available";
+        case DMongoReadConcern::majority:     return "majority";
+        case DMongoReadConcern::linearizable: return "linearizable";
+        case DMongoReadConcern::snapshot:     return "snapshot";
+        case DMongoReadConcern::local:
         default:                               return "local";
     }
 }
 
 const char* read_preference_name(
-    mongo_read_preference _mode
+    DMongoReadPreference _mode
 ) noexcept
 {
     switch (_mode)
     {
-        case mongo_read_preference::primary_preferred:
+        case DMongoReadPreference::primary_preferred:
             return "primaryPreferred";
 
-        case mongo_read_preference::secondary:
+        case DMongoReadPreference::secondary:
             return "secondary";
 
-        case mongo_read_preference::secondary_preferred:
+        case DMongoReadPreference::secondary_preferred:
             return "secondaryPreferred";
 
-        case mongo_read_preference::nearest:
+        case DMongoReadPreference::nearest:
             return "nearest";
 
-        case mongo_read_preference::primary:
+        case DMongoReadPreference::primary:
         default:
             return "primary";
     }
@@ -377,27 +377,27 @@ const char* read_preference_name(
  *         that holds a NUL.
  */
 DResult<void> fill_where(
-    const mongo_connect_config& _config,
+    const DMongoConnectConfig&  _config,
     struct dj_mongodb_options&  _options
 )
 {
-    const connection_config& base  = _config.base;
+    const DConnectionConfig& base  = _config.m_base;
     DResult<void>            clean =
-        internal::refuse_nul_setting(_config.connection_uri,
+        internal::refuse_nul_setting(_config.m_connection_uri,
                                      "MongoDB connect",
                                      "the connection string");
 
     // texts the driver reads whole
     if (clean)
     {
-        clean = internal::refuse_nul_setting(_config.auth_source,
+        clean = internal::refuse_nul_setting(_config.m_auth_source,
                                              "MongoDB connect",
                                              "the authentication database");
     }
 
     if (clean)
     {
-        clean = internal::refuse_nul_setting(_config.replica_set,
+        clean = internal::refuse_nul_setting(_config.m_replica_set,
                                              "MongoDB connect",
                                              "the replica set");
     }
@@ -408,29 +408,29 @@ DResult<void> fill_where(
     }
 
     // where: a connection string, or a host and a port
-    if (!_config.connection_uri.empty())
+    if (!_config.m_connection_uri.empty())
     {
-        _options.uri = _config.connection_uri.c_str();
+        _options.uri = _config.m_connection_uri.c_str();
     }
     else
     {
-        _options.host = (base.host.empty()) ? nullptr : base.host.c_str();
-        _options.port = base.port;
+        _options.host = (base.m_host.empty()) ? nullptr : base.m_host.c_str();
+        _options.port = base.m_port;
     }
 
     // as whom, in what database
-    _options.user        = (base.username.empty()) ? nullptr
-                                                   : base.username.c_str();
-    _options.password    = (base.password.empty()) ? nullptr
-                                                   : base.password.c_str();
-    _options.database    = (base.database.empty()) ? nullptr
-                                                   : base.database.c_str();
-    _options.auth_source = (_config.auth_source.empty())
+    _options.user        = (base.m_username.empty()) ? nullptr
+                                                   : base.m_username.c_str();
+    _options.password    = (base.m_password.empty()) ? nullptr
+                                                   : base.m_password.c_str();
+    _options.database    = (base.m_database.empty()) ? nullptr
+                                                   : base.m_database.c_str();
+    _options.auth_source = (_config.m_auth_source.empty())
                                ? nullptr
-                               : _config.auth_source.c_str();
-    _options.replica_set = (_config.replica_set.empty())
+                               : _config.m_auth_source.c_str();
+    _options.replica_set = (_config.m_replica_set.empty())
                                ? nullptr
-                               : _config.replica_set.c_str();
+                               : _config.m_replica_set.c_str();
 
     return DResult<void>();
 }
@@ -445,31 +445,31 @@ DResult<void> fill_where(
  *         file. Text that holds a NUL is the settings' refusal.
  */
 DResult<void> fill_base_settings(
-    const connection_config& _base,
+    const DConnectionConfig& _base,
     connect_settings&        _settings
 )
 {
     // the socket's wait, and the reply's
-    if (_base.connect_timeout.count() > 0)
+    if (_base.m_connect_timeout.count() > 0)
     {
         _settings.number(D_MONGODB_SETTING_CONNECT_TIMEOUT,
                          static_cast<unsigned long>(
-                             _base.connect_timeout.count()));
+                             _base.m_connect_timeout.count()));
     }
 
-    if (_base.read_timeout.count() > 0)
+    if (_base.m_read_timeout.count() > 0)
     {
         _settings.number(D_MONGODB_SETTING_SOCKET_TIMEOUT,
                          static_cast<unsigned long>(
-                             _base.read_timeout.count()));
+                             _base.m_read_timeout.count()));
     }
 
     // a key MongoDB cannot take apart from its certificate
-    if ( (_base.ssl_key.has_value())  &&
-         (!_base.ssl_key->empty())    &&
-         (_base.ssl_key != _base.ssl_cert) )
+    if ( (_base.m_ssl_key.has_value())  &&
+         (!_base.m_ssl_key->empty())    &&
+         (_base.m_ssl_key != _base.m_ssl_cert) )
     {
-        return internal::fail(failure_kind::connection,
+        return internal::fail(DFailureKind::connection,
                               D_DB_UNSUPPORTED,
                               "MongoDB connect: the client's key is read "
                               "from its certificate's file, ssl_cert, and "
@@ -477,11 +477,11 @@ DResult<void> fill_base_settings(
     }
 
     // TLS, its authorities, the client's certificate, and the checks
-    if (_base.enable_ssl)
+    if (_base.m_enable_ssl)
     {
         _settings.number(D_MONGODB_SETTING_TLS, 1ul);
 
-        if (!_base.verify_ssl)
+        if (!_base.m_verify_ssl)
         {
             _settings.number(
                 D_MONGODB_SETTING_TLS_ALLOW_INVALID_CERTIFICATES, 1ul);
@@ -490,17 +490,17 @@ DResult<void> fill_base_settings(
         }
     }
 
-    if ( (_base.ssl_ca.has_value()) &&
-         (!_base.ssl_ca->empty()) )
+    if ( (_base.m_ssl_ca.has_value()) &&
+         (!_base.m_ssl_ca->empty()) )
     {
-        _settings.text(D_MONGODB_SETTING_TLS_CA_FILE, *_base.ssl_ca);
+        _settings.text(D_MONGODB_SETTING_TLS_CA_FILE, *_base.m_ssl_ca);
     }
 
-    if ( (_base.ssl_cert.has_value()) &&
-         (!_base.ssl_cert->empty()) )
+    if ( (_base.m_ssl_cert.has_value()) &&
+         (!_base.m_ssl_cert->empty()) )
     {
         _settings.text(D_MONGODB_SETTING_TLS_CERTIFICATE_KEY_FILE,
-                       *_base.ssl_cert);
+                       *_base.m_ssl_cert);
     }
 
     return DResult<void>();
@@ -514,61 +514,61 @@ DResult<void> fill_base_settings(
  * @post Text that holds a NUL is the settings' refusal.
  */
 void fill_named_settings(
-    const mongo_connect_config& _config,
+    const DMongoConnectConfig&  _config,
     connect_settings&           _settings
 )
 {
     // the switches and names the layer has settings for
-    if (_config.server_selection_timeout_ms.has_value())
+    if (_config.m_server_selection_timeout_ms.has_value())
     {
         _settings.number(D_MONGODB_SETTING_SERVER_SELECTION_TIMEOUT,
                          static_cast<unsigned long>(
-                             *_config.server_selection_timeout_ms));
+                             *_config.m_server_selection_timeout_ms));
     }
 
-    if (!_config.app_name.empty())
+    if (!_config.m_app_name.empty())
     {
-        _settings.text(D_MONGODB_SETTING_APP_NAME, _config.app_name);
+        _settings.text(D_MONGODB_SETTING_APP_NAME, _config.m_app_name);
     }
 
-    if (_config.auth_mechanism != mongo_auth_mechanism::none)
+    if (_config.m_auth_mechanism != DMongoAuthMechanism::none)
     {
         _settings.text(D_MONGODB_SETTING_AUTH_MECHANISM,
-                       auth_mechanism_name(_config.auth_mechanism));
+                       auth_mechanism_name(_config.m_auth_mechanism));
     }
 
-    if (!_config.compressors.empty())
+    if (!_config.m_compressors.empty())
     {
-        _settings.text(D_MONGODB_SETTING_COMPRESSORS, _config.compressors);
+        _settings.text(D_MONGODB_SETTING_COMPRESSORS, _config.m_compressors);
     }
 
-    if (_config.retry_writes.has_value())
+    if (_config.m_retry_writes.has_value())
     {
         _settings.number(D_MONGODB_SETTING_RETRY_WRITES,
-                         (*_config.retry_writes) ? 1ul : 0ul);
+                         (*_config.m_retry_writes) ? 1ul : 0ul);
     }
 
-    if (_config.retry_reads.has_value())
+    if (_config.m_retry_reads.has_value())
     {
         _settings.number(D_MONGODB_SETTING_RETRY_READS,
-                         (*_config.retry_reads) ? 1ul : 0ul);
+                         (*_config.m_retry_reads) ? 1ul : 0ul);
     }
 
-    if (_config.direct_connection)
+    if (_config.m_direct_connection)
     {
         _settings.number(D_MONGODB_SETTING_DIRECT_CONNECTION, 1ul);
     }
 
-    if (_config.load_balanced)
+    if (_config.m_load_balanced)
     {
         _settings.number(D_MONGODB_SETTING_LOAD_BALANCED, 1ul);
     }
 
-    if (!_config.stable_api_version.empty())
+    if (!_config.m_stable_api_version.empty())
     {
         _settings.text(D_MONGODB_SETTING_SERVER_API,
-                       _config.stable_api_version,
-                       (_config.stable_api_strict) ? D_MONGODB_API_STRICT
+                       _config.m_stable_api_version,
+                       (_config.m_stable_api_strict) ? D_MONGODB_API_STRICT
                                                    : 0ul);
     }
 
@@ -584,38 +584,38 @@ void fill_named_settings(
  * @post Text that holds a NUL is the settings' refusal.
  */
 void fill_option_settings(
-    const mongo_connect_config& _config,
+    const DMongoConnectConfig&  _config,
     connect_settings&           _settings
 )
 {
     // the concerns and the preference
-    if (_config.read_concern.has_value())
+    if (_config.m_read_concern.has_value())
     {
         _settings.option("readConcernLevel",
-                         read_concern_name(*_config.read_concern));
+                         read_concern_name(*_config.m_read_concern));
     }
 
-    if (_config.write_concern.has_value())
+    if (_config.m_write_concern.has_value())
     {
         _settings.option("w",
-                         (*_config.write_concern ==
-                          mongo_write_concern::majority) ? "majority"
+                         (*_config.m_write_concern ==
+                          DMongoWriteConcern::majority) ? "majority"
                                                          : "1");
     }
 
-    if (_config.read_preference.has_value())
+    if (_config.m_read_preference.has_value())
     {
         _settings.option("readPreference",
-                         read_preference_name(*_config.read_preference));
+                         read_preference_name(*_config.m_read_preference));
     }
 
     // the options by name, the generic configuration's first
-    for (const auto& option : _config.base.custom_options)
+    for (const auto& option : _config.m_base.m_custom_options)
     {
         _settings.option(option.first, option.second);
     }
 
-    for (const auto& option : _config.extra_options)
+    for (const auto& option : _config.m_extra_options)
     {
         _settings.option(option.first, option.second);
     }
@@ -700,17 +700,17 @@ bool integer_id(
  * @param[in] _counts  the layer's.
  * @return the counts.
  */
-mongo_write_result result_of(
+DMongoWriteResult result_of(
     const struct dj_mongodb_write_counts& _counts
 ) noexcept
 {
-    mongo_write_result result;
+    DMongoWriteResult result;
 
-    result.inserted = _counts.inserted;
-    result.matched  = _counts.matched;
-    result.modified = _counts.modified;
-    result.deleted  = _counts.deleted;
-    result.upserted = _counts.upserted;
+    result.m_inserted = _counts.inserted;
+    result.m_matched  = _counts.matched;
+    result.m_modified = _counts.modified;
+    result.m_deleted  = _counts.deleted;
+    result.m_upserted = _counts.upserted;
 
     return result;
 }
@@ -723,7 +723,7 @@ mongo_write_result result_of(
  * @param[in] _db         the handle the failure was recorded on.
  * @param[in] _result     the read's result.
  * @param[in] _operation  the operation's name.
- * @return nothing for 0; otherwise mongodb_layer::fail's failure, a query
+ * @return nothing for 0; otherwise DMongodbLayer::fail's failure, a query
  *         failure unless the connection was lost.
  */
 DResult<void> check_read(
@@ -740,13 +740,13 @@ DResult<void> check_read(
     }
 
     // a dropped connection is the connection's to hear of too
-    if (mongodb_layer::connection_lost(_result))
+    if (DMongodbLayer::connection_lost(_result))
     {
         _session.mark_lost();
     }
 
-    return internal::fail(mongodb_layer::fail(_db,
-                                              failure_kind::query,
+    return internal::fail(DMongodbLayer::fail(_db,
+                                              DFailureKind::query,
                                               _operation,
                                               _result));
 }
@@ -758,7 +758,7 @@ re_std::unexpected<DFailure> refuse_closed(
     const char* _what
 )
 {
-    return internal::fail(failure_kind::query,
+    return internal::fail(DFailureKind::query,
                           D_DB_INVALID_ARGUMENT,
                           std::string("MongoDB ") + _operation + ": the " +
                               _what + " is closed");
@@ -774,12 +774,12 @@ re_std::unexpected<DFailure> refuse_closed(
 // 6.2    The layer
 //------------------------------------------------------------------------------
 /*
-mongodb_layer::describe
+DMongodbLayer::describe
   The handle's message is about its latest failure, recorded with the result
 the failing call returned; where the handle holds another result, or there
 is none, the result's own description stands in.
 */
-std::string mongodb_layer::describe(
+std::string DMongodbLayer::describe(
     handle_type _db,
     const char* _operation,
     int         _result
@@ -798,22 +798,22 @@ std::string mongodb_layer::describe(
            code_text(_db, _result) + ")";
 }
 
-DFailure mongodb_layer::fail_as(
-    failure_kind _kind,
+DFailure DMongodbLayer::fail_as(
+    DFailureKind _kind,
     std::string  _message,
     int          _result
 )
 {
     // a lost connection is the connection's failure, whatever was running
-    return DFailure{ (connection_lost(_result)) ? failure_kind::connection
+    return DFailure{ (connection_lost(_result)) ? DFailureKind::connection
                                                 : _kind,
                      _result,
                      std::move(_message) };
 }
 
-DFailure mongodb_layer::fail(
+DFailure DMongodbLayer::fail(
     handle_type  _db,
-    failure_kind _kind,
+    DFailureKind _kind,
     const char*  _operation,
     int          _result
 )
@@ -825,28 +825,28 @@ DFailure mongodb_layer::fail(
 //------------------------------------------------------------------------------
 
 /*
-mongo_cursor::mongo_cursor
+DMongoCursor::DMongoCursor
   A cursor the session cannot enroll goes as it came: the member's
 destructor closes it.
 */
-mongo_cursor::mongo_cursor(
+DMongoCursor::DMongoCursor(
     std::shared_ptr<internal::session> _session,
     struct ::dj_mongodb*                _db,
-    face::mongodb_cursor&&             _cursor
+    face::DMongodbCursor&&             _cursor
 )
     : m_session(std::move(_session)),
       m_db(_db),
       m_cursor(std::move(_cursor))
 {
-    m_session->enroll(this, &mongo_cursor::m_closed);
+    m_session->enroll(this, &DMongoCursor::m_closed);
 }
 
-mongo_cursor::~mongo_cursor()
+DMongoCursor::~DMongoCursor()
 {
     close();
 }
 
-DResult<buffered_result_set> mongo_cursor::fetch(
+DResult<DBufferedResultSet> DMongoCursor::fetch(
     std::size_t _max
 )
 {
@@ -856,11 +856,11 @@ DResult<buffered_result_set> mongo_cursor::fetch(
         return refuse_closed("fetch", "cursor");
     }
 
-    face::rows    page;
-    DResult<void> read = check_read(*m_session,
-                                    m_db,
-                                    m_cursor.fetch(_max, page),
-                                    "fetch");
+    face::DRows    page;
+    DResult<void>  read = check_read(*m_session,
+                                     m_db,
+                                     m_cursor.fetch(_max, page),
+                                     "fetch");
 
     // the page, once the server sent it
     if (!read)
@@ -868,20 +868,20 @@ DResult<buffered_result_set> mongo_cursor::fetch(
         return internal::fail(std::move(read.error()));
     }
 
-    return buffered_result_set(std::move(page));
+    return DBufferedResultSet(std::move(page));
 }
 
-bool mongo_cursor::is_open() const noexcept
+bool DMongoCursor::is_open() const noexcept
 {
     return m_cursor.is_open();
 }
 
-bool mongo_cursor::is_done() const noexcept
+bool DMongoCursor::is_done() const noexcept
 {
     return m_cursor.is_done();
 }
 
-void mongo_cursor::close() noexcept
+void DMongoCursor::close() noexcept
 {
     // still the session's, until now
     if (m_cursor.is_open())
@@ -894,36 +894,36 @@ void mongo_cursor::close() noexcept
 }
 
 /*
-mongo_cursor::m_closed
+DMongoCursor::m_closed
   The session has forgotten the cursor already; only the driver's is left.
 */
-void mongo_cursor::m_closed(
+void DMongoCursor::m_closed(
     void* _cursor
 ) noexcept
 {
-    static_cast<mongo_cursor*>(_cursor)->m_cursor.close();
+    static_cast<DMongoCursor*>(_cursor)->m_cursor.close();
 
     return;
 }
 
-mongo_change_stream::mongo_change_stream(
+DMongoChangeStream::DMongoChangeStream(
     std::shared_ptr<internal::session> _session,
     struct ::dj_mongodb*                _db,
-    face::mongodb_change_stream&&      _stream
+    face::DMongodbChangeStream&&      _stream
 )
     : m_session(std::move(_session)),
       m_db(_db),
       m_stream(std::move(_stream))
 {
-    m_session->enroll(this, &mongo_change_stream::m_closed);
+    m_session->enroll(this, &DMongoChangeStream::m_closed);
 }
 
-mongo_change_stream::~mongo_change_stream()
+DMongoChangeStream::~DMongoChangeStream()
 {
     close();
 }
 
-DResult<buffered_result_set> mongo_change_stream::fetch(
+DResult<DBufferedResultSet> DMongoChangeStream::fetch(
     std::size_t _max
 )
 {
@@ -933,11 +933,11 @@ DResult<buffered_result_set> mongo_change_stream::fetch(
         return refuse_closed("fetch", "change stream");
     }
 
-    face::rows    events;
-    DResult<void> read = check_read(*m_session,
-                                    m_db,
-                                    m_stream.fetch(_max, events),
-                                    "fetch");
+    face::DRows    events;
+    DResult<void>  read = check_read(*m_session,
+                                     m_db,
+                                     m_stream.fetch(_max, events),
+                                     "fetch");
 
     // the events, once they arrived
     if (!read)
@@ -945,14 +945,14 @@ DResult<buffered_result_set> mongo_change_stream::fetch(
         return internal::fail(std::move(read.error()));
     }
 
-    return buffered_result_set(std::move(events));
+    return DBufferedResultSet(std::move(events));
 }
 
 /*
-mongo_change_stream::resume_token
+DMongoChangeStream::resume_token
   A stream that has seen no batch has no token yet: nothing, not a failure.
 */
-DResult<std::optional<std::string>> mongo_change_stream::resume_token() const
+DResult<std::optional<std::string>> DMongoChangeStream::resume_token() const
 {
     // a stream the program or the connection closed
     if (!m_stream.is_open())
@@ -979,12 +979,12 @@ DResult<std::optional<std::string>> mongo_change_stream::resume_token() const
     return std::optional<std::string>(std::move(token));
 }
 
-bool mongo_change_stream::is_open() const noexcept
+bool DMongoChangeStream::is_open() const noexcept
 {
     return m_stream.is_open();
 }
 
-void mongo_change_stream::close() noexcept
+void DMongoChangeStream::close() noexcept
 {
     // still the session's, until now
     if (m_stream.is_open())
@@ -996,26 +996,26 @@ void mongo_change_stream::close() noexcept
     return;
 }
 
-void mongo_change_stream::m_closed(
+void DMongoChangeStream::m_closed(
     void* _stream
 ) noexcept
 {
-    static_cast<mongo_change_stream*>(_stream)->m_stream.close();
+    static_cast<DMongoChangeStream*>(_stream)->m_stream.close();
 
     return;
 }
 
 // 6.4    The class
 //------------------------------------------------------------------------------
-mongo_connection::mongo_connection()
-    : base_type(mongo_connect_config().base),
+DMongoConnection::DMongoConnection()
+    : base_type(DMongoConnectConfig().m_base),
       m_mongo_config(),
       m_db(),
       m_adopting()
 {}
 
-mongo_connection::mongo_connection(
-    const connection_config& _config
+DMongoConnection::DMongoConnection(
+    const DConnectionConfig& _config
 )
     : base_type(_config),
       m_mongo_config(_config),
@@ -1023,43 +1023,43 @@ mongo_connection::mongo_connection(
       m_adopting()
 {}
 
-mongo_connection::mongo_connection(
-    const mongo_connect_config& _config
+DMongoConnection::DMongoConnection(
+    const DMongoConnectConfig& _config
 )
-    : base_type(_config.base),
+    : base_type(_config.m_base),
       m_mongo_config(_config),
       m_db(),
       m_adopting()
 {}
 
-mongo_connection::mongo_connection(
+DMongoConnection::DMongoConnection(
     const std::string& _uri
 )
-    : base_type(mongo_connect_config(_uri).base),
+    : base_type(DMongoConnectConfig(_uri).m_base),
       m_mongo_config(_uri),
       m_db(),
       m_adopting()
 {}
 
 /*
-mongo_connection::~mongo_connection
+DMongoConnection::~DMongoConnection
   The cursors and the change streams go first, closed on the handle they
 read through while it is open; the face then closes the handle as it goes.
 */
-mongo_connection::~mongo_connection()
+DMongoConnection::~DMongoConnection()
 {
     this->close_session_noexcept();
 }
 
 /*
-mongo_connection::adopt
+DMongoConnection::adopt
   connect() does the rest, as for any connection, connect_impl taking the
 client in place of the configuration's; an open connection is closed
 first, since connect() leaves one as it is. The client is forgotten as the
 call ends, however it ends: where exceptions are on, std::bad_alloc passing
 through too.
 */
-DResult<void> mongo_connection::adopt(
+DResult<void> DMongoConnection::adopt(
     void* _native,
     bool  _owned
 )
@@ -1068,7 +1068,7 @@ DResult<void> mongo_connection::adopt(
     //   struct: forgets the client being adopted as it goes.
     struct forgetter
     {
-        std::optional<adoption>& m_adopting;
+        std::optional<DAdoption>& m_adopting;
 
         ~forgetter()
         {
@@ -1077,14 +1077,14 @@ DResult<void> mongo_connection::adopt(
     };
 
     this->disconnect();
-    m_adopting = adoption{ _native, _owned };
+    m_adopting = DAdoption{ _native, _owned };
 
     const forgetter forgetting{ m_adopting };
 
     return this->connect();
 }
 
-DResult<std::string> mongo_connection::run_command(
+DResult<std::string> DMongoConnection::run_command(
     const std::string& _command,
     const std::string& _database
 )
@@ -1106,7 +1106,7 @@ DResult<std::string> mongo_connection::run_command(
 
             DResult<void> done =
                 m_check(m_db.command(optional_arg(_database), reply, _command),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "run_command");
 
             if (!done)
@@ -1121,7 +1121,7 @@ DResult<std::string> mongo_connection::run_command(
 }
 
 // 6.4.1.1  Documents
-DResult<std::string> mongo_connection::insert_one(
+DResult<std::string> DMongoConnection::insert_one(
     const std::string& _collection,
     const std::string& _document
 )
@@ -1141,11 +1141,11 @@ DResult<std::string> mongo_connection::insert_one(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.insert_one(face::string_arg(),
+            DResult<void> done = m_check(m_db.insert_one(face::DStringArg(),
                                                          _collection,
                                                          _document,
                                                          id),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "insert_one");
 
             if (!done)
@@ -1160,11 +1160,11 @@ DResult<std::string> mongo_connection::insert_one(
 }
 
 /*
-mongo_connection::insert_many
+DMongoConnection::insert_many
   What went in before a failure is not undone; the count of it goes with
 the failure, recorded as what changed.
 */
-DResult<re_std::int64_t> mongo_connection::insert_many(
+DResult<re_std::int64_t> DMongoConnection::insert_many(
     const std::string& _collection,
     const std::string& _documents,
     bool               _ordered
@@ -1187,7 +1187,7 @@ DResult<re_std::int64_t> mongo_connection::insert_many(
             }
 
             const int result = m_db.insert_many(
-                face::string_arg(),
+                face::DStringArg(),
                 _collection,
                 _documents,
                 (_ordered) ? 0u : static_cast<unsigned>(D_MONGODB_UNORDERED),
@@ -1196,7 +1196,7 @@ DResult<re_std::int64_t> mongo_connection::insert_many(
             this->record_changes(inserted);
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "insert_many");
+                m_check(result, DFailureKind::query, "insert_many");
 
             if (!done)
             {
@@ -1207,7 +1207,7 @@ DResult<re_std::int64_t> mongo_connection::insert_many(
         });
 }
 
-DResult<buffered_result_set> mongo_connection::find(
+DResult<DBufferedResultSet> DMongoConnection::find(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1215,9 +1215,9 @@ DResult<buffered_result_set> mongo_connection::find(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_options]()
-            -> DResult<buffered_result_set>
+            -> DResult<DBufferedResultSet>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find",
                                               _collection, "the collection",
@@ -1230,12 +1230,12 @@ DResult<buffered_result_set> mongo_connection::find(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.find(face::string_arg(),
+            DResult<void> done = m_check(m_db.find(face::DStringArg(),
                                                    _collection,
                                                    optional_arg(_filter),
                                                    optional_arg(_options),
                                                    found),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "find");
 
             if (!done)
@@ -1243,15 +1243,15 @@ DResult<buffered_result_set> mongo_connection::find(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(found));
+            return DBufferedResultSet(std::move(found));
         });
 }
 
 /*
-mongo_connection::find_one
+DMongoConnection::find_one
   None matched is no document, not a failure.
 */
-DResult<std::optional<std::string>> mongo_connection::find_one(
+DResult<std::optional<std::string>> DMongoConnection::find_one(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1261,7 +1261,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one(
         [this, &_collection, &_filter, &_options]()
             -> DResult<std::optional<std::string>>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find_one",
                                               _collection, "the collection",
@@ -1274,7 +1274,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one(face::string_arg(),
+            const int result = m_db.find_one(face::DStringArg(),
                                              _collection,
                                              optional_arg(_filter),
                                              optional_arg(_options),
@@ -1287,7 +1287,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one(
             }
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "find_one");
+                m_check(result, DFailureKind::query, "find_one");
 
             if (!done)
             {
@@ -1298,7 +1298,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one(
         });
 }
 
-DResult<buffered_result_set> mongo_connection::find_keyed(
+DResult<DBufferedResultSet> DMongoConnection::find_keyed(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1306,9 +1306,9 @@ DResult<buffered_result_set> mongo_connection::find_keyed(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_options]()
-            -> DResult<buffered_result_set>
+            -> DResult<DBufferedResultSet>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find_keyed",
                                               _collection, "the collection",
@@ -1321,12 +1321,12 @@ DResult<buffered_result_set> mongo_connection::find_keyed(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.find_keyed(face::string_arg(),
+            DResult<void> done = m_check(m_db.find_keyed(face::DStringArg(),
                                                          _collection,
                                                          optional_arg(_filter),
                                                          optional_arg(_options),
                                                          found),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "find_keyed");
 
             if (!done)
@@ -1334,11 +1334,11 @@ DResult<buffered_result_set> mongo_connection::find_keyed(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(found));
+            return DBufferedResultSet(std::move(found));
         });
 }
 
-DResult<mongo_write_result> mongo_connection::update_one(
+DResult<DMongoWriteResult> DMongoConnection::update_one(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _update,
@@ -1347,7 +1347,7 @@ DResult<mongo_write_result> mongo_connection::update_one(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_update, &_options]()
-            -> DResult<mongo_write_result>
+            -> DResult<DMongoWriteResult>
         {
             struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
@@ -1363,13 +1363,13 @@ DResult<mongo_write_result> mongo_connection::update_one(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.update_one(face::string_arg(),
+            DResult<void> done = m_check(m_db.update_one(face::DStringArg(),
                                                          _collection,
                                                          optional_arg(_filter),
                                                          _update,
                                                          optional_arg(_options),
                                                          counts),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "update_one");
 
             if (!done)
@@ -1383,7 +1383,7 @@ DResult<mongo_write_result> mongo_connection::update_one(
         });
 }
 
-DResult<mongo_write_result> mongo_connection::update_many(
+DResult<DMongoWriteResult> DMongoConnection::update_many(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _update,
@@ -1392,7 +1392,7 @@ DResult<mongo_write_result> mongo_connection::update_many(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_update, &_options]()
-            -> DResult<mongo_write_result>
+            -> DResult<DMongoWriteResult>
         {
             struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
@@ -1409,13 +1409,13 @@ DResult<mongo_write_result> mongo_connection::update_many(
             }
 
             DResult<void> done =
-                m_check(m_db.update_many(face::string_arg(),
+                m_check(m_db.update_many(face::DStringArg(),
                                          _collection,
                                          optional_arg(_filter),
                                          _update,
                                          optional_arg(_options),
                                          counts),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "update_many");
 
             if (!done)
@@ -1429,7 +1429,7 @@ DResult<mongo_write_result> mongo_connection::update_many(
         });
 }
 
-DResult<mongo_write_result> mongo_connection::replace_one(
+DResult<DMongoWriteResult> DMongoConnection::replace_one(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _replacement,
@@ -1438,7 +1438,7 @@ DResult<mongo_write_result> mongo_connection::replace_one(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_replacement, &_options]()
-            -> DResult<mongo_write_result>
+            -> DResult<DMongoWriteResult>
         {
             struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
@@ -1455,13 +1455,13 @@ DResult<mongo_write_result> mongo_connection::replace_one(
             }
 
             DResult<void> done =
-                m_check(m_db.replace_one(face::string_arg(),
+                m_check(m_db.replace_one(face::DStringArg(),
                                          _collection,
                                          optional_arg(_filter),
                                          _replacement,
                                          optional_arg(_options),
                                          counts),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "replace_one");
 
             if (!done)
@@ -1475,7 +1475,7 @@ DResult<mongo_write_result> mongo_connection::replace_one(
         });
 }
 
-DResult<re_std::int64_t> mongo_connection::delete_one(
+DResult<re_std::int64_t> DMongoConnection::delete_one(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1497,12 +1497,12 @@ DResult<re_std::int64_t> mongo_connection::delete_one(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.delete_one(face::string_arg(),
+            DResult<void> done = m_check(m_db.delete_one(face::DStringArg(),
                                                          _collection,
                                                          optional_arg(_filter),
                                                          optional_arg(_options),
                                                          deleted),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "delete_one");
 
             if (!done)
@@ -1516,7 +1516,7 @@ DResult<re_std::int64_t> mongo_connection::delete_one(
         });
 }
 
-DResult<re_std::int64_t> mongo_connection::delete_many(
+DResult<re_std::int64_t> DMongoConnection::delete_many(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1539,12 +1539,12 @@ DResult<re_std::int64_t> mongo_connection::delete_many(
             }
 
             DResult<void> done =
-                m_check(m_db.delete_many(face::string_arg(),
+                m_check(m_db.delete_many(face::DStringArg(),
                                          _collection,
                                          optional_arg(_filter),
                                          optional_arg(_options),
                                          deleted),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "delete_many");
 
             if (!done)
@@ -1558,7 +1558,7 @@ DResult<re_std::int64_t> mongo_connection::delete_many(
         });
 }
 
-DResult<re_std::int64_t> mongo_connection::count_documents(
+DResult<re_std::int64_t> DMongoConnection::count_documents(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1581,12 +1581,12 @@ DResult<re_std::int64_t> mongo_connection::count_documents(
             }
 
             DResult<void> done =
-                m_check(m_db.count_documents(face::string_arg(),
+                m_check(m_db.count_documents(face::DStringArg(),
                                              _collection,
                                              optional_arg(_filter),
                                              optional_arg(_options),
                                              count),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "count_documents");
 
             if (!done)
@@ -1598,7 +1598,7 @@ DResult<re_std::int64_t> mongo_connection::count_documents(
         });
 }
 
-DResult<re_std::int64_t> mongo_connection::estimated_document_count(
+DResult<re_std::int64_t> DMongoConnection::estimated_document_count(
     const std::string& _collection,
     const std::string& _options
 ) const
@@ -1619,11 +1619,11 @@ DResult<re_std::int64_t> mongo_connection::estimated_document_count(
             }
 
             DResult<void> done =
-                m_check(m_db.estimated_document_count(face::string_arg(),
+                m_check(m_db.estimated_document_count(face::DStringArg(),
                                                       _collection,
                                                       optional_arg(_options),
                                                       count),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "estimated_document_count");
 
             if (!done)
@@ -1635,7 +1635,7 @@ DResult<re_std::int64_t> mongo_connection::estimated_document_count(
         });
 }
 
-DResult<buffered_result_set> mongo_connection::distinct(
+DResult<DBufferedResultSet> DMongoConnection::distinct(
     const std::string& _collection,
     const std::string& _field,
     const std::string& _filter,
@@ -1644,9 +1644,9 @@ DResult<buffered_result_set> mongo_connection::distinct(
 {
     return this->run_guarded(
         [this, &_collection, &_field, &_filter, &_options]()
-            -> DResult<buffered_result_set>
+            -> DResult<DBufferedResultSet>
         {
-            face::rows values;
+            face::DRows values;
 
             DResult<void> clean = refuse_nuls("distinct",
                                               _collection, "the collection",
@@ -1660,13 +1660,13 @@ DResult<buffered_result_set> mongo_connection::distinct(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.distinct(face::string_arg(),
+            DResult<void> done = m_check(m_db.distinct(face::DStringArg(),
                                                        _collection,
                                                        _field,
                                                        optional_arg(_filter),
                                                        optional_arg(_options),
                                                        values),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "distinct");
 
             if (!done)
@@ -1674,15 +1674,15 @@ DResult<buffered_result_set> mongo_connection::distinct(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(values));
+            return DBufferedResultSet(std::move(values));
         });
 }
 
 /*
-mongo_connection::aggregate
+DMongoConnection::aggregate
   A collection of "" is the layer's NULL: the database's own stages.
 */
-DResult<buffered_result_set> mongo_connection::aggregate(
+DResult<DBufferedResultSet> DMongoConnection::aggregate(
     const std::string& _collection,
     const std::string& _pipeline,
     const std::string& _options
@@ -1690,9 +1690,9 @@ DResult<buffered_result_set> mongo_connection::aggregate(
 {
     return this->run_guarded(
         [this, &_collection, &_pipeline, &_options]()
-            -> DResult<buffered_result_set>
+            -> DResult<DBufferedResultSet>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("aggregate",
                                               _collection, "the collection",
@@ -1706,12 +1706,12 @@ DResult<buffered_result_set> mongo_connection::aggregate(
             }
 
             DResult<void> done =
-                m_check(m_db.aggregate(face::string_arg(),
+                m_check(m_db.aggregate(face::DStringArg(),
                                        optional_arg(_collection),
                                        _pipeline,
                                        optional_arg(_options),
                                        found),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "aggregate");
 
             if (!done)
@@ -1719,16 +1719,16 @@ DResult<buffered_result_set> mongo_connection::aggregate(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(found));
+            return DBufferedResultSet(std::move(found));
         });
 }
 
 /*
-mongo_connection::find_one_and_update
+DMongoConnection::find_one_and_update
   No document is the layer's D_DB_NOT_FOUND, the write made all the same,
 so what changed is recorded either way.
 */
-DResult<std::optional<std::string>> mongo_connection::find_one_and_update(
+DResult<std::optional<std::string>> DMongoConnection::find_one_and_update(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _update,
@@ -1739,7 +1739,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_update(
         [this, &_collection, &_filter, &_update, &_options]()
             -> DResult<std::optional<std::string>>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find_one_and_update",
                                               _collection, "the collection",
@@ -1753,7 +1753,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_update(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_update(face::string_arg(),
+            const int result = m_db.find_one_and_update(face::DStringArg(),
                                                         _collection,
                                                         optional_arg(_filter),
                                                         _update,
@@ -1764,7 +1764,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_update(
         });
 }
 
-DResult<std::optional<std::string>> mongo_connection::find_one_and_replace(
+DResult<std::optional<std::string>> DMongoConnection::find_one_and_replace(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _replacement,
@@ -1775,7 +1775,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_replace(
         [this, &_collection, &_filter, &_replacement, &_options]()
             -> DResult<std::optional<std::string>>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find_one_and_replace",
                                               _collection, "the collection",
@@ -1789,7 +1789,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_replace(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_replace(face::string_arg(),
+            const int result = m_db.find_one_and_replace(face::DStringArg(),
                                                          _collection,
                                                          optional_arg(_filter),
                                                          _replacement,
@@ -1800,7 +1800,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_replace(
         });
 }
 
-DResult<std::optional<std::string>> mongo_connection::find_one_and_delete(
+DResult<std::optional<std::string>> DMongoConnection::find_one_and_delete(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1810,7 +1810,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_delete(
         [this, &_collection, &_filter, &_options]()
             -> DResult<std::optional<std::string>>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("find_one_and_delete",
                                               _collection, "the collection",
@@ -1823,7 +1823,7 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_delete(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_delete(face::string_arg(),
+            const int result = m_db.find_one_and_delete(face::DStringArg(),
                                                         _collection,
                                                         optional_arg(_filter),
                                                         optional_arg(_options),
@@ -1834,11 +1834,11 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_delete(
 }
 
 /*
-mongo_connection::bulk_write
+DMongoConnection::bulk_write
   The layer counts what went in before a failure, which is not undone; the
 count is recorded as what changed, the failure then returned.
 */
-DResult<mongo_write_result> mongo_connection::bulk_write(
+DResult<DMongoWriteResult> DMongoConnection::bulk_write(
     const std::string& _collection,
     const std::string& _operations,
     bool               _ordered,
@@ -1847,7 +1847,7 @@ DResult<mongo_write_result> mongo_connection::bulk_write(
 {
     return this->run_guarded(
         [this, &_collection, &_operations, _ordered, &_options]()
-            -> DResult<mongo_write_result>
+            -> DResult<DMongoWriteResult>
         {
             struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
@@ -1863,7 +1863,7 @@ DResult<mongo_write_result> mongo_connection::bulk_write(
             }
 
             const int result = m_db.bulk_write(
-                face::string_arg(),
+                face::DStringArg(),
                 _collection,
                 _operations,
                 (_ordered) ? 0u : static_cast<unsigned>(D_MONGODB_UNORDERED),
@@ -1873,7 +1873,7 @@ DResult<mongo_write_result> mongo_connection::bulk_write(
             m_wrote();
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "bulk_write");
+                m_check(result, DFailureKind::query, "bulk_write");
 
             if (!done)
             {
@@ -1884,7 +1884,7 @@ DResult<mongo_write_result> mongo_connection::bulk_write(
         });
 }
 
-DResult<mongo_write_result> mongo_connection::client_bulk_write(
+DResult<DMongoWriteResult> DMongoConnection::client_bulk_write(
     const std::string& _operations,
     bool               _ordered,
     const std::string& _options
@@ -1892,7 +1892,7 @@ DResult<mongo_write_result> mongo_connection::client_bulk_write(
 {
     return this->run_guarded(
         [this, &_operations, _ordered, &_options]()
-            -> DResult<mongo_write_result>
+            -> DResult<DMongoWriteResult>
         {
             struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
@@ -1915,7 +1915,7 @@ DResult<mongo_write_result> mongo_connection::client_bulk_write(
             m_wrote();
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "client_bulk_write");
+                m_check(result, DFailureKind::query, "client_bulk_write");
 
             if (!done)
             {
@@ -1927,7 +1927,7 @@ DResult<mongo_write_result> mongo_connection::client_bulk_write(
 }
 
 // 6.4.1.2  Cursors and change streams
-DResult<std::unique_ptr<mongo_cursor>> mongo_connection::find_cursor(
+DResult<std::unique_ptr<DMongoCursor>> DMongoConnection::find_cursor(
     const std::string& _collection,
     const std::string& _filter,
     const std::string& _options
@@ -1935,9 +1935,9 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::find_cursor(
 {
     return this->run_guarded(
         [this, &_collection, &_filter, &_options]()
-            -> DResult<std::unique_ptr<mongo_cursor>>
+            -> DResult<std::unique_ptr<DMongoCursor>>
         {
-            face::mongodb_cursor opened;
+            face::DMongodbCursor opened;
 
             DResult<void> clean = refuse_nuls("find_cursor",
                                               _collection, "the collection",
@@ -1951,12 +1951,12 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::find_cursor(
             }
 
             DResult<void> done =
-                m_check(m_db.find_cursor(face::string_arg(),
+                m_check(m_db.find_cursor(face::DStringArg(),
                                          _collection,
                                          optional_arg(_filter),
                                          optional_arg(_options),
                                          opened),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "find_cursor");
 
             if (!done)
@@ -1968,7 +1968,7 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::find_cursor(
         });
 }
 
-DResult<std::unique_ptr<mongo_cursor>> mongo_connection::aggregate_cursor(
+DResult<std::unique_ptr<DMongoCursor>> DMongoConnection::aggregate_cursor(
     const std::string& _collection,
     const std::string& _pipeline,
     const std::string& _options
@@ -1976,9 +1976,9 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::aggregate_cursor(
 {
     return this->run_guarded(
         [this, &_collection, &_pipeline, &_options]()
-            -> DResult<std::unique_ptr<mongo_cursor>>
+            -> DResult<std::unique_ptr<DMongoCursor>>
         {
-            face::mongodb_cursor opened;
+            face::DMongodbCursor opened;
 
             DResult<void> clean = refuse_nuls("aggregate_cursor",
                                               _collection, "the collection",
@@ -1992,12 +1992,12 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::aggregate_cursor(
             }
 
             DResult<void> done =
-                m_check(m_db.aggregate_cursor(face::string_arg(),
+                m_check(m_db.aggregate_cursor(face::DStringArg(),
                                               optional_arg(_collection),
                                               _pipeline,
                                               optional_arg(_options),
                                               opened),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "aggregate_cursor");
 
             if (!done)
@@ -2009,14 +2009,14 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::aggregate_cursor(
         });
 }
 
-DResult<std::unique_ptr<mongo_cursor>> mongo_connection::command_cursor(
+DResult<std::unique_ptr<DMongoCursor>> DMongoConnection::command_cursor(
     const std::string& _command
 )
 {
     return this->run_guarded(
-        [this, &_command]() -> DResult<std::unique_ptr<mongo_cursor>>
+        [this, &_command]() -> DResult<std::unique_ptr<DMongoCursor>>
         {
-            face::mongodb_cursor opened;
+            face::DMongodbCursor opened;
 
             DResult<void> clean = refuse_nuls("command_cursor",
                                               _command, "the command");
@@ -2027,10 +2027,10 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::command_cursor(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.command_cursor(face::string_arg(),
+            DResult<void> done = m_check(m_db.command_cursor(face::DStringArg(),
                                                              _command,
                                                              opened),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "command_cursor");
 
             if (!done)
@@ -2042,8 +2042,8 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::command_cursor(
         });
 }
 
-DResult<std::unique_ptr<mongo_change_stream>>
-mongo_connection::watch_collection(
+DResult<std::unique_ptr<DMongoChangeStream>>
+DMongoConnection::watch_collection(
     const std::string& _collection,
     const std::string& _pipeline,
     const std::string& _options
@@ -2051,9 +2051,9 @@ mongo_connection::watch_collection(
 {
     return this->run_guarded(
         [this, &_collection, &_pipeline, &_options]()
-            -> DResult<std::unique_ptr<mongo_change_stream>>
+            -> DResult<std::unique_ptr<DMongoChangeStream>>
         {
-            face::mongodb_change_stream opened;
+            face::DMongodbChangeStream opened;
 
             DResult<void> clean = refuse_nuls("watch_collection",
                                               _collection, "the collection",
@@ -2067,12 +2067,12 @@ mongo_connection::watch_collection(
             }
 
             DResult<void> done =
-                m_check(m_db.watch_collection(face::string_arg(),
+                m_check(m_db.watch_collection(face::DStringArg(),
                                               _collection,
                                               optional_arg(_pipeline),
                                               optional_arg(_options),
                                               opened),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "watch_collection");
 
             if (!done)
@@ -2084,16 +2084,16 @@ mongo_connection::watch_collection(
         });
 }
 
-DResult<std::unique_ptr<mongo_change_stream>> mongo_connection::watch_database(
+DResult<std::unique_ptr<DMongoChangeStream>> DMongoConnection::watch_database(
     const std::string& _pipeline,
     const std::string& _options
 )
 {
     return this->run_guarded(
         [this, &_pipeline, &_options]()
-            -> DResult<std::unique_ptr<mongo_change_stream>>
+            -> DResult<std::unique_ptr<DMongoChangeStream>>
         {
-            face::mongodb_change_stream opened;
+            face::DMongodbChangeStream opened;
 
             DResult<void> clean = refuse_nuls("watch_database",
                                               _pipeline, "the pipeline",
@@ -2106,11 +2106,11 @@ DResult<std::unique_ptr<mongo_change_stream>> mongo_connection::watch_database(
             }
 
             DResult<void> done =
-                m_check(m_db.watch_database(face::string_arg(),
+                m_check(m_db.watch_database(face::DStringArg(),
                                             optional_arg(_pipeline),
                                             optional_arg(_options),
                                             opened),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "watch_database");
 
             if (!done)
@@ -2122,17 +2122,17 @@ DResult<std::unique_ptr<mongo_change_stream>> mongo_connection::watch_database(
         });
 }
 
-DResult<std::unique_ptr<mongo_change_stream>>
-mongo_connection::watch_deployment(
+DResult<std::unique_ptr<DMongoChangeStream>>
+DMongoConnection::watch_deployment(
     const std::string& _pipeline,
     const std::string& _options
 )
 {
     return this->run_guarded(
         [this, &_pipeline, &_options]()
-            -> DResult<std::unique_ptr<mongo_change_stream>>
+            -> DResult<std::unique_ptr<DMongoChangeStream>>
         {
-            face::mongodb_change_stream opened;
+            face::DMongodbChangeStream opened;
 
             DResult<void> clean = refuse_nuls("watch_deployment",
                                               _pipeline, "the pipeline",
@@ -2148,7 +2148,7 @@ mongo_connection::watch_deployment(
                 m_check(m_db.watch_deployment(optional_arg(_pipeline),
                                               optional_arg(_options),
                                               opened),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "watch_deployment");
 
             if (!done)
@@ -2161,7 +2161,7 @@ mongo_connection::watch_deployment(
 }
 
 // 6.4.1.3  Databases, collections, views and indexes
-DResult<bool> mongo_connection::has_database(
+DResult<bool> DMongoConnection::has_database(
     const std::string& _name
 ) const
 {
@@ -2180,7 +2180,7 @@ DResult<bool> mongo_connection::has_database(
             }
 
             DResult<void> done = m_check(m_db.has_database_s(_name, exists),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "has_database");
 
             if (!done)
@@ -2192,7 +2192,7 @@ DResult<bool> mongo_connection::has_database(
         });
 }
 
-DResult<void> mongo_connection::drop_database(
+DResult<void> DMongoConnection::drop_database(
     const std::string& _name,
     bool               _if_exists
 )
@@ -2212,12 +2212,12 @@ DResult<void> mongo_connection::drop_database(
             return m_check(m_db.drop_database(_name,
                                               (_if_exists) ? D_DB_IF_EXISTS
                                                            : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "drop_database");
         });
 }
 
-DResult<std::vector<std::string>> mongo_connection::list_databases() const
+DResult<std::vector<std::string>> DMongoConnection::list_databases() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::vector<std::string>>
@@ -2225,7 +2225,7 @@ DResult<std::vector<std::string>> mongo_connection::list_databases() const
             std::vector<std::string> names;
 
             DResult<void> done = m_check(m_db.list_databases(names),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "list_databases");
 
             if (!done)
@@ -2238,11 +2238,11 @@ DResult<std::vector<std::string>> mongo_connection::list_databases() const
 }
 
 /*
-mongo_connection::use_database
+DMongoConnection::use_database
   The layer checks the name as the server would at the first operation;
 the configuration names the database from then on, for a reconnect.
 */
-DResult<void> mongo_connection::use_database(
+DResult<void> DMongoConnection::use_database(
     const std::string& _name
 )
 {
@@ -2259,20 +2259,20 @@ DResult<void> mongo_connection::use_database(
             }
 
             return m_check(m_db.use_database(_name),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "use_database");
         });
 
     // the configuration's, once the layer took it
     if (used)
     {
-        this->m_config.database = _name;
+        this->m_config.m_database = _name;
     }
 
     return used;
 }
 
-DResult<bool> mongo_connection::has_collection(
+DResult<bool> DMongoConnection::has_collection(
     const std::string& _name
 ) const
 {
@@ -2291,10 +2291,10 @@ DResult<bool> mongo_connection::has_collection(
             }
 
             DResult<void> done =
-                m_check(m_db.has_collection_s(face::string_arg(),
+                m_check(m_db.has_collection_s(face::DStringArg(),
                                               _name,
                                               exists),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "has_collection");
 
             if (!done)
@@ -2306,7 +2306,7 @@ DResult<bool> mongo_connection::has_collection(
         });
 }
 
-DResult<void> mongo_connection::create_collection(
+DResult<void> DMongoConnection::create_collection(
     const std::string& _name,
     const std::string& _options,
     bool               _if_not_exists
@@ -2326,16 +2326,16 @@ DResult<void> mongo_connection::create_collection(
             }
 
             return m_check(m_db.create_collection(
-                               face::string_arg(),
+                               face::DStringArg(),
                                _name,
                                optional_arg(_options),
                                (_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "create_collection");
         });
 }
 
-DResult<void> mongo_connection::drop_collection(
+DResult<void> DMongoConnection::drop_collection(
     const std::string& _name,
     bool               _if_exists
 )
@@ -2352,16 +2352,16 @@ DResult<void> mongo_connection::drop_collection(
                 return clean;
             }
 
-            return m_check(m_db.drop_collection(face::string_arg(),
+            return m_check(m_db.drop_collection(face::DStringArg(),
                                                 _name,
                                                 (_if_exists) ? D_DB_IF_EXISTS
                                                              : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "drop_collection");
         });
 }
 
-DResult<void> mongo_connection::rename_collection(
+DResult<void> DMongoConnection::rename_collection(
     const std::string& _from,
     const std::string& _to,
     bool               _drop_target
@@ -2381,20 +2381,20 @@ DResult<void> mongo_connection::rename_collection(
             }
 
             return m_check(m_db.rename_collection(
-                               face::string_arg(),
+                               face::DStringArg(),
                                _from,
-                               face::string_arg(),
+                               face::DStringArg(),
                                _to,
                                (_drop_target)
                                    ? static_cast<unsigned>(
                                          D_MONGODB_DROP_TARGET)
                                    : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "rename_collection");
         });
 }
 
-DResult<std::vector<std::string>> mongo_connection::list_collections() const
+DResult<std::vector<std::string>> DMongoConnection::list_collections() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::vector<std::string>>
@@ -2402,8 +2402,8 @@ DResult<std::vector<std::string>> mongo_connection::list_collections() const
             std::vector<std::string> names;
 
             DResult<void> done =
-                m_check(m_db.list_collections(face::string_arg(), names),
-                        failure_kind::query,
+                m_check(m_db.list_collections(face::DStringArg(), names),
+                        DFailureKind::query,
                         "list_collections");
 
             if (!done)
@@ -2415,7 +2415,7 @@ DResult<std::vector<std::string>> mongo_connection::list_collections() const
         });
 }
 
-DResult<std::string> mongo_connection::get_collection_info(
+DResult<std::string> DMongoConnection::get_collection_info(
     const std::string& _name
 ) const
 {
@@ -2434,8 +2434,8 @@ DResult<std::string> mongo_connection::get_collection_info(
             }
 
             DResult<void> done =
-                m_check(m_db.collection_info(face::string_arg(), _name, info),
-                        failure_kind::query,
+                m_check(m_db.collection_info(face::DStringArg(), _name, info),
+                        DFailureKind::query,
                         "get_collection_info");
 
             if (!done)
@@ -2447,7 +2447,7 @@ DResult<std::string> mongo_connection::get_collection_info(
         });
 }
 
-DResult<bool> mongo_connection::has_view(
+DResult<bool> DMongoConnection::has_view(
     const std::string& _name
 ) const
 {
@@ -2466,8 +2466,8 @@ DResult<bool> mongo_connection::has_view(
             }
 
             DResult<void> done =
-                m_check(m_db.has_view_s(face::string_arg(), _name, exists),
-                        failure_kind::query,
+                m_check(m_db.has_view_s(face::DStringArg(), _name, exists),
+                        DFailureKind::query,
                         "has_view");
 
             if (!done)
@@ -2479,7 +2479,7 @@ DResult<bool> mongo_connection::has_view(
         });
 }
 
-DResult<void> mongo_connection::create_view(
+DResult<void> DMongoConnection::create_view(
     const std::string& _name,
     const std::string& _source,
     const std::string& _pipeline,
@@ -2504,18 +2504,18 @@ DResult<void> mongo_connection::create_view(
             }
 
             return m_check(m_db.create_view(
-                               face::string_arg(),
+                               face::DStringArg(),
                                _name,
                                _source,
                                _pipeline,
                                optional_arg(_options),
                                (_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "create_view");
         });
 }
 
-DResult<void> mongo_connection::drop_view(
+DResult<void> DMongoConnection::drop_view(
     const std::string& _name,
     bool               _if_exists
 )
@@ -2532,15 +2532,15 @@ DResult<void> mongo_connection::drop_view(
                 return clean;
             }
 
-            return m_check(m_db.drop_view(face::string_arg(),
+            return m_check(m_db.drop_view(face::DStringArg(),
                                           _name,
                                           (_if_exists) ? D_DB_IF_EXISTS : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "drop_view");
         });
 }
 
-DResult<std::vector<std::string>> mongo_connection::list_views() const
+DResult<std::vector<std::string>> DMongoConnection::list_views() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::vector<std::string>>
@@ -2548,8 +2548,8 @@ DResult<std::vector<std::string>> mongo_connection::list_views() const
             std::vector<std::string> names;
 
             DResult<void> done =
-                m_check(m_db.list_views(face::string_arg(), names),
-                        failure_kind::query,
+                m_check(m_db.list_views(face::DStringArg(), names),
+                        DFailureKind::query,
                         "list_views");
 
             if (!done)
@@ -2561,7 +2561,7 @@ DResult<std::vector<std::string>> mongo_connection::list_views() const
         });
 }
 
-DResult<bool> mongo_connection::has_index(
+DResult<bool> DMongoConnection::has_index(
     const std::string& _collection,
     const std::string& _name
 ) const
@@ -2581,11 +2581,11 @@ DResult<bool> mongo_connection::has_index(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.has_index_s(face::string_arg(),
+            DResult<void> done = m_check(m_db.has_index_s(face::DStringArg(),
                                                           _collection,
                                                           _name,
                                                           exists),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "has_index");
 
             if (!done)
@@ -2597,7 +2597,7 @@ DResult<bool> mongo_connection::has_index(
         });
 }
 
-DResult<void> mongo_connection::create_index(
+DResult<void> DMongoConnection::create_index(
     const std::string& _collection,
     const std::string& _name,
     const std::string& _keys,
@@ -2625,18 +2625,18 @@ DResult<void> mongo_connection::create_index(
                 return clean;
             }
 
-            return m_check(m_db.create_index(face::string_arg(),
+            return m_check(m_db.create_index(face::DStringArg(),
                                              _collection,
                                              _name,
                                              _keys,
                                              optional_arg(_options),
                                              flags),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "create_index");
         });
 }
 
-DResult<void> mongo_connection::drop_index(
+DResult<void> DMongoConnection::drop_index(
     const std::string& _collection,
     const std::string& _name,
     bool               _if_exists
@@ -2655,16 +2655,16 @@ DResult<void> mongo_connection::drop_index(
                 return clean;
             }
 
-            return m_check(m_db.drop_index(face::string_arg(),
+            return m_check(m_db.drop_index(face::DStringArg(),
                                            _collection,
                                            _name,
                                            (_if_exists) ? D_DB_IF_EXISTS : 0u),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "drop_index");
         });
 }
 
-DResult<std::vector<std::string>> mongo_connection::list_indexes(
+DResult<std::vector<std::string>> DMongoConnection::list_indexes(
     const std::string& _collection
 ) const
 {
@@ -2682,10 +2682,10 @@ DResult<std::vector<std::string>> mongo_connection::list_indexes(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done = m_check(m_db.list_indexes(face::string_arg(),
+            DResult<void> done = m_check(m_db.list_indexes(face::DStringArg(),
                                                            _collection,
                                                            names),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "list_indexes");
 
             if (!done)
@@ -2697,14 +2697,14 @@ DResult<std::vector<std::string>> mongo_connection::list_indexes(
         });
 }
 
-DResult<buffered_result_set> mongo_connection::describe_indexes(
+DResult<DBufferedResultSet> DMongoConnection::describe_indexes(
     const std::string& _collection
 ) const
 {
     return this->ask_guarded(
-        [this, &_collection]() -> DResult<buffered_result_set>
+        [this, &_collection]() -> DResult<DBufferedResultSet>
         {
-            face::rows described;
+            face::DRows described;
 
             DResult<void> clean = refuse_nuls("describe_indexes",
                                               _collection, "the collection");
@@ -2716,10 +2716,10 @@ DResult<buffered_result_set> mongo_connection::describe_indexes(
             }
 
             DResult<void> done =
-                m_check(m_db.describe_indexes(face::string_arg(),
+                m_check(m_db.describe_indexes(face::DStringArg(),
                                               _collection,
                                               described),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "describe_indexes");
 
             if (!done)
@@ -2727,12 +2727,12 @@ DResult<buffered_result_set> mongo_connection::describe_indexes(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(described));
+            return DBufferedResultSet(std::move(described));
         });
 }
 
 // 6.4.1.4  Transactions
-DResult<void> mongo_connection::begin_transaction(
+DResult<void> DMongoConnection::begin_transaction(
     const std::string& _options
 )
 {
@@ -2749,18 +2749,18 @@ DResult<void> mongo_connection::begin_transaction(
             }
 
             return m_check(m_db.begin_transaction_with(optional_arg(_options)),
-                           failure_kind::transaction,
+                           DFailureKind::transaction,
                            "begin_transaction");
         });
 }
 
-bool mongo_connection::in_failed_transaction() const noexcept
+bool DMongoConnection::in_failed_transaction() const noexcept
 {
     return m_db.in_failed_transaction();
 }
 
 // 6.4.1.5  GridFS
-DResult<std::string> mongo_connection::gridfs_upload(
+DResult<std::string> DMongoConnection::gridfs_upload(
     const std::string&                  _filename,
     const std::vector<re_std::uint8_t>& _data,
     const std::string&                  _metadata,
@@ -2785,7 +2785,7 @@ DResult<std::string> mongo_connection::gridfs_upload(
             }
 
             DResult<void> done =
-                m_check(m_db.gridfs_upload(face::string_arg(),
+                m_check(m_db.gridfs_upload(face::DStringArg(),
                                            optional_arg(_bucket),
                                            _filename,
                                            (_data.empty()) ? nullptr
@@ -2793,7 +2793,7 @@ DResult<std::string> mongo_connection::gridfs_upload(
                                            _data.size(),
                                            optional_arg(_metadata),
                                            id),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "gridfs_upload");
 
             if (!done)
@@ -2805,7 +2805,7 @@ DResult<std::string> mongo_connection::gridfs_upload(
         });
 }
 
-DResult<std::string> mongo_connection::gridfs_upload_file(
+DResult<std::string> DMongoConnection::gridfs_upload_file(
     const std::string& _filename,
     const std::string& _path,
     const std::string& _metadata,
@@ -2831,13 +2831,13 @@ DResult<std::string> mongo_connection::gridfs_upload_file(
             }
 
             DResult<void> done =
-                m_check(m_db.gridfs_upload_file(face::string_arg(),
+                m_check(m_db.gridfs_upload_file(face::DStringArg(),
                                                 optional_arg(_bucket),
                                                 _filename,
                                                 _path,
                                                 optional_arg(_metadata),
                                                 id),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "gridfs_upload_file");
 
             if (!done)
@@ -2850,11 +2850,11 @@ DResult<std::string> mongo_connection::gridfs_upload_file(
 }
 
 /*
-mongo_connection::gridfs_download
+DMongoConnection::gridfs_download
   The layer's bytes are copied out and released at once; a std::vector
 that cannot grow leaves them released all the same.
 */
-DResult<std::vector<re_std::uint8_t>> mongo_connection::gridfs_download(
+DResult<std::vector<re_std::uint8_t>> DMongoConnection::gridfs_download(
     const std::string& _id,
     const std::string& _bucket
 )
@@ -2876,12 +2876,12 @@ DResult<std::vector<re_std::uint8_t>> mongo_connection::gridfs_download(
             }
 
             DResult<void> done =
-                m_check(m_db.gridfs_download(face::string_arg(),
+                m_check(m_db.gridfs_download(face::DStringArg(),
                                              optional_arg(_bucket),
                                              _id,
                                              data,
                                              size),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "gridfs_download");
 
             if (!done)
@@ -2899,7 +2899,7 @@ DResult<std::vector<re_std::uint8_t>> mongo_connection::gridfs_download(
         });
 }
 
-DResult<void> mongo_connection::gridfs_download_file(
+DResult<void> DMongoConnection::gridfs_download_file(
     const std::string& _id,
     const std::string& _path,
     const std::string& _bucket
@@ -2919,16 +2919,16 @@ DResult<void> mongo_connection::gridfs_download_file(
                 return clean;
             }
 
-            return m_check(m_db.gridfs_download_file(face::string_arg(),
+            return m_check(m_db.gridfs_download_file(face::DStringArg(),
                                                      optional_arg(_bucket),
                                                      _id,
                                                      _path),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "gridfs_download_file");
         });
 }
 
-DResult<void> mongo_connection::gridfs_delete(
+DResult<void> DMongoConnection::gridfs_delete(
     const std::string& _id,
     const std::string& _bucket
 )
@@ -2946,15 +2946,15 @@ DResult<void> mongo_connection::gridfs_delete(
                 return clean;
             }
 
-            return m_check(m_db.gridfs_delete(face::string_arg(),
+            return m_check(m_db.gridfs_delete(face::DStringArg(),
                                               optional_arg(_bucket),
                                               _id),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "gridfs_delete");
         });
 }
 
-DResult<std::optional<std::string>> mongo_connection::gridfs_find_id(
+DResult<std::optional<std::string>> DMongoConnection::gridfs_find_id(
     const std::string& _filename,
     const std::string& _bucket
 )
@@ -2974,7 +2974,7 @@ DResult<std::optional<std::string>> mongo_connection::gridfs_find_id(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.gridfs_find_id(face::string_arg(),
+            const int result = m_db.gridfs_find_id(face::DStringArg(),
                                                    optional_arg(_bucket),
                                                    _filename,
                                                    id);
@@ -2986,7 +2986,7 @@ DResult<std::optional<std::string>> mongo_connection::gridfs_find_id(
             }
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "gridfs_find_id");
+                m_check(result, DFailureKind::query, "gridfs_find_id");
 
             if (!done)
             {
@@ -2997,7 +2997,7 @@ DResult<std::optional<std::string>> mongo_connection::gridfs_find_id(
         });
 }
 
-DResult<buffered_result_set> mongo_connection::gridfs_find(
+DResult<DBufferedResultSet> DMongoConnection::gridfs_find(
     const std::string& _filter,
     const std::string& _options,
     const std::string& _bucket
@@ -3005,9 +3005,9 @@ DResult<buffered_result_set> mongo_connection::gridfs_find(
 {
     return this->run_guarded(
         [this, &_filter, &_options, &_bucket]()
-            -> DResult<buffered_result_set>
+            -> DResult<DBufferedResultSet>
         {
-            face::rows found;
+            face::DRows found;
 
             DResult<void> clean = refuse_nuls("gridfs_find",
                                               _filter, "the filter",
@@ -3021,12 +3021,12 @@ DResult<buffered_result_set> mongo_connection::gridfs_find(
             }
 
             DResult<void> done =
-                m_check(m_db.gridfs_find(face::string_arg(),
+                m_check(m_db.gridfs_find(face::DStringArg(),
                                          optional_arg(_bucket),
                                          optional_arg(_filter),
                                          optional_arg(_options),
                                          found),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "gridfs_find");
 
             if (!done)
@@ -3034,12 +3034,12 @@ DResult<buffered_result_set> mongo_connection::gridfs_find(
                 return internal::fail(std::move(done.error()));
             }
 
-            return buffered_result_set(std::move(found));
+            return DBufferedResultSet(std::move(found));
         });
 }
 
 // 6.4.1.6  Upkeep
-DResult<re_std::int64_t> mongo_connection::get_collection_size(
+DResult<re_std::int64_t> DMongoConnection::get_collection_size(
     const std::string& _collection
 ) const
 {
@@ -3058,10 +3058,10 @@ DResult<re_std::int64_t> mongo_connection::get_collection_size(
             }
 
             DResult<void> done =
-                m_check(m_db.collection_size(face::string_arg(),
+                m_check(m_db.collection_size(face::DStringArg(),
                                              _collection,
                                              bytes),
-                        failure_kind::query,
+                        DFailureKind::query,
                         "get_collection_size");
 
             if (!done)
@@ -3073,7 +3073,7 @@ DResult<re_std::int64_t> mongo_connection::get_collection_size(
         });
 }
 
-DResult<re_std::int64_t> mongo_connection::get_database_size() const
+DResult<re_std::int64_t> DMongoConnection::get_database_size() const
 {
     return this->ask_guarded(
         [this]() -> DResult<re_std::int64_t>
@@ -3081,8 +3081,8 @@ DResult<re_std::int64_t> mongo_connection::get_database_size() const
             re_std::int64_t bytes = 0;
 
             DResult<void> done =
-                m_check(m_db.database_size(face::string_arg(), bytes),
-                        failure_kind::query,
+                m_check(m_db.database_size(face::DStringArg(), bytes),
+                        DFailureKind::query,
                         "get_database_size");
 
             if (!done)
@@ -3094,7 +3094,7 @@ DResult<re_std::int64_t> mongo_connection::get_database_size() const
         });
 }
 
-DResult<void> mongo_connection::compact(
+DResult<void> DMongoConnection::compact(
     const std::string& _collection
 )
 {
@@ -3110,21 +3110,21 @@ DResult<void> mongo_connection::compact(
                 return clean;
             }
 
-            return m_check(m_db.compact(face::string_arg(), _collection),
-                           failure_kind::query,
+            return m_check(m_db.compact(face::DStringArg(), _collection),
+                           DFailureKind::query,
                            "compact");
         });
 }
 
-DResult<mongo_validation> mongo_connection::validate(
+DResult<DMongoValidation> DMongoConnection::validate(
     const std::string& _collection,
     bool               _full
 ) const
 {
     return this->ask_guarded(
-        [this, &_collection, _full]() -> DResult<mongo_validation>
+        [this, &_collection, _full]() -> DResult<DMongoValidation>
         {
-            mongo_validation found;
+            DMongoValidation found;
 
             DResult<void> clean = refuse_nuls("validate",
                                               _collection, "the collection");
@@ -3137,14 +3137,14 @@ DResult<mongo_validation> mongo_connection::validate(
 
             DResult<void> done =
                 m_check(m_db.validate(
-                            face::string_arg(),
+                            face::DStringArg(),
                             _collection,
                             (_full)
                                 ? static_cast<unsigned>(D_MONGODB_VALIDATE_FULL)
                                 : 0u,
-                            found.valid,
-                            found.report),
-                        failure_kind::query,
+                            found.m_valid,
+                            found.m_report),
+                        DFailureKind::query,
                         "validate");
 
             if (!done)
@@ -3158,10 +3158,10 @@ DResult<mongo_validation> mongo_connection::validate(
 
 // 6.4.1.7  Settings
 /*
-mongo_connection::set_read_concern
+DMongoConnection::set_read_concern
   "" is the layer's NULL: the deployment's own default.
 */
-DResult<void> mongo_connection::set_read_concern(
+DResult<void> DMongoConnection::set_read_concern(
     const std::string& _concern
 )
 {
@@ -3178,20 +3178,20 @@ DResult<void> mongo_connection::set_read_concern(
             }
 
             return m_check(m_db.set_read_concern(optional_arg(_concern)),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "set_read_concern");
         });
 }
 
-DResult<void> mongo_connection::set_read_concern(
-    mongo_read_concern _level
+DResult<void> DMongoConnection::set_read_concern(
+    DMongoReadConcern _level
 )
 {
     return set_read_concern(std::string("{\"level\": \"") +
                             read_concern_name(_level) + "\"}");
 }
 
-DResult<std::string> mongo_connection::get_read_concern() const
+DResult<std::string> DMongoConnection::get_read_concern() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::string>
@@ -3199,7 +3199,7 @@ DResult<std::string> mongo_connection::get_read_concern() const
             std::string concern;
 
             DResult<void> done = m_check(m_db.get_read_concern(concern),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "get_read_concern");
 
             if (!done)
@@ -3211,7 +3211,7 @@ DResult<std::string> mongo_connection::get_read_concern() const
         });
 }
 
-DResult<void> mongo_connection::set_write_concern(
+DResult<void> DMongoConnection::set_write_concern(
     const std::string& _concern
 )
 {
@@ -3228,21 +3228,21 @@ DResult<void> mongo_connection::set_write_concern(
             }
 
             return m_check(m_db.set_write_concern(optional_arg(_concern)),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "set_write_concern");
         });
 }
 
-DResult<void> mongo_connection::set_write_concern(
-    mongo_write_concern _concern
+DResult<void> DMongoConnection::set_write_concern(
+    DMongoWriteConcern _concern
 )
 {
-    return set_write_concern((_concern == mongo_write_concern::majority)
+    return set_write_concern((_concern == DMongoWriteConcern::majority)
                                  ? std::string("{\"w\": \"majority\"}")
                                  : std::string("{\"w\": 1}"));
 }
 
-DResult<std::string> mongo_connection::get_write_concern() const
+DResult<std::string> DMongoConnection::get_write_concern() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::string>
@@ -3250,7 +3250,7 @@ DResult<std::string> mongo_connection::get_write_concern() const
             std::string concern;
 
             DResult<void> done = m_check(m_db.get_write_concern(concern),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "get_write_concern");
 
             if (!done)
@@ -3262,7 +3262,7 @@ DResult<std::string> mongo_connection::get_write_concern() const
         });
 }
 
-DResult<void> mongo_connection::set_read_preference(
+DResult<void> DMongoConnection::set_read_preference(
     const std::string& _preference
 )
 {
@@ -3279,20 +3279,20 @@ DResult<void> mongo_connection::set_read_preference(
             }
 
             return m_check(m_db.set_read_preference(optional_arg(_preference)),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "set_read_preference");
         });
 }
 
-DResult<void> mongo_connection::set_read_preference(
-    mongo_read_preference _mode
+DResult<void> DMongoConnection::set_read_preference(
+    DMongoReadPreference _mode
 )
 {
     return set_read_preference(std::string("{\"mode\": \"") +
                                read_preference_name(_mode) + "\"}");
 }
 
-DResult<std::string> mongo_connection::get_read_preference() const
+DResult<std::string> DMongoConnection::get_read_preference() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::string>
@@ -3300,7 +3300,7 @@ DResult<std::string> mongo_connection::get_read_preference() const
             std::string preference;
 
             DResult<void> done = m_check(m_db.get_read_preference(preference),
-                                         failure_kind::query,
+                                         DFailureKind::query,
                                          "get_read_preference");
 
             if (!done)
@@ -3312,8 +3312,8 @@ DResult<std::string> mongo_connection::get_read_preference() const
         });
 }
 
-DResult<void> mongo_connection::set_document_format(
-    mongo_document_format _format
+DResult<void> DMongoConnection::set_document_format(
+    DMongoDocumentFormat _format
 )
 {
     return this->run_guarded(
@@ -3323,17 +3323,17 @@ DResult<void> mongo_connection::set_document_format(
                 static_cast<enum dj_mongodb_document_format>(_format);
 
             return m_check(m_db.set_document_format(format),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "set_document_format");
         });
 }
 
-mongo_document_format mongo_connection::get_document_format() const noexcept
+DMongoDocumentFormat DMongoConnection::get_document_format() const noexcept
 {
-    return static_cast<mongo_document_format>(m_db.get_document_format());
+    return static_cast<DMongoDocumentFormat>(m_db.get_document_format());
 }
 
-DResult<void> mongo_connection::set_max_time_ms(
+DResult<void> DMongoConnection::set_max_time_ms(
     re_std::int64_t _milliseconds
 )
 {
@@ -3341,23 +3341,23 @@ DResult<void> mongo_connection::set_max_time_ms(
         [this, _milliseconds]() -> DResult<void>
         {
             return m_check(m_db.set_max_time_ms(_milliseconds),
-                           failure_kind::query,
+                           DFailureKind::query,
                            "set_max_time_ms");
         });
 }
 
-re_std::int64_t mongo_connection::get_max_time_ms() const noexcept
+re_std::int64_t DMongoConnection::get_max_time_ms() const noexcept
 {
     return m_db.get_max_time_ms();
 }
 
 // 6.4.1.8  The server, the driver and errors
-unsigned long mongo_connection::server_version_number() const noexcept
+unsigned long DMongoConnection::server_version_number() const noexcept
 {
     return m_db.server_version_number();
 }
 
-bool mongo_connection::server_at_least(
+bool DMongoConnection::server_at_least(
     unsigned _major,
     unsigned _minor,
     unsigned _patch
@@ -3366,17 +3366,17 @@ bool mongo_connection::server_at_least(
     return m_db.server_at_least(_major, _minor, _patch);
 }
 
-int mongo_connection::server_wire_version() const noexcept
+int DMongoConnection::server_wire_version() const noexcept
 {
     return m_db.server_wire_version();
 }
 
-mongo_topology mongo_connection::get_server_topology() const noexcept
+DMongoTopology DMongoConnection::get_server_topology() const noexcept
 {
-    return static_cast<mongo_topology>(m_db.server_topology());
+    return static_cast<DMongoTopology>(m_db.server_topology());
 }
 
-std::string mongo_connection::get_replica_set_name() const
+std::string DMongoConnection::get_replica_set_name() const
 {
     const char* const name = m_db.server_replica_set();
 
@@ -3384,82 +3384,82 @@ std::string mongo_connection::get_replica_set_name() const
                   : "";
 }
 
-bool mongo_connection::supports_transactions() const noexcept
+bool DMongoConnection::supports_transactions() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_TRANSACTIONS);
 }
 
-bool mongo_connection::supports_change_streams() const noexcept
+bool DMongoConnection::supports_change_streams() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_CHANGE_STREAMS);
 }
 
-bool mongo_connection::supports_time_series() const noexcept
+bool DMongoConnection::supports_time_series() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_TIME_SERIES);
 }
 
-bool mongo_connection::supports_clustered_collections() const noexcept
+bool DMongoConnection::supports_clustered_collections() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_CLUSTERED);
 }
 
-bool mongo_connection::supports_stable_api() const noexcept
+bool DMongoConnection::supports_stable_api() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_STABLE_API);
 }
 
-bool mongo_connection::supports_snapshot_reads() const noexcept
+bool DMongoConnection::supports_snapshot_reads() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_SNAPSHOT_READS);
 }
 
-bool mongo_connection::supports_pre_post_images() const noexcept
+bool DMongoConnection::supports_pre_post_images() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_PRE_POST_IMAGES);
 }
 
-bool mongo_connection::supports_bulk_write() const noexcept
+bool DMongoConnection::supports_bulk_write() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_BULK_WRITE);
 }
 
-bool mongo_connection::supports_hidden_indexes() const noexcept
+bool DMongoConnection::supports_hidden_indexes() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_HIDDEN_INDEXES);
 }
 
-bool mongo_connection::supports_wildcard_indexes() const noexcept
+bool DMongoConnection::supports_wildcard_indexes() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_WILDCARD_INDEXES);
 }
 
-std::string mongo_connection::get_client_version()
+std::string DMongoConnection::get_client_version()
 {
-    return face::mongodb::client_version();
+    return face::DMongodb::client_version();
 }
 
-unsigned long mongo_connection::get_client_version_number() noexcept
+unsigned long DMongoConnection::get_client_version_number() noexcept
 {
-    return face::mongodb::client_version_number();
+    return face::DMongodb::client_version_number();
 }
 
-std::string mongo_connection::get_bson_version()
+std::string DMongoConnection::get_bson_version()
 {
-    return face::mongodb::bson_version();
+    return face::DMongodb::bson_version();
 }
 
-DResult<void> mongo_connection::set_log_level(
+DResult<void> DMongoConnection::set_log_level(
     int _level
 )
 {
-    const int result = face::mongodb::set_log_level(_level);
+    const int result = face::DMongodb::set_log_level(_level);
 
     // no handle holds the failure's words
     if (result != 0)
     {
-        return internal::fail(mongodb_layer::fail(nullptr,
-                                                  failure_kind::query,
+        return internal::fail(DMongodbLayer::fail(nullptr,
+                                                  DFailureKind::query,
                                                   "set_log_level",
                                                   result));
     }
@@ -3467,12 +3467,12 @@ DResult<void> mongo_connection::set_log_level(
     return DResult<void>();
 }
 
-int mongo_connection::get_log_level() noexcept
+int DMongoConnection::get_log_level() noexcept
 {
-    return face::mongodb::get_log_level();
+    return face::DMongodb::get_log_level();
 }
 
-std::string mongo_connection::get_error_name() const
+std::string DMongoConnection::get_error_name() const
 {
     const char* const name = m_db.error_name();
 
@@ -3480,7 +3480,7 @@ std::string mongo_connection::get_error_name() const
                   : "";
 }
 
-DResult<bool> mongo_connection::has_error_label(
+DResult<bool> DMongoConnection::has_error_label(
     const std::string& _label
 ) const
 {
@@ -3498,10 +3498,10 @@ DResult<bool> mongo_connection::has_error_label(
 }
 
 /*
-mongo_connection::get_error_reply
+DMongoConnection::get_error_reply
   No reply, or no handle, is nothing; only memory running out is a failure.
 */
-DResult<std::optional<std::string>> mongo_connection::get_error_reply() const
+DResult<std::optional<std::string>> DMongoConnection::get_error_reply() const
 {
     std::string reply;
     const int   result = m_db.error_reply(reply);
@@ -3515,7 +3515,7 @@ DResult<std::optional<std::string>> mongo_connection::get_error_reply() const
     }
 
     DResult<void> read = m_check(result,
-                                 failure_kind::query,
+                                 DFailureKind::query,
                                  "get_error_reply");
 
     if (!read)
@@ -3527,7 +3527,7 @@ DResult<std::optional<std::string>> mongo_connection::get_error_reply() const
 }
 
 DResult<std::optional<std::string>>
-mongo_connection::get_last_inserted_id() const
+DMongoConnection::get_last_inserted_id() const
 {
     return this->ask_guarded(
         [this]() -> DResult<std::optional<std::string>>
@@ -3542,7 +3542,7 @@ mongo_connection::get_last_inserted_id() const
             }
 
             DResult<void> done =
-                m_check(result, failure_kind::query, "get_last_inserted_id");
+                m_check(result, DFailureKind::query, "get_last_inserted_id");
 
             if (!done)
             {
@@ -3553,71 +3553,71 @@ mongo_connection::get_last_inserted_id() const
         });
 }
 
-void* mongo_connection::get_native_client() const noexcept
+void* DMongoConnection::get_native_client() const noexcept
 {
     return m_db.native();
 }
 
 /*
-mongo_connection::get_mongo_config
+DMongoConnection::get_mongo_config
   base is the connection's generic configuration, which connect(config) and
 use_database change; the copy kept here is only what was last set or
 connected with.
 */
-mongo_connect_config mongo_connection::get_mongo_config() const
+DMongoConnectConfig DMongoConnection::get_mongo_config() const
 {
-    mongo_connect_config config = m_mongo_config;
+    DMongoConnectConfig config = m_mongo_config;
 
-    config.base = this->m_config;
+    config.m_base = this->m_config;
 
     return config;
 }
 
-void mongo_connection::set_mongo_config(
-    const mongo_connect_config& _config
+void DMongoConnection::set_mongo_config(
+    const DMongoConnectConfig& _config
 )
 {
     m_mongo_config = _config;
-    this->m_config = _config.base;
+    this->m_config = _config.m_base;
 
     return;
 }
 
-face::mongodb& mongo_connection::get_face() noexcept
+face::DMongodb& DMongoConnection::get_face() noexcept
 {
     return m_db;
 }
 
-const face::mongodb& mongo_connection::get_face() const noexcept
+const face::DMongodb& DMongoConnection::get_face() const noexcept
 {
     return m_db;
 }
 
 // hooks
 /*
-mongo_connection::connect_impl
+DMongoConnection::connect_impl
   The handle is made in a face of its own - from the configuration, or
 over the client adopt() handed in - and the object takes it only once it
 is open, so that a failure leaves the old state and the new handle closed.
 The current database, which a connection string may name, is the
 configuration's from then on.
 */
-DResult<void> mongo_connection::connect_impl()
+DResult<void> DMongoConnection::connect_impl()
 {
-    face::mongodb opened;
+    face::DMongodb opened;
 
-    m_mongo_config.base = this->m_config;
+    m_mongo_config.m_base = this->m_config;
 
     // a client of the program's, or the configuration's
     if (m_adopting.has_value())
     {
-        const int result = opened.adopt(m_adopting->native,
-                                        m_adopting->owned);
+        const int result = opened.adopt(m_adopting->m_native,
+                                        m_adopting->m_owned);
 
         if (result != 0)
         {
-            return internal::fail(mongodb_layer::fail(nullptr,
-                                                      failure_kind::connection,
+            return internal::fail(DMongodbLayer::fail(nullptr,
+                                                      DFailureKind::connection,
                                                       "adopt",
                                                       result));
         }
@@ -3638,7 +3638,7 @@ DResult<void> mongo_connection::connect_impl()
     if ( (opened.current_database(current) == 0) &&
          (!current.empty()) )
     {
-        this->m_config.database = current;
+        this->m_config.m_database = current;
     }
 
     m_db = std::move(opened);
@@ -3646,36 +3646,36 @@ DResult<void> mongo_connection::connect_impl()
     return DResult<void>();
 }
 
-void mongo_connection::disconnect_impl() noexcept
+void DMongoConnection::disconnect_impl() noexcept
 {
     (void)m_db.close();
 
     return;
 }
 
-bool mongo_connection::is_connected_impl() const noexcept
+bool DMongoConnection::is_connected_impl() const noexcept
 {
     return m_db.is_open();
 }
 
 /*
-mongo_connection::ping_impl
+DMongoConnection::ping_impl
   A ping is a round trip that changes nothing a caller can see, and the
 face's is not const, so the face is reached through const_cast.
 */
-bool mongo_connection::ping_impl() const noexcept
+bool DMongoConnection::ping_impl() const noexcept
 {
-    return (const_cast<face::mongodb&>(m_db).ping() == 0);
+    return (const_cast<face::DMongodb&>(m_db).ping() == 0);
 }
 
-DResult<face::rows> mongo_connection::execute_query_impl(
+DResult<face::DRows> DMongoConnection::execute_query_impl(
     const std::string& _command
 )
 {
-    face::rows    found;
-    DResult<void> ran =
-        m_check(m_db.query_rows(face::string_arg(), found, _command),
-                failure_kind::query,
+    face::DRows    found;
+    DResult<void>  ran =
+        m_check(m_db.query_rows(face::DStringArg(), found, _command),
+                DFailureKind::query,
                 "execute_query");
 
     // the documents, once the command ran
@@ -3687,14 +3687,14 @@ DResult<face::rows> mongo_connection::execute_query_impl(
     return found;
 }
 
-DResult<re_std::int64_t> mongo_connection::execute_update_impl(
+DResult<re_std::int64_t> DMongoConnection::execute_update_impl(
     const std::string& _command
 )
 {
     re_std::int64_t changes = 0;
     DResult<void>   ran     =
-        m_check(m_db.exec_changes(face::string_arg(), changes, _command),
-                failure_kind::query,
+        m_check(m_db.exec_changes(face::DStringArg(), changes, _command),
+                DFailureKind::query,
                 "execute_update");
 
     // what it wrote, once it ran
@@ -3706,7 +3706,7 @@ DResult<re_std::int64_t> mongo_connection::execute_update_impl(
     return changes;
 }
 
-std::string mongo_connection::get_server_version_impl() const
+std::string DMongoConnection::get_server_version_impl() const
 {
     const char* const version = m_db.server_version();
 
@@ -3715,12 +3715,12 @@ std::string mongo_connection::get_server_version_impl() const
 }
 
 /*
-mongo_connection::get_last_insert_id_impl
+DMongoConnection::get_last_insert_id_impl
   An _id is any value, an ObjectId unless the document gave one; only an
 integer is a number, and get_last_inserted_id gives any as JSON. None yet
 answers 0, as the other vendors do.
 */
-DResult<re_std::int64_t> mongo_connection::get_last_insert_id_impl() const
+DResult<re_std::int64_t> DMongoConnection::get_last_insert_id_impl() const
 {
     std::string     id;
     re_std::int64_t number = 0;
@@ -3733,7 +3733,7 @@ DResult<re_std::int64_t> mongo_connection::get_last_insert_id_impl() const
     }
 
     DResult<void> read = m_check(result,
-                                 failure_kind::query,
+                                 DFailureKind::query,
                                  "get_last_insert_id");
 
     if (!read)
@@ -3744,7 +3744,7 @@ DResult<re_std::int64_t> mongo_connection::get_last_insert_id_impl() const
     // an integer, or an _id no number says
     if (!integer_id(id, number))
     {
-        return internal::fail(failure_kind::query,
+        return internal::fail(DFailureKind::query,
                               D_DB_MISMATCH,
                               "MongoDB get_last_insert_id: the _id, " + id +
                                   ", is no integer; get_last_inserted_id "
@@ -3754,44 +3754,44 @@ DResult<re_std::int64_t> mongo_connection::get_last_insert_id_impl() const
     return number;
 }
 
-DResult<void> mongo_connection::begin_transaction_impl()
+DResult<void> DMongoConnection::begin_transaction_impl()
 {
     return m_check(m_db.begin_transaction(),
-                   failure_kind::transaction,
+                   DFailureKind::transaction,
                    "begin_transaction");
 }
 
-DResult<void> mongo_connection::commit_impl()
+DResult<void> DMongoConnection::commit_impl()
 {
-    return m_check(m_db.commit(), failure_kind::transaction, "commit");
+    return m_check(m_db.commit(), DFailureKind::transaction, "commit");
 }
 
-DResult<void> mongo_connection::rollback_impl()
+DResult<void> DMongoConnection::rollback_impl()
 {
-    return m_check(m_db.rollback(), failure_kind::transaction, "rollback");
+    return m_check(m_db.rollback(), DFailureKind::transaction, "rollback");
 }
 
-bool mongo_connection::in_transaction_impl() const noexcept
+bool DMongoConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
-struct ::dj_mongodb* mongo_connection::native_handle_impl() const noexcept
+struct ::dj_mongodb* DMongoConnection::native_handle_impl() const noexcept
 {
     return m_db.handle();
 }
 
 // private
-DResult<void> mongo_connection::m_check(
+DResult<void> DMongoConnection::m_check(
     int          _result,
-    failure_kind _kind,
+    DFailureKind _kind,
     const char*  _operation
 ) const
 {
     // only a failure is one
     if (_result != 0)
     {
-        return internal::fail(mongodb_layer::fail(m_db.handle(),
+        return internal::fail(DMongodbLayer::fail(m_db.handle(),
                                                   _kind,
                                                   _operation,
                                                   _result));
@@ -3800,14 +3800,14 @@ DResult<void> mongo_connection::m_check(
     return DResult<void>();
 }
 
-void mongo_connection::m_wrote() noexcept
+void DMongoConnection::m_wrote() noexcept
 {
     this->record_changes(m_db.changes());
 
     return;
 }
 
-bool mongo_connection::m_supports(
+bool DMongoConnection::m_supports(
     dj_mongodb_feature _feature
 ) const noexcept
 {
@@ -3815,12 +3815,12 @@ bool mongo_connection::m_supports(
 }
 
 /*
-mongo_connection::m_document
+DMongoConnection::m_document
   A document is text in JSON's formats and bytes in BSON's; either is the
 std::string's bytes.
 */
-std::optional<std::string> mongo_connection::m_document(
-    const face::rows& _rows
+std::optional<std::string> DMongoConnection::m_document(
+    const face::DRows& _rows
 )
 {
     const struct dj_db_value* const cell =
@@ -3843,14 +3843,14 @@ std::optional<std::string> mongo_connection::m_document(
 }
 
 /*
-mongo_connection::m_modified
+DMongoConnection::m_modified
   A find-and-modify's no document is the layer's D_DB_NOT_FOUND, its write
 made all the same.
 */
-DResult<std::optional<std::string>> mongo_connection::m_modified(
-    int               _result,
-    const face::rows& _found,
-    const char*       _operation
+DResult<std::optional<std::string>> DMongoConnection::m_modified(
+    int                _result,
+    const face::DRows& _found,
+    const char*        _operation
 )
 {
     m_wrote();
@@ -3861,7 +3861,7 @@ DResult<std::optional<std::string>> mongo_connection::m_modified(
         return std::optional<std::string>();
     }
 
-    DResult<void> wrote = m_check(_result, failure_kind::query, _operation);
+    DResult<void> wrote = m_check(_result, DFailureKind::query, _operation);
 
     if (!wrote)
     {
@@ -3871,32 +3871,32 @@ DResult<std::optional<std::string>> mongo_connection::m_modified(
     return m_document(_found);
 }
 
-std::unique_ptr<mongo_cursor> mongo_connection::m_cursor(
-    face::mongodb_cursor&& _opened
+std::unique_ptr<DMongoCursor> DMongoConnection::m_cursor(
+    face::DMongodbCursor&& _opened
 )
 {
-    return std::unique_ptr<mongo_cursor>(
-        new mongo_cursor(this->share_session(),
+    return std::unique_ptr<DMongoCursor>(
+        new DMongoCursor(this->share_session(),
                          m_db.handle(),
                          std::move(_opened)));
 }
 
-std::unique_ptr<mongo_change_stream> mongo_connection::m_stream(
-    face::mongodb_change_stream&& _opened
+std::unique_ptr<DMongoChangeStream> DMongoConnection::m_stream(
+    face::DMongodbChangeStream&& _opened
 )
 {
-    return std::unique_ptr<mongo_change_stream>(
-        new mongo_change_stream(this->share_session(),
-                                m_db.handle(),
-                                std::move(_opened)));
+    return std::unique_ptr<DMongoChangeStream>(
+        new DMongoChangeStream(this->share_session(),
+                               m_db.handle(),
+                               std::move(_opened)));
 }
 
 /*
-mongo_connection::m_connect
+DMongoConnection::m_connect
   The settings point into texts kept beside them, alive through the call.
 */
-DResult<void> mongo_connection::m_connect(
-    face::mongodb& _opened
+DResult<void> DMongoConnection::m_connect(
+    face::DMongodb& _opened
 )
 {
     struct dj_mongodb_options options = { nullptr, nullptr, nullptr, nullptr,
@@ -3907,7 +3907,7 @@ DResult<void> mongo_connection::m_connect(
     // where, then the settings, each the driver reads whole
     if (ready)
     {
-        ready = fill_base_settings(m_mongo_config.base, settings);
+        ready = fill_base_settings(m_mongo_config.m_base, settings);
     }
 
     if (ready)
@@ -3922,17 +3922,17 @@ DResult<void> mongo_connection::m_connect(
         return ready;
     }
 
-    face::text reason;
-    const int  result = _opened.connect_with(&options,
-                                             settings.data(),
-                                             settings.size(),
-                                             reason);
+    face::DText reason;
+    const int   result = _opened.connect_with(&options,
+                                              settings.data(),
+                                              settings.size(),
+                                              reason);
 
     // a failure, in the words of whoever refused it
     if (result != 0)
     {
         return internal::fail(
-            failure_kind::connection,
+            DFailureKind::connection,
             result,
             std::string("MongoDB connect: ") +
                 ( (reason.is_null()) ? d_mongodb_result_message(result)

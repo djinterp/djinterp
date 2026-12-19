@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -73,7 +73,7 @@ int main()
     D_DB_RUN(tests_vendor_traits_get_info);
     D_DB_RUN(tests_vendor_traits_make_default_config);
 
-    // - result_set -------------------------------------------------------
+    // - DResultSet -------------------------------------------------------
     D_DB_RUN(tests_result_set_navigation);
     D_DB_RUN(tests_result_set_absolute_sfinae);
     D_DB_RUN(tests_result_set_metadata);
@@ -116,7 +116,7 @@ int main()
     D_DB_RUN(tests_connection_move);
     D_DB_RUN(tests_connection_absent_sfinae);
 
-    // - connection_pool / pooled_connection ------------------------------
+    // - DConnectionPool / DPooledConnection ------------------------------
     D_DB_RUN(tests_pool_construction_preallocate);
     D_DB_RUN(tests_pool_acquire_from_idle);
     D_DB_RUN(tests_pool_acquire_create_new);

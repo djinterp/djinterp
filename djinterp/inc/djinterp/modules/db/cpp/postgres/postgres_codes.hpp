@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                               postgres_codes.hpp
 *
-* The values of postgres.hpp's enums, as #defines: pg_oid. Each value is defined
+* The values of postgres.hpp's enums, as #defines: DPgOid. Each value is defined
 * and commented here and nowhere else: postgres.hpp's enums take their values
 * from these names. This file includes nothing and defines nothing but these
 * names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  pg_oid
+1.  DPgOid
     ------
     1.  D_PG_OID_BOOL_V
     2.  D_PG_OID_BYTEA_V
@@ -108,9 +108,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  pg_oid
+// 1.  DPgOid
 //==============================================================================
-// pg_oid's values (postgres.hpp, 1.1.1). The OIDs PostgreSQL's catalog
+// DPgOid's values (postgres.hpp, 1.1.1). The OIDs PostgreSQL's catalog
 // (pg_type) fixes for its built-in types, as the protocol's RowDescription and
 // ParameterDescription carry them.
 

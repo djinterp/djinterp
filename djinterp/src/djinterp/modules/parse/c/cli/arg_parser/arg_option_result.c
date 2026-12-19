@@ -214,7 +214,7 @@ d_arg_option_is_nonpositional(
  */
 D_STATIC
 int
-d_arg_internal_option_base_type_name(
+d_internal_option_base_type_name(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )
@@ -249,7 +249,7 @@ d_arg_internal_option_base_type_name(
  */
 D_STATIC
 int
-d_arg_internal_option_describe_one(
+d_internal_option_describe_one(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -290,8 +290,8 @@ d_arg_option_type_name(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int status = d_arg_internal_option_base_type_name(_option,
-                                                      _out);
+    int status = d_internal_option_base_type_name(_option,
+                                                  _out);
 
     // each validator's description
     for (size_t index = 0u;
@@ -299,7 +299,7 @@ d_arg_option_type_name(
            (index < _option->validators.count) );
          ++index)
     {
-        status = d_arg_internal_option_describe_one(
+        status = d_internal_option_describe_one(
                      &_option->validators.items[index],
                      _out);
     }
@@ -355,7 +355,7 @@ d_arg_option_is_given(
  */
 D_STATIC
 const struct dj_pack_text*
-d_arg_internal_option_view(
+d_internal_option_view(
     const struct dj_arg_text_list* _list,
     size_t*                        _count
 )
@@ -383,10 +383,10 @@ d_arg_option_results(
 {
     const struct dj_arg_text_list empty = D_ARG_LIST_INIT;
 
-    return d_arg_internal_option_view((_option != NULL)
-                                      ? &_option->results
-                                      : &empty,
-                                      _count);
+    return d_internal_option_view((_option != NULL)
+                                  ? &_option->results
+                                  : &empty,
+                                  _count);
 }
 
 /*
@@ -405,11 +405,11 @@ d_arg_option_values(
     {
         const struct dj_arg_text_list empty = D_ARG_LIST_INIT;
 
-        return d_arg_internal_option_view(&empty,
-                                          _count);
+        return d_internal_option_view(&empty,
+                                      _count);
     }
 
-    return d_arg_internal_option_view(
+    return d_internal_option_view(
                ( (_option->state >= (int)D_ARG_OPTION_STATE_REDUCED) &&
                  (_option->processed.count > 0u) )
                ? &_option->processed
@@ -446,7 +446,7 @@ d_arg_option_callback_run(
  */
 D_STATIC
 int
-d_arg_internal_option_checked(
+d_internal_option_checked(
     const struct dj_arg_option* _option,
     int                         _status
 )
@@ -470,7 +470,7 @@ d_arg_internal_option_checked(
  */
 D_STATIC
 int
-d_arg_internal_option_convert_failed(
+d_internal_option_convert_failed(
     const struct dj_arg_option* _option
 )
 {
@@ -510,7 +510,7 @@ d_arg_internal_option_convert_failed(
  */
 D_STATIC
 int
-d_arg_internal_option_refused(
+d_internal_option_refused(
     const struct dj_arg_option* _option,
     int                         _status,
     const struct dj_arg_buffer* _reason
@@ -529,7 +529,7 @@ d_arg_internal_option_refused(
     // CLI11's own words for a conversion
     if (_status == D_ARG_ERROR_CONVERSION)
     {
-        return d_arg_internal_option_convert_failed(_option);
+        return d_internal_option_convert_failed(_option);
     }
 
     return d_arg_internal_fail(NULL,
@@ -548,7 +548,7 @@ d_arg_internal_option_refused(
  */
 D_STATIC
 bool
-d_arg_internal_option_has_callback(
+d_internal_option_has_callback(
     const struct dj_arg_option* _option
 )
 {
@@ -571,7 +571,7 @@ d_arg_internal_option_has_callback(
  */
 D_STATIC
 int
-d_arg_internal_option_invoke(
+d_internal_option_invoke(
     struct dj_arg_option*          _option,
     const struct dj_arg_text_list* _values,
     struct dj_arg_buffer*          _reason
@@ -623,7 +623,7 @@ d_arg_internal_option_invoke(
  */
 D_STATIC
 int
-d_arg_internal_option_call_back(
+d_internal_option_call_back(
     struct dj_arg_option* _option,
     bool                  _forced
 )
@@ -635,7 +635,7 @@ d_arg_internal_option_call_back(
 
     // nothing to hand on, or nowhere to hand it
     if ( (values->count == 0u) ||
-         (!d_arg_internal_option_has_callback(_option)) )
+         (!d_internal_option_has_callback(_option)) )
     {
         return D_ARG_OK;
     }
@@ -647,9 +647,9 @@ d_arg_internal_option_call_back(
     d_arg_internal_watch_begin(&watch,
                                d_arg_internal_parser_of(_option));
 
-    int        status   = d_arg_internal_option_invoke(_option,
-                                                       values,
-                                                       &reason);
+    int        status   = d_internal_option_invoke(_option,
+                                                   values,
+                                                   &reason);
     const bool recorded = d_arg_internal_watch_end(&watch,
                                                    status);
 
@@ -664,9 +664,9 @@ d_arg_internal_option_call_back(
     if ( (status != D_ARG_OK) &&
          (!recorded) )
     {
-        status = d_arg_internal_option_refused(_option,
-                                               status,
-                                               &reason);
+        status = d_internal_option_refused(_option,
+                                           status,
+                                           &reason);
     }
 
     d_arg_buffer_release(&reason);
@@ -723,8 +723,8 @@ d_arg_option_run_callback(
 
     _option->state = (int)D_ARG_OPTION_STATE_CALLBACK_RUN;
 
-    return d_arg_internal_option_call_back(_option,
-                                           forced);
+    return d_internal_option_call_back(_option,
+                                       forced);
 }
 
 /**
@@ -740,7 +740,7 @@ d_arg_option_run_callback(
  */
 D_STATIC
 int
-d_arg_internal_option_reduce_over(
+d_internal_option_reduce_over(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list
 )
@@ -784,7 +784,7 @@ d_arg_internal_option_reduced(
           (_option->processed.count == 0u) )
         ? &_option->results
         : &_option->processed;
-    int status = d_arg_internal_option_checked(
+    int status = d_internal_option_checked(
                      _option,
                      d_arg_internal_text_append(_out,
                                                 source,
@@ -807,8 +807,8 @@ d_arg_internal_option_reduced(
 
     return ( (status == D_ARG_OK) &&
              (_out->count > 0u) )
-           ? d_arg_internal_option_reduce_over(_option,
-                                               _out)
+           ? d_internal_option_reduce_over(_option,
+                                           _out)
            : status;
 }
 
@@ -827,7 +827,7 @@ d_arg_internal_option_reduced(
  */
 D_STATIC
 int
-d_arg_internal_option_as_default(
+d_internal_option_as_default(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _values
 )
@@ -847,8 +847,8 @@ d_arg_internal_option_as_default(
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_option_reduce_over(_option,
-                                               _values)
+           ? d_internal_option_reduce_over(_option,
+                                           _values)
            : status;
 }
 
@@ -864,7 +864,7 @@ d_arg_internal_option_as_default(
  */
 D_STATIC
 int
-d_arg_internal_option_as_fresh(
+d_internal_option_as_fresh(
     struct dj_arg_option* _option
 )
 {
@@ -880,12 +880,12 @@ d_arg_internal_option_as_fresh(
     else if ( (_option->default_text != NULL) &&
               (_option->default_text[0] != '\0') )
     {
-        status = d_arg_internal_option_as_default(_option,
-                                                  &values);
+        status = d_internal_option_as_default(_option,
+                                              &values);
     }
     else
     {
-        status = d_arg_internal_option_checked(
+        status = d_internal_option_checked(
                      _option,
                      d_arg_internal_text_push(&values,
                                               d_arg_internal_span("",
@@ -919,7 +919,7 @@ d_arg_internal_option_as_fresh(
  */
 D_STATIC
 int
-d_arg_internal_option_as_settled(
+d_internal_option_as_settled(
     struct dj_arg_option* _option
 )
 {
@@ -930,7 +930,7 @@ d_arg_internal_option_as_settled(
         return D_ARG_OK;
     }
 
-    return d_arg_internal_option_checked(
+    return d_internal_option_checked(
                _option,
                d_arg_internal_text_push(&_option->processed,
                                         d_arg_internal_span("",
@@ -946,11 +946,11 @@ d_arg_internal_option_as_settled(
  * @return D_ARG_OK, or the refusal, recorded.
  *
  * The values the policy kept, else those given, into the variable through
- * the type, a refusal reported as d_arg_internal_option_refused reports it.
+ * the type, a refusal reported as d_internal_option_refused reports it.
  */
 D_STATIC
 int
-d_arg_internal_option_convert_into(
+d_internal_option_convert_into(
     const struct dj_arg_option* _option,
     const struct dj_arg_type*   _type,
     void*                       _target
@@ -973,9 +973,9 @@ d_arg_internal_option_convert_into(
     // a refusal, reported
     if (status != D_ARG_OK)
     {
-        status = d_arg_internal_option_refused(_option,
-                                               status,
-                                               &reason);
+        status = d_internal_option_refused(_option,
+                                           status,
+                                           &reason);
     }
 
     d_arg_buffer_release(&reason);
@@ -1009,13 +1009,13 @@ d_arg_option_as(
                            ( (_option->results.count == 1u) &&
                              (_option->validators.count == 0u) ) );
     const int  status  = settled
-                         ? d_arg_internal_option_as_settled(_option)
-                         : d_arg_internal_option_as_fresh(_option);
+                         ? d_internal_option_as_settled(_option)
+                         : d_internal_option_as_fresh(_option);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_option_convert_into(_option,
-                                                _type,
-                                                _target)
+           ? d_internal_option_convert_into(_option,
+                                            _type,
+                                            _target)
            : status;
 }
 
@@ -1043,7 +1043,7 @@ d_arg_option_as(
  */
 D_STATIC
 int
-d_arg_internal_option_override(
+d_internal_option_override(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name,
     struct dj_pack_text         _input,
@@ -1101,7 +1101,7 @@ d_arg_internal_option_override(
  */
 D_STATIC
 int
-d_arg_internal_option_negated(
+d_internal_option_negated(
     intmax_t              _value,
     struct dj_arg_buffer* _out
 )
@@ -1141,7 +1141,7 @@ d_arg_internal_option_negated(
  */
 D_STATIC
 int
-d_arg_internal_option_invert(
+d_internal_option_invert(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _input,
     struct dj_arg_buffer*       _out
@@ -1166,8 +1166,8 @@ d_arg_internal_option_invert(
                                         (value == 1) ? "false" : "true");
     }
 
-    return d_arg_internal_option_negated(value,
-                                         _out);
+    return d_internal_option_negated(value,
+                                     _out);
 }
 
 /**
@@ -1183,7 +1183,7 @@ d_arg_internal_option_invert(
  */
 D_STATIC
 int
-d_arg_internal_option_flag_default(
+d_internal_option_flag_default(
     const struct dj_arg_option* _option,
     long                        _index,
     struct dj_arg_buffer*       _out
@@ -1216,7 +1216,7 @@ d_arg_internal_option_flag_default(
  */
 D_STATIC
 long
-d_arg_internal_option_flag_index(
+d_internal_option_flag_index(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -1244,7 +1244,7 @@ d_arg_internal_option_flag_index(
  */
 D_STATIC
 int
-d_arg_internal_option_flag_input(
+d_internal_option_flag_input(
     const struct dj_arg_option* _option,
     long                        _index,
     struct dj_pack_text         _input,
@@ -1257,9 +1257,9 @@ d_arg_internal_option_flag_input(
               d_arg_internal_text_of(_option->flag_values.items[_index]),
               "false")) )
     {
-        return d_arg_internal_option_invert(_option,
-                                            _input,
-                                            _out);
+        return d_internal_option_invert(_option,
+                                        _input,
+                                        _out);
     }
 
     return d_arg_buffer_append_text(_out,
@@ -1290,8 +1290,8 @@ d_arg_option_flag_value(
     const bool none   = ( (_input.length == 0u) ||
                           (d_arg_internal_equal_cstr(_input,
                                                      "{}")) );
-    const long index  = d_arg_internal_option_flag_index(_option,
-                                                         _name);
+    const long index  = d_internal_option_flag_index(_option,
+                                                     _name);
     bool       stands = false;
 
     // a flag that refuses overrides checks the input first
@@ -1299,11 +1299,11 @@ d_arg_option_flag_value(
          (d_arg_option_has_flag(_option,
                                 D_ARG_OPTION_DISABLE_FLAG_OVERRIDE)) )
     {
-        const int status = d_arg_internal_option_override(_option,
-                                                          _name,
-                                                          _input,
-                                                          index,
-                                                          &stands);
+        const int status = d_internal_option_override(_option,
+                                                      _name,
+                                                      _input,
+                                                      index,
+                                                      &stands);
 
         // refused, or standing as given
         if ( (status != D_ARG_OK) ||
@@ -1319,13 +1319,13 @@ d_arg_option_flag_value(
     // no input: the default the name gives
     if (none)
     {
-        return d_arg_internal_option_flag_default(_option,
-                                                  index,
-                                                  _out);
+        return d_internal_option_flag_default(_option,
+                                              index,
+                                              _out);
     }
 
-    return d_arg_internal_option_flag_input(_option,
-                                            index,
-                                            _input,
-                                            _out);
+    return d_internal_option_flag_input(_option,
+                                        index,
+                                        _input,
+                                        _out);
 }

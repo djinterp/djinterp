@@ -75,7 +75,7 @@ struct dj_tests_arg_smoke_hooks
  * An option's callback: notes its label and the first value it was given.
  */
 static int
-d_tests_arg_smoke_on_values(
+d_internal_smoke_on_values(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -110,7 +110,7 @@ d_tests_arg_smoke_on_values(
  * A flag's callback: notes its label.
  */
 static int
-d_tests_arg_smoke_on_flag(
+d_internal_smoke_on_flag(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -138,7 +138,7 @@ d_tests_arg_smoke_on_flag(
  * A command's callback: notes its label.
  */
 static int
-d_tests_arg_smoke_on_command(
+d_internal_smoke_on_command(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -167,7 +167,7 @@ d_tests_arg_smoke_on_command(
  * the parse ends the program, and 42 when the program goes on.
  */
 static int
-d_tests_arg_smoke_entry(
+d_internal_smoke_entry(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char**                _argv
@@ -196,7 +196,7 @@ d_tests_arg_smoke_entry(
  * was written to each output with what was expected.
  */
 static bool
-d_tests_arg_smoke_ended(
+d_internal_smoke_ended(
     struct dj_tests_arg_run* _run,
     int                      _status,
     int                      _code,
@@ -229,7 +229,7 @@ d_tests_arg_smoke_ended(
  * the built-in type descriptors.
  */
 static void
-d_tests_arg_smoke_bind(
+d_internal_smoke_bind(
     struct dj_arg_command*            _app,
     struct dj_tests_arg_smoke_values* _values
 )
@@ -278,7 +278,7 @@ d_tests_arg_smoke_bind(
  * its own context.
  */
 static void
-d_tests_arg_smoke_hook(
+d_internal_smoke_hook(
     struct dj_tests_arg_run*         _run,
     struct dj_arg_command*           _app,
     struct dj_tests_arg_smoke_hooks* _hooks
@@ -286,13 +286,13 @@ d_tests_arg_smoke_hook(
 {
     (void)d_arg_command_add_option_callback(_app,
                                             "--a",
-                                            d_tests_arg_smoke_on_values,
+                                            d_internal_smoke_on_values,
                                             &_hooks->a,
                                             NULL,
                                             NULL);
     (void)d_arg_command_add_flag_callback(_app,
                                           "--b",
-                                          d_tests_arg_smoke_on_flag,
+                                          d_internal_smoke_on_flag,
                                           &_hooks->b,
                                           NULL,
                                           NULL);
@@ -305,15 +305,15 @@ d_tests_arg_smoke_hook(
                                                                NULL));
 
     d_arg_command_set_callback(sub,
-                               d_tests_arg_smoke_on_command,
+                               d_internal_smoke_on_command,
                                &_hooks->sub,
                                NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_smoke_on_command,
+                                     d_internal_smoke_on_command,
                                      &_hooks->last,
                                      NULL);
     d_arg_command_set_parse_complete_callback(_app,
-                                              d_tests_arg_smoke_on_command,
+                                              d_internal_smoke_on_command,
                                               &_hooks->complete,
                                               NULL);
 
@@ -333,7 +333,7 @@ d_tests_arg_smoke_hook(
  * error it records with CLI11's OptionAlreadyAdded message.
  */
 static bool
-d_tests_arg_smoke_refuses(
+d_internal_smoke_refuses(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -573,8 +573,8 @@ d_tests_arg_smoke_bound(void)
     struct dj_arg_command*           app        = d_tests_arg_begin(&run);
     struct dj_tests_arg_smoke_values values     = { 0, 0.0, 0, NULL, false };
 
-    d_tests_arg_smoke_bind(app,
-                           &values);
+    d_internal_smoke_bind(app,
+                          &values);
     (void)d_tests_arg_parse(&run,
                             ARGS,
                             sizeof(ARGS) / sizeof(ARGS[0]));
@@ -631,9 +631,9 @@ d_tests_arg_smoke_callbacks(void)
         { &run, "final" }
     };
 
-    d_tests_arg_smoke_hook(&run,
-                           app,
-                           &hooks);
+    d_internal_smoke_hook(&run,
+                          app,
+                          &hooks);
 
     return d_tests_arg_expect(&run,
                               ARGS,
@@ -838,11 +838,11 @@ d_tests_arg_smoke_conversion(void)
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
     const bool ended    =
-        d_tests_arg_smoke_ended(&run,
-                                status,
-                                (int)D_ARG_EXIT_CONVERSION_ERROR,
-                                "",
-                                MESSAGE);
+        d_internal_smoke_ended(&run,
+                               status,
+                               (int)D_ARG_EXIT_CONVERSION_ERROR,
+                               "",
+                               MESSAGE);
 
     d_tests_arg_end(&run);
 
@@ -898,8 +898,8 @@ d_tests_arg_smoke_definition_error(void)
     d_arg_parser_clear_definition_error(&run.parser);
 
     const bool cleared = (error->status == (int)D_ARG_OK);
-    const bool taken   = d_tests_arg_smoke_refuses(&run,
-                                                   app);
+    const bool taken   = d_internal_smoke_refuses(&run,
+                                                  app);
 
     d_arg_parser_clear_definition_error(&run.parser);
     (void)d_tests_arg_parse(&run,
@@ -966,11 +966,11 @@ d_tests_arg_smoke_help(void)
                                             sizeof(ARGS) / sizeof(ARGS[0]));
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
-    const bool ended    = d_tests_arg_smoke_ended(&run,
-                                                  status,
-                                                  (int)D_ARG_EXIT_SUCCESS,
-                                                  HELP,
-                                                  "");
+    const bool ended    = d_internal_smoke_ended(&run,
+                                                 status,
+                                                 (int)D_ARG_EXIT_SUCCESS,
+                                                 HELP,
+                                                 "");
 
     d_tests_arg_end(&run);
 
@@ -1008,11 +1008,11 @@ d_tests_arg_smoke_version(void)
                                             sizeof(ARGS) / sizeof(ARGS[0]));
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
-    const bool ended    = d_tests_arg_smoke_ended(&run,
-                                                  status,
-                                                  (int)D_ARG_EXIT_SUCCESS,
-                                                  "1.2.3\n",
-                                                  "");
+    const bool ended    = d_internal_smoke_ended(&run,
+                                                 status,
+                                                 (int)D_ARG_EXIT_SUCCESS,
+                                                 "1.2.3\n",
+                                                 "");
 
     d_tests_arg_end(&run);
 
@@ -1073,12 +1073,11 @@ d_tests_arg_smoke_failure_message(void)
                                             sizeof(ARGS) / sizeof(ARGS[0]));
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
-    const bool ended    =
-        d_tests_arg_smoke_ended(&run,
-                                status,
-                                (int)D_ARG_EXIT_REQUIRED_ERROR,
-                                "",
-                                MESSAGE);
+    const bool ended    = d_internal_smoke_ended(&run,
+                                                 status,
+                                                 (int)D_ARG_EXIT_REQUIRED_ERROR,
+                                                 "",
+                                                 MESSAGE);
 
     d_tests_arg_end(&run);
 
@@ -1165,12 +1164,12 @@ d_tests_arg_smoke_parse_macro(void)
                                    "--n",
                                    NULL);
 
-    const int  goes_on = d_tests_arg_smoke_entry(&run.parser,
-                                                 3,
-                                                 good);
-    const int  ends    = d_tests_arg_smoke_entry(&run.parser,
-                                                 2,
-                                                 bad);
+    const int  goes_on = d_internal_smoke_entry(&run.parser,
+                                                3,
+                                                good);
+    const int  ends    = d_internal_smoke_entry(&run.parser,
+                                                2,
+                                                bad);
     const bool written = d_tests_arg_same("error output",
                                           d_arg_buffer_text(&run.err),
                                           MESSAGE);

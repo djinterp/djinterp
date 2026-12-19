@@ -41,7 +41,7 @@ struct dj_tests_json_sample
  * @param[in]  _size   how many there are.
  */
 static void
-d_tests_json_sample_read(
+d_internal_sample_read(
     struct dj_tests_json_sample* _s,
     const unsigned char*         _bytes,
     size_t                       _size
@@ -72,7 +72,7 @@ d_tests_json_sample_read(
  * @return true when the node is a string equal to `_text`.
  */
 static bool
-d_tests_json_text_is(
+d_internal_text_is(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _index,
     const char*                      _text
@@ -95,7 +95,7 @@ d_tests_json_text_is(
  * @return its count, or 0xFFFFFFFF for an index that names no node.
  */
 static uint32_t
-d_tests_json_count_of(
+d_internal_count_of(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _index
 )
@@ -114,7 +114,7 @@ d_tests_json_count_of(
  * @return true when the node is a null.
  */
 static bool
-d_tests_json_is_null(
+d_internal_is_null(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _index
 )
@@ -135,7 +135,7 @@ d_tests_json_is_null(
  * @return the member, or D_PARSE_JSON_NO_NODE when there is none.
  */
 static uint32_t
-d_tests_json_at(
+d_internal_at(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _object,
     const char*                      _name
@@ -156,7 +156,7 @@ d_tests_json_at(
  * @return the setting, or D_PARSE_JSON_NO_NODE when there is none.
  */
 static uint32_t
-d_tests_json_setting(
+d_internal_setting(
     const struct dj_parse_json_tree* _tree,
     uint32_t                         _settings,
     const char*                      _name
@@ -171,11 +171,11 @@ d_tests_json_setting(
          i = _tree->nodes[i].next)
     {
         // the setting of the name asked for
-        if (d_tests_json_text_is(_tree,
-                                 d_tests_json_at(_tree,
-                                                 i,
-                                                 "name"),
-                                 _name))
+        if (d_internal_text_is(_tree,
+                               d_internal_at(_tree,
+                                             i,
+                                             "name"),
+                               _name))
         {
             return i;
         }
@@ -198,60 +198,60 @@ d_tests_json_samples_help(void)
 {
     static struct dj_tests_json_sample s;
 
-    d_tests_json_sample_read(&s,
-                             d_tests_json_sample_djinterp_help,
-                             d_tests_json_sample_djinterp_help_size);
+    d_internal_sample_read(&s,
+                           d_tests_json_sample_djinterp_help,
+                           d_tests_json_sample_djinterp_help_size);
 
     // it reads, with nothing reported, as ten members
     const uint32_t root = d_parse_json_tree_root(&s.tree);
 
     D_TEST_REQUIRE( (s.read)                  &&
                     (s.run.sink.count == 0u)  &&
-                    (d_tests_json_count_of(&s.tree,
-                                           root) == 10u) );
+                    (d_internal_count_of(&s.tree,
+                                         root) == 10u) );
 
     // the first of them is the format, which names this one
     const char* const first_name = d_parse_json_tree_name(&s.tree,
                                                           s.nodes[root].first,
                                                           NULL);
-    const uint32_t    format     = d_tests_json_at(&s.tree,
-                                                   root,
-                                                   "format");
+    const uint32_t    format     = d_internal_at(&s.tree,
+                                                 root,
+                                                 "format");
 
     D_TEST_REQUIRE( (strcmp(first_name,
                             "format") == 0) &&
-                    (d_tests_json_text_is(&s.tree,
-                                          format,
-                                          "djinterp.help/1.0")) );
+                    (d_internal_text_is(&s.tree,
+                                        format,
+                                        "djinterp.help/1.0")) );
 
     // 64 settings, 5 djins and 9 reserved names
-    const uint32_t settings = d_tests_json_at(&s.tree,
-                                              root,
-                                              "settings");
-    const uint32_t djins    = d_tests_json_at(&s.tree,
-                                              root,
-                                              "djins");
-    const uint32_t reserved = d_tests_json_at(&s.tree,
-                                              root,
-                                              "reserved");
+    const uint32_t settings = d_internal_at(&s.tree,
+                                            root,
+                                            "settings");
+    const uint32_t djins    = d_internal_at(&s.tree,
+                                            root,
+                                            "djins");
+    const uint32_t reserved = d_internal_at(&s.tree,
+                                            root,
+                                            "reserved");
 
-    D_TEST_REQUIRE( (d_tests_json_count_of(&s.tree,
-                                           settings) == 64u)  &&
-                    (d_tests_json_count_of(&s.tree,
-                                           djins) == 5u)      &&
-                    (d_tests_json_count_of(&s.tree,
-                                           reserved) == 9u) );
+    D_TEST_REQUIRE( (d_internal_count_of(&s.tree,
+                                         settings) == 64u)  &&
+                    (d_internal_count_of(&s.tree,
+                                         djins) == 5u)      &&
+                    (d_internal_count_of(&s.tree,
+                                         reserved) == 9u) );
 
     // the third exit status's status is the exact integer 2
-    const uint32_t               exits  = d_tests_json_at(&s.tree,
-                                                          root,
-                                                          "exit_statuses");
+    const uint32_t               exits  = d_internal_at(&s.tree,
+                                                        root,
+                                                        "exit_statuses");
     const uint32_t               third  = d_parse_json_tree_element(&s.tree,
                                                                     exits,
                                                                     2u);
-    const uint32_t               code   = d_tests_json_at(&s.tree,
-                                                          third,
-                                                          "status");
+    const uint32_t               code   = d_internal_at(&s.tree,
+                                                        third,
+                                                        "status");
     struct dj_parse_json_integer value  = {0};
     int32_t                      status = -1;
 
@@ -268,23 +268,23 @@ d_tests_json_samples_help(void)
                                                      settings,
                                                      0u);
 
-    D_TEST_REQUIRE( (d_tests_json_is_null(&s.tree,
-                                          d_tests_json_at(&s.tree,
-                                                          first,
-                                                          "default"))) &&
-                    (d_tests_json_at(&s.tree,
-                                     first,
-                                     "range") == D_PARSE_JSON_NO_NODE) );
+    D_TEST_REQUIRE( (d_internal_is_null(&s.tree,
+                                        d_internal_at(&s.tree,
+                                                      first,
+                                                      "default"))) &&
+                    (d_internal_at(&s.tree,
+                                   first,
+                                   "range") == D_PARSE_JSON_NO_NODE) );
 
     // parse.expr_max_depth's default is the exact integer 1000
-    const uint32_t depth = d_tests_json_setting(&s.tree,
-                                                settings,
-                                                "parse.expr_max_depth");
+    const uint32_t depth = d_internal_setting(&s.tree,
+                                              settings,
+                                              "parse.expr_max_depth");
 
     D_TEST_REQUIRE( (d_parse_json_tree_integer(&s.tree,
-                                               d_tests_json_at(&s.tree,
-                                                               depth,
-                                                               "default"),
+                                               d_internal_at(&s.tree,
+                                                             depth,
+                                                             "default"),
                                                &value) ==
                      (int)D_PARSE_JSON_INTEGER_EXACT)  &&
                     (value.low == 1000u)               &&
@@ -306,32 +306,32 @@ d_tests_json_samples_set(void)
 {
     static struct dj_tests_json_sample s;
 
-    d_tests_json_sample_read(&s,
-                             d_tests_json_sample_djinterp_set_help,
-                             d_tests_json_sample_djinterp_set_help_size);
+    d_internal_sample_read(&s,
+                           d_tests_json_sample_djinterp_set_help,
+                           d_tests_json_sample_djinterp_set_help_size);
 
     // it reads, with nothing reported, its command `set` at its path
     const uint32_t root    = d_parse_json_tree_root(&s.tree);
-    const uint32_t command = d_tests_json_at(&s.tree,
-                                             root,
-                                             "command");
+    const uint32_t command = d_internal_at(&s.tree,
+                                           root,
+                                           "command");
 
-    D_TEST_REQUIRE( (s.read)                                &&
-                    (s.run.sink.count == 0u)                &&
-                    (d_tests_json_text_is(&s.tree,
-                                          d_tests_json_at(&s.tree,
-                                                          command,
-                                                          "name"),
-                                          "set"))           &&
-                    (d_tests_json_text_is(&s.tree,
-                                          d_tests_json_at(&s.tree,
-                                                          command,
-                                                          "path"),
-                                          "djinterp set"))  &&
-                    (d_tests_json_count_of(&s.tree,
-                                           d_tests_json_at(&s.tree,
-                                                           root,
-                                                           "settings")) ==
+    D_TEST_REQUIRE( (s.read)                              &&
+                    (s.run.sink.count == 0u)              &&
+                    (d_internal_text_is(&s.tree,
+                                        d_internal_at(&s.tree,
+                                                      command,
+                                                      "name"),
+                                        "set"))           &&
+                    (d_internal_text_is(&s.tree,
+                                        d_internal_at(&s.tree,
+                                                      command,
+                                                      "path"),
+                                        "djinterp set"))  &&
+                    (d_internal_count_of(&s.tree,
+                                         d_internal_at(&s.tree,
+                                                       root,
+                                                       "settings")) ==
                      64u) );
 
     return true;

@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -152,8 +152,10 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_LIBRARY
          2.  D_MATH_OURS
          3.  D_MATH_LIBRARY_EVERYWHERE
-    2.  One name's qualifier
+    2.  One name's qualifier and levels
          1.  D_MATH_FN_EITHER
+         2.  D_MATH_CONSTANT_KERNELS
+         3.  D_MATH_CONSTANT_EVALUATION
 */
 
 #ifndef DJINTERP_C_MATH_CORE_MATH_COMMON_H
@@ -584,8 +586,8 @@ struct dj_math_ratio
 // D_CFG_MATH_LIBRARY
 //   config: which body each function's name calls. Undefined: each as
 // ruling 12 left it, ours for the double sin, cos, tan, exp, exp2, log, log2,
-// log10, log1p and expm1 unless double is evaluated wider, the C library's
-// elsewhere where it has the function.
+// log10, log1p, expm1 and pow unless double is evaluated wider, the C
+// library's elsewhere where it has the function.
 // 0: ours everywhere, the same bits on every platform, every name a
 // constant expression from C++14; where double is evaluated wider (a 32-bit
 // x87), the double family's then refuse to build, as ours do there (4.2):
@@ -616,7 +618,7 @@ struct dj_math_ratio
     #define D_MATH_LIBRARY_EVERYWHERE   0
 #endif
 
-// 6.2    One name's qualifier
+// 6.2    One name's qualifier and levels
 
 // 6.2.1
 // D_MATH_FN_EITHER
@@ -627,6 +629,35 @@ struct dj_math_ratio
     #define D_MATH_FN_EITHER            D_CONSTEXPR_CPP14_INLINE
 #else
     #define D_MATH_FN_EITHER            D_INLINE
+#endif
+
+// 6.2.2
+// D_MATH_CONSTANT_KERNELS
+//   macro: 1 where the pure bodies are constant expressions, so that a C++
+// name over them may be one: from C++14, but in a testing build that strips
+// constexpr (D_QUAL_CONSTEXPR_IS_STRIPPED), where none is; 0 there, below
+// C++14 and in C. Safe in #if.
+#if ( D_ENV_LANG_IS_CPP14_OR_HIGHER &&                                        \
+      (!D_QUAL_CONSTEXPR_IS_STRIPPED) )
+    #define D_MATH_CONSTANT_KERNELS     1
+#else
+    #define D_MATH_CONSTANT_KERNELS     0
+#endif
+
+// 6.2.3
+// D_MATH_CONSTANT_EVALUATION
+//   macro: 1 where a C++ name may ask std::is_constant_evaluated which body
+// to call, the pure one in a constant evaluation and its run-time name
+// otherwise: from C++20, where D_MATH_CONSTANT_KERNELS is 1; 0 elsewhere. A
+// testing build that strips constexpr calls the run-time name, as the
+// question would answer at run time: there no body is a constant expression,
+// and GCC refuses a constexpr name over them, or warns that the question is
+// always false (S648). Safe in #if.
+#if ( D_MATH_CONSTANT_KERNELS &&                                              \
+      D_ENV_LANG_IS_CPP20_OR_HIGHER )
+    #define D_MATH_CONSTANT_EVALUATION  1
+#else
+    #define D_MATH_CONSTANT_EVALUATION  0
 #endif
 
 #endif  // DJINTERP_C_MATH_CORE_MATH_COMMON_H

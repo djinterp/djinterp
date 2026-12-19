@@ -2,13 +2,13 @@
 * djinterp [db]                                                  sqlite_face.hpp
 *
 * The C++ face of djinterp's SQLite layer.
-*   face::sqlite owns a connection, sqlite3*, and closes it when it goes;
+*   face::DSqlite owns a connection, sqlite3*, and closes it when it goes;
 * every function of the layer (sqlite.h) is a member of the same name, the
 * connection argument dropped, each with its C function's contract:
-*     face::sqlite db;
+*     face::DSqlite db;
 *     if (db.open("app.db") == SQLITE_OK)
 *     {
-*         face::transaction<face::sqlite> work(db);
+*         face::DTransaction<face::DSqlite> work(db);
 *
 *         db.create_table_sql(0, "notes", "id INTEGER PRIMARY KEY, body",
 *                             D_DB_IF_NOT_EXISTS);
@@ -25,11 +25,11 @@
 * only when they succeed; a failure leaves the face as it was. A member
 * called on a face with no connection passes NULL to the layer, which
 * answers SQLITE_MISUSE, or false, 0 or NULL.
-*   face::sqlite_statement owns a prepared statement, SQLite's own
+*   face::DSqliteStatement owns a prepared statement, SQLite's own
 * sqlite3_stmt, and finalizes it when it goes; prepare and preparef fill one,
 * and every function of sqlite_statement.h that takes a statement is its
 * member, the statement argument dropped:
-*     face::sqlite_statement insert;
+*     face::DSqliteStatement insert;
 *     if (db.prepare(insert, "INSERT INTO notes (body) VALUES (?)") == 0)
 *     {
 *         re_std::int64_t changes = 0;
@@ -37,7 +37,7 @@
 *         insert.bind_text(1, "first");
 *         insert.execute_update(changes);
 *     }
-* face::rows (db_face.hpp) holds the rows a query or a statement returned.
+* face::DRows (db_face.hpp) holds the rows a query or a statement returned.
 *   The members that forward keep the C functions' contracts, in the headers
 * each part names; the ones that open, close or hand over the connection or
 * the statement carry their own. Each is written by hand.
@@ -46,7 +46,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"
 *     using namespace djinterp::db;
-*     face::name_list names;
+*     face::DNameList names;
 *     db.list_tables(0, names);
 *     for (std::size_t i = 0; i < names.size(); ++i)
 *         std::puts(names[i]);
@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -81,11 +81,11 @@ TABLE OF CONTENTS
 1.  FACE
     ----
     1.  The statement
-         1.  sqlite_statement
+         1.  DSqliteStatement
               1.  Ownership
               2.  Describing, binding and running
     2.  The connection
-         1.  sqlite
+         1.  DSqlite
               1.  Ownership
               2.  Library
               3.  Connections
@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"           // string_arg, text, the lists, the levels
+#include "../db_face.hpp"           // DStringArg, text, the lists, the levels
 #include "../../c/sqlite/sqlite.h"  // the layer
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
@@ -151,20 +151,20 @@ namespace face
 // 1.1    The statement
 //------------------------------------------------------------------------------
 // 1.1.1
-// sqlite_statement
+// DSqliteStatement
 //   class: a prepared statement, SQLite's own sqlite3_stmt, owned: finalized
-// when the object goes. Made empty, and filled by face::sqlite's prepare and
+// when the object goes. Made empty, and filled by face::DSqlite's prepare and
 // preparef; every function of sqlite_statement.h that takes a statement is a
 // member of the same name, whose contract it keeps. Not copyable; movable
 // from C++11.
-class sqlite_statement
+class DSqliteStatement
 {
 public:
     // 1.1.1.1
     // Ownership
     //   a statement made empty holds none; whatever a statement holds, it
     // finalizes when it goes.
-    D_CONSTEXPR sqlite_statement() D_NOEXCEPT
+    D_CONSTEXPR DSqliteStatement() D_NOEXCEPT
         : m_statement(D_NULLPTR)
     {}
 
@@ -174,13 +174,13 @@ public:
      * @param[in] _owned  the statement, or `NULL` for none.
      * @post The object finalizes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR sqlite_statement(
+    explicit D_CONSTEXPR DSqliteStatement(
         struct sqlite3_stmt* _owned
     ) D_NOEXCEPT
         : m_statement(_owned)
     {}
 
-    ~sqlite_statement()
+    ~DSqliteStatement()
     {
         // a statement, when there is one; an empty object calls nothing
         if (m_statement)
@@ -192,15 +192,15 @@ public:
 #if D_MOVE_ENABLED
     // moving - the statement passes to the object moved to, which
     // finalizes what it held; the object moved from holds none
-    sqlite_statement(
-        sqlite_statement&& _other
+    DSqliteStatement(
+        DSqliteStatement&& _other
     ) D_NOEXCEPT
         : m_statement(_other.release())
     {}
 
-    sqlite_statement&
+    DSqliteStatement&
     operator=(
-        sqlite_statement&& _other
+        DSqliteStatement&& _other
     ) D_NOEXCEPT
     {
         reset(_other.release());
@@ -306,7 +306,7 @@ public:
     // swap - the two objects trade statements
     void
     swap(
-        sqlite_statement& _other
+        DSqliteStatement& _other
     ) D_NOEXCEPT
     {
         struct sqlite3_stmt* const held = m_statement;
@@ -328,7 +328,7 @@ public:
 
     int
     parameter_index(
-        string_arg   _name,
+        DStringArg   _name,
         std::size_t& _index
     ) const D_NOEXCEPT
     {
@@ -338,7 +338,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<std::size_t, int>
     parameter_index(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         std::size_t value{};
@@ -400,7 +400,7 @@ public:
     int
     bind_text(
         std::size_t _index,
-        string_arg  _text
+        DStringArg  _text
     ) D_NOEXCEPT
     {
         return d_sqlite_bind_text(m_statement, _index, _text.c_str());
@@ -449,17 +449,17 @@ public:
 
     int
     execute_query(
-        rows& _rows
+        DRows& _rows
     ) D_NOEXCEPT
     {
         return d_sqlite_execute_query(m_statement, _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     execute_query() D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_sqlite_execute_query(m_statement, value.out());
 
         // the value, or the layer's result when it failed
@@ -480,20 +480,20 @@ public:
 
     int
     fetch_rows(
-        std::size_t _max,
-        rows&       _rows
+        std::size_t  _max,
+        DRows&       _rows
     ) D_NOEXCEPT
     {
         return d_sqlite_fetch_rows(m_statement, _max, _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     fetch_rows(
         std::size_t _max
     ) D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_sqlite_fetch_rows(m_statement, _max, value.out());
 
         // the value, or the layer's result when it failed
@@ -513,26 +513,29 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(sqlite_statement(const sqlite_statement&),
+    D_DELETED_FN_MSG(DSqliteStatement(const DSqliteStatement&),
                      "a statement owns what SQLite prepared; move it")
-    D_DELETED_FN_MSG(sqlite_statement& operator=(const sqlite_statement&),
+    D_DELETED_FN_MSG(DSqliteStatement& operator=(const DSqliteStatement&),
                      "a statement owns what SQLite prepared; move it")
 
     struct sqlite3_stmt* m_statement;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DSqliteStatement sqlite_statement;
+
 // 1.2    The connection
 //------------------------------------------------------------------------------
 // 1.2.1
-// sqlite
+// DSqlite
 //   class: a SQLite connection, owned: closed when the object goes. Every
 // member forwards to the layer's function of the same name, whose contract
 // it keeps. Not copyable; movable from C++11.
-class sqlite
+class DSqlite
 {
 public:
     // transaction_mode
-    //   type: how a transaction begins, for face::transaction.
+    //   type: how a transaction begins, for face::DTransaction.
     typedef enum dj_sqlite_transaction_mode transaction_mode;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -541,14 +544,14 @@ public:
     // literal in the layer's dialect, read at compile time from C++20, or a
     // format runtime_format marked (db_face.hpp, 2.3).
     template<typename... Args>
-    using format = format_arg<internal::sqlite_dialect, Args...>;
+    using format = DFormatArg<internal::sqlite_dialect, Args...>;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     // 1.2.1.1
     // Ownership
     //   a face made empty holds no connection; whatever a face holds, it
     // closes when it goes.
-    D_CONSTEXPR sqlite() D_NOEXCEPT
+    D_CONSTEXPR DSqlite() D_NOEXCEPT
         : m_db(D_NULLPTR)
     {}
 
@@ -558,13 +561,13 @@ public:
      * @param[in] _owned  the connection, or `NULL` for none.
      * @post The face closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR sqlite(
+    explicit D_CONSTEXPR DSqlite(
         struct sqlite3* _owned
     ) D_NOEXCEPT
         : m_db(_owned)
     {}
 
-    ~sqlite()
+    ~DSqlite()
     {
         // a connection, when there is one; an empty face calls nothing
         if (m_db)
@@ -576,15 +579,15 @@ public:
 #if D_MOVE_ENABLED
     // moving - the connection passes to the face moved to, which closes
     // what it held; the face moved from holds none
-    sqlite(
-        sqlite&& _other
+    DSqlite(
+        DSqlite&& _other
     ) D_NOEXCEPT
         : m_db(_other.release())
     {}
 
-    sqlite&
+    DSqlite&
     operator=(
-        sqlite&& _other
+        DSqlite&& _other
     ) D_NOEXCEPT
     {
         reset(_other.release());
@@ -662,7 +665,7 @@ public:
     // swap - the two faces trade connections
     void
     swap(
-        sqlite& _other
+        DSqlite& _other
     ) D_NOEXCEPT
     {
         struct sqlite3* const held = m_db;
@@ -673,7 +676,7 @@ public:
         return;
     }
 
-    // default_transaction_mode - how face::transaction begins when told
+    // default_transaction_mode - how face::DTransaction begins when told
     // nothing: DEFERRED
     D_NODISCARD static D_CONSTEXPR transaction_mode
     default_transaction_mode() D_NOEXCEPT
@@ -755,7 +758,7 @@ public:
     static dj_db_vendor_kind
     kind_default(
         re_std::int32_t _result,
-        string_arg      _sqlstate,
+        DStringArg      _sqlstate,
         void*           _user
     ) D_NOEXCEPT
     {
@@ -778,7 +781,7 @@ public:
      */
     int
     open(
-        string_arg _path
+        DStringArg _path
     ) D_NOEXCEPT
     {
         struct sqlite3* opened = D_NULLPTR;
@@ -797,7 +800,7 @@ public:
      */
     int
     open_readonly(
-        string_arg _path
+        DStringArg _path
     ) D_NOEXCEPT
     {
         struct sqlite3* opened = D_NULLPTR;
@@ -837,9 +840,9 @@ public:
      */
     int
     open_with(
-        string_arg _path,
+        DStringArg _path,
         unsigned   _flags,
-        string_arg _vfs = string_arg()
+        DStringArg _vfs = DStringArg()
     ) D_NOEXCEPT
     {
         struct sqlite3* opened = D_NULLPTR;
@@ -870,7 +873,7 @@ public:
 
     D_NODISCARD const char*
     database_path(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         return d_sqlite_database_path(m_db, _schema.c_str());
@@ -878,7 +881,7 @@ public:
 
     D_NODISCARD bool
     is_readonly(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         return d_sqlite_is_readonly(m_db, _schema.c_str());
@@ -904,9 +907,9 @@ public:
 
     int
     load_extension(
-        string_arg _path,
-        string_arg _entry_point,
-        text&      _message
+        DStringArg  _path,
+        DStringArg  _entry_point,
+        DText&      _message
     ) D_NOEXCEPT
     {
         return d_sqlite_load_extension(m_db,
@@ -917,16 +920,16 @@ public:
 
     int
     load_extension(
-        string_arg   _path,
-        string_arg   _entry_point,
+        DStringArg   _path,
+        DStringArg   _entry_point,
         std::string& _message
     )
     {
-        text      text_value;
-        const int result = d_sqlite_load_extension(m_db,
-                                                   _path.c_str(),
-                                                   _entry_point.c_str(),
-                                                   text_value.out());
+        DText      text_value;
+        const int  result = d_sqlite_load_extension(m_db,
+                                                    _path.c_str(),
+                                                    _entry_point.c_str(),
+                                                    text_value.out());
 
         _message = text_value.str();
 
@@ -936,16 +939,16 @@ public:
 #if D_INTERNAL_DB_FACE_OPTIONAL
     int
     load_extension(
-        string_arg                  _path,
-        string_arg                  _entry_point,
+        DStringArg                  _path,
+        DStringArg                  _entry_point,
         std::optional<std::string>& _message
     )
     {
-        text      text_value;
-        const int result = d_sqlite_load_extension(m_db,
-                                                   _path.c_str(),
-                                                   _entry_point.c_str(),
-                                                   text_value.out());
+        DText      text_value;
+        const int  result = d_sqlite_load_extension(m_db,
+                                                    _path.c_str(),
+                                                    _entry_point.c_str(),
+                                                    text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -981,7 +984,7 @@ public:
     // C++20 (db_face.hpp, 2.2 to 2.5).
     int
     exec(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_exec(m_db, _sql.c_str());
@@ -1004,7 +1007,7 @@ public:
     int
     exec_changes(
         re_std::int64_t& _changes,
-        string_arg       _sql
+        DStringArg       _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_exec_changes(m_db, &_changes, _sql.c_str());
@@ -1013,7 +1016,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     exec_changes(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -1078,7 +1081,7 @@ public:
     int
     query_int64(
         re_std::int64_t& _value,
-        string_arg       _sql
+        DStringArg       _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_query_int64(m_db, &_value, _sql.c_str());
@@ -1087,7 +1090,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     query_int64(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -1149,7 +1152,7 @@ public:
     int
     query_double(
         double&    _value,
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_query_double(m_db, &_value, _sql.c_str());
@@ -1158,7 +1161,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<double, int>
     query_double(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         double    value{};
@@ -1217,8 +1220,8 @@ public:
 
     int
     query_text(
-        text&      _value,
-        string_arg _sql
+        DText&      _value,
+        DStringArg  _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_query_text(m_db, _value.out(), _sql.c_str());
@@ -1227,13 +1230,13 @@ public:
     int
     query_text(
         std::string& _value,
-        string_arg   _sql
+        DStringArg   _sql
     )
     {
-        text      text_value;
-        const int result = d_sqlite_query_text(m_db,
-                                               text_value.out(),
-                                               _sql.c_str());
+        DText      text_value;
+        const int  result = d_sqlite_query_text(m_db,
+                                                text_value.out(),
+                                                _sql.c_str());
 
         _value = text_value.str();
 
@@ -1244,13 +1247,13 @@ public:
     int
     query_text(
         std::optional<std::string>& _value,
-        string_arg                  _sql
+        DStringArg                  _sql
     )
     {
-        text      text_value;
-        const int result = d_sqlite_query_text(m_db,
-                                               text_value.out(),
-                                               _sql.c_str());
+        DText      text_value;
+        const int  result = d_sqlite_query_text(m_db,
+                                                text_value.out(),
+                                                _sql.c_str());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1267,12 +1270,12 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     query_text(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_sqlite_query_text(m_db, value.out(), _sql.c_str());
 
         // the value, or the layer's result when it failed
@@ -1289,9 +1292,9 @@ public:
     template<typename... Args>
     int
     query_textf(
-        text&           _value,
-        format<Args...> _format,
-        Args...         _args
+        DText&           _value,
+        format<Args...>  _format,
+        Args...          _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1314,11 +1317,11 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      text_value;
-        const int result = d_sqlite_query_textf(m_db,
-                                                text_value.out(),
-                                                _format.c_str(),
-                                                _args...);
+        DText      text_value;
+        const int  result = d_sqlite_query_textf(m_db,
+                                                 text_value.out(),
+                                                 _format.c_str(),
+                                                 _args...);
 
         _value = text_value.str();
 
@@ -1337,11 +1340,11 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      text_value;
-        const int result = d_sqlite_query_textf(m_db,
-                                                text_value.out(),
-                                                _format.c_str(),
-                                                _args...);
+        DText      text_value;
+        const int  result = d_sqlite_query_textf(m_db,
+                                                 text_value.out(),
+                                                 _format.c_str(),
+                                                 _args...);
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1359,7 +1362,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     query_textf(
         format<Args...> _format,
         Args...         _args
@@ -1367,7 +1370,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      value{};
+        DText     value{};
         const int result = d_sqlite_query_textf(m_db,
                                                 value.out(),
                                                 _format.c_str(),
@@ -1385,20 +1388,20 @@ public:
 
     int
     query_rows(
-        rows&      _rows,
-        string_arg _sql
+        DRows&      _rows,
+        DStringArg  _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_query_rows(m_db, _rows.out(), _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     query_rows(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_sqlite_query_rows(m_db, value.out(), _sql.c_str());
 
         // the value, or the layer's result when it failed
@@ -1415,9 +1418,9 @@ public:
     template<typename... Args>
     int
     query_rowsf(
-        rows&           _rows,
-        format<Args...> _format,
-        Args...         _args
+        DRows&           _rows,
+        format<Args...>  _format,
+        Args...          _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1431,7 +1434,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     query_rowsf(
         format<Args...> _format,
         Args...         _args
@@ -1439,7 +1442,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        rows      value{};
+        DRows     value{};
         const int result = d_sqlite_query_rowsf(m_db,
                                                 value.out(),
                                                 _format.c_str(),
@@ -1457,8 +1460,8 @@ public:
 
     static void
     quote_identifier(
-        string_arg _name,
-        text&      _quoted
+        DStringArg  _name,
+        DText&      _quoted
     ) D_NOEXCEPT
     {
         _quoted.reset(d_sqlite_quote_identifier(_name.c_str()));
@@ -1468,18 +1471,18 @@ public:
 
     D_NODISCARD static std::string
     quote_identifier(
-        string_arg _name
+        DStringArg _name
     )
     {
-        const text result(d_sqlite_quote_identifier(_name.c_str()));
+        const DText result(d_sqlite_quote_identifier(_name.c_str()));
 
         return result.str();
     }
 
     static void
     quote_literal(
-        string_arg _text,
-        text&      _quoted
+        DStringArg  _text,
+        DText&      _quoted
     ) D_NOEXCEPT
     {
         _quoted.reset(d_sqlite_quote_literal(_text.c_str()));
@@ -1489,34 +1492,34 @@ public:
 
     D_NODISCARD static std::string
     quote_literal(
-        string_arg _text
+        DStringArg _text
     )
     {
-        const text result(d_sqlite_quote_literal(_text.c_str()));
+        const DText result(d_sqlite_quote_literal(_text.c_str()));
 
         return result.str();
     }
 
     // 1.2.1.5
     // Statements
-    //   sqlite_statement.h's preparing, into a face::sqlite_statement, whose
+    //   sqlite_statement.h's preparing, into a face::DSqliteStatement, whose
     // members its other functions are.
     int
     prepare(
-        sqlite_statement& _statement,
-        string_arg        _sql
+        DSqliteStatement& _statement,
+        DStringArg        _sql
     ) D_NOEXCEPT
     {
         return d_sqlite_prepare(m_db, _statement.out(), _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<sqlite_statement, int>
+    D_NODISCARD std::expected<DSqliteStatement, int>
     prepare(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        sqlite_statement value{};
+        DSqliteStatement value{};
         const int        result = d_sqlite_prepare(m_db,
                                                    value.out(),
                                                    _sql.c_str());
@@ -1535,7 +1538,7 @@ public:
     template<typename... Args>
     int
     preparef(
-        sqlite_statement& _statement,
+        DSqliteStatement& _statement,
         format<Args...>   _format,
         Args...           _args
     ) D_NOEXCEPT
@@ -1551,7 +1554,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<sqlite_statement, int>
+    D_NODISCARD std::expected<DSqliteStatement, int>
     preparef(
         format<Args...> _format,
         Args...         _args
@@ -1559,7 +1562,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        sqlite_statement value{};
+        DSqliteStatement value{};
         const int        result = d_sqlite_preparef(m_db,
                                                     value.out(),
                                                     _format.c_str(),
@@ -1580,7 +1583,7 @@ public:
     //   sqlite_database.h.
     D_NODISCARD bool
     has_database(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_database(m_db, _name.c_str());
@@ -1588,7 +1591,7 @@ public:
 
     int
     has_database_s(
-        string_arg _name,
+        DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -1598,7 +1601,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_database_s(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -1616,8 +1619,8 @@ public:
 
     int
     attach_database(
-        string_arg _path,
-        string_arg _name
+        DStringArg _path,
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_sqlite_attach_database(m_db, _path.c_str(), _name.c_str());
@@ -1625,7 +1628,7 @@ public:
 
     int
     detach_database(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_sqlite_detach_database(m_db, _name.c_str());
@@ -1633,7 +1636,7 @@ public:
 
     int
     list_databases(
-        name_list& _names
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_databases(m_db, _names.out());
@@ -1644,7 +1647,7 @@ public:
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_sqlite_list_databases(m_db, names.out());
 
         names.to_vector(_names);
@@ -1653,10 +1656,10 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_databases() const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_sqlite_list_databases(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -1671,7 +1674,7 @@ public:
 
     static int
     create_database_file(
-        string_arg _path,
+        DStringArg _path,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -1680,7 +1683,7 @@ public:
 
     static int
     delete_database_file(
-        string_arg _path,
+        DStringArg _path,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -1689,7 +1692,7 @@ public:
 
     D_NODISCARD static bool
     is_database_file(
-        string_arg _path
+        DStringArg _path
     ) D_NOEXCEPT
     {
         return d_sqlite_is_database_file(_path.c_str());
@@ -1697,7 +1700,7 @@ public:
 
     int
     serialize(
-        string_arg   _schema,
+        DStringArg   _schema,
         void*&       _bytes,
         std::size_t& _size
     ) D_NOEXCEPT
@@ -1707,7 +1710,7 @@ public:
 
     int
     deserialize(
-        string_arg  _schema,
+        DStringArg  _schema,
         const void* _bytes,
         std::size_t _size,
         bool        _read_only
@@ -1725,8 +1728,8 @@ public:
     //   sqlite_schema.h.
     D_NODISCARD bool
     has_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_table(m_db, _schema.c_str(), _table.c_str());
@@ -1734,8 +1737,8 @@ public:
 
     int
     has_table_s(
-        string_arg _schema,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _table,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -1748,8 +1751,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_table_s(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -1770,8 +1773,8 @@ public:
 
     int
     create_table(
-        string_arg          _schema,
-        string_arg          _table,
+        DStringArg          _schema,
+        DStringArg          _table,
         const dj_db_column* _columns,
         std::size_t         _count,
         unsigned            _flags
@@ -1788,8 +1791,8 @@ public:
     template<std::size_t Count>
     int
     create_table(
-        string_arg         _schema,
-        string_arg         _table,
+        DStringArg         _schema,
+        DStringArg         _table,
         const dj_db_column (&_columns)[Count],
         unsigned           _flags
     ) D_NOEXCEPT
@@ -1805,8 +1808,8 @@ public:
 #if D_INTERNAL_DB_FACE_SPAN
     int
     create_table(
-        string_arg                    _schema,
-        string_arg                    _table,
+        DStringArg                    _schema,
+        DStringArg                    _table,
         std::span<const dj_db_column> _columns,
         unsigned                      _flags
     ) D_NOEXCEPT
@@ -1822,9 +1825,9 @@ public:
 
     int
     create_table_sql(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _definition,
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _definition,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -1837,8 +1840,8 @@ public:
 
     int
     drop_table(
-        string_arg _schema,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _table,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -1850,9 +1853,9 @@ public:
 
     int
     rename_table(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _new_name
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _new_name
     ) D_NOEXCEPT
     {
         return d_sqlite_rename_table(m_db,
@@ -1863,8 +1866,8 @@ public:
 
     int
     truncate_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) D_NOEXCEPT
     {
         return d_sqlite_truncate_table(m_db, _schema.c_str(), _table.c_str());
@@ -1872,8 +1875,8 @@ public:
 
     int
     count_rows(
-        string_arg       _schema,
-        string_arg       _table,
+        DStringArg       _schema,
+        DStringArg       _table,
         re_std::int64_t& _count
     ) const D_NOEXCEPT
     {
@@ -1886,8 +1889,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     count_rows(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -1908,8 +1911,8 @@ public:
 
     int
     list_tables(
-        string_arg _schema,
-        name_list& _names
+        DStringArg _schema,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_tables(m_db, _schema.c_str(), _names.out());
@@ -1917,11 +1920,11 @@ public:
 
     int
     list_tables(
-        string_arg                _schema,
+        DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_sqlite_list_tables(m_db,
                                                 _schema.c_str(),
                                                 names.out());
@@ -1932,12 +1935,12 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_tables(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_sqlite_list_tables(m_db,
                                                 _schema.c_str(),
                                                 value.out());
@@ -1954,9 +1957,9 @@ public:
 
     D_NODISCARD bool
     has_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_column(m_db,
@@ -1967,9 +1970,9 @@ public:
 
     int
     has_column_s(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column,
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -1983,9 +1986,9 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_column_s(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2007,8 +2010,8 @@ public:
 
     int
     add_column(
-        string_arg          _schema,
-        string_arg          _table,
+        DStringArg          _schema,
+        DStringArg          _table,
         const dj_db_column& _column
     ) D_NOEXCEPT
     {
@@ -2020,9 +2023,9 @@ public:
 
     int
     add_column_sql(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _definition
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _definition
     ) D_NOEXCEPT
     {
         return d_sqlite_add_column_sql(m_db,
@@ -2033,10 +2036,10 @@ public:
 
     int
     rename_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column,
-        string_arg _new_name
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column,
+        DStringArg _new_name
     ) D_NOEXCEPT
     {
         return d_sqlite_rename_column(m_db,
@@ -2048,9 +2051,9 @@ public:
 
     int
     drop_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) D_NOEXCEPT
     {
         return d_sqlite_drop_column(m_db,
@@ -2061,9 +2064,9 @@ public:
 
     int
     list_columns(
-        string_arg   _schema,
-        string_arg   _table,
-        column_list& _columns
+        DStringArg   _schema,
+        DStringArg   _table,
+        DColumnList& _columns
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_columns(m_db,
@@ -2073,13 +2076,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<column_list, int>
+    D_NODISCARD std::expected<DColumnList, int>
     list_columns(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        column_list value{};
+        DColumnList value{};
         const int   result = d_sqlite_list_columns(m_db,
                                                    _schema.c_str(),
                                                    _table.c_str(),
@@ -2097,8 +2100,8 @@ public:
 
     D_NODISCARD bool
     has_index(
-        string_arg _schema,
-        string_arg _index
+        DStringArg _schema,
+        DStringArg _index
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_index(m_db, _schema.c_str(), _index.c_str());
@@ -2106,8 +2109,8 @@ public:
 
     int
     has_index_s(
-        string_arg _schema,
-        string_arg _index,
+        DStringArg _schema,
+        DStringArg _index,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2120,8 +2123,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_index_s(
-        string_arg _schema,
-        string_arg _index
+        DStringArg _schema,
+        DStringArg _index
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2142,10 +2145,10 @@ public:
 
     int
     create_index(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table,
-        string_arg _columns,
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table,
+        DStringArg _columns,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2159,8 +2162,8 @@ public:
 
     int
     drop_index(
-        string_arg _schema,
-        string_arg _index,
+        DStringArg _schema,
+        DStringArg _index,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2172,9 +2175,9 @@ public:
 
     int
     list_indexes(
-        string_arg _schema,
-        string_arg _table,
-        name_list& _names
+        DStringArg _schema,
+        DStringArg _table,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_indexes(m_db,
@@ -2185,12 +2188,12 @@ public:
 
     int
     list_indexes(
-        string_arg                _schema,
-        string_arg                _table,
+        DStringArg                _schema,
+        DStringArg                _table,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_sqlite_list_indexes(m_db,
                                                  _schema.c_str(),
                                                  _table.c_str(),
@@ -2202,13 +2205,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_indexes(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_sqlite_list_indexes(m_db,
                                                  _schema.c_str(),
                                                  _table.c_str(),
@@ -2226,8 +2229,8 @@ public:
 
     D_NODISCARD bool
     has_view(
-        string_arg _schema,
-        string_arg _view
+        DStringArg _schema,
+        DStringArg _view
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_view(m_db, _schema.c_str(), _view.c_str());
@@ -2235,8 +2238,8 @@ public:
 
     int
     has_view_s(
-        string_arg _schema,
-        string_arg _view,
+        DStringArg _schema,
+        DStringArg _view,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2249,8 +2252,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_view_s(
-        string_arg _schema,
-        string_arg _view
+        DStringArg _schema,
+        DStringArg _view
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2271,9 +2274,9 @@ public:
 
     int
     create_view(
-        string_arg _schema,
-        string_arg _view,
-        string_arg _select,
+        DStringArg _schema,
+        DStringArg _view,
+        DStringArg _select,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2286,8 +2289,8 @@ public:
 
     int
     drop_view(
-        string_arg _schema,
-        string_arg _view,
+        DStringArg _schema,
+        DStringArg _view,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2296,8 +2299,8 @@ public:
 
     int
     list_views(
-        string_arg _schema,
-        name_list& _names
+        DStringArg _schema,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_views(m_db, _schema.c_str(), _names.out());
@@ -2305,11 +2308,11 @@ public:
 
     int
     list_views(
-        string_arg                _schema,
+        DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_sqlite_list_views(m_db,
                                                _schema.c_str(),
                                                names.out());
@@ -2320,12 +2323,12 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_views(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_sqlite_list_views(m_db,
                                                _schema.c_str(),
                                                value.out());
@@ -2342,8 +2345,8 @@ public:
 
     D_NODISCARD bool
     has_trigger(
-        string_arg _schema,
-        string_arg _trigger
+        DStringArg _schema,
+        DStringArg _trigger
     ) const D_NOEXCEPT
     {
         return d_sqlite_has_trigger(m_db, _schema.c_str(), _trigger.c_str());
@@ -2351,8 +2354,8 @@ public:
 
     int
     has_trigger_s(
-        string_arg _schema,
-        string_arg _trigger,
+        DStringArg _schema,
+        DStringArg _trigger,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2365,8 +2368,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_trigger_s(
-        string_arg _schema,
-        string_arg _trigger
+        DStringArg _schema,
+        DStringArg _trigger
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2387,9 +2390,9 @@ public:
 
     int
     create_trigger(
-        string_arg _schema,
-        string_arg _trigger,
-        string_arg _definition,
+        DStringArg _schema,
+        DStringArg _trigger,
+        DStringArg _definition,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2402,8 +2405,8 @@ public:
 
     int
     drop_trigger(
-        string_arg _schema,
-        string_arg _trigger,
+        DStringArg _schema,
+        DStringArg _trigger,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2415,9 +2418,9 @@ public:
 
     int
     list_triggers(
-        string_arg _schema,
-        string_arg _table,
-        name_list& _names
+        DStringArg _schema,
+        DStringArg _table,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_sqlite_list_triggers(m_db,
@@ -2428,12 +2431,12 @@ public:
 
     int
     list_triggers(
-        string_arg                _schema,
-        string_arg                _table,
+        DStringArg                _schema,
+        DStringArg                _table,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_sqlite_list_triggers(m_db,
                                                   _schema.c_str(),
                                                   _table.c_str(),
@@ -2445,13 +2448,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_triggers(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_sqlite_list_triggers(m_db,
                                                   _schema.c_str(),
                                                   _table.c_str(),
@@ -2469,7 +2472,7 @@ public:
 
     // 1.2.1.8
     // Transactions
-    //   sqlite_transaction.h; face::transaction and face::savepoint guard
+    //   sqlite_transaction.h; face::DTransaction and face::DSavepoint guard
     // them.
     int
     begin_transaction(
@@ -2499,7 +2502,7 @@ public:
 
     int
     create_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_sqlite_create_savepoint(m_db, _name.c_str());
@@ -2507,7 +2510,7 @@ public:
 
     int
     release_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_sqlite_release_savepoint(m_db, _name.c_str());
@@ -2515,7 +2518,7 @@ public:
 
     int
     rollback_to_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_sqlite_rollback_to_savepoint(m_db, _name.c_str());
@@ -2592,7 +2595,7 @@ public:
 
     int
     set_journal_mode(
-        string_arg             _schema,
+        DStringArg             _schema,
         dj_sqlite_journal_mode _mode
     ) D_NOEXCEPT
     {
@@ -2601,7 +2604,7 @@ public:
 
     int
     get_journal_mode(
-        string_arg              _schema,
+        DStringArg              _schema,
         dj_sqlite_journal_mode& _mode
     ) const D_NOEXCEPT
     {
@@ -2611,7 +2614,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<dj_sqlite_journal_mode, int>
     get_journal_mode(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         dj_sqlite_journal_mode value{};
@@ -2632,7 +2635,7 @@ public:
 
     int
     set_synchronous(
-        string_arg            _schema,
+        DStringArg            _schema,
         dj_sqlite_synchronous _value
     ) D_NOEXCEPT
     {
@@ -2641,7 +2644,7 @@ public:
 
     int
     get_synchronous(
-        string_arg             _schema,
+        DStringArg             _schema,
         dj_sqlite_synchronous& _value
     ) const D_NOEXCEPT
     {
@@ -2651,7 +2654,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<dj_sqlite_synchronous, int>
     get_synchronous(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         dj_sqlite_synchronous value{};
@@ -2671,7 +2674,7 @@ public:
 
     int
     set_user_version(
-        string_arg      _schema,
+        DStringArg      _schema,
         re_std::int32_t _version
     ) D_NOEXCEPT
     {
@@ -2680,7 +2683,7 @@ public:
 
     int
     get_user_version(
-        string_arg       _schema,
+        DStringArg       _schema,
         re_std::int32_t& _version
     ) const D_NOEXCEPT
     {
@@ -2690,7 +2693,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int32_t, int>
     get_user_version(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         re_std::int32_t value{};
@@ -2710,7 +2713,7 @@ public:
 
     int
     set_application_id(
-        string_arg      _schema,
+        DStringArg      _schema,
         re_std::int32_t _id
     ) D_NOEXCEPT
     {
@@ -2719,7 +2722,7 @@ public:
 
     int
     get_application_id(
-        string_arg       _schema,
+        DStringArg       _schema,
         re_std::int32_t& _id
     ) const D_NOEXCEPT
     {
@@ -2729,7 +2732,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int32_t, int>
     get_application_id(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         re_std::int32_t value{};
@@ -2749,9 +2752,9 @@ public:
 
     int
     set_pragma(
-        string_arg _schema,
-        string_arg _pragma,
-        string_arg _value
+        DStringArg _schema,
+        DStringArg _pragma,
+        DStringArg _value
     ) D_NOEXCEPT
     {
         return d_sqlite_set_pragma(m_db,
@@ -2762,9 +2765,9 @@ public:
 
     int
     get_pragma(
-        string_arg _schema,
-        string_arg _pragma,
-        text&      _value
+        DStringArg  _schema,
+        DStringArg  _pragma,
+        DText&      _value
     ) const D_NOEXCEPT
     {
         return d_sqlite_get_pragma(m_db,
@@ -2775,16 +2778,16 @@ public:
 
     int
     get_pragma(
-        string_arg   _schema,
-        string_arg   _pragma,
+        DStringArg   _schema,
+        DStringArg   _pragma,
         std::string& _value
     ) const
     {
-        text      text_value;
-        const int result = d_sqlite_get_pragma(m_db,
-                                               _schema.c_str(),
-                                               _pragma.c_str(),
-                                               text_value.out());
+        DText      text_value;
+        const int  result = d_sqlite_get_pragma(m_db,
+                                                _schema.c_str(),
+                                                _pragma.c_str(),
+                                                text_value.out());
 
         _value = text_value.str();
 
@@ -2794,16 +2797,16 @@ public:
 #if D_INTERNAL_DB_FACE_OPTIONAL
     int
     get_pragma(
-        string_arg                  _schema,
-        string_arg                  _pragma,
+        DStringArg                  _schema,
+        DStringArg                  _pragma,
         std::optional<std::string>& _value
     ) const
     {
-        text      text_value;
-        const int result = d_sqlite_get_pragma(m_db,
-                                               _schema.c_str(),
-                                               _pragma.c_str(),
-                                               text_value.out());
+        DText      text_value;
+        const int  result = d_sqlite_get_pragma(m_db,
+                                                _schema.c_str(),
+                                                _pragma.c_str(),
+                                                text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -2820,13 +2823,13 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     get_pragma(
-        string_arg _schema,
-        string_arg _pragma
+        DStringArg _schema,
+        DStringArg _pragma
     ) const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_sqlite_get_pragma(m_db,
                                                _schema.c_str(),
                                                _pragma.c_str(),
@@ -2847,7 +2850,7 @@ public:
     //   sqlite_maintenance.h, and copying a database from face to face.
     int
     vacuum(
-        string_arg _schema
+        DStringArg _schema
     ) D_NOEXCEPT
     {
         return d_sqlite_vacuum(m_db, _schema.c_str());
@@ -2855,8 +2858,8 @@ public:
 
     int
     vacuum_into(
-        string_arg _schema,
-        string_arg _path
+        DStringArg _schema,
+        DStringArg _path
     ) D_NOEXCEPT
     {
         return d_sqlite_vacuum_into(m_db, _schema.c_str(), _path.c_str());
@@ -2864,7 +2867,7 @@ public:
 
     int
     analyze(
-        string_arg _schema
+        DStringArg _schema
     ) D_NOEXCEPT
     {
         return d_sqlite_analyze(m_db, _schema.c_str());
@@ -2872,7 +2875,7 @@ public:
 
     int
     optimize(
-        string_arg _schema
+        DStringArg _schema
     ) D_NOEXCEPT
     {
         return d_sqlite_optimize(m_db, _schema.c_str());
@@ -2880,7 +2883,7 @@ public:
 
     int
     integrity_check(
-        string_arg _schema,
+        DStringArg _schema,
         bool&      _ok
     ) const D_NOEXCEPT
     {
@@ -2890,7 +2893,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     integrity_check(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2910,7 +2913,7 @@ public:
 
     int
     quick_check(
-        string_arg _schema,
+        DStringArg _schema,
         bool&      _ok
     ) const D_NOEXCEPT
     {
@@ -2920,7 +2923,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     quick_check(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2938,7 +2941,7 @@ public:
 
     int
     checkpoint(
-        string_arg                _schema,
+        DStringArg                _schema,
         dj_sqlite_checkpoint_mode _mode
     ) D_NOEXCEPT
     {
@@ -2947,8 +2950,8 @@ public:
 
     int
     backup_to_file(
-        string_arg _schema,
-        string_arg _path
+        DStringArg _schema,
+        DStringArg _path
     ) D_NOEXCEPT
     {
         return d_sqlite_backup_to_file(m_db, _schema.c_str(), _path.c_str());
@@ -2956,8 +2959,8 @@ public:
 
     int
     restore_from_file(
-        string_arg _schema,
-        string_arg _path
+        DStringArg _schema,
+        DStringArg _path
     ) D_NOEXCEPT
     {
         return d_sqlite_restore_from_file(m_db, _schema.c_str(), _path.c_str());
@@ -2976,10 +2979,10 @@ public:
      */
     static int
     copy_database(
-        sqlite&    _source,
-        string_arg _source_schema,
-        sqlite&    _destination,
-        string_arg _destination_schema
+        DSqlite&    _source,
+        DStringArg  _source_schema,
+        DSqlite&    _destination,
+        DStringArg  _destination_schema
     ) D_NOEXCEPT
     {
         return d_sqlite_copy_database(_source.m_db,
@@ -2989,9 +2992,9 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(sqlite(const sqlite&),
+    D_DELETED_FN_MSG(DSqlite(const DSqlite&),
                      "a face owns its connection; move it")
-    D_DELETED_FN_MSG(sqlite& operator=(const sqlite&),
+    D_DELETED_FN_MSG(DSqlite& operator=(const DSqlite&),
                      "a face owns its connection; move it")
 
     // m_take - an open's result; the connection it made replaces the
@@ -3016,14 +3019,17 @@ private:
     struct sqlite3* m_db;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DSqlite sqlite;
+
 // 1.3    Swapping
 //------------------------------------------------------------------------------
 // swapping - the two connections, or statements, trade places, as std::swap
 // would have them, for code that swaps unqualified
 inline void
 swap(
-    sqlite_statement& _left,
-    sqlite_statement& _right
+    DSqliteStatement& _left,
+    DSqliteStatement& _right
 ) D_NOEXCEPT
 {
     _left.swap(_right);
@@ -3033,8 +3039,8 @@ swap(
 
 inline void
 swap(
-    sqlite& _left,
-    sqlite& _right
+    DSqlite& _left,
+    DSqlite& _right
 ) D_NOEXCEPT
 {
     _left.swap(_right);
@@ -3051,18 +3057,18 @@ swap(
 //------------------------------------------------------------------------------
 // the face is its connection, and a statement its handle, and from C++11
 // each moves without throwing (db_face.hpp, 6)
-D_STATIC_ASSERT(sizeof(sqlite_statement) == sizeof(struct sqlite3_stmt*),
-                "face::sqlite_statement is its statement, and no more");
-D_STATIC_ASSERT(sizeof(sqlite) == sizeof(struct sqlite3*),
-                "face::sqlite is its connection, and no more");
+D_STATIC_ASSERT(sizeof(DSqliteStatement) == sizeof(struct sqlite3_stmt*),
+                "face::DSqliteStatement is its statement, and no more");
+D_STATIC_ASSERT(sizeof(DSqlite) == sizeof(struct sqlite3*),
+                "face::DSqlite is its connection, and no more");
 #if D_MOVE_ENABLED
 D_STATIC_ASSERT(
-    ( (std::is_nothrow_move_constructible<sqlite_statement>::value) &&
-      (std::is_nothrow_move_assignable<sqlite_statement>::value) ),
-    "face::sqlite_statement moves without throwing");
-D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<sqlite>::value) &&
-                   (std::is_nothrow_move_assignable<sqlite>::value) ),
-                 "face::sqlite moves without throwing");
+    ( (std::is_nothrow_move_constructible<DSqliteStatement>::value) &&
+      (std::is_nothrow_move_assignable<DSqliteStatement>::value) ),
+    "face::DSqliteStatement moves without throwing");
+D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DSqlite>::value) &&
+                   (std::is_nothrow_move_assignable<DSqlite>::value) ),
+                 "face::DSqlite moves without throwing");
 #endif  // D_MOVE_ENABLED
 
 }  // namespace face

@@ -665,7 +665,7 @@ static const char REFUSALS[] =
  * @return `true` when it binds.
  */
 static bool
-d_tests_arg_setting_binds(
+d_internal_setting_binds(
     const char* _text,
     int32_t*    _status
 )
@@ -707,7 +707,7 @@ d_tests_arg_setting_binds(
  * @param[in]     _status  its reason, for a refusal.
  */
 static void
-d_tests_arg_setting_saw(
+d_internal_setting_saw(
     struct dj_tests_arg_run* _run,
     int                      _argc,
     char* const*             _argv,
@@ -777,7 +777,7 @@ d_tests_arg_setting_saw(
  * own.
  */
 static int
-d_tests_arg_setting_kit(
+d_internal_setting_kit(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -807,8 +807,8 @@ d_tests_arg_setting_kit(
             *_status = SETTING_UNPAIRED;
             result   = -1;
         }
-        else if (!d_tests_arg_setting_binds(_argv[at + 1],
-                                            _status))
+        else if (!d_internal_setting_binds(_argv[at + 1],
+                                           _status))
         {
             result = -1;
         }
@@ -853,8 +853,8 @@ d_tests_arg_setting_kit(
                               "=")) != NULL) )
     {
         // a dotted name the hook binds
-        if (d_tests_arg_setting_binds(given + 2,
-                                      _status))
+        if (d_internal_setting_binds(given + 2,
+                                     _status))
         {
             bound  = given + 2;
             result = 1;
@@ -865,12 +865,12 @@ d_tests_arg_setting_kit(
         }
     }
 
-    d_tests_arg_setting_saw(run,
-                            _argc,
-                            _argv,
-                            at,
-                            result,
-                            *_status);
+    d_internal_setting_saw(run,
+                           _argc,
+                           _argv,
+                           at,
+                           result,
+                           *_status);
 
     // the setting bound
     if (bound != NULL)
@@ -899,7 +899,7 @@ d_tests_arg_setting_kit(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_probe_app(
+d_internal_setting_probe_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -915,7 +915,7 @@ d_tests_arg_setting_probe_app(
     d_arg_parser_set_abbreviations(parser,
                                    true);
     d_arg_parser_set_setting_hook(parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_non_standard_names(_app,
                                          true);
@@ -972,13 +972,13 @@ d_tests_arg_setting_probe_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_probe_settings(
+d_internal_setting_probe_settings(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
+    d_internal_setting_probe_app(_run,
+                                 _app);
     (void)d_tests_arg_make_option(_run,
                                   "settings",
                                   _app,
@@ -999,7 +999,7 @@ d_tests_arg_setting_probe_settings(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_reach_app(
+d_internal_setting_reach_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1007,7 +1007,7 @@ d_tests_arg_setting_reach_app(
     d_arg_parser_set_abbreviations(&_run->parser,
                                    true);
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
 
     struct dj_arg_option* const level = d_tests_arg_make_option(_run,
@@ -1093,13 +1093,13 @@ d_tests_arg_setting_reach_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_keeper_app(
+d_internal_setting_keeper_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_prefix_command(_app,
                                      (int)D_ARG_PREFIX_ON);
@@ -1132,13 +1132,13 @@ d_tests_arg_setting_keeper_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_through_app(
+d_internal_setting_through_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
 
     struct dj_arg_command* const show = d_tests_arg_make_subcommand(_run,
@@ -1161,13 +1161,13 @@ d_tests_arg_setting_through_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_separator_app(
+d_internal_setting_separator_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_prefix_command(_app,
                                      (int)D_ARG_PREFIX_SEPARATOR_ONLY);
@@ -1183,13 +1183,13 @@ d_tests_arg_setting_separator_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_positional_app(
+d_internal_setting_positional_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_prefix_command(_app,
                                      (int)D_ARG_PREFIX_POSITIONAL_ONLY);
@@ -1205,13 +1205,13 @@ d_tests_arg_setting_positional_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_windows_app(
+d_internal_setting_windows_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_windows_style(_app,
                                     true);
@@ -1233,13 +1233,13 @@ d_tests_arg_setting_windows_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_suggest_app(
+d_internal_setting_suggest_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_reach_app(_run,
-                                  _app);
+    d_internal_setting_reach_app(_run,
+                                 _app);
     d_arg_parser_set_suggestions(&_run->parser,
                                  true);
 
@@ -1256,13 +1256,13 @@ d_tests_arg_setting_suggest_app(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_plain_app(
+d_internal_setting_plain_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
+    d_internal_setting_probe_app(_run,
+                                 _app);
     d_arg_parser_set_setting_hook(&_run->parser,
                                   NULL,
                                   NULL);
@@ -1287,7 +1287,7 @@ d_tests_arg_setting_plain_app(
  * @return the parse's status.
  */
 static int
-d_tests_arg_setting_main(
+d_internal_setting_main(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _program,
@@ -1330,7 +1330,7 @@ d_tests_arg_setting_main(
  * @return the parse's status.
  */
 static int
-d_tests_arg_setting_line(
+d_internal_setting_line(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _line,
@@ -1363,7 +1363,7 @@ d_tests_arg_setting_line(
  * @param[in]     _tag  the step's tag.
  */
 static void
-d_tests_arg_setting_kept(
+d_internal_setting_kept(
     struct dj_tests_arg_run* _run,
     const char*              _tag
 )
@@ -1387,7 +1387,7 @@ d_tests_arg_setting_kept(
  * @param[in]     _status  the parse's status.
  */
 static void
-d_tests_arg_setting_exit(
+d_internal_setting_exit(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _status
@@ -1441,53 +1441,53 @@ static const struct dj_tests_arg_case PROBE_CASES[] =
 {
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     { "P01",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "@rf", "show" },
       NULL,
       P01_FILES },
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
     { "P02",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--out", "--cli.plugin_search=/ab", "show" },
       NULL,
       NULL },
     { "P03",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "-ab", "--cli.plugin_search=/ns", "show" },
       NULL,
       NULL },
     { "P04",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "pre", "--mod.depth=3", "x" },
       NULL,
       NULL },
     { "P05",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--output", "--cli.plugin_search=/ab", "show" },
       NULL,
       NULL },
     { "P06",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "sh", "--mode", "m", "--cli.plugin_search=/sh", "w" },
       NULL,
       NULL },
     { "P07",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--set", "cli.plugin_search=/s", "show" },
       NULL,
       NULL },
     { "P08",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--", "--cli.plugin_search=/x" },
       NULL,
       NULL },
     { "P09",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--cli.nope=1", "show" },
       NULL,
       NULL },
     { "P10",
-      d_tests_arg_setting_probe_settings,
+      d_internal_setting_probe_settings,
       { "--set", "cli.plugin_search=/s", "show" },
       NULL,
       NULL }
@@ -1529,43 +1529,43 @@ d_tests_arg_setting_probe(void)
 static const struct dj_tests_arg_case OFFERED_CASES[] =
 {
     { "N01",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--LE_VEL", "3", "show" },
       NULL,
       NULL },
     { "N02",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--color", "red" },
       NULL,
       NULL },
     { "N03",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "show", "--level", "3" },
       NULL,
       NULL },
     { "N04",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "list", "--level", "3" },
       NULL,
       NULL },
     { "N05",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--show.mode=m" },
       NULL,
       NULL },
     { "N06",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--show.nope=1" },
       NULL,
       NULL },
     { "N07",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--lev", "3" },
       NULL,
       NULL },
 #if (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1)
     { "N08",
-      d_tests_arg_setting_suggest_app,
+      d_internal_setting_suggest_app,
       { "--levl", "3" },
       NULL,
       NULL }
@@ -1604,57 +1604,57 @@ d_tests_arg_setting_offered(void)
 static const struct dj_tests_arg_case OFFERED_PLACE_CASES[] =
 {
     { "W01",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--", "--cli.plugin_search=/t" },
       NULL,
       NULL },
     { "W02",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "show", "w", "--", "--cli.plugin_search=/t" },
       NULL,
       NULL },
     { "W03",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "pre", "--cli.plugin_search=/p", "x" },
       NULL,
       NULL },
     { "W04",
-      d_tests_arg_setting_keeper_app,
+      d_internal_setting_keeper_app,
       { "show", "--cli.plugin_search=/k", "x" },
       NULL,
       NULL },
     { "W05",
-      d_tests_arg_setting_keeper_app,
+      d_internal_setting_keeper_app,
       { "list", "--cli.plugin_search=/k", "x" },
       NULL,
       NULL },
     { "W06",
-      d_tests_arg_setting_through_app,
+      d_internal_setting_through_app,
       { "show", "--cli.plugin_search=/f", "x" },
       NULL,
       NULL },
     { "W07",
-      d_tests_arg_setting_separator_app,
+      d_internal_setting_separator_app,
       { "--cli.plugin_search=/s1", "--", "--cli.plugin_search=/s2" },
       NULL,
       NULL },
     { "W08",
-      d_tests_arg_setting_positional_app,
+      d_internal_setting_positional_app,
       { "--cli.plugin_search=/p1", "word", "--cli.plugin_search=/p2" },
       NULL,
       NULL },
     { "W09",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "--many", "a", "--cli.plugin_search=/v", "b" },
       NULL,
       NULL },
     { "W10",
-      d_tests_arg_setting_windows_app,
+      d_internal_setting_windows_app,
       { "/cli.plugin_search:/w", "/level:2" },
       NULL,
       NULL },
     { "W11",
-      d_tests_arg_setting_reach_app,
+      d_internal_setting_reach_app,
       { "-o", "--cli.plugin_search=/o", "--level=--cli.plugin_search=/e" },
       NULL,
       NULL }
@@ -1712,18 +1712,18 @@ static const struct dj_tests_arg_case SEES_CASES[] =
 {
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     { "S01",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "@a.rsp", "show", "--cli.plugin_search=/c" },
       NULL,
       S01_FILES },
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
     { "S02",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--mode", "m", "--cli.plugin_search=/x", "w" },
       NULL,
       NULL },
     { "S03",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--cli.plugin_search=/1", "--cli.plugin_search=/2" },
       NULL,
       NULL }
@@ -1740,17 +1740,17 @@ static const size_t SEES_COUNT = sizeof(SEES_CASES) / sizeof(SEES_CASES[0]);
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_s04(
+d_internal_setting_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
-    (void)d_tests_arg_setting_main(_run,
-                                   "S04",
-                                   "probe",
-                                   "show --cli.plugin_search=/m");
+    d_internal_setting_probe_app(_run,
+                                 _app);
+    (void)d_internal_setting_main(_run,
+                                  "S04",
+                                  "probe",
+                                  "show --cli.plugin_search=/m");
 
     return;
 }
@@ -1762,21 +1762,21 @@ d_tests_arg_setting_s04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_s05(
+d_internal_setting_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
-    (void)d_tests_arg_setting_line(_run,
-                                   "S05",
-                                   "probe show --cli.plugin_search=/l",
-                                   true);
-    (void)d_tests_arg_setting_line(_run,
-                                   "S05",
-                                   "show --cli.plugin_search=/n",
-                                   false);
+    d_internal_setting_probe_app(_run,
+                                 _app);
+    (void)d_internal_setting_line(_run,
+                                  "S05",
+                                  "probe show --cli.plugin_search=/l",
+                                  true);
+    (void)d_internal_setting_line(_run,
+                                  "S05",
+                                  "show --cli.plugin_search=/n",
+                                  false);
 
     return;
 }
@@ -1789,31 +1789,31 @@ d_tests_arg_setting_s05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_s06(
+d_internal_setting_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_plain_app(_run,
-                                  _app);
-    (void)d_tests_arg_setting_main(_run,
-                                   "S06",
-                                   "probe",
-                                   "show --level 2");
-    d_tests_arg_setting_kept(_run,
-                             "S06 no hook");
+    d_internal_setting_plain_app(_run,
+                                 _app);
+    (void)d_internal_setting_main(_run,
+                                  "S06",
+                                  "probe",
+                                  "show --level 2");
+    d_internal_setting_kept(_run,
+                            "S06 no hook");
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
-    (void)d_tests_arg_setting_main(_run,
-                                   "S06",
-                                   "probe",
-                                   "show --level 2");
-    d_tests_arg_setting_kept(_run,
-                             "S06 hook");
+    (void)d_internal_setting_main(_run,
+                                  "S06",
+                                  "probe",
+                                  "show --level 2");
+    d_internal_setting_kept(_run,
+                            "S06 hook");
     d_arg_parser_clear(&_run->parser);
-    d_tests_arg_setting_kept(_run,
-                             "S06 cleared");
+    d_internal_setting_kept(_run,
+                            "S06 cleared");
 
     return;
 }
@@ -1822,9 +1822,9 @@ d_tests_arg_setting_s06(
 //   constant: the steps of d_tests_arg_setting_sees.
 static const dj_tests_arg_define_fn SEES_STEP_TABLE[] =
 {
-    d_tests_arg_setting_s04,
-    d_tests_arg_setting_s05,
-    d_tests_arg_setting_s06
+    d_internal_setting_s04,
+    d_internal_setting_s05,
+    d_internal_setting_s06
 };
 
 // SEES_STEP_COUNT
@@ -1870,42 +1870,42 @@ d_tests_arg_setting_sees(void)
 static const struct dj_tests_arg_case TAKES_CASES[] =
 {
     { "T01",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--set", "cli.plugin_search=/a", "show" },
       NULL,
       NULL },
     { "T02",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--put", "cli.plugin_search=/b", "show" },
       NULL,
       NULL },
     { "T03",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--back.x=1", "show" },
       NULL,
       NULL },
     { "T04",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--set", "cli.plugin_search=/z" },
       NULL,
       NULL },
     { "T05",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--greedy.x" },
       NULL,
       NULL },
     { "T06",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "show", "--set" },
       NULL,
       NULL },
     { "T07",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--neg.x", "show" },
       NULL,
       NULL },
     { "T08",
-      d_tests_arg_setting_probe_app,
+      d_internal_setting_probe_app,
       { "--cli.plugin_search", "show" },
       NULL,
       NULL }
@@ -1949,24 +1949,24 @@ d_tests_arg_setting_takes(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_r01(
+d_internal_setting_r01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
+    d_internal_setting_probe_app(_run,
+                                 _app);
 
-    const int status = d_tests_arg_setting_main(_run,
-                                                "R01",
-                                                "probe",
-                                                "--cli.nope=1 show");
+    const int status = d_internal_setting_main(_run,
+                                               "R01",
+                                               "probe",
+                                               "--cli.nope=1 show");
 
-    d_tests_arg_setting_kept(_run,
-                             "R01");
-    d_tests_arg_setting_exit(_run,
-                             "R01",
-                             status);
+    d_internal_setting_kept(_run,
+                            "R01");
+    d_internal_setting_exit(_run,
+                            "R01",
+                            status);
 
     return;
 }
@@ -1979,13 +1979,13 @@ d_tests_arg_setting_r01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_r02(
+d_internal_setting_r02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_parser_set_setting_hook(&_run->parser,
-                                  d_tests_arg_setting_kit,
+                                  d_internal_setting_kit,
                                   _run);
     d_arg_command_set_failure_message(_app,
                                       d_arg_failure_help,
@@ -1995,16 +1995,16 @@ d_tests_arg_setting_r02(
                                       _app,
                                       "show");
 
-    const int status = d_tests_arg_setting_main(_run,
-                                                "R02",
-                                                "probe",
-                                                "show --neg.x");
+    const int status = d_internal_setting_main(_run,
+                                               "R02",
+                                               "probe",
+                                               "show --neg.x");
 
-    d_tests_arg_setting_kept(_run,
-                             "R02");
-    d_tests_arg_setting_exit(_run,
-                             "R02",
-                             status);
+    d_internal_setting_kept(_run,
+                            "R02");
+    d_internal_setting_exit(_run,
+                            "R02",
+                            status);
 
     return;
 }
@@ -2016,34 +2016,34 @@ d_tests_arg_setting_r02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_setting_r03(
+d_internal_setting_r03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_setting_probe_app(_run,
-                                  _app);
-    (void)d_tests_arg_setting_main(_run,
-                                   "R03",
-                                   "probe",
-                                   "--cli.nope=1 show");
-    d_tests_arg_setting_kept(_run,
-                             "R03 refused");
-    (void)d_tests_arg_setting_main(_run,
-                                   "R03",
-                                   "probe",
-                                   "--cli.plugin_search=/ok show");
-    d_tests_arg_setting_kept(_run,
-                             "R03 parsed");
-    (void)d_tests_arg_setting_main(_run,
-                                   "R03",
-                                   "probe",
-                                   "show --set nope=1");
-    d_tests_arg_setting_kept(_run,
-                             "R03 refused");
+    d_internal_setting_probe_app(_run,
+                                 _app);
+    (void)d_internal_setting_main(_run,
+                                  "R03",
+                                  "probe",
+                                  "--cli.nope=1 show");
+    d_internal_setting_kept(_run,
+                            "R03 refused");
+    (void)d_internal_setting_main(_run,
+                                  "R03",
+                                  "probe",
+                                  "--cli.plugin_search=/ok show");
+    d_internal_setting_kept(_run,
+                            "R03 parsed");
+    (void)d_internal_setting_main(_run,
+                                  "R03",
+                                  "probe",
+                                  "show --set nope=1");
+    d_internal_setting_kept(_run,
+                            "R03 refused");
     d_arg_parser_clear(&_run->parser);
-    d_tests_arg_setting_kept(_run,
-                             "R03 cleared");
+    d_internal_setting_kept(_run,
+                            "R03 cleared");
 
     return;
 }
@@ -2052,9 +2052,9 @@ d_tests_arg_setting_r03(
 //   constant: the steps of d_tests_arg_setting_refusals.
 static const dj_tests_arg_define_fn REFUSAL_STEPS[] =
 {
-    d_tests_arg_setting_r01,
-    d_tests_arg_setting_r02,
-    d_tests_arg_setting_r03
+    d_internal_setting_r01,
+    d_internal_setting_r02,
+    d_internal_setting_r03
 };
 
 // REFUSAL_COUNT

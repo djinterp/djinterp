@@ -2,16 +2,16 @@
 * djinterp [db]                                                 mariadb_face.hpp
 *
 * The C++ face of djinterp's MariaDB and MySQL layer.
-*   face::mariadb owns a connection - the layer's handle, struct dj_mariadb,
+*   face::DMariadb owns a connection - the layer's handle, struct dj_mariadb,
 * over the client's MYSQL - and closes it when it goes; every function of
 * the layer (mariadb.h) is a member of the same name, the connection
 * argument dropped, each with its C function's contract:
 *     const dj_mariadb_options where = { "db.example", "app", secret, "shop",
 *                                       0u, 0 };
-*     face::mariadb db;
+*     face::DMariadb db;
 *     if (db.connect(&where) == 0)
 *     {
-*         face::transaction<face::mariadb> work(db);
+*         face::DTransaction<face::DMariadb> work(db);
 *
 *         db.create_table_sql(0, "notes", "id INT PRIMARY KEY, body TEXT",
 *                             D_DB_IF_NOT_EXISTS);
@@ -34,12 +34,12 @@
 * the layer closes it. A member called on a face with no connection passes
 * NULL to the layer, which answers D_DB_INVALID_ARGUMENT, or false, 0 or
 * NULL.
-*   face::mariadb_statement owns a prepared statement, the layer's struct
+*   face::DMariadbStatement owns a prepared statement, the layer's struct
 * dj_mariadb_statement over the client's MYSQL_STMT, and finalizes it when it
 * goes; prepare and preparef fill one, and every function of
 * mariadb_statement.h that takes a statement is its member, the statement
 * argument dropped:
-*     face::mariadb_statement insert;
+*     face::DMariadbStatement insert;
 *     if (db.prepare(insert, "INSERT INTO notes (body) VALUES (?)") == 0)
 *     {
 *         re_std::int64_t changes = 0;
@@ -47,7 +47,7 @@
 *         insert.bind_text(1, "first");
 *         insert.execute_update(changes);
 *     }
-* face::rows (db_face.hpp) holds the rows a query or a statement returned.
+* face::DRows (db_face.hpp) holds the rows a query or a statement returned.
 * Finalize a statement before closing its connection.
 *   The members that forward keep the C functions' contracts, in the headers
 * each part names; the ones that connect, close or hand over the connection or
@@ -57,7 +57,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mariadb/mariadb_face.hpp"
 *     using namespace djinterp::db;
-*     face::name_list names;
+*     face::DNameList names;
 *     db.list_tables(0, names);
 *     for (std::size_t i = 0; i < names.size(); ++i)
 *         std::puts(names[i]);
@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -92,11 +92,11 @@ TABLE OF CONTENTS
 1.  FACE
     ----
     1.  The statement
-         1.  mariadb_statement
+         1.  DMariadbStatement
               1.  Ownership
               2.  Describing, binding and running
     2.  The connection
-         1.  mariadb
+         1.  DMariadb
               1.  Ownership
               2.  Library
               3.  Servers and errors
@@ -122,7 +122,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"             // string_arg, text, the lists, the levels
+#include "../db_face.hpp"             // DStringArg, text, the lists, the levels
 #include "../../c/mariadb/mariadb.h"  // the layer
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
@@ -163,21 +163,21 @@ namespace face
 // 1.1    The statement
 //------------------------------------------------------------------------------
 // 1.1.1
-// mariadb_statement
+// DMariadbStatement
 //   class: a prepared statement - the layer's struct dj_mariadb_statement,
 // over the client's MYSQL_STMT - owned: finalized when the object goes.
-// Made empty, and filled by face::mariadb's prepare and preparef; every
+// Made empty, and filled by face::DMariadb's prepare and preparef; every
 // function of mariadb_statement.h that takes a statement is a member of the
 // same name, whose contract it keeps. Finalize it before closing its
 // connection. Not copyable; movable from C++11.
-class mariadb_statement
+class DMariadbStatement
 {
 public:
     // 1.1.1.1
     // Ownership
     //   a statement made empty holds none; whatever a statement holds, it
     // finalizes when it goes.
-    D_CONSTEXPR mariadb_statement() D_NOEXCEPT
+    D_CONSTEXPR DMariadbStatement() D_NOEXCEPT
         : m_statement(D_NULLPTR)
     {}
 
@@ -187,13 +187,13 @@ public:
      * @param[in] _owned  the statement, or `NULL` for none.
      * @post The object finalizes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR mariadb_statement(
+    explicit D_CONSTEXPR DMariadbStatement(
         struct dj_mariadb_statement* _owned
     ) D_NOEXCEPT
         : m_statement(_owned)
     {}
 
-    ~mariadb_statement()
+    ~DMariadbStatement()
     {
         // a statement, when there is one; an empty object calls nothing
         if (m_statement)
@@ -205,15 +205,15 @@ public:
 #if D_MOVE_ENABLED
     // moving - the statement passes to the object moved to, which
     // finalizes what it held; the object moved from holds none
-    mariadb_statement(
-        mariadb_statement&& _other
+    DMariadbStatement(
+        DMariadbStatement&& _other
     ) D_NOEXCEPT
         : m_statement(_other.release())
     {}
 
-    mariadb_statement&
+    DMariadbStatement&
     operator=(
-        mariadb_statement&& _other
+        DMariadbStatement&& _other
     ) D_NOEXCEPT
     {
         reset(_other.release());
@@ -320,7 +320,7 @@ public:
     // swap - the two objects trade statements
     void
     swap(
-        mariadb_statement& _other
+        DMariadbStatement& _other
     ) D_NOEXCEPT
     {
         struct dj_mariadb_statement* const held = m_statement;
@@ -393,7 +393,7 @@ public:
     int
     bind_text(
         std::size_t _index,
-        string_arg  _text
+        DStringArg  _text
     ) D_NOEXCEPT
     {
         return d_mariadb_bind_text(m_statement, _index, _text.c_str());
@@ -442,17 +442,17 @@ public:
 
     int
     execute_query(
-        rows& _rows
+        DRows& _rows
     ) D_NOEXCEPT
     {
         return d_mariadb_execute_query(m_statement, _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     execute_query() D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_mariadb_execute_query(m_statement, value.out());
 
         // the value, or the layer's result when it failed
@@ -473,20 +473,20 @@ public:
 
     int
     fetch_rows(
-        std::size_t _max,
-        rows&       _rows
+        std::size_t  _max,
+        DRows&       _rows
     ) D_NOEXCEPT
     {
         return d_mariadb_fetch_rows(m_statement, _max, _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     fetch_rows(
         std::size_t _max
     ) D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_mariadb_fetch_rows(m_statement, _max, value.out());
 
         // the value, or the layer's result when it failed
@@ -528,9 +528,9 @@ public:
 
     int
     execute_query_continue(
-        unsigned       _events,
-        dj_db_pending& _pending,
-        rows&          _rows
+        unsigned        _events,
+        dj_db_pending&  _pending,
+        DRows&          _rows
     ) D_NOEXCEPT
     {
         return d_mariadb_execute_query_continue(m_statement,
@@ -558,9 +558,9 @@ public:
 
     int
     fetch_rows_start(
-        std::size_t    _max,
-        dj_db_pending& _pending,
-        rows&          _rows
+        std::size_t     _max,
+        dj_db_pending&  _pending,
+        DRows&          _rows
     ) D_NOEXCEPT
     {
         return d_mariadb_fetch_rows_start(m_statement,
@@ -571,9 +571,9 @@ public:
 
     int
     fetch_rows_continue(
-        unsigned       _events,
-        dj_db_pending& _pending,
-        rows&          _rows
+        unsigned        _events,
+        dj_db_pending&  _pending,
+        DRows&          _rows
     ) D_NOEXCEPT
     {
         return d_mariadb_fetch_rows_continue(m_statement,
@@ -583,26 +583,29 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(mariadb_statement(const mariadb_statement&),
+    D_DELETED_FN_MSG(DMariadbStatement(const DMariadbStatement&),
                      "a statement owns what the server prepared; move it")
-    D_DELETED_FN_MSG(mariadb_statement& operator=(const mariadb_statement&),
+    D_DELETED_FN_MSG(DMariadbStatement& operator=(const DMariadbStatement&),
                      "a statement owns what the server prepared; move it")
 
     struct dj_mariadb_statement* m_statement;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DMariadbStatement mariadb_statement;
+
 // 1.2    The connection
 //------------------------------------------------------------------------------
 // 1.2.1
-// mariadb
+// DMariadb
 //   class: a MariaDB or MySQL connection, owned: closed when the object goes.
 // Every member forwards to the layer's function of the same name, whose
 // contract it keeps. Not copyable; movable from C++11.
-class mariadb
+class DMariadb
 {
 public:
     // transaction_mode
-    //   type: how a transaction begins, for face::transaction.
+    //   type: how a transaction begins, for face::DTransaction.
     typedef enum dj_mariadb_transaction_mode transaction_mode;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -611,14 +614,14 @@ public:
     // literal in the shared dialect, read at compile time from C++20, or a
     // format runtime_format marked (db_face.hpp, 2.3).
     template<typename... Args>
-    using format = format_arg<internal::shared_dialect, Args...>;
+    using format = DFormatArg<internal::shared_dialect, Args...>;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     // 1.2.1.1
     // Ownership
     //   a face made empty holds no connection; whatever a face holds, it
     // closes when it goes.
-    D_CONSTEXPR mariadb() D_NOEXCEPT
+    D_CONSTEXPR DMariadb() D_NOEXCEPT
         : m_db(D_NULLPTR)
     {}
 
@@ -629,13 +632,13 @@ public:
      * @param[in] _owned  the handle, or `NULL` for none.
      * @post The face closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR mariadb(
+    explicit D_CONSTEXPR DMariadb(
         struct dj_mariadb* _owned
     ) D_NOEXCEPT
         : m_db(_owned)
     {}
 
-    ~mariadb()
+    ~DMariadb()
     {
         // a connection, when there is one; an empty face calls nothing
         if (m_db)
@@ -647,15 +650,15 @@ public:
 #if D_MOVE_ENABLED
     // moving - the connection passes to the face moved to, which closes
     // what it held; the face moved from holds none
-    mariadb(
-        mariadb&& _other
+    DMariadb(
+        DMariadb&& _other
     ) D_NOEXCEPT
         : m_db(_other.release())
     {}
 
-    mariadb&
+    DMariadb&
     operator=(
-        mariadb&& _other
+        DMariadb&& _other
     ) D_NOEXCEPT
     {
         reset(_other.release());
@@ -733,7 +736,7 @@ public:
     // swap - the two faces trade connections
     void
     swap(
-        mariadb& _other
+        DMariadb& _other
     ) D_NOEXCEPT
     {
         struct dj_mariadb* const held = m_db;
@@ -744,7 +747,7 @@ public:
         return;
     }
 
-    // default_transaction_mode - how face::transaction begins when told
+    // default_transaction_mode - how face::DTransaction begins when told
     // nothing: READ WRITE
     D_NODISCARD static D_CONSTEXPR transaction_mode
     default_transaction_mode() D_NOEXCEPT
@@ -800,7 +803,7 @@ public:
     static dj_db_vendor_kind
     kind_default(
         re_std::int32_t _result,
-        string_arg      _sqlstate,
+        DStringArg      _sqlstate,
         void*           _user
     ) D_NOEXCEPT
     {
@@ -951,7 +954,7 @@ public:
         const struct dj_mariadb_options* _options,
         const struct dj_mariadb_setting* _settings,
         std::size_t                     _count,
-        text&                           _message
+        DText&                           _message
     ) D_NOEXCEPT
     {
         struct dj_mariadb* made   = D_NULLPTR;
@@ -981,7 +984,7 @@ public:
     connect_with(
         const struct dj_mariadb_options* _options,
         const struct dj_mariadb_setting  (&_settings)[Count],
-        text&                           _message
+        DText&                           _message
     ) D_NOEXCEPT
     {
         return connect_with(_options, _settings, Count, _message);
@@ -1001,7 +1004,7 @@ public:
     connect_with(
         const struct dj_mariadb_options*           _options,
         std::span<const struct dj_mariadb_setting> _settings,
-        text&                                     _message
+        DText&                                     _message
     ) noexcept
     {
         return connect_with(_options,
@@ -1123,7 +1126,7 @@ public:
         const struct dj_mariadb_setting* _settings,
         std::size_t                     _count,
         dj_db_pending&                   _pending,
-        text&                           _message
+        DText&                           _message
     ) D_NOEXCEPT
     {
         struct dj_mariadb* made   = D_NULLPTR;
@@ -1156,7 +1159,7 @@ public:
         const struct dj_mariadb_options* _options,
         const struct dj_mariadb_setting  (&_settings)[Count],
         dj_db_pending&                   _pending,
-        text&                           _message
+        DText&                           _message
     ) D_NOEXCEPT
     {
         return connect_with_start(_options,
@@ -1185,7 +1188,7 @@ public:
         const struct dj_mariadb_options*           _options,
         std::span<const struct dj_mariadb_setting> _settings,
         dj_db_pending&                             _pending,
-        text&                                     _message
+        DText&                                     _message
     ) noexcept
     {
         return connect_with_start(_options,
@@ -1241,7 +1244,7 @@ public:
     connect_continue(
         unsigned      _events,
         dj_db_pending& _pending,
-        text&         _message
+        DText&         _message
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
@@ -1271,7 +1274,7 @@ public:
      */
     int
     cancel_start(
-        mariadb&      _canceller,
+        DMariadb&      _canceller,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
@@ -1298,9 +1301,9 @@ public:
      */
     int
     cancel_start(
-        mariadb&      _canceller,
+        DMariadb&      _canceller,
         dj_db_pending& _pending,
-        text&         _message
+        DText&         _message
     ) D_NOEXCEPT
     {
         struct dj_mariadb* made   = D_NULLPTR;
@@ -1357,7 +1360,7 @@ public:
     cancel_continue(
         unsigned      _events,
         dj_db_pending& _pending,
-        text&         _message
+        DText&         _message
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
@@ -1373,9 +1376,9 @@ public:
 
     int
     change_user(
-        string_arg _user,
-        string_arg _password,
-        string_arg _database
+        DStringArg _user,
+        DStringArg _password,
+        DStringArg _database
     ) D_NOEXCEPT
     {
         return d_mariadb_change_user(m_db,
@@ -1404,7 +1407,7 @@ public:
 
     int
     server_status(
-        text& _status
+        DText& _status
     ) const D_NOEXCEPT
     {
         return d_mariadb_server_status(m_db, _status.out());
@@ -1415,8 +1418,8 @@ public:
         std::string& _status
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_server_status(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_server_status(m_db, text_value.out());
 
         _status = text_value.str();
 
@@ -1429,8 +1432,8 @@ public:
         std::optional<std::string>& _status
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_server_status(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_server_status(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1447,10 +1450,10 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     server_status() const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_server_status(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -1492,9 +1495,9 @@ public:
 
     int
     change_user_start(
-        string_arg     _user,
-        string_arg     _password,
-        string_arg     _database,
+        DStringArg     _user,
+        DStringArg     _password,
+        DStringArg     _database,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
@@ -1550,7 +1553,7 @@ public:
 
     int
     cancel(
-        text& _message
+        DText& _message
     ) D_NOEXCEPT
     {
         return d_mariadb_cancel(m_db, _message.out());
@@ -1561,8 +1564,8 @@ public:
         std::string& _message
     )
     {
-        text      text_value;
-        const int result = d_mariadb_cancel(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_cancel(m_db, text_value.out());
 
         _message = text_value.str();
 
@@ -1575,8 +1578,8 @@ public:
         std::optional<std::string>& _message
     )
     {
-        text      text_value;
-        const int result = d_mariadb_cancel(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_cancel(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1598,7 +1601,7 @@ public:
     // C++20 (db_face.hpp, 2.2 to 2.5).
     int
     exec(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_exec(m_db, _sql.c_str());
@@ -1620,7 +1623,7 @@ public:
 
     int
     exec_script(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_exec_script(m_db, _sql.c_str());
@@ -1629,7 +1632,7 @@ public:
     int
     exec_changes(
         re_std::int64_t& _changes,
-        string_arg       _sql
+        DStringArg       _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_exec_changes(m_db, &_changes, _sql.c_str());
@@ -1638,7 +1641,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     exec_changes(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -1703,7 +1706,7 @@ public:
     int
     query_int64(
         re_std::int64_t& _value,
-        string_arg       _sql
+        DStringArg       _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_query_int64(m_db, &_value, _sql.c_str());
@@ -1712,7 +1715,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     query_int64(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -1774,7 +1777,7 @@ public:
     int
     query_double(
         double&    _value,
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_query_double(m_db, &_value, _sql.c_str());
@@ -1783,7 +1786,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<double, int>
     query_double(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
         double    value{};
@@ -1845,8 +1848,8 @@ public:
 
     int
     query_text(
-        text&      _value,
-        string_arg _sql
+        DText&      _value,
+        DStringArg  _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_query_text(m_db, _value.out(), _sql.c_str());
@@ -1855,13 +1858,13 @@ public:
     int
     query_text(
         std::string& _value,
-        string_arg   _sql
+        DStringArg   _sql
     )
     {
-        text      text_value;
-        const int result = d_mariadb_query_text(m_db,
-                                                text_value.out(),
-                                                _sql.c_str());
+        DText      text_value;
+        const int  result = d_mariadb_query_text(m_db,
+                                                 text_value.out(),
+                                                 _sql.c_str());
 
         _value = text_value.str();
 
@@ -1872,13 +1875,13 @@ public:
     int
     query_text(
         std::optional<std::string>& _value,
-        string_arg                  _sql
+        DStringArg                  _sql
     )
     {
-        text      text_value;
-        const int result = d_mariadb_query_text(m_db,
-                                                text_value.out(),
-                                                _sql.c_str());
+        DText      text_value;
+        const int  result = d_mariadb_query_text(m_db,
+                                                 text_value.out(),
+                                                 _sql.c_str());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1895,12 +1898,12 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     query_text(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_query_text(m_db,
                                                 value.out(),
                                                 _sql.c_str());
@@ -1919,9 +1922,9 @@ public:
     template<typename... Args>
     int
     query_textf(
-        text&           _value,
-        format<Args...> _format,
-        Args...         _args
+        DText&           _value,
+        format<Args...>  _format,
+        Args...          _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1944,11 +1947,11 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      text_value;
-        const int result = d_mariadb_query_textf(m_db,
-                                                 text_value.out(),
-                                                 _format.c_str(),
-                                                 _args...);
+        DText      text_value;
+        const int  result = d_mariadb_query_textf(m_db,
+                                                  text_value.out(),
+                                                  _format.c_str(),
+                                                  _args...);
 
         _value = text_value.str();
 
@@ -1967,11 +1970,11 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      text_value;
-        const int result = d_mariadb_query_textf(m_db,
-                                                 text_value.out(),
-                                                 _format.c_str(),
-                                                 _args...);
+        DText      text_value;
+        const int  result = d_mariadb_query_textf(m_db,
+                                                  text_value.out(),
+                                                  _format.c_str(),
+                                                  _args...);
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1989,7 +1992,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     query_textf(
         format<Args...> _format,
         Args...         _args
@@ -1997,7 +2000,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_query_textf(m_db,
                                                  value.out(),
                                                  _format.c_str(),
@@ -2015,20 +2018,20 @@ public:
 
     int
     query_rows(
-        rows&      _rows,
-        string_arg _sql
+        DRows&      _rows,
+        DStringArg  _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_query_rows(m_db, _rows.out(), _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     query_rows(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        rows      value{};
+        DRows     value{};
         const int result = d_mariadb_query_rows(m_db,
                                                 value.out(),
                                                 _sql.c_str());
@@ -2047,9 +2050,9 @@ public:
     template<typename... Args>
     int
     query_rowsf(
-        rows&           _rows,
-        format<Args...> _format,
-        Args...         _args
+        DRows&           _rows,
+        format<Args...>  _format,
+        Args...          _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -2063,7 +2066,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<rows, int>
+    D_NODISCARD std::expected<DRows, int>
     query_rowsf(
         format<Args...> _format,
         Args...         _args
@@ -2071,7 +2074,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        rows      value{};
+        DRows     value{};
         const int result = d_mariadb_query_rowsf(m_db,
                                                  value.out(),
                                                  _format.c_str(),
@@ -2089,8 +2092,8 @@ public:
 
     static void
     quote_identifier(
-        string_arg _name,
-        text&      _quoted
+        DStringArg  _name,
+        DText&      _quoted
     ) D_NOEXCEPT
     {
         _quoted.reset(d_mariadb_quote_identifier(_name.c_str()));
@@ -2100,18 +2103,18 @@ public:
 
     D_NODISCARD static std::string
     quote_identifier(
-        string_arg _name
+        DStringArg _name
     )
     {
-        const text result(d_mariadb_quote_identifier(_name.c_str()));
+        const DText result(d_mariadb_quote_identifier(_name.c_str()));
 
         return result.str();
     }
 
     void
     quote_literal(
-        string_arg _text,
-        text&      _quoted
+        DStringArg  _text,
+        DText&      _quoted
     ) const D_NOEXCEPT
     {
         _quoted.reset(d_mariadb_quote_literal(m_db, _text.c_str()));
@@ -2121,18 +2124,18 @@ public:
 
     D_NODISCARD std::string
     quote_literal(
-        string_arg _text
+        DStringArg _text
     ) const
     {
-        const text result(d_mariadb_quote_literal(m_db, _text.c_str()));
+        const DText result(d_mariadb_quote_literal(m_db, _text.c_str()));
 
         return result.str();
     }
 
     int
     set_query_attribute(
-        string_arg _name,
-        string_arg _value
+        DStringArg _name,
+        DStringArg _value
     ) D_NOEXCEPT
     {
         return d_mariadb_set_query_attribute(m_db,
@@ -2148,7 +2151,7 @@ public:
 
     int
     send_query_start(
-        string_arg     _sql,
+        DStringArg     _sql,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
@@ -2157,9 +2160,9 @@ public:
 
     int
     next_result_start(
-        dj_db_pending&   _pending,
-        rows&            _rows,
-        re_std::int64_t& _changes
+        dj_db_pending&    _pending,
+        DRows&            _rows,
+        re_std::int64_t&  _changes
     ) D_NOEXCEPT
     {
         return d_mariadb_next_result_start(m_db,
@@ -2179,10 +2182,10 @@ public:
 
     int
     next_result_continue(
-        unsigned         _events,
-        dj_db_pending&   _pending,
-        rows&            _rows,
-        re_std::int64_t& _changes
+        unsigned          _events,
+        dj_db_pending&    _pending,
+        DRows&            _rows,
+        re_std::int64_t&  _changes
     ) D_NOEXCEPT
     {
         return d_mariadb_next_result_continue(m_db,
@@ -2195,23 +2198,23 @@ public:
     // 1.2.1.6
     // Statements
     //   mariadb_statement.h's preparing, into a
-    // face::mariadb_statement, whose members its other functions are.
+    // face::DMariadbStatement, whose members its other functions are.
     int
     prepare(
-        mariadb_statement& _statement,
-        string_arg         _sql
+        DMariadbStatement& _statement,
+        DStringArg         _sql
     ) D_NOEXCEPT
     {
         return d_mariadb_prepare(m_db, _statement.out(), _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<mariadb_statement, int>
+    D_NODISCARD std::expected<DMariadbStatement, int>
     prepare(
-        string_arg _sql
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        mariadb_statement value{};
+        DMariadbStatement value{};
         const int         result = d_mariadb_prepare(m_db,
                                                      value.out(),
                                                      _sql.c_str());
@@ -2230,7 +2233,7 @@ public:
     template<typename... Args>
     int
     preparef(
-        mariadb_statement& _statement,
+        DMariadbStatement& _statement,
         format<Args...>    _format,
         Args...            _args
     ) D_NOEXCEPT
@@ -2246,7 +2249,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<mariadb_statement, int>
+    D_NODISCARD std::expected<DMariadbStatement, int>
     preparef(
         format<Args...> _format,
         Args...         _args
@@ -2254,7 +2257,7 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        mariadb_statement value{};
+        DMariadbStatement value{};
         const int         result = d_mariadb_preparef(m_db,
                                                       value.out(),
                                                       _format.c_str(),
@@ -2272,8 +2275,8 @@ public:
 
     int
     prepare_start(
-        mariadb_statement& _statement,
-        string_arg         _sql,
+        DMariadbStatement& _statement,
+        DStringArg         _sql,
         dj_db_pending&     _pending
     ) D_NOEXCEPT
     {
@@ -2288,7 +2291,7 @@ public:
     //   mariadb_database.h.
     D_NODISCARD bool
     has_database(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_database(m_db, _name.c_str());
@@ -2296,7 +2299,7 @@ public:
 
     int
     has_database_s(
-        string_arg _name,
+        DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2306,7 +2309,7 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_database_s(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2326,7 +2329,7 @@ public:
 
     int
     create_database(
-        string_arg _name,
+        DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2335,7 +2338,7 @@ public:
 
     int
     drop_database(
-        string_arg _name,
+        DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2344,7 +2347,7 @@ public:
 
     int
     list_databases(
-        name_list& _names
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_databases(m_db, _names.out());
@@ -2355,7 +2358,7 @@ public:
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_list_databases(m_db, names.out());
 
         names.to_vector(_names);
@@ -2364,10 +2367,10 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_databases() const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_list_databases(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -2382,7 +2385,7 @@ public:
 
     int
     use_database(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_mariadb_use_database(m_db, _name.c_str());
@@ -2390,7 +2393,7 @@ public:
 
     int
     current_database(
-        text& _name
+        DText& _name
     ) const D_NOEXCEPT
     {
         return d_mariadb_current_database(m_db, _name.out());
@@ -2401,8 +2404,8 @@ public:
         std::string& _name
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_current_database(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_current_database(m_db, text_value.out());
 
         _name = text_value.str();
 
@@ -2415,8 +2418,8 @@ public:
         std::optional<std::string>& _name
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_current_database(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_current_database(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -2433,10 +2436,10 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     current_database() const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_current_database(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -2454,8 +2457,8 @@ public:
     //   mariadb_schema.h.
     D_NODISCARD bool
     has_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_table(m_db, _schema.c_str(), _table.c_str());
@@ -2463,8 +2466,8 @@ public:
 
     int
     has_table_s(
-        string_arg _schema,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _table,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2477,8 +2480,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_table_s(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2499,8 +2502,8 @@ public:
 
     int
     create_table(
-        string_arg          _schema,
-        string_arg          _table,
+        DStringArg          _schema,
+        DStringArg          _table,
         const dj_db_column* _columns,
         std::size_t         _count,
         unsigned            _flags
@@ -2517,8 +2520,8 @@ public:
     template<std::size_t Count>
     int
     create_table(
-        string_arg         _schema,
-        string_arg         _table,
+        DStringArg         _schema,
+        DStringArg         _table,
         const dj_db_column (&_columns)[Count],
         unsigned           _flags
     ) D_NOEXCEPT
@@ -2534,8 +2537,8 @@ public:
 #if D_INTERNAL_DB_FACE_SPAN
     int
     create_table(
-        string_arg                    _schema,
-        string_arg                    _table,
+        DStringArg                    _schema,
+        DStringArg                    _table,
         std::span<const dj_db_column> _columns,
         unsigned                      _flags
     ) D_NOEXCEPT
@@ -2551,9 +2554,9 @@ public:
 
     int
     create_table_sql(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _definition,
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _definition,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2566,8 +2569,8 @@ public:
 
     int
     drop_table(
-        string_arg _schema,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _table,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2579,9 +2582,9 @@ public:
 
     int
     rename_table(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _new_name
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _new_name
     ) D_NOEXCEPT
     {
         return d_mariadb_rename_table(m_db,
@@ -2592,8 +2595,8 @@ public:
 
     int
     truncate_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) D_NOEXCEPT
     {
         return d_mariadb_truncate_table(m_db, _schema.c_str(), _table.c_str());
@@ -2601,8 +2604,8 @@ public:
 
     int
     count_rows(
-        string_arg       _schema,
-        string_arg       _table,
+        DStringArg       _schema,
+        DStringArg       _table,
         re_std::int64_t& _count
     ) const D_NOEXCEPT
     {
@@ -2615,8 +2618,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::int64_t, int>
     count_rows(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         re_std::int64_t value{};
@@ -2637,8 +2640,8 @@ public:
 
     int
     list_tables(
-        string_arg _schema,
-        name_list& _names
+        DStringArg _schema,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_tables(m_db, _schema.c_str(), _names.out());
@@ -2646,11 +2649,11 @@ public:
 
     int
     list_tables(
-        string_arg                _schema,
+        DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_list_tables(m_db,
                                                  _schema.c_str(),
                                                  names.out());
@@ -2661,12 +2664,12 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_tables(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_list_tables(m_db,
                                                  _schema.c_str(),
                                                  value.out());
@@ -2683,9 +2686,9 @@ public:
 
     D_NODISCARD bool
     has_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_column(m_db,
@@ -2696,9 +2699,9 @@ public:
 
     int
     has_column_s(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column,
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2712,9 +2715,9 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_column_s(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2736,8 +2739,8 @@ public:
 
     int
     add_column(
-        string_arg          _schema,
-        string_arg          _table,
+        DStringArg          _schema,
+        DStringArg          _table,
         const dj_db_column& _column
     ) D_NOEXCEPT
     {
@@ -2749,9 +2752,9 @@ public:
 
     int
     add_column_sql(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _definition
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _definition
     ) D_NOEXCEPT
     {
         return d_mariadb_add_column_sql(m_db,
@@ -2762,8 +2765,8 @@ public:
 
     int
     modify_column(
-        string_arg          _schema,
-        string_arg          _table,
+        DStringArg          _schema,
+        DStringArg          _table,
         const dj_db_column& _column
     ) D_NOEXCEPT
     {
@@ -2775,10 +2778,10 @@ public:
 
     int
     rename_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column,
-        string_arg _new_name
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column,
+        DStringArg _new_name
     ) D_NOEXCEPT
     {
         return d_mariadb_rename_column(m_db,
@@ -2790,9 +2793,9 @@ public:
 
     int
     drop_column(
-        string_arg _schema,
-        string_arg _table,
-        string_arg _column
+        DStringArg _schema,
+        DStringArg _table,
+        DStringArg _column
     ) D_NOEXCEPT
     {
         return d_mariadb_drop_column(m_db,
@@ -2803,9 +2806,9 @@ public:
 
     int
     list_columns(
-        string_arg   _schema,
-        string_arg   _table,
-        column_list& _columns
+        DStringArg   _schema,
+        DStringArg   _table,
+        DColumnList& _columns
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_columns(m_db,
@@ -2815,13 +2818,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<column_list, int>
+    D_NODISCARD std::expected<DColumnList, int>
     list_columns(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        column_list value{};
+        DColumnList value{};
         const int   result = d_mariadb_list_columns(m_db,
                                                     _schema.c_str(),
                                                     _table.c_str(),
@@ -2839,9 +2842,9 @@ public:
 
     D_NODISCARD bool
     has_index(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_index(m_db,
@@ -2852,9 +2855,9 @@ public:
 
     int
     has_index_s(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -2868,9 +2871,9 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_index_s(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -2892,10 +2895,10 @@ public:
 
     int
     create_index(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table,
-        string_arg _columns,
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table,
+        DStringArg _columns,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2909,9 +2912,9 @@ public:
 
     int
     drop_index(
-        string_arg _schema,
-        string_arg _index,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _index,
+        DStringArg _table,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -2924,9 +2927,9 @@ public:
 
     int
     list_indexes(
-        string_arg _schema,
-        string_arg _table,
-        name_list& _names
+        DStringArg _schema,
+        DStringArg _table,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_indexes(m_db,
@@ -2937,12 +2940,12 @@ public:
 
     int
     list_indexes(
-        string_arg                _schema,
-        string_arg                _table,
+        DStringArg                _schema,
+        DStringArg                _table,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_list_indexes(m_db,
                                                   _schema.c_str(),
                                                   _table.c_str(),
@@ -2954,13 +2957,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_indexes(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_list_indexes(m_db,
                                                   _schema.c_str(),
                                                   _table.c_str(),
@@ -2978,8 +2981,8 @@ public:
 
     D_NODISCARD bool
     has_view(
-        string_arg _schema,
-        string_arg _view
+        DStringArg _schema,
+        DStringArg _view
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_view(m_db, _schema.c_str(), _view.c_str());
@@ -2987,8 +2990,8 @@ public:
 
     int
     has_view_s(
-        string_arg _schema,
-        string_arg _view,
+        DStringArg _schema,
+        DStringArg _view,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -3001,8 +3004,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_view_s(
-        string_arg _schema,
-        string_arg _view
+        DStringArg _schema,
+        DStringArg _view
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -3023,9 +3026,9 @@ public:
 
     int
     create_view(
-        string_arg _schema,
-        string_arg _view,
-        string_arg _select,
+        DStringArg _schema,
+        DStringArg _view,
+        DStringArg _select,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -3038,8 +3041,8 @@ public:
 
     int
     drop_view(
-        string_arg _schema,
-        string_arg _view,
+        DStringArg _schema,
+        DStringArg _view,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -3051,8 +3054,8 @@ public:
 
     int
     list_views(
-        string_arg _schema,
-        name_list& _names
+        DStringArg _schema,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_views(m_db, _schema.c_str(), _names.out());
@@ -3060,11 +3063,11 @@ public:
 
     int
     list_views(
-        string_arg                _schema,
+        DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_list_views(m_db,
                                                 _schema.c_str(),
                                                 names.out());
@@ -3075,12 +3078,12 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_views(
-        string_arg _schema
+        DStringArg _schema
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_list_views(m_db,
                                                 _schema.c_str(),
                                                 value.out());
@@ -3097,8 +3100,8 @@ public:
 
     D_NODISCARD bool
     has_trigger(
-        string_arg _schema,
-        string_arg _trigger
+        DStringArg _schema,
+        DStringArg _trigger
     ) const D_NOEXCEPT
     {
         return d_mariadb_has_trigger(m_db, _schema.c_str(), _trigger.c_str());
@@ -3106,8 +3109,8 @@ public:
 
     int
     has_trigger_s(
-        string_arg _schema,
-        string_arg _trigger,
+        DStringArg _schema,
+        DStringArg _trigger,
         bool&      _exists
     ) const D_NOEXCEPT
     {
@@ -3120,8 +3123,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     has_trigger_s(
-        string_arg _schema,
-        string_arg _trigger
+        DStringArg _schema,
+        DStringArg _trigger
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -3142,9 +3145,9 @@ public:
 
     int
     create_trigger(
-        string_arg _schema,
-        string_arg _trigger,
-        string_arg _definition,
+        DStringArg _schema,
+        DStringArg _trigger,
+        DStringArg _definition,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -3157,8 +3160,8 @@ public:
 
     int
     drop_trigger(
-        string_arg _schema,
-        string_arg _trigger,
+        DStringArg _schema,
+        DStringArg _trigger,
         unsigned   _flags
     ) D_NOEXCEPT
     {
@@ -3170,9 +3173,9 @@ public:
 
     int
     list_triggers(
-        string_arg _schema,
-        string_arg _table,
-        name_list& _names
+        DStringArg _schema,
+        DStringArg _table,
+        DNameList& _names
     ) const D_NOEXCEPT
     {
         return d_mariadb_list_triggers(m_db,
@@ -3183,12 +3186,12 @@ public:
 
     int
     list_triggers(
-        string_arg                _schema,
-        string_arg                _table,
+        DStringArg                _schema,
+        DStringArg                _table,
         std::vector<std::string>& _names
     ) const
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_list_triggers(m_db,
                                                    _schema.c_str(),
                                                    _table.c_str(),
@@ -3200,13 +3203,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     list_triggers(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_list_triggers(m_db,
                                                    _schema.c_str(),
                                                    _table.c_str(),
@@ -3224,7 +3227,7 @@ public:
 
     // 1.2.1.9
     // Transactions
-    //   mariadb_transaction.h; face::transaction and face::savepoint guard
+    //   mariadb_transaction.h; face::DTransaction and face::DSavepoint guard
     // them.
     int
     begin_transaction(
@@ -3254,7 +3257,7 @@ public:
 
     int
     create_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_mariadb_create_savepoint(m_db, _name.c_str());
@@ -3262,7 +3265,7 @@ public:
 
     int
     release_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_mariadb_release_savepoint(m_db, _name.c_str());
@@ -3270,7 +3273,7 @@ public:
 
     int
     rollback_to_savepoint(
-        string_arg _name
+        DStringArg _name
     ) D_NOEXCEPT
     {
         return d_mariadb_rollback_to_savepoint(m_db, _name.c_str());
@@ -3389,7 +3392,7 @@ public:
 
     int
     set_charset(
-        string_arg _charset
+        DStringArg _charset
     ) D_NOEXCEPT
     {
         return d_mariadb_set_charset(m_db, _charset.c_str());
@@ -3397,7 +3400,7 @@ public:
 
     int
     get_charset(
-        text& _charset
+        DText& _charset
     ) const D_NOEXCEPT
     {
         return d_mariadb_get_charset(m_db, _charset.out());
@@ -3408,8 +3411,8 @@ public:
         std::string& _charset
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_charset(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_charset(m_db, text_value.out());
 
         _charset = text_value.str();
 
@@ -3422,8 +3425,8 @@ public:
         std::optional<std::string>& _charset
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_charset(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_charset(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3440,10 +3443,10 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     get_charset() const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_get_charset(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -3458,7 +3461,7 @@ public:
 
     int
     set_time_zone(
-        string_arg _zone
+        DStringArg _zone
     ) D_NOEXCEPT
     {
         return d_mariadb_set_time_zone(m_db, _zone.c_str());
@@ -3466,7 +3469,7 @@ public:
 
     int
     get_time_zone(
-        text& _zone
+        DText& _zone
     ) const D_NOEXCEPT
     {
         return d_mariadb_get_time_zone(m_db, _zone.out());
@@ -3477,8 +3480,8 @@ public:
         std::string& _zone
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_time_zone(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_time_zone(m_db, text_value.out());
 
         _zone = text_value.str();
 
@@ -3491,8 +3494,8 @@ public:
         std::optional<std::string>& _zone
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_time_zone(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_time_zone(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3509,10 +3512,10 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     get_time_zone() const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_get_time_zone(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -3527,7 +3530,7 @@ public:
 
     int
     set_sql_mode(
-        string_arg _mode
+        DStringArg _mode
     ) D_NOEXCEPT
     {
         return d_mariadb_set_sql_mode(m_db, _mode.c_str());
@@ -3535,7 +3538,7 @@ public:
 
     int
     get_sql_mode(
-        text& _mode
+        DText& _mode
     ) const D_NOEXCEPT
     {
         return d_mariadb_get_sql_mode(m_db, _mode.out());
@@ -3546,8 +3549,8 @@ public:
         std::string& _mode
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_sql_mode(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_sql_mode(m_db, text_value.out());
 
         _mode = text_value.str();
 
@@ -3560,8 +3563,8 @@ public:
         std::optional<std::string>& _mode
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_sql_mode(m_db, text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_sql_mode(m_db, text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3578,10 +3581,10 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     get_sql_mode() const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_get_sql_mode(m_db, value.out());
 
         // the value, or the layer's result when it failed
@@ -3596,8 +3599,8 @@ public:
 
     int
     set_variable(
-        string_arg _name,
-        string_arg _value
+        DStringArg _name,
+        DStringArg _value
     ) D_NOEXCEPT
     {
         return d_mariadb_set_variable(m_db, _name.c_str(), _value.c_str());
@@ -3605,8 +3608,8 @@ public:
 
     int
     get_variable(
-        string_arg _name,
-        text&      _value
+        DStringArg  _name,
+        DText&      _value
     ) const D_NOEXCEPT
     {
         return d_mariadb_get_variable(m_db, _name.c_str(), _value.out());
@@ -3614,14 +3617,14 @@ public:
 
     int
     get_variable(
-        string_arg   _name,
+        DStringArg   _name,
         std::string& _value
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_variable(m_db,
-                                                  _name.c_str(),
-                                                  text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_variable(m_db,
+                                                   _name.c_str(),
+                                                   text_value.out());
 
         _value = text_value.str();
 
@@ -3631,14 +3634,14 @@ public:
 #if D_INTERNAL_DB_FACE_OPTIONAL
     int
     get_variable(
-        string_arg                  _name,
+        DStringArg                  _name,
         std::optional<std::string>& _value
     ) const
     {
-        text      text_value;
-        const int result = d_mariadb_get_variable(m_db,
-                                                  _name.c_str(),
-                                                  text_value.out());
+        DText      text_value;
+        const int  result = d_mariadb_get_variable(m_db,
+                                                   _name.c_str(),
+                                                   text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3655,12 +3658,12 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<text, int>
+    D_NODISCARD std::expected<DText, int>
     get_variable(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
-        text      value{};
+        DText     value{};
         const int result = d_mariadb_get_variable(m_db,
                                                   _name.c_str(),
                                                   value.out());
@@ -3678,7 +3681,7 @@ public:
     int
     session_track(
         dj_mariadb_track _kind,
-        name_list&       _entries
+        DNameList&       _entries
     ) D_NOEXCEPT
     {
         return d_mariadb_session_track(m_db, _kind, _entries.out());
@@ -3690,7 +3693,7 @@ public:
         std::vector<std::string>& _entries
     )
     {
-        name_list names;
+        DNameList names;
         const int result = d_mariadb_session_track(m_db, _kind, names.out());
 
         names.to_vector(_entries);
@@ -3699,12 +3702,12 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<name_list, int>
+    D_NODISCARD std::expected<DNameList, int>
     session_track(
         dj_mariadb_track _kind
     ) D_NOEXCEPT
     {
-        name_list value{};
+        DNameList value{};
         const int result = d_mariadb_session_track(m_db, _kind, value.out());
 
         // the value, or the layer's result when it failed
@@ -3722,8 +3725,8 @@ public:
     //   mariadb_maintenance.h.
     int
     analyze_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) D_NOEXCEPT
     {
         return d_mariadb_analyze_table(m_db, _schema.c_str(), _table.c_str());
@@ -3731,8 +3734,8 @@ public:
 
     int
     optimize_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) D_NOEXCEPT
     {
         return d_mariadb_optimize_table(m_db, _schema.c_str(), _table.c_str());
@@ -3740,8 +3743,8 @@ public:
 
     int
     check_table(
-        string_arg _schema,
-        string_arg _table,
+        DStringArg _schema,
+        DStringArg _table,
         bool&      _ok
     ) const D_NOEXCEPT
     {
@@ -3754,8 +3757,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<bool, int>
     check_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         bool      value{};
@@ -3776,8 +3779,8 @@ public:
 
     int
     checksum_table(
-        string_arg        _schema,
-        string_arg        _table,
+        DStringArg        _schema,
+        DStringArg        _table,
         re_std::uint64_t& _checksum
     ) const D_NOEXCEPT
     {
@@ -3790,8 +3793,8 @@ public:
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<re_std::uint64_t, int>
     checksum_table(
-        string_arg _schema,
-        string_arg _table
+        DStringArg _schema,
+        DStringArg _table
     ) const D_NOEXCEPT
     {
         re_std::uint64_t value{};
@@ -3811,9 +3814,9 @@ public:
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
 private:
-    D_DELETED_FN_MSG(mariadb(const mariadb&),
+    D_DELETED_FN_MSG(DMariadb(const DMariadb&),
                      "a face owns its connection; move it")
-    D_DELETED_FN_MSG(mariadb& operator=(const mariadb&),
+    D_DELETED_FN_MSG(DMariadb& operator=(const DMariadb&),
                      "a face owns its connection; move it")
 
     // m_take - a connect's result; the handle it made replaces the face's
@@ -3874,14 +3877,17 @@ private:
     struct dj_mariadb* m_db;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DMariadb mariadb;
+
 // 1.3    Swapping
 //------------------------------------------------------------------------------
 // swapping - the two connections, or statements, trade places, as std::swap
 // would have them, for code that swaps unqualified
 inline void
 swap(
-    mariadb_statement& _left,
-    mariadb_statement& _right
+    DMariadbStatement& _left,
+    DMariadbStatement& _right
 ) D_NOEXCEPT
 {
     _left.swap(_right);
@@ -3891,8 +3897,8 @@ swap(
 
 inline void
 swap(
-    mariadb& _left,
-    mariadb& _right
+    DMariadb& _left,
+    DMariadb& _right
 ) D_NOEXCEPT
 {
     _left.swap(_right);
@@ -3909,19 +3915,19 @@ swap(
 //------------------------------------------------------------------------------
 // the face is its handle, and a statement its own, and from C++11 each moves
 // without throwing (db_face.hpp, 6)
-D_STATIC_ASSERT(sizeof(mariadb_statement) ==
+D_STATIC_ASSERT(sizeof(DMariadbStatement) ==
                     sizeof(struct dj_mariadb_statement*),
-                "face::mariadb_statement is its handle, and no more");
-D_STATIC_ASSERT(sizeof(mariadb) == sizeof(struct dj_mariadb*),
-                "face::mariadb is its handle, and no more");
+                "face::DMariadbStatement is its handle, and no more");
+D_STATIC_ASSERT(sizeof(DMariadb) == sizeof(struct dj_mariadb*),
+                "face::DMariadb is its handle, and no more");
 #if D_MOVE_ENABLED
 D_STATIC_ASSERT(
-    ( (std::is_nothrow_move_constructible<mariadb_statement>::value) &&
-      (std::is_nothrow_move_assignable<mariadb_statement>::value) ),
-    "face::mariadb_statement moves without throwing");
-D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<mariadb>::value) &&
-                   (std::is_nothrow_move_assignable<mariadb>::value) ),
-                 "face::mariadb moves without throwing");
+    ( (std::is_nothrow_move_constructible<DMariadbStatement>::value) &&
+      (std::is_nothrow_move_assignable<DMariadbStatement>::value) ),
+    "face::DMariadbStatement moves without throwing");
+D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DMariadb>::value) &&
+                   (std::is_nothrow_move_assignable<DMariadb>::value) ),
+                 "face::DMariadb moves without throwing");
 #endif  // D_MOVE_ENABLED
 
 }  // namespace face

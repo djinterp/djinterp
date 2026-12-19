@@ -254,21 +254,47 @@ SPLITS = {
         ("exponential_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
     ],
+    "power.h": [
+        ("power_kernels.h", None,
+         "the long double kernels every family shares"),
+        ("power_f.h", r"^// 2\.  THE FLOAT", "the float family"),
+        ("power_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("power_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
+         "the long double family"),
+        ("power_cpp.h", r"^// 5\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
 }
 
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
-PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25"}
+PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25",
+                   "power_kernels.h": "2026.12.17", "power_f.h": "2026.12.17",
+                   "power_dbl.h": "2026.12.17", "power_ldbl.h": "2026.12.17",
+                   "power_cpp.h": "2026.12.17"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {"exponential.h": "2026.12.11"}
+SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
-                "exponential_dbl.h": "2026.12.11",
+                "exact_arithmetic.h": "2026.12.18", "coord_cpp.h": "2026.12.18",
+                "exponential_dbl.h": "2026.12.17",
                 "exponential_dbl_log.h": "2026.12.11",
                 "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
-                "tan_dbl.h": "2026.12.11"}
+                "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.17",
+                "power_f.h": "2026.12.17", "power_dbl.h": "2026.12.17",
+                "power_ldbl.h": "2026.12.17", "power_cpp.h": "2026.12.17",
+                "complex_arith.h": "2026.12.17", "complex_cpp.h": "2026.12.17",
+                "complex_functions_c99.h": "2026.12.17",
+                "complex_functions_dbl.h": "2026.12.17",
+                "complex_functions_f.h": "2026.12.17",
+                "complex_functions_ldbl.h": "2026.12.17",
+                "complex_kernels_lib_dbl.h": "2026.12.17",
+                "complex_kernels_lib_f.h": "2026.12.17",
+                "complex_kernels_lib_ldbl.h": "2026.12.17",
+                "complex_kernels_pure.h": "2026.12.17",
+                "complex_kernels_pure_functions.h": "2026.12.17"}
 
 
 def strip_c_comments(text):

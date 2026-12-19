@@ -21,7 +21,7 @@
 * path:      /tests/unintegrated/cpp/db/t_db_face_cost.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"      // under
@@ -61,7 +61,7 @@ bool d_tests_db_face_cost_c_has(
 }
 
 bool d_tests_db_face_cost_face_has(
-    const face::sqlite& _db
+    const face::DSqlite& _db
 )
 {
     return _db.has_table(0, "t");
@@ -75,7 +75,7 @@ bool d_tests_db_face_cost_c_mariadb(
 }
 
 bool d_tests_db_face_cost_face_mariadb(
-    const face::mariadb& _db
+    const face::DMariadb& _db
 )
 {
     return _db.has_table(0, "t");
@@ -89,7 +89,7 @@ bool d_tests_db_face_cost_c_postgres(
 }
 
 bool d_tests_db_face_cost_face_postgres(
-    const face::postgres& _db
+    const face::DPostgres& _db
 )
 {
     return _db.has_table(0, "t");
@@ -103,7 +103,7 @@ bool d_tests_db_face_cost_c_mongodb(
 }
 
 bool d_tests_db_face_cost_face_mongodb(
-    const face::mongodb& _db
+    const face::DMongodb& _db
 )
 {
     return _db.has_collection(0, "c");
@@ -119,8 +119,8 @@ int d_tests_db_face_cost_c_count(
 }
 
 int d_tests_db_face_cost_face_count(
-    face::sqlite&    _db,
-    re_std::int64_t& _count
+    face::DSqlite&    _db,
+    re_std::int64_t&  _count
 )
 {
     return _db.query_int64(_count, "SELECT count(*) FROM t");
@@ -135,7 +135,7 @@ int d_tests_db_face_cost_c_create(
 }
 
 int d_tests_db_face_cost_face_create(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     return _db.create_table(0, "t", g_columns, 0u);
@@ -161,11 +161,11 @@ bool d_tests_db_face_cost_c_text(
 }
 
 bool d_tests_db_face_cost_face_text(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
-    face::text value;
-    const int  result = _db.query_text(value, "SELECT 'x'");
+    face::DText value;
+    const int   result = _db.query_text(value, "SELECT 'x'");
 
     return ( (result == 0) &&
              (!value.is_null()) );
@@ -195,12 +195,12 @@ bool d_tests_db_face_cost_c_rows(
 }
 
 bool d_tests_db_face_cost_face_rows(
-    face::sqlite&    _db,
-    re_std::int64_t& _first
+    face::DSqlite&    _db,
+    re_std::int64_t&  _first
 )
 {
-    face::rows found;
-    const int  result = _db.query_rows(found, "SELECT a FROM t");
+    face::DRows found;
+    const int   result = _db.query_rows(found, "SELECT a FROM t");
 
     return ( (result == 0) &&
              (face::value_int64(found.value(0u, 0u), _first) == 0) );
@@ -238,12 +238,12 @@ int d_tests_db_face_cost_c_statement(
 }
 
 int d_tests_db_face_cost_face_statement(
-    face::postgres&  _db,
-    re_std::int64_t  _value,
-    re_std::int64_t& _changes
+    face::DPostgres&  _db,
+    re_std::int64_t   _value,
+    re_std::int64_t&  _changes
 )
 {
-    face::postgres_statement statement;
+    face::DPostgresStatement statement;
     int                      result =
         _db.prepare(statement, "INSERT INTO t VALUES ($1)");
 
@@ -296,17 +296,17 @@ int d_tests_db_face_cost_c_cursor(
 }
 
 int d_tests_db_face_cost_face_cursor(
-    face::mongodb& _db,
-    std::size_t&   _seen
+    face::DMongodb& _db,
+    std::size_t&    _seen
 )
 {
-    face::mongodb_cursor cursor;
+    face::DMongodbCursor cursor;
     int                  result = _db.find_cursor(0, "c", 0, 0, cursor);
 
     // a page, once opened, released when read
     if (result == 0)
     {
-        face::rows page;
+        face::DRows page;
 
         result = cursor.fetch(10u, page);
         _seen  = page.row_count();
@@ -333,7 +333,7 @@ void d_tests_db_face_cost_face_close(
     struct sqlite3* _db
 )
 {
-    face::sqlite owned(_db);
+    face::DSqlite owned(_db);
 
     return;
 }
@@ -354,9 +354,9 @@ int d_tests_db_face_cost_c_execf(
 }
 
 int d_tests_db_face_cost_face_execf(
-    face::sqlite& _db,
-    int           _number,
-    const char*   _text
+    face::DSqlite& _db,
+    int            _number,
+    const char*    _text
 )
 {
     return _db.execf("INSERT INTO t VALUES (%d, %Q)", _number, _text);
@@ -371,8 +371,8 @@ int d_tests_db_face_cost_c_shared(
 }
 
 int d_tests_db_face_cost_face_shared(
-    face::postgres& _db,
-    long long       _number
+    face::DPostgres& _db,
+    long long        _number
 )
 {
     return _db.execf("SELECT %lld FROM %I", _number, "t");
@@ -390,9 +390,9 @@ int d_tests_db_face_cost_c_json(
 }
 
 int d_tests_db_face_cost_face_json(
-    face::mongodb& _db,
-    int            _number,
-    const char*    _text
+    face::DMongodb& _db,
+    int             _number,
+    const char*     _text
 )
 {
     return _db.execf(0, "{\"insert\": %I, \"documents\": [{\"n\": %d, "
@@ -423,7 +423,7 @@ std::expected<re_std::int64_t, int> d_tests_db_face_cost_c_expected(
 }
 
 std::expected<re_std::int64_t, int> d_tests_db_face_cost_face_expected(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     return _db.query_int64("SELECT count(*) FROM t");

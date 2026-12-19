@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_FUNCTIONS_DBL_H
@@ -41,13 +41,13 @@
 #include "../real/exponential/exponential.h"  // ours of exp and log1p; the
                                               // infinities
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
-                                              // _binade_of_*
+                                              // _binade_of_*,
+                                              // _negative_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
-#include "../real/trigonometric/tangent.h"    // ours of atan2;
-                                              // d_internal_math_negative_*
+#include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 #include "./complex_kernels_pure.h"

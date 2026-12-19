@@ -227,6 +227,12 @@ def overload_section(title, specs, families=("f", "d", "ld"), elsewhere=()):
     return "\n".join(out)
 
 
+# the one names test constant evaluation where math_common.h's
+# D_MATH_CONSTANT_EVALUATION says they may: from C++20, but in a testing
+# build that strips constexpr (S648)
+AUTO_IF = "#if D_MATH_CONSTANT_EVALUATION"
+
+
 def auto_section(title, specs, exact_specs):
     """the C++-only section: each kernel with two bodies under one name for
     every family and level (_auto: its name at run time, the pure body in
@@ -240,11 +246,12 @@ def auto_section(title, specs, exact_specs):
            "// C++ only. Each kernel with two bodies under one name, _auto, for every",
            "// family and level: at run time its one name, which calls the body the",
            "// program's D_CFG_MATH_LIBRARY picks, and from C++20 the pure body when",
-           "// std::is_constant_evaluated says so. Then, for",
-           "// an element type no family holds, a template through double - the",
-           "// subframework's generic path - for the _auto names and for the exact",
-           "// one-form kernels alike.", "",
-           "#if D_ENV_LANG_IS_CPP20_OR_HIGHER",
+           "// std::is_constant_evaluated says so, but in a testing build that strips",
+           "// constexpr, where it is the run-time name alone (math_common.h's",
+           "// D_MATH_CONSTANT_EVALUATION). Then, for an element type no family holds,",
+           "// a template through double - the subframework's generic path - for the",
+           "// _auto names and for the exact one-form kernels alike.", "",
+           AUTO_IF,
            "    #include <type_traits>  // std::is_constant_evaluated",
            "#endif", "", ""]
 
@@ -266,7 +273,7 @@ def auto_section(title, specs, exact_specs):
             args = ", ".join(n for _, n in ps)
             auto_name = base + "_auto"
             ret_kw = "return " if r != "void" else ""
-            out.append("#if D_ENV_LANG_IS_CPP20_OR_HIGHER")
+            out.append(AUTO_IF)
             out += decl(r, auto_name, ps, "constexpr")
             out.append("{")
             if r == "void":
@@ -287,7 +294,7 @@ def auto_section(title, specs, exact_specs):
             if r == "void":
                 out += ["", "    return;"]
             out.append("}")
-            out.append("#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER")
+            out.append("#endif  // D_MATH_CONSTANT_EVALUATION")
             out.append("")
 
     def through_double(ret, name, call_name, params, constexpr_kw):

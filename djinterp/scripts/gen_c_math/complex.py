@@ -306,12 +306,13 @@ TABLE OF CONTENTS
 #include "./circular.h"          // ours of double's sin and cos
 #include "./elementary.h"        // ours of sqrt, sin and asin; NaN
 #include "./exponential.h"       // ours of exp and log1p; the infinities
-#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
+#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*,
+                                 // _negative_*
 #include "./hyperbolic.h"        // ours of sinh and atanh
 #include "./math_common.h"       // D_CONSTEXPR_CPP14_INLINE
 #include "./nearest_integer.h"   // ours of floor
 #include "./power.h"             // ours of hypot and pow
-#include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
+#include "./tangent.h"           // ours of atan2
 """
 
 CPLX_TAIL = r"""

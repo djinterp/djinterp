@@ -69,7 +69,7 @@ d_tests_settings_close(void)
  * @param[in] _value  its value; NULL to remove it.
  */
 static void
-d_tests_settings_putenv(
+d_internal_putenv(
     const char* _name,
     const char* _value
 )
@@ -224,7 +224,7 @@ d_tests_settings_depth(
  * @return the row's id.
  */
 static uint32_t
-d_tests_settings_id(
+d_internal_id(
     int _setting
 )
 {
@@ -261,7 +261,7 @@ d_tests_settings_defaults(void)
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const uint32_t                  depth =
-        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
+        d_internal_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
     const bool                      read  =
         d_option_env_get(d_parse_djin(),
                          D_OPTION_ENV_GLOBAL,
@@ -314,8 +314,8 @@ d_tests_settings_sources(void)
                                                  D_OPTION_ENV_SOURCE_FILE,
                                                  &offset).is_ok;
 
-    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
-                            "7");
+    d_internal_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
+                      "7");
 
     const bool environment =
         d_option_env_registry_import(&registry,
@@ -326,8 +326,8 @@ d_tests_settings_sources(void)
                                                                &at,
                                                                &taken);
 
-    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
-                            NULL);
+    d_internal_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
+                      NULL);
     d_parse_expr_settings(&in_force);
     d_tests_settings_close();
 
@@ -360,8 +360,7 @@ d_tests_settings_standing(void)
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t errors =
-        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_ERRORS);
+    const uint32_t errors = d_internal_id(D_PARSE_SETTING_EXPR_MAX_ERRORS);
 
     memset(&forced,
            0,
@@ -420,7 +419,7 @@ d_tests_settings_named(void)
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const uint32_t                depth   =
-        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
+        d_internal_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
     const bool                    named   =
         d_option_env_registry_put(&registry,
                                   "parse.expr_max_depth = UNBOUNDED",
@@ -619,7 +618,7 @@ d_tests_settings_switches(void)
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const uint32_t                  text_id =
-        d_tests_settings_id(D_PARSE_SETTING_DIAG_TEXT);
+        d_internal_id(D_PARSE_SETTING_DIAG_TEXT);
     const bool                      read    =
         d_option_env_get(d_parse_djin(),
                          D_OPTION_ENV_GLOBAL,
@@ -630,15 +629,15 @@ d_tests_settings_switches(void)
                             text_id);
     const struct dj_option_env_var* log     =
         d_option_env_var_at(d_parse_djin(),
-                            d_tests_settings_id(D_PARSE_SETTING_LOG));
+                            d_internal_id(D_PARSE_SETTING_LOG));
 
     const bool file = d_option_env_registry_load(&registry,
                                                  "parse.log = off\n",
                                                  D_OPTION_ENV_SOURCE_FILE,
                                                  &offset).is_ok;
 
-    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
-                            "off");
+    d_internal_putenv("DJINTERP_PARSE_DIAG_TEXT",
+                      "off");
 
     const bool environment =
         d_option_env_registry_import(&registry,
@@ -649,8 +648,8 @@ d_tests_settings_switches(void)
                                                                &at,
                                                                &taken);
 
-    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
-                            NULL);
+    d_internal_putenv("DJINTERP_PARSE_DIAG_TEXT",
+                      NULL);
     d_parse_diag_settings(&bound);
     d_parse_diag_sink_init(&sink,
                            NULL,

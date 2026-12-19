@@ -623,7 +623,7 @@ static const char REACH_PLAIN[] =
  * @param[in]     _on      whether it is to make them.
  */
 static void
-d_tests_arg_suggest_switch(
+d_internal_suggest_switch(
     struct dj_arg_parser* _parser,
     bool                  _on
 )
@@ -643,7 +643,7 @@ d_tests_arg_suggest_switch(
  * @param[in]     _on      whether it would be to make them.
  */
 static void
-d_tests_arg_suggest_switch(
+d_internal_suggest_switch(
     struct dj_arg_parser* _parser,
     bool                  _on
 )
@@ -665,7 +665,7 @@ d_tests_arg_suggest_switch(
  * @param[in]     _count  how many arguments it has.
  */
 static void
-d_tests_arg_suggest_line(
+d_internal_suggest_line(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case,
     size_t                          _count
@@ -701,7 +701,7 @@ d_tests_arg_suggest_line(
  * @return whether the run was made, its definitions and watches kept.
  */
 static bool
-d_tests_arg_suggest_case(
+d_internal_suggest_case(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case,
     bool                            _on
@@ -725,11 +725,11 @@ d_tests_arg_suggest_case(
                       app);
     }
 
-    d_tests_arg_suggest_switch(&run.parser,
-                               _on);
-    d_tests_arg_suggest_line(_out,
-                             _case,
-                             count);
+    d_internal_suggest_switch(&run.parser,
+                              _on);
+    d_internal_suggest_line(_out,
+                            _case,
+                            count);
     (void)d_tests_arg_parse(&run,
                             _case->args,
                             count);
@@ -759,7 +759,7 @@ d_tests_arg_suggest_case(
  * @return whether every case ran and both passes wrote what was expected.
  */
 static bool
-d_tests_arg_suggest_cases(
+d_internal_suggest_cases(
     const char*                     _name,
     const struct dj_tests_arg_case* _cases,
     size_t                          _count,
@@ -777,9 +777,9 @@ d_tests_arg_suggest_cases(
         // each case, on a run of its own
         for (size_t index = 0u; index < _count; ++index)
         {
-            held = ( (d_tests_arg_suggest_case(&written,
-                                               &_cases[index],
-                                               (pass == 0u))) &&
+            held = ( (d_internal_suggest_case(&written,
+                                              &_cases[index],
+                                              (pass == 0u))) &&
                      (held) );
         }
 
@@ -811,7 +811,7 @@ d_tests_arg_suggest_cases(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s01(
+d_internal_suggest_s01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -910,7 +910,7 @@ d_tests_arg_suggest_s01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s02(
+d_internal_suggest_s02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1009,7 +1009,7 @@ d_tests_arg_suggest_s02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s04(
+d_internal_suggest_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1108,7 +1108,7 @@ d_tests_arg_suggest_s04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s05(
+d_internal_suggest_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1207,7 +1207,7 @@ d_tests_arg_suggest_s05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s06(
+d_internal_suggest_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1306,7 +1306,7 @@ d_tests_arg_suggest_s06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s07(
+d_internal_suggest_s07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1405,7 +1405,7 @@ d_tests_arg_suggest_s07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s08(
+d_internal_suggest_s08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1504,7 +1504,7 @@ d_tests_arg_suggest_s08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s09(
+d_internal_suggest_s09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1603,7 +1603,7 @@ d_tests_arg_suggest_s09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s10(
+d_internal_suggest_s10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1702,7 +1702,7 @@ d_tests_arg_suggest_s10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s19(
+d_internal_suggest_s19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1801,7 +1801,7 @@ d_tests_arg_suggest_s19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s20(
+d_internal_suggest_s20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1900,7 +1900,7 @@ d_tests_arg_suggest_s20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s30(
+d_internal_suggest_s30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1999,7 +1999,7 @@ d_tests_arg_suggest_s30(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s31(
+d_internal_suggest_s31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2098,7 +2098,7 @@ d_tests_arg_suggest_s31(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s32(
+d_internal_suggest_s32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2197,7 +2197,7 @@ d_tests_arg_suggest_s32(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s33(
+d_internal_suggest_s33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2299,7 +2299,7 @@ d_tests_arg_suggest_s33(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s34(
+d_internal_suggest_s34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2400,7 +2400,7 @@ d_tests_arg_suggest_s34(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s35(
+d_internal_suggest_s35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2507,7 +2507,7 @@ d_tests_arg_suggest_s35(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s25(
+d_internal_suggest_s25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2608,7 +2608,7 @@ d_tests_arg_suggest_s25(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s26(
+d_internal_suggest_s26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2710,7 +2710,7 @@ d_tests_arg_suggest_s26(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s78(
+d_internal_suggest_s78(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2810,7 +2810,7 @@ d_tests_arg_suggest_s78(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s62(
+d_internal_suggest_s62(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2831,7 +2831,7 @@ d_tests_arg_suggest_s62(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s63(
+d_internal_suggest_s63(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2855,7 +2855,7 @@ d_tests_arg_suggest_s63(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s64(
+d_internal_suggest_s64(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2879,7 +2879,7 @@ d_tests_arg_suggest_s64(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s65(
+d_internal_suggest_s65(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2901,122 +2901,122 @@ d_tests_arg_suggest_s65(
 static const struct dj_tests_arg_case OPTION_CASES[] =
 {
     { "S01",
-      d_tests_arg_suggest_s01,
+      d_internal_suggest_s01,
       { "--verbse" },
       NULL,
       NULL },
     { "S02",
-      d_tests_arg_suggest_s02,
+      d_internal_suggest_s02,
       { "--verbse=3" },
       NULL,
       NULL },
     { "S04",
-      d_tests_arg_suggest_s04,
+      d_internal_suggest_s04,
       { "--dryrun" },
       NULL,
       NULL },
     { "S05",
-      d_tests_arg_suggest_s05,
+      d_internal_suggest_s05,
       { "--colr" },
       NULL,
       NULL },
     { "S06",
-      d_tests_arg_suggest_s06,
+      d_internal_suggest_s06,
       { "--colou" },
       NULL,
       NULL },
     { "S07",
-      d_tests_arg_suggest_s07,
+      d_internal_suggest_s07,
       { "--secrt" },
       NULL,
       NULL },
     { "S08",
-      d_tests_arg_suggest_s08,
+      d_internal_suggest_s08,
       { "--NAEM" },
       NULL,
       NULL },
     { "S09",
-      d_tests_arg_suggest_s09,
+      d_internal_suggest_s09,
       { "--longnam" },
       NULL,
       NULL },
     { "S10",
-      d_tests_arg_suggest_s10,
+      d_internal_suggest_s10,
       { "--extar" },
       NULL,
       NULL },
     { "S19",
-      d_tests_arg_suggest_s19,
+      d_internal_suggest_s19,
       { "--v" },
       NULL,
       NULL },
     { "S20",
-      d_tests_arg_suggest_s20,
+      d_internal_suggest_s20,
       { "-V" },
       NULL,
       NULL },
     { "S30",
-      d_tests_arg_suggest_s30,
+      d_internal_suggest_s30,
       { "--hlep" },
       NULL,
       NULL },
     { "S31",
-      d_tests_arg_suggest_s31,
+      d_internal_suggest_s31,
       { "--Verbose" },
       NULL,
       NULL },
     { "S32",
-      d_tests_arg_suggest_s32,
+      d_internal_suggest_s32,
       { "--outptu=x" },
       NULL,
       NULL },
     { "S33",
-      d_tests_arg_suggest_s33,
+      d_internal_suggest_s33,
       { "--no-lod" },
       NULL,
       NULL },
     { "S34",
-      d_tests_arg_suggest_s34,
+      d_internal_suggest_s34,
       { "--extar" },
       NULL,
       NULL },
     { "S35",
-      d_tests_arg_suggest_s35,
+      d_internal_suggest_s35,
       { "--deper" },
       NULL,
       NULL },
     { "S25",
-      d_tests_arg_suggest_s25,
+      d_internal_suggest_s25,
       { "/verbse" },
       NULL,
       NULL },
     { "S26",
-      d_tests_arg_suggest_s26,
+      d_internal_suggest_s26,
       { "/outptu:x" },
       NULL,
       NULL },
     { "S78",
-      d_tests_arg_suggest_s78,
+      d_internal_suggest_s78,
       { "--outptu:x" },
       NULL,
       NULL },
     { "S62",
-      d_tests_arg_suggest_s62,
+      d_internal_suggest_s62,
       { "--abcd" },
       NULL,
       NULL },
     { "S63",
-      d_tests_arg_suggest_s63,
+      d_internal_suggest_s63,
       { "--abce" },
       NULL,
       NULL },
     { "S64",
-      d_tests_arg_suggest_s64,
+      d_internal_suggest_s64,
       { "--ABCE" },
       NULL,
       NULL },
     { "S65",
-      d_tests_arg_suggest_s65,
+      d_internal_suggest_s65,
       { "--ABCD" },
       NULL,
       NULL }
@@ -3057,10 +3057,10 @@ d_tests_arg_suggest_options(void)
         OPTIONS_PLAIN
     };
 
-    return d_tests_arg_suggest_cases("OPTIONS",
-                                     OPTION_CASES,
-                                     OPTION_COUNT,
-                                     expected);
+    return d_internal_suggest_cases("OPTIONS",
+                                    OPTION_CASES,
+                                    OPTION_COUNT,
+                                    expected);
 }
 
 
@@ -3075,7 +3075,7 @@ d_tests_arg_suggest_options(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s03(
+d_internal_suggest_s03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3174,7 +3174,7 @@ d_tests_arg_suggest_s03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s13(
+d_internal_suggest_s13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3273,7 +3273,7 @@ d_tests_arg_suggest_s13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s23(
+d_internal_suggest_s23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3372,7 +3372,7 @@ d_tests_arg_suggest_s23(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s36(
+d_internal_suggest_s36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3473,7 +3473,7 @@ d_tests_arg_suggest_s36(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s37(
+d_internal_suggest_s37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3575,7 +3575,7 @@ d_tests_arg_suggest_s37(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s11(
+d_internal_suggest_s11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3674,7 +3674,7 @@ d_tests_arg_suggest_s11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s12(
+d_internal_suggest_s12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3773,7 +3773,7 @@ d_tests_arg_suggest_s12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s22(
+d_internal_suggest_s22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3872,7 +3872,7 @@ d_tests_arg_suggest_s22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s18(
+d_internal_suggest_s18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3971,7 +3971,7 @@ d_tests_arg_suggest_s18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s38(
+d_internal_suggest_s38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4070,7 +4070,7 @@ d_tests_arg_suggest_s38(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s29(
+d_internal_suggest_s29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4180,7 +4180,7 @@ d_tests_arg_suggest_s29(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s39(
+d_internal_suggest_s39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4290,7 +4290,7 @@ d_tests_arg_suggest_s39(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s40(
+d_internal_suggest_s40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4403,7 +4403,7 @@ d_tests_arg_suggest_s40(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s70(
+d_internal_suggest_s70(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4431,7 +4431,7 @@ d_tests_arg_suggest_s70(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s75(
+d_internal_suggest_s75(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4452,7 +4452,7 @@ d_tests_arg_suggest_s75(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s77(
+d_internal_suggest_s77(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4473,7 +4473,7 @@ d_tests_arg_suggest_s77(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s76(
+d_internal_suggest_s76(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4495,87 +4495,87 @@ d_tests_arg_suggest_s76(
 static const struct dj_tests_arg_case COMMAND_CASES[] =
 {
     { "S03",
-      d_tests_arg_suggest_s03,
+      d_internal_suggest_s03,
       { "strat" },
       NULL,
       NULL },
     { "S13",
-      d_tests_arg_suggest_s13,
+      d_internal_suggest_s13,
       { "begn" },
       NULL,
       NULL },
     { "S23",
-      d_tests_arg_suggest_s23,
+      d_internal_suggest_s23,
       { "stauts" },
       NULL,
       NULL },
     { "S36",
-      d_tests_arg_suggest_s36,
+      d_internal_suggest_s36,
       { "STRAT" },
       NULL,
       NULL },
     { "S37",
-      d_tests_arg_suggest_s37,
+      d_internal_suggest_s37,
       { "insbu" },
       NULL,
       NULL },
     { "S11",
-      d_tests_arg_suggest_s11,
+      d_internal_suggest_s11,
       { "internl" },
       NULL,
       NULL },
     { "S12",
-      d_tests_arg_suggest_s12,
+      d_internal_suggest_s12,
       { "ofline" },
       NULL,
       NULL },
     { "S22",
-      d_tests_arg_suggest_s22,
+      d_internal_suggest_s22,
       { "u" },
       NULL,
       NULL },
     { "S18",
-      d_tests_arg_suggest_s18,
+      d_internal_suggest_s18,
       { "-5" },
       NULL,
       NULL },
     { "S38",
-      d_tests_arg_suggest_s38,
+      d_internal_suggest_s38,
       { "--", "strat" },
       NULL,
       NULL },
     { "S29",
-      d_tests_arg_suggest_s29,
+      d_internal_suggest_s29,
       { "lone", "innr" },
       NULL,
       NULL },
     { "S39",
-      d_tests_arg_suggest_s39,
+      d_internal_suggest_s39,
       { "lone", "strat" },
       NULL,
       NULL },
     { "S40",
-      d_tests_arg_suggest_s40,
+      d_internal_suggest_s40,
       { "lone", "strat" },
       NULL,
       NULL },
     { "S70",
-      d_tests_arg_suggest_s70,
+      d_internal_suggest_s70,
       { "a", "b", "strat" },
       NULL,
       NULL },
     { "S75",
-      d_tests_arg_suggest_s75,
+      d_internal_suggest_s75,
       { "bx" },
       NULL,
       NULL },
     { "S77",
-      d_tests_arg_suggest_s77,
+      d_internal_suggest_s77,
       { "r" },
       NULL,
       NULL },
     { "S76",
-      d_tests_arg_suggest_s76,
+      d_internal_suggest_s76,
       { "-1" },
       NULL,
       NULL }
@@ -4611,10 +4611,10 @@ d_tests_arg_suggest_commands(void)
         COMMANDS_PLAIN
     };
 
-    return d_tests_arg_suggest_cases("COMMANDS",
-                                     COMMAND_CASES,
-                                     COMMAND_COUNT,
-                                     expected);
+    return d_internal_suggest_cases("COMMANDS",
+                                    COMMAND_CASES,
+                                    COMMAND_COUNT,
+                                    expected);
 }
 
 
@@ -4629,7 +4629,7 @@ d_tests_arg_suggest_commands(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s50(
+d_internal_suggest_s50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4650,7 +4650,7 @@ d_tests_arg_suggest_s50(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s51(
+d_internal_suggest_s51(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4671,7 +4671,7 @@ d_tests_arg_suggest_s51(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s52(
+d_internal_suggest_s52(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4692,7 +4692,7 @@ d_tests_arg_suggest_s52(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s53(
+d_internal_suggest_s53(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4713,7 +4713,7 @@ d_tests_arg_suggest_s53(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s54(
+d_internal_suggest_s54(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4737,7 +4737,7 @@ d_tests_arg_suggest_s54(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s55(
+d_internal_suggest_s55(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4758,7 +4758,7 @@ d_tests_arg_suggest_s55(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s56(
+d_internal_suggest_s56(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4779,7 +4779,7 @@ d_tests_arg_suggest_s56(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s61(
+d_internal_suggest_s61(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4800,7 +4800,7 @@ d_tests_arg_suggest_s61(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s57(
+d_internal_suggest_s57(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4824,7 +4824,7 @@ d_tests_arg_suggest_s57(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s58(
+d_internal_suggest_s58(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4853,52 +4853,52 @@ d_tests_arg_suggest_s58(
 static const struct dj_tests_arg_case DISTANCE_CASES[] =
 {
     { "S50",
-      d_tests_arg_suggest_s50,
+      d_internal_suggest_s50,
       { "--vebrose" },
       NULL,
       NULL },
     { "S51",
-      d_tests_arg_suggest_s51,
+      d_internal_suggest_s51,
       { "--verbosee" },
       NULL,
       NULL },
     { "S52",
-      d_tests_arg_suggest_s52,
+      d_internal_suggest_s52,
       { "--vrbse" },
       NULL,
       NULL },
     { "S53",
-      d_tests_arg_suggest_s53,
+      d_internal_suggest_s53,
       { "--vrbs" },
       NULL,
       NULL },
     { "S54",
-      d_tests_arg_suggest_s54,
+      d_internal_suggest_s54,
       { "--ac" },
       NULL,
       NULL },
     { "S55",
-      d_tests_arg_suggest_s55,
+      d_internal_suggest_s55,
       { "--xy" },
       NULL,
       NULL },
     { "S56",
-      d_tests_arg_suggest_s56,
+      d_internal_suggest_s56,
       { "--abxy" },
       NULL,
       NULL },
     { "S61",
-      d_tests_arg_suggest_s61,
+      d_internal_suggest_s61,
       { "--axz" },
       NULL,
       NULL },
     { "S57",
-      d_tests_arg_suggest_s57,
+      d_internal_suggest_s57,
       { "--abx" },
       NULL,
       NULL },
     { "S58",
-      d_tests_arg_suggest_s58,
+      d_internal_suggest_s58,
       { "remote", "--forse" },
       NULL,
       NULL }
@@ -4931,10 +4931,10 @@ d_tests_arg_suggest_distances(void)
         DISTANCES_PLAIN
     };
 
-    return d_tests_arg_suggest_cases("DISTANCES",
-                                     DISTANCE_CASES,
-                                     DISTANCE_COUNT,
-                                     expected);
+    return d_internal_suggest_cases("DISTANCES",
+                                    DISTANCE_CASES,
+                                    DISTANCE_COUNT,
+                                    expected);
 }
 
 
@@ -4949,7 +4949,7 @@ d_tests_arg_suggest_distances(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s14(
+d_internal_suggest_s14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5048,7 +5048,7 @@ d_tests_arg_suggest_s14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s15(
+d_internal_suggest_s15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5147,7 +5147,7 @@ d_tests_arg_suggest_s15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s59(
+d_internal_suggest_s59(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5181,7 +5181,7 @@ d_tests_arg_suggest_s59(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s28(
+d_internal_suggest_s28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5292,7 +5292,7 @@ d_tests_arg_suggest_s28(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s68(
+d_internal_suggest_s68(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5403,7 +5403,7 @@ d_tests_arg_suggest_s68(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s71(
+d_internal_suggest_s71(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5502,7 +5502,7 @@ d_tests_arg_suggest_s71(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s72(
+d_internal_suggest_s72(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5605,7 +5605,7 @@ d_tests_arg_suggest_s72(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s74(
+d_internal_suggest_s74(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5707,7 +5707,7 @@ d_tests_arg_suggest_s74(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s73(
+d_internal_suggest_s73(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5731,7 +5731,7 @@ d_tests_arg_suggest_s73(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s60(
+d_internal_suggest_s60(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5756,7 +5756,7 @@ d_tests_arg_suggest_s60(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s16(
+d_internal_suggest_s16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5855,7 +5855,7 @@ d_tests_arg_suggest_s16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s41(
+d_internal_suggest_s41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -5954,7 +5954,7 @@ d_tests_arg_suggest_s41(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s24(
+d_internal_suggest_s24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6053,7 +6053,7 @@ d_tests_arg_suggest_s24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s21(
+d_internal_suggest_s21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6154,7 +6154,7 @@ d_tests_arg_suggest_s21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s42(
+d_internal_suggest_s42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6266,7 +6266,7 @@ d_tests_arg_suggest_s42(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s27(
+d_internal_suggest_s27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6370,7 +6370,7 @@ d_tests_arg_suggest_s27(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_suggest_s43(
+d_internal_suggest_s43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -6469,87 +6469,87 @@ d_tests_arg_suggest_s43(
 static const struct dj_tests_arg_case REACH_CASES[] =
 {
     { "S14",
-      d_tests_arg_suggest_s14,
+      d_internal_suggest_s14,
       { "remote", "--forse" },
       NULL,
       NULL },
     { "S15",
-      d_tests_arg_suggest_s15,
+      d_internal_suggest_s15,
       { "remote", "--verbse" },
       NULL,
       NULL },
     { "S59",
-      d_tests_arg_suggest_s59,
+      d_internal_suggest_s59,
       { "a", "b", "--zzy" },
       NULL,
       NULL },
     { "S28",
-      d_tests_arg_suggest_s28,
+      d_internal_suggest_s28,
       { "lone", "--quite" },
       NULL,
       NULL },
     { "S68",
-      d_tests_arg_suggest_s68,
+      d_internal_suggest_s68,
       { "lone", "--verbse" },
       NULL,
       NULL },
     { "S71",
-      d_tests_arg_suggest_s71,
+      d_internal_suggest_s71,
       { "remote", "forse" },
       NULL,
       NULL },
     { "S72",
-      d_tests_arg_suggest_s72,
+      d_internal_suggest_s72,
       { "remote", "/forse" },
       NULL,
       NULL },
     { "S74",
-      d_tests_arg_suggest_s74,
+      d_internal_suggest_s74,
       { "remote", "ad" },
       NULL,
       NULL },
     { "S73",
-      d_tests_arg_suggest_s73,
+      d_internal_suggest_s73,
       { "-xb" },
       NULL,
       NULL },
     { "S60",
-      d_tests_arg_suggest_s60,
+      d_internal_suggest_s60,
       { "--in", "s" },
       NULL,
       NULL },
     { "S16",
-      d_tests_arg_suggest_s16,
+      d_internal_suggest_s16,
       { "--verbse", "--outptu", "x" },
       NULL,
       NULL },
     { "S41",
-      d_tests_arg_suggest_s41,
+      d_internal_suggest_s41,
       { "strat", "stpo" },
       NULL,
       NULL },
     { "S24",
-      d_tests_arg_suggest_s24,
+      d_internal_suggest_s24,
       { "--colour=red", "--verbse" },
       NULL,
       NULL },
     { "S21",
-      d_tests_arg_suggest_s21,
+      d_internal_suggest_s21,
       { "--verbse" },
       NULL,
       NULL },
     { "S42",
-      d_tests_arg_suggest_s42,
+      d_internal_suggest_s42,
       { "lone", "--quite" },
       NULL,
       NULL },
     { "S27",
-      d_tests_arg_suggest_s27,
+      d_internal_suggest_s27,
       { "f1", "--verbse" },
       NULL,
       NULL },
     { "S43",
-      d_tests_arg_suggest_s43,
+      d_internal_suggest_s43,
       { "--verbse", "strat" },
       NULL,
       NULL }
@@ -6589,10 +6589,10 @@ d_tests_arg_suggest_reach(void)
         REACH_PLAIN
     };
 
-    return d_tests_arg_suggest_cases("REACH",
-                                     REACH_CASES,
-                                     REACH_COUNT,
-                                     expected);
+    return d_internal_suggest_cases("REACH",
+                                    REACH_CASES,
+                                    REACH_COUNT,
+                                    expected);
 }
 
 
@@ -6641,7 +6641,7 @@ static const size_t DISTANCE_LIMIT_COUNT =
  * @return the smaller.
  */
 static size_t
-d_tests_arg_suggest_smaller(
+d_internal_suggest_smaller(
     size_t _a,
     size_t _b
 )
@@ -6659,7 +6659,7 @@ d_tests_arg_suggest_smaller(
  * @return the distance.
  */
 static size_t
-d_tests_arg_suggest_osa(
+d_internal_suggest_osa(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 )
@@ -6687,10 +6687,10 @@ d_tests_arg_suggest_osa(
                                     ? 1u
                                     : 0u);
             size_t       best    =
-                d_tests_arg_suggest_smaller(replace,
-                                            d_tests_arg_suggest_smaller(
-                                                table[i - 1u][j] + 1u,
-                                                table[i][j - 1u] + 1u));
+                d_internal_suggest_smaller(replace,
+                                           d_internal_suggest_smaller(
+                                               table[i - 1u][j] + 1u,
+                                               table[i][j - 1u] + 1u));
 
             // two neighbours swapped
             if ( (i > 1u)                              &&
@@ -6698,8 +6698,8 @@ d_tests_arg_suggest_osa(
                  (_a.data[i - 1u] == _b.data[j - 2u])  &&
                  (_a.data[i - 2u] == _b.data[j - 1u]) )
             {
-                best = d_tests_arg_suggest_smaller(best,
-                                                   table[i - 2u][j - 2u] + 1u);
+                best = d_internal_suggest_smaller(best,
+                                                  table[i - 2u][j - 2u] + 1u);
             }
 
             table[i][j] = best;
@@ -6719,23 +6719,23 @@ d_tests_arg_suggest_osa(
  * @param[in,out] _misses  the mismatches so far; the first few printed.
  */
 static void
-d_tests_arg_suggest_pair(
+d_internal_suggest_pair(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     size_t*             _misses
 )
 {
-    const size_t whole = d_tests_arg_suggest_osa(_a,
-                                                 _b);
+    const size_t whole = d_internal_suggest_osa(_a,
+                                                _b);
 
     // each limit
     for (size_t at = 0u; at < DISTANCE_LIMIT_COUNT; ++at)
     {
         const size_t limit = DISTANCE_LIMITS[at];
         const size_t want  =
-            d_tests_arg_suggest_smaller(whole,
-                                        d_tests_arg_suggest_smaller(limit,
-                                                                    8u) + 1u);
+            d_internal_suggest_smaller(whole,
+                                       d_internal_suggest_smaller(limit,
+                                                                  8u) + 1u);
         const size_t got   = d_arg_internal_edit_distance(_a,
                                                           _b,
                                                           limit);
@@ -6773,7 +6773,7 @@ d_tests_arg_suggest_pair(
  * @return its length.
  */
 static size_t
-d_tests_arg_suggest_word(
+d_internal_suggest_word(
     size_t _index,
     char*  _out
 )
@@ -6809,7 +6809,7 @@ d_tests_arg_suggest_word(
  * @param[in,out] _misses  the mismatches so far.
  */
 static void
-d_tests_arg_suggest_words(
+d_internal_suggest_words(
     size_t* _misses
 )
 {
@@ -6819,19 +6819,19 @@ d_tests_arg_suggest_words(
     // each first word, then each second: the 121 of up to four letters
     for (size_t i = 0u; i < 121u; ++i)
     {
-        const size_t a = d_tests_arg_suggest_word(i,
-                                                  left);
+        const size_t a = d_internal_suggest_word(i,
+                                                 left);
 
         for (size_t j = 0u; j < 121u; ++j)
         {
-            const size_t b = d_tests_arg_suggest_word(j,
-                                                      right);
+            const size_t b = d_internal_suggest_word(j,
+                                                     right);
 
-            d_tests_arg_suggest_pair(d_pack_text_from_span(left,
-                                                           a),
-                                     d_pack_text_from_span(right,
-                                                           b),
-                                     _misses);
+            d_internal_suggest_pair(d_pack_text_from_span(left,
+                                                          a),
+                                    d_pack_text_from_span(right,
+                                                          b),
+                                    _misses);
         }
     }
 
@@ -6845,7 +6845,7 @@ d_tests_arg_suggest_words(
  * @return the number.
  */
 static size_t
-d_tests_arg_suggest_next(
+d_internal_suggest_next(
     unsigned long* _state
 )
 {
@@ -6865,15 +6865,15 @@ d_tests_arg_suggest_next(
  * @param[in,out] _state   the sequence's state.
  */
 static void
-d_tests_arg_suggest_edit(
+d_internal_suggest_edit(
     char*          _word,
     size_t*        _length,
     unsigned long* _state
 )
 {
-    const size_t kind   = d_tests_arg_suggest_next(_state) % 4u;
-    const size_t letter = d_tests_arg_suggest_next(_state) % 3u;
-    const size_t at     = d_tests_arg_suggest_next(_state) %
+    const size_t kind   = d_internal_suggest_next(_state) % 4u;
+    const size_t letter = d_internal_suggest_next(_state) % 3u;
+    const size_t at     = d_internal_suggest_next(_state) %
                           (*_length + 1u);
 
     // a letter replaced
@@ -6932,7 +6932,7 @@ d_tests_arg_suggest_edit(
  * @param[in,out] _misses  the mismatches so far.
  */
 static void
-d_tests_arg_suggest_long(
+d_internal_suggest_long(
     size_t* _misses
 )
 {
@@ -6943,14 +6943,14 @@ d_tests_arg_suggest_long(
     {
         char         first[DISTANCE_LONGEST]  = { 0 };
         char         second[DISTANCE_LONGEST] = { 0 };
-        const size_t length = d_tests_arg_suggest_next(&state) % 15u;
-        const size_t edits  = d_tests_arg_suggest_next(&state) % 11u;
+        const size_t length = d_internal_suggest_next(&state) % 15u;
+        const size_t edits  = d_internal_suggest_next(&state) % 11u;
         size_t       grown  = length;
 
         // the word, then its copy, edited
         for (size_t at = 0u; at < length; ++at)
         {
-            const size_t letter = d_tests_arg_suggest_next(&state) % 3u;
+            const size_t letter = d_internal_suggest_next(&state) % 3u;
 
             first[at] = (char)('a' + (int)letter);
         }
@@ -6961,16 +6961,16 @@ d_tests_arg_suggest_long(
 
         for (size_t edit = 0u; edit < edits; ++edit)
         {
-            d_tests_arg_suggest_edit(second,
-                                     &grown,
-                                     &state);
+            d_internal_suggest_edit(second,
+                                    &grown,
+                                    &state);
         }
 
-        d_tests_arg_suggest_pair(d_pack_text_from_span(first,
-                                                       length),
-                                 d_pack_text_from_span(second,
-                                                       grown),
-                                 _misses);
+        d_internal_suggest_pair(d_pack_text_from_span(first,
+                                                      length),
+                                d_pack_text_from_span(second,
+                                                      grown),
+                                _misses);
     }
 
     return;
@@ -6995,8 +6995,8 @@ d_tests_arg_suggest_edit_distance(void)
 {
     size_t misses = 0u;
 
-    d_tests_arg_suggest_words(&misses);
-    d_tests_arg_suggest_long(&misses);
+    d_internal_suggest_words(&misses);
+    d_internal_suggest_long(&misses);
 
     // how many, when more than were shown
     if (misses > (size_t)DISTANCE_SHOWN)

@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [db]                                                        mysql.cpp
 *
-* Definitions for mysql.hpp: mysql_connection's constructors, configuration,
+* Definitions for mysql.hpp: DMysqlConnection's constructors, configuration,
 * query attributes and hooks, and the MySQL family's members instantiated
 * for it.
-*   Everything the connection does is mysql_common_connection's, over the
+*   Everything the connection does is DMysqlCommonConnection's, over the
 * MariaDB layer's face; what MySQL adds is its configuration - a TLS mode of
 * its own, connect attributes, the TLS versions and cipher suites, the
 * authentication plugin and the clear-text switch by the client's options
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql.hpp"  // corresponding header
 
@@ -27,7 +27,7 @@
 #include <utility>  // std::pair
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // mysql_common_connection's members
+#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // DMysqlCommonConnection's members
 
 
 NS_DJINTERP
@@ -59,7 +59,7 @@ DResult<void> refuse_if_set(
     // a setting left as it was made needs nothing
     if (_set)
     {
-        return db::internal::fail(failure_kind::connection,
+        return db::internal::fail(DFailureKind::connection,
                                   D_DB_UNSUPPORTED,
                                   std::string("MySQL connect: ") + _field +
                                       " is not supported: " + _why);
@@ -76,25 +76,25 @@ DResult<void> refuse_if_set(
  */
 enum dj_mariadb_ssl_mode
 layer_ssl_mode(
-    mysql_ssl_mode _mode
+    DMysqlSslMode _mode
 ) noexcept
 {
     // the five both name
     switch (_mode)
     {
-        case mysql_ssl_mode::disabled:
+        case DMysqlSslMode::disabled:
             return D_MARIADB_SSL_DISABLED;
 
-        case mysql_ssl_mode::required:
+        case DMysqlSslMode::required:
             return D_MARIADB_SSL_REQUIRED;
 
-        case mysql_ssl_mode::verify_ca:
+        case DMysqlSslMode::verify_ca:
             return D_MARIADB_SSL_VERIFY_CA;
 
-        case mysql_ssl_mode::verify_identity:
+        case DMysqlSslMode::verify_identity:
             return D_MARIADB_SSL_VERIFY_IDENTITY;
 
-        case mysql_ssl_mode::preferred:
+        case DMysqlSslMode::preferred:
         default:
             return D_MARIADB_SSL_PREFERRED;
     }
@@ -107,76 +107,76 @@ layer_ssl_mode(
 // 4.  MYSQL CONNECTION
 //==============================================================================
 
-template class mysql_common_connection<mysql_connection,
-                                       database_type::mysql>;
+template class DMysqlCommonConnection<DMysqlConnection,
+                                       DDatabaseType::mysql>;
 
-mysql_connection::mysql_connection()
+DMysqlConnection::DMysqlConnection()
     : base_type(),
       m_oracle_config()
 {
-    m_oracle_config.common = this->m_mysql_config;
+    m_oracle_config.m_common = this->m_mysql_config;
 }
 
-mysql_connection::mysql_connection(
-    const connection_config& _config
+DMysqlConnection::DMysqlConnection(
+    const DConnectionConfig& _config
 )
     : base_type(_config),
       m_oracle_config(_config)
 {
-    m_oracle_config.common = this->m_mysql_config;
+    m_oracle_config.m_common = this->m_mysql_config;
 }
 
-mysql_connection::mysql_connection(
-    const mysql_connect_config& _config
+DMysqlConnection::DMysqlConnection(
+    const DMysqlConnectConfig& _config
 )
     : base_type(_config),
       m_oracle_config()
 {
-    m_oracle_config.common = this->m_mysql_config;
+    m_oracle_config.m_common = this->m_mysql_config;
 }
 
-mysql_connection::mysql_connection(
-    const oracle_mysql_connect_config& _config
+DMysqlConnection::DMysqlConnection(
+    const DOracleMysqlConnectConfig& _config
 )
-    : base_type(_config.common),
+    : base_type(_config.m_common),
       m_oracle_config(_config)
 {
-    m_oracle_config.common = this->m_mysql_config;
+    m_oracle_config.m_common = this->m_mysql_config;
 }
 
 /*
-mysql_connection::get_oracle_config
+DMysqlConnection::get_oracle_config
   The family's settings, and the generic configuration in them, as they now
 are (get_mysql_config); the copy kept here is only what was set.
 */
-oracle_mysql_connect_config mysql_connection::get_oracle_config() const
+DOracleMysqlConnectConfig DMysqlConnection::get_oracle_config() const
 {
-    oracle_mysql_connect_config config = m_oracle_config;
+    DOracleMysqlConnectConfig config = m_oracle_config;
 
-    config.common = this->get_mysql_config();
+    config.m_common = this->get_mysql_config();
 
     return config;
 }
 
-void mysql_connection::set_oracle_config(
-    const oracle_mysql_connect_config& _config
+void DMysqlConnection::set_oracle_config(
+    const DOracleMysqlConnectConfig& _config
 )
 {
-    this->set_mysql_config(_config.common);
+    this->set_mysql_config(_config.m_common);
 
-    m_oracle_config        = _config;
-    m_oracle_config.common = this->m_mysql_config;
+    m_oracle_config          = _config;
+    m_oracle_config.m_common = this->m_mysql_config;
 
     return;
 }
 
 /*
-mysql_connection::is_lts_release
+DMysqlConnection::is_lts_release
   A series is MAJOR*100 + MINOR, from the server's version number; each
 flavor's long-term-support series are env's (D_ENV_MYSQL_IS_LTS,
 D_ENV_MARIADB_IS_LTS).
 */
-bool mysql_connection::is_lts_release() const noexcept
+bool DMysqlConnection::is_lts_release() const noexcept
 {
     // a server, which says which it is
     if (!this->is_connected())
@@ -207,11 +207,11 @@ bool mysql_connection::is_lts_release() const noexcept
 }
 
 /*
-mysql_connection::set_query_attribute
+DMysqlConnection::set_query_attribute
   The layer keeps its own copies until the next query is sent, so the
 strings need not outlive the call; a NUL would end them early.
 */
-DResult<void> mysql_connection::set_query_attribute(
+DResult<void> DMysqlConnection::set_query_attribute(
     const std::string& _name,
     const std::string& _value
 )
@@ -238,24 +238,24 @@ DResult<void> mysql_connection::set_query_attribute(
 
             return this->m_check(
                 this->get_face().set_query_attribute(_name, _value),
-                failure_kind::query,
+                DFailureKind::query,
                 "set_query_attribute");
         });
 }
 
-DResult<void> mysql_connection::clear_query_attributes()
+DResult<void> DMysqlConnection::clear_query_attributes()
 {
     return this->run_guarded(
         [this]() -> DResult<void>
         {
             return this->m_check(this->get_face().clear_query_attributes(),
-                                 failure_kind::query,
+                                 DFailureKind::query,
                                  "clear_query_attributes");
         });
 }
 
 /*
-mysql_connection::add_settings_impl
+DMysqlConnection::add_settings_impl
   The refusals come first, before anything is asked of the server: a setting
 the program made and the layer cannot apply must not be dropped silently -
 a TLS version or an authentication plugin that is not used is not a
@@ -265,11 +265,11 @@ the client's own option, which the layer refuses, D_DB_UNSUPPORTED, where the
 client has none. Session tracking is the server's, asked of it by an init
 command, which a reset runs again.
 */
-DResult<void> mysql_connection::add_settings_impl(
+DResult<void> DMysqlConnection::add_settings_impl(
     internal::mariadb_settings& _settings
 ) const
 {
-    DResult<void> refused = refuse_if_set(m_oracle_config.use_x_protocol,
+    DResult<void> refused = refuse_if_set(m_oracle_config.m_use_x_protocol,
                                           "use_x_protocol",
                                           "neither client speaks the X "
                                           "protocol");
@@ -277,7 +277,7 @@ DResult<void> mysql_connection::add_settings_impl(
     // the two settings no client applies, before any other
     if (refused)
     {
-        refused = refuse_if_set(m_oracle_config.statement_cache_size != 0u,
+        refused = refuse_if_set(m_oracle_config.m_statement_cache_size != 0u,
                                 "statement_cache_size",
                                 "neither client keeps a cache of statements");
     }
@@ -288,53 +288,53 @@ DResult<void> mysql_connection::add_settings_impl(
     }
 
     // a TLS mode of MySQL's own, which replaces enable_ssl's
-    if (m_oracle_config.ssl_mode != mysql_ssl_mode::preferred)
+    if (m_oracle_config.m_ssl_mode != DMysqlSslMode::preferred)
     {
         _settings.add_number(
             D_MARIADB_SETTING_SSL_MODE,
             static_cast<unsigned long>(
-                layer_ssl_mode(m_oracle_config.ssl_mode)));
+                layer_ssl_mode(m_oracle_config.m_ssl_mode)));
     }
 
     // the TLS versions and TLS 1.3's cipher suites allowed, the plugin to
     // answer with first, and the clear-text switch, by the client's options
-    if (!m_oracle_config.tls_version.empty())
+    if (!m_oracle_config.m_tls_version.empty())
     {
         _settings.add_text(D_MARIADB_SETTING_TLS_VERSION,
-                           m_oracle_config.tls_version);
+                           m_oracle_config.m_tls_version);
     }
 
-    if (!m_oracle_config.tls_ciphersuites.empty())
+    if (!m_oracle_config.m_tls_ciphersuites.empty())
     {
         _settings.add_text(D_MARIADB_SETTING_TLS_CIPHERSUITES,
-                           m_oracle_config.tls_ciphersuites);
+                           m_oracle_config.m_tls_ciphersuites);
     }
 
-    if (!m_oracle_config.auth_plugin.empty())
+    if (!m_oracle_config.m_auth_plugin.empty())
     {
         _settings.add_text(D_MARIADB_SETTING_DEFAULT_AUTH,
-                           m_oracle_config.auth_plugin);
+                           m_oracle_config.m_auth_plugin);
     }
 
-    if (m_oracle_config.enable_cleartext_plugin)
+    if (m_oracle_config.m_enable_cleartext_plugin)
     {
         _settings.add_number(D_MARIADB_SETTING_CLEARTEXT_PLUGIN, 1ul);
     }
 
     // the server's RSA public key, from a file or asked of the server
-    if (!m_oracle_config.server_public_key.empty())
+    if (!m_oracle_config.m_server_public_key.empty())
     {
         _settings.add_text(D_MARIADB_SETTING_SERVER_PUBLIC_KEY,
-                           m_oracle_config.server_public_key);
+                           m_oracle_config.m_server_public_key);
     }
 
-    if (m_oracle_config.get_server_public_key)
+    if (m_oracle_config.m_get_server_public_key)
     {
         _settings.add_number(D_MARIADB_SETTING_GET_SERVER_PUBLIC_KEY, 1ul);
     }
 
     // every kind of session state the server can report changes to
-    if (m_oracle_config.enable_session_tracking)
+    if (m_oracle_config.m_enable_session_tracking)
     {
         _settings.add_text(D_MARIADB_SETTING_INIT_COMMAND,
                            "SET SESSION session_track_schema = ON, "
@@ -347,7 +347,7 @@ DResult<void> mysql_connection::add_settings_impl(
 
     // MySQL's connect attributes, beside the family's
     for (const std::pair<const std::string, std::string>& attribute :
-         m_oracle_config.connect_attributes)
+         m_oracle_config.m_connect_attributes)
     {
         _settings.add_attribute(attribute.first, attribute.second);
     }
@@ -355,8 +355,8 @@ DResult<void> mysql_connection::add_settings_impl(
     return DResult<void>();
 }
 
-DResult<void> mysql_connection::on_connected_impl(
-    face::mariadb& _db
+DResult<void> DMysqlConnection::on_connected_impl(
+    face::DMariadb& _db
 )
 {
     static_cast<void>(_db);

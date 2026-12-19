@@ -93,7 +93,7 @@ d_parsegen_utf8_encode(
  * @return 1 if the piece was split; 0 if it is already one sequence.
  */
 static int
-d_parsegen_utf8_internal_split(
+d_internal_split(
     uint32_t  _first,
     uint32_t  _last,
     uint32_t* _at
@@ -151,7 +151,7 @@ d_parsegen_utf8_internal_split(
  * @return The node, or D_PARSEGEN_NO_NODE when the grammar could not grow.
  */
 static int32_t
-d_parsegen_utf8_internal_piece(
+d_internal_piece(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _first,
     uint32_t                    _last
@@ -260,9 +260,9 @@ d_parsegen_utf8_range(
         }
 
         // a range that must split goes back as its two halves
-        if ( (d_parsegen_utf8_internal_split(first,
-                                             last,
-                                             &at))  &&
+        if ( (d_internal_split(first,
+                               last,
+                               &at))  &&
              (depth + 2u <= D_INTERNAL_UTF8_PIECES) )
         {
             firsts[depth]  = at + 1u;
@@ -273,9 +273,9 @@ d_parsegen_utf8_range(
             continue;
         }
 
-        pieces[count] = d_parsegen_utf8_internal_piece(_grammar,
-                                                       first,
-                                                       last);
+        pieces[count] = d_internal_piece(_grammar,
+                                         first,
+                                         last);
 
         if (pieces[count++] == D_PARSEGEN_NO_NODE)
         {

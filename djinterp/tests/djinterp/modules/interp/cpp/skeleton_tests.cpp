@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -820,14 +820,15 @@ d_tests_interp_values()
                                          fields.show(),
                                          "{k: true, n: nothing}")) &&
              (held) );
-    held = ( (D_TEST_EXPECT( (DValue::of_integer(1) == DValue::of_integer(1)) &&
-                             (DValue::of_integer(1) != DValue::of_real(1.0))  &&
-                             (DValue::of_integer(1) != DValue::of_text("1"))  &&
-                             (DValue::of_text("x") != DValue::of_bytes("x"))  &&
-                             (list == DValue::of_list(list.items()))          &&
-                             (list.items().size() == 2u)                      &&
-                             (fields.fields()[0].first == "k") )) &&
-             (held) );
+    held =
+        ( (D_TEST_EXPECT( (DValue::of_integer(1) == DValue::of_integer(1))  &&
+                          (DValue::of_integer(1) != DValue::of_real(1.0))   &&
+                          (DValue::of_integer(1) != DValue::of_text("1"))   &&
+                          (DValue::of_text("x") != DValue::of_bytes("x"))   &&
+                          (list == DValue::of_list(list.items()))           &&
+                          (list.items().size() == 2u)                       &&
+                          (fields.fields()[0].first == "k") )) &&
+          (held) );
     held = ( (D_TEST_EXPECT(DValue::of_text(std::string("\xff",
                                                         1)).kind() ==
                            DValue::bytes)) &&

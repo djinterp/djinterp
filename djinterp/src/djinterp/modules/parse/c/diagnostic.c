@@ -78,9 +78,9 @@ D_STATIC_ASSERT( ( (0 D_PARSE_CORE_CODES(D_INTERNAL_DIAG_CODE_COUNT,
 //   constant: the deepest a template's blocks may nest.
 #define D_INTERNAL_PARSE_DIAG_DEPTH  8u
 
-// d_internal_parse_diag_reader
+// dj_internal_parse_diag_reader
 //   variable: the reader of the run's switches, or NULL for the knobs'.
-static dj_parse_diag_settings_fn d_internal_parse_diag_reader = NULL;
+static dj_parse_diag_settings_fn dj_internal_parse_diag_reader = NULL;
 
 /**
  * @brief What the build lets a diagnostic carry, as D_PARSE_DIAG_CARRY_* bits.
@@ -334,7 +334,7 @@ d_internal_parse_diag_tag_at(
  * reads as a bug in the emitter, and the record itself survives either way.
  */
 static uint32_t
-d_parse_diag_internal_store_message(
+d_internal_store_message(
     struct dj_parse_diag_sink* _sink,
     const char*                _message
 )
@@ -381,7 +381,7 @@ d_parse_diag_internal_store_message(
  * marked truncated.
  */
 static uint32_t
-d_parse_diag_internal_store_text(
+d_internal_store_text(
     struct dj_parse_diag_sink*         _sink,
     const struct dj_parse_diag_report* _report
 )
@@ -419,8 +419,8 @@ d_parse_diag_internal_store_text(
         return offset;
     }
 
-    return d_parse_diag_internal_store_message(_sink,
-                                               _report->message);
+    return d_internal_store_message(_sink,
+                                    _report->message);
 }
 
 #else
@@ -434,7 +434,7 @@ d_parse_diag_internal_store_text(
  * @return D_PARSE_DIAG_NO_MESSAGE.
  */
 static uint32_t
-d_parse_diag_internal_store_text(
+d_internal_store_text(
     struct dj_parse_diag_sink*         _sink,
     const struct dj_parse_diag_report* _report
 )
@@ -457,7 +457,7 @@ d_parse_diag_internal_store_text(
  * @retval false  when it does not.
  */
 static bool
-d_parse_diag_internal_facts_need(
+d_internal_facts_need(
     const struct dj_parse_diag_report* _report,
     size_t*                            _need
 )
@@ -504,7 +504,7 @@ d_parse_diag_internal_facts_need(
  * @return the arena offset past what was written.
  */
 static uint32_t
-d_parse_diag_internal_store_fact(
+d_internal_store_fact(
     struct dj_parse_diag_sink*       _sink,
     const struct dj_parse_diag_fact* _fact,
     uint32_t                         _at,
@@ -573,7 +573,7 @@ d_parse_diag_internal_store_fact(
  * sink is marked truncated.
  */
 static uint32_t
-d_parse_diag_internal_store_facts(
+d_internal_store_facts(
     struct dj_parse_diag_sink*         _sink,
     const struct dj_parse_diag_report* _report,
     uint16_t*                          _stored
@@ -594,8 +594,8 @@ d_parse_diag_internal_store_facts(
     size_t need = 0u;
 
     // whole or not at all
-    if ( (!d_parse_diag_internal_facts_need(_report,
-                                            &need)) ||
+    if ( (!d_internal_facts_need(_report,
+                                 &need)) ||
          (need > (size_t)(_sink->facts_capacity - _sink->facts_used)) )
     {
         _sink->flags |= D_PARSE_DIAG_SINK_TRUNCATED;
@@ -613,10 +613,10 @@ d_parse_diag_internal_store_facts(
     {
         struct dj_parse_diag_fact_entry entry = {0};
 
-        at = d_parse_diag_internal_store_fact(_sink,
-                                              &_report->facts[i],
-                                              at,
-                                              &entry);
+        at = d_internal_store_fact(_sink,
+                                   &_report->facts[i],
+                                   at,
+                                   &entry);
         memcpy(_sink->facts + base +
                    i * (uint32_t)sizeof(struct dj_parse_diag_fact_entry),
                &entry,
@@ -682,7 +682,7 @@ d_parse_diag_sink_init(
  * @return true when the arena was had; false when the allocation failed.
  */
 static bool
-d_parse_diag_internal_alloc_facts(
+d_internal_alloc_facts(
     char** _facts
 )
 {
@@ -701,7 +701,7 @@ d_parse_diag_internal_alloc_facts(
  * @return true.
  */
 static bool
-d_parse_diag_internal_alloc_facts(
+d_internal_alloc_facts(
     char** _facts
 )
 {
@@ -779,7 +779,7 @@ d_parse_diag_sink_init_heap(
     char* facts = NULL;
 
     // the facts arena, where the build carries facts
-    if (!d_parse_diag_internal_alloc_facts(&facts))
+    if (!d_internal_alloc_facts(&facts))
     {
         free(arena);
         free(records);
@@ -1043,7 +1043,7 @@ d_parse_diag_sink_release(
  * @param[out]    _record  receives the record as the sink made it.
  */
 static void
-d_parse_diag_internal_accept(
+d_internal_accept(
     struct dj_parse_diag_sink*         _sink,
     const struct dj_parse_diag_report* _report,
     bool                               _note,
@@ -1073,11 +1073,11 @@ d_parse_diag_internal_accept(
     // record
     if (_sink->count < _sink->capacity)
     {
-        _record->message    = d_parse_diag_internal_store_text(_sink,
-                                                               _report);
-        _record->facts      = d_parse_diag_internal_store_facts(_sink,
-                                                                _report,
-                                                                &stored);
+        _record->message    = d_internal_store_text(_sink,
+                                                    _report);
+        _record->facts      = d_internal_store_facts(_sink,
+                                                     _report,
+                                                     &stored);
         _record->fact_count = stored;
 
         _sink->items[_sink->count] = *_record;
@@ -1113,7 +1113,7 @@ d_parse_diag_internal_accept(
  *                          written here.
  */
 static void
-d_parse_diag_internal_event(
+d_internal_event(
     const struct dj_parse_diag_sink*   _sink,
     const struct dj_parse_diag_report* _report,
     const struct dj_parse_diagnostic*  _record,
@@ -1234,22 +1234,22 @@ d_parse_diag_report(
             continue;
         }
 
-        d_parse_diag_internal_accept(_sink,
-                                     &_reports[i],
-                                     (i > 0u),
-                                     &record);
+        d_internal_accept(_sink,
+                          &_reports[i],
+                          (i > 0u),
+                          &record);
 
         // kept for the streaming hook, with what it asked for
         if ( (_sink->stream) &&
              (streamed < 1u + D_PARSE_DIAG_NOTES_MAX) )
         {
             records[streamed] = record;
-            d_parse_diag_internal_event(_sink,
-                                        &_reports[i],
-                                        &records[streamed],
-                                        &events[streamed],
-                                        written,
-                                        &used);
+            d_internal_event(_sink,
+                             &_reports[i],
+                             &records[streamed],
+                             &events[streamed],
+                             written,
+                             &used);
             ++streamed;
         }
     }
@@ -2106,7 +2106,7 @@ d_parse_diag_settings_from(
     dj_parse_diag_settings_fn _reader
 )
 {
-    d_internal_parse_diag_reader = _reader;
+    dj_internal_parse_diag_reader = _reader;
 
     return;
 }
@@ -2134,9 +2134,9 @@ d_parse_diag_settings(
     _settings->reserved = 0u;
 
     // the reader's word, where one is installed
-    if (d_internal_parse_diag_reader)
+    if (dj_internal_parse_diag_reader)
     {
-        d_internal_parse_diag_reader(_settings);
+        dj_internal_parse_diag_reader(_settings);
     }
 
     // a switch reads on only where the build has its facility

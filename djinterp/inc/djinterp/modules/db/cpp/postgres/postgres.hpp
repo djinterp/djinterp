@@ -2,7 +2,7 @@
 * djinterp [db]                                                     postgres.hpp
 *
 * djinterp PostgreSQL connection module:
-*   The PostgreSQL connection, pg_connection, over the PostgreSQL layer's C++
+*   The PostgreSQL connection, DPgConnection, over the PostgreSQL layer's C++
 * face (modules/db/cpp/postgres/postgres_face.hpp), whose libpq connection it
 * holds: every operation is the layer's, and core/db adds failures as values,
 * result sets that outlive their query, and prepared statements that close with
@@ -10,14 +10,14 @@
 * without waiting - in a pipeline, and its rows read a few at a time, if asked -
 * runs statements with parameters, copies rows in, listens for notifications,
 * closes statements by name, and quotes values and names. With it, PostgreSQL's
-* types and how they map to field_type - every built-in type has an OID, stable
+* types and how they map to DFieldType - every built-in type has an OID, stable
 * across versions, arrays their own - and what the server connected and libpq
 * have, asked at run time, beside what libpq's header has, at compile time from
 * env_postgres.h: the client's capabilities.
-*     pg_connection (this file)
-*       -> database_connection<pg_connection, database_type::postgresql>
-*         -> connection_template<pg_connection, database_type::postgresql>
-*           -> connection<pg_connection>
+*     DPgConnection (this file)
+*       -> DDatabaseConnection<DPgConnection, DDatabaseType::postgresql>
+*         -> DConnectionTemplate<DPgConnection, DDatabaseType::postgresql>
+*           -> connection<DPgConnection>
 *   The hooks are defined in postgres.cpp. The header needs C++17 and
 * includes no client header: env_postgres.h includes libpq-fe.h only where a
 * program asks for env's detection (D_CFG_ENV_USING_POSTGRESQL), which the
@@ -28,7 +28,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/postgres/postgres.hpp"
 *     using namespace djinterp::db;
-*     postgres::pg_connection db("host=localhost dbname=shop user=app");
+*     postgres::DPgConnection db("host=localhost dbname=shop user=app");
 *     db.connect();
 *     auto rows = db.exec_params("SELECT name FROM t WHERE id = $1",
 *                                std::vector<std::string>{ "7" });
@@ -39,7 +39,7 @@
 *
 * OPTIONS
 * -------
-*   pg_connect_config: TLS (pg_ssl_mode), the application name, the search path,
+*   DPgConnectConfig: TLS (DPgSslMode), the application name, the search path,
 * the client encoding, libpq's options, the timeouts and any other parameter.
 * enter_pipeline and set_chunked_rows_mode change how statements are sent and
 * their rows read.
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -64,10 +64,10 @@ TABLE OF CONTENTS
 1.  OID TYPE CONSTANTS
     ------------------
     1.  The OIDs
-         1.  pg_oid
+         1.  DPgOid
 2.  OID MAPPING
     -----------
-    1.  To and from field_type
+    1.  To and from DFieldType
          1.  pg_oid_is_array
          2.  pg_oid_to_field_type
          3.  field_type_to_pg_sql
@@ -80,27 +80,27 @@ TABLE OF CONTENTS
 4.  VERSION INFORMATION
     -------------------
     1.  The version
-         1.  pg_version_info
+         1.  DPgVersionInfo
 5.  SSL MODES
     ---------
     1.  The modes
-         1.  pg_ssl_mode
+         1.  DPgSslMode
 6.  CONNECTION CONFIGURATION
     ------------------------
     1.  The configuration
-         1.  pg_connect_config
+         1.  DPgConnectConfig
 7.  POSTGRESQL CONNECTION
     ---------------------
     1.  Notifications
-         1.  pg_notification
+         1.  DPgNotification
     2.  Pipelines
-         1.  pg_pipeline_status
+         1.  DPgPipelineStatus
     3.  The layer
-         1.  postgres_layer
-         2.  prepared_statement<postgres_layer>
-         3.  streaming_result_set<postgres_layer>
+         1.  DPostgresLayer
+         2.  DPreparedStatement<DPostgresLayer>
+         3.  DStreamingResultSet<DPostgresLayer>
     4.  The class
-         1.  pg_connection
+         1.  DPgConnection
 8.  EXPRESSION DETECTORS
     --------------------
     1.  Asynchronous query dispatch
@@ -161,15 +161,15 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "postgres_face.hpp"                      // face::postgres, the layer
+#include "postgres_face.hpp"                      // face::DPostgres, the layer
 #include "./postgres_codes.hpp"                   // its enums' values
 #include "../../env/postgres/env_postgres.h"      // D_ENV_PG_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
 #include "../db_failure.hpp"                      // DFailure, DResult
-#include "../database_connection.hpp"             // database_connection
-#include "../database_statement.hpp"              // prepared_statement,
-                                                  // failure_kind,
-                                                  // buffered_result_set
+#include "../database_connection.hpp"             // DDatabaseConnection
+#include "../database_statement.hpp"              // DPreparedStatement,
+                                                  // DFailureKind,
+                                                  // DBufferedResultSet
 
 
 NS_DJINTERP
@@ -189,10 +189,10 @@ namespace postgres {
 // 1.1    The OIDs
 //------------------------------------------------------------------------------
 // 1.1.1
-// pg_oid
+// DPgOid
 //   enumeration: well-known PostgreSQL type OIDs for built-in types.
 // Values: postgres_codes.hpp, 1.
-enum class pg_oid : unsigned int
+enum class DPgOid : unsigned int
 {
     oid_bool           = D_PG_OID_BOOL_V,
     oid_bytea          = D_PG_OID_BYTEA_V,
@@ -263,12 +263,15 @@ enum class pg_oid : unsigned int
     oid_pg_lsn         = D_PG_OID_PG_LSN_V
 };
 
+// old name, until 0.9.0-rc.1
+using pg_oid = DPgOid;
+
 
 //==============================================================================
 // 2.  OID MAPPING
 //==============================================================================
 
-// 2.1    To and from field_type
+// 2.1    To and from DFieldType
 //------------------------------------------------------------------------------
 // 2.1.1
 // pg_oid_is_array
@@ -281,139 +284,139 @@ bool pg_oid_is_array(
     unsigned int _oid
 ) noexcept
 {
-    pg_oid oid = static_cast<pg_oid>(_oid);
+    DPgOid oid = static_cast<DPgOid>(_oid);
 
-    return ( (oid == pg_oid::oid_bool_array)     ||
-             (oid == pg_oid::oid_int2_array)     ||
-             (oid == pg_oid::oid_int4_array)     ||
-             (oid == pg_oid::oid_int8_array)     ||
-             (oid == pg_oid::oid_float4_array)   ||
-             (oid == pg_oid::oid_float8_array)   ||
-             (oid == pg_oid::oid_text_array)     ||
-             (oid == pg_oid::oid_varchar_array)  ||
-             (oid == pg_oid::oid_uuid_array)     ||
-             (oid == pg_oid::oid_jsonb_array) );
+    return ( (oid == DPgOid::oid_bool_array)     ||
+             (oid == DPgOid::oid_int2_array)     ||
+             (oid == DPgOid::oid_int4_array)     ||
+             (oid == DPgOid::oid_int8_array)     ||
+             (oid == DPgOid::oid_float4_array)   ||
+             (oid == DPgOid::oid_float8_array)   ||
+             (oid == DPgOid::oid_text_array)     ||
+             (oid == DPgOid::oid_varchar_array)  ||
+             (oid == DPgOid::oid_uuid_array)     ||
+             (oid == DPgOid::oid_jsonb_array) );
 }
 
 // 2.1.2
 // pg_oid_to_field_type
-//   function: maps a PostgreSQL OID to the generic djinterp field_type.
+//   function: maps a PostgreSQL OID to the generic djinterp DFieldType.
 inline
-field_type pg_oid_to_field_type(
+DFieldType pg_oid_to_field_type(
     unsigned int _oid
 ) noexcept
 {
-    switch (static_cast<pg_oid>(_oid))
+    switch (static_cast<DPgOid>(_oid))
     {
         // boolean
-        case pg_oid::oid_bool:
-            return field_type::boolean;
+        case DPgOid::oid_bool:
+            return DFieldType::boolean;
 
         // integer family
-        case pg_oid::oid_int2:
-        case pg_oid::oid_int4:
-        case pg_oid::oid_oid:
-            return field_type::integer;
+        case DPgOid::oid_int2:
+        case DPgOid::oid_int4:
+        case DPgOid::oid_oid:
+            return DFieldType::integer;
 
-        case pg_oid::oid_int8:
-            return field_type::big_integer;
+        case DPgOid::oid_int8:
+            return DFieldType::big_integer;
 
         // floating point
-        case pg_oid::oid_float4:
-        case pg_oid::oid_float8:
-        case pg_oid::oid_money:
-            return field_type::floating_point;
+        case DPgOid::oid_float4:
+        case DPgOid::oid_float8:
+        case DPgOid::oid_money:
+            return DFieldType::floating_point;
 
         // numeric / decimal
-        case pg_oid::oid_numeric:
-            return field_type::decimal;
+        case DPgOid::oid_numeric:
+            return DFieldType::decimal;
 
         // string types
-        case pg_oid::oid_char:
-        case pg_oid::oid_name:
-        case pg_oid::oid_text:
-        case pg_oid::oid_varchar:
-        case pg_oid::oid_bpchar:
-        case pg_oid::oid_inet:
-        case pg_oid::oid_cidr:
-        case pg_oid::oid_macaddr:
-        case pg_oid::oid_macaddr8:
-        case pg_oid::oid_tsvector:
-        case pg_oid::oid_tsquery:
-        case pg_oid::oid_pg_lsn:
-            return field_type::string;
+        case DPgOid::oid_char:
+        case DPgOid::oid_name:
+        case DPgOid::oid_text:
+        case DPgOid::oid_varchar:
+        case DPgOid::oid_bpchar:
+        case DPgOid::oid_inet:
+        case DPgOid::oid_cidr:
+        case DPgOid::oid_macaddr:
+        case DPgOid::oid_macaddr8:
+        case DPgOid::oid_tsvector:
+        case DPgOid::oid_tsquery:
+        case DPgOid::oid_pg_lsn:
+            return DFieldType::string;
 
         // binary
-        case pg_oid::oid_bytea:
-        case pg_oid::oid_bit:
-        case pg_oid::oid_varbit:
-            return field_type::binary;
+        case DPgOid::oid_bytea:
+        case DPgOid::oid_bit:
+        case DPgOid::oid_varbit:
+            return DFieldType::binary;
 
         // date
-        case pg_oid::oid_date:
-            return field_type::date;
+        case DPgOid::oid_date:
+            return DFieldType::date;
 
         // time
-        case pg_oid::oid_time:
-        case pg_oid::oid_timetz:
-        case pg_oid::oid_interval:
-            return field_type::time;
+        case DPgOid::oid_time:
+        case DPgOid::oid_timetz:
+        case DPgOid::oid_interval:
+            return DFieldType::time;
 
         // datetime / timestamp
-        case pg_oid::oid_timestamp:
-        case pg_oid::oid_timestamptz:
-            return field_type::timestamp;
+        case DPgOid::oid_timestamp:
+        case DPgOid::oid_timestamptz:
+            return DFieldType::timestamp;
 
         // JSON
-        case pg_oid::oid_json:
-        case pg_oid::oid_jsonb:
-        case pg_oid::oid_jsonpath:
-            return field_type::json;
+        case DPgOid::oid_json:
+        case DPgOid::oid_jsonb:
+        case DPgOid::oid_jsonpath:
+            return DFieldType::json;
 
         // UUID
-        case pg_oid::oid_uuid:
-            return field_type::uuid;
+        case DPgOid::oid_uuid:
+            return DFieldType::uuid;
 
         // XML
-        case pg_oid::oid_xml:
-            return field_type::xml;
+        case DPgOid::oid_xml:
+            return DFieldType::xml;
 
         // the built-in arrays; and the ranges, multiranges, geometric types,
-        // records and every other OID, which have no field_type of their own
+        // records and every other OID, which have no DFieldType of their own
         default:
-            return (pg_oid_is_array(_oid)) ? field_type::array
-                                           : field_type::custom;
+            return (pg_oid_is_array(_oid)) ? DFieldType::array
+                                           : DFieldType::custom;
     }
 }
 
 // 2.1.3
 // field_type_to_pg_sql
-//   function: returns the SQL type name string for a given field_type
+//   function: returns the SQL type name string for a given DFieldType
 // as it would be used in PostgreSQL DDL.
 inline
 const char* field_type_to_pg_sql(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "NULL";
-        case field_type::boolean:        return "BOOLEAN";
-        case field_type::integer:        return "INTEGER";
-        case field_type::big_integer:    return "BIGINT";
-        case field_type::floating_point: return "DOUBLE PRECISION";
-        case field_type::decimal:        return "NUMERIC";
-        case field_type::string:         return "TEXT";
-        case field_type::binary:         return "BYTEA";
-        case field_type::date:           return "DATE";
-        case field_type::time:           return "TIME";
-        case field_type::datetime:       return "TIMESTAMP";
-        case field_type::timestamp:      return "TIMESTAMPTZ";
-        case field_type::json:           return "JSONB";
-        case field_type::xml:            return "XML";
-        case field_type::uuid:           return "UUID";
-        case field_type::array:          return "TEXT[]";
-        case field_type::custom:
+        case DFieldType::null:           return "NULL";
+        case DFieldType::boolean:        return "BOOLEAN";
+        case DFieldType::integer:        return "INTEGER";
+        case DFieldType::big_integer:    return "BIGINT";
+        case DFieldType::floating_point: return "DOUBLE PRECISION";
+        case DFieldType::decimal:        return "NUMERIC";
+        case DFieldType::string:         return "TEXT";
+        case DFieldType::binary:         return "BYTEA";
+        case DFieldType::date:           return "DATE";
+        case DFieldType::time:           return "TIME";
+        case DFieldType::datetime:       return "TIMESTAMP";
+        case DFieldType::timestamp:      return "TIMESTAMPTZ";
+        case DFieldType::json:           return "JSONB";
+        case DFieldType::xml:            return "XML";
+        case DFieldType::uuid:           return "UUID";
+        case DFieldType::array:          return "TEXT[]";
+        case DFieldType::custom:
         default:                         return "TEXT";
     }
 }
@@ -429,7 +432,7 @@ const char* field_type_to_pg_sql(
 // statement). Every flag is false unless a program asks for env's detection
 // (D_CFG_ENV_USING_POSTGRESQL) or supplies its results. libpq's header alone
 // gives a lower bound (D_ENV_PG_VERSION_IS_LOWER_BOUND). What the server
-// connected and the libpq loaded have, pg_connection's supports_* members
+// connected and the libpq loaded have, DPgConnection's supports_* members
 // ask at run time.
 
 // 3.1    Compile-time capabilities
@@ -832,14 +835,14 @@ using pg_feature_support [[deprecated("pg_client_capabilities")]] =
 // 4.1    The version
 //------------------------------------------------------------------------------
 // 4.1.1
-// pg_version_info
+// DPgVersionInfo
 //   struct: compile-time version decomposition of libpq's header, which env
 // detected; the server's is the connection's to ask (get_server_version).
 // NOTE: PostgreSQL changed its versioning scheme at version 10.
 // Pre-10 uses three-part (e.g. 9.6.24 = 90624); post-10 uses
 // two-part (e.g. 16.2 = 160002). The encoding formula is
 // MAJOR*10000 + (MINOR_LEGACY*100 if pre-10) + PATCH.
-struct pg_version_info
+struct DPgVersionInfo
 {
 #if D_ENV_PG_DETECTED
     static constexpr bool             detected = true;
@@ -883,6 +886,9 @@ struct pg_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using pg_version_info = DPgVersionInfo;
+
 
 //==============================================================================
 // 5.  SSL MODES
@@ -891,9 +897,9 @@ struct pg_version_info
 // 5.1    The modes
 //------------------------------------------------------------------------------
 // 5.1.1
-// pg_ssl_mode
+// DPgSslMode
 //   enumeration: PostgreSQL SSL connection modes (sslmode parameter).
-enum class pg_ssl_mode : re_std::uint8_t
+enum class DPgSslMode : re_std::uint8_t
 {
     disable       = 0,      // no SSL
     allow         = 1,      // try non-SSL, then SSL
@@ -903,6 +909,9 @@ enum class pg_ssl_mode : re_std::uint8_t
     verify_full   = 5       // require SSL + verify CA + hostname
 };
 
+// old name, until 0.9.0-rc.1
+using pg_ssl_mode = DPgSslMode;
+
 
 //==============================================================================
 // 6.  CONNECTION CONFIGURATION
@@ -911,94 +920,97 @@ enum class pg_ssl_mode : re_std::uint8_t
 // 6.1    The configuration
 //------------------------------------------------------------------------------
 // 6.1.1
-// pg_connect_config
-//   struct: what a PostgreSQL connection needs beyond connection_config, as
+// DPgConnectConfig
+//   struct: what a PostgreSQL connection needs beyond DConnectionConfig, as
 // libpq's connection keywords. A field left as it was made leaves its
 // keyword to libpq - its environment variables (PGHOST, PGSSLMODE, ...),
 // its password and service files - and to the layer's defaults, UTF8 and a
-// bounded connect timeout; a field set gives its keyword. connection_string,
+// bounded connect timeout; a field set gives its keyword. m_connection_string,
 // keywords ("host=db.example dbname=app") or a URI, has the last word: what
 // it names overrides every field, and the fields fill in what it leaves out,
-// base.database among them. Constructed from a string alone, the
+// base.m_database among them. Constructed from a string alone, the
 // configuration names nothing else, not even base's host, which libpq then
 // chooses as for any program given that string.
-//   ssl_mode            sslmode, where not prefer, libpq's own default; else,
-//                       with base.enable_ssl, verify-full, or require without
-//                       base.verify_ssl
-//   application_name    application_name
-//   search_path         the session's search path, set once connected, as
-//                       SQL writes the list ("app, public"); where it is
-//                       empty, base.schema names a single schema, or,
-//                       holding a comma, is such a list
-//   client_encoding     client_encoding; where it is empty, base.charset
-//   options             options, the server's command-line options
-//                       ("-c work_mem=64MB"), which replace the layer's own
-//   connect_timeout_seconds
-//                       connect_timeout; where 0, base.connect_timeout
-//   statement_timeout_ms
-//                       the session's statement_timeout, set once connected,
-//                       where not 0
-//   use_binary_results  ignored: results arrive as text, which the layer
-//                       reads into the values binary would give
-//   extra_params        any keyword libpq knows, by its name, given after
-//                       the fields and base.custom_options, which are given
-//                       the same way, "scheme" left out:
-//                       "target_session_attrs", "sslrootcert"
-// base.host may list several hosts, each with its port, as a URI writes
+//   m_ssl_mode            sslmode, where not prefer, libpq's own default; else,
+//                         with base.m_enable_ssl, verify-full, or require
+//                         without base.m_verify_ssl
+//   m_application_name    application_name
+//   m_search_path         the session's search path, set once connected, as SQL
+//                         writes the list ("app, public"); where it is empty,
+//                         base.m_schema names a single schema, or, holding a
+//                         comma, is such a list
+//   m_client_encoding     client_encoding; where it is empty, base.m_charset
+//   m_options             options, the server's command-line options
+//                         ("-c work_mem=64MB"), which replace the layer's own
+//   m_connect_timeout_seconds
+//                         connect_timeout; where 0, base.m_connect_timeout
+//   m_statement_timeout_ms
+//                         the session's statement_timeout, set once connected,
+//                         where not 0
+//   m_use_binary_results  ignored: results arrive as text, which the layer
+//                         reads into the values binary would give
+//   m_extra_params        any keyword libpq knows, by its name, given after the
+//                         fields and base.m_custom_options, which are given the
+//                         same way, "scheme" left out: "target_session_attrs",
+//                         "sslrootcert"
+// base.m_host may list several hosts, each with its port, as a URI writes
 // them ("a:5432,b:5433"), which libpq is given as its two lists. base's
-// ssl_cert, ssl_key and ssl_ca are sslcert, sslkey and sslrootcert; base's
-// read_timeout, write_timeout and max_packet_size have no keyword in libpq,
-// and go unused.
-struct pg_connect_config
+// m_ssl_cert, m_ssl_key and m_ssl_ca are sslcert, sslkey and sslrootcert;
+// base's m_read_timeout, m_write_timeout and m_max_packet_size have no
+// keyword in libpq, and go unused.
+struct DPgConnectConfig
 {
-    connection_config       base;
-    pg_ssl_mode             ssl_mode;                 // prefer
-    std::string             application_name;
-    std::string             search_path;
-    std::string             client_encoding;          // "": the layer's UTF8
-    std::string             options;
-    std::string             connection_string;
-    int                     connect_timeout_seconds;  // 0: base's
-    int                     statement_timeout_ms;     // 0: the server's
-    bool                    use_binary_results;       // ignored
+    DConnectionConfig       m_base;
+    DPgSslMode             m_ssl_mode;                 // prefer
+    std::string             m_application_name;
+    std::string             m_search_path;
+    std::string             m_client_encoding;          // "": the layer's UTF8
+    std::string             m_options;
+    std::string             m_connection_string;
+    int                     m_connect_timeout_seconds;  // 0: base's
+    int                     m_statement_timeout_ms;     // 0: the server's
+    bool                    m_use_binary_results;       // ignored
 
-    std::map<std::string, std::string> extra_params;
+    std::map<std::string, std::string> m_extra_params;
 
     // construction - the defaults (localhost, 5432), a generic
     // configuration, or a connection string alone
-    pg_connect_config()
-        : ssl_mode(pg_ssl_mode::prefer),
-          connect_timeout_seconds(0),
-          statement_timeout_ms(0),
-          use_binary_results(false)
+    DPgConnectConfig()
+        : m_ssl_mode(DPgSslMode::prefer),
+          m_connect_timeout_seconds(0),
+          m_statement_timeout_ms(0),
+          m_use_binary_results(false)
     {
-        base.host = "localhost";
-        base.port = 5432;
+        m_base.m_host = "localhost";
+        m_base.m_port = 5432;
     }
 
-    explicit pg_connect_config(
-        const connection_config& _base
+    explicit DPgConnectConfig(
+        const DConnectionConfig& _base
     )
-        : base(_base),
-          ssl_mode(pg_ssl_mode::prefer),
-          connect_timeout_seconds(0),
-          statement_timeout_ms(0),
-          use_binary_results(false)
+        : m_base(_base),
+          m_ssl_mode(DPgSslMode::prefer),
+          m_connect_timeout_seconds(0),
+          m_statement_timeout_ms(0),
+          m_use_binary_results(false)
     {}
 
-    explicit pg_connect_config(
+    explicit DPgConnectConfig(
         const std::string& _conn_string
     )
-        : ssl_mode(pg_ssl_mode::prefer),
-          connection_string(_conn_string),
-          connect_timeout_seconds(0),
-          statement_timeout_ms(0),
-          use_binary_results(false)
+        : m_ssl_mode(DPgSslMode::prefer),
+          m_connection_string(_conn_string),
+          m_connect_timeout_seconds(0),
+          m_statement_timeout_ms(0),
+          m_use_binary_results(false)
     {
         // the string alone says where: libpq's defaults for what it does not
-        base.host.clear();
+        m_base.m_host.clear();
     }
 };
+
+// old name, until 0.9.0-rc.1
+using pg_connect_config = DPgConnectConfig;
 
 
 //==============================================================================
@@ -1008,24 +1020,27 @@ struct pg_connect_config
 // 7.1    Notifications
 //------------------------------------------------------------------------------
 // 7.1.1
-// pg_notification
+// DPgNotification
 //   struct: a notification that arrived on a channel the connection listens
 // on: the channel, the payload ("" for none), and the process id of the
 // sender's backend, as pg_backend_pid() names it there.
-struct pg_notification
+struct DPgNotification
 {
-    std::string channel;
-    std::string payload;
-    int         backend_pid;
+    std::string m_channel;
+    std::string m_payload;
+    int         m_backend_pid;
 };
+
+// old name, until 0.9.0-rc.1
+using pg_notification = DPgNotification;
 
 // 7.2    Pipelines
 //------------------------------------------------------------------------------
 // 7.2.1
-// pg_pipeline_status
+// DPgPipelineStatus
 //   enum: whether a connection is in pipeline mode, as libpq says (the
 // layer's enum dj_postgres_pipeline).
-enum class pg_pipeline_status : re_std::uint8_t
+enum class DPgPipelineStatus : re_std::uint8_t
 {
     off     = 0,  // statements run one at a time, each operation waiting for
                   // its result
@@ -1034,10 +1049,13 @@ enum class pg_pipeline_status : re_std::uint8_t
                   // next synchronization point
 };
 
+// old name, until 0.9.0-rc.1
+using pg_pipeline_status = DPgPipelineStatus;
+
 // 7.3    The layer
 //------------------------------------------------------------------------------
 // 7.3.1
-// postgres_layer
+// DPostgresLayer
 //   struct: the PostgreSQL layer, as database_statement.hpp's templates take
 // a layer. A result means the connection was lost when the layer says so
 // (08006), when the server says the connection does not exist (08003), or
@@ -1047,9 +1065,9 @@ enum class pg_pipeline_status : re_std::uint8_t
 // transaction). A point in time is bound as its UTC date and time with the
 // offset "+00:00", which timestamptz reads as the instant it is, and
 // timestamp as that date and time.
-struct postgres_layer
+struct DPostgresLayer
 {
-    using statement_face = face::postgres_statement;
+    using statement_face = face::DPostgresStatement;
     using handle_type    = struct ::pg_conn*;
 
     static constexpr const char* utc_offset = "+00:00";
@@ -1115,7 +1133,7 @@ struct postgres_layer
      */
     static
     DFailure fail_as(
-        failure_kind _kind,
+        DFailureKind _kind,
         std::string  _message,
         int          _result
     );
@@ -1135,7 +1153,7 @@ struct postgres_layer
     static
     DFailure fail(
         handle_type  _db,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation,
         int          _result
     );
@@ -1155,28 +1173,31 @@ struct postgres_layer
     );
 };
 
+// old name, until 0.9.0-rc.1
+using postgres_layer = DPostgresLayer;
+
 }  // namespace postgres
 
 // 7.3.2
-// prepared_statement<postgres_layer>
+// DPreparedStatement<DPostgresLayer>
 //   class: PostgreSQL's prepared statements, instantiated once, in
 // postgres.cpp.
-extern template class prepared_statement<postgres::postgres_layer>;
+extern template class DPreparedStatement<postgres::DPostgresLayer>;
 
 // 7.3.3
-// streaming_result_set<postgres_layer>
+// DStreamingResultSet<DPostgresLayer>
 //   class: its streams, instantiated with them.
-extern template class streaming_result_set<postgres::postgres_layer>;
+extern template class DStreamingResultSet<postgres::DPostgresLayer>;
 
 namespace postgres {
 
 // 7.4    The class
 //------------------------------------------------------------------------------
 // 7.4.1
-// pg_connection
+// DPgConnection
 //   class: a connection to a PostgreSQL server, through libpq, over the
 // PostgreSQL layer's face, which it holds and which closes the connection
-// when it goes. Connecting gives libpq what pg_connect_config names, in the
+// when it goes. Connecting gives libpq what DPgConnectConfig names, in the
 // order it describes, and then sets the session's search path and statement
 // timeout where they are named; a connection is either open with all of it
 // or not open. Parameters are written $1, $2, ...; a prepared statement is
@@ -1197,22 +1218,22 @@ namespace postgres {
 // its code. Not copyable; movable.
 //
 // Usage:
-//   pg_connection conn("host=localhost dbname=mydb");
+//   DPgConnection conn("host=localhost dbname=mydb");
 //   if (auto opened = conn.connect(); !opened)
 //   {
 //       // opened.error().m_kind, .m_code, .m_message
 //   }
-//   auto rs = conn.execute_query("SELECT 1");  // DResult<buffered_result_set>
-class pg_connection : public database_connection<pg_connection,
-                                                 database_type::postgresql>
+//   auto rs = conn.execute_query("SELECT 1");  // DResult<DBufferedResultSet>
+class DPgConnection : public DDatabaseConnection<DPgConnection,
+                                                 DDatabaseType::postgresql>
 {
 public:
-    using base_type           = database_connection<pg_connection,
-                                                    database_type::postgresql>;
-    using layer_type          = postgres_layer;
-    using statement_type      = prepared_statement<postgres_layer>;
+    using base_type           = DDatabaseConnection<DPgConnection,
+                                                    DDatabaseType::postgresql>;
+    using layer_type          = DPostgresLayer;
+    using statement_type      = DPreparedStatement<DPostgresLayer>;
     using client_capabilities = pg_client_capabilities;
-    using version_info        = pg_version_info;
+    using version_info        = DPgVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.21), for one release
@@ -1221,41 +1242,41 @@ public:
     using feature_support [[deprecated("client_capabilities")]] =
         pg_client_capabilities;
 
-    // construction - with pg_connect_config's defaults (localhost, 5432);
+    // construction - with DPgConnectConfig's defaults (localhost, 5432);
     // with a generic configuration; with a PostgreSQL one; or with a
     // connection string, keywords or a URI, alone, libpq's defaults standing
     // in for what it leaves out. Nothing connects before connect()
-    pg_connection();
+    DPgConnection();
     explicit
-    pg_connection(
-        const connection_config& _config
+    DPgConnection(
+        const DConnectionConfig& _config
     );
     explicit
-    pg_connection(
-        const pg_connect_config& _config
+    DPgConnection(
+        const DPgConnectConfig& _config
     );
     explicit
-    pg_connection(
+    DPgConnection(
         const std::string& _conn_string
     );
 
     /**
      * @brief Closes the connection, its prepared statements first.
      */
-    ~pg_connection();
+    ~DPgConnection();
 
-    pg_connection(
-        const pg_connection&
+    DPgConnection(
+        const DPgConnection&
     ) = delete;
-    pg_connection& operator=(
-        const pg_connection&
+    DPgConnection& operator=(
+        const DPgConnection&
     ) = delete;
 
-    pg_connection(
-        pg_connection&&
+    DPgConnection(
+        DPgConnection&&
     ) noexcept = default;
-    pg_connection& operator=(
-        pg_connection&&
+    DPgConnection& operator=(
+        DPgConnection&&
     ) noexcept = default;
 
     /**
@@ -1285,7 +1306,7 @@ public:
      *         after which only nullptr follows; as every operation when the
      *         connection is not open, or is lost.
      */
-    D_NODISCARD DResult<std::unique_ptr<buffered_result_set>> get_result();
+    D_NODISCARD DResult<std::unique_ptr<DBufferedResultSet>> get_result();
 
     // is_busy - whether the next result has yet to arrive, get_result then
     // waiting for it; false when nothing was sent or the connection is not
@@ -1358,7 +1379,7 @@ public:
     D_NODISCARD DResult<void> exit_pipeline();
     D_NODISCARD DResult<void> pipeline_sync();
     D_NODISCARD DResult<void> pipeline_flush();
-    pg_pipeline_status get_pipeline_status() const noexcept;
+    DPgPipelineStatus get_pipeline_status() const noexcept;
 
     /**
      * @brief Closes a statement the session prepared, by its name - with
@@ -1431,11 +1452,11 @@ public:
      *         NUL, and the server's SQLSTATE when the statement fails; as
      *         every operation when the connection is not open.
      */
-    D_NODISCARD DResult<buffered_result_set> exec_params(
+    D_NODISCARD DResult<DBufferedResultSet> exec_params(
         const std::string&              _query,
         const std::vector<std::string>& _params
     );
-    D_NODISCARD DResult<buffered_result_set> exec_params(
+    D_NODISCARD DResult<DBufferedResultSet> exec_params(
         const std::string&                             _query,
         const std::vector<std::optional<std::string>>& _params
     );
@@ -1522,7 +1543,7 @@ public:
      * @return the notification; std::nullopt when none has arrived. As
      *         every operation when the connection is not open, or is lost.
      */
-    D_NODISCARD DResult<std::optional<pg_notification>> get_notification();
+    D_NODISCARD DResult<std::optional<DPgNotification>> get_notification();
 
     /**
      * @brief Quotes text as a string literal, for the connection's encoding,
@@ -1619,13 +1640,13 @@ public:
     static
     bool supports_pipeline() noexcept
     {
-        return face::postgres::client_supports(D_POSTGRES_CLIENT_PIPELINE);
+        return face::DPostgres::client_supports(D_POSTGRES_CLIENT_PIPELINE);
     }
 
     static
     bool supports_chunked_rows() noexcept
     {
-        return face::postgres::client_supports(
+        return face::DPostgres::client_supports(
             D_POSTGRES_CLIENT_CHUNKED_ROWS);
     }
 
@@ -1654,11 +1675,11 @@ public:
         return m_supports(D_POSTGRES_FEATURE_SQL_JSON);
     }
 
-    // type mapping - an OID as field_type, whether an OID is an array's,
-    // and a field_type as the type a column is declared with, as section 2
+    // type mapping - an OID as DFieldType, whether an OID is an array's,
+    // and a DFieldType as the type a column is declared with, as section 2
     // maps them
     static
-    field_type map_oid(
+    DFieldType map_oid(
         unsigned int _oid
     ) noexcept
     {
@@ -1675,7 +1696,7 @@ public:
 
     static
     const char* sql_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_pg_sql(_type);
@@ -1685,18 +1706,18 @@ public:
     // connection's generic configuration now is, which connect(config)
     // replaces; setting them replaces the generic configuration with
     // theirs, for the next connect
-    pg_connect_config get_pg_config() const;
+    DPgConnectConfig get_pg_config() const;
     void set_pg_config(
-        const pg_connect_config& _config
+        const DPgConnectConfig& _config
     );
 
     // get_face - the PostgreSQL layer's face, for the layer's other calls;
     // closing or replacing the connection through it is the connection's to
     // do, not the face's
-    face::postgres& get_face() noexcept;
-    const face::postgres& get_face() const noexcept;
+    face::DPostgres& get_face() noexcept;
+    const face::DPostgres& get_face() const noexcept;
 
-    // hooks (postgres.cpp) - database_connection calls these, programs the
+    // hooks (postgres.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep
     DResult<void> connect_impl();
     DResult<int> connect_start_impl(
@@ -1711,27 +1732,27 @@ public:
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    DResult<face::rows> execute_query_impl(
+    DResult<face::DRows> execute_query_impl(
         const std::string& _query
     );
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    DResult<face::postgres_statement> prepare_impl(
+    DResult<face::DPostgresStatement> prepare_impl(
         const std::string& _query
     );
     std::string get_server_version_impl() const;
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
     DResult<void> begin_transaction_impl();
     DResult<void> begin_transaction_impl(
-        isolation_level _isolation
+        DIsolationLevel _isolation
     );
     DResult<void> commit_impl();
     DResult<void> rollback_impl();
     bool in_transaction_impl() const noexcept;
-    DResult<isolation_level> get_isolation_level_impl() const;
+    DResult<DIsolationLevel> get_isolation_level_impl() const;
     DResult<void> set_isolation_level_impl(
-        isolation_level _level
+        DIsolationLevel _level
     );
     DResult<void> create_savepoint_impl(
         const std::string& _name
@@ -1747,16 +1768,16 @@ public:
 private:
     /**
      * @brief Describes a failure of the PostgreSQL layer, as
-     *        postgres_layer::fail does.
+     *        DPostgresLayer::fail does.
      *
      * @param[in] _result     the call's result.
      * @param[in] _kind       a failure's kind, unless it lost the connection.
      * @param[in] _operation  the operation's name, for the message.
-     * @return nothing for 0; otherwise postgres_layer::fail's failure.
+     * @return nothing for 0; otherwise DPostgresLayer::fail's failure.
      */
     DResult<void> m_check(
         int          _result,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation
     ) const;
 
@@ -1780,7 +1801,7 @@ private:
      * @return the rows, all of them, held apart from the connection; as
      *         exec_params.
      */
-    DResult<buffered_result_set> m_exec_params(
+    DResult<DBufferedResultSet> m_exec_params(
         const std::string&              _query,
         const std::vector<const char*>& _values
     );
@@ -1789,13 +1810,13 @@ private:
     // a connection made, which the object then takes; a connection failure
     // leaves it to the caller, unchanged
     DResult<void> m_finish_connect(
-        face::postgres& _opened
+        face::DPostgres& _opened
     );
 
     // m_session_setup - the same two as one statement, for a connection
     // made without waiting; empty where neither is configured
     DResult<std::string> m_session_setup(
-        face::postgres& _opened
+        face::DPostgres& _opened
     ) const;
 
     // m_setup_step - connect_async's setup on the connection being made,
@@ -1812,20 +1833,23 @@ private:
         dj_db_pending& _pending
     );
 
-    pg_connect_config m_pg_config;
-    face::postgres    m_db;
-    face::postgres    m_opening;
-    int               m_opening_stage;  // connect_async: 0 the handshake, 1
+    DPgConnectConfig   m_pg_config;
+    face::DPostgres    m_db;
+    face::DPostgres    m_opening;
+    int                m_opening_stage;  // connect_async: 0 the handshake, 1
                                         // the setup being sent, 2 its
                                         // results being read, 3 done
 };
+
+// old name, until 0.9.0-rc.1
+using pg_connection = DPgConnection;
 
 
 //==============================================================================
 // 8.  EXPRESSION DETECTORS
 //==============================================================================
 // Sections 8 to 12, once postgres_traits.hpp and postgres_concepts.hpp,
-// detect which of pg_connection's members a type has: as traits from C++17
+// detect which of DPgConnection's members a type has: as traits from C++17
 // and as concepts under C++20. A detector is the type of one member's call,
 // which is_detected tests.
 
@@ -2376,7 +2400,7 @@ template<typename Type>
 concept postgres_connection =
     is_pg_connection<clean_t<Type>>::value;
 
-// pg_connection
+// DPgConnection
 //   concept: alias for postgres_connection using the shorter pg prefix.
 template<typename Type>
 concept pg_connection =

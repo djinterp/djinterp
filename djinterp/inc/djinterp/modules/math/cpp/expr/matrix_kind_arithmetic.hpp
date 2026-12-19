@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -101,67 +101,67 @@ NS_INTERNAL
     // expr_matrix_storage_for
     //   function: the dense storage of Type.
     template<typename Type>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for();
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<float>()
     {
         return expr_matrix_storage::floats;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<double>()
     {
         return expr_matrix_storage::doubles;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<long double>()
     {
         return expr_matrix_storage::long_doubles;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::complex<float> >()
     {
         return expr_matrix_storage::complex_floats;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::complex<double> >()
     {
         return expr_matrix_storage::complex_doubles;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::complex<long double> >()
     {
         return expr_matrix_storage::complex_long_doubles;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::quaternion<float> >()
     {
         return expr_matrix_storage::quaternion_floats;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::quaternion<double> >()
     {
         return expr_matrix_storage::quaternion_doubles;
     }
 
     template<>
-    D_CONSTEXPR expr_matrix_storage
+    D_CONSTEXPR_INLINE expr_matrix_storage
     expr_matrix_storage_for<math::quaternion<long double> >()
     {
         return expr_matrix_storage::quaternion_long_doubles;

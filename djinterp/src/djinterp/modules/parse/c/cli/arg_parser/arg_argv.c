@@ -36,12 +36,12 @@
 // 1.  CLI11'S SPLIT_UP
 //==============================================================================
 
-// OPENERS / CLOSERS
+// dj_internal_openers / dj_internal_closers
 //   constant: CLI11's bracketChars and matchBracketChars, position for
 // position: the double quote, whose escapes count; the single and back
 // quotes, which close at the next one; and the four brackets, which nest.
-static const char OPENERS[] = "\"'`[(<{";
-static const char CLOSERS[] = "\"'`])>}";
+static const char dj_internal_openers[] = "\"'`[(<{";
+static const char dj_internal_closers[] = "\"'`])>}";
 
 /**
  * @brief Finds a character among the openers or the closers.
@@ -55,7 +55,7 @@ static const char CLOSERS[] = "\"'`])>}";
  */
 D_STATIC
 int
-d_arg_internal_bracket_index(
+d_internal_bracket_index(
     const char* _table,
     char        _c
 )
@@ -86,7 +86,7 @@ d_arg_internal_bracket_index(
  */
 D_STATIC
 size_t
-d_arg_internal_close_quote(
+d_internal_close_quote(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure
@@ -124,7 +124,7 @@ d_arg_internal_close_quote(
  */
 D_STATIC
 size_t
-d_arg_internal_close_literal(
+d_internal_close_literal(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure
@@ -156,37 +156,37 @@ d_arg_internal_close_literal(
  */
 D_STATIC
 size_t
-d_arg_internal_skip_inner(
+d_internal_skip_inner(
     struct dj_pack_text   _text,
     size_t                _at,
     struct dj_arg_buffer* _awaited
 )
 {
-    const int kind = d_arg_internal_bracket_index(OPENERS,
-                                                  _text.data[_at]);
+    const int kind = d_internal_bracket_index(dj_internal_openers,
+                                              _text.data[_at]);
 
     // a double quote, whose escapes count
     if (kind == 0)
     {
-        return d_arg_internal_close_quote(_text,
-                                          _at,
-                                          _text.data[_at]);
+        return d_internal_close_quote(_text,
+                                      _at,
+                                      _text.data[_at]);
     }
 
     // a single or back quote
     if ( (kind == 1) ||
          (kind == 2) )
     {
-        return d_arg_internal_close_literal(_text,
-                                            _at,
-                                            _text.data[_at]);
+        return d_internal_close_literal(_text,
+                                        _at,
+                                        _text.data[_at]);
     }
 
     // a bracket, whose closer is awaited too
     if (kind > 2)
     {
         (void)d_arg_buffer_append_char(_awaited,
-                                       CLOSERS[kind]);
+                                       dj_internal_closers[kind]);
     }
 
     return _at;
@@ -209,7 +209,7 @@ d_arg_internal_skip_inner(
  */
 D_STATIC
 int
-d_arg_internal_close_brackets(
+d_internal_close_brackets(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure,
@@ -241,9 +241,9 @@ d_arg_internal_close_brackets(
             }
         }
 
-        at = d_arg_internal_skip_inner(_text,
-                                       at,
-                                       &awaited) + 1u;
+        at = d_internal_skip_inner(_text,
+                                   at,
+                                   &awaited) + 1u;
     }
 
     const int status = (awaited.failed)
@@ -269,15 +269,15 @@ d_arg_internal_close_sequence(
     size_t*             _end
 )
 {
-    const int kind = d_arg_internal_bracket_index(CLOSERS,
-                                                  _closure);
+    const int kind = d_internal_bracket_index(dj_internal_closers,
+                                              _closure);
 
     // a double quote
     if (kind == 0)
     {
-        *_end = d_arg_internal_close_quote(_text,
-                                           _start,
-                                           _closure);
+        *_end = d_internal_close_quote(_text,
+                                       _start,
+                                       _closure);
 
         return D_ARG_OK;
     }
@@ -285,17 +285,17 @@ d_arg_internal_close_sequence(
     // a single or back quote
     if (kind < 3)
     {
-        *_end = d_arg_internal_close_literal(_text,
-                                             _start,
-                                             _closure);
+        *_end = d_internal_close_literal(_text,
+                                         _start,
+                                         _closure);
 
         return D_ARG_OK;
     }
 
-    return d_arg_internal_close_brackets(_text,
-                                         _start,
-                                         _closure,
-                                         _end);
+    return d_internal_close_brackets(_text,
+                                     _start,
+                                     _closure,
+                                     _end);
 }
 
 /**
@@ -311,7 +311,7 @@ d_arg_internal_close_sequence(
  */
 D_STATIC
 bool
-d_arg_internal_is_split_point(
+d_internal_is_split_point(
     char _c,
     char _delimiter
 )
@@ -340,19 +340,19 @@ d_arg_internal_is_split_point(
  */
 D_STATIC
 int
-d_arg_internal_split_sequence(
+d_internal_split_sequence(
     struct dj_pack_text  _text,
     char                 _delimiter,
     struct dj_pack_text* _word,
     size_t*              _taken
 )
 {
-    const int kind   = d_arg_internal_bracket_index(OPENERS,
-                                                    _text.data[0]);
+    const int kind   = d_internal_bracket_index(dj_internal_openers,
+                                                _text.data[0]);
     size_t    end    = 0u;
     const int status = d_arg_internal_close_sequence(_text,
                                                      0u,
-                                                     CLOSERS[kind],
+                                                     dj_internal_closers[kind],
                                                      &end);
 
     // a sequence that never closes is the rest of the text
@@ -367,10 +367,10 @@ d_arg_internal_split_sequence(
     const char   follow = ((end + 1u) < _text.length)
                           ? _text.data[end + 1u]
                           : '\0';
-    const bool   skip   = ( (d_arg_internal_is_split_point(follow,
-                                                           _delimiter)) ||
-                            (d_arg_internal_bracket_index(OPENERS,
-                                                          follow) >= 0) );
+    const bool   skip   = ( (d_internal_is_split_point(follow,
+                                                       _delimiter)) ||
+                            (d_internal_bracket_index(dj_internal_openers,
+                                                      follow) >= 0) );
     const size_t next   = end + (skip ? 2u : 1u);
 
     // the byte taken after the closer is one the text holds: NUL, standing
@@ -395,7 +395,7 @@ d_arg_internal_split_sequence(
  */
 D_STATIC
 void
-d_arg_internal_split_plain(
+d_internal_split_plain(
     struct dj_pack_text  _text,
     char                 _delimiter,
     struct dj_pack_text* _word,
@@ -406,8 +406,8 @@ d_arg_internal_split_plain(
 
     // up to the next split point
     while ( (at < _text.length) &&
-            (!d_arg_internal_is_split_point(_text.data[at],
-                                            _delimiter)) )
+            (!d_internal_is_split_point(_text.data[at],
+                                        _delimiter)) )
     {
         at++;
     }
@@ -436,20 +436,20 @@ d_arg_internal_split_step(
     int    status = D_ARG_OK;
 
     // a sequence, or a plain word
-    if (d_arg_internal_bracket_index(OPENERS,
-                                     _rest->data[0]) >= 0)
+    if (d_internal_bracket_index(dj_internal_openers,
+                                 _rest->data[0]) >= 0)
     {
-        status = d_arg_internal_split_sequence(*_rest,
-                                               _delimiter,
-                                               _word,
-                                               &taken);
+        status = d_internal_split_sequence(*_rest,
+                                           _delimiter,
+                                           _word,
+                                           &taken);
     }
     else
     {
-        d_arg_internal_split_plain(*_rest,
-                                   _delimiter,
-                                   _word,
-                                   &taken);
+        d_internal_split_plain(*_rest,
+                               _delimiter,
+                               _word,
+                               &taken);
     }
 
     *_rest = d_arg_internal_trim(d_arg_internal_span(_rest->data + taken,
@@ -545,7 +545,7 @@ struct dj_arg_internal_split_word
  */
 D_STATIC
 void
-d_arg_internal_split_take(
+d_internal_split_take(
     struct dj_arg_internal_split_word* _word,
     char                               _c
 )
@@ -563,11 +563,11 @@ d_arg_internal_split_take(
  * @param[in,out] _word  the word, whose failed bytes the word's end reports.
  * @param[in]     _text  the bytes.
  *
- * Bytes of the word under way, which begin it, as d_arg_internal_split_take.
+ * Bytes of the word under way, which begin it, as d_internal_split_take.
  */
 D_STATIC
 void
-d_arg_internal_split_take_text(
+d_internal_split_take_text(
     struct dj_arg_internal_split_word* _word,
     struct dj_pack_text                _text
 )
@@ -590,7 +590,7 @@ d_arg_internal_split_take_text(
  */
 D_STATIC
 void
-d_arg_internal_split_repeat(
+d_internal_split_repeat(
     struct dj_arg_internal_split_word* _word,
     char                               _c,
     size_t                             _count
@@ -599,8 +599,8 @@ d_arg_internal_split_repeat(
     // one at a time
     for (size_t index = 0u; index < _count; ++index)
     {
-        d_arg_internal_split_take(_word,
-                                  _c);
+        d_internal_split_take(_word,
+                              _c);
     }
 
     return;
@@ -619,7 +619,7 @@ d_arg_internal_split_repeat(
  */
 D_STATIC
 int
-d_arg_internal_split_end(
+d_internal_split_end(
     struct dj_arg_internal_split_word* _word
 )
 {
@@ -653,7 +653,7 @@ d_arg_internal_split_end(
  */
 D_STATIC
 int
-d_arg_internal_split_refuse(
+d_internal_split_refuse(
     struct dj_arg_buffer* _error,
     const char*           _description
 )
@@ -681,7 +681,7 @@ d_arg_internal_split_refuse(
  */
 D_STATIC
 size_t
-d_arg_internal_split_find(
+d_internal_split_find(
     struct dj_pack_text _line,
     size_t              _from,
     char                _c
@@ -708,7 +708,7 @@ d_arg_internal_split_find(
  */
 D_STATIC
 size_t
-d_arg_internal_split_run(
+d_internal_split_run(
     struct dj_pack_text _line,
     size_t              _from,
     char                _c
@@ -744,7 +744,7 @@ d_arg_internal_split_run(
  */
 D_STATIC
 void
-d_arg_internal_split_posix_escape(
+d_internal_split_posix_escape(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word
@@ -755,8 +755,8 @@ d_arg_internal_split_posix_escape(
     // nothing to escape
     if (next >= _line.length)
     {
-        d_arg_internal_split_take(_word,
-                                  '\\');
+        d_internal_split_take(_word,
+                              '\\');
         *_at = next;
 
         return;
@@ -765,8 +765,8 @@ d_arg_internal_split_posix_escape(
     // a line break joins the lines
     if (_line.data[next] != '\n')
     {
-        d_arg_internal_split_take(_word,
-                                  _line.data[next]);
+        d_internal_split_take(_word,
+                              _line.data[next]);
     }
 
     *_at = next + 1u;
@@ -788,7 +788,7 @@ d_arg_internal_split_posix_escape(
  */
 D_STATIC
 int
-d_arg_internal_split_posix_single(
+d_internal_split_posix_single(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -796,20 +796,20 @@ d_arg_internal_split_posix_single(
 )
 {
     const size_t start = *_at + 1u;
-    const size_t close = d_arg_internal_split_find(_line,
-                                                   start,
-                                                   '\'');
+    const size_t close = d_internal_split_find(_line,
+                                               start,
+                                               '\'');
 
     // the quote never closes
     if (close >= _line.length)
     {
-        return d_arg_internal_split_refuse(_error,
-                                           "a single quote is not closed");
+        return d_internal_split_refuse(_error,
+                                       "a single quote is not closed");
     }
 
-    d_arg_internal_split_take_text(_word,
-                                   d_arg_internal_span(_line.data + start,
-                                                       close - start));
+    d_internal_split_take_text(_word,
+                               d_arg_internal_span(_line.data + start,
+                                                   close - start));
     *_at = close + 1u;
 
     return D_ARG_OK;
@@ -828,7 +828,7 @@ d_arg_internal_split_posix_single(
  */
 D_STATIC
 bool
-d_arg_internal_split_posix_special(
+d_internal_split_posix_special(
     char _c
 )
 {
@@ -855,7 +855,7 @@ d_arg_internal_split_posix_special(
  */
 D_STATIC
 int
-d_arg_internal_split_posix_double(
+d_internal_split_posix_double(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -876,21 +876,21 @@ d_arg_internal_split_posix_double(
 
         // an escape the quotes honour, or any other byte
         if ( (_line.data[at] == '\\') &&
-             (d_arg_internal_split_posix_special(next)) )
+             (d_internal_split_posix_special(next)) )
         {
             // a line break is dropped with its backslash
             if (next != '\n')
             {
-                d_arg_internal_split_take(_word,
-                                          next);
+                d_internal_split_take(_word,
+                                      next);
             }
 
             at += 2u;
         }
         else
         {
-            d_arg_internal_split_take(_word,
-                                      _line.data[at]);
+            d_internal_split_take(_word,
+                                  _line.data[at]);
             at++;
         }
     }
@@ -898,8 +898,8 @@ d_arg_internal_split_posix_double(
     // the quote never closes
     if (at >= _line.length)
     {
-        return d_arg_internal_split_refuse(_error,
-                                           "a double quote is not closed");
+        return d_internal_split_refuse(_error,
+                                       "a double quote is not closed");
     }
 
     *_at = at + 1u;
@@ -919,7 +919,7 @@ d_arg_internal_split_posix_double(
  */
 D_STATIC
 bool
-d_arg_internal_split_posix_blank(
+d_internal_split_posix_blank(
     char _c
 )
 {
@@ -945,7 +945,7 @@ d_arg_internal_split_posix_blank(
  */
 D_STATIC
 int
-d_arg_internal_split_posix_step(
+d_internal_split_posix_step(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -958,35 +958,35 @@ d_arg_internal_split_posix_step(
     switch (c)
     {
         case '\\':
-            d_arg_internal_split_posix_escape(_line,
-                                              _at,
-                                              _word);
+            d_internal_split_posix_escape(_line,
+                                          _at,
+                                          _word);
             break;
 
         case '\'':
-            status = d_arg_internal_split_posix_single(_line,
-                                                       _at,
-                                                       _word,
-                                                       _error);
+            status = d_internal_split_posix_single(_line,
+                                                   _at,
+                                                   _word,
+                                                   _error);
             break;
 
         case '"':
-            status = d_arg_internal_split_posix_double(_line,
-                                                       _at,
-                                                       _word,
-                                                       _error);
+            status = d_internal_split_posix_double(_line,
+                                                   _at,
+                                                   _word,
+                                                   _error);
             break;
 
         default:
             // a blank ends the word under way; any other byte is taken
-            if (d_arg_internal_split_posix_blank(c))
+            if (d_internal_split_posix_blank(c))
             {
-                status = d_arg_internal_split_end(_word);
+                status = d_internal_split_end(_word);
             }
             else
             {
-                d_arg_internal_split_take(_word,
-                                          c);
+                d_internal_split_take(_word,
+                                      c);
             }
 
             (*_at)++;
@@ -1011,7 +1011,7 @@ d_arg_internal_split_posix_step(
  */
 D_STATIC
 int
-d_arg_internal_split_posix(
+d_internal_split_posix(
     struct dj_pack_text                _line,
     struct dj_arg_internal_split_word* _word,
     struct dj_arg_buffer*              _error
@@ -1024,14 +1024,14 @@ d_arg_internal_split_posix(
     while ( (status == D_ARG_OK) &&
             (at < _line.length) )
     {
-        status = d_arg_internal_split_posix_step(_line,
-                                                 &at,
-                                                 _word,
-                                                 _error);
+        status = d_internal_split_posix_step(_line,
+                                             &at,
+                                             _word,
+                                             _error);
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_split_end(_word)
+           ? d_internal_split_end(_word)
            : status;
 }
 
@@ -1054,7 +1054,7 @@ d_arg_internal_split_posix(
  */
 D_STATIC
 bool
-d_arg_internal_split_windows_separates(
+d_internal_split_windows_separates(
     char _c,
     bool _line_breaks
 )
@@ -1082,7 +1082,7 @@ d_arg_internal_split_windows_separates(
  */
 D_STATIC
 int
-d_arg_internal_split_windows_name(
+d_internal_split_windows_name(
     struct dj_pack_text                _line,
     bool                               _line_breaks,
     size_t*                            _at,
@@ -1107,21 +1107,21 @@ d_arg_internal_split_windows_name(
             in_quotes = !in_quotes;
         }
         else if ( (!in_quotes) &&
-                  (d_arg_internal_split_windows_separates(c,
-                                                          _line_breaks)) )
+                  (d_internal_split_windows_separates(c,
+                                                      _line_breaks)) )
         {
             break;
         }
         else
         {
-            d_arg_internal_split_take(_word,
-                                      c);
+            d_internal_split_take(_word,
+                                  c);
         }
     }
 
     *_at = at;
 
-    return d_arg_internal_split_end(_word);
+    return d_internal_split_end(_word);
 }
 
 /**
@@ -1139,7 +1139,7 @@ d_arg_internal_split_windows_name(
  */
 D_STATIC
 void
-d_arg_internal_split_windows_quote(
+d_internal_split_windows_quote(
     struct dj_pack_text                _line,
     size_t*                            _at,
     bool*                              _in_quotes,
@@ -1153,8 +1153,8 @@ d_arg_internal_split_windows_quote(
          (next < _line.length)  &&
          (_line.data[next] == '"') )
     {
-        d_arg_internal_split_take(_word,
-                                  '"');
+        d_internal_split_take(_word,
+                              '"');
         *_at = next + 1u;
 
         return;
@@ -1182,7 +1182,7 @@ d_arg_internal_split_windows_quote(
  */
 D_STATIC
 int
-d_arg_internal_split_windows_argument(
+d_internal_split_windows_argument(
     struct dj_pack_text                _line,
     bool                               _line_breaks,
     size_t*                            _at,
@@ -1197,44 +1197,44 @@ d_arg_internal_split_windows_argument(
     // a run of backslashes, then the byte after it
     while (at < _line.length)
     {
-        const size_t run   = d_arg_internal_split_run(_line,
-                                                      at,
-                                                      '\\');
+        const size_t run   = d_internal_split_run(_line,
+                                                  at,
+                                                  '\\');
         const bool   quote = ( ((at + run) < _line.length) &&
                                (_line.data[at + run] == '"') );
 
         at += run;
-        d_arg_internal_split_repeat(_word,
-                                    '\\',
-                                    (quote) ? (run / 2u) : run);
+        d_internal_split_repeat(_word,
+                                '\\',
+                                (quote) ? (run / 2u) : run);
 
         // an even run's quote, the end, a separator, or a byte to take
         if ( (quote) &&
              ((run % 2u) == 0u) )
         {
-            d_arg_internal_split_windows_quote(_line,
-                                               &at,
-                                               &in_quotes,
-                                               _word);
+            d_internal_split_windows_quote(_line,
+                                           &at,
+                                           &in_quotes,
+                                           _word);
         }
         else if ( (at >= _line.length) ||
                   ( (!in_quotes) &&
-                    (d_arg_internal_split_windows_separates(_line.data[at],
-                                                            _line_breaks)) ) )
+                    (d_internal_split_windows_separates(_line.data[at],
+                                                        _line_breaks)) ) )
         {
             break;
         }
         else
         {
-            d_arg_internal_split_take(_word,
-                                      _line.data[at]);
+            d_internal_split_take(_word,
+                                  _line.data[at]);
             at++;
         }
     }
 
     *_at = at;
 
-    return d_arg_internal_split_end(_word);
+    return d_internal_split_end(_word);
 }
 
 /**
@@ -1251,7 +1251,7 @@ d_arg_internal_split_windows_argument(
  */
 D_STATIC
 int
-d_arg_internal_split_windows(
+d_internal_split_windows(
     struct dj_pack_text                _line,
     uint32_t                           _flags,
     struct dj_arg_internal_split_word* _word
@@ -1260,27 +1260,27 @@ d_arg_internal_split_windows(
     const bool line_breaks = ((_flags & D_ARG_SPLIT_LINE_BREAKS) != 0u);
     size_t     at          = 0u;
     int        status      = ((_flags & D_ARG_SPLIT_PROGRAM_NAME) != 0u)
-                             ? d_arg_internal_split_windows_name(_line,
-                                                                 line_breaks,
-                                                                 &at,
-                                                                 _word)
+                             ? d_internal_split_windows_name(_line,
+                                                             line_breaks,
+                                                             &at,
+                                                             _word)
                              : D_ARG_OK;
 
     // each argument, after the separators before it
     while ( (status == D_ARG_OK) &&
             (at < _line.length) )
     {
-        if (d_arg_internal_split_windows_separates(_line.data[at],
-                                                   line_breaks))
+        if (d_internal_split_windows_separates(_line.data[at],
+                                               line_breaks))
         {
             at++;
         }
         else
         {
-            status = d_arg_internal_split_windows_argument(_line,
-                                                           line_breaks,
-                                                           &at,
-                                                           _word);
+            status = d_internal_split_windows_argument(_line,
+                                                       line_breaks,
+                                                       &at,
+                                                       _word);
         }
     }
 
@@ -1307,7 +1307,7 @@ d_arg_internal_split_windows(
  */
 D_STATIC
 char
-d_arg_internal_split_gnu_byte(
+d_internal_split_gnu_byte(
     struct dj_arg_internal_split_word* _word,
     char                               _c,
     char                               _quote
@@ -1328,8 +1328,8 @@ d_arg_internal_split_gnu_byte(
         return '\0';
     }
 
-    d_arg_internal_split_take(_word,
-                              _c);
+    d_internal_split_take(_word,
+                          _c);
 
     return _quote;
 }
@@ -1350,7 +1350,7 @@ d_arg_internal_split_gnu_byte(
  */
 D_STATIC
 int
-d_arg_internal_split_gnu_argument(
+d_internal_split_gnu_argument(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word
@@ -1371,24 +1371,24 @@ d_arg_internal_split_gnu_argument(
         {
             if ((at + 1u) < _line.length)
             {
-                d_arg_internal_split_take(_word,
-                                          _line.data[at + 1u]);
+                d_internal_split_take(_word,
+                                      _line.data[at + 1u]);
             }
 
             at += 2u;
         }
         else
         {
-            quote = d_arg_internal_split_gnu_byte(_word,
-                                                  _line.data[at],
-                                                  quote);
+            quote = d_internal_split_gnu_byte(_word,
+                                              _line.data[at],
+                                              quote);
             at++;
         }
     }
 
     *_at = (at < _line.length) ? at : _line.length;
 
-    return d_arg_internal_split_end(_word);
+    return d_internal_split_end(_word);
 }
 
 /**
@@ -1403,7 +1403,7 @@ d_arg_internal_split_gnu_argument(
  */
 D_STATIC
 int
-d_arg_internal_split_gnu(
+d_internal_split_gnu(
     struct dj_pack_text                _line,
     struct dj_arg_internal_split_word* _word
 )
@@ -1421,9 +1421,9 @@ d_arg_internal_split_gnu(
         }
         else
         {
-            status = d_arg_internal_split_gnu_argument(_line,
-                                                       &at,
-                                                       _word);
+            status = d_internal_split_gnu_argument(_line,
+                                                   &at,
+                                                   _word);
         }
     }
 
@@ -1446,7 +1446,7 @@ d_arg_internal_split_gnu(
  */
 D_STATIC
 bool
-d_arg_internal_split_cli11_quote(
+d_internal_split_cli11_quote(
     char _c
 )
 {
@@ -1469,7 +1469,7 @@ d_arg_internal_split_cli11_quote(
  */
 D_STATIC
 char
-d_arg_internal_split_cli11_lead(
+d_internal_split_cli11_lead(
     const struct dj_arg_buffer* _text,
     size_t                      _at
 )
@@ -1482,7 +1482,7 @@ d_arg_internal_split_cli11_lead(
         if ( (c == '-')  ||
              (c == '/')  ||
              (c == ' ')  ||
-             (d_arg_internal_split_cli11_quote(c)) )
+             (d_internal_split_cli11_quote(c)) )
         {
             return c;
         }
@@ -1507,7 +1507,7 @@ d_arg_internal_split_cli11_lead(
  */
 D_STATIC
 void
-d_arg_internal_split_cli11_detect(
+d_internal_split_cli11_detect(
     struct dj_arg_buffer* _text,
     char                  _trigger
 )
@@ -1521,10 +1521,10 @@ d_arg_internal_split_cli11_detect(
                           ? _text->data[at + 1u]
                           : '\0';
 
-        if ( (_text->data[at] == _trigger)             &&
-             (d_arg_internal_split_cli11_quote(next))  &&
-             (d_arg_internal_split_cli11_lead(_text,
-                                              at) == lead) )
+        if ( (_text->data[at] == _trigger)         &&
+             (d_internal_split_cli11_quote(next))  &&
+             (d_internal_split_cli11_lead(_text,
+                                          at) == lead) )
         {
             _text->data[at] = ' ';
         }
@@ -1545,14 +1545,14 @@ d_arg_internal_split_cli11_detect(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_quotes_inner(
+d_internal_quotes_inner(
     struct dj_pack_text _word
 )
 {
     const char front = _word.data[0];
     const bool outer = ( (_word.length > 1u)                       &&
                          (front == _word.data[_word.length - 1u])  &&
-                         (d_arg_internal_split_cli11_quote(front)) );
+                         (d_internal_split_cli11_quote(front)) );
 
     return (outer)
            ? d_arg_internal_span(_word.data + 1u,
@@ -1571,7 +1571,7 @@ d_arg_internal_quotes_inner(
  */
 D_STATIC
 bool
-d_arg_internal_quotes_double(
+d_internal_quotes_double(
     struct dj_pack_text _word
 )
 {
@@ -1593,10 +1593,10 @@ d_arg_internal_remove_quotes_text(
     struct dj_arg_buffer* _error
 )
 {
-    const struct dj_pack_text inner = d_arg_internal_quotes_inner(_word);
+    const struct dj_pack_text inner = d_internal_quotes_inner(_word);
 
     // a single-quoted or plain word
-    if (!d_arg_internal_quotes_double(_word))
+    if (!d_internal_quotes_double(_word))
     {
         return d_arg_buffer_append_text(_out,
                                         inner);
@@ -1608,10 +1608,10 @@ d_arg_internal_remove_quotes_text(
                                                            &message);
 
     status = (status == D_ARG_ERROR_VALIDATION)
-             ? d_arg_internal_split_refuse(_error,
-                                           (message.data != NULL)
-                                           ? message.data
-                                           : "")
+             ? d_internal_split_refuse(_error,
+                                       (message.data != NULL)
+                                       ? message.data
+                                       : "")
              : status;
     d_arg_buffer_release(&message);
 
@@ -1631,10 +1631,10 @@ d_arg_internal_remove_quotes(
 )
 {
     // a single-quoted or plain word
-    if (!d_arg_internal_quotes_double(_word))
+    if (!d_internal_quotes_double(_word))
     {
         return d_arg_internal_words_add(_out,
-                                        d_arg_internal_quotes_inner(_word));
+                                        d_internal_quotes_inner(_word));
     }
 
     struct dj_arg_buffer resolved = D_ARG_BUFFER_INIT;
@@ -1672,7 +1672,7 @@ d_arg_internal_remove_quotes(
  */
 D_STATIC
 int
-d_arg_internal_split_cli11(
+d_internal_split_cli11(
     struct dj_pack_text                 _line,
     uint32_t                            _flags,
     const struct dj_arg_internal_words* _out,
@@ -1687,13 +1687,13 @@ d_arg_internal_split_cli11(
     // the triggers
     if (status == D_ARG_OK)
     {
-        d_arg_internal_split_cli11_detect(&text,
-                                          '=');
+        d_internal_split_cli11_detect(&text,
+                                      '=');
 
         if ((_flags & D_ARG_SPLIT_WINDOWS_STYLE) != 0u)
         {
-            d_arg_internal_split_cli11_detect(&text,
-                                              ':');
+            d_internal_split_cli11_detect(&text,
+                                          ':');
         }
     }
 
@@ -1759,7 +1759,7 @@ d_arg_internal_quoting_known(
  */
 D_STATIC
 int
-d_arg_internal_split_by(
+d_internal_split_by(
     struct dj_pack_text                _line,
     int                                _quoting,
     uint32_t                           _flags,
@@ -1772,27 +1772,27 @@ d_arg_internal_split_by(
     switch (_quoting)
     {
         case D_ARG_QUOTING_POSIX:
-            status = d_arg_internal_split_posix(_line,
-                                                _word,
-                                                _error);
+            status = d_internal_split_posix(_line,
+                                            _word,
+                                            _error);
             break;
 
         case D_ARG_QUOTING_WINDOWS:
-            status = d_arg_internal_split_windows(_line,
-                                                  _flags,
-                                                  _word);
-            break;
-
-        case D_ARG_QUOTING_GNU:
-            status = d_arg_internal_split_gnu(_line,
+            status = d_internal_split_windows(_line,
+                                              _flags,
                                               _word);
             break;
 
+        case D_ARG_QUOTING_GNU:
+            status = d_internal_split_gnu(_line,
+                                          _word);
+            break;
+
         default:
-            status = d_arg_internal_split_cli11(_line,
-                                                _flags,
-                                                _word->out,
-                                                _error);
+            status = d_internal_split_cli11(_line,
+                                            _flags,
+                                            _word->out,
+                                            _error);
             break;
     }
 
@@ -1835,11 +1835,11 @@ d_arg_internal_split_words(
     struct dj_arg_internal_split_word word   = { _words,
                                                  D_ARG_BUFFER_INIT,
                                                  false };
-    const int                         status = d_arg_internal_split_by(line,
-                                                                       _quoting,
-                                                                       _flags,
-                                                                       &word,
-                                                                       _error);
+    const int                         status = d_internal_split_by(line,
+                                                                   _quoting,
+                                                                   _flags,
+                                                                   &word,
+                                                                   _error);
 
     // a failure leaves the lists as they were
     if (status != D_ARG_OK)
@@ -1887,18 +1887,18 @@ d_arg_split_line(
 // 8.  QUOTING
 //==============================================================================
 
-// CLI11_ESCAPED / CLI11_ESCAPE_CODES
+// dj_internal_cli11_escaped / dj_internal_cli11_escape_codes
 //   constant: CLI11's escapedChars and escapedCharsCode, position for
 // position: the bytes add_escaped_characters escapes, and the letter each is
 // written with after a backslash.
-static const char CLI11_ESCAPED[]      = "\b\t\n\f\r\"\\";
-static const char CLI11_ESCAPE_CODES[] = "btnfr\"\\";
+static const char dj_internal_cli11_escaped[]      = "\b\t\n\f\r\"\\";
+static const char dj_internal_cli11_escape_codes[] = "btnfr\"\\";
 
-// POSIX_SAFE
+// dj_internal_posix_safe
 //   constant: the bytes besides ASCII letters and digits that no POSIX shell
 // reads specially anywhere in a word - Python's shlex.quote leaves a word of
 // these, letters and digits as it is.
-static const char POSIX_SAFE[] = "@%+=:,./-_";
+static const char dj_internal_posix_safe[] = "@%+=:,./-_";
 
 /**
  * @brief Tells whether a set of rules reads a byte specially anywhere in a
@@ -1916,7 +1916,7 @@ static const char POSIX_SAFE[] = "@%+=:,./-_";
  */
 D_STATIC
 bool
-d_arg_internal_quote_special(
+d_internal_quote_special(
     char _c,
     int  _quoting
 )
@@ -1927,15 +1927,15 @@ d_arg_internal_quote_special(
         return ( (!d_arg_internal_is_alpha(_c))  &&
                  (!d_arg_internal_is_digit(_c))  &&
                  ( (_c == '\0') ||
-                   (strchr(POSIX_SAFE,
+                   (strchr(dj_internal_posix_safe,
                            _c) == NULL) ) );
     }
 
     // the C runtime's separators and its quote
     if (_quoting == (int)D_ARG_QUOTING_WINDOWS)
     {
-        return ( (d_arg_internal_split_windows_separates(_c,
-                                                         true)) ||
+        return ( (d_internal_split_windows_separates(_c,
+                                                     true)) ||
                  (_c == '"') );
     }
 
@@ -1966,7 +1966,7 @@ d_arg_internal_quote_special(
  */
 D_STATIC
 bool
-d_arg_internal_quote_cli11_trigger(
+d_internal_quote_cli11_trigger(
     struct dj_pack_text _word,
     size_t              _at
 )
@@ -1976,7 +1976,7 @@ d_arg_internal_quote_cli11_trigger(
     return ( ( (_word.data[_at] == '=') ||
                (_word.data[_at] == ':') )                          &&
              ( (next >= _word.length) ||
-               (d_arg_internal_split_cli11_quote(_word.data[next])) ) );
+               (d_internal_split_cli11_quote(_word.data[next])) ) );
 }
 
 /**
@@ -1992,7 +1992,7 @@ d_arg_internal_quote_cli11_trigger(
  */
 D_STATIC
 bool
-d_arg_internal_quote_needed(
+d_internal_quote_needed(
     struct dj_pack_text _word,
     int                 _quoting
 )
@@ -2002,8 +2002,8 @@ d_arg_internal_quote_needed(
     // empty, or opening as a CLI11 sequence
     if ( (_word.length == 0u) ||
          ( (cli11) &&
-           (d_arg_internal_bracket_index(OPENERS,
-                                         _word.data[0]) >= 0) ) )
+           (d_internal_bracket_index(dj_internal_openers,
+                                     _word.data[0]) >= 0) ) )
     {
         return true;
     }
@@ -2011,12 +2011,12 @@ d_arg_internal_quote_needed(
     // a special byte, or a CLI11 trigger before a quote
     for (size_t at = 0u; at < _word.length; ++at)
     {
-        if ( (d_arg_internal_quote_special(_word.data[at],
-                                           _quoting)) ||
+        if ( (d_internal_quote_special(_word.data[at],
+                                       _quoting)) ||
              ( (cli11)                     &&
                ((at + 1u) < _word.length)  &&
-               (d_arg_internal_quote_cli11_trigger(_word,
-                                                   at)) ) )
+               (d_internal_quote_cli11_trigger(_word,
+                                               at)) ) )
         {
             return true;
         }
@@ -2036,7 +2036,7 @@ d_arg_internal_quote_needed(
  */
 D_STATIC
 void
-d_arg_internal_quote_repeat(
+d_internal_quote_repeat(
     struct dj_arg_buffer* _out,
     char                  _c,
     size_t                _count
@@ -2063,7 +2063,7 @@ d_arg_internal_quote_repeat(
  */
 D_STATIC
 void
-d_arg_internal_quote_posix(
+d_internal_quote_posix(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2104,7 +2104,7 @@ d_arg_internal_quote_posix(
  */
 D_STATIC
 void
-d_arg_internal_quote_windows(
+d_internal_quote_windows(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2117,20 +2117,20 @@ d_arg_internal_quote_windows(
     // a run of backslashes, then the byte after it
     while (at < _word.length)
     {
-        const size_t run   = d_arg_internal_split_run(_word,
-                                                      at,
-                                                      '\\');
+        const size_t run   = d_internal_split_run(_word,
+                                                  at,
+                                                  '\\');
         const bool   end   = ((at + run) >= _word.length);
         const bool   quote = ( (!end) &&
                                (_word.data[at + run] == '"') );
 
         // the run, doubled where a quote follows it
-        d_arg_internal_quote_repeat(_out,
-                                    '\\',
-                                    ( (end) ||
-                                      (quote) )
-                                    ? (2u * run)
-                                    : run);
+        d_internal_quote_repeat(_out,
+                                '\\',
+                                ( (end) ||
+                                  (quote) )
+                                ? (2u * run)
+                                : run);
         at += run;
 
         // a quote escaped, or any other byte as it is
@@ -2169,7 +2169,7 @@ d_arg_internal_quote_windows(
  */
 D_STATIC
 void
-d_arg_internal_quote_cli11_byte(
+d_internal_quote_cli11_byte(
     struct dj_pack_text   _word,
     size_t                _at,
     struct dj_arg_buffer* _out
@@ -2177,7 +2177,7 @@ d_arg_internal_quote_cli11_byte(
 {
     const char        c     = _word.data[_at];
     const char* const found = (c != '\0')
-                              ? strchr(CLI11_ESCAPED,
+                              ? strchr(dj_internal_cli11_escaped,
                                        c)
                               : NULL;
 
@@ -2186,12 +2186,12 @@ d_arg_internal_quote_cli11_byte(
     {
         (void)d_arg_buffer_append_char(_out,
                                        '\\');
-        (void)d_arg_buffer_append_char(_out,
-                                       CLI11_ESCAPE_CODES[found -
-                                                          CLI11_ESCAPED]);
+        (void)d_arg_buffer_append_char(
+            _out,
+            dj_internal_cli11_escape_codes[found - dj_internal_cli11_escaped]);
     }
-    else if (d_arg_internal_quote_cli11_trigger(_word,
-                                                _at))
+    else if (d_internal_quote_cli11_trigger(_word,
+                                            _at))
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        (c == '=') ? "\\u003d" : "\\u003a");
@@ -2212,11 +2212,11 @@ d_arg_internal_quote_cli11_byte(
  * @param[in,out] _out   the buffer that gains it, its failure kept in it.
  *
  * CLI11's quoting: the word in double quotes, each byte as
- * d_arg_internal_quote_cli11_byte writes it.
+ * d_internal_quote_cli11_byte writes it.
  */
 D_STATIC
 void
-d_arg_internal_quote_cli11(
+d_internal_quote_cli11(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2227,9 +2227,9 @@ d_arg_internal_quote_cli11(
     // each byte, escaped as it needs
     for (size_t at = 0u; at < _word.length; ++at)
     {
-        d_arg_internal_quote_cli11_byte(_word,
-                                        at,
-                                        _out);
+        d_internal_quote_cli11_byte(_word,
+                                    at,
+                                    _out);
     }
 
     (void)d_arg_buffer_append_char(_out,
@@ -2249,7 +2249,7 @@ d_arg_internal_quote_cli11(
  */
 D_STATIC
 void
-d_arg_internal_quote_gnu(
+d_internal_quote_gnu(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2266,8 +2266,8 @@ d_arg_internal_quote_gnu(
     // each byte, a special one escaped
     for (size_t at = 0u; at < _word.length; ++at)
     {
-        if (d_arg_internal_quote_special(_word.data[at],
-                                         (int)D_ARG_QUOTING_GNU))
+        if (d_internal_quote_special(_word.data[at],
+                                     (int)D_ARG_QUOTING_GNU))
         {
             (void)d_arg_buffer_append_char(_out,
                                            '\\');
@@ -2307,8 +2307,8 @@ d_arg_quote_word(
                                                          0u);
 
     // a word the rules leave alone
-    if (!d_arg_internal_quote_needed(word,
-                                     _quoting))
+    if (!d_internal_quote_needed(word,
+                                 _quoting))
     {
         return d_arg_buffer_append_text(_out,
                                         word);
@@ -2317,23 +2317,23 @@ d_arg_quote_word(
     switch (_quoting)
     {
         case D_ARG_QUOTING_POSIX:
-            d_arg_internal_quote_posix(word,
-                                       _out);
+            d_internal_quote_posix(word,
+                                   _out);
             break;
 
         case D_ARG_QUOTING_WINDOWS:
-            d_arg_internal_quote_windows(word,
-                                         _out);
-            break;
-
-        case D_ARG_QUOTING_GNU:
-            d_arg_internal_quote_gnu(word,
+            d_internal_quote_windows(word,
                                      _out);
             break;
 
+        case D_ARG_QUOTING_GNU:
+            d_internal_quote_gnu(word,
+                                 _out);
+            break;
+
         default:
-            d_arg_internal_quote_cli11(word,
-                                       _out);
+            d_internal_quote_cli11(word,
+                                   _out);
             break;
     }
 

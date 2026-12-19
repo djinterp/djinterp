@@ -93,7 +93,7 @@ struct dj_parsegen_internal_kbest
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_grow(
+d_internal_grow(
     struct dj_arena* _arena,
     void**           _data,
     uint32_t         _count,
@@ -136,7 +136,7 @@ d_parsegen_kbest_internal_grow(
  * @return 1 if `_a` comes first; 0 otherwise.
  */
 static int
-d_parsegen_kbest_internal_before(
+d_internal_before(
     const struct dj_parsegen_internal_kbest*       _kb,
     const struct dj_parsegen_internal_kbest_entry* _a,
     const struct dj_parsegen_internal_kbest_entry* _b
@@ -196,7 +196,7 @@ d_parsegen_kbest_internal_before(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_push(
+d_internal_push(
     struct dj_parsegen_internal_kbest*             _kb,
     uint32_t                                       _node,
     const struct dj_parsegen_internal_kbest_entry* _entry
@@ -207,7 +207,7 @@ d_parsegen_kbest_internal_push(
 
     // room for one more on the heap
     if ( (n->heap_count == n->heap_capacity) &&
-         (d_parsegen_kbest_internal_grow(
+         (d_internal_grow(
               _kb->arena,
               (void**)&n->heap,
               n->heap_count,
@@ -221,9 +221,9 @@ d_parsegen_kbest_internal_push(
 
     // sift up: the entry rises past every parent it comes before
     while ( (at > 0u)                                                &&
-            (d_parsegen_kbest_internal_before(_kb,
-                                              _entry,
-                                              &n->heap[(at - 1u) / 2u])) )
+            (d_internal_before(_kb,
+                               _entry,
+                               &n->heap[(at - 1u) / 2u])) )
     {
         n->heap[at] = n->heap[(at - 1u) / 2u];
         at          = (at - 1u) / 2u;
@@ -243,7 +243,7 @@ d_parsegen_kbest_internal_push(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_pop(
+d_internal_pop(
     struct dj_parsegen_internal_kbest* _kb,
     uint32_t                           _node
 )
@@ -267,17 +267,17 @@ d_parsegen_kbest_internal_pop(
 
         // the better of the two children
         if ( (child + 1u < n->heap_count)                     &&
-             (d_parsegen_kbest_internal_before(_kb,
-                                               &n->heap[child + 1u],
-                                               &n->heap[child])) )
+             (d_internal_before(_kb,
+                                &n->heap[child + 1u],
+                                &n->heap[child])) )
         {
             child++;
         }
 
         // neither child comes before the last entry: it goes here
-        if (!d_parsegen_kbest_internal_before(_kb,
-                                              &n->heap[child],
-                                              &last))
+        if (!d_internal_before(_kb,
+                               &n->heap[child],
+                               &last))
         {
             break;
         }
@@ -293,11 +293,11 @@ d_parsegen_kbest_internal_pop(
 
     // room for one more found derivation
     if ( (n->found_count == n->found_capacity)               &&
-         (d_parsegen_kbest_internal_grow(_kb->arena,
-                                         (void**)&n->found,
-                                         n->found_count,
-                                         &n->found_capacity,
-                                         sizeof(best)) != 0) )
+         (d_internal_grow(_kb->arena,
+                          (void**)&n->found,
+                          n->found_count,
+                          &n->found_capacity,
+                          sizeof(best)) != 0) )
     {
         return -1;
     }
@@ -334,7 +334,7 @@ d_parsegen_kbest_internal_pop(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_candidate(
+d_internal_candidate(
     struct dj_parsegen_internal_kbest* _kb,
     uint32_t                           _node,
     uint32_t                           _family,
@@ -350,11 +350,11 @@ d_parsegen_kbest_internal_candidate(
     // room in the rank pool for the family's children
     while (_kb->pool_count + family->child_count > _kb->pool_capacity)
     {
-        if (d_parsegen_kbest_internal_grow(_kb->arena,
-                                           (void**)&_kb->pool,
-                                           _kb->pool_count,
-                                           &_kb->pool_capacity,
-                                           4u) != 0)
+        if (d_internal_grow(_kb->arena,
+                            (void**)&_kb->pool,
+                            _kb->pool_count,
+                            &_kb->pool_capacity,
+                            4u) != 0)
         {
             return -1;
         }
@@ -382,9 +382,9 @@ d_parsegen_kbest_internal_candidate(
 
     _kb->pool_count += family->child_count;
 
-    return d_parsegen_kbest_internal_push(_kb,
-                                          _node,
-                                          &entry);
+    return d_internal_push(_kb,
+                           _node,
+                           &entry);
 }
 
 /**
@@ -398,7 +398,7 @@ d_parsegen_kbest_internal_candidate(
  * Every child must have its best.
  */
 static int
-d_parsegen_kbest_internal_start(
+d_internal_start(
     struct dj_parsegen_internal_kbest* _kb,
     uint32_t                           _node
 )
@@ -434,18 +434,18 @@ d_parsegen_kbest_internal_start(
     // a candidate per family, each child at its best
     for (uint32_t f = 0u; f < node->family_count; f++)
     {
-        if (d_parsegen_kbest_internal_candidate(_kb,
-                                                _node,
-                                                node->first_family + f,
-                                                D_INTERNAL_KBEST_NONE,
-                                                D_INTERNAL_KBEST_NONE) != 0)
+        if (d_internal_candidate(_kb,
+                                 _node,
+                                 node->first_family + f,
+                                 D_INTERNAL_KBEST_NONE,
+                                 D_INTERNAL_KBEST_NONE) != 0)
         {
             return -1;
         }
     }
 
-    return d_parsegen_kbest_internal_pop(_kb,
-                                         _node);
+    return d_internal_pop(_kb,
+                          _node);
 }
 
 /**
@@ -460,7 +460,7 @@ d_parsegen_kbest_internal_start(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_successors(
+d_internal_successors(
     struct dj_parsegen_internal_kbest*       _kb,
     uint32_t                                 _node,
     struct dj_parsegen_internal_kbest_frame* _wait
@@ -507,11 +507,11 @@ d_parsegen_kbest_internal_successors(
         const uint32_t rank  = _kb->pool[last.ranks + c] + 1u;
 
         if ( (_kb->nodes[child].found_count > rank)            &&
-             (d_parsegen_kbest_internal_candidate(_kb,
-                                                  _node,
-                                                  last.family,
-                                                  last.ranks,
-                                                  c) != 0)     )
+             (d_internal_candidate(_kb,
+                                   _node,
+                                   last.family,
+                                   last.ranks,
+                                   c) != 0)     )
         {
             return -1;
         }
@@ -532,7 +532,7 @@ d_parsegen_kbest_internal_successors(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_kbest_internal_ensure(
+d_internal_ensure(
     struct dj_parsegen_internal_kbest* _kb,
     uint32_t                           _node,
     uint32_t                           _rank
@@ -564,9 +564,9 @@ d_parsegen_kbest_internal_ensure(
         // the successors of the last found derivation come first
         if (n->pending)
         {
-            if (d_parsegen_kbest_internal_successors(_kb,
-                                                     frame.node,
-                                                     &wait) != 0)
+            if (d_internal_successors(_kb,
+                                      frame.node,
+                                      &wait) != 0)
             {
                 return -1;
             }
@@ -593,8 +593,8 @@ d_parsegen_kbest_internal_ensure(
             continue;
         }
 
-        if (d_parsegen_kbest_internal_pop(_kb,
-                                          frame.node) != 0)
+        if (d_internal_pop(_kb,
+                           frame.node) != 0)
         {
             return -1;
         }
@@ -687,8 +687,8 @@ d_parsegen_kbest_init(
     // children before parents: each node seeded once its children are
     for (uint32_t at = 0u; at < count; at++)
     {
-        if (d_parsegen_kbest_internal_start(kb,
-                                            order[at]) != 0)
+        if (d_internal_start(kb,
+                             order[at]) != 0)
         {
             return -1;
         }
@@ -725,9 +725,9 @@ d_parsegen_kbest_get(
 
     // the rank asked for, found on demand
     if ( (kb->nodes[_node].found_count == 0u)           ||
-         (d_parsegen_kbest_internal_ensure(kb,
-                                           _node,
-                                           _rank) != 0) )
+         (d_internal_ensure(kb,
+                            _node,
+                            _rank) != 0) )
     {
         return (kb->nodes[_node].found_count == 0u) ? 0 : -1;
     }

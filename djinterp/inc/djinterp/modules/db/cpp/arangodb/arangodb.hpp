@@ -13,7 +13,7 @@
 *   - ArangoDB-specific connection configuration (endpoint URL, database
 *     name, authentication method, VelocyStream vs HTTP/2, cursor batch
 *     size)
-*   - the concrete arango_connection CRTP leaf class with AQL execution,
+*   - the concrete DArangoConnection CRTP leaf class with AQL execution,
 *     document CRUD, collection management, graph traversals, streaming
 *     transactions, cursor iteration, index management, ArangoSearch
 *     view management, and database-level operations
@@ -32,10 +32,10 @@
 *   - VelocyPack: binary JSON-compatible format for wire and storage
 *
 *   LAYER DIAGRAM:
-*     arango_connection (this file)
-*       -> database_connection<arango_connection, database_type::arangodb>
-*         -> connection_template<arango_connection, database_type::arangodb>
-*           -> connection<arango_connection>
+*     DArangoConnection (this file)
+*       -> DDatabaseConnection<DArangoConnection, DDatabaseType::arangodb>
+*         -> DConnectionTemplate<DArangoConnection, DDatabaseType::arangodb>
+*           -> connection<DArangoConnection>
 *
 *   Note: ArangoDB uses execute_aql() instead of execute_query() for its
 * native query language. The generic execute_query() is mapped to
@@ -57,17 +57,17 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/arangodb/arangodb.hpp"
 *     using namespace djinterp::db;
-*     field_type t = arangodb::vpack_type_to_field_type(
-*         arangodb::vpack_type::type_null);
+*     DFieldType t = arangodb::vpack_type_to_field_type(
+*         arangodb::DVpackType::type_null);
 *     static_assert(!arangodb::is_arango_connection<int>::value, "");
 *
-*   A preview: arango_connection and its configuration are declared, and no
+*   A preview: DArangoConnection and its configuration are declared, and no
 * source defines the connection's operations yet, so a program uses the type
 * mapping, the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   arango_connect_config, which a connection will take: the endpoint, the
+*   DArangoConnectConfig, which a connection will take: the endpoint, the
 * database, the account or a JWT, the authentication method, the cursor batch
 * size, the timeouts, VelocyStream, TLS verification and extra headers.
 *
@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ARANGODB_HPP
@@ -100,9 +100,9 @@
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/arangodb/env_arangodb.h"      // D_ENV_ARANGO_*
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 #include "./arangodb_codes.hpp"                   // its enums' values
 
 
@@ -121,9 +121,9 @@ namespace arangodb {
 //
 // Source: VelocyPack specification and velocypack/velocypack-common.h.
 
-// vpack_type
+// DVpackType
 //   enumeration: VelocyPack value types. Values: arangodb_codes.hpp, 1.
-enum class vpack_type : re_std::uint8_t
+enum class DVpackType : re_std::uint8_t
 {
     type_none        = D_VPACK_TYPE_NONE_V,
     type_null        = D_VPACK_TYPE_NULL_V,
@@ -146,20 +146,26 @@ enum class vpack_type : re_std::uint8_t
     type_custom      = D_VPACK_TYPE_CUSTOM_V
 };
 
+// old name, until 0.9.0-rc.1
+using vpack_type = DVpackType;
+
 
 //==============================================================================
 // 2.  COLLECTION TYPES
 //==============================================================================
 
-// arango_collection_type
+// DArangoCollectionType
 //   enumeration: ArangoDB collection types.
 // value 2 = document collection, value 3 = edge collection.
 // These match the integer values used in the ArangoDB REST API.
-enum class arango_collection_type : int
+enum class DArangoCollectionType : int
 {
     document = 2,
     edge     = 3
 };
+
+// old name, until 0.9.0-rc.1
+using arango_collection_type = DArangoCollectionType;
 
 
 //==============================================================================
@@ -168,87 +174,87 @@ enum class arango_collection_type : int
 
 // vpack_type_to_field_type
 //   function: maps a VelocyPack value type to the generic djinterp
-// field_type. Because ArangoDB is schema-free and JSON-based, many
+// DFieldType. Because ArangoDB is schema-free and JSON-based, many
 // VPack types map to string or custom.
 inline
-field_type vpack_type_to_field_type(
-    vpack_type _vpack
+DFieldType vpack_type_to_field_type(
+    DVpackType _vpack
 ) noexcept
 {
     switch (_vpack)
     {
-        case vpack_type::type_null:
-            return field_type::null;
+        case DVpackType::type_null:
+            return DFieldType::null;
 
-        case vpack_type::type_bool_false:
-        case vpack_type::type_bool_true:
-            return field_type::boolean;
+        case DVpackType::type_bool_false:
+        case DVpackType::type_bool_true:
+            return DFieldType::boolean;
 
-        case vpack_type::type_int:
-        case vpack_type::type_uint:
-        case vpack_type::type_small_int:
-            return field_type::big_integer;
+        case DVpackType::type_int:
+        case DVpackType::type_uint:
+        case DVpackType::type_small_int:
+            return DFieldType::big_integer;
 
-        case vpack_type::type_double:
-            return field_type::floating_point;
+        case DVpackType::type_double:
+            return DFieldType::floating_point;
 
-        case vpack_type::type_bcd:
-            return field_type::decimal;
+        case DVpackType::type_bcd:
+            return DFieldType::decimal;
 
-        case vpack_type::type_string:
-        case vpack_type::type_long_string:
-            return field_type::string;
+        case DVpackType::type_string:
+        case DVpackType::type_long_string:
+            return DFieldType::string;
 
-        case vpack_type::type_binary:
-            return field_type::binary;
+        case DVpackType::type_binary:
+            return DFieldType::binary;
 
-        case vpack_type::type_utc_date:
-            return field_type::timestamp;
+        case DVpackType::type_utc_date:
+            return DFieldType::timestamp;
 
-        case vpack_type::type_array:
-            return field_type::array;
+        case DVpackType::type_array:
+            return DFieldType::array;
 
-        case vpack_type::type_object:
-            return field_type::json;
+        case DVpackType::type_object:
+            return DFieldType::json;
 
-        case vpack_type::type_none:
-        case vpack_type::type_external:
-        case vpack_type::type_min_key:
-        case vpack_type::type_max_key:
-        case vpack_type::type_custom:
+        case DVpackType::type_none:
+        case DVpackType::type_external:
+        case DVpackType::type_min_key:
+        case DVpackType::type_max_key:
+        case DVpackType::type_custom:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // field_type_to_arango_json
 //   function: returns the conventional JSON type name for a given
-// field_type as it would appear in ArangoDB schema validation
+// DFieldType as it would appear in ArangoDB schema validation
 // definitions.
 inline
 const char* field_type_to_arango_json(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "null";
-        case field_type::boolean:        return "boolean";
-        case field_type::integer:
-        case field_type::big_integer:    return "integer";
-        case field_type::floating_point:
-        case field_type::decimal:        return "number";
-        case field_type::string:
-        case field_type::date:
-        case field_type::time:
-        case field_type::datetime:
-        case field_type::timestamp:
-        case field_type::uuid:
-        case field_type::xml:            return "string";
-        case field_type::binary:         return "string";
-        case field_type::json:           return "object";
-        case field_type::array:          return "array";
-        case field_type::custom:
+        case DFieldType::null:           return "null";
+        case DFieldType::boolean:        return "boolean";
+        case DFieldType::integer:
+        case DFieldType::big_integer:    return "integer";
+        case DFieldType::floating_point:
+        case DFieldType::decimal:        return "number";
+        case DFieldType::string:
+        case DFieldType::date:
+        case DFieldType::time:
+        case DFieldType::datetime:
+        case DFieldType::timestamp:
+        case DFieldType::uuid:
+        case DFieldType::xml:            return "string";
+        case DFieldType::binary:         return "string";
+        case DFieldType::json:           return "object";
+        case DFieldType::array:          return "array";
+        case DFieldType::custom:
         default:                         return "string";
     }
 }
@@ -633,11 +639,11 @@ struct arango_feature_support
 // 5.  VERSION INFORMATION
 //==============================================================================
 
-// arango_version_info
+// DArangoVersionInfo
 //   struct: compile-time version decomposition.
 // ArangoDB uses semantic versioning (MAJOR.MINOR.PATCH) encoded as
 // MAJOR*10000 + MINOR*100 + PATCH.
-struct arango_version_info
+struct DArangoVersionInfo
 {
 #if D_ENV_ARANGO_DETECTED
     static constexpr bool          detected = true;
@@ -666,75 +672,81 @@ struct arango_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using arango_version_info = DArangoVersionInfo;
+
 
 //==============================================================================
 // 6.  ARANGODB CONNECTION CONFIGURATION
 //==============================================================================
 
-// arango_auth_method
+// DArangoAuthMethod
 //   enumeration: authentication methods for ArangoDB HTTP API.
-enum class arango_auth_method : re_std::uint8_t
+enum class DArangoAuthMethod : re_std::uint8_t
 {
     none     = 0,       // no authentication
     basic    = 1,       // HTTP Basic
     jwt      = 2        // JWT token
 };
 
-// arango_connect_config
+// old name, until 0.9.0-rc.1
+using arango_auth_method = DArangoAuthMethod;
+
+// DArangoConnectConfig
 //   struct: ArangoDB-specific connection configuration.
 // ArangoDB uses HTTP endpoints instead of host:port with a wire
 // protocol. The endpoint URL includes the scheme (http:// or
 // https://) and port (default 8529).
-struct arango_connect_config
+struct DArangoConnectConfig
 {
-    std::string           endpoint;
-    std::string           database_name;
-    std::string           username;
-    std::string           password;
-    std::string           jwt_token;
-    arango_auth_method    auth_method;
-    std::size_t           cursor_batch_size;
-    int                   connect_timeout_seconds;
-    int                   request_timeout_seconds;
-    bool                  use_vst;
-    bool                  verify_ssl;
+    std::string           m_endpoint;
+    std::string           m_database_name;
+    std::string           m_username;
+    std::string           m_password;
+    std::string           m_jwt_token;
+    DArangoAuthMethod    m_auth_method;
+    std::size_t           m_cursor_batch_size;
+    int                   m_connect_timeout_seconds;
+    int                   m_request_timeout_seconds;
+    bool                  m_use_vst;
+    bool                  m_verify_ssl;
 
-    std::map<std::string, std::string> extra_headers;
+    std::map<std::string, std::string> m_extra_headers;
 
-    arango_connect_config()
-        : endpoint("http://localhost:8529")
-        , database_name("_system")
-        , auth_method(arango_auth_method::basic)
-        , cursor_batch_size(1000)
-        , connect_timeout_seconds(10)
-        , request_timeout_seconds(300)
-        , use_vst(false)
-        , verify_ssl(true)
+    DArangoConnectConfig()
+        : m_endpoint("http://localhost:8529")
+        , m_database_name("_system")
+        , m_auth_method(DArangoAuthMethod::basic)
+        , m_cursor_batch_size(1000)
+        , m_connect_timeout_seconds(10)
+        , m_request_timeout_seconds(300)
+        , m_use_vst(false)
+        , m_verify_ssl(true)
     {}
 
-    explicit arango_connect_config(const std::string& _endpoint)
-        : endpoint(_endpoint)
-        , database_name("_system")
-        , auth_method(arango_auth_method::basic)
-        , cursor_batch_size(1000)
-        , connect_timeout_seconds(10)
-        , request_timeout_seconds(300)
-        , use_vst(false)
-        , verify_ssl(true)
+    explicit DArangoConnectConfig(const std::string& _endpoint)
+        : m_endpoint(_endpoint)
+        , m_database_name("_system")
+        , m_auth_method(DArangoAuthMethod::basic)
+        , m_cursor_batch_size(1000)
+        , m_connect_timeout_seconds(10)
+        , m_request_timeout_seconds(300)
+        , m_use_vst(false)
+        , m_verify_ssl(true)
     {}
 
     // with_jwt
     //   function: factory for JWT-authenticated connection.
     static
-    arango_connect_config with_jwt(
+    DArangoConnectConfig with_jwt(
         const std::string& _endpoint,
         const std::string& _token
     )
     {
-        arango_connect_config config(_endpoint);
+        DArangoConnectConfig config(_endpoint);
 
-        config.auth_method = arango_auth_method::jwt;
-        config.jwt_token   = _token;
+        config.m_auth_method = DArangoAuthMethod::jwt;
+        config.m_jwt_token   = _token;
 
         return config;
     }
@@ -742,29 +754,32 @@ struct arango_connect_config
     // with_credentials
     //   function: factory for basic-auth connection.
     static
-    arango_connect_config with_credentials(
+    DArangoConnectConfig with_credentials(
         const std::string& _endpoint,
         const std::string& _user,
         const std::string& _password,
         const std::string& _database = "_system"
     )
     {
-        arango_connect_config config(_endpoint);
+        DArangoConnectConfig config(_endpoint);
 
-        config.username      = _user;
-        config.password      = _password;
-        config.database_name = _database;
+        config.m_username      = _user;
+        config.m_password      = _password;
+        config.m_database_name = _database;
 
         return config;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using arango_connect_config = DArangoConnectConfig;
 
 
 //==============================================================================
 // 7.  ARANGODB CONNECTION
 //==============================================================================
 
-// arango_connection
+// DArangoConnection
 //   class: concrete ArangoDB connection implementation.
 // This is the CRTP leaf class; _impl methods are defined in
 // arangodb.cpp which uses the fuerte driver or direct HTTP calls.
@@ -774,56 +789,56 @@ struct arango_connect_config
 // execute_aql() internally to satisfy the CRTP connection interface.
 //
 // Usage:
-//   arango_connection conn;
-//   conn.connect(arango_connect_config::with_credentials(
+//   DArangoConnection conn;
+//   conn.connect(DArangoConnectConfig::with_credentials(
 //       "http://localhost:8529", "root", "", "mydb"));
 //   auto result = conn.execute_aql("FOR d IN myCollection RETURN d");
-class arango_connection
-    : public database_connection<arango_connection,
-                                 database_type::arangodb>
+class DArangoConnection
+    : public DDatabaseConnection<DArangoConnection,
+                                 DDatabaseType::arangodb>
 {
 public:
-    using base_type       = database_connection<
-        arango_connection, database_type::arangodb>;
+    using base_type       = DDatabaseConnection<
+        DArangoConnection, DDatabaseType::arangodb>;
     using type_support    = arango_type_support;
     using feature_support = arango_feature_support;
-    using version_info    = arango_version_info;
+    using version_info    = DArangoVersionInfo;
 
-    arango_connection()
+    DArangoConnection()
         : base_type()
     {}
 
-    explicit arango_connection(const connection_config& _config)
+    explicit DArangoConnection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit arango_connection(const arango_connect_config& _config)
+    explicit DArangoConnection(const DArangoConnectConfig& _config)
         : base_type()
         , m_arango_config(_config)
     {
         // map arango endpoint into the generic config
-        this->m_config.host     = _config.endpoint;
-        this->m_config.database = _config.database_name;
-        this->m_config.username = _config.username;
-        this->m_config.password = _config.password;
+        this->m_config.m_host     = _config.m_endpoint;
+        this->m_config.m_database = _config.m_database_name;
+        this->m_config.m_username = _config.m_username;
+        this->m_config.m_password = _config.m_password;
     }
 
-    ~arango_connection() = default;
+    ~DArangoConnection() = default;
 
     // disable copying
-    arango_connection(
-        const arango_connection&
+    DArangoConnection(
+        const DArangoConnection&
     ) = delete;
-    arango_connection& operator=(
-        const arango_connection&
+    DArangoConnection& operator=(
+        const DArangoConnection&
     ) = delete;
 
     // enable moving
-    arango_connection(
-        arango_connection&&
+    DArangoConnection(
+        DArangoConnection&&
     ) noexcept = default;
-    arango_connection& operator=(
-        arango_connection&&
+    DArangoConnection& operator=(
+        DArangoConnection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -962,7 +977,7 @@ public:
     //   function: creates a new collection.
     D_NODISCARD DResult<void> create_collection(
         const std::string&     _name,
-        arango_collection_type _type = arango_collection_type::document
+        DArangoCollectionType  _type = DArangoCollectionType::document
     )
     {
         return this->run_guarded(
@@ -1269,8 +1284,8 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_vpack_type(
-        vpack_type _vpack
+    DFieldType map_vpack_type(
+        DVpackType _vpack
     ) noexcept
     {
         return vpack_type_to_field_type(_vpack);
@@ -1278,7 +1293,7 @@ public:
 
     static
     const char* json_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_arango_json(_type);
@@ -1288,20 +1303,20 @@ public:
     // configuration
     // -----------------------------------------------------------------
 
-    const arango_connect_config& get_arango_config() const noexcept
+    const DArangoConnectConfig& get_arango_config() const noexcept
     {
         return m_arango_config;
     }
 
     void set_arango_config(
-        const arango_connect_config& _config
+        const DArangoConnectConfig& _config
     )
     {
         m_arango_config     = _config;
-        this->m_config.host     = _config.endpoint;
-        this->m_config.database = _config.database_name;
-        this->m_config.username = _config.username;
-        this->m_config.password = _config.password;
+        this->m_config.m_host     = _config.m_endpoint;
+        this->m_config.m_database = _config.m_database_name;
+        this->m_config.m_username = _config.m_username;
+        this->m_config.m_password = _config.m_password;
     }
 
     // -----------------------------------------------------------------
@@ -1316,7 +1331,7 @@ public:
     // generic execute_query/execute_update map to AQL
     auto execute_query_impl(
         const std::string& _query
-    ) -> DResult<std::unique_ptr< result_set<struct arango_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DArangoResultSetImpl>>>;
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
@@ -1474,28 +1489,34 @@ public:
 #endif  // D_ENV_ARANGO_DETECTED
 
 private:
-    arango_connect_config m_arango_config;
+    DArangoConnectConfig m_arango_config;
 
-    arango_connection& self()
+    DArangoConnection& self()
     {
         return *this;
     }
 
-    const arango_connection& self() const
+    const DArangoConnection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using arango_connection = DArangoConnection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// arango_result_set_impl
+// DArangoResultSetImpl
 //   struct: forward declaration of the ArangoDB result set
 // implementation.
-struct arango_result_set_impl;
+struct DArangoResultSetImpl;
+
+// old name, until 0.9.0-rc.1
+using arango_result_set_impl = DArangoResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -2037,7 +2058,7 @@ using enable_if_has_arango_database_ops =
 //==============================================================================
 //   The ArangoDB classification concepts, folded in from the former
 // arango_concepts.hpp. The connection concept is capitalized
-// (Arango_connection) so it does not collide with the arango_connection class.
+// (Arango_connection) so it does not collide with the DArangoConnection class.
 // Gated on concept support; traits build at the C++17 baseline.
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS

@@ -70,10 +70,13 @@
 //   constant: U+FFFD, written where a code point cannot be.
 static const uint32_t REPLACEMENT = 0xFFFDu;
 
-// UTF8_LEADS
+// dj_internal_utf8_leads
 //   constant: the bits a UTF-8 lead byte carries above its share of the code
 // point, by the length of its sequence.
-static const unsigned int UTF8_LEADS[5] = { 0x00u, 0x00u, 0xC0u, 0xE0u, 0xF0u };
+static const unsigned int dj_internal_utf8_leads[5] =
+{
+    0x00u, 0x00u, 0xC0u, 0xE0u, 0xF0u
+};
 
 /**
  * @brief Reads the shape of the UTF-8 sequence a lead byte starts.
@@ -90,7 +93,7 @@ static const unsigned int UTF8_LEADS[5] = { 0x00u, 0x00u, 0xC0u, 0xE0u, 0xF0u };
  */
 D_STATIC
 size_t
-d_arg_internal_utf8_shape(
+d_internal_utf8_shape(
     unsigned int  _lead,
     unsigned int* _low,
     unsigned int* _high
@@ -150,9 +153,9 @@ d_arg_internal_utf8_next(
     const unsigned char* const bytes = (const unsigned char*)_text.data;
     unsigned int               low   = 0u;
     unsigned int               high  = 0u;
-    const size_t               count = d_arg_internal_utf8_shape(bytes[*_at],
-                                                                 &low,
-                                                                 &high);
+    const size_t               count = d_internal_utf8_shape(bytes[*_at],
+                                                             &low,
+                                                             &high);
     uint32_t                   value = (count > 1u)
                                        ? (bytes[*_at] & (0x7Fu >> count))
                                        : bytes[*_at];
@@ -194,7 +197,7 @@ d_arg_internal_utf8_next(
  */
 D_STATIC
 bool
-d_arg_internal_utf8_valid(
+d_internal_utf8_valid(
     const char* _text
 )
 {
@@ -228,7 +231,7 @@ d_arg_internal_utf8_valid(
  */
 D_STATIC
 size_t
-d_arg_internal_utf16_units(
+d_internal_utf16_units(
     struct dj_pack_text _text
 )
 {
@@ -259,13 +262,13 @@ d_arg_internal_wide_from_utf8(
 {
     // only well-formed text converts
     if ( (!_text) ||
-         (!d_arg_internal_utf8_valid(_text)) )
+         (!d_internal_utf8_valid(_text)) )
     {
         return NULL;
     }
 
     const struct dj_pack_text text  = d_arg_internal_text_of(_text);
-    const size_t              units = d_arg_internal_utf16_units(text);
+    const size_t              units = d_internal_utf16_units(text);
     uint16_t* const           wide  = (units < (((size_t)-1 /
                                                  sizeof(uint16_t)) - 1u))
                                       ? (uint16_t*)malloc((units + 1u) *
@@ -331,7 +334,7 @@ d_arg_internal_utf8_append(
         bytes[index] = (char)(0x80u | ((value >> shift) & 0x3Fu));
     }
 
-    bytes[0] = (char)(UTF8_LEADS[count] |
+    bytes[0] = (char)(dj_internal_utf8_leads[count] |
                       (value >> (6u * (uint32_t)(count - 1u))));
 
     return d_arg_buffer_append(_out,
@@ -453,7 +456,7 @@ enum
  */
 D_STATIC
 int
-d_arg_internal_system_stat_directory(
+d_internal_system_stat_directory(
     uint16_t*       _wide,
     struct _stat64* _status
 )
@@ -508,13 +511,13 @@ d_arg_internal_system_stat_directory(
  */
 D_STATIC
 int
-d_arg_internal_system_stat(
+d_internal_system_stat(
     const char*     _path,
     struct _stat64* _status
 )
 {
     // not UTF-8: the ANSI code page
-    if (!d_arg_internal_utf8_valid(_path))
+    if (!d_internal_utf8_valid(_path))
     {
         return _stat64(_path,
                        _status);
@@ -530,8 +533,8 @@ d_arg_internal_system_stat(
     if ( (result != 0) &&
          (wide != NULL) )
     {
-        result = d_arg_internal_system_stat_directory(wide,
-                                                      _status);
+        result = d_internal_system_stat_directory(wide,
+                                                  _status);
     }
 
     free(wide);
@@ -565,8 +568,8 @@ d_arg_internal_path_query(
 
     // a path that cannot be examined
     if ( (!_path) ||
-         (d_arg_internal_system_stat(_path,
-                                     &status) != 0) )
+         (d_internal_system_stat(_path,
+                                 &status) != 0) )
     {
         return false;
     }
@@ -708,7 +711,7 @@ d_arg_internal_path_kind(
  */
 D_STATIC
 FILE*
-d_arg_internal_system_open(
+d_internal_system_open(
     const char* _path,
     bool        _text
 )
@@ -716,7 +719,7 @@ d_arg_internal_system_open(
     FILE* stream = NULL;
 
     // not UTF-8: the ANSI code page
-    if (!d_arg_internal_utf8_valid(_path))
+    if (!d_internal_utf8_valid(_path))
     {
         return (fopen_s(&stream,
                         _path,
@@ -756,13 +759,13 @@ d_arg_internal_system_open(
  */
 D_STATIC
 FILE*
-d_arg_internal_system_open(
+d_internal_system_open(
     const char* _path,
     bool        _text
 )
 {
     // not UTF-8: the ANSI code page
-    if (!d_arg_internal_utf8_valid(_path))
+    if (!d_internal_utf8_valid(_path))
     {
         return fopen(_path,
                      (_text) ? "r" : "rb");
@@ -794,7 +797,7 @@ d_arg_internal_system_open(
  */
 D_STATIC
 FILE*
-d_arg_internal_system_open(
+d_internal_system_open(
     const char* _path,
     bool        _text
 )
@@ -818,7 +821,7 @@ d_arg_internal_system_open(
  */
 D_STATIC
 int
-d_arg_internal_read_stream(
+d_internal_read_stream(
     FILE*                 _stream,
     struct dj_arg_buffer* _out
 )
@@ -868,8 +871,8 @@ d_arg_internal_read_file(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    FILE* const stream = d_arg_internal_system_open(_path,
-                                                    _text);
+    FILE* const stream = d_internal_system_open(_path,
+                                                _text);
 
     // a file that does not open
     if (!stream)
@@ -878,8 +881,8 @@ d_arg_internal_read_file(
     }
 
     const size_t before = _out->length;
-    int          status = d_arg_internal_read_stream(stream,
-                                                     _out);
+    int          status = d_internal_read_stream(stream,
+                                                 _out);
 
     (void)fclose(stream);
 
@@ -1065,7 +1068,7 @@ enum
  */
 D_STATIC
 size_t
-d_arg_internal_terminal_measure(void)
+d_internal_terminal_measure(void)
 {
     CONSOLE_SCREEN_BUFFER_INFO info   = { 0 };
     const HANDLE               output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -1098,7 +1101,7 @@ d_arg_internal_terminal_measure(void)
  */
 D_STATIC
 size_t
-d_arg_internal_terminal_measure(void)
+d_internal_terminal_measure(void)
 {
     struct winsize size = { 0 };
 
@@ -1127,7 +1130,7 @@ d_arg_internal_terminal_measure(void)
  */
 D_STATIC
 size_t
-d_arg_internal_terminal_measure(void)
+d_internal_terminal_measure(void)
 {
     return 0u;
 }
@@ -1145,7 +1148,7 @@ d_arg_internal_terminal_measure(void)
  */
 D_STATIC
 size_t
-d_arg_internal_terminal_columns(void)
+d_internal_terminal_columns(void)
 {
     struct dj_arg_buffer value   = D_ARG_BUFFER_INIT;
     size_t               columns = 0u;
@@ -1181,11 +1184,11 @@ d_arg_terminal_width
 size_t
 d_arg_terminal_width(void)
 {
-    const size_t measured = d_arg_internal_terminal_measure();
+    const size_t measured = d_internal_terminal_measure();
 
     return (measured > 0u)
            ? measured
-           : d_arg_internal_terminal_columns();
+           : d_internal_terminal_columns();
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH

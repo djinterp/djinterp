@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -780,7 +780,9 @@ d_internal_index_layout(
  * @param[in]     _idx_name  the index's name.
  * @return true when loaded, or passed over; false when memory runs out.
  *
- * An index that does not read is passed over, as git passes one over.
+ * An index that does not read is passed over, as git passes one over, and so
+ * is one whose pack is not beside it, as an interrupted gc can leave one: git
+ * reads its objects from the packs that hold them, and so does dgit.
  */
 static
 bool
@@ -791,10 +793,11 @@ d_internal_pack_load(
     const char*          _idx_name
 )
 {
-    char* const          idx_path = d_git_path_join(_pack_dir,
-                                                    _idx_name);
-    struct dj_git_pack   pack     = {0};
-    struct dj_git_buffer path     = {0};
+    char* const             idx_path = d_git_path_join(_pack_dir,
+                                                       _idx_name);
+    struct dj_git_pack      pack     = {0};
+    struct dj_git_buffer    path     = {0};
+    struct dj_git_file_info info     = {0};
 
     memset(&pack,
            0,
@@ -819,9 +822,11 @@ d_internal_pack_load(
                                           &pack.idx_length);
     free(idx_path);
 
-    // an index that reads, and is laid out as it says
-    if ( (!pack.path)  ||
-         (!pack.idx)   ||
+    // an index that reads, with its pack beside it, and is laid out as it says
+    if ( (!pack.path)               ||
+         (!d_git_file_info(pack.path,
+                           &info))  ||
+         (!pack.idx)                ||
          (!d_internal_index_layout(&pack,
                                    d_git_repo_hash_size(_repo))) )
     {

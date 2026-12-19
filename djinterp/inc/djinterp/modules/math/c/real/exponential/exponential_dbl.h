@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -831,7 +831,7 @@ d_internal_math_exp_arg_of_dbl(
     double _x
 )
 {
-    // 128/ln2; ln2/128 = L1 + L2 + L3 but for 2^-137
+    // 128/ln2; ln2/128 = L1 + L2 + L3 but for 2^-136.9
     const double invl  = (3248660424278399.0 / 17592186044416.0);
     const double l1    = (23816355775.0 / 4398046511104.0);
     const double l2    = (-30471825947.0 / 302231454903657293676544.0);

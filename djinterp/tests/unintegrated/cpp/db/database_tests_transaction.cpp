@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_transaction.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -35,11 +35,11 @@ namespace testing
         mock_txn_conn conn(&probe);
 
         {
-            transaction<mock_txn_conn> txn(conn);
+            DTransaction<mock_txn_conn> txn(conn);
 
             D_DB_CHECK(probe.begin_calls == 1);
             D_DB_CHECK(txn.is_active() == true);
-            D_DB_CHECK(txn.get_isolation_level() == isolation_level::default_level);
+            D_DB_CHECK(txn.get_isolation_level() == DIsolationLevel::default_level);
 
             D_DB_OK(txn.commit());
 
@@ -57,7 +57,7 @@ namespace testing
     tests_transaction_begin_isolation
       Verifies the isolation-taking constructor forwards the level.
       Tests the following:
-      - construction calls begin_transaction(isolation_level) with the level
+      - construction calls begin_transaction(DIsolationLevel) with the level
       - get_isolation_level reflects the constructed level
     */
     bool tests_transaction_begin_isolation()
@@ -66,12 +66,13 @@ namespace testing
         mock_txn_conn conn(&probe);
 
         {
-            transaction<mock_txn_conn> txn(conn, isolation_level::serializable);
+            DTransaction<mock_txn_conn> txn(conn,
+                                            DIsolationLevel::serializable);
 
             D_DB_CHECK(probe.begin_iso_calls == 1);
             D_DB_CHECK(probe.begin_calls == 0);
-            D_DB_CHECK(probe.last_iso == isolation_level::serializable);
-            D_DB_CHECK(txn.get_isolation_level() == isolation_level::serializable);
+            D_DB_CHECK(probe.last_iso == DIsolationLevel::serializable);
+            D_DB_CHECK(txn.get_isolation_level() == DIsolationLevel::serializable);
             D_DB_CHECK(txn.is_active() == true);
 
             D_DB_OK(txn.commit());
@@ -96,7 +97,7 @@ namespace testing
         mock_txn_conn conn(&probe);
 
         {
-            transaction<mock_txn_conn> txn(conn);
+            DTransaction<mock_txn_conn> txn(conn);
             D_DB_OK(txn.rollback());
 
             D_DB_CHECK(probe.rollback_calls == 1);
@@ -126,7 +127,7 @@ namespace testing
             txn_probe probe;
             mock_txn_conn conn(&probe);
             {
-                transaction<mock_txn_conn> txn(conn);
+                DTransaction<mock_txn_conn> txn(conn);
                 (void)txn;
             }
             D_DB_CHECK(probe.rollback_calls == 1);
@@ -137,7 +138,7 @@ namespace testing
             txn_probe probe;
             mock_txn_conn conn(&probe);
             {
-                transaction<mock_txn_conn> txn(conn);
+                DTransaction<mock_txn_conn> txn(conn);
                 D_DB_OK(txn.commit());
             }
             D_DB_CHECK(probe.commit_calls == 1);
@@ -150,7 +151,7 @@ namespace testing
             probe.rollback_fails = true;
             mock_txn_conn conn(&probe);
             {
-                transaction<mock_txn_conn> txn(conn);
+                DTransaction<mock_txn_conn> txn(conn);
                 (void)txn;
             }
             D_DB_CHECK(probe.rollback_calls == 1);
@@ -172,7 +173,7 @@ namespace testing
         txn_probe probe;
         mock_txn_conn conn(&probe);
 
-        transaction<mock_txn_conn> txn(conn);
+        DTransaction<mock_txn_conn> txn(conn);
         D_DB_OK(txn.commit());
         D_DB_CHECK(txn.is_active() == false);
 
@@ -212,8 +213,8 @@ namespace testing
         mock_txn_conn conn(&probe);
 
         {
-            transaction<mock_txn_conn> a(conn);
-            transaction<mock_txn_conn> b(std::move(a));
+            DTransaction<mock_txn_conn> a(conn);
+            DTransaction<mock_txn_conn> b(std::move(a));
 
             D_DB_CHECK(b.is_active() == true);
             D_DB_CHECK(a.is_active() == false);
@@ -242,8 +243,8 @@ namespace testing
     {
         // route a self-move through a two-parameter helper so -Wself-move is
         // not triggered while still aliasing at run time
-        auto move_assign = [](transaction<mock_txn_conn>& _dst,
-                              transaction<mock_txn_conn>& _src)
+        auto move_assign = [](DTransaction<mock_txn_conn>& _dst,
+                              DTransaction<mock_txn_conn>& _src)
         {
             _dst = std::move(_src);
         };
@@ -256,8 +257,8 @@ namespace testing
             mock_txn_conn c2(&p2);
 
             {
-                transaction<mock_txn_conn> a(c1);
-                transaction<mock_txn_conn> b(c2);
+                DTransaction<mock_txn_conn> a(c1);
+                DTransaction<mock_txn_conn> b(c2);
 
                 b = std::move(a);   // b's original (c2) txn is rolled back
 
@@ -278,7 +279,7 @@ namespace testing
             txn_probe probe;
             mock_txn_conn conn(&probe);
 
-            transaction<mock_txn_conn> a(conn);
+            DTransaction<mock_txn_conn> a(conn);
             move_assign(a, a);      // this == &other -> guard skips everything
 
             D_DB_CHECK(a.is_active() == true);
@@ -298,8 +299,8 @@ namespace testing
             mock_txn_conn c_src(&p_src);
 
             {
-                transaction<mock_txn_conn> src(c_src);
-                transaction<mock_txn_conn> dst(c_throw);
+                DTransaction<mock_txn_conn> src(c_src);
+                DTransaction<mock_txn_conn> dst(c_throw);
 
                 // dst is active+uncommitted; its rollback fails, and the
                 // assignment goes on
@@ -329,7 +330,7 @@ namespace testing
         txn_probe probe;
         mock_txn_conn conn(&probe);
 
-        transaction<mock_txn_conn> txn(conn);
+        DTransaction<mock_txn_conn> txn(conn);
 
         D_DB_OK(txn.create_savepoint("sp1"));
         D_DB_CHECK(probe.savepoint_calls == 1);
@@ -358,15 +359,15 @@ namespace testing
     */
     bool tests_transaction_savepoint_sfinae()
     {
-        static_assert(txn_has_savepoint<transaction<mock_txn_conn>>::value,
+        static_assert(txn_has_savepoint<DTransaction<mock_txn_conn>>::value,
                       "savepoints must be enabled for mock_txn_conn");
-        static_assert(!txn_has_savepoint<transaction<mock_txn_conn_nosp>>::value,
+        static_assert(!txn_has_savepoint<DTransaction<mock_txn_conn_nosp>>::value,
                       "savepoints must be disabled for mock_txn_conn_nosp");
 
         txn_probe probe;
         mock_txn_conn_nosp conn(&probe);
         {
-            transaction<mock_txn_conn_nosp> txn(conn);
+            DTransaction<mock_txn_conn_nosp> txn(conn);
             D_DB_CHECK(probe.begin_calls == 1);
             D_DB_OK(txn.commit());
             D_DB_CHECK(probe.commit_calls == 1);
@@ -378,7 +379,7 @@ namespace testing
 
         // a savepoint-less transaction also rolls back at destruction
         {
-            transaction<mock_txn_conn_nosp> txn(conn);
+            DTransaction<mock_txn_conn_nosp> txn(conn);
             (void)txn;
         }
         D_DB_CHECK(probe.rollback_calls == 1);
@@ -399,16 +400,16 @@ namespace testing
         mock_txn_conn conn(&probe);
 
         {
-            transaction<mock_txn_conn> txn(conn);
+            DTransaction<mock_txn_conn> txn(conn);
             D_DB_CHECK(txn.is_active() == true);
-            D_DB_CHECK(txn.get_isolation_level() == isolation_level::default_level);
+            D_DB_CHECK(txn.get_isolation_level() == DIsolationLevel::default_level);
             D_DB_OK(txn.commit());
             D_DB_CHECK(txn.is_active() == false);
         }
 
         {
-            transaction<mock_txn_conn> txn(conn, isolation_level::repeatable_read);
-            D_DB_CHECK(txn.get_isolation_level() == isolation_level::repeatable_read);
+            DTransaction<mock_txn_conn> txn(conn, DIsolationLevel::repeatable_read);
+            D_DB_CHECK(txn.get_isolation_level() == DIsolationLevel::repeatable_read);
             D_DB_OK(txn.commit());
         }
 

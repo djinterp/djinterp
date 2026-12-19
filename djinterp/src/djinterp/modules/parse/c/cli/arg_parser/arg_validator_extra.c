@@ -52,7 +52,7 @@
  */
 D_STATIC
 int
-d_arg_internal_extra_type_validate(
+d_internal_extra_type_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -108,7 +108,7 @@ d_arg_internal_extra_type_validate(
  */
 D_STATIC
 int
-d_arg_internal_extra_type_describe(
+d_internal_extra_type_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -131,7 +131,7 @@ d_arg_internal_extra_type_describe(
  */
 D_STATIC
 int
-d_arg_internal_extra_number_describe(
+d_internal_extra_number_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -161,11 +161,11 @@ d_arg_validator_type(
     }
 
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_arg_internal_extra_type_validate,
+        d_arg_validator_custom(d_internal_extra_type_validate,
                                NULL,
                                NULL);
 
-    validator.describe  = d_arg_internal_extra_type_describe;
+    validator.describe  = d_internal_extra_type_describe;
     validator.parameter = _type;
 
     // a number, a character or a truth value
@@ -189,7 +189,7 @@ d_arg_validator_number(void)
     struct dj_arg_validator validator =
         d_arg_validator_type(d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE));
 
-    validator.describe = d_arg_internal_extra_number_describe;
+    validator.describe = d_internal_extra_number_describe;
 
     return validator;
 }
@@ -211,7 +211,7 @@ d_arg_validator_number(void)
  */
 D_STATIC
 int
-d_arg_internal_extra_bound_validate(
+d_internal_extra_bound_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -274,7 +274,7 @@ d_arg_internal_extra_bound_validate(
  */
 D_STATIC
 int
-d_arg_internal_extra_bound_describe(
+d_internal_extra_bound_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -310,8 +310,8 @@ d_arg_validator_bound(
     // Bound's functions on a range that could be made
     if (validator.status == D_ARG_OK)
     {
-        validator.validate = d_arg_internal_extra_bound_validate;
-        validator.describe = d_arg_internal_extra_bound_describe;
+        validator.validate = d_internal_extra_bound_validate;
+        validator.describe = d_internal_extra_bound_describe;
     }
 
     return validator;
@@ -374,7 +374,7 @@ d_arg_validator_bound_double(
  */
 D_STATIC
 size_t
-d_arg_internal_extra_ipv4_end(
+d_internal_extra_ipv4_end(
     struct dj_pack_text _value,
     size_t              _start
 )
@@ -408,7 +408,7 @@ d_arg_internal_extra_ipv4_end(
  */
 D_STATIC
 int
-d_arg_internal_extra_ipv4_part(
+d_internal_extra_ipv4_part(
     struct dj_pack_text       _part,
     struct dj_arg_validation* _validation
 )
@@ -462,7 +462,7 @@ d_arg_internal_extra_ipv4_part(
  */
 D_STATIC
 int
-d_arg_internal_extra_ipv4_validate(
+d_internal_extra_ipv4_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -490,9 +490,9 @@ d_arg_internal_extra_ipv4_validate(
     // each part, to the next dot or the end
     for (size_t part = 0u; part < 4u; ++part)
     {
-        const size_t end    = d_arg_internal_extra_ipv4_end(value,
-                                                            start);
-        const int    status = d_arg_internal_extra_ipv4_part(
+        const size_t end    = d_internal_extra_ipv4_end(value,
+                                                        start);
+        const int    status = d_internal_extra_ipv4_part(
                                   d_arg_internal_span(value.data + start,
                                                       end - start),
                                   _validation);
@@ -521,7 +521,7 @@ d_arg_internal_extra_ipv4_validate(
  */
 D_STATIC
 int
-d_arg_internal_extra_ipv4_describe(
+d_internal_extra_ipv4_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -541,11 +541,11 @@ struct dj_arg_validator
 d_arg_validator_valid_ipv4(void)
 {
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_arg_internal_extra_ipv4_validate,
+        d_arg_validator_custom(d_internal_extra_ipv4_validate,
                                NULL,
                                NULL);
 
-    validator.describe = d_arg_internal_extra_ipv4_describe;
+    validator.describe = d_internal_extra_ipv4_describe;
     validator.flags   |= D_ARG_VALIDATOR_NUMBER;
 
     return validator;

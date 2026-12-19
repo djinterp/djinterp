@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_connection.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -26,19 +26,19 @@ namespace testing
       Tests the following:
       - the initial state is disconnected and no transaction is in progress
       - auto-commit defaults to true
-      - the default config carries connection_config's own defaults
+      - the default config carries DConnectionConfig's own defaults
     */
     bool tests_connection_initial_state()
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        const connection<mock_conn>& conn = mock;
+        const DConnection<mock_conn>& conn = mock;
 
         D_DB_CHECK(conn.get_state() == DConnectionState::disconnected);
         D_DB_CHECK(conn.in_transaction() == false);
         D_DB_CHECK(conn.get_auto_commit() == true);
-        D_DB_CHECK(conn.get_config().host == "localhost");
-        D_DB_CHECK(conn.get_config().verify_ssl == true);
+        D_DB_CHECK(conn.get_config().m_host == "localhost");
+        D_DB_CHECK(conn.get_config().m_verify_ssl == true);
 
         return true;
     }
@@ -55,7 +55,7 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
         D_DB_OK(conn.connect());
         conn.disconnect();
@@ -89,7 +89,7 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
         D_DB_CHECK(conn.execute_query("q1") == k_conn_query_val);
         D_DB_CHECK(probe.last_query == "q1");
@@ -113,7 +113,7 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
         D_DB_CHECK(conn.prepare("SELECT 1") == k_conn_prepare_val);
         D_DB_CHECK(probe.last_query == "SELECT 1");
@@ -133,7 +133,7 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
         D_DB_OK(conn.begin_transaction());
         D_DB_CHECK(probe.begin_calls == 1);
@@ -165,28 +165,28 @@ namespace testing
     */
     bool tests_connection_isolation_sfinae()
     {
-        static_assert(conn_has_begin_iso<connection<mock_conn>>::value,
+        static_assert(conn_has_begin_iso<DConnection<mock_conn>>::value,
                       "begin_transaction(iso) must be enabled for mock_conn");
-        static_assert(conn_has_get_iso<connection<mock_conn>>::value,
+        static_assert(conn_has_get_iso<DConnection<mock_conn>>::value,
                       "get_isolation_level must be enabled for mock_conn");
-        static_assert(conn_has_set_iso<connection<mock_conn>>::value,
+        static_assert(conn_has_set_iso<DConnection<mock_conn>>::value,
                       "set_isolation_level must be enabled for mock_conn");
 
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
-        D_DB_OK(conn.begin_transaction(isolation_level::serializable));
+        D_DB_OK(conn.begin_transaction(DIsolationLevel::serializable));
         D_DB_CHECK(probe.begin_iso_calls == 1);
-        D_DB_CHECK(probe.last_set_iso == isolation_level::serializable);
+        D_DB_CHECK(probe.last_set_iso == DIsolationLevel::serializable);
         D_DB_CHECK(conn.in_transaction() == true);
 
-        D_DB_CHECK(conn.get_isolation_level() == isolation_level::repeatable_read);
+        D_DB_CHECK(conn.get_isolation_level() == DIsolationLevel::repeatable_read);
         D_DB_CHECK(probe.get_iso_calls == 1);
 
-        D_DB_OK(conn.set_isolation_level(isolation_level::read_committed));
+        D_DB_OK(conn.set_isolation_level(DIsolationLevel::read_committed));
         D_DB_CHECK(probe.set_iso_calls == 1);
-        D_DB_CHECK(probe.last_set_iso == isolation_level::read_committed);
+        D_DB_CHECK(probe.last_set_iso == DIsolationLevel::read_committed);
 
         D_DB_OK(conn.commit());
 
@@ -202,12 +202,12 @@ namespace testing
     */
     bool tests_connection_savepoints()
     {
-        static_assert(conn_has_savepoint<connection<mock_conn>>::value,
+        static_assert(conn_has_savepoint<DConnection<mock_conn>>::value,
                       "savepoints must be enabled for mock_conn");
 
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
         D_DB_OK(conn.create_savepoint("s1"));
         D_DB_CHECK(probe.savepoint_calls == 1);
@@ -235,9 +235,9 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        const connection<mock_conn>& conn = mock;
+        const DConnection<mock_conn>& conn = mock;
 
-        D_DB_CHECK(conn.get_database_type() == database_type::sqlite);
+        D_DB_CHECK(conn.get_database_type() == DDatabaseType::sqlite);
         D_DB_CHECK(conn.get_database_name() == "mockdb");
         D_DB_CHECK(conn.get_server_version() == "9.9.9");
         D_DB_CHECK(conn.get_state() == DConnectionState::disconnected);
@@ -258,9 +258,9 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        connection<mock_conn>& conn = mock;
+        DConnection<mock_conn>& conn = mock;
 
-        D_DB_CHECK(conn.get_config().host == "localhost");
+        D_DB_CHECK(conn.get_config().m_host == "localhost");
         D_DB_CHECK(conn.get_auto_commit() == true);
 
         D_DB_OK(conn.set_auto_commit(false));
@@ -284,7 +284,7 @@ namespace testing
     {
         conn_probe probe;
         mock_conn mock(&probe);
-        const connection<mock_conn>& conn = mock;
+        const DConnection<mock_conn>& conn = mock;
 
         D_DB_CHECK(conn.get_last_error() == "no error");
         D_DB_CHECK(conn.get_last_error_code() == k_conn_error_code);
@@ -302,15 +302,16 @@ namespace testing
     */
     bool tests_connection_move()
     {
-        static_assert(!std::is_copy_constructible<connection<mock_conn>>::value,
-                      "connection must be non-copyable");
-        static_assert(!std::is_copy_assignable<connection<mock_conn>>::value,
+        static_assert(
+            !std::is_copy_constructible<DConnection<mock_conn>>::value,
+            "connection must be non-copyable");
+        static_assert(!std::is_copy_assignable<DConnection<mock_conn>>::value,
                       "connection must be non-copy-assignable");
 
         conn_probe probe;
         mock_conn a(&probe);
         mock_conn b(std::move(a));
-        connection<mock_conn>& cb = b;
+        DConnection<mock_conn>& cb = b;
         D_DB_OK(cb.connect());
         D_DB_CHECK(probe.connect_calls == 1);
 
@@ -319,7 +320,7 @@ namespace testing
         mock_conn a2(&probe1);
         mock_conn b2(&probe2);
         b2 = std::move(a2);
-        connection<mock_conn>& cb2 = b2;
+        DConnection<mock_conn>& cb2 = b2;
         cb2.disconnect();
         D_DB_CHECK(probe1.disconnect_calls == 1);
         D_DB_CHECK(probe2.disconnect_calls == 0);
@@ -338,17 +339,19 @@ namespace testing
     */
     bool tests_connection_absent_sfinae()
     {
-        static_assert(!conn_has_begin_iso<connection<mock_conn_minimal>>::value,
-                      "begin_transaction(iso) must be disabled");
-        static_assert(!conn_has_get_iso<connection<mock_conn_minimal>>::value,
+        static_assert(
+            !conn_has_begin_iso<DConnection<mock_conn_minimal>>::value,
+            "begin_transaction(iso) must be disabled");
+        static_assert(!conn_has_get_iso<DConnection<mock_conn_minimal>>::value,
                       "get_isolation_level must be disabled");
-        static_assert(!conn_has_set_iso<connection<mock_conn_minimal>>::value,
+        static_assert(!conn_has_set_iso<DConnection<mock_conn_minimal>>::value,
                       "set_isolation_level must be disabled");
-        static_assert(!conn_has_savepoint<connection<mock_conn_minimal>>::value,
-                      "savepoints must be disabled");
+        static_assert(
+            !conn_has_savepoint<DConnection<mock_conn_minimal>>::value,
+            "savepoints must be disabled");
 
         mock_conn_minimal mock;
-        connection<mock_conn_minimal>& conn = mock;
+        DConnection<mock_conn_minimal>& conn = mock;
         D_DB_OK(conn.begin_transaction());
         D_DB_CHECK(conn.in_transaction() == true);
 

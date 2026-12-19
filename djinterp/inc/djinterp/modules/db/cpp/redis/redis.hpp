@@ -8,13 +8,13 @@
 *   - Redis native data type enumeration (string, list, hash, set, zset,
 *     stream, plus extended module types: ReJSON, RediSearch index,
 *     RedisGraph, RedisTimeSeries, RedisBloom)
-*   - redis_type-to-field_type mapping (one rung above wire protocol)
+*   - DRedisType-to-field_type mapping (one rung above wire protocol)
 *   - compile-time type and feature availability via D_ENV_REDIS_* macros
 *     covering data structures, scripting, pub/sub, cluster, replication,
 *     persistence, RESP versions, modules, and security
 *   - Redis-specific connection configuration (TLS, ACL user, database
 *     number, sentinel master name, cluster discovery, RESP3 negotiation)
-*   - the concrete redis_connection CRTP leaf class with command dispatch,
+*   - the concrete DRedisConnection CRTP leaf class with command dispatch,
 *     PUB/SUB, transactions, pipelining, Lua scripting, key/hash/list/set/
 *     sorted-set/stream operations, server diagnostics, cluster ops, and
 *     persistence commands
@@ -28,10 +28,10 @@
 * (hiredis or equivalent) rather than any SQL connection idiom.
 *
 *   LAYER DIAGRAM:
-*     redis_connection (this file)
-*       -> database_connection<redis_connection, database_type::redis>
-*         -> connection_template<redis_connection, database_type::redis>
-*           -> connection<redis_connection>
+*     DRedisConnection (this file)
+*       -> DDatabaseConnection<DRedisConnection, DDatabaseType::redis>
+*         -> DConnectionTemplate<DRedisConnection, DDatabaseType::redis>
+*           -> connection<DRedisConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include <hiredis.h>;
@@ -47,19 +47,19 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/redis/redis.hpp"
 *     using namespace djinterp::db;
-*     field_type t = redis::redis_type_to_field_type(
-*         redis::redis_type::hash);
+*     DFieldType t = redis::redis_type_to_field_type(
+*         redis::DRedisType::hash);
 *     static_assert(!redis::is_redis_connection<int>::value, "");
 *
-*   A preview: redis_connection and its configuration are declared, and no
+*   A preview: DRedisConnection and its configuration are declared, and no
 * source defines the connection's operations yet, so a program uses the type
 * mapping, the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   redis_connect_config, which a connection will take: the database number, the
-* mode (redis_connection_mode), Sentinel's master and hosts, cluster seed nodes,
-* the ACL user, the RESP version (redis_resp_version), client tracking, TLS and
+*   DRedisConnectConfig, which a connection will take: the database number, the
+* mode (DRedisConnectionMode), Sentinel's master and hosts, cluster seed nodes,
+* the ACL user, the RESP version (DRedisRespVersion), client tracking, TLS and
 * its files, the timeouts and modules.
 *
 * CONFIGURATION
@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_REDIS_HPP
@@ -94,9 +94,9 @@
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/redis/env_redis.h"            // D_ENV_REDIS_*
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 #include "./redis_codes.hpp"                      // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
@@ -118,9 +118,9 @@ namespace redis {
 // modules subsystem; their string names are recognised here but do not
 // have stable numeric identifiers in the way SQL OIDs do.
 
-// redis_type
+// DRedisType
 //   enumeration: canonical Redis value types as returned by TYPE.
-enum class redis_type : re_std::uint16_t
+enum class DRedisType : re_std::uint16_t
 {
     // -----------------------------------------------------------------
     // none / missing
@@ -152,6 +152,9 @@ enum class redis_type : re_std::uint16_t
     unknown        = 0xFF
 };
 
+// old name, until 0.9.0-rc.1
+using redis_type = DRedisType;
+
 
 //==============================================================================
 // 2.  REDIS-TYPE-TO-FIELD_TYPE MAPPING
@@ -159,148 +162,148 @@ enum class redis_type : re_std::uint16_t
 
 // redis_type_to_field_type
 //   function: maps a Redis native type to the generic djinterp
-// field_type. Most Redis values are binary strings; aggregate types
-// map to field_type::custom since their structure is opaque at this
+// DFieldType. Most Redis values are binary strings; aggregate types
+// map to DFieldType::custom since their structure is opaque at this
 // abstraction layer.
 inline
-field_type redis_type_to_field_type(
-    redis_type _type
+DFieldType redis_type_to_field_type(
+    DRedisType _type
 ) noexcept
 {
     switch (_type)
     {
-        case redis_type::none:
-            return field_type::null;
+        case DRedisType::none:
+            return DFieldType::null;
 
-        case redis_type::string:
+        case DRedisType::string:
             // Redis strings are binary-safe blobs; expose as string
             // by default. Callers that know the contents are binary
-            // can request field_type::binary explicitly.
-            return field_type::string;
+            // can request DFieldType::binary explicitly.
+            return DFieldType::string;
 
-        case redis_type::rejson:
+        case DRedisType::rejson:
             // ReJSON values are JSON documents.
-            return field_type::json;
+            return DFieldType::json;
 
-        case redis_type::list:
-        case redis_type::hash:
-        case redis_type::set:
-        case redis_type::zset:
-        case redis_type::stream:
-        case redis_type::rsearch_index:
-        case redis_type::rgraph:
-        case redis_type::rts:
-        case redis_type::rbloom:
+        case DRedisType::list:
+        case DRedisType::hash:
+        case DRedisType::set:
+        case DRedisType::zset:
+        case DRedisType::stream:
+        case DRedisType::rsearch_index:
+        case DRedisType::rgraph:
+        case DRedisType::rts:
+        case DRedisType::rbloom:
             // aggregate / module types have no single field-level
             // mapping; expose as custom.
-            return field_type::custom;
+            return DFieldType::custom;
 
-        case redis_type::unknown:
+        case DRedisType::unknown:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // redis_type_from_name
 //   function: maps the TYPE command string ("string", "list", "hash",
-// "set", "zset", "stream", "ReJSON-RL", ...) to redis_type.
+// "set", "zset", "stream", "ReJSON-RL", ...) to DRedisType.
 inline
-redis_type redis_type_from_name(
+DRedisType redis_type_from_name(
     const std::string& _name
 ) noexcept
 {
     if (_name == "none")
     {
-        return redis_type::none;
+        return DRedisType::none;
     }
 
     if (_name == "string")
     {
-        return redis_type::string;
+        return DRedisType::string;
     }
 
     if (_name == "list")
     {
-        return redis_type::list;
+        return DRedisType::list;
     }
 
     if (_name == "hash")
     {
-        return redis_type::hash;
+        return DRedisType::hash;
     }
 
     if (_name == "set")
     {
-        return redis_type::set;
+        return DRedisType::set;
     }
 
     if (_name == "zset")
     {
-        return redis_type::zset;
+        return DRedisType::zset;
     }
 
     if (_name == "stream")
     {
-        return redis_type::stream;
+        return DRedisType::stream;
     }
 
     // well-known module types
     if (_name == "ReJSON-RL")
     {
-        return redis_type::rejson;
+        return DRedisType::rejson;
     }
 
     if (_name == "ft_index0")
     {
-        return redis_type::rsearch_index;
+        return DRedisType::rsearch_index;
     }
 
     if (_name == "graphdata")
     {
-        return redis_type::rgraph;
+        return DRedisType::rgraph;
     }
 
     if (_name == "TSDB-TYPE")
     {
-        return redis_type::rts;
+        return DRedisType::rts;
     }
 
     if (_name == "MBbloom--")
     {
-        return redis_type::rbloom;
+        return DRedisType::rbloom;
     }
 
-    return redis_type::unknown;
+    return DRedisType::unknown;
 }
 
 // field_type_to_redis_native
 //   function: returns the closest Redis native data structure for
-// a given field_type. Used by the table layer when laying out
+// a given DFieldType. Used by the table layer when laying out
 // columns in hashes.
 inline
 const char* field_type_to_redis_native(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "none";
-        case field_type::boolean:        return "string";
-        case field_type::integer:        return "string";
-        case field_type::big_integer:    return "string";
-        case field_type::floating_point: return "string";
-        case field_type::decimal:        return "string";
-        case field_type::string:         return "string";
-        case field_type::binary:         return "string";
-        case field_type::date:           return "string";
-        case field_type::time:           return "string";
-        case field_type::datetime:       return "string";
-        case field_type::timestamp:      return "string";
-        case field_type::json:           return "ReJSON-RL";
-        case field_type::xml:            return "string";
-        case field_type::uuid:           return "string";
-        case field_type::array:          return "list";
-        case field_type::custom:
+        case DFieldType::null:           return "none";
+        case DFieldType::boolean:        return "string";
+        case DFieldType::integer:        return "string";
+        case DFieldType::big_integer:    return "string";
+        case DFieldType::floating_point: return "string";
+        case DFieldType::decimal:        return "string";
+        case DFieldType::string:         return "string";
+        case DFieldType::binary:         return "string";
+        case DFieldType::date:           return "string";
+        case DFieldType::time:           return "string";
+        case DFieldType::datetime:       return "string";
+        case DFieldType::timestamp:      return "string";
+        case DFieldType::json:           return "ReJSON-RL";
+        case DFieldType::xml:            return "string";
+        case DFieldType::uuid:           return "string";
+        case DFieldType::array:          return "list";
+        case DFieldType::custom:
         default:                         return "string";
     }
 }
@@ -613,9 +616,9 @@ struct redis_feature_support
 // 4.  REDIS VERSION INFORMATION
 //==============================================================================
 
-// redis_version_info
+// DRedisVersionInfo
 //   struct: compile-time version decomposition.
-struct redis_version_info
+struct DRedisVersionInfo
 {
 #if D_ENV_REDIS_DETECTED
     static constexpr bool          detected = true;
@@ -647,173 +650,188 @@ struct redis_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using redis_version_info = DRedisVersionInfo;
+
 
 //==============================================================================
 // 5.  REDIS CONNECTION MODE / TLS ENUMERATIONS
 //==============================================================================
 
-// redis_connection_mode
+// DRedisConnectionMode
 //   enumeration: deployment topology the connection talks to.
-enum class redis_connection_mode : re_std::uint8_t
+enum class DRedisConnectionMode : re_std::uint8_t
 {
     standalone = 0,     // single-node Redis
     sentinel   = 1,     // Redis Sentinel-managed master
     cluster    = 2      // Redis Cluster
 };
 
-// redis_resp_version
+// old name, until 0.9.0-rc.1
+using redis_connection_mode = DRedisConnectionMode;
+
+// DRedisRespVersion
 //   enumeration: wire protocol version to negotiate via HELLO.
 // Values: redis_codes.hpp, 1.
-enum class redis_resp_version : re_std::uint8_t
+enum class DRedisRespVersion : re_std::uint8_t
 {
     auto_negotiate = D_REDIS_RESP_VERSION_AUTO_NEGOTIATE_V,
     resp2          = D_REDIS_RESP_VERSION_RESP2_V,
     resp3          = D_REDIS_RESP_VERSION_RESP3_V
 };
 
-// redis_tls_mode
+// old name, until 0.9.0-rc.1
+using redis_resp_version = DRedisRespVersion;
+
+// DRedisTlsMode
 //   enumeration: TLS negotiation modes.
-enum class redis_tls_mode : re_std::uint8_t
+enum class DRedisTlsMode : re_std::uint8_t
 {
     disable     = 0,        // no TLS
     enable      = 1,        // TLS required, no peer verification
     verify_peer = 2         // TLS required + peer cert verification
 };
 
+// old name, until 0.9.0-rc.1
+using redis_tls_mode = DRedisTlsMode;
+
 
 //==============================================================================
 // 6.  REDIS CONNECTION CONFIGURATION
 //==============================================================================
 
-// redis_connect_config
+// DRedisConnectConfig
 //   struct: Redis-specific connection configuration extending the
-// generic connection_config with hiredis options, ACL, TLS, RESP3
+// generic DConnectionConfig with hiredis options, ACL, TLS, RESP3
 // negotiation, sentinel/cluster discovery, and module-load hints.
-struct redis_connect_config
+struct DRedisConnectConfig
 {
-    connection_config       base;
+    DConnectionConfig       m_base;
 
     // logical database (0–15 by default; ignored for cluster).
-    int                     database_index;
+    int                     m_database_index;
 
     // deployment topology
-    redis_connection_mode   mode;
+    DRedisConnectionMode   m_mode;
 
     // sentinel
-    std::string             sentinel_master_name;
-    std::vector<std::string> sentinel_hosts;
+    std::string             m_sentinel_master_name;
+    std::vector<std::string> m_sentinel_hosts;
 
     // cluster
-    std::vector<std::string> cluster_seed_nodes;
+    std::vector<std::string> m_cluster_seed_nodes;
 
-    // ACL (Redis 6+) — username overrides connection_config::username.
-    std::string             acl_username;
+    // ACL (Redis 6+) — username overrides DConnectionConfig::username.
+    std::string             m_acl_username;
 
     // protocol
-    redis_resp_version      resp_version;
-    bool                    enable_client_tracking;
+    DRedisRespVersion      m_resp_version;
+    bool                    m_enable_client_tracking;
 
     // TLS
-    redis_tls_mode          tls_mode;
-    std::string             tls_cert_file;
-    std::string             tls_key_file;
-    std::string             tls_ca_file;
-    std::string             tls_sni;
+    DRedisTlsMode          m_tls_mode;
+    std::string             m_tls_cert_file;
+    std::string             m_tls_key_file;
+    std::string             m_tls_ca_file;
+    std::string             m_tls_sni;
 
     // health
-    std::chrono::seconds    keep_alive_interval;
+    std::chrono::seconds    m_keep_alive_interval;
 
     // command timeouts (separate from connect_timeout in base).
-    std::chrono::milliseconds command_timeout;
+    std::chrono::milliseconds m_command_timeout;
 
     // optional auto-loading of modules (path -> args).
-    std::map<std::string, std::vector<std::string>> module_loads;
+    std::map<std::string, std::vector<std::string>> m_module_loads;
 
-    redis_connect_config()
-        : database_index(0)
-        , mode(redis_connection_mode::standalone)
-        , resp_version(redis_resp_version::auto_negotiate)
-        , enable_client_tracking(false)
-        , tls_mode(redis_tls_mode::disable)
-        , keep_alive_interval(std::chrono::seconds(30))
-        , command_timeout(std::chrono::milliseconds(5000))
+    DRedisConnectConfig()
+        : m_database_index(0)
+        , m_mode(DRedisConnectionMode::standalone)
+        , m_resp_version(DRedisRespVersion::auto_negotiate)
+        , m_enable_client_tracking(false)
+        , m_tls_mode(DRedisTlsMode::disable)
+        , m_keep_alive_interval(std::chrono::seconds(30))
+        , m_command_timeout(std::chrono::milliseconds(5000))
     {
-        base.host = "localhost";
-        base.port = 6379;
+        m_base.m_host = "localhost";
+        m_base.m_port = 6379;
     }
 
-    explicit redis_connect_config(const connection_config& _base)
-        : base(_base)
-        , database_index(0)
-        , mode(redis_connection_mode::standalone)
-        , resp_version(redis_resp_version::auto_negotiate)
-        , enable_client_tracking(false)
-        , tls_mode(redis_tls_mode::disable)
-        , keep_alive_interval(std::chrono::seconds(30))
-        , command_timeout(std::chrono::milliseconds(5000))
+    explicit DRedisConnectConfig(const DConnectionConfig& _base)
+        : m_base(_base)
+        , m_database_index(0)
+        , m_mode(DRedisConnectionMode::standalone)
+        , m_resp_version(DRedisRespVersion::auto_negotiate)
+        , m_enable_client_tracking(false)
+        , m_tls_mode(DRedisTlsMode::disable)
+        , m_keep_alive_interval(std::chrono::seconds(30))
+        , m_command_timeout(std::chrono::milliseconds(5000))
     {
-        if (base.port == 0)
+        if (m_base.m_port == 0)
         {
-            base.port = 6379;
+            m_base.m_port = 6379;
         }
     }
 };
+
+// old name, until 0.9.0-rc.1
+using redis_connect_config = DRedisConnectConfig;
 
 
 //==============================================================================
 // 7.  REDIS CONNECTION
 //==============================================================================
 
-// redis_connection
+// DRedisConnection
 //   class: concrete Redis connection implementation via hiredis (or
 // equivalent). This is the CRTP leaf class; _impl methods are defined
 // in redis.cpp which includes <hiredis/hiredis.h>.
 //
 // Usage:
-//   redis_connection conn;
-//   conn.connect(redis_connect_config{...});
+//   DRedisConnection conn;
+//   conn.connect(DRedisConnectConfig{...});
 //   conn.set("greeting", "hello");
 //   auto v = conn.get("greeting");
-class redis_connection
-    : public database_connection<redis_connection,
-                                 database_type::redis>
+class DRedisConnection
+    : public DDatabaseConnection<DRedisConnection,
+                                 DDatabaseType::redis>
 {
 public:
-    using base_type       = database_connection<
-        redis_connection, database_type::redis>;
+    using base_type       = DDatabaseConnection<
+        DRedisConnection, DDatabaseType::redis>;
     using type_support    = redis_type_support;
     using feature_support = redis_feature_support;
-    using version_info    = redis_version_info;
+    using version_info    = DRedisVersionInfo;
 
-    redis_connection()
+    DRedisConnection()
         : base_type()
     {}
 
-    explicit redis_connection(const connection_config& _config)
+    explicit DRedisConnection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit redis_connection(const redis_connect_config& _config)
-        : base_type(_config.base),
+    explicit DRedisConnection(const DRedisConnectConfig& _config)
+        : base_type(_config.m_base),
           m_redis_config(_config)
     {}
 
-    ~redis_connection() = default;
+    ~DRedisConnection() = default;
 
     // disable copying
-    redis_connection(
-        const redis_connection&
+    DRedisConnection(
+        const DRedisConnection&
     ) = delete;
-    redis_connection& operator=(
-        const redis_connection&
+    DRedisConnection& operator=(
+        const DRedisConnection&
     ) = delete;
 
     // enable moving
-    redis_connection(
-        redis_connection&&
+    DRedisConnection(
+        DRedisConnection&&
     ) noexcept = default;
-    redis_connection& operator=(
-        redis_connection&&
+    DRedisConnection& operator=(
+        DRedisConnection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -1691,15 +1709,15 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_type(
-        redis_type _type
+    DFieldType map_type(
+        DRedisType _type
     ) noexcept
     {
         return redis_type_to_field_type(_type);
     }
 
     static
-    redis_type type_from_name(
+    DRedisType type_from_name(
         const std::string& _name
     ) noexcept
     {
@@ -1708,7 +1726,7 @@ public:
 
     static
     const char* native_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_redis_native(_type);
@@ -1720,7 +1738,7 @@ public:
 
     // get_redis_config
     //   function: returns the Redis-specific configuration.
-    const redis_connect_config& get_redis_config() const noexcept
+    const DRedisConnectConfig& get_redis_config() const noexcept
     {
         return m_redis_config;
     }
@@ -1729,11 +1747,11 @@ public:
     //   function: replaces the Redis-specific configuration. Must be
     // called before connect().
     void set_redis_config(
-        const redis_connect_config& _config
+        const DRedisConnectConfig& _config
     )
     {
         m_redis_config = _config;
-        this->m_config = _config.base;
+        this->m_config = _config.m_base;
     }
 
     // -----------------------------------------------------------------
@@ -1754,9 +1772,9 @@ public:
     );
     auto execute_command_impl(
         const std::string& _command
-    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DRedisResultSetImpl>>>;
     auto get_reply_impl()
-        -> DResult<std::unique_ptr<result_set<struct redis_result_set_impl>>>;
+        -> DResult<std::unique_ptr<DResultSet<struct DRedisResultSetImpl>>>;
 
     // PUB/SUB
     DResult<void> subscribe_impl(
@@ -1780,7 +1798,7 @@ public:
     // transactions
     DResult<void> multi_impl();
     auto exec_impl()
-        -> DResult<std::unique_ptr<result_set<struct redis_result_set_impl>>>;
+        -> DResult<std::unique_ptr<DResultSet<struct DRedisResultSetImpl>>>;
     DResult<void> discard_impl();
     DResult<void> watch_impl(
         const std::string& _key
@@ -1797,12 +1815,12 @@ public:
         const std::string&              _script,
         const std::vector<std::string>& _keys,
         const std::vector<std::string>& _args
-    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DRedisResultSetImpl>>>;
     auto evalsha_impl(
         const std::string&              _sha1,
         const std::vector<std::string>& _keys,
         const std::vector<std::string>& _args
-    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DRedisResultSetImpl>>>;
     DResult<std::string> script_load_impl(
         const std::string& _script
     );
@@ -1970,28 +1988,34 @@ public:
 #endif  // D_ENV_REDIS_DETECTED
 
 private:
-    redis_connect_config m_redis_config;
+    DRedisConnectConfig m_redis_config;
 
-    redis_connection& self()
+    DRedisConnection& self()
     {
         return *this;
     }
 
-    const redis_connection& self() const
+    const DRedisConnection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using redis_connection = DRedisConnection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// redis_result_set_impl
+// DRedisResultSetImpl
 //   struct: forward declaration of the Redis result set
 // implementation.
-struct redis_result_set_impl;
+struct DRedisResultSetImpl;
+
+// old name, until 0.9.0-rc.1
+using redis_result_set_impl = DRedisResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -3215,7 +3239,7 @@ using enable_if_has_redis_cluster_ops =
 // Redis_connection
 //   concept: constrains types implementing the Redis connection
 // interface. Suffixed with `_c` to avoid clashing with the
-// `redis_connection` class type.
+// `DRedisConnection` class type.
 template<typename Type>
 concept Redis_connection =
     is_redis_connection<clean_t<Type>>::value;

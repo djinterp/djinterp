@@ -17713,7 +17713,7 @@ static const char* const SHELL_LABELS[D_ARG_SHELL_COUNT] =
  * @return the text, which the caller frees; NULL when it could not be had.
  */
 static char*
-d_tests_arg_completion_join(
+d_internal_completion_join(
     const char* const* _parts
 )
 {
@@ -17751,7 +17751,7 @@ d_tests_arg_completion_join(
  * script's engines are held to their source, completion/eng/.
  */
 static void
-d_tests_arg_completion_expand(
+d_internal_completion_expand(
     struct dj_arg_buffer*                        _out,
     const struct dj_tests_arg_completion_engine* _engine,
     const char*                                  _ident
@@ -17800,7 +17800,7 @@ d_tests_arg_completion_expand(
  * @return whether it was found.
  */
 static bool
-d_tests_arg_completion_find(
+d_internal_completion_find(
     struct dj_pack_text _text,
     size_t              _from,
     struct dj_pack_text _needle,
@@ -17839,7 +17839,7 @@ d_tests_arg_completion_find(
  * transcript shows what the script holds in its place.
  */
 static void
-d_tests_arg_completion_elide(
+d_internal_completion_elide(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _script,
     const char*           _ident
@@ -17854,15 +17854,15 @@ d_tests_arg_completion_elide(
         struct dj_arg_buffer text  = D_ARG_BUFFER_INIT;
         size_t               found = 0u;
 
-        d_tests_arg_completion_expand(&text,
-                                      &ENGINES[index],
-                                      _ident);
+        d_internal_completion_expand(&text,
+                                     &ENGINES[index],
+                                     _ident);
 
         // found whole, from where the last one ended
-        if (d_tests_arg_completion_find(_script,
-                                        done,
-                                        d_arg_buffer_text(&text),
-                                        &found))
+        if (d_internal_completion_find(_script,
+                                       done,
+                                       d_arg_buffer_text(&text),
+                                       &found))
         {
             (void)d_arg_buffer_append(_out,
                                       _script.data + done,
@@ -17895,7 +17895,7 @@ d_tests_arg_completion_elide(
  * @param[in]     _ident    the identifier its engines are written with.
  */
 static void
-d_tests_arg_completion_scripts(
+d_internal_completion_scripts(
     struct dj_tests_arg_run*     _run,
     const struct dj_arg_command* _command,
     const char*                  _tag,
@@ -17918,9 +17918,9 @@ d_tests_arg_completion_scripts(
                                   _tag,
                                   SHELL_LABELS[shell],
                                   d_arg_status_name(status));
-        d_tests_arg_completion_elide(&_run->transcript,
-                                     d_arg_buffer_text(&script),
-                                     _ident);
+        d_internal_completion_elide(&_run->transcript,
+                                    d_arg_buffer_text(&script),
+                                    _ident);
         _run->failed |= (script.failed != 0);
         d_arg_buffer_release(&script);
     }
@@ -17937,7 +17937,7 @@ d_tests_arg_completion_scripts(
  * @return D_ARG_OK, or the first other status `_each` returned.
  */
 static int
-d_tests_arg_completion_list(
+d_internal_completion_list(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -17972,7 +17972,7 @@ d_tests_arg_completion_list(
  * integer to become one, as a cast that drops `const` is refused.
  */
 static struct dj_arg_validator
-d_tests_arg_completion_listing(
+d_internal_completion_listing(
     const char* const* _values
 )
 {
@@ -17982,7 +17982,7 @@ d_tests_arg_completion_listing(
                                NULL);
 
     d_arg_validator_set_choices(&validator,
-                                d_tests_arg_completion_list);
+                                d_internal_completion_list);
 
     return validator;
 }
@@ -17995,7 +17995,7 @@ d_tests_arg_completion_listing(
  * @return the validator.
  */
 static struct dj_arg_validator
-d_tests_arg_completion_kind(
+d_internal_completion_kind(
     uint32_t _kind
 )
 {
@@ -18018,7 +18018,7 @@ d_tests_arg_completion_kind(
  * @return D_ARG_ERROR_UNSUPPORTED.
  */
 static int
-d_tests_arg_completion_fail_now(
+d_internal_completion_fail_now(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -18040,7 +18040,7 @@ d_tests_arg_completion_fail_now(
  * @return the status `_each` returned, or D_ARG_ERROR_UNSUPPORTED.
  */
 static int
-d_tests_arg_completion_fail_later(
+d_internal_completion_fail_later(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -18063,7 +18063,7 @@ d_tests_arg_completion_fail_later(
  * @return the validator.
  */
 static struct dj_arg_validator
-d_tests_arg_completion_failing(
+d_internal_completion_failing(
     size_t _listed
 )
 {
@@ -18073,8 +18073,8 @@ d_tests_arg_completion_failing(
 
     d_arg_validator_set_choices(&validator,
                                 (_listed > 0u)
-                                ? d_tests_arg_completion_fail_later
-                                : d_tests_arg_completion_fail_now);
+                                ? d_internal_completion_fail_later
+                                : d_internal_completion_fail_now);
 
     return validator;
 }
@@ -18091,7 +18091,7 @@ d_tests_arg_completion_failing(
  * @return the option; NULL, failing the run, when it could not be made.
  */
 static struct dj_arg_option*
-d_tests_arg_completion_bound(
+d_internal_completion_bound(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     const char*              _names,
@@ -18136,7 +18136,7 @@ d_tests_arg_completion_bound(
  * @return the option; NULL, failing the run, when it could not be made.
  */
 static struct dj_arg_option*
-d_tests_arg_completion_typed(
+d_internal_completion_typed(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     const char*              _names,
@@ -18188,7 +18188,7 @@ d_tests_arg_completion_typed(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_completion_noted(
+d_internal_completion_noted(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -18214,7 +18214,7 @@ d_tests_arg_completion_noted(
  * @return 0.
  */
 static size_t
-d_tests_arg_completion_refuse(
+d_internal_completion_refuse(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -18239,7 +18239,7 @@ d_tests_arg_completion_refuse(
  * @return the span.
  */
 static struct dj_pack_text
-d_tests_arg_completion_exact(
+d_internal_completion_exact(
     const char* _data,
     size_t      _length
 )
@@ -18261,7 +18261,7 @@ d_tests_arg_completion_exact(
  * @param[in]     _refusing  whether the sink takes nothing.
  */
 static void
-d_tests_arg_completion_try(
+d_internal_completion_try(
     struct dj_tests_arg_run*     _run,
     const char*                  _tag,
     const struct dj_arg_command* _command,
@@ -18276,7 +18276,7 @@ d_tests_arg_completion_try(
     // a sink that takes nothing, when asked for
     if (_refusing)
     {
-        sink.write = d_tests_arg_completion_refuse;
+        sink.write = d_internal_completion_refuse;
     }
 
     const int status = d_arg_completion_script(_command,
@@ -18304,7 +18304,7 @@ d_tests_arg_completion_try(
  * @param[in,out] _option  the option.
  */
 static void
-d_tests_arg_completion_called_back(
+d_internal_completion_called_back(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     struct dj_arg_option*    _option
@@ -18336,7 +18336,7 @@ d_tests_arg_completion_called_back(
  * @param[in]     _ident   the identifier a script's engines are written with.
  */
 static void
-d_tests_arg_completion_ended(
+d_internal_completion_ended(
     struct dj_tests_arg_run* _run,
     int                      _status,
     const char*              _ident
@@ -18364,9 +18364,9 @@ d_tests_arg_completion_ended(
     {
         (void)d_arg_buffer_append_cstr(&_run->transcript,
                                        "out:\n");
-        d_tests_arg_completion_elide(&_run->transcript,
-                                     out,
-                                     _ident);
+        d_internal_completion_elide(&_run->transcript,
+                                    out,
+                                    _ident);
     }
     else if (out.length > 0u)
     {
@@ -18400,7 +18400,7 @@ d_tests_arg_completion_ended(
  * @brief Parses words as main's arguments, after a program's name, or alone
  *        - as d_arg_parser_parse_args takes them - and adds what the parse
  *        came to: `== <tag> <program or -> [<words>]`, what its callbacks
- *        noted, then the lines d_tests_arg_completion_ended adds.
+ *        noted, then the lines d_internal_completion_ended adds.
  *
  * @param[in,out] _run      the run.
  * @param[in]     _tag      the step's tag.
@@ -18410,7 +18410,7 @@ d_tests_arg_completion_ended(
  *                          with.
  */
 static void
-d_tests_arg_completion_parse(
+d_internal_completion_parse(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _program,
@@ -18468,9 +18468,9 @@ d_tests_arg_completion_parse(
                                     (const char* const*)argv,
                                     (size_t)argc);
 
-    d_tests_arg_completion_ended(_run,
-                                 status,
-                                 _ident);
+    d_internal_completion_ended(_run,
+                                status,
+                                _ident);
 
     return;
 }
@@ -18485,7 +18485,7 @@ d_tests_arg_completion_parse(
  * @param[in]     _option  the option.
  */
 static void
-d_tests_arg_completion_given(
+d_internal_completion_given(
     struct dj_tests_arg_run*    _run,
     const char*                 _label,
     const struct dj_arg_option* _option
@@ -18505,7 +18505,7 @@ d_tests_arg_completion_given(
 
 /**
  * @brief Parses configuration text and adds what the parse came to: `==
- *        <tag> config [<text>]`, then the lines d_tests_arg_completion_ended
+ *        <tag> config [<text>]`, then the lines d_internal_completion_ended
  *        adds.
  *
  * @param[in,out] _run   the run.
@@ -18513,7 +18513,7 @@ d_tests_arg_completion_given(
  * @param[in]     _text  the configuration text.
  */
 static void
-d_tests_arg_completion_parse_config(
+d_internal_completion_parse_config(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _text
@@ -18530,9 +18530,9 @@ d_tests_arg_completion_parse_config(
     const int status = d_arg_parser_parse_config(&_run->parser,
                                                  d_pack_text_from_cstr(_text));
 
-    d_tests_arg_completion_ended(_run,
-                                 status,
-                                 "");
+    d_internal_completion_ended(_run,
+                                status,
+                                "");
 
     return;
 }
@@ -18550,14 +18550,14 @@ d_tests_arg_completion_parse_config(
  * @return whether every step ran and the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_steps(
+d_internal_completion_steps(
     const char*                   _name,
     const dj_tests_arg_define_fn* _steps,
     size_t                        _count,
     const char* const*            _expected
 )
 {
-    char* const expected = d_tests_arg_completion_join(_expected);
+    char* const expected = d_internal_completion_join(_expected);
     const bool  held     = ( (expected != NULL) &&
                              (d_tests_arg_steps(_name,
                                                 _steps,
@@ -18579,13 +18579,13 @@ d_tests_arg_completion_steps(
  * @return whether what they came to was written whole and as expected.
  */
 static bool
-d_tests_arg_completion_compare(
+d_internal_completion_compare(
     const char*           _name,
     struct dj_arg_buffer* _written,
     const char* const*    _expected
 )
 {
-    char* const expected = d_tests_arg_completion_join(_expected);
+    char* const expected = d_internal_completion_join(_expected);
     const bool  held     = ( (expected != NULL)       &&
                              (_written->failed == 0)  &&
                              (d_tests_arg_same(_name,
@@ -18608,7 +18608,7 @@ d_tests_arg_completion_compare(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_shells(
+d_internal_completion_shells(
     const char*                                _name,
     const struct dj_tests_arg_completion_span* _rows,
     size_t                                     _count,
@@ -18625,13 +18625,13 @@ d_tests_arg_completion_shells(
             "[%s] %d\n",
             _rows[index].tag,
             d_arg_shell_from_name(
-                d_tests_arg_completion_exact(_rows[index].data,
-                                             _rows[index].length)));
+                d_internal_completion_exact(_rows[index].data,
+                                            _rows[index].length)));
     }
 
-    return d_tests_arg_completion_compare(_name,
-                                          &written,
-                                          _expected);
+    return d_internal_completion_compare(_name,
+                                         &written,
+                                         _expected);
 }
 
 /**
@@ -18644,7 +18644,7 @@ d_tests_arg_completion_shells(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_numbers(
+d_internal_completion_numbers(
     const char*                                  _name,
     const struct dj_tests_arg_completion_number* _rows,
     size_t                                       _count,
@@ -18662,9 +18662,9 @@ d_tests_arg_completion_numbers(
                                   d_arg_shell_name(_rows[index].value));
     }
 
-    return d_tests_arg_completion_compare(_name,
-                                          &written,
-                                          _expected);
+    return d_internal_completion_compare(_name,
+                                         &written,
+                                         _expected);
 }
 
 /**
@@ -18679,7 +18679,7 @@ d_tests_arg_completion_numbers(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_idents(
+d_internal_completion_idents(
     const char*                                _name,
     const struct dj_tests_arg_completion_span* _rows,
     size_t                                     _count,
@@ -18724,9 +18724,9 @@ d_tests_arg_completion_idents(
                                   d_arg_status_name(status));
     }
 
-    return d_tests_arg_completion_compare(_name,
-                                          &written,
-                                          _expected);
+    return d_internal_completion_compare(_name,
+                                         &written,
+                                         _expected);
 }
 
 /**
@@ -18740,7 +18740,7 @@ d_tests_arg_completion_idents(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_marks(
+d_internal_completion_marks(
     const char*                                 _name,
     const struct dj_tests_arg_completion_lines* _rows,
     size_t                                      _count,
@@ -18770,9 +18770,9 @@ d_tests_arg_completion_marks(
         d_arg_buffer_release(&lines);
     }
 
-    return d_tests_arg_completion_compare(_name,
-                                          &written,
-                                          _expected);
+    return d_internal_completion_compare(_name,
+                                         &written,
+                                         _expected);
 }
 
 /**
@@ -18786,7 +18786,7 @@ d_tests_arg_completion_marks(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_completion_line_texts(
+d_internal_completion_line_texts(
     const char*                                _name,
     const struct dj_tests_arg_completion_text* _rows,
     size_t                                     _count,
@@ -18808,9 +18808,9 @@ d_tests_arg_completion_line_texts(
                                        "]\n");
     }
 
-    return d_tests_arg_completion_compare(_name,
-                                          &written,
-                                          _expected);
+    return d_internal_completion_compare(_name,
+                                         &written,
+                                         _expected);
 }
 
 
@@ -18893,10 +18893,10 @@ d_tests_arg_completion_shell_from_name(void)
         NULL
     };
 
-    return d_tests_arg_completion_shells("SHELL_FROM_NAME",
-                                         SHELL_FROM_NAME_ROWS,
-                                         SHELL_FROM_NAME_COUNT,
-                                         expected);
+    return d_internal_completion_shells("SHELL_FROM_NAME",
+                                        SHELL_FROM_NAME_ROWS,
+                                        SHELL_FROM_NAME_COUNT,
+                                        expected);
 }
 
 
@@ -18944,10 +18944,10 @@ d_tests_arg_completion_shell_name(void)
         NULL
     };
 
-    return d_tests_arg_completion_numbers("SHELL_NAME",
-                                          SHELL_NAME_ROWS,
-                                          SHELL_NAME_COUNT,
-                                          expected);
+    return d_internal_completion_numbers("SHELL_NAME",
+                                         SHELL_NAME_ROWS,
+                                         SHELL_NAME_COUNT,
+                                         expected);
 }
 
 
@@ -19005,10 +19005,10 @@ d_tests_arg_completion_identifiers(void)
         NULL
     };
 
-    return d_tests_arg_completion_idents("IDENTIFIERS",
-                                         IDENTIFIERS_ROWS,
-                                         IDENTIFIERS_COUNT,
-                                         expected);
+    return d_internal_completion_idents("IDENTIFIERS",
+                                        IDENTIFIERS_ROWS,
+                                        IDENTIFIERS_COUNT,
+                                        expected);
 }
 
 
@@ -19060,10 +19060,10 @@ d_tests_arg_completion_script_lines(void)
         NULL
     };
 
-    return d_tests_arg_completion_marks("SCRIPT_LINES",
-                                        SCRIPT_LINES_ROWS,
-                                        SCRIPT_LINES_COUNT,
-                                        expected);
+    return d_internal_completion_marks("SCRIPT_LINES",
+                                       SCRIPT_LINES_ROWS,
+                                       SCRIPT_LINES_COUNT,
+                                       expected);
 }
 
 
@@ -19122,10 +19122,10 @@ d_tests_arg_completion_line_text(void)
         NULL
     };
 
-    return d_tests_arg_completion_line_texts("LINE_TEXT",
-                                             LINE_TEXT_ROWS,
-                                             LINE_TEXT_COUNT,
-                                             expected);
+    return d_internal_completion_line_texts("LINE_TEXT",
+                                            LINE_TEXT_ROWS,
+                                            LINE_TEXT_COUNT,
+                                            expected);
 }
 
 
@@ -19140,19 +19140,19 @@ d_tests_arg_completion_line_text(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_01(
+d_internal_completion_refusal_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)_app;
 
-    d_tests_arg_completion_try(_run,
-                               "no command",
-                               NULL,
-                               0,
-                               d_pack_text_from_cstr("p"),
-                               false);
+    d_internal_completion_try(_run,
+                              "no command",
+                              NULL,
+                              0,
+                              d_pack_text_from_cstr("p"),
+                              false);
 
     return;
 }
@@ -19164,17 +19164,17 @@ d_tests_arg_completion_refusal_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_02(
+d_internal_completion_refusal_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "shell -1",
-                               _app,
-                               -1,
-                               d_pack_text_from_cstr("p"),
-                               false);
+    d_internal_completion_try(_run,
+                              "shell -1",
+                              _app,
+                              -1,
+                              d_pack_text_from_cstr("p"),
+                              false);
 
     return;
 }
@@ -19186,17 +19186,17 @@ d_tests_arg_completion_refusal_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_03(
+d_internal_completion_refusal_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "shell COUNT",
-                               _app,
-                               (int)D_ARG_SHELL_COUNT,
-                               d_pack_text_from_cstr("p"),
-                               false);
+    d_internal_completion_try(_run,
+                              "shell COUNT",
+                              _app,
+                              (int)D_ARG_SHELL_COUNT,
+                              d_pack_text_from_cstr("p"),
+                              false);
 
     return;
 }
@@ -19208,17 +19208,17 @@ d_tests_arg_completion_refusal_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_04(
+d_internal_completion_refusal_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "shell INT_MAX",
-                               _app,
-                               INT_MAX,
-                               d_pack_text_from_cstr("p"),
-                               false);
+    d_internal_completion_try(_run,
+                              "shell INT_MAX",
+                              _app,
+                              INT_MAX,
+                              d_pack_text_from_cstr("p"),
+                              false);
 
     return;
 }
@@ -19230,17 +19230,17 @@ d_tests_arg_completion_refusal_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_05(
+d_internal_completion_refusal_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "shell INT_MIN",
-                               _app,
-                               INT_MIN,
-                               d_pack_text_from_cstr("p"),
-                               false);
+    d_internal_completion_try(_run,
+                              "shell INT_MIN",
+                              _app,
+                              INT_MIN,
+                              d_pack_text_from_cstr("p"),
+                              false);
 
     return;
 }
@@ -19252,18 +19252,18 @@ d_tests_arg_completion_refusal_05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_06(
+d_internal_completion_refusal_06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "program without data",
-                               _app,
-                               0,
-                               d_tests_arg_completion_exact(NULL,
-                                                            3u),
-                               false);
+    d_internal_completion_try(_run,
+                              "program without data",
+                              _app,
+                              0,
+                              d_internal_completion_exact(NULL,
+                                                          3u),
+                              false);
 
     return;
 }
@@ -19275,18 +19275,18 @@ d_tests_arg_completion_refusal_06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_07(
+d_internal_completion_refusal_07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    d_tests_arg_completion_try(_run,
-                               "program without data, one byte long",
-                               _app,
-                               0,
-                               d_tests_arg_completion_exact(NULL,
-                                                            1u),
-                               false);
+    d_internal_completion_try(_run,
+                              "program without data, one byte long",
+                              _app,
+                              0,
+                              d_internal_completion_exact(NULL,
+                                                          1u),
+                              false);
 
     return;
 }
@@ -19298,20 +19298,20 @@ d_tests_arg_completion_refusal_07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_08(
+d_internal_completion_refusal_08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_windows_style(_app,
                                     false);
-    d_tests_arg_completion_try(_run,
-                               "program without data or length",
-                               _app,
-                               0,
-                               d_tests_arg_completion_exact(NULL,
-                                                            0u),
-                               false);
+    d_internal_completion_try(_run,
+                              "program without data or length",
+                              _app,
+                              0,
+                              d_internal_completion_exact(NULL,
+                                                          0u),
+                              false);
 
     return;
 }
@@ -19323,19 +19323,19 @@ d_tests_arg_completion_refusal_08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_09(
+d_internal_completion_refusal_09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  "");
-    d_tests_arg_completion_try(_run,
-                               "root unnamed",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "root unnamed",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19347,19 +19347,19 @@ d_tests_arg_completion_refusal_09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_10(
+d_internal_completion_refusal_10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  "/");
-    d_tests_arg_completion_try(_run,
-                               "root named /",
-                               _app,
-                               1,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "root named /",
+                              _app,
+                              1,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19371,19 +19371,19 @@ d_tests_arg_completion_refusal_10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_11(
+d_internal_completion_refusal_11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     (void)d_arg_command_set_name(_app,
                                  "dir\\");
-    d_tests_arg_completion_try(_run,
-                               "root named dir\\",
-                               _app,
-                               2,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "root named dir\\",
+                              _app,
+                              2,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19395,7 +19395,7 @@ d_tests_arg_completion_refusal_11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_12(
+d_internal_completion_refusal_12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19404,12 +19404,12 @@ d_tests_arg_completion_refusal_12(
                                     false);
     (void)d_arg_command_set_name(_app,
                                  "");
-    d_tests_arg_completion_try(_run,
-                               "root unnamed, a program given",
-                               _app,
-                               3,
-                               d_pack_text_from_cstr("x"),
-                               false);
+    d_internal_completion_try(_run,
+                              "root unnamed, a program given",
+                              _app,
+                              3,
+                              d_pack_text_from_cstr("x"),
+                              false);
 
     return;
 }
@@ -19421,19 +19421,19 @@ d_tests_arg_completion_refusal_12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_13(
+d_internal_completion_refusal_13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_windows_style(_app,
                                     false);
-    d_tests_arg_completion_try(_run,
-                               "the sink refuses",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               true);
+    d_internal_completion_try(_run,
+                              "the sink refuses",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              true);
 
     return;
 }
@@ -19445,7 +19445,7 @@ d_tests_arg_completion_refusal_13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_14(
+d_internal_completion_refusal_14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19456,17 +19456,17 @@ d_tests_arg_completion_refusal_14(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing fails",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19478,7 +19478,7 @@ d_tests_arg_completion_refusal_14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_15(
+d_internal_completion_refusal_15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19489,17 +19489,17 @@ d_tests_arg_completion_refusal_15(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(1u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(1u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails after a value",
-                               _app,
-                               1,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing fails after a value",
+                              _app,
+                              1,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19511,7 +19511,7 @@ d_tests_arg_completion_refusal_15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_16(
+d_internal_completion_refusal_16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19522,17 +19522,17 @@ d_tests_arg_completion_refusal_16(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails in fish",
-                               _app,
-                               2,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing fails in fish",
+                              _app,
+                              2,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19544,7 +19544,7 @@ d_tests_arg_completion_refusal_16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_17(
+d_internal_completion_refusal_17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19555,17 +19555,17 @@ d_tests_arg_completion_refusal_17(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(1u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(1u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails in PowerShell",
-                               _app,
-                               3,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing fails in PowerShell",
+                              _app,
+                              3,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19577,7 +19577,7 @@ d_tests_arg_completion_refusal_17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_18(
+d_internal_completion_refusal_18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19591,17 +19591,17 @@ d_tests_arg_completion_refusal_18(
     struct dj_arg_option* const   o  = d_arg_command_add_option(s,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(1u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(1u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails in a subcommand",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing fails in a subcommand",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19613,7 +19613,7 @@ d_tests_arg_completion_refusal_18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_19(
+d_internal_completion_refusal_19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19624,17 +19624,17 @@ d_tests_arg_completion_refusal_19(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing fails, the sink refusing",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               true);
+    d_internal_completion_try(_run,
+                              "a listing fails, the sink refusing",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              true);
 
     return;
 }
@@ -19646,7 +19646,7 @@ d_tests_arg_completion_refusal_19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_20(
+d_internal_completion_refusal_20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19657,19 +19657,19 @@ d_tests_arg_completion_refusal_20(
     struct dj_arg_option* const o  = d_arg_command_add_option(_app,
                                                               "--x",
                                                               NULL);
-    struct dj_arg_validator     v1 = d_tests_arg_completion_failing(0u);
+    struct dj_arg_validator     v1 = d_internal_completion_failing(0u);
 
     d_arg_validator_set_active(&v1,
                                false);
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "an inactive listing that would fail",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "an inactive listing that would fail",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19681,7 +19681,7 @@ d_tests_arg_completion_refusal_20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_21(
+d_internal_completion_refusal_21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19692,19 +19692,19 @@ d_tests_arg_completion_refusal_21(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
     (void)d_arg_option_set_group(o,
                                  "");
-    d_tests_arg_completion_try(_run,
-                               "a hidden listing that would fail",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a hidden listing that would fail",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19716,7 +19716,7 @@ d_tests_arg_completion_refusal_21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_22(
+d_internal_completion_refusal_22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19727,19 +19727,19 @@ d_tests_arg_completion_refusal_22(
     struct dj_arg_option* const   o  = d_arg_command_add_option(_app,
                                                                 "x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
     (void)d_arg_option_set_group(o,
                                  "");
-    d_tests_arg_completion_try(_run,
-                               "a hidden positional's listing",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a hidden positional's listing",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19751,7 +19751,7 @@ d_tests_arg_completion_refusal_22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_23(
+d_internal_completion_refusal_23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19762,17 +19762,17 @@ d_tests_arg_completion_refusal_23(
     struct dj_arg_option* const   o  = d_arg_command_add_flag(_app,
                                                               "--x",
                                                               NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a flag's listing",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a flag's listing",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19784,7 +19784,7 @@ d_tests_arg_completion_refusal_23(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_24(
+d_internal_completion_refusal_24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19795,19 +19795,19 @@ d_tests_arg_completion_refusal_24(
     struct dj_arg_option* const o  = d_arg_command_add_option(_app,
                                                               "--x",
                                                               NULL);
-    struct dj_arg_validator     v1 = d_tests_arg_completion_failing(0u);
+    struct dj_arg_validator     v1 = d_internal_completion_failing(0u);
 
     d_arg_validator_set_application_index(&v1,
                                           1);
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing for the second value",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing for the second value",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19819,7 +19819,7 @@ d_tests_arg_completion_refusal_24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_25(
+d_internal_completion_refusal_25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19837,17 +19837,17 @@ d_tests_arg_completion_refusal_25(
     struct dj_arg_option* const   o  = d_arg_command_add_option(s,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
-    d_tests_arg_completion_try(_run,
-                               "a listing in a hidden subcommand",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing in a hidden subcommand",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19859,7 +19859,7 @@ d_tests_arg_completion_refusal_25(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_26(
+d_internal_completion_refusal_26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19873,19 +19873,19 @@ d_tests_arg_completion_refusal_26(
     struct dj_arg_option* const   o  = d_arg_command_add_option(g,
                                                                 "--x",
                                                                 NULL);
-    const struct dj_arg_validator v1 = d_tests_arg_completion_failing(0u);
+    const struct dj_arg_validator v1 = d_internal_completion_failing(0u);
 
     (void)d_arg_option_check(o,
                              v1,
                              NULL);
     d_arg_command_set_disabled(g,
                                true);
-    d_tests_arg_completion_try(_run,
-                               "a listing in a disabled group",
-                               _app,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a listing in a disabled group",
+                              _app,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19897,7 +19897,7 @@ d_tests_arg_completion_refusal_26(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_27(
+d_internal_completion_refusal_27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19912,12 +19912,12 @@ d_tests_arg_completion_refusal_27(
     (void)d_arg_command_add_flag(s,
                                  "--y",
                                  NULL);
-    d_tests_arg_completion_try(_run,
-                               "a subcommand",
-                               s,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a subcommand",
+                              s,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19929,7 +19929,7 @@ d_tests_arg_completion_refusal_27(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_28(
+d_internal_completion_refusal_28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19941,12 +19941,12 @@ d_tests_arg_completion_refusal_28(
                                                                   "x.exe",
                                                                   NULL);
 
-    d_tests_arg_completion_try(_run,
-                               "a subcommand named by a path",
-                               s,
-                               0,
-                               d_pack_text_from_cstr(""),
-                               false);
+    d_internal_completion_try(_run,
+                              "a subcommand named by a path",
+                              s,
+                              0,
+                              d_pack_text_from_cstr(""),
+                              false);
 
     return;
 }
@@ -19958,7 +19958,7 @@ d_tests_arg_completion_refusal_28(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_refusal_29(
+d_internal_completion_refusal_29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -19971,7 +19971,7 @@ d_tests_arg_completion_refusal_29(
                                          "--completion",
                                          NULL);
 
-    d_tests_arg_completion_called_back(
+    d_internal_completion_called_back(
         _run,
         "the completion option called back with no value",
         c);
@@ -19983,35 +19983,35 @@ d_tests_arg_completion_refusal_29(
 //   constant: the cases of d_tests_arg_completion_refusals.
 static const dj_tests_arg_define_fn REFUSALS_STEPS[] =
 {
-    d_tests_arg_completion_refusal_01,
-    d_tests_arg_completion_refusal_02,
-    d_tests_arg_completion_refusal_03,
-    d_tests_arg_completion_refusal_04,
-    d_tests_arg_completion_refusal_05,
-    d_tests_arg_completion_refusal_06,
-    d_tests_arg_completion_refusal_07,
-    d_tests_arg_completion_refusal_08,
-    d_tests_arg_completion_refusal_09,
-    d_tests_arg_completion_refusal_10,
-    d_tests_arg_completion_refusal_11,
-    d_tests_arg_completion_refusal_12,
-    d_tests_arg_completion_refusal_13,
-    d_tests_arg_completion_refusal_14,
-    d_tests_arg_completion_refusal_15,
-    d_tests_arg_completion_refusal_16,
-    d_tests_arg_completion_refusal_17,
-    d_tests_arg_completion_refusal_18,
-    d_tests_arg_completion_refusal_19,
-    d_tests_arg_completion_refusal_20,
-    d_tests_arg_completion_refusal_21,
-    d_tests_arg_completion_refusal_22,
-    d_tests_arg_completion_refusal_23,
-    d_tests_arg_completion_refusal_24,
-    d_tests_arg_completion_refusal_25,
-    d_tests_arg_completion_refusal_26,
-    d_tests_arg_completion_refusal_27,
-    d_tests_arg_completion_refusal_28,
-    d_tests_arg_completion_refusal_29
+    d_internal_completion_refusal_01,
+    d_internal_completion_refusal_02,
+    d_internal_completion_refusal_03,
+    d_internal_completion_refusal_04,
+    d_internal_completion_refusal_05,
+    d_internal_completion_refusal_06,
+    d_internal_completion_refusal_07,
+    d_internal_completion_refusal_08,
+    d_internal_completion_refusal_09,
+    d_internal_completion_refusal_10,
+    d_internal_completion_refusal_11,
+    d_internal_completion_refusal_12,
+    d_internal_completion_refusal_13,
+    d_internal_completion_refusal_14,
+    d_internal_completion_refusal_15,
+    d_internal_completion_refusal_16,
+    d_internal_completion_refusal_17,
+    d_internal_completion_refusal_18,
+    d_internal_completion_refusal_19,
+    d_internal_completion_refusal_20,
+    d_internal_completion_refusal_21,
+    d_internal_completion_refusal_22,
+    d_internal_completion_refusal_23,
+    d_internal_completion_refusal_24,
+    d_internal_completion_refusal_25,
+    d_internal_completion_refusal_26,
+    d_internal_completion_refusal_27,
+    d_internal_completion_refusal_28,
+    d_internal_completion_refusal_29
 };
 
 // REFUSALS_COUNT
@@ -20047,10 +20047,10 @@ d_tests_arg_completion_refusals(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("REFUSALS",
-                                        REFUSALS_STEPS,
-                                        REFUSALS_COUNT,
-                                        expected);
+    return d_internal_completion_steps("REFUSALS",
+                                       REFUSALS_STEPS,
+                                       REFUSALS_COUNT,
+                                       expected);
 }
 
 
@@ -20065,7 +20065,7 @@ d_tests_arg_completion_refusals(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_01(
+d_internal_completion_program_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20075,11 +20075,11 @@ d_tests_arg_completion_program_01(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "given",
-                                   "tool",
-                                   "tool");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "given",
+                                  "tool",
+                                  "tool");
 
     return;
 }
@@ -20091,7 +20091,7 @@ d_tests_arg_completion_program_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_02(
+d_internal_completion_program_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20101,11 +20101,11 @@ d_tests_arg_completion_program_02(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "from the root",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "from the root",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20117,7 +20117,7 @@ d_tests_arg_completion_program_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_03(
+d_internal_completion_program_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20129,11 +20129,11 @@ d_tests_arg_completion_program_03(
                                       NULL);
     (void)d_arg_command_set_name(_app,
                                  "/usr/local/bin/tool");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "root path",
-                                   "",
-                                   "tool");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "root path",
+                                  "",
+                                  "tool");
 
     return;
 }
@@ -20145,7 +20145,7 @@ d_tests_arg_completion_program_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_04(
+d_internal_completion_program_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20157,11 +20157,11 @@ d_tests_arg_completion_program_04(
                                       NULL);
     (void)d_arg_command_set_name(_app,
                                  "C:\\Tools\\Tool.EXE");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "root backslash",
-                                   "",
-                                   "Tool");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "root backslash",
+                                  "",
+                                  "Tool");
 
     return;
 }
@@ -20173,7 +20173,7 @@ d_tests_arg_completion_program_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_05(
+d_internal_completion_program_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20185,11 +20185,11 @@ d_tests_arg_completion_program_05(
                                       NULL);
     (void)d_arg_command_set_name(_app,
                                  "tool.Exe.exe");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "root .Exe twice",
-                                   "",
-                                   "tool_2eExe");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "root .Exe twice",
+                                  "",
+                                  "tool_2eExe");
 
     return;
 }
@@ -20201,7 +20201,7 @@ d_tests_arg_completion_program_05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_06(
+d_internal_completion_program_06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20213,11 +20213,11 @@ d_tests_arg_completion_program_06(
                                       NULL);
     (void)d_arg_command_set_name(_app,
                                  ".exe");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "root .exe alone",
-                                   "",
-                                   "_2eexe");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "root .exe alone",
+                                  "",
+                                  "_2eexe");
 
     return;
 }
@@ -20229,7 +20229,7 @@ d_tests_arg_completion_program_06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_07(
+d_internal_completion_program_07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20241,11 +20241,11 @@ d_tests_arg_completion_program_07(
                                       NULL);
     (void)d_arg_command_set_name(_app,
                                  "a\\b/c\\d");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "root mixed separators",
-                                   "",
-                                   "d");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "root mixed separators",
+                                  "",
+                                  "d");
 
     return;
 }
@@ -20257,7 +20257,7 @@ d_tests_arg_completion_program_07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_08(
+d_internal_completion_program_08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20267,11 +20267,11 @@ d_tests_arg_completion_program_08(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "given .exe",
-                                   "tool.exe",
-                                   "tool_2eexe");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "given .exe",
+                                  "tool.exe",
+                                  "tool_2eexe");
 
     return;
 }
@@ -20283,7 +20283,7 @@ d_tests_arg_completion_program_08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_09(
+d_internal_completion_program_09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20293,11 +20293,11 @@ d_tests_arg_completion_program_09(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "leading dash",
-                                   "-x",
-                                   "_2dx");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "leading dash",
+                                  "-x",
+                                  "_2dx");
 
     return;
 }
@@ -20309,7 +20309,7 @@ d_tests_arg_completion_program_09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_10(
+d_internal_completion_program_10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20319,11 +20319,11 @@ d_tests_arg_completion_program_10(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "space",
-                                   "two words",
-                                   "two_20words");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "space",
+                                  "two words",
+                                  "two_20words");
 
     return;
 }
@@ -20335,7 +20335,7 @@ d_tests_arg_completion_program_10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_11(
+d_internal_completion_program_11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20345,11 +20345,11 @@ d_tests_arg_completion_program_11(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "leading space",
-                                   " x",
-                                   "_20x");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "leading space",
+                                  " x",
+                                  "_20x");
 
     return;
 }
@@ -20361,7 +20361,7 @@ d_tests_arg_completion_program_11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_12(
+d_internal_completion_program_12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20371,11 +20371,11 @@ d_tests_arg_completion_program_12(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "tab",
-                                   "a\tb",
-                                   "a_09b");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "tab",
+                                  "a\tb",
+                                  "a_09b");
 
     return;
 }
@@ -20387,7 +20387,7 @@ d_tests_arg_completion_program_12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_13(
+d_internal_completion_program_13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20397,11 +20397,11 @@ d_tests_arg_completion_program_13(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "quote",
-                                   "it's",
-                                   "it_27s");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "quote",
+                                  "it's",
+                                  "it_27s");
 
     return;
 }
@@ -20413,7 +20413,7 @@ d_tests_arg_completion_program_13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_14(
+d_internal_completion_program_14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20423,11 +20423,11 @@ d_tests_arg_completion_program_14(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "backslash",
-                                   "a\\b",
-                                   "a_5cb");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "backslash",
+                                  "a\\b",
+                                  "a_5cb");
 
     return;
 }
@@ -20439,7 +20439,7 @@ d_tests_arg_completion_program_14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_15(
+d_internal_completion_program_15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20449,11 +20449,11 @@ d_tests_arg_completion_program_15(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "UTF-8",
-                                   "caf\xc3\xa9",
-                                   "caf_c3_a9");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "UTF-8",
+                                  "caf\xc3\xa9",
+                                  "caf_c3_a9");
 
     return;
 }
@@ -20465,7 +20465,7 @@ d_tests_arg_completion_program_15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_16(
+d_internal_completion_program_16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20475,11 +20475,11 @@ d_tests_arg_completion_program_16(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "astral",
-                                   "\xf0\x9f\x98\x80",
-                                   "_f0_9f_98_80");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "astral",
+                                  "\xf0\x9f\x98\x80",
+                                  "_f0_9f_98_80");
 
     return;
 }
@@ -20491,7 +20491,7 @@ d_tests_arg_completion_program_16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_17(
+d_internal_completion_program_17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20501,11 +20501,11 @@ d_tests_arg_completion_program_17(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "stray byte",
-                                   "x\xffy",
-                                   "x_ffy");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "stray byte",
+                                  "x\xffy",
+                                  "x_ffy");
 
     return;
 }
@@ -20517,7 +20517,7 @@ d_tests_arg_completion_program_17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_18(
+d_internal_completion_program_18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20527,11 +20527,11 @@ d_tests_arg_completion_program_18(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "DEL",
-                                   "a\x7f" "b",
-                                   "a_7fb");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "DEL",
+                                  "a\x7f" "b",
+                                  "a_7fb");
 
     return;
 }
@@ -20543,7 +20543,7 @@ d_tests_arg_completion_program_18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_19(
+d_internal_completion_program_19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20553,11 +20553,11 @@ d_tests_arg_completion_program_19(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "short .exe",
-                                   "ab",
-                                   "ab");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "short .exe",
+                                  "ab",
+                                  "ab");
 
     return;
 }
@@ -20569,7 +20569,7 @@ d_tests_arg_completion_program_19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_program_20(
+d_internal_completion_program_20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20579,11 +20579,11 @@ d_tests_arg_completion_program_20(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "EXE",
-                                   "TOOL.EXE",
-                                   "TOOL_2eEXE");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "EXE",
+                                  "TOOL.EXE",
+                                  "TOOL_2eEXE");
 
     return;
 }
@@ -20592,26 +20592,26 @@ d_tests_arg_completion_program_20(
 //   constant: the cases of d_tests_arg_completion_program_names.
 static const dj_tests_arg_define_fn PROGRAM_NAMES_STEPS[] =
 {
-    d_tests_arg_completion_program_01,
-    d_tests_arg_completion_program_02,
-    d_tests_arg_completion_program_03,
-    d_tests_arg_completion_program_04,
-    d_tests_arg_completion_program_05,
-    d_tests_arg_completion_program_06,
-    d_tests_arg_completion_program_07,
-    d_tests_arg_completion_program_08,
-    d_tests_arg_completion_program_09,
-    d_tests_arg_completion_program_10,
-    d_tests_arg_completion_program_11,
-    d_tests_arg_completion_program_12,
-    d_tests_arg_completion_program_13,
-    d_tests_arg_completion_program_14,
-    d_tests_arg_completion_program_15,
-    d_tests_arg_completion_program_16,
-    d_tests_arg_completion_program_17,
-    d_tests_arg_completion_program_18,
-    d_tests_arg_completion_program_19,
-    d_tests_arg_completion_program_20
+    d_internal_completion_program_01,
+    d_internal_completion_program_02,
+    d_internal_completion_program_03,
+    d_internal_completion_program_04,
+    d_internal_completion_program_05,
+    d_internal_completion_program_06,
+    d_internal_completion_program_07,
+    d_internal_completion_program_08,
+    d_internal_completion_program_09,
+    d_internal_completion_program_10,
+    d_internal_completion_program_11,
+    d_internal_completion_program_12,
+    d_internal_completion_program_13,
+    d_internal_completion_program_14,
+    d_internal_completion_program_15,
+    d_internal_completion_program_16,
+    d_internal_completion_program_17,
+    d_internal_completion_program_18,
+    d_internal_completion_program_19,
+    d_internal_completion_program_20
 };
 
 // PROGRAM_NAMES_COUNT
@@ -20659,10 +20659,10 @@ d_tests_arg_completion_program_names(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("PROGRAM_NAMES",
-                                        PROGRAM_NAMES_STEPS,
-                                        PROGRAM_NAMES_COUNT,
-                                        expected);
+    return d_internal_completion_steps("PROGRAM_NAMES",
+                                       PROGRAM_NAMES_STEPS,
+                                       PROGRAM_NAMES_COUNT,
+                                       expected);
 }
 
 
@@ -20677,18 +20677,18 @@ d_tests_arg_completion_program_names(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_root_01(
+d_internal_completion_root_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_windows_style(_app,
                                     false);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "alone",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "alone",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20700,7 +20700,7 @@ d_tests_arg_completion_root_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_root_02(
+d_internal_completion_root_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20710,11 +20710,11 @@ d_tests_arg_completion_root_02(
     (void)d_arg_command_set_help_flag(_app,
                                       NULL,
                                       NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "no help",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "no help",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20726,7 +20726,7 @@ d_tests_arg_completion_root_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_root_03(
+d_internal_completion_root_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20736,11 +20736,11 @@ d_tests_arg_completion_root_03(
     (void)d_arg_command_set_help_flag(_app,
                                       "-?,--usage,--HELP",
                                       "Show it");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "help renamed",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "help renamed",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20752,7 +20752,7 @@ d_tests_arg_completion_root_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_root_04(
+d_internal_completion_root_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20762,11 +20762,11 @@ d_tests_arg_completion_root_04(
     (void)d_arg_command_set_help_all_flag(_app,
                                           "--help-all",
                                           "Expand all help");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "help-all",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "help-all",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20778,7 +20778,7 @@ d_tests_arg_completion_root_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_root_05(
+d_internal_completion_root_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20788,11 +20788,11 @@ d_tests_arg_completion_root_05(
     (void)d_arg_command_add_flag(_app,
                                  "-x",
                                  "One\nTwo");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "described",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "described",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20801,11 +20801,11 @@ d_tests_arg_completion_root_05(
 //   constant: the cases of d_tests_arg_completion_tree_root.
 static const dj_tests_arg_define_fn TREE_ROOT_STEPS[] =
 {
-    d_tests_arg_completion_root_01,
-    d_tests_arg_completion_root_02,
-    d_tests_arg_completion_root_03,
-    d_tests_arg_completion_root_04,
-    d_tests_arg_completion_root_05
+    d_internal_completion_root_01,
+    d_internal_completion_root_02,
+    d_internal_completion_root_03,
+    d_internal_completion_root_04,
+    d_internal_completion_root_05
 };
 
 // TREE_ROOT_COUNT
@@ -20836,10 +20836,10 @@ d_tests_arg_completion_tree_root(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_ROOT",
-                                        TREE_ROOT_STEPS,
-                                        TREE_ROOT_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_ROOT",
+                                       TREE_ROOT_STEPS,
+                                       TREE_ROOT_COUNT,
+                                       expected);
 }
 
 
@@ -20854,7 +20854,7 @@ d_tests_arg_completion_tree_root(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_options_01(
+d_internal_completion_options_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20879,11 +20879,11 @@ d_tests_arg_completion_options_01(
     (void)d_arg_command_add_flag(_app,
                                  "-z,--zed,-y,--why",
                                  NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "names",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "names",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -20895,7 +20895,7 @@ d_tests_arg_completion_options_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_options_02(
+d_internal_completion_options_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21021,11 +21021,11 @@ d_tests_arg_completion_options_02(
     d_arg_option_set_expected_range(big,
                                     1,
                                     (int)D_ARG_EXPECTED_UNLIMITED - 1);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "counts",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "counts",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21037,7 +21037,7 @@ d_tests_arg_completion_options_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_options_03(
+d_internal_completion_options_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21077,11 +21077,11 @@ d_tests_arg_completion_options_03(
     (void)d_arg_command_add_flag(_app,
                                  "--star*",
                                  "A star");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "odd names",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "odd names",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21090,9 +21090,9 @@ d_tests_arg_completion_options_03(
 //   constant: the cases of d_tests_arg_completion_tree_options.
 static const dj_tests_arg_define_fn TREE_OPTIONS_STEPS[] =
 {
-    d_tests_arg_completion_options_01,
-    d_tests_arg_completion_options_02,
-    d_tests_arg_completion_options_03
+    d_internal_completion_options_01,
+    d_internal_completion_options_02,
+    d_internal_completion_options_03
 };
 
 // TREE_OPTIONS_COUNT
@@ -21126,10 +21126,10 @@ d_tests_arg_completion_tree_options(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_OPTIONS",
-                                        TREE_OPTIONS_STEPS,
-                                        TREE_OPTIONS_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_OPTIONS",
+                                       TREE_OPTIONS_STEPS,
+                                       TREE_OPTIONS_COUNT,
+                                       expected);
 }
 
 
@@ -21144,7 +21144,7 @@ d_tests_arg_completion_tree_options(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_01(
+d_internal_completion_values_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21155,8 +21155,7 @@ d_tests_arg_completion_values_01(
     struct dj_arg_option* const   c1 = d_arg_command_add_option(_app,
                                                                 "--color",
                                                                 "Pick one");
-    const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_1);
+    const struct dj_arg_validator v1 = d_internal_completion_listing(CHOICES_1);
 
     (void)d_arg_option_check(c1,
                              v1,
@@ -21165,15 +21164,13 @@ d_tests_arg_completion_values_01(
     struct dj_arg_option* const   c2 = d_arg_command_add_option(_app,
                                                                 "--shade",
                                                                 "Two lists");
-    const struct dj_arg_validator v2 =
-        d_tests_arg_completion_listing(CHOICES_2);
+    const struct dj_arg_validator v2 = d_internal_completion_listing(CHOICES_2);
 
     (void)d_arg_option_check(c2,
                              v2,
                              NULL);
 
-    const struct dj_arg_validator v3 =
-        d_tests_arg_completion_listing(CHOICES_3);
+    const struct dj_arg_validator v3 = d_internal_completion_listing(CHOICES_3);
 
     (void)d_arg_option_check(c2,
                              v3,
@@ -21183,15 +21180,13 @@ d_tests_arg_completion_values_01(
         d_arg_command_add_option(_app,
                                  "--mixed",
                                  "Transformed first");
-    const struct dj_arg_validator v4 =
-        d_tests_arg_completion_listing(CHOICES_4);
+    const struct dj_arg_validator v4 = d_internal_completion_listing(CHOICES_4);
 
     (void)d_arg_option_check(c3,
                              v4,
                              NULL);
 
-    const struct dj_arg_validator v5 =
-        d_tests_arg_completion_listing(CHOICES_5);
+    const struct dj_arg_validator v5 = d_internal_completion_listing(CHOICES_5);
 
     (void)d_arg_option_transform(c3,
                                  v5,
@@ -21202,7 +21197,7 @@ d_tests_arg_completion_values_01(
         d_arg_command_add_option(_app,
                                  "--off",
                                  "An inactive list");
-    struct dj_arg_validator     v6 = d_tests_arg_completion_listing(CHOICES_6);
+    struct dj_arg_validator     v6 = d_internal_completion_listing(CHOICES_6);
 
     d_arg_validator_set_active(&v6,
                                false);
@@ -21214,7 +21209,7 @@ d_tests_arg_completion_values_01(
         d_arg_command_add_option(_app,
                                  "--later",
                                  "A list for the second value");
-    struct dj_arg_validator     v7 = d_tests_arg_completion_listing(CHOICES_7);
+    struct dj_arg_validator     v7 = d_internal_completion_listing(CHOICES_7);
 
     d_arg_validator_set_application_index(&v7,
                                           1);
@@ -21226,7 +21221,7 @@ d_tests_arg_completion_values_01(
         d_arg_command_add_option(_app,
                                  "--first",
                                  "A list for the first value");
-    struct dj_arg_validator     v8 = d_tests_arg_completion_listing(CHOICES_8);
+    struct dj_arg_validator     v8 = d_internal_completion_listing(CHOICES_8);
 
     d_arg_validator_set_application_index(&v8,
                                           0);
@@ -21238,8 +21233,7 @@ d_tests_arg_completion_values_01(
         d_arg_command_add_option(_app,
                                  "--empty",
                                  "An empty list");
-    const struct dj_arg_validator v9 =
-        d_tests_arg_completion_listing(CHOICES_9);
+    const struct dj_arg_validator v9 = d_internal_completion_listing(CHOICES_9);
 
     (void)d_arg_option_check(c7,
                              v9,
@@ -21250,7 +21244,7 @@ d_tests_arg_completion_values_01(
                                  "--same",
                                  "The same twice");
     const struct dj_arg_validator v10 =
-        d_tests_arg_completion_listing(CHOICES_10);
+        d_internal_completion_listing(CHOICES_10);
 
     (void)d_arg_option_check(c8,
                              v10,
@@ -21261,7 +21255,7 @@ d_tests_arg_completion_values_01(
                                  "--shared",
                                  "A value another lists");
     const struct dj_arg_validator v11 =
-        d_tests_arg_completion_listing(CHOICES_11);
+        d_internal_completion_listing(CHOICES_11);
 
     (void)d_arg_option_check(c9,
                              v11,
@@ -21272,7 +21266,7 @@ d_tests_arg_completion_values_01(
                                "--flag",
                                "A flag with a list");
     const struct dj_arg_validator v12 =
-        d_tests_arg_completion_listing(CHOICES_12);
+        d_internal_completion_listing(CHOICES_12);
 
     (void)d_arg_option_check(f1,
                              v12,
@@ -21283,16 +21277,16 @@ d_tests_arg_completion_values_01(
                                  "--case",
                                  "Values told apart by case");
     const struct dj_arg_validator v13 =
-        d_tests_arg_completion_listing(CHOICES_13);
+        d_internal_completion_listing(CHOICES_13);
 
     (void)d_arg_option_check(e1,
                              v13,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "choices",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "choices",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21304,7 +21298,7 @@ d_tests_arg_completion_values_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_02(
+d_internal_completion_values_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21319,7 +21313,7 @@ d_tests_arg_completion_values_02(
                                                                 "--file",
                                                                 "A path");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
 
     (void)d_arg_option_check(p1,
                              v1,
@@ -21329,7 +21323,7 @@ d_tests_arg_completion_values_02(
                                                                 "--dir",
                                                                 "A directory");
     const struct dj_arg_validator v2 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     (void)d_arg_option_check(p2,
                              v2,
@@ -21339,7 +21333,7 @@ d_tests_arg_completion_values_02(
                                                                 "--num",
                                                                 "A number");
     const struct dj_arg_validator v3 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
 
     (void)d_arg_option_check(p3,
                              v3,
@@ -21350,14 +21344,14 @@ d_tests_arg_completion_values_02(
                                  "--path-number",
                                  "A path, then a number");
     const struct dj_arg_validator v4 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
 
     (void)d_arg_option_check(p4,
                              v4,
                              NULL);
 
     const struct dj_arg_validator v5 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
 
     (void)d_arg_option_check(p4,
                              v5,
@@ -21368,14 +21362,14 @@ d_tests_arg_completion_values_02(
                                  "--path-dir",
                                  "A path, then a directory");
     const struct dj_arg_validator v6 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
 
     (void)d_arg_option_check(p5,
                              v6,
                              NULL);
 
     const struct dj_arg_validator v7 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     (void)d_arg_option_check(p5,
                              v7,
@@ -21396,14 +21390,14 @@ d_tests_arg_completion_values_02(
                                  "--listed-dir",
                                  "A list and a directory");
     const struct dj_arg_validator v9 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     (void)d_arg_option_check(p7,
                              v9,
                              NULL);
 
     const struct dj_arg_validator v10 =
-        d_tests_arg_completion_listing(CHOICES_14);
+        d_internal_completion_listing(CHOICES_14);
 
     (void)d_arg_option_check(p7,
                              v10,
@@ -21414,7 +21408,7 @@ d_tests_arg_completion_values_02(
                                  "--inactive-number",
                                  "An inactive number");
     struct dj_arg_validator     v11 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
 
     d_arg_validator_set_active(&v11,
                                false);
@@ -21427,7 +21421,7 @@ d_tests_arg_completion_values_02(
                                  "--second-dir",
                                  "A directory for the second");
     struct dj_arg_validator     v12 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     d_arg_validator_set_application_index(&v12,
                                           1);
@@ -21440,7 +21434,7 @@ d_tests_arg_completion_values_02(
                                  "--dir-first",
                                  "A directory for the first");
     struct dj_arg_validator     v13 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     d_arg_validator_set_application_index(&v13,
                                           0);
@@ -21453,18 +21447,18 @@ d_tests_arg_completion_values_02(
                                  "--every",
                                  "Every value a directory");
     struct dj_arg_validator     v14 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     d_arg_validator_set_application_index(&v14,
                                           -1);
     (void)d_arg_option_check(p11,
                              v14,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "kinds",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "kinds",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21476,7 +21470,7 @@ d_tests_arg_completion_values_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_03(
+d_internal_completion_values_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21489,9 +21483,9 @@ d_tests_arg_completion_values_03(
                                  "--and",
                                  "A list and a number");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_15);
+        d_internal_completion_listing(CHOICES_15);
     const struct dj_arg_validator v2 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v3 = d_arg_validator_and(v1,
                                                            v2);
 
@@ -21504,9 +21498,8 @@ d_tests_arg_completion_values_03(
                                  "--and-second",
                                  "A directory and a list");
     const struct dj_arg_validator v4 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
-    const struct dj_arg_validator v5 =
-        d_tests_arg_completion_listing(CHOICES_6);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+    const struct dj_arg_validator v5 = d_internal_completion_listing(CHOICES_6);
     const struct dj_arg_validator v6 = d_arg_validator_and(v4,
                                                            v5);
 
@@ -21518,10 +21511,9 @@ d_tests_arg_completion_values_03(
         d_arg_command_add_option(_app,
                                  "--and-empty",
                                  "An empty list first");
-    const struct dj_arg_validator v7 =
-        d_tests_arg_completion_listing(CHOICES_9);
+    const struct dj_arg_validator v7 = d_internal_completion_listing(CHOICES_9);
     const struct dj_arg_validator v8 =
-        d_tests_arg_completion_listing(CHOICES_16);
+        d_internal_completion_listing(CHOICES_16);
     const struct dj_arg_validator v9 = d_arg_validator_and(v7,
                                                            v8);
 
@@ -21534,9 +21526,9 @@ d_tests_arg_completion_values_03(
                                  "--and-kinds",
                                  "A path and a directory");
     const struct dj_arg_validator v10 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
     const struct dj_arg_validator v11 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
     const struct dj_arg_validator v12 = d_arg_validator_and(v10,
                                                             v11);
 
@@ -21549,9 +21541,9 @@ d_tests_arg_completion_values_03(
                                  "--and-number",
                                  "A path and a number");
     const struct dj_arg_validator v13 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
     const struct dj_arg_validator v14 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v15 = d_arg_validator_and(v13,
                                                             v14);
 
@@ -21563,9 +21555,9 @@ d_tests_arg_completion_values_03(
                                                                  "--or",
                                                                  "Two lists");
     const struct dj_arg_validator v16 =
-        d_tests_arg_completion_listing(CHOICES_17);
+        d_internal_completion_listing(CHOICES_17);
     const struct dj_arg_validator v17 =
-        d_tests_arg_completion_listing(CHOICES_18);
+        d_internal_completion_listing(CHOICES_18);
     const struct dj_arg_validator v18 = d_arg_validator_or(v16,
                                                            v17);
 
@@ -21578,9 +21570,9 @@ d_tests_arg_completion_values_03(
                                  "--or-dir",
                                  "A number or a directory");
     const struct dj_arg_validator v19 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v20 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
     const struct dj_arg_validator v21 = d_arg_validator_or(v19,
                                                            v20);
 
@@ -21592,7 +21584,7 @@ d_tests_arg_completion_values_03(
                                                                  "--or-numbers",
                                                                  "Two numbers");
     const struct dj_arg_validator v22 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v23 = d_arg_validator_range_long(0L,
                                                                    1L);
     const struct dj_arg_validator v24 = d_arg_validator_or(v22,
@@ -21607,9 +21599,9 @@ d_tests_arg_completion_values_03(
                                  "--or-paths",
                                  "A file or a directory");
     const struct dj_arg_validator v25 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
     const struct dj_arg_validator v26 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
     const struct dj_arg_validator v27 = d_arg_validator_or(v25,
                                                            v26);
 
@@ -21622,9 +21614,9 @@ d_tests_arg_completion_values_03(
                                  "--or-dirs",
                                  "Two directories");
     const struct dj_arg_validator v28 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
     const struct dj_arg_validator v29 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
     const struct dj_arg_validator v30 = d_arg_validator_or(v28,
                                                            v29);
 
@@ -21637,9 +21629,9 @@ d_tests_arg_completion_values_03(
                                  "--or-second",
                                  "A list second");
     const struct dj_arg_validator v31 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v32 =
-        d_tests_arg_completion_listing(CHOICES_19);
+        d_internal_completion_listing(CHOICES_19);
     const struct dj_arg_validator v33 = d_arg_validator_or(v31,
                                                            v32);
 
@@ -21651,7 +21643,7 @@ d_tests_arg_completion_values_03(
                                                                  "--not",
                                                                  "Not a list");
     const struct dj_arg_validator v34 =
-        d_tests_arg_completion_listing(CHOICES_4);
+        d_internal_completion_listing(CHOICES_4);
     const struct dj_arg_validator v35 = d_arg_validator_not(v34);
 
     (void)d_arg_option_check(n1,
@@ -21663,7 +21655,7 @@ d_tests_arg_completion_values_03(
                                  "--not-number",
                                  "Not a number");
     const struct dj_arg_validator v36 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
     const struct dj_arg_validator v37 = d_arg_validator_not(v36);
 
     (void)d_arg_option_check(n2,
@@ -21674,14 +21666,13 @@ d_tests_arg_completion_values_03(
         d_arg_command_add_option(_app,
                                  "--and-inactive",
                                  "An inactive operand");
-    struct dj_arg_validator     v38 =
-        d_tests_arg_completion_listing(CHOICES_20);
+    struct dj_arg_validator     v38 = d_internal_completion_listing(CHOICES_20);
 
     d_arg_validator_set_active(&v38,
                                false);
 
     const struct dj_arg_validator v39 =
-        d_tests_arg_completion_listing(CHOICES_21);
+        d_internal_completion_listing(CHOICES_21);
     const struct dj_arg_validator v40 = d_arg_validator_and(v38,
                                                             v39);
 
@@ -21693,14 +21684,13 @@ d_tests_arg_completion_values_03(
         d_arg_command_add_option(_app,
                                  "--or-inactive",
                                  "An inactive operand");
-    struct dj_arg_validator     v41 =
-        d_tests_arg_completion_listing(CHOICES_20);
+    struct dj_arg_validator     v41 = d_internal_completion_listing(CHOICES_20);
 
     d_arg_validator_set_active(&v41,
                                false);
 
     const struct dj_arg_validator v42 =
-        d_tests_arg_completion_listing(CHOICES_21);
+        d_internal_completion_listing(CHOICES_21);
     const struct dj_arg_validator v43 = d_arg_validator_or(v41,
                                                            v42);
 
@@ -21712,25 +21702,24 @@ d_tests_arg_completion_values_03(
         d_arg_command_add_option(_app,
                                  "--and-later",
                                  "A composite for the second");
-    struct dj_arg_validator     v44 =
-        d_tests_arg_completion_listing(CHOICES_22);
+    struct dj_arg_validator     v44 = d_internal_completion_listing(CHOICES_22);
 
     d_arg_validator_set_application_index(&v44,
                                           1);
 
     const struct dj_arg_validator v45 =
-        d_tests_arg_completion_listing(CHOICES_23);
+        d_internal_completion_listing(CHOICES_23);
     const struct dj_arg_validator v46 = d_arg_validator_and(v44,
                                                             v45);
 
     (void)d_arg_option_check(i3,
                              v46,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "composites",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "composites",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21742,92 +21731,92 @@ d_tests_arg_completion_values_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_04(
+d_internal_completion_values_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_windows_style(_app,
                                     false);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--int",
-                                       "An int",
-                                       (int)D_ARG_BUILTIN_INT);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--unsigned",
-                                       "An unsigned",
-                                       (int)D_ARG_BUILTIN_UNSIGNED_LONG);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--double",
-                                       "A double",
-                                       (int)D_ARG_BUILTIN_DOUBLE);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--bool",
-                                       "A truth value",
-                                       (int)D_ARG_BUILTIN_BOOL);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--char",
-                                       "A character",
-                                       (int)D_ARG_BUILTIN_CHAR);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--string",
-                                       "A string",
-                                       (int)D_ARG_BUILTIN_STRING);
-    (void)d_tests_arg_completion_bound(_run,
-                                       _app,
-                                       "--text",
-                                       "A text",
-                                       (int)D_ARG_BUILTIN_TEXT);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--int",
+                                      "An int",
+                                      (int)D_ARG_BUILTIN_INT);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--unsigned",
+                                      "An unsigned",
+                                      (int)D_ARG_BUILTIN_UNSIGNED_LONG);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--double",
+                                      "A double",
+                                      (int)D_ARG_BUILTIN_DOUBLE);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--bool",
+                                      "A truth value",
+                                      (int)D_ARG_BUILTIN_BOOL);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--char",
+                                      "A character",
+                                      (int)D_ARG_BUILTIN_CHAR);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--string",
+                                      "A string",
+                                      (int)D_ARG_BUILTIN_STRING);
+    (void)d_internal_completion_bound(_run,
+                                      _app,
+                                      "--text",
+                                      "A text",
+                                      (int)D_ARG_BUILTIN_TEXT);
 
     struct dj_arg_option* const   b1 =
-        d_tests_arg_completion_bound(_run,
-                                     _app,
-                                     "--int-choice",
-                                     "An int from a list",
-                                     (int)D_ARG_BUILTIN_INT);
+        d_internal_completion_bound(_run,
+                                    _app,
+                                    "--int-choice",
+                                    "An int from a list",
+                                    (int)D_ARG_BUILTIN_INT);
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_24);
+        d_internal_completion_listing(CHOICES_24);
 
     (void)d_arg_option_check(b1,
                              v1,
                              NULL);
 
     struct dj_arg_option* const   b2 =
-        d_tests_arg_completion_bound(_run,
-                                     _app,
-                                     "--int-path",
-                                     "An int a path",
-                                     (int)D_ARG_BUILTIN_INT);
+        d_internal_completion_bound(_run,
+                                    _app,
+                                    "--int-path",
+                                    "An int a path",
+                                    (int)D_ARG_BUILTIN_INT);
     const struct dj_arg_validator v2 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_PATH);
+        d_internal_completion_kind(D_ARG_VALIDATOR_PATH);
 
     (void)d_arg_option_check(b2,
                              v2,
                              NULL);
 
     struct dj_arg_option* const   b3 =
-        d_tests_arg_completion_bound(_run,
-                                     _app,
-                                     "--string-number",
-                                     "A string a number",
-                                     (int)D_ARG_BUILTIN_STRING);
+        d_internal_completion_bound(_run,
+                                    _app,
+                                    "--string-number",
+                                    "A string a number",
+                                    (int)D_ARG_BUILTIN_STRING);
     const struct dj_arg_validator v3 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_NUMBER);
+        d_internal_completion_kind(D_ARG_VALIDATOR_NUMBER);
 
     (void)d_arg_option_check(b3,
                              v3,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "types",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "types",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21839,41 +21828,41 @@ d_tests_arg_completion_values_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_05(
+d_internal_completion_values_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_windows_style(_app,
                                     false);
-    (void)d_tests_arg_completion_typed(_run,
-                                       _app,
-                                       "--enum",
-                                       "An enumeration",
-                                       D_ARG_TYPE_FLAG_ENUM);
-    (void)d_tests_arg_completion_typed(
+    (void)d_internal_completion_typed(_run,
+                                      _app,
+                                      "--enum",
+                                      "An enumeration",
+                                      D_ARG_TYPE_FLAG_ENUM);
+    (void)d_internal_completion_typed(
         _run,
         _app,
         "--ints",
         "Integers",
         D_ARG_TYPE_FLAG_CONTAINER | D_ARG_TYPE_FLAG_INTEGER);
-    (void)d_tests_arg_completion_typed(
+    (void)d_internal_completion_typed(
         _run,
         _app,
         "--strings",
         "Strings",
         D_ARG_TYPE_FLAG_CONTAINER | D_ARG_TYPE_FLAG_STRING);
-    (void)d_tests_arg_completion_typed(_run,
-                                       _app,
-                                       "--untyped",
-                                       "No flags",
-                                       0u);
-    (void)d_tests_arg_completion_typed(_run,
-                                       _app,
-                                       "--signed",
-                                       "Signed alone",
-                                       D_ARG_TYPE_FLAG_SIGNED);
-    (void)d_tests_arg_completion_typed(
+    (void)d_internal_completion_typed(_run,
+                                      _app,
+                                      "--untyped",
+                                      "No flags",
+                                      0u);
+    (void)d_internal_completion_typed(_run,
+                                      _app,
+                                      "--signed",
+                                      "Signed alone",
+                                      D_ARG_TYPE_FLAG_SIGNED);
+    (void)d_internal_completion_typed(
         _run,
         _app,
         "--floats",
@@ -21881,22 +21870,22 @@ d_tests_arg_completion_values_05(
         D_ARG_TYPE_FLAG_CONTAINER | D_ARG_TYPE_FLAG_FLOAT);
 
     struct dj_arg_option* const   t1 =
-        d_tests_arg_completion_typed(_run,
-                                     _app,
-                                     "--enum-choice",
-                                     "An enumeration listed",
-                                     D_ARG_TYPE_FLAG_ENUM);
+        d_internal_completion_typed(_run,
+                                    _app,
+                                    "--enum-choice",
+                                    "An enumeration listed",
+                                    D_ARG_TYPE_FLAG_ENUM);
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_25);
+        d_internal_completion_listing(CHOICES_25);
 
     (void)d_arg_option_check(t1,
                              v1,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "own types",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "own types",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21908,7 +21897,7 @@ d_tests_arg_completion_values_05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_values_06(
+d_internal_completion_values_06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -21920,7 +21909,7 @@ d_tests_arg_completion_values_06(
                                                                 "--secret",
                                                                 "Hidden");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_26);
+        d_internal_completion_listing(CHOICES_26);
 
     (void)d_arg_option_check(h1,
                              v1,
@@ -21933,7 +21922,7 @@ d_tests_arg_completion_values_06(
                                  "hidden-pos",
                                  "A hidden positional");
     const struct dj_arg_validator v2 =
-        d_tests_arg_completion_listing(CHOICES_27);
+        d_internal_completion_listing(CHOICES_27);
 
     (void)d_arg_option_check(h2,
                              v2,
@@ -21954,7 +21943,7 @@ d_tests_arg_completion_values_06(
                                  "-s,shown",
                                  "Named and positional, shown");
     const struct dj_arg_validator v3 =
-        d_tests_arg_completion_listing(CHOICES_28);
+        d_internal_completion_listing(CHOICES_28);
 
     (void)d_arg_option_check(h4,
                              v3,
@@ -21965,7 +21954,7 @@ d_tests_arg_completion_values_06(
                                  "last",
                                  "Shown positional");
     const struct dj_arg_validator v4 =
-        d_tests_arg_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
+        d_internal_completion_kind(D_ARG_VALIDATOR_DIRECTORY);
 
     (void)d_arg_option_check(h5,
                              v4,
@@ -21984,11 +21973,11 @@ d_tests_arg_completion_values_06(
 
     (void)d_arg_option_set_group(h7,
                                  "Other");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "hidden",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "hidden",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -21997,12 +21986,12 @@ d_tests_arg_completion_values_06(
 //   constant: the cases of d_tests_arg_completion_tree_values.
 static const dj_tests_arg_define_fn TREE_VALUES_STEPS[] =
 {
-    d_tests_arg_completion_values_01,
-    d_tests_arg_completion_values_02,
-    d_tests_arg_completion_values_03,
-    d_tests_arg_completion_values_04,
-    d_tests_arg_completion_values_05,
-    d_tests_arg_completion_values_06
+    d_internal_completion_values_01,
+    d_internal_completion_values_02,
+    d_internal_completion_values_03,
+    d_internal_completion_values_04,
+    d_internal_completion_values_05,
+    d_internal_completion_values_06
 };
 
 // TREE_VALUES_COUNT
@@ -22045,10 +22034,10 @@ d_tests_arg_completion_tree_values(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_VALUES",
-                                        TREE_VALUES_STEPS,
-                                        TREE_VALUES_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_VALUES",
+                                       TREE_VALUES_STEPS,
+                                       TREE_VALUES_COUNT,
+                                       expected);
 }
 
 
@@ -22063,7 +22052,7 @@ d_tests_arg_completion_tree_values(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_commands_01(
+d_internal_completion_commands_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22114,11 +22103,11 @@ d_tests_arg_completion_commands_01(
     (void)d_arg_command_add_subcommand(h,
                                        "under-hidden",
                                        NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "subcommands",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "subcommands",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22130,7 +22119,7 @@ d_tests_arg_completion_commands_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_commands_02(
+d_internal_completion_commands_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22154,11 +22143,11 @@ d_tests_arg_completion_commands_02(
 
     (void)d_arg_command_add_alias(e,
                                   "yes");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "disabled",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "disabled",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22170,7 +22159,7 @@ d_tests_arg_completion_commands_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_commands_03(
+d_internal_completion_commands_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22257,11 +22246,11 @@ d_tests_arg_completion_commands_03(
     (void)d_arg_command_add_flag(_app,
                                  "--late",
                                  "A root flag after the groups");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "groups",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "groups",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22273,7 +22262,7 @@ d_tests_arg_completion_commands_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_commands_04(
+d_internal_completion_commands_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22322,11 +22311,11 @@ d_tests_arg_completion_commands_04(
     (void)d_arg_command_add_flag(s,
                                  "-z,--zed",
                                  "The subcommand's, found first");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "names listed once",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "names listed once",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22338,7 +22327,7 @@ d_tests_arg_completion_commands_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_commands_05(
+d_internal_completion_commands_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22379,11 +22368,11 @@ d_tests_arg_completion_commands_05(
     (void)d_arg_command_add_flag(a,
                                  "-a",
                                  NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "order",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "order",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22392,11 +22381,11 @@ d_tests_arg_completion_commands_05(
 //   constant: the cases of d_tests_arg_completion_tree_commands.
 static const dj_tests_arg_define_fn TREE_COMMANDS_STEPS[] =
 {
-    d_tests_arg_completion_commands_01,
-    d_tests_arg_completion_commands_02,
-    d_tests_arg_completion_commands_03,
-    d_tests_arg_completion_commands_04,
-    d_tests_arg_completion_commands_05
+    d_internal_completion_commands_01,
+    d_internal_completion_commands_02,
+    d_internal_completion_commands_03,
+    d_internal_completion_commands_04,
+    d_internal_completion_commands_05
 };
 
 // TREE_COMMANDS_COUNT
@@ -22436,10 +22425,10 @@ d_tests_arg_completion_tree_commands(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_COMMANDS",
-                                        TREE_COMMANDS_STEPS,
-                                        TREE_COMMANDS_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_COMMANDS",
+                                       TREE_COMMANDS_STEPS,
+                                       TREE_COMMANDS_COUNT,
+                                       expected);
 }
 
 
@@ -22454,7 +22443,7 @@ d_tests_arg_completion_tree_commands(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_switches_01(
+d_internal_completion_switches_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22581,11 +22570,11 @@ d_tests_arg_completion_switches_01(
     d_arg_command_require_subcommand(s14,
                                      0u,
                                      7u);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "each",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "each",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22597,7 +22586,7 @@ d_tests_arg_completion_switches_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_switches_02(
+d_internal_completion_switches_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22633,11 +22622,11 @@ d_tests_arg_completion_switches_02(
     (void)d_arg_command_add_subcommand(_app,
                                        "z",
                                        "Inherits the prefix");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "inherited",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "inherited",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22646,8 +22635,8 @@ d_tests_arg_completion_switches_02(
 //   constant: the cases of d_tests_arg_completion_tree_switches.
 static const dj_tests_arg_define_fn TREE_SWITCHES_STEPS[] =
 {
-    d_tests_arg_completion_switches_01,
-    d_tests_arg_completion_switches_02
+    d_internal_completion_switches_01,
+    d_internal_completion_switches_02
 };
 
 // TREE_SWITCHES_COUNT
@@ -22680,10 +22669,10 @@ d_tests_arg_completion_tree_switches(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_SWITCHES",
-                                        TREE_SWITCHES_STEPS,
-                                        TREE_SWITCHES_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_SWITCHES",
+                                       TREE_SWITCHES_STEPS,
+                                       TREE_SWITCHES_COUNT,
+                                       expected);
 }
 
 
@@ -22698,7 +22687,7 @@ d_tests_arg_completion_tree_switches(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_positionals_01(
+d_internal_completion_positionals_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22714,7 +22703,7 @@ d_tests_arg_completion_positionals_01(
                                  "first",
                                  "The first option of all");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_15);
+        d_internal_completion_listing(CHOICES_15);
 
     (void)d_arg_option_check(p,
                              v1,
@@ -22725,11 +22714,11 @@ d_tests_arg_completion_positionals_01(
     (void)d_arg_command_add_option(_app,
                                    "second",
                                    "The positional after it");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "first of all",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "first of all",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22741,7 +22730,7 @@ d_tests_arg_completion_positionals_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_positionals_02(
+d_internal_completion_positionals_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22794,11 +22783,11 @@ d_tests_arg_completion_positionals_02(
     (void)d_arg_command_add_subcommand(_app,
                                        "none",
                                        "No positionals");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "slots",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "slots",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22810,7 +22799,7 @@ d_tests_arg_completion_positionals_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_positionals_03(
+d_internal_completion_positionals_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22832,16 +22821,16 @@ d_tests_arg_completion_positionals_03(
                                                                 "three",
                                                                 NULL);
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_29);
+        d_internal_completion_listing(CHOICES_29);
 
     (void)d_arg_option_check(p3,
                              v1,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "hidden",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "hidden",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22853,7 +22842,7 @@ d_tests_arg_completion_positionals_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_positionals_04(
+d_internal_completion_positionals_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22884,11 +22873,11 @@ d_tests_arg_completion_positionals_04(
     d_arg_option_set_expected_range(p3,
                                     1,
                                     (int)D_ARG_EXPECTED_UNLIMITED);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "extra",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "extra",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22897,10 +22886,10 @@ d_tests_arg_completion_positionals_04(
 //   constant: the cases of d_tests_arg_completion_tree_positionals.
 static const dj_tests_arg_define_fn TREE_POSITIONALS_STEPS[] =
 {
-    d_tests_arg_completion_positionals_01,
-    d_tests_arg_completion_positionals_02,
-    d_tests_arg_completion_positionals_03,
-    d_tests_arg_completion_positionals_04
+    d_internal_completion_positionals_01,
+    d_internal_completion_positionals_02,
+    d_internal_completion_positionals_03,
+    d_internal_completion_positionals_04
 };
 
 // TREE_POSITIONALS_COUNT
@@ -22931,10 +22920,10 @@ d_tests_arg_completion_tree_positionals(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_POSITIONALS",
-                                        TREE_POSITIONALS_STEPS,
-                                        TREE_POSITIONALS_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_POSITIONALS",
+                                       TREE_POSITIONALS_STEPS,
+                                       TREE_POSITIONALS_COUNT,
+                                       expected);
 }
 
 
@@ -22949,7 +22938,7 @@ d_tests_arg_completion_tree_positionals(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_quoting_01(
+d_internal_completion_quoting_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22962,16 +22951,16 @@ d_tests_arg_completion_quoting_01(
                                  "--pick",
                                  "Text to quote");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_30);
+        d_internal_completion_listing(CHOICES_30);
 
     (void)d_arg_option_check(q,
                              v1,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "choices",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "choices",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -22983,7 +22972,7 @@ d_tests_arg_completion_quoting_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_quoting_02(
+d_internal_completion_quoting_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -22996,16 +22985,16 @@ d_tests_arg_completion_quoting_02(
                                  "--pick",
                                  "Bytes past ASCII");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_31);
+        d_internal_completion_listing(CHOICES_31);
 
     (void)d_arg_option_check(q,
                              v1,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "bytes",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "bytes",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -23017,7 +23006,7 @@ d_tests_arg_completion_quoting_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_quoting_03(
+d_internal_completion_quoting_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23064,11 +23053,11 @@ d_tests_arg_completion_quoting_03(
     (void)d_arg_command_add_subcommand(_app,
                                        "del\x7f",
                                        "A delete in a name");
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "descriptions",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "descriptions",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -23077,9 +23066,9 @@ d_tests_arg_completion_quoting_03(
 //   constant: the cases of d_tests_arg_completion_tree_quoting.
 static const dj_tests_arg_define_fn TREE_QUOTING_STEPS[] =
 {
-    d_tests_arg_completion_quoting_01,
-    d_tests_arg_completion_quoting_02,
-    d_tests_arg_completion_quoting_03
+    d_internal_completion_quoting_01,
+    d_internal_completion_quoting_02,
+    d_internal_completion_quoting_03
 };
 
 // TREE_QUOTING_COUNT
@@ -23113,10 +23102,10 @@ d_tests_arg_completion_tree_quoting(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_QUOTING",
-                                        TREE_QUOTING_STEPS,
-                                        TREE_QUOTING_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_QUOTING",
+                                       TREE_QUOTING_STEPS,
+                                       TREE_QUOTING_COUNT,
+                                       expected);
 }
 
 
@@ -23133,7 +23122,7 @@ d_tests_arg_completion_tree_quoting(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_member_01(
+d_internal_completion_member_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23195,18 +23184,18 @@ d_tests_arg_completion_member_01(
                              NULL);
 
     const struct dj_arg_validator v5 =
-        d_tests_arg_completion_listing(CHOICES_32);
+        d_internal_completion_listing(CHOICES_32);
 
     (void)d_arg_option_check(m4,
                              v5,
                              NULL);
 
     struct dj_arg_option* const   m5 =
-        d_tests_arg_completion_bound(_run,
-                                     _app,
-                                     "--number",
-                                     "A set of numbers",
-                                     (int)D_ARG_BUILTIN_INT);
+        d_internal_completion_bound(_run,
+                                    _app,
+                                    "--number",
+                                    "A set of numbers",
+                                    (int)D_ARG_BUILTIN_INT);
     const struct dj_arg_validator v6 = d_arg_validator_is_member(NULL,
                                                                  MEMBERS_3,
                                                                  2u,
@@ -23228,11 +23217,11 @@ d_tests_arg_completion_member_01(
     (void)d_arg_option_check(m6,
                              v7,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "sets",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "sets",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -23241,7 +23230,7 @@ d_tests_arg_completion_member_01(
 //   constant: the cases of d_tests_arg_completion_tree_member.
 static const dj_tests_arg_define_fn TREE_MEMBER_STEPS[] =
 {
-    d_tests_arg_completion_member_01
+    d_internal_completion_member_01
 };
 
 // TREE_MEMBER_COUNT
@@ -23269,10 +23258,10 @@ d_tests_arg_completion_tree_member(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_MEMBER",
-                                        TREE_MEMBER_STEPS,
-                                        TREE_MEMBER_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_MEMBER",
+                                       TREE_MEMBER_STEPS,
+                                       TREE_MEMBER_COUNT,
+                                       expected);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
@@ -23291,7 +23280,7 @@ d_tests_arg_completion_tree_member(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_path_01(
+d_internal_completion_path_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23374,11 +23363,11 @@ d_tests_arg_completion_path_01(
     (void)d_arg_option_check(p7,
                              v11,
                              NULL);
-    d_tests_arg_completion_scripts(_run,
-                                   _app,
-                                   "paths",
-                                   "",
-                                   "prog");
+    d_internal_completion_scripts(_run,
+                                  _app,
+                                  "paths",
+                                  "",
+                                  "prog");
 
     return;
 }
@@ -23387,7 +23376,7 @@ d_tests_arg_completion_path_01(
 //   constant: the cases of d_tests_arg_completion_tree_path.
 static const dj_tests_arg_define_fn TREE_PATH_STEPS[] =
 {
-    d_tests_arg_completion_path_01
+    d_internal_completion_path_01
 };
 
 // TREE_PATH_COUNT
@@ -23415,10 +23404,10 @@ d_tests_arg_completion_tree_path(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("TREE_PATH",
-                                        TREE_PATH_STEPS,
-                                        TREE_PATH_COUNT,
-                                        expected);
+    return d_internal_completion_steps("TREE_PATH",
+                                       TREE_PATH_STEPS,
+                                       TREE_PATH_COUNT,
+                                       expected);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
@@ -23435,7 +23424,7 @@ d_tests_arg_completion_tree_path(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_01(
+d_internal_completion_flag_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23445,11 +23434,11 @@ d_tests_arg_completion_flag_01(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "bash",
-                                 NULL,
-                                 "--completion bash",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "bash",
+                                NULL,
+                                "--completion bash",
+                                "prog");
 
     return;
 }
@@ -23461,7 +23450,7 @@ d_tests_arg_completion_flag_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_02(
+d_internal_completion_flag_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23471,11 +23460,11 @@ d_tests_arg_completion_flag_02(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "zsh",
-                                 NULL,
-                                 "--completion zsh",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "zsh",
+                                NULL,
+                                "--completion zsh",
+                                "prog");
 
     return;
 }
@@ -23487,7 +23476,7 @@ d_tests_arg_completion_flag_02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_03(
+d_internal_completion_flag_03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23497,11 +23486,11 @@ d_tests_arg_completion_flag_03(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "fish",
-                                 NULL,
-                                 "--completion fish",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "fish",
+                                NULL,
+                                "--completion fish",
+                                "prog");
 
     return;
 }
@@ -23513,7 +23502,7 @@ d_tests_arg_completion_flag_03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_04(
+d_internal_completion_flag_04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23523,11 +23512,11 @@ d_tests_arg_completion_flag_04(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "powershell",
-                                 NULL,
-                                 "--completion powershell",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "powershell",
+                                NULL,
+                                "--completion powershell",
+                                "prog");
 
     return;
 }
@@ -23539,7 +23528,7 @@ d_tests_arg_completion_flag_04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_05(
+d_internal_completion_flag_05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23549,11 +23538,11 @@ d_tests_arg_completion_flag_05(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "pwsh",
-                                 NULL,
-                                 "--completion pwsh",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "pwsh",
+                                NULL,
+                                "--completion pwsh",
+                                "prog");
 
     return;
 }
@@ -23565,7 +23554,7 @@ d_tests_arg_completion_flag_05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_06(
+d_internal_completion_flag_06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23575,16 +23564,16 @@ d_tests_arg_completion_flag_06(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "any case",
-                                 NULL,
-                                 "--completion BaSh",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "any case",
-                                 NULL,
-                                 "--completion PWSH",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "any case",
+                                NULL,
+                                "--completion BaSh",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "any case",
+                                NULL,
+                                "--completion PWSH",
+                                "prog");
 
     return;
 }
@@ -23596,7 +23585,7 @@ d_tests_arg_completion_flag_06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_07(
+d_internal_completion_flag_07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23606,11 +23595,11 @@ d_tests_arg_completion_flag_07(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "after =",
-                                 NULL,
-                                 "--completion=zsh",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "after =",
+                                NULL,
+                                "--completion=zsh",
+                                "prog");
 
     return;
 }
@@ -23622,7 +23611,7 @@ d_tests_arg_completion_flag_07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_08(
+d_internal_completion_flag_08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23632,21 +23621,21 @@ d_tests_arg_completion_flag_08(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "the program from argv[0]",
-                                 "/opt/bin/Tool.EXE",
-                                 "--completion fish",
-                                 "Tool");
-    d_tests_arg_completion_parse(_run,
-                                 "the program from argv[0]",
-                                 "tool",
-                                 "--completion bash",
-                                 "tool");
-    d_tests_arg_completion_parse(_run,
-                                 "the program from argv[0]",
-                                 "C:\\bin\\x.exe",
-                                 "--completion powershell",
-                                 "x");
+    d_internal_completion_parse(_run,
+                                "the program from argv[0]",
+                                "/opt/bin/Tool.EXE",
+                                "--completion fish",
+                                "Tool");
+    d_internal_completion_parse(_run,
+                                "the program from argv[0]",
+                                "tool",
+                                "--completion bash",
+                                "tool");
+    d_internal_completion_parse(_run,
+                                "the program from argv[0]",
+                                "C:\\bin\\x.exe",
+                                "--completion powershell",
+                                "x");
 
     return;
 }
@@ -23658,7 +23647,7 @@ d_tests_arg_completion_flag_08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_09(
+d_internal_completion_flag_09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23668,16 +23657,16 @@ d_tests_arg_completion_flag_09(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "the program after a parse without one",
-                                 "first",
-                                 "--completion bash",
-                                 "first");
-    d_tests_arg_completion_parse(_run,
-                                 "the program after a parse without one",
-                                 NULL,
-                                 "--completion bash",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "the program after a parse without one",
+                                "first",
+                                "--completion bash",
+                                "first");
+    d_internal_completion_parse(_run,
+                                "the program after a parse without one",
+                                NULL,
+                                "--completion bash",
+                                "prog");
 
     return;
 }
@@ -23689,7 +23678,7 @@ d_tests_arg_completion_flag_09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_10(
+d_internal_completion_flag_10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23699,16 +23688,16 @@ d_tests_arg_completion_flag_10(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "a shell that is none",
-                                 NULL,
-                                 "--completion tcsh",
-                                 "");
-    d_tests_arg_completion_parse(_run,
-                                 "a shell that is none",
-                                 NULL,
-                                 "--completion ",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "a shell that is none",
+                                NULL,
+                                "--completion tcsh",
+                                "");
+    d_internal_completion_parse(_run,
+                                "a shell that is none",
+                                NULL,
+                                "--completion ",
+                                "");
 
     return;
 }
@@ -23720,7 +23709,7 @@ d_tests_arg_completion_flag_10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_11(
+d_internal_completion_flag_11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23730,16 +23719,16 @@ d_tests_arg_completion_flag_11(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "no shell",
-                                 NULL,
-                                 "--completion",
-                                 "");
-    d_tests_arg_completion_parse(_run,
-                                 "no shell",
-                                 NULL,
-                                 "--completion=",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "no shell",
+                                NULL,
+                                "--completion",
+                                "");
+    d_internal_completion_parse(_run,
+                                "no shell",
+                                NULL,
+                                "--completion=",
+                                "");
 
     return;
 }
@@ -23751,7 +23740,7 @@ d_tests_arg_completion_flag_11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_12(
+d_internal_completion_flag_12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23761,11 +23750,11 @@ d_tests_arg_completion_flag_12(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "two shells",
-                                 NULL,
-                                 "--completion bash --completion zsh",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "two shells",
+                                NULL,
+                                "--completion bash --completion zsh",
+                                "");
 
     return;
 }
@@ -23777,7 +23766,7 @@ d_tests_arg_completion_flag_12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_13(
+d_internal_completion_flag_13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23787,16 +23776,16 @@ d_tests_arg_completion_flag_13(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "help wins",
-                                 NULL,
-                                 "--completion bash --help",
-                                 "");
-    d_tests_arg_completion_parse(_run,
-                                 "help wins",
-                                 NULL,
-                                 "-h --completion zsh",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "help wins",
+                                NULL,
+                                "--completion bash --help",
+                                "");
+    d_internal_completion_parse(_run,
+                                "help wins",
+                                NULL,
+                                "-h --completion zsh",
+                                "");
 
     return;
 }
@@ -23808,7 +23797,7 @@ d_tests_arg_completion_flag_13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_14(
+d_internal_completion_flag_14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23822,16 +23811,16 @@ d_tests_arg_completion_flag_14(
                                          "-V",
                                          "1.2",
                                          NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "version wins",
-                                 NULL,
-                                 "--completion fish -V",
-                                 "");
-    d_tests_arg_completion_parse(_run,
-                                 "version wins",
-                                 NULL,
-                                 "-V --completion fish",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "version wins",
+                                NULL,
+                                "--completion fish -V",
+                                "");
+    d_internal_completion_parse(_run,
+                                "version wins",
+                                NULL,
+                                "-V --completion fish",
+                                "");
 
     return;
 }
@@ -23843,7 +23832,7 @@ d_tests_arg_completion_flag_14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_15(
+d_internal_completion_flag_15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23894,16 +23883,16 @@ d_tests_arg_completion_flag_15(
     (void)d_arg_command_add_subcommand(_app,
                                        "sub",
                                        NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "before the requirements",
-                                 NULL,
-                                 "-a -x -y --completion bash",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "before the requirements",
-                                 NULL,
-                                 "-a -x -y",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "before the requirements",
+                                NULL,
+                                "-a -x -y --completion bash",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "before the requirements",
+                                NULL,
+                                "-a -x -y",
+                                "");
 
     return;
 }
@@ -23915,7 +23904,7 @@ d_tests_arg_completion_flag_15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_16(
+d_internal_completion_flag_16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23927,20 +23916,20 @@ d_tests_arg_completion_flag_16(
                                            NULL);
     (void)d_arg_command_add_option_callback(_app,
                                             "--noted",
-                                            d_tests_arg_completion_noted,
+                                            d_internal_completion_noted,
                                             _run,
                                             NULL,
                                             NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "before other callbacks",
-                                 NULL,
-                                 "--noted v --completion zsh",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "before other callbacks",
-                                 NULL,
-                                 "--noted v",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "before other callbacks",
+                                NULL,
+                                "--noted v --completion zsh",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "before other callbacks",
+                                NULL,
+                                "--noted v",
+                                "");
 
     return;
 }
@@ -23952,7 +23941,7 @@ d_tests_arg_completion_flag_16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_17(
+d_internal_completion_flag_17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23970,11 +23959,11 @@ d_tests_arg_completion_flag_17(
 
     d_arg_command_set_fallthrough(s,
                                   true);
-    d_tests_arg_completion_parse(_run,
-                                 "from a subcommand falling through",
-                                 NULL,
-                                 "sub --completion bash",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "from a subcommand falling through",
+                                NULL,
+                                "sub --completion bash",
+                                "prog");
 
     return;
 }
@@ -23986,7 +23975,7 @@ d_tests_arg_completion_flag_17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_18(
+d_internal_completion_flag_18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -23999,11 +23988,11 @@ d_tests_arg_completion_flag_18(
     (void)d_arg_command_add_subcommand(_app,
                                        "sub",
                                        "A subcommand");
-    d_tests_arg_completion_parse(_run,
-                                 "from a subcommand not falling through",
-                                 NULL,
-                                 "sub --completion bash",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "from a subcommand not falling through",
+                                NULL,
+                                "sub --completion bash",
+                                "");
 
     return;
 }
@@ -24015,7 +24004,7 @@ d_tests_arg_completion_flag_18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_19(
+d_internal_completion_flag_19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24025,16 +24014,16 @@ d_tests_arg_completion_flag_19(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "-c,--complete",
                                            "Write a script");
-    d_tests_arg_completion_parse(_run,
-                                 "renamed",
-                                 NULL,
-                                 "-c fish",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "renamed",
-                                 NULL,
-                                 "--complete=powershell",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "renamed",
+                                NULL,
+                                "-c fish",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "renamed",
+                                NULL,
+                                "--complete=powershell",
+                                "prog");
 
     return;
 }
@@ -24046,7 +24035,7 @@ d_tests_arg_completion_flag_19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_20(
+d_internal_completion_flag_20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24059,16 +24048,16 @@ d_tests_arg_completion_flag_20(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--script",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "replaced",
-                                 NULL,
-                                 "--script zsh",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "replaced",
-                                 NULL,
-                                 "--completion zsh",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "replaced",
+                                NULL,
+                                "--script zsh",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "replaced",
+                                NULL,
+                                "--completion zsh",
+                                "");
 
     return;
 }
@@ -24080,7 +24069,7 @@ d_tests_arg_completion_flag_20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_21(
+d_internal_completion_flag_21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24093,11 +24082,11 @@ d_tests_arg_completion_flag_21(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            NULL,
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "removed",
-                                 NULL,
-                                 "--completion bash",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "removed",
+                                NULL,
+                                "--completion bash",
+                                "");
 
     return;
 }
@@ -24109,7 +24098,7 @@ d_tests_arg_completion_flag_21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_22(
+d_internal_completion_flag_22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24122,11 +24111,11 @@ d_tests_arg_completion_flag_22(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "removed by an empty name",
-                                 NULL,
-                                 "--completion bash",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "removed by an empty name",
+                                NULL,
+                                "--completion bash",
+                                "");
 
     return;
 }
@@ -24138,7 +24127,7 @@ d_tests_arg_completion_flag_22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_23(
+d_internal_completion_flag_23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24162,11 +24151,11 @@ d_tests_arg_completion_flag_23(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--again",
                                            "Again");
-    d_tests_arg_completion_parse(_run,
-                                 "moved into a group, then replaced",
-                                 NULL,
-                                 "--again bash",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "moved into a group, then replaced",
+                                NULL,
+                                "--again bash",
+                                "prog");
 
     return;
 }
@@ -24178,7 +24167,7 @@ d_tests_arg_completion_flag_23(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_24(
+d_internal_completion_flag_24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24196,11 +24185,11 @@ d_tests_arg_completion_flag_24(
 
     (void)d_arg_command_group_add_option(g,
                                          c);
-    d_tests_arg_completion_parse(_run,
-                                 "moved into a group",
-                                 NULL,
-                                 "--completion fish",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "moved into a group",
+                                NULL,
+                                "--completion fish",
+                                "prog");
 
     return;
 }
@@ -24212,7 +24201,7 @@ d_tests_arg_completion_flag_24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_25(
+d_internal_completion_flag_25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24222,11 +24211,11 @@ d_tests_arg_completion_flag_25(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "-bad name",
                                            NULL);
-    d_tests_arg_completion_parse(_run,
-                                 "names refused",
-                                 NULL,
-                                 "",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "names refused",
+                                NULL,
+                                "",
+                                "");
 
     return;
 }
@@ -24238,7 +24227,7 @@ d_tests_arg_completion_flag_25(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_26(
+d_internal_completion_flag_26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24250,7 +24239,7 @@ d_tests_arg_completion_flag_26(
                                                                 "--color",
                                                                 "A color");
     const struct dj_arg_validator v1 =
-        d_tests_arg_completion_listing(CHOICES_33);
+        d_internal_completion_listing(CHOICES_33);
 
     (void)d_arg_option_check(c,
                              v1,
@@ -24261,11 +24250,11 @@ d_tests_arg_completion_flag_26(
     (void)d_arg_command_add_subcommand(_app,
                                        "run",
                                        "Run it");
-    d_tests_arg_completion_parse(_run,
-                                 "among other options",
-                                 NULL,
-                                 "--color red --completion zsh",
-                                 "prog");
+    d_internal_completion_parse(_run,
+                                "among other options",
+                                NULL,
+                                "--color red --completion zsh",
+                                "prog");
 
     return;
 }
@@ -24274,32 +24263,32 @@ d_tests_arg_completion_flag_26(
 //   constant: the cases of d_tests_arg_completion_flag.
 static const dj_tests_arg_define_fn FLAG_STEPS[] =
 {
-    d_tests_arg_completion_flag_01,
-    d_tests_arg_completion_flag_02,
-    d_tests_arg_completion_flag_03,
-    d_tests_arg_completion_flag_04,
-    d_tests_arg_completion_flag_05,
-    d_tests_arg_completion_flag_06,
-    d_tests_arg_completion_flag_07,
-    d_tests_arg_completion_flag_08,
-    d_tests_arg_completion_flag_09,
-    d_tests_arg_completion_flag_10,
-    d_tests_arg_completion_flag_11,
-    d_tests_arg_completion_flag_12,
-    d_tests_arg_completion_flag_13,
-    d_tests_arg_completion_flag_14,
-    d_tests_arg_completion_flag_15,
-    d_tests_arg_completion_flag_16,
-    d_tests_arg_completion_flag_17,
-    d_tests_arg_completion_flag_18,
-    d_tests_arg_completion_flag_19,
-    d_tests_arg_completion_flag_20,
-    d_tests_arg_completion_flag_21,
-    d_tests_arg_completion_flag_22,
-    d_tests_arg_completion_flag_23,
-    d_tests_arg_completion_flag_24,
-    d_tests_arg_completion_flag_25,
-    d_tests_arg_completion_flag_26
+    d_internal_completion_flag_01,
+    d_internal_completion_flag_02,
+    d_internal_completion_flag_03,
+    d_internal_completion_flag_04,
+    d_internal_completion_flag_05,
+    d_internal_completion_flag_06,
+    d_internal_completion_flag_07,
+    d_internal_completion_flag_08,
+    d_internal_completion_flag_09,
+    d_internal_completion_flag_10,
+    d_internal_completion_flag_11,
+    d_internal_completion_flag_12,
+    d_internal_completion_flag_13,
+    d_internal_completion_flag_14,
+    d_internal_completion_flag_15,
+    d_internal_completion_flag_16,
+    d_internal_completion_flag_17,
+    d_internal_completion_flag_18,
+    d_internal_completion_flag_19,
+    d_internal_completion_flag_20,
+    d_internal_completion_flag_21,
+    d_internal_completion_flag_22,
+    d_internal_completion_flag_23,
+    d_internal_completion_flag_24,
+    d_internal_completion_flag_25,
+    d_internal_completion_flag_26
 };
 
 // FLAG_COUNT
@@ -24338,10 +24327,10 @@ d_tests_arg_completion_flag(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("FLAG",
-                                        FLAG_STEPS,
-                                        FLAG_COUNT,
-                                        expected);
+    return d_internal_completion_steps("FLAG",
+                                       FLAG_STEPS,
+                                       FLAG_COUNT,
+                                       expected);
 }
 
 
@@ -24358,7 +24347,7 @@ d_tests_arg_completion_flag(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_config_01(
+d_internal_completion_flag_config_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24373,16 +24362,16 @@ d_tests_arg_completion_flag_config_01(
                                    "missing.ini",
                                    NULL,
                                    true);
-    d_tests_arg_completion_parse(_run,
-                                 "a configuration file not read",
-                                 NULL,
-                                 "--completion bash",
-                                 "prog");
-    d_tests_arg_completion_parse(_run,
-                                 "a configuration file not read",
-                                 NULL,
-                                 "",
-                                 "");
+    d_internal_completion_parse(_run,
+                                "a configuration file not read",
+                                NULL,
+                                "--completion bash",
+                                "prog");
+    d_internal_completion_parse(_run,
+                                "a configuration file not read",
+                                NULL,
+                                "",
+                                "");
 
     return;
 }
@@ -24394,7 +24383,7 @@ d_tests_arg_completion_flag_config_01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_config_02(
+d_internal_completion_flag_config_02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24404,9 +24393,9 @@ d_tests_arg_completion_flag_config_02(
     (void)d_arg_parser_set_completion_flag(&_run->parser,
                                            "--completion",
                                            NULL);
-    d_tests_arg_completion_parse_config(_run,
-                                        "not configurable",
-                                        "completion=bash\n");
+    d_internal_completion_parse_config(_run,
+                                       "not configurable",
+                                       "completion=bash\n");
 
     return;
 }
@@ -24415,8 +24404,8 @@ d_tests_arg_completion_flag_config_02(
 //   constant: the cases of d_tests_arg_completion_flag_config.
 static const dj_tests_arg_define_fn FLAG_CONFIG_STEPS[] =
 {
-    d_tests_arg_completion_flag_config_01,
-    d_tests_arg_completion_flag_config_02
+    d_internal_completion_flag_config_01,
+    d_internal_completion_flag_config_02
 };
 
 // FLAG_CONFIG_COUNT
@@ -24442,10 +24431,10 @@ d_tests_arg_completion_flag_config(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("FLAG_CONFIG",
-                                        FLAG_CONFIG_STEPS,
-                                        FLAG_CONFIG_COUNT,
-                                        expected);
+    return d_internal_completion_steps("FLAG_CONFIG",
+                                       FLAG_CONFIG_STEPS,
+                                       FLAG_CONFIG_COUNT,
+                                       expected);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -24464,7 +24453,7 @@ d_tests_arg_completion_flag_config(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_completion_flag_environment_01(
+d_internal_completion_flag_environment_01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -24483,22 +24472,22 @@ d_tests_arg_completion_flag_environment_01(
                                     "DJ_TESTS_ARG_COMPLETION_LEVEL");
     (void)d_tests_arg_setenv("DJ_TESTS_ARG_COMPLETION_LEVEL",
                              "5");
-    d_tests_arg_completion_parse(_run,
-                                 "the environment not read",
-                                 NULL,
-                                 "--completion bash",
-                                 "prog");
-    d_tests_arg_completion_given(_run,
-                                 "l",
-                                 l);
-    d_tests_arg_completion_parse(_run,
-                                 "the environment not read",
-                                 NULL,
-                                 "",
-                                 "");
-    d_tests_arg_completion_given(_run,
-                                 "l",
-                                 l);
+    d_internal_completion_parse(_run,
+                                "the environment not read",
+                                NULL,
+                                "--completion bash",
+                                "prog");
+    d_internal_completion_given(_run,
+                                "l",
+                                l);
+    d_internal_completion_parse(_run,
+                                "the environment not read",
+                                NULL,
+                                "",
+                                "");
+    d_internal_completion_given(_run,
+                                "l",
+                                l);
     (void)d_tests_arg_setenv("DJ_TESTS_ARG_COMPLETION_LEVEL",
                              NULL);
 
@@ -24509,7 +24498,7 @@ d_tests_arg_completion_flag_environment_01(
 //   constant: the cases of d_tests_arg_completion_flag_environment.
 static const dj_tests_arg_define_fn FLAG_ENVIRONMENT_STEPS[] =
 {
-    d_tests_arg_completion_flag_environment_01
+    d_internal_completion_flag_environment_01
 };
 
 // FLAG_ENVIRONMENT_COUNT
@@ -24534,10 +24523,10 @@ d_tests_arg_completion_flag_environment(void)
         NULL
     };
 
-    return d_tests_arg_completion_steps("FLAG_ENVIRONMENT",
-                                        FLAG_ENVIRONMENT_STEPS,
-                                        FLAG_ENVIRONMENT_COUNT,
-                                        expected);
+    return d_internal_completion_steps("FLAG_ENVIRONMENT",
+                                       FLAG_ENVIRONMENT_STEPS,
+                                       FLAG_ENVIRONMENT_COUNT,
+                                       expected);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_ENVIRONMENT

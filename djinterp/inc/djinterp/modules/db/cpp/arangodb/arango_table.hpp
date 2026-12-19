@@ -2,7 +2,7 @@
 * djinterp [db]                                                 arango_table.hpp
 *
 * djinterp ArangoDB table module:
-*   ArangoDB-specific database_table subclass providing a tabular
+*   ArangoDB-specific DDatabaseTable subclass providing a tabular
 * projection over an ArangoDB collection. ArangoDB is a multi-model
 * database (document, key/value, graph), and this module treats the
 * collection as the table analogue:
@@ -17,7 +17,7 @@
 *   - edge-collection awareness: when collection_kind is edge, _from and
 *     _to are preserved and exposed as first-class columns
 *
-*   Vendor features beyond the generic database_table base:
+*   Vendor features beyond the generic DDatabaseTable base:
 *   - document / edge collection kind distinction
 *   - AQL binding and custom AQL refresh
 *   - wait-for-sync and synchronous-replication hints on commit
@@ -26,10 +26,10 @@
 *   - return-new / return-old flags on commit-generated writes
 *
 *   LAYER DIAGRAM:
-*     arango_table<Config>
-*       -> database_table<arango_connection, value, Config>
+*     DArangoTable<Config>
+*       -> DDatabaseTable<DArangoConnection, value, Config>
 *
-*   NOTE: this header forward-declares arango_connection. The concrete
+*   NOTE: this header forward-declares DArangoConnection. The concrete
 * class definition lives in arangodb.hpp. Include arangodb.hpp before
 * constructing instances.
 *
@@ -40,14 +40,14 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/arangodb/arango_table.hpp"
 *     using namespace djinterp::db;
-*     arangodb::arango_table<> people(connection, "people");
+*     arangodb::DArangoTable<> people(connection, "people");
 *
-*   A preview: the class compiles over arango_connection, a preview whose
+*   A preview: the class compiles over DArangoConnection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
 * -------
-*   database_table's own, and the collection's system columns: _key, _id and
+*   DDatabaseTable's own, and the collection's system columns: _key, _id and
 * _rev.
 *
 * CONFIGURATION
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ARANGODB_ARANGO_TABLE_HPP
@@ -73,9 +73,9 @@
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "./arangodb.hpp"                // arango_connection
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
+#include "./arangodb.hpp"                // DArangoConnection
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
 
 
 NS_DJINTERP
@@ -86,38 +86,41 @@ namespace arangodb {
     // I.   ARANGODB COLLECTION KIND
     // =========================================================================
 
-    // arango_collection_kind
+    // DArangoCollectionKind
     //   enumeration: distinguishes document collections (vertices /
     // plain documents) from edge collections (graph edges with _from
     // and _to system attributes).
-    enum class arango_collection_kind
+    enum class DArangoCollectionKind
     {
         document,
         edge
     };
 
+    // old name, until 0.9.0-rc.1
+    using arango_collection_kind = DArangoCollectionKind;
+
     // =========================================================================
     // II.  ARANGO TABLE
     // =========================================================================
 
-    // arango_connection
+    // DArangoConnection
     //   class: forward declaration of the ArangoDB connection
     // implementation. Defined in arangodb.hpp.
-    class arango_connection;
+    class DArangoConnection;
 
-    // arango_table
+    // DArangoTable
     //   class: ArangoDB-collection-backed database table. Supports
     // both document and edge collections, with AQL-backed refresh and
     // graph-aware edge handling.
     template<typename Config = void>
-    class arango_table
-        : public database_table<arango_connection,
-                                value,
+    class DArangoTable
+        : public DDatabaseTable<DArangoConnection,
+                                DValue,
                                 Config>
     {
     private:
-        using base_type = database_table<arango_connection,
-                                         value,
+        using base_type = DDatabaseTable<DArangoConnection,
+                                         DValue,
                                          Config>;
 
     public:
@@ -126,86 +129,86 @@ namespace arangodb {
         using typename base_type::row_type;
         using typename base_type::connection_type;
         using typename base_type::schema_type;
-        using self_type = arango_table<Config>;
+        using self_type = DArangoTable<Config>;
 
         using type_support    = arango_type_support;
         using feature_support = arango_feature_support;
-        using version_info    = arango_version_info;
+        using version_info    = DArangoVersionInfo;
 
         // =================================================================
         //  constructors
         // =================================================================
 
-        // arango_table()
+        // DArangoTable()
         //   constructor: default - empty, disconnected table.
-        arango_table()
+        DArangoTable()
             : base_type()
-            , m_collection_kind(arango_collection_kind::document)
+            , m_collection_kind(DArangoCollectionKind::document)
             , m_wait_for_sync(false)
             , m_return_new(false)
             , m_return_old(false)
         {}
 
-        // arango_table(connection, name)
+        // DArangoTable(connection, name)
         //   constructor: binds to an ArangoDB connection and
         // collection name.
-        explicit arango_table(
-                arango_connection& _conn,
+        explicit DArangoTable(
+                DArangoConnection& _conn,
                 std::string        _collection_name,
-                table_kind         _kind = table_kind::base_table
+                DTableKind         _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_collection_name),
                             _kind)
-                , m_collection_kind(arango_collection_kind::document)
+                , m_collection_kind(DArangoCollectionKind::document)
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
         {}
 
-        // arango_table(connection, schema)
+        // DArangoTable(connection, schema)
         //   constructor: binds with an explicit projection schema.
-        explicit arango_table(
-                arango_connection& _conn,
-                table_schema       _schema,
-                table_kind         _kind = table_kind::base_table
+        explicit DArangoTable(
+                DArangoConnection& _conn,
+                DTableSchema       _schema,
+                DTableKind         _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_schema),
                             _kind)
-                , m_collection_kind(arango_collection_kind::document)
+                , m_collection_kind(DArangoCollectionKind::document)
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
         {}
 
-        // arango_table(connection, schema, sync)
+        // DArangoTable(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
-        explicit arango_table(
-                arango_connection& _conn,
-                table_schema       _schema,
-                table_kind         _kind,
-                const sync_config& _sync
+        explicit DArangoTable(
+                DArangoConnection& _conn,
+                DTableSchema       _schema,
+                DTableKind         _kind,
+                const DSyncConfig& _sync
             )
                 : base_type(_conn,
                             std::move(_schema),
                             _kind,
                             _sync)
-                , m_collection_kind(arango_collection_kind::document)
+                , m_collection_kind(DArangoCollectionKind::document)
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
         {}
 
-        ~arango_table() override = default;
+        ~DArangoTable() override = default;
 
         // disable copying
-        arango_table(const arango_table&)            = delete;
-        arango_table& operator=(const arango_table&) = delete;
+        DArangoTable(const DArangoTable&)            = delete;
+        DArangoTable& operator=(const DArangoTable&) = delete;
 
         // enable moving
-        arango_table(arango_table&&) noexcept            = default;
-        arango_table& operator=(arango_table&&) noexcept = default;
+        DArangoTable(DArangoTable&&) noexcept            = default;
+        DArangoTable& operator=(DArangoTable&&) noexcept = default;
 
         // =================================================================
         //  collection identity and kind
@@ -223,7 +226,7 @@ namespace arangodb {
         //   function: marks this table as backing a document or edge
         // collection. Edge collections require _from and _to system
         // attributes on every document.
-        void set_collection_kind(arango_collection_kind _kind) noexcept
+        void set_collection_kind(DArangoCollectionKind _kind) noexcept
         {
             m_collection_kind = _kind;
 
@@ -232,7 +235,7 @@ namespace arangodb {
 
         // get_collection_kind
         //   function: returns the configured collection kind.
-        arango_collection_kind get_collection_kind() const noexcept
+        DArangoCollectionKind get_collection_kind() const noexcept
         {
             return m_collection_kind;
         }
@@ -242,7 +245,7 @@ namespace arangodb {
         // collection.
         bool is_edge_collection() const noexcept
         {
-            return (m_collection_kind == arango_collection_kind::edge);
+            return (m_collection_kind == DArangoCollectionKind::edge);
         }
 
         // =================================================================
@@ -374,7 +377,7 @@ namespace arangodb {
         // document_count
         //   function: returns the total count of documents in the
         // backing collection (unfiltered). Each of these operations fails
-        // as database_table's members do.
+        // as DDatabaseTable's members do.
         D_NODISCARD DResult<re_std::int64_t> document_count()
         {
             DResult<void> ready = this->validate_connected("document_count");
@@ -446,45 +449,45 @@ namespace arangodb {
         // field_type_to_sql
         //   function: ArangoDB has no DDL in the SQL sense; the return
         // value here describes the VelocyPack / JSON type used for
-        // schema-validator construction. Maps field_type to
+        // schema-validator construction. Maps DFieldType to
         // ArangoDB schema-validator type names.
-        const char* field_type_to_sql(field_type _type) const override
+        const char* field_type_to_sql(DFieldType _type) const override
         {
             switch (_type)
             {
-                case field_type::boolean:
+                case DFieldType::boolean:
                     return "boolean";
-                case field_type::integer:
-                case field_type::big_integer:
+                case DFieldType::integer:
+                case DFieldType::big_integer:
                     return "integer";
-                case field_type::floating_point:
-                case field_type::decimal:
+                case DFieldType::floating_point:
+                case DFieldType::decimal:
                     return "number";
-                case field_type::string:
+                case DFieldType::string:
                     return "string";
-                case field_type::binary:
+                case DFieldType::binary:
                     // VelocyPack has a binary type; in JSON-schema
                     // validator syntax it maps to string with a format
                     return "string";
-                case field_type::date:
-                case field_type::datetime:
-                case field_type::timestamp:
+                case DFieldType::date:
+                case DFieldType::datetime:
+                case DFieldType::timestamp:
                     // ArangoDB stores dates as ISO-8601 strings by
                     // convention
                     return "string";
-                case field_type::time:
+                case DFieldType::time:
                     return "string";
-                case field_type::json:
+                case DFieldType::json:
                     return "object";
-                case field_type::xml:
+                case DFieldType::xml:
                     return "string";
-                case field_type::uuid:
+                case DFieldType::uuid:
                     return "string";
-                case field_type::array:
+                case DFieldType::array:
                     return "array";
-                case field_type::null:
+                case DFieldType::null:
                     return "null";
-                case field_type::custom:
+                case DFieldType::custom:
                 default:
                     return base_type::field_type_to_sql(_type);
             }
@@ -497,11 +500,15 @@ namespace arangodb {
         std::string            m_custom_aql;
         std::string            m_bind_var_json;
         std::string            m_graph_name;
-        arango_collection_kind m_collection_kind;
+        DArangoCollectionKind  m_collection_kind;
         bool                   m_wait_for_sync;
         bool                   m_return_new;
         bool                   m_return_old;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using arango_table = DArangoTable<Config>;
 
 }  // namespace arangodb
 NS_END  // db

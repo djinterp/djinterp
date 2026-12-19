@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/cli/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "./cli_tests.hpp"  // corresponding header
 // std
@@ -1258,19 +1258,20 @@ d_tests_cli_cpp_plugins()
     kit::DProgram told("prog",
                        "1.2");
 
-    held = D_TESTS_CLI_CHECK( (told.plugin_path(dj_internal_modules).ok())    &&
-                              (told.kit().plugin_path != D_NULLPTR)           &&
-                              (dj_internal_modules == told.kit().plugin_path) &&
-                              (&told.plugin_versions(
-                                   kit::DPluginVersions::warn) == &told)      &&
-                              (told.kit().plugin_versions ==
-                               static_cast<int>(
-                                   D_CLI_PLUGIN_VERSIONS_WARN))               &&
-                              (told.plugin_path("").ok())                     &&
-                              (told.kit().plugin_path == D_NULLPTR),
-                             "G05",
-                             "a run's settings, as the C record keeps "
-                             "them") && held;
+    held =
+        D_TESTS_CLI_CHECK( (told.plugin_path(dj_internal_modules).ok())     &&
+                           (told.kit().plugin_path != D_NULLPTR)            &&
+                           (dj_internal_modules == told.kit().plugin_path)  &&
+                           (&told.plugin_versions(
+                                kit::DPluginVersions::warn) == &told)       &&
+                           (told.kit().plugin_versions ==
+                            static_cast<int>(
+                                D_CLI_PLUGIN_VERSIONS_WARN))                &&
+                           (told.plugin_path("").ok())                      &&
+                           (told.kit().plugin_path == D_NULLPTR),
+                          "G05",
+                          "a run's settings, as the C record keeps "
+                          "them") && held;
 
 #if RE_STD_HAS_INT64
     // a privileged run's say, taken until the settings are made

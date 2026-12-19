@@ -31,7 +31,7 @@
 * path:      /tests/unintegrated/cpp/db/mongodb/t_mongodb_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -64,7 +64,7 @@ const char* g_uri      = "mongodb://127.0.0.1:27017/";
 // g_unopened
 //   a face at namespace scope, constant-initialized: no constructor runs at
 // start-up, since an empty face is made at compile time.
-constinit face::mongodb g_unopened;
+constinit face::DMongodb g_unopened;
 #endif  // C++20 constinit
 
 /*
@@ -150,8 +150,8 @@ d_tests_mongodb_face_row
 rows, or for a document written as BSON.
 */
 const char* d_tests_mongodb_face_row(
-    const face::rows& _rows,
-    std::size_t       _row
+    const face::DRows& _rows,
+    std::size_t        _row
 )
 {
     const struct dj_db_value* const value = _rows.value(_row, 0u);
@@ -254,33 +254,33 @@ void d_tests_mongodb_face_static(
     bool _stubs
 )
 {
-    const int level = face::mongodb::get_log_level();
+    const int level = face::DMongodb::get_log_level();
 
     std::printf("static members\n");
 
     D_TESTS_MONGODB_FACE_CHECK(
-        (face::mongodb::client_version_number() == 0ul) == _stubs);
+        (face::DMongodb::client_version_number() == 0ul) == _stubs);
     D_TESTS_MONGODB_FACE_CHECK(
-        (face::mongodb::client_version()[0] == '\0') == _stubs);
+        (face::DMongodb::client_version()[0] == '\0') == _stubs);
     D_TESTS_MONGODB_FACE_CHECK(
-        (face::mongodb::bson_version()[0] == '\0') == _stubs);
+        (face::DMongodb::bson_version()[0] == '\0') == _stubs);
     D_TESTS_MONGODB_FACE_CHECK(
-        !face::mongodb::result_is_client(D_MONGODB_ERROR_DUPLICATE_KEY));
+        !face::DMongodb::result_is_client(D_MONGODB_ERROR_DUPLICATE_KEY));
     D_TESTS_MONGODB_FACE_CHECK(
-        face::mongodb::result_domain(D_MONGODB_LAYER_NO_MEMORY) ==
+        face::DMongodb::result_domain(D_MONGODB_LAYER_NO_MEMORY) ==
         static_cast<unsigned>(D_MONGODB_DOMAIN_LAYER));
     D_TESTS_MONGODB_FACE_CHECK(
-        face::mongodb::result_code(D_MONGODB_ERROR_NAMESPACE_NOT_FOUND) ==
+        face::DMongodb::result_code(D_MONGODB_ERROR_NAMESPACE_NOT_FOUND) ==
         26u);
     D_TESTS_MONGODB_FACE_CHECK(
         d_tests_mongodb_face_holds(
-            face::mongodb::result_message(D_DB_UNSUPPORTED),
+            face::DMongodb::result_message(D_DB_UNSUPPORTED),
             (_stubs) ? "no driver" : "cannot do this"));
     D_TESTS_MONGODB_FACE_CHECK(
-        face::mongodb::set_log_level(level) ==
+        face::DMongodb::set_log_level(level) ==
         ((_stubs) ? D_DB_UNSUPPORTED : 0));
-    D_TESTS_MONGODB_FACE_CHECK(face::mongodb::get_log_level() == level);
-    D_TESTS_MONGODB_FACE_CHECK(face::mongodb::set_log_level(9) ==
+    D_TESTS_MONGODB_FACE_CHECK(face::DMongodb::get_log_level() == level);
+    D_TESTS_MONGODB_FACE_CHECK(face::DMongodb::set_log_level(9) ==
                                ((_stubs) ? D_DB_UNSUPPORTED
                                          : D_DB_INVALID_ARGUMENT));
 
@@ -305,9 +305,9 @@ void d_tests_mongodb_face_ownership(void)
     {
         { D_MONGODB_SETTING_URI_OPTION, 0ul, "readPreference", "nonesuch" }
     };
-    face::mongodb                  db;
-    face::mongodb                  other;
-    face::text                     why;
+    face::DMongodb                  db;
+    face::DMongodb                  other;
+    face::DText                     why;
 
     std::printf("ownership\n");
 
@@ -351,7 +351,7 @@ void d_tests_mongodb_face_ownership(void)
 
     // a client of the driver's, adopted and not owned
     {
-        face::mongodb borrowed;
+        face::DMongodb borrowed;
 
         D_TESTS_MONGODB_FACE_CHECK(borrowed.adopt(db.native(), false) == 0);
         D_TESTS_MONGODB_FACE_CHECK(borrowed.ping() == 0);
@@ -363,17 +363,17 @@ void d_tests_mongodb_face_ownership(void)
 
     D_TESTS_MONGODB_FACE_CHECK( (raw == first) && (!db.is_open()) );
 
-    face::mongodb adopted(raw);
+    face::DMongodb adopted(raw);
 
     D_TESTS_MONGODB_FACE_CHECK(adopted.exec("admin", "{\"ping\": 1}") == 0);
 
 #if D_MOVE_ENABLED
-    face::mongodb moved(static_cast<face::mongodb&&>(adopted));
+    face::DMongodb moved(static_cast<face::DMongodb&&>(adopted));
 
     D_TESTS_MONGODB_FACE_CHECK( (!adopted.is_open()) &&
                                 (moved.handle() == raw) );
     D_TESTS_MONGODB_FACE_CHECK(static_cast<bool>(moved));
-    adopted = static_cast<face::mongodb&&>(moved);
+    adopted = static_cast<face::DMongodb&&>(moved);
     D_TESTS_MONGODB_FACE_CHECK(adopted.handle() == raw);
 #endif  // D_MOVE_ENABLED
 
@@ -389,20 +389,20 @@ void d_tests_mongodb_face_ownership(void)
 
 /*
 d_tests_mongodb_face_conversions
-  string_arg from a C string, a std::string and NULL, the current
+  DStringArg from a C string, a std::string and NULL, the current
 database; a name list and a vector; text, a std::string and the numbers a
 member writes; rows read by place.
 */
 void d_tests_mongodb_face_conversions(
-    face::mongodb&     _db,
-    const std::string& _name
+    face::DMongodb&     _db,
+    const std::string&  _name
 )
 {
-    face::name_list               names;
+    face::DNameList               names;
     std::vector<std::string>      copied;
-    face::text                    id;
+    face::DText                    id;
     std::string                   plain("unchanged");
-    face::rows                    found;
+    face::DRows                    found;
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
     re_std::int64_t               count  = -1;
     bool                          exists = false;
@@ -468,8 +468,8 @@ and the transaction guard deducing its face, where the deployment has
 transactions.
 */
 void d_tests_mongodb_face_cpp17(
-    face::mongodb&     _db,
-    const std::string& _name
+    face::DMongodb&     _db,
+    const std::string&  _name
 )
 {
     std::printf("C++17 forms\n");
@@ -495,7 +495,7 @@ void d_tests_mongodb_face_cpp17(
     // a transaction where there are any
     if (_db.supports(D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        face::transaction work(_db);
+        face::DTransaction work(_db);
 
         D_TESTS_MONGODB_FACE_CHECK(work.is_active());
         D_TESTS_MONGODB_FACE_CHECK(work.rollback() == 0);
@@ -522,7 +522,7 @@ bool d_tests_mongodb_face_generic(
     Database& _db
 )
 {
-    face::transaction work(_db);
+    face::DTransaction work(_db);
 
     return ( (work.is_active())      &&
              (_db.in_transaction())  &&
@@ -541,7 +541,7 @@ face::connection, having no savepoints; UTF-8 strings; and a format read at
 compile time, in JSON's dialect.
 */
 void d_tests_mongodb_face_cpp20(
-    face::mongodb& _db
+    face::DMongodb& _db
 )
 {
     re_std::int64_t changes = -1;
@@ -549,10 +549,10 @@ void d_tests_mongodb_face_cpp20(
     std::printf("C++20 forms\n");
 
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(face::transactional<face::mongodb>,
-                  "face::mongodb is a face::transactional");
-    static_assert(!face::connection<face::mongodb>,
-                  "face::mongodb has no savepoints");
+    static_assert(face::transactional<face::DMongodb>,
+                  "face::DMongodb is a face::transactional");
+    static_assert(!face::connection<face::DMongodb>,
+                  "face::DMongodb has no savepoints");
 
     // a transaction where there are any
     if (_db.supports(D_MONGODB_FEATURE_TRANSACTIONS))
@@ -570,7 +570,7 @@ void d_tests_mongodb_face_cpp20(
 
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
     // a format checked at compile time is a pointer to the literal
-    constexpr face::mongodb::format<const char*, int> both(
+    constexpr face::DMongodb::format<const char*, int> both(
         "{\"insert\": %I, \"documents\": [{\"n\": %d}]}");
 
     static_assert(sizeof(both) == sizeof(const char*),
@@ -604,8 +604,8 @@ as a std::expected that holds the value or the layer's result. Over the
 notes d_tests_mongodb_face_conversions made.
 */
 void d_tests_mongodb_face_cpp23(
-    face::mongodb&     _db,
-    const std::string& _name
+    face::DMongodb&     _db,
+    const std::string&  _name
 )
 {
     std::printf("C++23 forms\n");
@@ -617,7 +617,7 @@ void d_tests_mongodb_face_cpp23(
     const auto found   = _db.find(0, "notes", "{\"_id\": 23}", 0);
     const auto exists  = _db.has_collection_s(0, "notes");
     const auto current = _db.current_database();
-    const auto nothing = face::mongodb().count_documents(0, "notes", 0, 0);
+    const auto nothing = face::DMongodb().count_documents(0, "notes", 0, 0);
 
     D_TESTS_MONGODB_FACE_CHECK( (id.has_value()) &&
                                 (d_tests_mongodb_face_holds(id->c_str(),
@@ -665,13 +665,13 @@ where the deployment has them, whose event and resume token come through
 the face.
 */
 void d_tests_mongodb_face_cursors(
-    face::mongodb& _db
+    face::DMongodb& _db
 )
 {
-    face::mongodb_cursor cursor;
-    face::mongodb_cursor other;
-    face::rows           page;
-    std::size_t          seen = 0u;
+    face::DMongodbCursor  cursor;
+    face::DMongodbCursor  other;
+    face::DRows           page;
+    std::size_t           seen = 0u;
 
     std::printf("cursors\n");
 
@@ -704,13 +704,13 @@ void d_tests_mongodb_face_cursors(
 
     D_TESTS_MONGODB_FACE_CHECK(!cursor.is_open());
 
-    face::mongodb_cursor adopted(raw);
+    face::DMongodbCursor adopted(raw);
 
     D_TESTS_MONGODB_FACE_CHECK( (adopted.fetch(1u, page) == 0) &&
                                 (page.row_count() == 1u) );
 
 #if D_MOVE_ENABLED
-    face::mongodb_cursor moved(static_cast<face::mongodb_cursor&&>(adopted));
+    face::DMongodbCursor moved(static_cast<face::DMongodbCursor&&>(adopted));
 
     D_TESTS_MONGODB_FACE_CHECK( (!adopted.is_open()) &&
                                 (moved.handle() == raw) );
@@ -727,9 +727,9 @@ void d_tests_mongodb_face_cursors(
     // a change stream, where there are any
     if (_db.supports(D_MONGODB_FEATURE_CHANGE_STREAMS))
     {
-        face::mongodb_change_stream stream;
-        face::rows                  events;
-        std::string                 token;
+        face::DMongodbChangeStream   stream;
+        face::DRows                  events;
+        std::string                  token;
 
         D_TESTS_MONGODB_FACE_CHECK(
             _db.watch_collection(0, "watched", 0,
@@ -763,15 +763,15 @@ settings, schema, GridFS, maintenance and databases, each its C function
 called through the face.
 */
 void d_tests_mongodb_face_modules(
-    face::mongodb&     _db,
-    const std::string& _name
+    face::DMongodb&     _db,
+    const std::string&  _name
 )
 {
     static const char             bytes[] = "face bytes";
-    face::text                    reply;
+    face::DText                    reply;
     std::string                   concern;
     std::vector<std::string>      indexes;
-    face::rows                    found;
+    face::DRows                    found;
     struct dj_mongodb_write_counts counts  = { 0, 0, 0, 0, 0 };
     re_std::int64_t               deleted = -1;
     re_std::int64_t               size    = -1;
@@ -875,7 +875,7 @@ rolled back when its scope ends; begun in a mode, its options; and one
 whose transaction the server failed, which its scope ends.
 */
 void d_tests_mongodb_face_guards(
-    face::mongodb& _db
+    face::DMongodb& _db
 )
 {
     re_std::int64_t count = -1;
@@ -893,7 +893,7 @@ void d_tests_mongodb_face_guards(
     D_TESTS_MONGODB_FACE_CHECK(_db.create_collection(0, "g", 0, 0u) == 0);
 
     {
-        face::transaction<face::mongodb> work(_db);
+        face::DTransaction<face::DMongodb> work(_db);
 
         D_TESTS_MONGODB_FACE_CHECK( (work.result() == 0) &&
                                     (_db.in_transaction()) );
@@ -905,7 +905,7 @@ void d_tests_mongodb_face_guards(
     }
 
     {
-        face::transaction<face::mongodb> work(
+        face::DTransaction<face::DMongodb> work(
             _db, "{\"readConcern\": {\"level\": \"snapshot\"}}");
 
         D_TESTS_MONGODB_FACE_CHECK(work.is_active());
@@ -917,7 +917,7 @@ void d_tests_mongodb_face_guards(
     D_TESTS_MONGODB_FACE_CHECK(!_db.in_transaction());
 
     {
-        face::transaction<face::mongodb> work(_db);
+        face::DTransaction<face::DMongodb> work(_db);
 
         D_TESTS_MONGODB_FACE_CHECK(
             _db.exec(0, "{\"insert\": \"g\", \"documents\": [{\"_id\": "
@@ -929,7 +929,7 @@ void d_tests_mongodb_face_guards(
     D_TESTS_MONGODB_FACE_CHECK(!_db.in_transaction());
 
     {
-        face::transaction<face::mongodb> refused(_db, "{\"frob\": 1}");
+        face::DTransaction<face::DMongodb> refused(_db, "{\"frob\": 1}");
 
         D_TESTS_MONGODB_FACE_CHECK( (refused.result() ==
                                      D_DB_INVALID_ARGUMENT) &&
@@ -951,14 +951,14 @@ command, read back through each kind of result; and a format built at run
 time, through face::runtime_format.
 */
 void d_tests_mongodb_face_variadic(
-    face::mongodb&     _db,
-    const std::string& _name
+    face::DMongodb&     _db,
+    const std::string&  _name
 )
 {
-    const std::string built("{\"count\": \"f\"}");
-    re_std::int64_t   changed = 0;
-    face::text        reply;
-    face::rows        found;
+    const std::string  built("{\"count\": \"f\"}");
+    re_std::int64_t    changed = 0;
+    face::DText        reply;
+    face::DRows        found;
 
     std::printf("f forms\n");
 
@@ -1008,7 +1008,7 @@ void d_tests_mongodb_face_variadic(
     //   5  %T, which JSON's dialect has not (C++20):
     //      "the_format_has_a_conversion_its_dialect_lacks"
     //   6  a savepoint guard, which a server without savepoints cannot
-    //      have (C++20): "face::savepoint guards a face"
+    //      have (C++20): "face::DSavepoint guards a face"
     #if (D_TESTS_MONGODB_FACE_MISUSE == 1)
         D_TESTS_MONGODB_FACE_CHECK(_db.execf(0, "{\"drop\": %Q}", _name) ==
                                    0);
@@ -1017,12 +1017,12 @@ void d_tests_mongodb_face_variadic(
     #elif (D_TESTS_MONGODB_FACE_MISUSE == 3)
         D_TESTS_MONGODB_FACE_CHECK(_db.execf(0, built) == 0);
     #elif (D_TESTS_MONGODB_FACE_MISUSE == 4)
-        face::transaction<face::mongodb>{_db};
+        face::DTransaction<face::DMongodb>{_db};
     #elif (D_TESTS_MONGODB_FACE_MISUSE == 5)
         D_TESTS_MONGODB_FACE_CHECK(_db.execf(0, "{\"drop\": %T}", "a",
                                              "b") == 0);
     #elif (D_TESTS_MONGODB_FACE_MISUSE == 6)
-        face::savepoint<face::mongodb> step(_db, "step");
+        face::DSavepoint<face::DMongodb> step(_db, "step");
     #endif
 #endif  // defined(D_TESTS_MONGODB_FACE_MISUSE)
 
@@ -1038,9 +1038,9 @@ connection, made current, worked in, and dropped with what it holds.
 */
 void d_tests_mongodb_face_session(void)
 {
-    face::mongodb   db;
-    face::text      hello;
-    re_std::int64_t deleted = 0;
+    face::DMongodb   db;
+    face::DText      hello;
+    re_std::int64_t  deleted = 0;
 
     D_TESTS_MONGODB_FACE_CHECK(db.connect_uri(g_uri) == 0);
 
@@ -1092,12 +1092,12 @@ void d_tests_mongodb_face_stubs(void)
     {
         { D_MONGODB_SETTING_APP_NAME, 0ul, "d_tests_face", 0 }
     };
-    face::mongodb                  db;
+    face::DMongodb                  db;
     std::vector<std::string>       names(3u, "kept?");
-    face::text                     value;
-    face::mongodb_cursor           cursor;
-    face::mongodb_change_stream    stream;
-    face::rows                     found;
+    face::DText                     value;
+    face::DMongodbCursor           cursor;
+    face::DMongodbChangeStream    stream;
+    face::DRows                     found;
 
     std::printf("over the stubs\n");
 
@@ -1138,7 +1138,7 @@ void d_tests_mongodb_face_stubs(void)
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
     {
-        face::transaction<face::mongodb> work(db);
+        face::DTransaction<face::DMongodb> work(db);
 
         D_TESTS_MONGODB_FACE_CHECK( (work.result() == D_DB_UNSUPPORTED) &&
                                     (!work.is_active()) );
@@ -1159,7 +1159,7 @@ report.
 */
 int main(void)
 {
-    const bool stubs    = (face::mongodb::client_version_number() == 0ul);
+    const bool stubs    = (face::DMongodb::client_version_number() == 0ul);
     const bool required = (std::strcmp(
         d_tests_mongodb_face_setting("DJINTERP_TEST_MONGODB_REQUIRED", "0"),
         "1") == 0);
@@ -1174,7 +1174,7 @@ int main(void)
     }
     else
     {
-        face::mongodb probe;
+        face::DMongodb probe;
 
         // a deployment to reach, or the static checks alone
         if ( (probe.connect_uri(g_uri) == 0) &&
@@ -1195,7 +1195,7 @@ int main(void)
                 g_checks,
                 g_failures,
                 (stubs) ? "built without the driver" : "driver ",
-                face::mongodb::client_version(),
+                face::DMongodb::client_version(),
                 static_cast<long>(__cplusplus),
                 (sizeof(D_TESTS_MONGODB_FACE_FORMS) > 1u)
                     ? D_TESTS_MONGODB_FACE_FORMS

@@ -49,7 +49,7 @@ struct dj_parsegen_internal_lr_result
  * @return The kind: D_PARSEGEN_LR_IELR when there are no options.
  */
 static uint32_t
-d_parsegen_lr_internal_kind(
+d_internal_kind(
     const struct dj_parsegen_lr_options* _options
 )
 {
@@ -64,7 +64,7 @@ d_parsegen_lr_internal_kind(
  * @return Negative, zero or positive.
  */
 static int
-d_parsegen_lr_internal_compare_actions(
+d_internal_compare_actions(
     const void* _left,
     const void* _right
 )
@@ -107,7 +107,7 @@ d_parsegen_lr_internal_compare_actions(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_add_action(
+d_internal_add_action(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _actions,
     uint32_t                     _terminal,
@@ -147,7 +147,7 @@ d_parsegen_lr_internal_add_action(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_reductions(
+d_internal_reductions(
     struct dj_parsegen_lr_build*      _build,
     const struct dj_parsegen_lr_lalr* _lalr,
     uint32_t                          _state,
@@ -194,7 +194,7 @@ d_parsegen_lr_internal_reductions(
              t = d_parsegen_termset_next(_set,
                                          t + 1u))
         {
-            if (d_parsegen_lr_internal_add_action(
+            if (d_internal_add_action(
                     _build,
                     _actions,
                     t,
@@ -228,7 +228,7 @@ d_parsegen_lr_internal_reductions(
  * is counted against the item cap alone, as the automaton already passed it.
  */
 static int
-d_parsegen_lr_internal_reduce_on(
+d_internal_reduce_on(
     struct dj_parsegen_lr_build*                 _build,
     const struct dj_parsegen_internal_lr_result* _result,
     uint32_t                                     _state,
@@ -276,7 +276,7 @@ d_parsegen_lr_internal_reduce_on(
                                                            term + 1u)
                                  : term + 1u)
         {
-            if (d_parsegen_lr_internal_add_action(
+            if (d_internal_add_action(
                     _build,
                     _actions,
                     term,
@@ -303,7 +303,7 @@ d_parsegen_lr_internal_reduce_on(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_actions(
+d_internal_actions(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_internal_lr_result* _result
 )
@@ -347,7 +347,7 @@ d_parsegen_lr_internal_actions(
                (symbols[at] < _build->g.terminals) );
              at++)
         {
-            if (d_parsegen_lr_internal_add_action(
+            if (d_internal_add_action(
                     _build,
                     &_result->actions,
                     symbols[at],
@@ -363,7 +363,7 @@ d_parsegen_lr_internal_actions(
         for (uint32_t k = 0u; k < _build->g.start_count; k++)
         {
             if ( (a->accept_state[k] == state)                         &&
-                 (d_parsegen_lr_internal_add_action(
+                 (d_internal_add_action(
                       _build,
                       &_result->actions,
                       D_PARSEGEN_LR_END,
@@ -377,22 +377,22 @@ d_parsegen_lr_internal_actions(
 
         // LALR(1) and IELR(1) reduce on their lookaheads
         if ( (_result->lalr != NULL)                                   &&
-             (d_parsegen_lr_internal_reductions(_build,
-                                                _result->lalr,
-                                                state,
-                                                &from,
-                                                &set,
-                                                &_result->actions) != 0) )
+             (d_internal_reductions(_build,
+                                    _result->lalr,
+                                    state,
+                                    &from,
+                                    &set,
+                                    &_result->actions) != 0) )
         {
             return -1;
         }
 
         // SLR(1) and LR(0) on FOLLOW or on everything
         if ( (_result->lalr == NULL)                                   &&
-             (d_parsegen_lr_internal_reduce_on(_build,
-                                               _result,
-                                               state,
-                                               &_result->actions) != 0) )
+             (d_internal_reduce_on(_build,
+                                   _result,
+                                   state,
+                                   &_result->actions) != 0) )
         {
             return -1;
         }
@@ -400,7 +400,7 @@ d_parsegen_lr_internal_actions(
         qsort((struct dj_parsegen_action*)_result->actions.data + begin,
               _result->actions.count - begin,
               sizeof(struct dj_parsegen_action),
-              d_parsegen_lr_internal_compare_actions);
+              d_internal_compare_actions);
 
         _result->action_index[state + 1u] = _result->actions.count;
     }
@@ -417,7 +417,7 @@ d_parsegen_lr_internal_actions(
  * @return 1 if it does; 0 for a right-nulled reduction.
  */
 static int
-d_parsegen_lr_internal_standard(
+d_internal_standard(
     const struct dj_parsegen_lr_grammar* _g,
     const struct dj_parsegen_action*     _action
 )
@@ -448,7 +448,7 @@ d_parsegen_lr_internal_standard(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_pairs(
+d_internal_pairs(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_internal_lr_result* _result,
     uint32_t                               _state,
@@ -465,10 +465,10 @@ d_parsegen_lr_internal_pairs(
             const struct dj_parsegen_action* const b = &_actions[j];
 
             // a reduction that stops short is a marker, not an action to weigh
-            if ( (!d_parsegen_lr_internal_standard(&_build->g,
-                                                   a)) ||
-                 (!d_parsegen_lr_internal_standard(&_build->g,
-                                                   b)) )
+            if ( (!d_internal_standard(&_build->g,
+                                       a)) ||
+                 (!d_internal_standard(&_build->g,
+                                       b)) )
             {
                 continue;
             }
@@ -514,7 +514,7 @@ d_parsegen_lr_internal_pairs(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_conflicts(
+d_internal_conflicts(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_internal_lr_result* _result
 )
@@ -550,11 +550,11 @@ d_parsegen_lr_internal_conflicts(
 
             // two or more actions on one terminal conflict
             if ( (end - at >= 2u)                                     &&
-                 (d_parsegen_lr_internal_pairs(_build,
-                                               _result,
-                                               state,
-                                               &actions[at],
-                                               end - at) != 0)        )
+                 (d_internal_pairs(_build,
+                                   _result,
+                                   state,
+                                   &actions[at],
+                                   end - at) != 0)        )
             {
                 return -1;
             }
@@ -580,7 +580,7 @@ d_parsegen_lr_internal_conflicts(
  * @return 0 on success; -1 on failure, reported.
  */
 static int
-d_parsegen_lr_internal_lookaheads(
+d_internal_lookaheads(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_lr_automaton*       _lr0,
     struct dj_parsegen_lr_automaton*       _split,
@@ -656,7 +656,7 @@ d_parsegen_lr_internal_lookaheads(
  * @return 1 if they do; 0 otherwise.
  */
 static int
-d_parsegen_lr_internal_has_conflict(
+d_internal_has_conflict(
     const struct dj_parsegen_internal_lr_result* _exact,
     const struct dj_parsegen_conflict*           _conflict
 )
@@ -692,7 +692,7 @@ d_parsegen_lr_internal_has_conflict(
  * grammar's, which is the safe reading: none is waved through.
  */
 static void
-d_parsegen_lr_internal_exact(
+d_internal_exact(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_internal_lr_result* _result
 )
@@ -722,15 +722,15 @@ d_parsegen_lr_internal_exact(
     _build->items_seen = 0u;
 
     const int built =
-        ( (d_parsegen_lr_internal_lookaheads(_build,
-                                             &lr0,
-                                             &split,
-                                             &lalr,
-                                             &exact) == 0)  &&
-          (d_parsegen_lr_internal_actions(_build,
-                                          &exact) == 0)     &&
-          (d_parsegen_lr_internal_conflicts(_build,
-                                            &exact) == 0) );
+        ( (d_internal_lookaheads(_build,
+                                 &lr0,
+                                 &split,
+                                 &lalr,
+                                 &exact) == 0)  &&
+          (d_internal_actions(_build,
+                              &exact) == 0)     &&
+          (d_internal_conflicts(_build,
+                                &exact) == 0) );
 
     _build->diag       = diag;
     _build->items_seen = seen;
@@ -741,8 +741,8 @@ d_parsegen_lr_internal_exact(
            (at < _result->conflicts.count) );
          at++)
     {
-        list[at].own = (uint32_t)d_parsegen_lr_internal_has_conflict(&exact,
-                                                                     &list[at]);
+        list[at].own = (uint32_t)d_internal_has_conflict(&exact,
+                                                         &list[at]);
     }
 
     return;
@@ -758,7 +758,7 @@ d_parsegen_lr_internal_exact(
  * @return The copy, or NULL when the arena refused - reported.
  */
 static void*
-d_parsegen_lr_internal_copy(
+d_internal_copy(
     struct dj_parsegen_lr_build* _build,
     const void*                  _data,
     uint32_t                     _count,
@@ -800,7 +800,7 @@ d_parsegen_lr_internal_copy(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_structure(
+d_internal_structure(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _a,
     struct dj_parsegen_tables*             _tables
@@ -873,10 +873,10 @@ d_parsegen_lr_internal_structure(
     _tables->goto_index   = goto_index;
     _tables->gotos        = gotos;
     _tables->kernel_index =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     _a->kernel_index.data,
-                                                     _a->states + 1u,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         _a->kernel_index.data,
+                                         _a->states + 1u,
+                                         4u);
 
     return (_tables->kernel_index != NULL) ? 0 : -1;
 }
@@ -890,7 +890,7 @@ d_parsegen_lr_internal_structure(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_copy_grammar(
+d_internal_copy_grammar(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_tables*   _tables
 )
@@ -900,65 +900,65 @@ d_parsegen_lr_internal_copy_grammar(
     const uint32_t                             P = g->productions;
 
     t->names               =
-        (const char*)d_parsegen_lr_internal_copy(_build,
-                                                 g->names,
-                                                 g->names_size,
-                                                 1u);
+        (const char*)d_internal_copy(_build,
+                                     g->names,
+                                     g->names_size,
+                                     1u);
     t->symbol_name         =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->name,
-                                                     g->symbols,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->name,
+                                         g->symbols,
+                                         4u);
     t->symbol_flags        =
-        (const uint8_t*)d_parsegen_lr_internal_copy(_build,
-                                                    g->flags,
-                                                    g->symbols,
-                                                    1u);
+        (const uint8_t*)d_internal_copy(_build,
+                                        g->flags,
+                                        g->symbols,
+                                        1u);
     t->production_lhs      =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->lhs,
-                                                     P,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->lhs,
+                                         P,
+                                         4u);
     t->production_rhs      =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->rhs_index,
-                                                     P + 1u,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->rhs_index,
+                                         P + 1u,
+                                         4u);
     t->rhs                 =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->rhs,
-                                                     g->rhs_index[P],
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->rhs,
+                                         g->rhs_index[P],
+                                         4u);
     t->production_handle   =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->handle,
-                                                     P,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->handle,
+                                         P,
+                                         4u);
     t->production_priority =
-        (const int32_t*)d_parsegen_lr_internal_copy(_build,
-                                                    g->priority,
-                                                    P,
-                                                    4u);
+        (const int32_t*)d_internal_copy(_build,
+                                        g->priority,
+                                        P,
+                                        4u);
     t->production_offset   =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->offset,
-                                                     P,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->offset,
+                                         P,
+                                         4u);
     t->production_length   =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->length,
-                                                     P,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->length,
+                                         P,
+                                         4u);
     t->production_source   =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->source,
-                                                     P,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->source,
+                                         P,
+                                         4u);
     t->start_symbol        =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     g->start_symbol,
-                                                     g->start_count,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         g->start_symbol,
+                                         g->start_count,
+                                         4u);
 
     // every copy must have been made
     return ( (t->names != NULL)                &&
@@ -988,7 +988,7 @@ d_parsegen_lr_internal_copy_grammar(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_finalize(
+d_internal_finalize(
     struct dj_parsegen_lr_build*                 _build,
     const struct dj_parsegen_internal_lr_result* _result,
     struct dj_parsegen_tables**                  _tables,
@@ -998,7 +998,7 @@ d_parsegen_lr_internal_finalize(
     const struct dj_parsegen_lr_grammar* const   g = &_build->g;
     const struct dj_parsegen_lr_automaton* const a = _result->automaton;
     struct dj_parsegen_tables* const             t =
-        (struct dj_parsegen_tables*)d_parsegen_lr_internal_copy(
+        (struct dj_parsegen_tables*)d_internal_copy(
             _build,
             NULL,
             0u,
@@ -1027,39 +1027,39 @@ d_parsegen_lr_internal_finalize(
     t->names_size       = g->names_size;
     t->flags            = (g->bytemap != NULL) ? D_PARSEGEN_TABLES_BYTES : 0u;
 
-    const int copied = d_parsegen_lr_internal_copy_grammar(_build,
-                                                           t);
+    const int copied = d_internal_copy_grammar(_build,
+                                               t);
 
     t->start_state         =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     a->start_state,
-                                                     g->start_count,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         a->start_state,
+                                         g->start_count,
+                                         4u);
     t->accept_state        =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     a->accept_state,
-                                                     g->start_count,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         a->accept_state,
+                                         g->start_count,
+                                         4u);
     t->action_index        =
-        (const uint32_t*)d_parsegen_lr_internal_copy(_build,
-                                                     _result->action_index,
-                                                     a->states + 1u,
-                                                     4u);
+        (const uint32_t*)d_internal_copy(_build,
+                                         _result->action_index,
+                                         a->states + 1u,
+                                         4u);
     t->actions             = (const struct dj_parsegen_action*)
-                             d_parsegen_lr_internal_copy(
+                             d_internal_copy(
                                  _build,
                                  _result->actions.data,
                                  _result->actions.count,
                                  (uint32_t)sizeof(struct dj_parsegen_action));
     t->bytemap             = (g->bytemap != NULL)
-                             ? (const uint16_t*)d_parsegen_lr_internal_copy(
+                             ? (const uint16_t*)d_internal_copy(
                                    _build,
                                    g->bytemap,
                                    256u,
                                    2u)
                              : NULL;
     *_conflicts            = (struct dj_parsegen_conflict*)
-                             d_parsegen_lr_internal_copy(
+                             d_internal_copy(
                                  _build,
                                  _result->conflicts.data,
                                  _result->conflicts.count,
@@ -1076,9 +1076,9 @@ d_parsegen_lr_internal_finalize(
          (!*_conflicts)      ||
          ( (g->bytemap != NULL) &&
            (!t->bytemap) )   ||
-         (d_parsegen_lr_internal_structure(_build,
-                                           a,
-                                           t) != 0) )
+         (d_internal_structure(_build,
+                               a,
+                               t) != 0) )
     {
         return -1;
     }
@@ -1098,7 +1098,7 @@ d_parsegen_lr_internal_finalize(
  * @return 1 if it does; 0 otherwise.
  */
 static int
-d_parsegen_lr_internal_names_production(
+d_internal_names_production(
     const struct dj_parsegen_tables* _tables,
     const char*                      _text,
     uint32_t                         _production
@@ -1142,7 +1142,7 @@ d_parsegen_lr_internal_names_production(
  * @return 1 if it does; 0 otherwise.
  */
 static int
-d_parsegen_lr_internal_matches(
+d_internal_matches(
     const struct dj_parsegen_tables*   _tables,
     const struct dj_parsegen_grammar*  _grammar,
     const struct dj_parsegen_expect*   _expect,
@@ -1167,7 +1167,7 @@ d_parsegen_lr_internal_matches(
     if (_conflict->second == D_PARSEGEN_LR_NONE)
     {
         return ( (_expect->second == D_PARSE_POOL_NONE)          &&
-                 (d_parsegen_lr_internal_names_production(
+                 (d_internal_names_production(
                       _tables,
                       first,
                       _conflict->first))                         );
@@ -1179,19 +1179,19 @@ d_parsegen_lr_internal_matches(
         return 0;
     }
 
-    return ( ( (d_parsegen_lr_internal_names_production(
+    return ( ( (d_internal_names_production(
                     _tables,
                     first,
                     _conflict->first))                            &&
-               (d_parsegen_lr_internal_names_production(
+               (d_internal_names_production(
                     _tables,
                     second,
                     _conflict->second)) )                         ||
-             ( (d_parsegen_lr_internal_names_production(
+             ( (d_internal_names_production(
                     _tables,
                     first,
                     _conflict->second))                           &&
-               (d_parsegen_lr_internal_names_production(
+               (d_internal_names_production(
                     _tables,
                     second,
                     _conflict->first)) )                          );
@@ -1207,7 +1207,7 @@ d_parsegen_lr_internal_matches(
  * @return The number of conflicts no declaration expects.
  */
 static uint32_t
-d_parsegen_lr_internal_declarations(
+d_internal_declarations(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_tables* _tables,
     struct dj_parsegen_conflict*     _conflicts
@@ -1228,10 +1228,10 @@ d_parsegen_lr_internal_declarations(
         // the first declaration that matches it
         for (uint32_t e = 0u; e < G->expect_count; e++)
         {
-            if (d_parsegen_lr_internal_matches(_tables,
-                                               G,
-                                               &G->expects[e],
-                                               &_conflicts[c]))
+            if (d_internal_matches(_tables,
+                                   G,
+                                   &G->expects[e],
+                                   &_conflicts[c]))
             {
                 _conflicts[c].declared = e;
                 break;
@@ -1299,7 +1299,7 @@ d_parsegen_lr_internal_declarations(
  * @param[in]     _size      the room there.
  */
 static void
-d_parsegen_lr_internal_example(
+d_internal_example(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_tables* _tables,
     uint32_t                         _conflict,
@@ -1361,7 +1361,7 @@ d_parsegen_lr_internal_example(
  * @param[in]     _tables  the tables.
  */
 static void
-d_parsegen_lr_internal_report(
+d_internal_report(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_tables* _tables
 )
@@ -1422,12 +1422,12 @@ d_parsegen_lr_internal_report(
         if ( (!declared) &&
              ((flags & D_PARSEGEN_LR_NO_EXAMPLES) == 0u) )
         {
-            d_parsegen_lr_internal_example(_build,
-                                           _tables,
-                                           c,
-                                           span,
-                                           message,
-                                           sizeof(message));
+            d_internal_example(_build,
+                               _tables,
+                               c,
+                               span,
+                               message,
+                               sizeof(message));
         }
     }
 
@@ -1445,7 +1445,7 @@ d_parsegen_lr_internal_report(
  * @param[in,out] _diag     the sink.
  */
 static void
-d_parsegen_lr_internal_setup(
+d_internal_setup(
     struct dj_parsegen_lr_build*         _build,
     const struct dj_parsegen_grammar*    _grammar,
     const struct dj_parsegen_lr_options* _options,
@@ -1516,14 +1516,14 @@ d_parsegen_lr_build(
     memset(&result,
            0,
            sizeof(result));
-    d_parsegen_lr_internal_setup(&build,
-                                 _grammar,
-                                 _options,
-                                 _arena,
-                                 _scratch,
-                                 _diag);
+    d_internal_setup(&build,
+                     _grammar,
+                     _options,
+                     _arena,
+                     _scratch,
+                     _diag);
 
-    result.kind = d_parsegen_lr_internal_kind(_options);
+    result.kind = d_internal_kind(_options);
 
     // a kind past the last is no kind
     if (result.kind > D_PARSEGEN_LR_LR0)
@@ -1536,47 +1536,47 @@ d_parsegen_lr_build(
 
     // the grammar, then the automaton and its lookaheads, then the actions and
     // their conflicts
-    if ( (d_parsegen_lr_internal_grammar(&build) != 0)      ||
+    if ( (d_parsegen_lr_internal_grammar(&build) != 0)  ||
          (d_parsegen_lr_internal_vec_init(&build,
                                           &build.closure,
                                           4u,
-                                          256u) != 0)       ||
+                                          256u) != 0)   ||
          ((build.stamp = (uint32_t*)d_parsegen_lr_internal_alloc(
                              &build,
                              build.g.symbols - build.g.terminals,
-                             4u)) == NULL)                  ||
-         (d_parsegen_lr_internal_lookaheads(&build,
-                                            &lr0,
-                                            &split,
-                                            &lalr,
-                                            &result) != 0)  ||
-         (d_parsegen_lr_internal_actions(&build,
-                                         &result) != 0)     ||
-         (d_parsegen_lr_internal_conflicts(&build,
-                                           &result) != 0)   )
+                             4u)) == NULL)              ||
+         (d_internal_lookaheads(&build,
+                                &lr0,
+                                &split,
+                                &lalr,
+                                &result) != 0)          ||
+         (d_internal_actions(&build,
+                             &result) != 0)             ||
+         (d_internal_conflicts(&build,
+                               &result) != 0)   )
     {
         return -1;
     }
 
     // which conflicts are the grammar's, for kinds weaker than IELR(1)
-    d_parsegen_lr_internal_exact(&build,
-                                 &result);
+    d_internal_exact(&build,
+                     &result);
 
     // the tables, in their final form
-    if (d_parsegen_lr_internal_finalize(&build,
-                                        &result,
-                                        &tables,
-                                        &conflicts) != 0)
+    if (d_internal_finalize(&build,
+                            &result,
+                            &tables,
+                            &conflicts) != 0)
     {
         return -1;
     }
 
-    tables->undeclared_count = d_parsegen_lr_internal_declarations(&build,
-                                                                   tables,
-                                                                   conflicts);
+    tables->undeclared_count = d_internal_declarations(&build,
+                                                       tables,
+                                                       conflicts);
 
-    d_parsegen_lr_internal_report(&build,
-                                  tables);
+    d_internal_report(&build,
+                      tables);
 
     // an undeclared conflict fails the build unless it is not strict
     if ( (tables->undeclared_count > 0u)                   &&
@@ -1600,7 +1600,7 @@ d_parsegen_lr_build(
  * @return true when every word is equal.
  */
 static bool
-d_parsegen_lr_internal_same_words(
+d_internal_same_words(
     const void* _a,
     const void* _b,
     uint32_t    _count
@@ -1630,7 +1630,7 @@ d_parsegen_lr_internal_same_words(
  * @return true when nothing differs.
  */
 static bool
-d_parsegen_lr_internal_same(
+d_internal_same(
     const struct dj_parsegen_tables*     _tables,
     const struct dj_parsegen_lr_grammar* _g,
     const char**                         _what
@@ -1658,13 +1658,13 @@ d_parsegen_lr_internal_same(
     if ( ( (_g->names_size > 0u)                                    &&
            (memcmp(_tables->names,
                    _g->names,
-                   _g->names_size) != 0) )                  ||
-         (!d_parsegen_lr_internal_same_words(_tables->symbol_name,
-                                             _g->name,
-                                             _g->symbols))  ||
+                   _g->names_size) != 0) )      ||
+         (!d_internal_same_words(_tables->symbol_name,
+                                 _g->name,
+                                 _g->symbols))  ||
          (memcmp(_tables->symbol_flags,
                  _g->flags,
-                 _g->symbols) != 0)                         )
+                 _g->symbols) != 0)             )
     {
         return false;
     }
@@ -1672,30 +1672,30 @@ d_parsegen_lr_internal_same(
     *_what = "their productions";
 
     // the productions, word by word
-    if ( (!d_parsegen_lr_internal_same_words(_tables->production_lhs,
-                                             _g->lhs,
-                                             P))                 ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_rhs,
-                                             _g->rhs_index,
-                                             P + 1u))            ||
-         (!d_parsegen_lr_internal_same_words(_tables->rhs,
-                                             _g->rhs,
-                                             _g->rhs_index[P]))  ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_handle,
-                                             _g->handle,
-                                             P))                 ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_priority,
-                                             _g->priority,
-                                             P))                 ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_offset,
-                                             _g->offset,
-                                             P))                 ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_length,
-                                             _g->length,
-                                             P))                 ||
-         (!d_parsegen_lr_internal_same_words(_tables->production_source,
-                                             _g->source,
-                                             P))                 )
+    if ( (!d_internal_same_words(_tables->production_lhs,
+                                 _g->lhs,
+                                 P))                 ||
+         (!d_internal_same_words(_tables->production_rhs,
+                                 _g->rhs_index,
+                                 P + 1u))            ||
+         (!d_internal_same_words(_tables->rhs,
+                                 _g->rhs,
+                                 _g->rhs_index[P]))  ||
+         (!d_internal_same_words(_tables->production_handle,
+                                 _g->handle,
+                                 P))                 ||
+         (!d_internal_same_words(_tables->production_priority,
+                                 _g->priority,
+                                 P))                 ||
+         (!d_internal_same_words(_tables->production_offset,
+                                 _g->offset,
+                                 P))                 ||
+         (!d_internal_same_words(_tables->production_length,
+                                 _g->length,
+                                 P))                 ||
+         (!d_internal_same_words(_tables->production_source,
+                                 _g->source,
+                                 P))                 )
     {
         return false;
     }
@@ -1703,9 +1703,9 @@ d_parsegen_lr_internal_same(
     *_what = "their start rules";
 
     // and the starts
-    if (!d_parsegen_lr_internal_same_words(_tables->start_symbol,
-                                           _g->start_symbol,
-                                           _g->start_count))
+    if (!d_internal_same_words(_tables->start_symbol,
+                               _g->start_symbol,
+                               _g->start_count))
     {
         return false;
     }
@@ -1744,12 +1744,12 @@ d_parsegen_tables_check(
     const char*                 what        = NULL;
     char                        message[96] = {0};
 
-    d_parsegen_lr_internal_setup(&build,
-                                 _grammar,
-                                 NULL,
-                                 _scratch,
-                                 _scratch,
-                                 _diag);
+    d_internal_setup(&build,
+                     _grammar,
+                     NULL,
+                     _scratch,
+                     _scratch,
+                     _diag);
 
     // the grammar the tables would be built from
     if (d_parsegen_lr_internal_grammar(&build) != 0)
@@ -1757,9 +1757,9 @@ d_parsegen_tables_check(
         return -1;
     }
 
-    if (d_parsegen_lr_internal_same(_tables,
-                                    &build.g,
-                                    &what))
+    if (d_internal_same(_tables,
+                        &build.g,
+                        &what))
     {
         return 1;
     }
@@ -2015,7 +2015,7 @@ d_parsegen_tables_key(
 )
 {
     uint64_t       key  = 14695981039346656037ULL;
-    const uint32_t kind = d_parsegen_lr_internal_kind(_options);
+    const uint32_t kind = d_internal_kind(_options);
 
     // FNV-1a over the grammar's hash, the kind and the start names
     for (uint32_t shift = 0u; shift < 64u; shift += 8u)
@@ -2055,7 +2055,7 @@ d_parsegen_tables_key(
  * @return What d_parsegen_lr_build returns.
  */
 static int
-d_parsegen_lr_internal_plan(
+d_internal_plan(
     void*                             _ctx,
     const struct dj_parsegen_grammar* _grammar,
     const void*                       _options,
@@ -2085,7 +2085,7 @@ d_parsegen_lr_internal_plan(
 const struct dj_parsegen_family_ops dj_parsegen_lr_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_family_ops),
-    d_parsegen_lr_internal_plan
+    d_internal_plan
 };
 
 /*

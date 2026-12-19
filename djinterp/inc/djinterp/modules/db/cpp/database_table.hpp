@@ -3,7 +3,7 @@
 *
 * A table of a database held in memory: the rows a query read, changed in
 * place, and written back.
-*   database_table<Connection> binds one table, or view, of the database a
+*   DDatabaseTable<Connection> binds one table, or view, of the database a
 * connection reaches to a cache of its rows. refresh() reads them - every
 * row, or those a filter, an order and a page select - and the cache is
 * then read and changed as a table of values, row by row, cell by cell;
@@ -16,7 +16,7 @@
 * inside one the program began, under a savepoint, so that a failure leaves the
 * database as it was and the program's transaction usable. With a primary key it
 * is differential: each row read stays the row of the database it was read as
-* (table_row), so a row the cache no longer holds is deleted, a changed row is
+* (DTableRow), so a row the cache no longer holds is deleted, a changed row is
 * updated - its key too, in place, so that the key's ON UPDATE rules apply, not
 * its ON DELETE ones - a new row is inserted, and no other row is touched.
 * Without one it replaces the rows refresh() read - those the filter selected,
@@ -27,14 +27,14 @@
 * written; the cache is then read again, to hold what the database chose or
 * computed.
 *   The table is a concrete class, nothing in it virtual: a vendor's table
-* (sqlite_table, mysql_table, mariadb_table, postgres_table) derives from
+* (DSqliteTable, DMysqlTable, DMariadbTable, DPostgresTable) derives from
 * it, adds what its vendor has, and is used through its own type.
 *
 * HOW TO USE
 * ----------
-*     database_table<sqlite::sqlite_connection> people(db, "people");
+*     DDatabaseTable<sqlite::DSqliteConnection> people(db, "people");
 *     people.refresh();
-*     people.update_cell(0, 1, value(std::string("Ada")));
+*     people.update_cell(0, 1, DValue(std::string("Ada")));
 *     people.remove_row(2);
 *     people.commit();
 *
@@ -43,8 +43,8 @@
 *
 * OPTIONS
 * -------
-*   sync_config's sync_policy: manual, the default, where refresh() alone reads
-* and commit() alone writes; on_access, on_modify or periodic. table_kind: a
+*   DSyncConfig's DSyncPolicy: manual, the default, where refresh() alone reads
+* and commit() alone writes; on_access, on_modify or periodic. DTableKind: a
 * table, or a view, which refuses changes.
 *
 * CONFIGURATION
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.18
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -65,16 +65,16 @@ TABLE OF CONTENTS
 1.  DESCRIPTIONS
     ------------
     1.  Kinds and policies
-         1.  table_kind
-         2.  sync_policy
-         3.  modify_action
+         1.  DTableKind
+         2.  DSyncPolicy
+         3.  DModifyAction
     2.  Columns
-         1.  column_info
-         2.  table_schema
+         1.  DColumnInfo
+         2.  DTableSchema
     3.  Synchronization
-         1.  sync_config
+         1.  DSyncConfig
     4.  Rows
-         1.  table_row
+         1.  DTableRow
 2.  DIALECT
     -------
     1.  Clauses
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 3.  DATABASE TABLE
     --------------
     1.  The class
-         1.  database_table
+         1.  DDatabaseTable
 */
 
 #ifndef DJINTERP_DB_DATABASE_TABLE_HPP
@@ -120,16 +120,16 @@ TABLE OF CONTENTS
 #include <vector>            // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"          // framework root
-#include "db_face.hpp"                        // face::string_arg,
-                                              // face::column_list,
+#include "db_face.hpp"                        // face::DStringArg,
+                                              // face::DColumnList,
                                               // dj_db_column, the D_DB_* codes
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected
 #include "./db_failure.hpp"                   // DFailure, DResult,
                                               // broken_precondition
-#include "./database.hpp"                     // value, field_type,
-                                              // database_type,
-                                              // quote_identifier, transaction
-#include "./database_statement.hpp"           // buffered_result_set
+#include "./database.hpp"                     // value, DFieldType,
+                                              // DDatabaseType,
+                                              // quote_identifier, DTransaction
+#include "./database_statement.hpp"           // DBufferedResultSet
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
                                                        // int32_t, uint8_t,
@@ -147,10 +147,10 @@ NS_DB
 // 1.1    Kinds and policies
 //------------------------------------------------------------------------------
 // 1.1.1
-// table_kind
-//   enum: what a database_table stands for. A base table and a temporary one
+// DTableKind
+//   enum: what a DDatabaseTable stands for. A base table and a temporary one
 // can be changed and written back; a view and a materialized view only read.
-enum class table_kind
+enum class DTableKind
 {
     base_table,
     view,
@@ -158,17 +158,20 @@ enum class table_kind
     temporary
 };
 
+// old name, until 0.9.0-rc.1
+using table_kind = DTableKind;
+
 // 1.1.2
-// sync_policy
+// DSyncPolicy
 //   enum: when the cache follows the database without being told to.
 //     manual             refresh() alone reads it, and commit() alone writes
 //     on_access          element access reads a stale cache again, unless
 //                        it holds changes not yet committed
 //     on_modify          each tracked change commits at once, as
-//                        sync_config::auto_commit does under any policy
+//                        DSyncConfig::auto_commit does under any policy
 //     periodic           as on_access, the cache going stale each
 //                        refresh_interval after it was read
-enum class sync_policy
+enum class DSyncPolicy
 {
     manual,
     on_access,
@@ -176,11 +179,14 @@ enum class sync_policy
     periodic
 };
 
+// old name, until 0.9.0-rc.1
+using sync_policy = DSyncPolicy;
+
 // 1.1.3
-// modify_action
-//   enum: the kinds of change to the cache, which sync_config tracks for
+// DModifyAction
+//   enum: the kinds of change to the cache, which DSyncConfig tracks for
 // committing at once.
-enum class modify_action
+enum class DModifyAction
 {
     insert_row,
     remove_row,
@@ -191,84 +197,90 @@ enum class modify_action
     bulk_insert
 };
 
+// old name, until 0.9.0-rc.1
+using modify_action = DModifyAction;
+
 // 1.2    Columns
 //------------------------------------------------------------------------------
 // 1.2.1
-// column_info
+// DColumnInfo
 //   struct: one column of a table, as fetch_schema reads it or as a program
 // describes one for create_table. fetch_schema fills the name and type from
 // the database's own description of a query's columns, and, where the
 // vendor's layer can describe the table (every layer can), whether the
 // column takes NULL, its default, its place in the primary key, whether the
 // database computes it (a generated column), and its type as declared, in
-// sql_type, which create_table then writes back as it was. A generated
+// m_sql_type, which create_table then writes back as it was. A generated
 // column is read and never written, and create_table cannot make one.
-// is_indexed, the foreign reference and the comment are a program's own
+// m_is_indexed, the foreign reference and the comment are a program's own
 // notes: neither read nor created.
-struct column_info
+struct DColumnInfo
 {
-    std::string                name;
-    field_type                 type;
-    bool                       nullable;
-    bool                       is_primary_key;
-    bool                       is_auto_increment;
-    bool                       is_unique;
-    bool                       is_indexed;
-    bool                       is_generated;
-    std::optional<std::string> default_value;   // the DEFAULT, as SQL
-    std::optional<std::size_t> max_length;      // a length, or DECIMAL's
+    std::string                m_name;
+    DFieldType                 m_type;
+    bool                       m_nullable;
+    bool                       m_is_primary_key;
+    bool                       m_is_auto_increment;
+    bool                       m_is_unique;
+    bool                       m_is_indexed;
+    bool                       m_is_generated;
+    std::optional<std::string> m_default_value;   // the DEFAULT, as SQL
+    std::optional<std::size_t> m_max_length;      // a length, or DECIMAL's
                                                 // precision
-    std::optional<std::string> foreign_table;
-    std::optional<std::string> foreign_column;
-    std::optional<std::string> comment;
-    std::optional<std::string> sql_type;        // the vendor's own type,
+    std::optional<std::string> m_foreign_table;
+    std::optional<std::string> m_foreign_column;
+    std::optional<std::string> m_comment;
+    std::optional<std::string> m_sql_type;        // the vendor's own type,
                                                 // written in place of type's
-    std::optional<std::size_t> scale;           // DECIMAL's scale
+    std::optional<std::size_t> m_scale;           // DECIMAL's scale
 
-    column_info()
-        : type(field_type::null),
-          nullable(true),
-          is_primary_key(false),
-          is_auto_increment(false),
-          is_unique(false),
-          is_indexed(false),
-          is_generated(false)
+    DColumnInfo()
+        : m_type(DFieldType::null),
+          m_nullable(true),
+          m_is_primary_key(false),
+          m_is_auto_increment(false),
+          m_is_unique(false),
+          m_is_indexed(false),
+          m_is_generated(false)
     {}
 
-    explicit column_info(
+    explicit DColumnInfo(
         std::string _name,
-        field_type  _type        = field_type::string,
+        DFieldType  _type        = DFieldType::string,
         bool        _nullable    = true,
         bool        _primary_key = false
     )
-        : name(std::move(_name)),
-          type(_type),
-          nullable(_nullable),
-          is_primary_key(_primary_key),
-          is_auto_increment(false),
-          is_unique(_primary_key),
-          is_indexed(_primary_key),
-          is_generated(false)
+        : m_name(std::move(_name)),
+          m_type(_type),
+          m_nullable(_nullable),
+          m_is_primary_key(_primary_key),
+          m_is_auto_increment(false),
+          m_is_unique(_primary_key),
+          m_is_indexed(_primary_key),
+          m_is_generated(false)
     {}
 };
 
+// old name, until 0.9.0-rc.1
+using column_info = DColumnInfo;
+
 // 1.2.2
-// table_schema
+// DTableSchema
 //   struct: a table's description: its name, the schema it lives in - the
 // database on MariaDB and MySQL, the attached database on SQLite, the schema
 // on PostgreSQL; empty for the connection's own - its columns, in order,
 // and its primary key's columns, in the key's order.
-struct table_schema
+struct DTableSchema
 {
-    std::string              table_name;
-    std::string              schema_name;
-    std::vector<column_info> columns;
-    std::vector<std::string> primary_key_columns;
+    std::string              m_table_name;
+    std::string              m_schema_name;
+    std::vector<DColumnInfo> m_columns;
+    std::vector<std::string> m_primary_key_columns;
 
     // column_count - how many columns the schema describes
     std::size_t column_count() const noexcept
     {
-        return columns.size();
+        return m_columns.size();
     }
 
     // column_index - the index of the column of that name; std::nullopt
@@ -277,9 +289,9 @@ struct table_schema
         std::string_view _name
     ) const
     {
-        for (std::size_t i = 0; i < columns.size(); ++i)
+        for (std::size_t i = 0; i < m_columns.size(); ++i)
         {
-            if (columns[i].name == _name)
+            if (m_columns[i].m_name == _name)
             {
                 return i;
             }
@@ -289,63 +301,69 @@ struct table_schema
     }
 
     // column_by_name - the column of that name; nullptr when there is none
-    const column_info* column_by_name(
+    const DColumnInfo* column_by_name(
         std::string_view _name
     ) const
     {
         const std::optional<std::size_t> index = column_index(_name);
 
-        return (index.has_value()) ? &columns[index.value()]
+        return (index.has_value()) ? &m_columns[index.value()]
                                    : nullptr;
     }
 };
 
+// old name, until 0.9.0-rc.1
+using table_schema = DTableSchema;
+
 // 1.3    Synchronization
 //------------------------------------------------------------------------------
 // 1.3.1
-// sync_config
+// DSyncConfig
 //   struct: when the cache follows the database without being told to: the
 // policy; the interval after which a periodic cache goes stale; the changes
-// that commit at once under on_modify or auto_commit, every kind when the
+// that commit at once under on_modify or m_auto_commit, every kind when the
 // list is empty; and whether they do so under any policy.
-struct sync_config
+struct DSyncConfig
 {
-    sync_policy                policy;
-    std::chrono::milliseconds  refresh_interval;
-    std::vector<modify_action> tracked_actions;
-    bool                       auto_commit;
+    DSyncPolicy                m_policy;
+    std::chrono::milliseconds  m_refresh_interval;
+    std::vector<DModifyAction> m_tracked_actions;
+    bool                       m_auto_commit;
 
-    sync_config()
-        : policy(sync_policy::manual),
-          refresh_interval(std::chrono::milliseconds(0)),
-          auto_commit(false)
+    DSyncConfig()
+        : m_policy(DSyncPolicy::manual),
+          m_refresh_interval(std::chrono::milliseconds(0)),
+          m_auto_commit(false)
     {}
 
-    explicit sync_config(
-        sync_policy _policy
+    explicit DSyncConfig(
+        DSyncPolicy _policy
     )
-        : policy(_policy),
-          refresh_interval(std::chrono::milliseconds(0)),
-          auto_commit(false)
+        : m_policy(_policy),
+          m_refresh_interval(std::chrono::milliseconds(0)),
+          m_auto_commit(false)
     {}
 
     // tracks_action - whether a change of that kind commits at once, where
-    // the policy or auto_commit commits changes; an empty list tracks all
+    // the policy or m_auto_commit commits changes; an empty list tracks all
     bool tracks_action(
-        modify_action _action
+        DModifyAction _action
     ) const
     {
         // an empty list tracks every kind
-        if (tracked_actions.empty())
+        if (m_tracked_actions.empty())
         {
             return true;
         }
 
-        return (std::find(tracked_actions.begin(),
-                          tracked_actions.end(),
-                          _action) != tracked_actions.end());
+        return (std::find(m_tracked_actions.begin(),
+                          m_tracked_actions.end(),
+                          _action) != m_tracked_actions.end());
     }
 };
+
+// old name, until 0.9.0-rc.1
+using sync_config = DSyncConfig;
 
 // 1.4    Rows
 //------------------------------------------------------------------------------
@@ -368,55 +386,55 @@ NS_INTERNAL
 NS_END  // internal
 
 // 1.4.1
-// table_row
-//   class template: a row of a database_table's cache - its cells, a
+// DTableRow
+//   class template: a row of a DDatabaseTable's cache - its cells, a
 // std::vector of them - and the row of the database it was read as, which
 // travels with it through copies, moves, swaps and sorts, so that a commit
 // updates that row, its key with it, rather than deleting it and inserting
 // another. A row made from cells stands for none, and is inserted.
-// Assigning cells, a std::vector, keeps the row a table_row stands for;
-// assigning another table_row takes that one's. Where two rows of a cache
+// Assigning cells, a std::vector, keeps the row a DTableRow stands for;
+// assigning another DTableRow takes that one's. Where two rows of a cache
 // stand for the same row, as after a copy, the first keeps it and the
 // others are new.
 template<typename ValueType>
-class table_row : public std::vector<ValueType>
+class DTableRow : public std::vector<ValueType>
 {
 public:
     using cells_type = std::vector<ValueType>;
 
     using cells_type::cells_type;
 
-    table_row() = default;
+    DTableRow() = default;
 
-    table_row(
+    DTableRow(
         const cells_type& _cells
     )
         : cells_type(_cells)
     {}
 
-    table_row(
+    DTableRow(
         cells_type&& _cells
     ) noexcept
         : cells_type(std::move(_cells))
     {}
 
-    table_row(
-        const table_row&
+    DTableRow(
+        const DTableRow&
     ) = default;
-    table_row(
-        table_row&&
+    DTableRow(
+        DTableRow&&
     ) noexcept = default;
-    table_row& operator=(
-        const table_row&
+    DTableRow& operator=(
+        const DTableRow&
     ) = default;
-    table_row& operator=(
-        table_row&&
+    DTableRow& operator=(
+        DTableRow&&
     ) noexcept = default;
 
-    ~table_row() = default;
+    ~DTableRow() = default;
 
     // assigning cells - the row stands for what it stood for
-    table_row&
+    DTableRow&
     operator=(
         const cells_type& _cells
     )
@@ -426,7 +444,7 @@ public:
         return *this;
     }
 
-    table_row&
+    DTableRow&
     operator=(
         cells_type&& _cells
     ) noexcept
@@ -436,7 +454,7 @@ public:
         return *this;
     }
 
-    table_row&
+    DTableRow&
     operator=(
         std::initializer_list<ValueType> _cells
     )
@@ -450,19 +468,23 @@ private:
     template<typename,
              typename,
              typename>
-    friend class database_table;
+    friend class DDatabaseTable;
 
     // m_origin - the row read that this one stands for, by its number; 0 for
     // none
     re_std::uint64_t m_origin = 0u;
 };
 
+// old name, until 0.9.0-rc.1
+template<typename ValueType>
+using table_row = DTableRow<ValueType>;
+
 
 //==============================================================================
 // 2.  DIALECT
 //==============================================================================
 // The few clauses whose spelling differs between the vendors, chosen by a
-// switch on the connection's database_type; identifiers are quoted by
+// switch on the connection's DDatabaseType; identifiers are quoted by
 // quote_identifier (database.hpp).
 
 NS_INTERNAL
@@ -479,7 +501,7 @@ NS_INTERNAL
     // ... ROWS ONLY.
     inline
     std::string dialect_format_limit_offset(
-        database_type                     _db_type,
+        DDatabaseType                     _db_type,
         const std::optional<std::size_t>& _limit,
         const std::optional<std::size_t>& _offset
     )
@@ -496,9 +518,9 @@ NS_INTERNAL
         switch (_db_type)
         {
             // OFFSET ... FETCH, an offset always given
-            case database_type::oracle:
-            case database_type::mssql:
-            case database_type::db2:
+            case DDatabaseType::oracle:
+            case DDatabaseType::mssql:
+            case DDatabaseType::db2:
                 clause += " OFFSET ";
                 clause += std::to_string(_offset.value_or(0u));
                 clause += " ROWS";
@@ -513,14 +535,14 @@ NS_INTERNAL
                 return clause;
 
             // an offset only after a limit, the largest when none is given
-            case database_type::sqlite:
+            case DDatabaseType::sqlite:
                 clause += " LIMIT ";
                 clause += (_limit.has_value()) ? std::to_string(_limit.value())
                                                : std::string("-1");
                 break;
 
-            case database_type::mariadb:
-            case database_type::mysql:
+            case DDatabaseType::mariadb:
+            case DDatabaseType::mysql:
                 clause += " LIMIT ";
                 clause += (_limit.has_value())
                               ? std::to_string(_limit.value())
@@ -554,12 +576,12 @@ NS_INTERNAL
     // so on for PostgreSQL, `?` for the others.
     inline
     std::string dialect_placeholder(
-        database_type _db_type,
+        DDatabaseType _db_type,
         std::size_t   _index
     )
     {
         // PostgreSQL numbers its parameters; the others place them
-        if (_db_type == database_type::postgresql)
+        if (_db_type == DDatabaseType::postgresql)
         {
             return "$" + std::to_string(_index);
         }
@@ -585,28 +607,28 @@ NS_INTERNAL
     // column's sql_type then names (SQLite alone takes a column of no type).
     inline enum dj_db_type
     to_layer_type(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         switch (_type)
         {
-            case field_type::boolean:        return D_DB_TYPE_BOOLEAN;
-            case field_type::integer:        return D_DB_TYPE_INTEGER;
-            case field_type::big_integer:    return D_DB_TYPE_BIG_INTEGER;
-            case field_type::floating_point: return D_DB_TYPE_FLOATING_POINT;
-            case field_type::decimal:        return D_DB_TYPE_DECIMAL;
-            case field_type::string:         return D_DB_TYPE_STRING;
-            case field_type::binary:         return D_DB_TYPE_BINARY;
-            case field_type::date:           return D_DB_TYPE_DATE;
-            case field_type::time:           return D_DB_TYPE_TIME;
-            case field_type::datetime:       return D_DB_TYPE_DATETIME;
-            case field_type::timestamp:      return D_DB_TYPE_TIMESTAMP;
-            case field_type::json:           return D_DB_TYPE_JSON;
-            case field_type::xml:            return D_DB_TYPE_XML;
-            case field_type::uuid:           return D_DB_TYPE_UUID;
-            case field_type::null:
-            case field_type::array:
-            case field_type::custom:
+            case DFieldType::boolean:        return D_DB_TYPE_BOOLEAN;
+            case DFieldType::integer:        return D_DB_TYPE_INTEGER;
+            case DFieldType::big_integer:    return D_DB_TYPE_BIG_INTEGER;
+            case DFieldType::floating_point: return D_DB_TYPE_FLOATING_POINT;
+            case DFieldType::decimal:        return D_DB_TYPE_DECIMAL;
+            case DFieldType::string:         return D_DB_TYPE_STRING;
+            case DFieldType::binary:         return D_DB_TYPE_BINARY;
+            case DFieldType::date:           return D_DB_TYPE_DATE;
+            case DFieldType::time:           return D_DB_TYPE_TIME;
+            case DFieldType::datetime:       return D_DB_TYPE_DATETIME;
+            case DFieldType::timestamp:      return D_DB_TYPE_TIMESTAMP;
+            case DFieldType::json:           return D_DB_TYPE_JSON;
+            case DFieldType::xml:            return D_DB_TYPE_XML;
+            case DFieldType::uuid:           return D_DB_TYPE_UUID;
+            case DFieldType::null:
+            case DFieldType::array:
+            case DFieldType::custom:
             default:
                 return D_DB_TYPE_NONE;
         }
@@ -629,7 +651,7 @@ NS_INTERNAL
      */
     inline
     DResult<dj_db_column> to_layer_column(
-        const column_info& _column,
+        const DColumnInfo& _column,
         bool               _key,
         const char*        _operation,
         unsigned           _key_place = 0u
@@ -640,30 +662,30 @@ NS_INTERNAL
         unsigned          flags = 0u;
 
         // a column the database computes, which no layer makes
-        if (_column.is_generated)
+        if (_column.m_is_generated)
         {
-            return fail(failure_kind::query,
+            return fail(DFailureKind::query,
                         D_DB_UNSUPPORTED,
                         std::string(_operation) + ": column '" +
-                            _column.name + "' is generated, which the "
+                            _column.m_name + "' is generated, which the "
                             "layer does not make");
         }
 
         // text the layer reads as C strings
-        DResult<void> clean = refuse_nul(_column.name,
+        DResult<void> clean = refuse_nul(_column.m_name,
                                          _operation,
                                          "a column's name");
 
         if (clean)
         {
-            clean = refuse_nul(_column.default_value.value_or(std::string()),
+            clean = refuse_nul(_column.m_default_value.value_or(std::string()),
                                _operation,
                                "a column's default");
         }
 
         if (clean)
         {
-            clean = refuse_nul(_column.sql_type.value_or(std::string()),
+            clean = refuse_nul(_column.m_sql_type.value_or(std::string()),
                                _operation,
                                "a column's type");
         }
@@ -674,36 +696,36 @@ NS_INTERNAL
         }
 
         // numbers the layer reads as unsigned
-        if ( (_column.max_length.value_or(0u) > most) ||
-             (_column.scale.value_or(0u) > most) )
+        if ( (_column.m_max_length.value_or(0u) > most) ||
+             (_column.m_scale.value_or(0u) > most) )
         {
-            return fail(failure_kind::query,
+            return fail(DFailureKind::query,
                         D_DB_INVALID_ARGUMENT,
                         std::string(_operation) + ": column '" +
-                            _column.name + "' has a length or a scale too "
+                            _column.m_name + "' has a length or a scale too "
                             "large");
         }
 
         flags |= (_key) ? D_DB_COLUMN_PRIMARY_KEY : 0u;
-        flags |= (_column.is_auto_increment) ? D_DB_COLUMN_AUTO_INCREMENT
+        flags |= (_column.m_is_auto_increment) ? D_DB_COLUMN_AUTO_INCREMENT
                                              : 0u;
-        flags |= (!_column.nullable) ? D_DB_COLUMN_NOT_NULL : 0u;
-        flags |= ( (_column.is_unique) &&
+        flags |= (!_column.m_nullable) ? D_DB_COLUMN_NOT_NULL : 0u;
+        flags |= ( (_column.m_is_unique) &&
                    (!_key) ) ? D_DB_COLUMN_UNIQUE
                              : 0u;
 
         const dj_db_column described =
         {
-            _column.name.c_str(),
-            to_layer_type(_column.type),
+            _column.m_name.c_str(),
+            to_layer_type(_column.m_type),
             flags,
-            (_column.default_value.has_value())
-                ? _column.default_value->c_str()
+            (_column.m_default_value.has_value())
+                ? _column.m_default_value->c_str()
                 : nullptr,
-            static_cast<unsigned>(_column.max_length.value_or(0u)),
-            static_cast<unsigned>(_column.scale.value_or(0u)),
-            ( (_column.sql_type.has_value()) &&
-              (!_column.sql_type->empty()) ) ? _column.sql_type->c_str()
+            static_cast<unsigned>(_column.m_max_length.value_or(0u)),
+            static_cast<unsigned>(_column.m_scale.value_or(0u)),
+            ( (_column.m_sql_type.has_value()) &&
+              (!_column.m_sql_type->empty()) ) ? _column.m_sql_type->c_str()
                                              : nullptr,
             _key_place
         };
@@ -728,11 +750,11 @@ NS_INTERNAL
      */
     inline
     DResult<std::vector<dj_db_column>> to_layer_columns(
-        const table_schema& _schema,
+        const DTableSchema& _schema,
         const char*         _operation
     )
     {
-        const std::vector<std::string>& listed = _schema.primary_key_columns;
+        const std::vector<std::string>& listed = _schema.m_primary_key_columns;
         std::vector<dj_db_column>        described;
         unsigned                        next   =
             static_cast<unsigned>(listed.size());
@@ -747,7 +769,7 @@ NS_INTERNAL
                             listed[i]) !=
                   listed.begin() + static_cast<std::ptrdiff_t>(i)) )
             {
-                return fail(failure_kind::query,
+                return fail(DFailureKind::query,
                             D_DB_INVALID_ARGUMENT,
                             std::string(_operation) +
                                 ": primary_key_columns names '" + listed[i] +
@@ -756,15 +778,15 @@ NS_INTERNAL
             }
         }
 
-        described.reserve(_schema.columns.size());
+        described.reserve(_schema.m_columns.size());
 
         // each column, keyed where either list says so, at its place
-        for (const column_info& column : _schema.columns)
+        for (const DColumnInfo& column : _schema.m_columns)
         {
             const auto     found = std::find(listed.begin(),
                                              listed.end(),
-                                             column.name);
-            const bool     key   = ( (column.is_primary_key) ||
+                                             column.m_name);
+            const bool     key   = ( (column.m_is_primary_key) ||
                                      (found != listed.end()) );
             const unsigned place =
                 (found != listed.end())
@@ -798,11 +820,11 @@ NS_END  // internal
 // 3.1    The class
 //------------------------------------------------------------------------------
 // 3.1.1
-// database_table
+// DDatabaseTable
 //   class template: a table of the database Connection reaches, and a cache
 // of its rows, as the banner describes. Connection is the vendor's
-// connection class (sqlite_connection, mariadb_connection, mysql_connection,
-// pg_connection, or another with the same members); the table holds a
+// connection class (DSqliteConnection, DMariadbConnection, DMysqlConnection,
+// DPgConnection, or another with the same members); the table holds a
 // pointer to it, which must outlive the table, and every exchange with the
 // database goes through it. The members that ask the C layers -
 // fetch_schema's description of the columns, exists(), and those that
@@ -826,8 +848,8 @@ NS_END  // internal
 // and holding nothing.
 //
 // Usage:
-//     pg_connection                 db(config);
-//     database_table<pg_connection> people(db, "people");
+//     DPgConnection                 db(config);
+//     DDatabaseTable<DPgConnection> people(db, "people");
 //
 //     if (DResult<void> opened = db.connect(); !opened)
 //     {
@@ -836,12 +858,12 @@ NS_END  // internal
 //     people.fetch_schema();             // columns, and the key
 //     people.set_where("age >= 18");
 //     people.refresh();                  // the rows the filter selects
-//     people.update_cell(0, "name", value(std::string("Ada")));
+//     people.update_cell(0, "name", DValue(std::string("Ada")));
 //     people.commit();                   // one UPDATE, by the key
 template<typename Connection,
-         typename ValueType = value,
+         typename ValueType = DValue,
          typename Config    = void>
-class database_table
+class DDatabaseTable
 {
 public:
     // container - the standard container types; a value is a cell
@@ -855,12 +877,12 @@ public:
     using allocator_type  = std::allocator<value_type>;
 
     // identity - the table, its connection and description, and its rows,
-    // each a table_row of cells in the schema's column order
-    using self_type       = database_table<Connection, ValueType, Config>;
+    // each a DTableRow of cells in the schema's column order
+    using self_type       = DDatabaseTable<Connection, ValueType, Config>;
     using config_type     = Config;
     using connection_type = Connection;
-    using schema_type     = table_schema;
-    using row_type        = table_row<value_type>;
+    using schema_type     = DTableSchema;
+    using row_type        = DTableRow<value_type>;
     using storage_type    = std::vector<row_type>;
 
     // iteration - over rows; a cell is reached through its row
@@ -879,9 +901,9 @@ public:
     // name, its columns read by fetch_schema() or refresh(); or to a
     // connection and a schema already known. Nothing is read: refresh()
     // reads the rows.
-    database_table()
+    DDatabaseTable()
         : m_connection(nullptr),
-          m_kind(table_kind::base_table),
+          m_kind(DTableKind::base_table),
           m_dirty(false),
           m_stale(true),
           m_loaded(false),
@@ -889,10 +911,10 @@ public:
           m_read_paged(false)
     {}
 
-    explicit database_table(
+    explicit DDatabaseTable(
         Connection& _conn,
         std::string _table_name,
-        table_kind  _kind = table_kind::base_table
+        DTableKind  _kind = DTableKind::base_table
     )
         : m_connection(&_conn),
           m_kind(_kind),
@@ -902,13 +924,13 @@ public:
           m_from_table(true),
           m_read_paged(false)
     {
-        m_schema.table_name = std::move(_table_name);
+        m_schema.m_table_name = std::move(_table_name);
     }
 
-    explicit database_table(
+    explicit DDatabaseTable(
         Connection&  _conn,
-        table_schema _schema,
-        table_kind   _kind = table_kind::base_table
+        DTableSchema _schema,
+        DTableKind   _kind = DTableKind::base_table
     )
         : m_connection(&_conn),
           m_schema(std::move(_schema)),
@@ -920,11 +942,11 @@ public:
           m_read_paged(false)
     {}
 
-    explicit database_table(
+    explicit DDatabaseTable(
         Connection&        _conn,
-        table_schema       _schema,
-        table_kind         _kind,
-        const sync_config& _sync
+        DTableSchema       _schema,
+        DTableKind         _kind,
+        const DSyncConfig& _sync
     )
         : m_connection(&_conn),
           m_schema(std::move(_schema)),
@@ -939,11 +961,11 @@ public:
 
     // copying - whether a copy would share the connection or the rows is
     // not clear, so there is none
-    database_table(const database_table&)            = delete;
-    database_table& operator=(const database_table&) = delete;
+    DDatabaseTable(const DDatabaseTable&)            = delete;
+    DDatabaseTable& operator=(const DDatabaseTable&) = delete;
 
-    database_table(
-        database_table&& _other
+    DDatabaseTable(
+        DDatabaseTable&& _other
     ) noexcept
         : m_connection(_other.m_connection),
           m_schema(std::move(_other.m_schema)),
@@ -970,9 +992,9 @@ public:
         _other.m_reset_moved();
     }
 
-    database_table&
+    DDatabaseTable&
     operator=(
-        database_table&& _other
+        DDatabaseTable&& _other
     ) noexcept
     {
         // a table assigned to itself keeps what it has
@@ -1006,7 +1028,7 @@ public:
         return *this;
     }
 
-    ~database_table() = default;
+    ~DDatabaseTable() = default;
 
     // capacity - cells, rows and columns of the cache; a table has as many
     // columns as its schema describes
@@ -1031,7 +1053,7 @@ public:
     size_type
     cols() const noexcept
     {
-        return m_schema.columns.size();
+        return m_schema.m_columns.size();
     }
 
     size_type
@@ -1217,7 +1239,7 @@ public:
 
         m_data.push_back(_row);
 
-        return mark_dirty(modify_action::insert_row);
+        return mark_dirty(DModifyAction::insert_row);
     }
 
     D_NODISCARD DResult<void>
@@ -1240,7 +1262,7 @@ public:
 
         m_data.push_back(std::move(_row));
 
-        return mark_dirty(modify_action::insert_row);
+        return mark_dirty(DModifyAction::insert_row);
     }
 
     // insert_rows - appends rows, every width checked before any is added;
@@ -1270,7 +1292,7 @@ public:
 
         m_data.insert(m_data.end(), _rows.begin(), _rows.end());
 
-        return mark_dirty(modify_action::bulk_insert);
+        return mark_dirty(DModifyAction::bulk_insert);
     }
 
     // remove_row - removes a row from the cache; a row it lacks breaks a
@@ -1291,7 +1313,7 @@ public:
         check_row(_row, "remove_row");
         m_data.erase(m_data.begin() + static_cast<difference_type>(_row));
 
-        return mark_dirty(modify_action::remove_row);
+        return mark_dirty(DModifyAction::remove_row);
     }
 
     // add_row - appends a row of NULLs, a cell for each column; fails as
@@ -1309,7 +1331,7 @@ public:
 
         m_data.emplace_back(cols());
 
-        return mark_dirty(modify_action::insert_row);
+        return mark_dirty(DModifyAction::insert_row);
     }
 
     // clear - removes every row from the cache, which commit() then removes
@@ -1327,7 +1349,7 @@ public:
 
         m_data.clear();
 
-        return mark_dirty(modify_action::clear_all);
+        return mark_dirty(DModifyAction::clear_all);
     }
 
     // update_cell - sets a cell, by index or by the column's name; a cell
@@ -1352,18 +1374,18 @@ public:
         check_bounds(_row, _col, "update_cell");
 
         // a column the database computes takes nothing written
-        if (m_schema.columns[_col].is_generated)
+        if (m_schema.m_columns[_col].m_is_generated)
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  "database_table::update_cell: column '" +
-                                      m_schema.columns[_col].name + "' is "
+                                  "DDatabaseTable::update_cell: column '" +
+                                      m_schema.m_columns[_col].m_name + "' is "
                                       "generated; the database computes it");
         }
 
         m_data[_row][_col] = _value;
 
-        return mark_dirty(modify_action::update_cell);
+        return mark_dirty(DModifyAction::update_cell);
     }
 
     D_NODISCARD DResult<void>
@@ -1388,7 +1410,7 @@ public:
      */
     D_NODISCARD DResult<void>
     add_column(
-        const column_info& _col_info
+        const DColumnInfo& _col_info
     )
     {
         DResult<void> ready = validate_mutable("add_column");
@@ -1401,16 +1423,16 @@ public:
 
         m_append_column(_col_info);
 
-        return mark_dirty(modify_action::add_column);
+        return mark_dirty(DModifyAction::add_column);
     }
 
     D_NODISCARD DResult<void>
     add_column(
         std::string _name,
-        field_type  _type = field_type::string
+        DFieldType  _type = DFieldType::string
     )
     {
-        return add_column(column_info(std::move(_name), _type));
+        return add_column(DColumnInfo(std::move(_name), _type));
     }
 
     // remove_column - removes a column from the schema and from every cached
@@ -1438,7 +1460,7 @@ public:
             return ready;
         }
 
-        return mark_dirty(modify_action::remove_column);
+        return mark_dirty(DModifyAction::remove_column);
     }
 
     D_NODISCARD DResult<void>
@@ -1471,7 +1493,7 @@ public:
 
         m_data.resize(_rows, row_type(cols()));
 
-        return mark_dirty(modify_action::clear_all);
+        return mark_dirty(DModifyAction::clear_all);
     }
 
     /**
@@ -1493,9 +1515,9 @@ public:
         // the columns are the schema's
         if (_cols != cols())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_INVALID_ARGUMENT,
-                                  "database_table::resize: a table has its "
+                                  "DDatabaseTable::resize: a table has its "
                                   "schema's " + std::to_string(cols()) +
                                       " columns; add_column and remove_column "
                                       "change them");
@@ -1508,7 +1530,7 @@ public:
     // is; the number of columns; and the indexes of the primary key's
     // columns, in the key's order (key_columns a query failure,
     // D_DB_MISMATCH, for a key column the schema does not describe)
-    const table_schema&
+    const DTableSchema&
     get_schema() const noexcept
     {
         return m_schema;
@@ -1521,17 +1543,17 @@ public:
     {
         check_col(_col, "column_name");
 
-        return m_schema.columns[_col].name;
+        return m_schema.m_columns[_col].m_name;
     }
 
-    field_type
+    DFieldType
     column_type(
         size_type _col
     ) const
     {
         check_col(_col, "column_type");
 
-        return m_schema.columns[_col].type;
+        return m_schema.m_columns[_col].m_type;
     }
 
     size_type
@@ -1546,16 +1568,16 @@ public:
         std::vector<size_type> keys;
 
         // the key's own list, in its order
-        for (const std::string& name : m_schema.primary_key_columns)
+        for (const std::string& name : m_schema.m_primary_key_columns)
         {
             const std::optional<std::size_t> index =
                 m_schema.column_index(name);
 
             if (!index.has_value())
             {
-                return internal::fail(failure_kind::query,
+                return internal::fail(DFailureKind::query,
                                       D_DB_MISMATCH,
-                                      "database_table: the primary key's "
+                                      "DDatabaseTable: the primary key's "
                                       "column '" + name + "' is not one of "
                                       "the table's columns");
             }
@@ -1568,7 +1590,7 @@ public:
         {
             for (size_type c = 0; c < cols(); ++c)
             {
-                if (m_schema.columns[c].is_primary_key)
+                if (m_schema.m_columns[c].m_is_primary_key)
                 {
                     keys.push_back(c);
                 }
@@ -1620,13 +1642,13 @@ public:
     const std::string&
     table_name() const noexcept
     {
-        return m_schema.table_name;
+        return m_schema.m_table_name;
     }
 
     const std::string&
     schema_name() const noexcept
     {
-        return m_schema.schema_name;
+        return m_schema.m_schema_name;
     }
 
     void
@@ -1634,7 +1656,7 @@ public:
         std::string _schema_name
     )
     {
-        m_schema.schema_name = std::move(_schema_name);
+        m_schema.m_schema_name = std::move(_schema_name);
         m_forget_read();
 
         return;
@@ -1659,18 +1681,18 @@ public:
             return internal::fail(std::move(bound.error()));
         }
 
-        const database_type  type  = m_connection->get_database_type();
-        DResult<std::string> table = quote_identifier(m_schema.table_name,
+        const DDatabaseType  type  = m_connection->get_database_type();
+        DResult<std::string> table = quote_identifier(m_schema.m_table_name,
                                                       type);
 
         // the schema first, where there is one
         if ( (!table) ||
-             (m_schema.schema_name.empty()) )
+             (m_schema.m_schema_name.empty()) )
         {
             return table;
         }
 
-        DResult<std::string> schema = quote_identifier(m_schema.schema_name,
+        DResult<std::string> schema = quote_identifier(m_schema.m_schema_name,
                                                        type);
 
         if (!schema)
@@ -1681,7 +1703,7 @@ public:
         return *schema + "." + *table;
     }
 
-    table_kind
+    DTableKind
     kind() const noexcept
     {
         return m_kind;
@@ -1690,21 +1712,21 @@ public:
     bool
     is_view() const noexcept
     {
-        return (m_kind == table_kind::view);
+        return (m_kind == DTableKind::view);
     }
 
     bool
     is_mutable() const noexcept
     {
-        return ( (m_kind == table_kind::base_table) ||
-                 (m_kind == table_kind::temporary) );
+        return ( (m_kind == DTableKind::base_table) ||
+                 (m_kind == DTableKind::temporary) );
     }
 
     // synchronization - the policy; whether the cache holds changes not yet
     // committed; whether it may be behind the database: never read, its
     // query changed, invalidated, or, under the periodic policy, read longer
     // ago than the interval; and when it was last read
-    const sync_config&
+    const DSyncConfig&
     get_sync_config() const noexcept
     {
         return m_sync;
@@ -1712,7 +1734,7 @@ public:
 
     void
     set_sync_config(
-        const sync_config& _config
+        const DSyncConfig& _config
     )
     {
         m_sync = _config;
@@ -1741,12 +1763,12 @@ public:
         }
 
         // or read longer ago than a periodic cache keeps
-        if (m_sync.policy == sync_policy::periodic)
+        if (m_sync.m_policy == DSyncPolicy::periodic)
         {
             const std::chrono::steady_clock::duration elapsed =
                 std::chrono::steady_clock::now() - m_last_refresh;
 
-            return (elapsed >= m_sync.refresh_interval);
+            return (elapsed >= m_sync.m_refresh_interval);
         }
 
         return false;
@@ -1893,7 +1915,7 @@ public:
             return internal::fail(std::move(name.error()));
         }
 
-        DResult<buffered_result_set> probe =
+        DResult<DBufferedResultSet> probe =
             m_connection->execute_query("SELECT * FROM " + *name +
                                         " WHERE 1=0");
 
@@ -1902,7 +1924,7 @@ public:
             return internal::fail(std::move(probe.error()));
         }
 
-        std::vector<column_info> columns;
+        std::vector<DColumnInfo> columns;
         std::vector<std::string> keys;
 
         columns.reserve(probe->column_count());
@@ -1910,10 +1932,10 @@ public:
         // the names and types a query's description gives
         for (size_type c = 0; c < probe->column_count(); ++c)
         {
-            column_info column;
+            DColumnInfo column;
 
-            column.name = probe->column_name(c);
-            column.type = probe->column_type(c);
+            column.m_name = probe->column_name(c);
+            column.m_type = probe->column_type(c);
 
             columns.push_back(std::move(column));
         }
@@ -1923,7 +1945,7 @@ public:
         // table of its name
         if constexpr (is_detected<internal::face_hook_t, Connection>::value)
         {
-            if ( (m_kind != table_kind::temporary) ||
+            if ( (m_kind != DTableKind::temporary) ||
                  (!is_mysql_family()) )
             {
                 DResult<void> described = m_describe(columns, keys);
@@ -1968,7 +1990,7 @@ public:
         }
 
         storage_type             rows;
-        std::vector<column_info> adopted;
+        std::vector<DColumnInfo> adopted;
 
         ready = m_read(rows, adopted);
 
@@ -1990,7 +2012,7 @@ public:
      * @brief Writes the cache's changes to the table, as one unit, as the
      *        banner describes.
      *
-     * @note A row keeps the row read it stands for (table_row) through
+     * @note A row keeps the row read it stands for (DTableRow) through
      *       element access, sorts and copies, so a changed key is an UPDATE
      *       of that row, in an order that frees each new key before it is
      *       taken; rows exchanging keys are written only under a key the
@@ -1999,7 +2021,7 @@ public:
      * @return nothing; a connection failure when the table has no open
      *         connection; a query failure for a view's cache;
      *         D_DB_UNSUPPORTED without a primary key for rows read a page at
-     *         a time, for rows read from the table's history (mariadb_table),
+     *         a time, for rows read from the table's history (DMariadbTable),
      *         for a changed generated column's cell, for rows exchanging keys
      *         under a key the database cannot defer, and for a changed or
      *         removed row read with a NULL in its key; D_DB_MISMATCH when the
@@ -2050,7 +2072,7 @@ public:
         if constexpr (is_detected<internal::face_hook_t, Connection>::value)
         {
             // a MariaDB or MySQL temporary table, which no catalog lists
-            if ( (m_kind == table_kind::temporary) &&
+            if ( (m_kind == DTableKind::temporary) &&
                  (is_mysql_family()) )
             {
                 return m_probe_mysql_temporary();
@@ -2061,21 +2083,21 @@ public:
                 "exists",
                 [this, &found](const auto& _db) -> int
                 {
-                    const face::string_arg scope = layer_scope();
-                    const face::string_arg name(m_schema.table_name);
+                    const face::DStringArg scope = layer_scope();
+                    const face::DStringArg name(m_schema.m_table_name);
 
                     // a table, a view, or anything with columns
                     switch (m_kind)
                     {
-                        case table_kind::base_table:
+                        case DTableKind::base_table:
                             return _db.has_table_s(scope, name, found);
 
-                        case table_kind::view:
+                        case DTableKind::view:
                             return _db.has_view_s(scope, name, found);
 
                         default:
                         {
-                            face::column_list columns;
+                            face::DColumnList columns;
                             const int         result =
                                 _db.list_columns(scope, name, columns);
 
@@ -2103,13 +2125,13 @@ public:
             }
 
             // otherwise a query that reads nothing, failing for no table
-            DResult<buffered_result_set> probed =
+            DResult<DBufferedResultSet> probed =
                 m_connection->execute_query("SELECT 1 FROM " + *name +
                                             " WHERE 1=0");
 
             // a query's failure says no table; a connection's, nothing
             if ( (!probed) &&
-                 (probed.error().m_kind != failure_kind::query) )
+                 (probed.error().m_kind != DFailureKind::query) )
             {
                 return internal::fail(std::move(probed.error()));
             }
@@ -2145,7 +2167,7 @@ public:
             query += " WHERE " + m_where_clause;
         }
 
-        DResult<buffered_result_set> counted =
+        DResult<DBufferedResultSet> counted =
             m_connection->execute_query(query);
 
         if (!counted)
@@ -2225,7 +2247,7 @@ public:
             [this, _if_exists](auto& _db) -> int
             {
                 return _db.drop_table(layer_scope(),
-                                      face::string_arg(m_schema.table_name),
+                                      face::DStringArg(m_schema.m_table_name),
                                       (_if_exists) ? D_DB_IF_EXISTS : 0u);
             });
 
@@ -2261,7 +2283,7 @@ public:
         if (done)
         {
             done = internal::refuse_nul(_new_name,
-                                        "database_table::rename_table",
+                                        "DDatabaseTable::rename_table",
                                         "the name");
         }
 
@@ -2275,8 +2297,8 @@ public:
             [this, &_new_name](auto& _db) -> int
             {
                 return _db.rename_table(layer_scope(),
-                                        face::string_arg(m_schema.table_name),
-                                        face::string_arg(_new_name));
+                                        face::DStringArg(m_schema.m_table_name),
+                                        face::DStringArg(_new_name));
             });
 
         if (!done)
@@ -2284,7 +2306,7 @@ public:
             return done;
         }
 
-        m_schema.table_name = _new_name;
+        m_schema.m_table_name = _new_name;
 
         return DResult<void>();
     }
@@ -2315,7 +2337,7 @@ public:
             {
                 return _db.truncate_table(
                     layer_scope(),
-                    face::string_arg(m_schema.table_name));
+                    face::DStringArg(m_schema.m_table_name));
             });
 
         if (!done)
@@ -2357,7 +2379,7 @@ public:
      */
     D_NODISCARD DResult<void>
     alter_add_column(
-        const column_info& _column
+        const DColumnInfo& _column
     )
     {
         DResult<void> done = m_changeable("alter_add_column");
@@ -2376,8 +2398,8 @@ public:
 
         DResult<dj_db_column> described =
             internal::to_layer_column(_column,
-                                      _column.is_primary_key,
-                                      "database_table::alter_add_column");
+                                      _column.m_is_primary_key,
+                                      "DDatabaseTable::alter_add_column");
 
         if (!described)
         {
@@ -2389,7 +2411,7 @@ public:
             [this, &described](auto& _db) -> int
             {
                 return _db.add_column(layer_scope(),
-                                      face::string_arg(m_schema.table_name),
+                                      face::DStringArg(m_schema.m_table_name),
                                       *described);
             });
 
@@ -2401,9 +2423,9 @@ public:
         m_append_column(_column);
 
         // a key named by the column alone
-        if (_column.is_primary_key)
+        if (_column.m_is_primary_key)
         {
-            m_schema.primary_key_columns.push_back(_column.name);
+            m_schema.m_primary_key_columns.push_back(_column.m_name);
         }
 
         // what the database gave the rows it had
@@ -2443,15 +2465,15 @@ public:
         }
 
         const size_type   col  = resolve_column(_name, "alter_drop_column");
-        const std::string name = m_schema.columns[col].name;
+        const std::string name = m_schema.m_columns[col].m_name;
 
         done = m_connection->run_layer(
             "drop_column",
             [this, &name](auto& _db) -> int
             {
                 return _db.drop_column(layer_scope(),
-                                       face::string_arg(m_schema.table_name),
-                                       face::string_arg(name));
+                                       face::DStringArg(m_schema.m_table_name),
+                                       face::DStringArg(name));
             });
 
         if (!done)
@@ -2484,7 +2506,7 @@ public:
         if (done)
         {
             done = internal::refuse_nul(_new_name,
-                                        "database_table::alter_rename_column",
+                                        "DDatabaseTable::alter_rename_column",
                                         "the name");
         }
 
@@ -2494,7 +2516,7 @@ public:
         }
 
         const size_type   col  = resolve_column(_name, "alter_rename_column");
-        const std::string name = m_schema.columns[col].name;
+        const std::string name = m_schema.m_columns[col].m_name;
 
         done = m_connection->run_layer(
             "rename_column",
@@ -2502,9 +2524,9 @@ public:
             {
                 return _db.rename_column(
                     layer_scope(),
-                    face::string_arg(m_schema.table_name),
-                    face::string_arg(name),
-                    face::string_arg(_new_name));
+                    face::DStringArg(m_schema.m_table_name),
+                    face::DStringArg(name),
+                    face::DStringArg(_new_name));
             });
 
         if (!done)
@@ -2512,10 +2534,10 @@ public:
             return done;
         }
 
-        m_schema.columns[col].name = _new_name;
+        m_schema.m_columns[col].m_name = _new_name;
 
         // the key's list, where it names the column
-        for (std::string& key : m_schema.primary_key_columns)
+        for (std::string& key : m_schema.m_primary_key_columns)
         {
             if (key == name)
             {
@@ -2533,8 +2555,8 @@ public:
         const self_type& _other
     ) const
     {
-        return ( (m_schema.table_name == _other.m_schema.table_name)  &&
-                 (cols() == _other.cols())                            &&
+        return ( (m_schema.m_table_name == _other.m_schema.m_table_name)  &&
+                 (cols() == _other.cols())                                &&
                  (m_data == _other.m_data) );
     }
 
@@ -2547,28 +2569,31 @@ public:
     }
 
 protected:
-    // commit_plan - what a keyed commit writes, in the order it writes it:
+    // DCommitPlan - what a keyed commit writes, in the order it writes it:
     // the rows read that the cache no longer holds, deleted; the rows whose
     // key changed, each with the row read it stands for, updated in place in
     // an order that frees each new key before it is taken; the other changed
     // rows, updated; the rows the cache adds, inserted. Rows that exchange
-    // keys are updated under the key's constraint deferred, `deferred` naming
+    // keys are updated under the key's constraint deferred, `m_deferred` naming
     // it, where the database can defer it (PostgreSQL's DEFERRABLE)
-    struct commit_plan
+    struct DCommitPlan
     {
         using pair_type = std::pair<const row_type*, const row_type*>;
 
-        std::vector<const row_type*> gone;
-        std::vector<pair_type>       rekeyed;
-        std::vector<pair_type>       changed;
-        std::vector<const row_type*> fresh;
-        std::string                  deferred;
-        bool                         initially_deferred = false;
+        std::vector<const row_type*> m_gone;
+        std::vector<pair_type>       m_rekeyed;
+        std::vector<pair_type>       m_changed;
+        std::vector<const row_type*> m_fresh;
+        std::string                  m_deferred;
+        bool                         m_initially_deferred = false;
     };
+
+    // old name, until 0.9.0-rc.1
+    using commit_plan = DCommitPlan;
 
     // adopt_read_row - numbers a row the database now holds as a row read,
     // for a vendor's table that adds one to the cache and to the rows read
-    // alike (mariadb_table's RETURNING)
+    // alike (DMariadbTable's RETURNING)
     static void
     adopt_read_row(
         row_type& _row
@@ -2588,9 +2613,9 @@ protected:
     {
         if (m_connection == nullptr)
         {
-            return internal::fail(failure_kind::connection,
+            return internal::fail(DFailureKind::connection,
                                   0,
-                                  std::string("database_table::") + _caller +
+                                  std::string("DDatabaseTable::") + _caller +
                                       ": the table has no connection");
         }
 
@@ -2604,9 +2629,9 @@ protected:
     {
         if (!is_connected())
         {
-            return internal::fail(failure_kind::connection,
+            return internal::fail(DFailureKind::connection,
                                   0,
-                                  std::string("database_table::") + _caller +
+                                  std::string("DDatabaseTable::") + _caller +
                                       ": no active connection");
         }
 
@@ -2622,9 +2647,9 @@ protected:
     {
         if (!is_mutable())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   0,
-                                  std::string("database_table::") + _caller +
+                                  std::string("DDatabaseTable::") + _caller +
                                       ": a view cannot be changed");
         }
 
@@ -2640,9 +2665,9 @@ protected:
     {
         if (is_dirty())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  std::string("database_table::") + _caller +
+                                  std::string("DDatabaseTable::") + _caller +
                                       ": the cache holds changes not yet "
                                       "committed; commit() or refresh() "
                                       "first");
@@ -2696,8 +2721,8 @@ protected:
         if (_row >= rows())
         {
             internal::broken_precondition(
-                precondition::out_of_range,
-                std::string("database_table::") + _caller +
+                DPrecondition::out_of_range,
+                std::string("DDatabaseTable::") + _caller +
                 ": row index out of range");
         }
 
@@ -2713,8 +2738,8 @@ protected:
         if (_col >= cols())
         {
             internal::broken_precondition(
-                precondition::out_of_range,
-                std::string("database_table::") + _caller +
+                DPrecondition::out_of_range,
+                std::string("DDatabaseTable::") + _caller +
                 ": column index out of range");
         }
 
@@ -2744,9 +2769,9 @@ protected:
     {
         if (_row.size() != cols())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   0,
-                                  std::string("database_table::") + _caller +
+                                  std::string("DDatabaseTable::") + _caller +
                                       ": the row has " +
                                       std::to_string(_row.size()) +
                                       " cells for " + std::to_string(cols()) +
@@ -2769,8 +2794,8 @@ protected:
         if (!index.has_value())
         {
             internal::broken_precondition(
-                precondition::out_of_range,
-                std::string("database_table::") + _caller +
+                DPrecondition::out_of_range,
+                std::string("DDatabaseTable::") + _caller +
                 ": unknown column '" + std::string(_name) + "'");
         }
 
@@ -2782,14 +2807,14 @@ protected:
     // returned
     DResult<void>
     mark_dirty(
-        modify_action _action
+        DModifyAction _action
     )
     {
         m_dirty = true;
 
-        if ( ( (m_sync.auto_commit) ||
-               (m_sync.policy == sync_policy::on_modify) )  &&
-             (m_sync.tracks_action(_action))                &&
+        if ( ( (m_sync.m_auto_commit) ||
+               (m_sync.m_policy == DSyncPolicy::on_modify) )  &&
+             (m_sync.tracks_action(_action))                  &&
              (is_connected()) )
         {
             return commit();
@@ -2804,10 +2829,10 @@ protected:
     void
     ensure_fresh()
     {
-        if ( ( (m_sync.policy == sync_policy::on_access) ||
-               (m_sync.policy == sync_policy::periodic) )  &&
-             (is_stale())                                  &&
-             (is_connected())                              &&
+        if ( ( (m_sync.m_policy == DSyncPolicy::on_access) ||
+               (m_sync.m_policy == DSyncPolicy::periodic) )  &&
+             (is_stale())                                    &&
+             (is_connected())                                &&
              (!is_dirty()) )
         {
             DResult<void> read = refresh();
@@ -2828,7 +2853,7 @@ protected:
     DResult<std::string>
     build_select_query() const
     {
-        const database_type type  = m_connection->get_database_type();
+        const DDatabaseType type  = m_connection->get_database_type();
         std::string         query = "SELECT ";
 
         if (!m_select_hint.empty())
@@ -2837,7 +2862,7 @@ protected:
         }
 
         // the columns, by name
-        if (m_schema.columns.empty())
+        if (m_schema.m_columns.empty())
         {
             query += "*";
         }
@@ -2846,7 +2871,7 @@ protected:
             for (size_type c = 0; c < cols(); ++c)
             {
                 DResult<std::string> column =
-                    quote_identifier(m_schema.columns[c].name, type);
+                    quote_identifier(m_schema.m_columns[c].m_name, type);
 
                 if (!column)
                 {
@@ -2884,7 +2909,7 @@ protected:
 
     /**
      * @brief create_table, with the flags the vendor's layer takes: the
-     *        shared ones and the vendor's own (sqlite_table's STRICT, ...).
+     *        shared ones and the vendor's own (DSqliteTable's STRICT, ...).
      *
      * @param[in] _flags  the flags.
      * @return nothing; a failure as create_table's.
@@ -2903,28 +2928,28 @@ protected:
         }
 
         // a table needs a column
-        if (m_schema.columns.empty())
+        if (m_schema.m_columns.empty())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_INVALID_ARGUMENT,
-                                  "database_table::create_table: the schema "
+                                  "DDatabaseTable::create_table: the schema "
                                   "describes no columns");
         }
 
         // MariaDB's layer creates no temporary table
-        if ( (m_kind == table_kind::temporary) &&
+        if ( (m_kind == DTableKind::temporary) &&
              (is_mysql_family()) )
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  "database_table::create_table: the MariaDB "
+                                  "DDatabaseTable::create_table: the MariaDB "
                                   "layer creates no temporary table; execute "
                                   "CREATE TEMPORARY TABLE");
         }
 
         DResult<std::vector<dj_db_column>> columns =
             internal::to_layer_columns(m_schema,
-                                       "database_table::create_table");
+                                       "DDatabaseTable::create_table");
 
         if (!columns)
         {
@@ -2936,7 +2961,7 @@ protected:
             [this, &columns, _flags](auto& _db) -> int
             {
                 return _db.create_table(layer_scope(),
-                                        face::string_arg(m_schema.table_name),
+                                        face::DStringArg(m_schema.m_table_name),
                                         columns->data(),
                                         columns->size(),
                                         _flags);
@@ -2976,20 +3001,20 @@ protected:
         // rows read from elsewhere than the table itself
         if (!m_from_table)
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  "database_table::commit: the cache holds "
+                                  "DDatabaseTable::commit: the cache holds "
                                   "rows read from the table's history; "
                                   "refresh() reads the table");
         }
 
         // rows of no columns
-        if ( (m_schema.columns.empty()) &&
+        if ( (m_schema.m_columns.empty()) &&
              (!m_data.empty()) )
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_INVALID_ARGUMENT,
-                                  "database_table::commit: the schema "
+                                  "DDatabaseTable::commit: the schema "
                                   "describes no columns");
         }
 
@@ -3008,9 +3033,9 @@ protected:
              (was_loaded)    &&
              (m_read_paged) )
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  "database_table::commit: without a primary "
+                                  "DDatabaseTable::commit: without a primary "
                                   "key, commit replaces the rows refresh() "
                                   "read, which a limit or an offset leaves "
                                   "unnamed");
@@ -3021,9 +3046,9 @@ protected:
              (was_loaded)     &&
              (keys != m_original_keys) )
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_MISMATCH,
-                                  "database_table::commit: the primary key is "
+                                  "DDatabaseTable::commit: the primary key is "
                                   "not the one the rows were read with; "
                                   "refresh() reads them again");
         }
@@ -3038,8 +3063,8 @@ protected:
             return ready;
         }
 
-        DResult<commit_plan> plan = (keys.empty())
-                                        ? DResult<commit_plan>(commit_plan())
+        DResult<DCommitPlan> plan = (keys.empty())
+                                        ? DResult<DCommitPlan>(DCommitPlan())
                                         : m_plan(keys, was_loaded);
 
         if (!plan)
@@ -3048,7 +3073,7 @@ protected:
         }
 
         storage_type             reread;
-        std::vector<column_info> adopted;
+        std::vector<DColumnInfo> adopted;
         bool                     read_again = false;
 
         ready = m_in_unit(
@@ -3205,7 +3230,7 @@ protected:
     ) const
     {
         // a column the database computes takes nothing written
-        if (m_schema.columns[_col].is_generated)
+        if (m_schema.m_columns[_col].m_is_generated)
         {
             return true;
         }
@@ -3216,7 +3241,7 @@ protected:
             return false;
         }
 
-        return ( (!m_schema.columns[_col].nullable) ||
+        return ( (!m_schema.m_columns[_col].m_nullable) ||
                  (std::find(_keys.begin(), _keys.end(), _col) !=
                   _keys.end()) );
     }
@@ -3235,7 +3260,7 @@ protected:
         const std::vector<bool>& _written
     ) const
     {
-        const database_type  type    = m_connection->get_database_type();
+        const DDatabaseType  type    = m_connection->get_database_type();
         DResult<std::string> name    = qualified_name();
         std::string          columns;
         std::string          values;
@@ -3252,7 +3277,7 @@ protected:
             if (_written[c])
             {
                 DResult<std::string> column =
-                    quote_identifier(m_schema.columns[c].name, type);
+                    quote_identifier(m_schema.m_columns[c].m_name, type);
 
                 if (!column)
                 {
@@ -3275,7 +3300,7 @@ protected:
         }
 
         return "INSERT INTO " + *name + " (" + columns + ")" +
-               ((type == database_type::postgresql)
+               ((type == DDatabaseType::postgresql)
                     ? " OVERRIDING SYSTEM VALUE"
                     : "") +
                " VALUES (" + values + ")";
@@ -3294,7 +3319,7 @@ protected:
     )
     {
         // the statement binds the whole value, where it can
-        if constexpr ( (std::is_same_v<value_type, value>) &&
+        if constexpr ( (std::is_same_v<value_type, DValue>) &&
                        (internal::has_own<
                             internal::statement_bind_value_base_t,
                             internal::statement_bind_value_t,
@@ -3359,12 +3384,12 @@ protected:
                     // a point in time, as its UTC date and time: never NULL,
                     // which would lose it
                     return _stmt.bind_string(_index,
-                                             value_to_string(value(_arg)));
+                                             value_to_string(DValue(_arg)));
                 }
                 else
                 {
                     static_assert(!std::is_same_v<arg_t, arg_t>,
-                                  "database_table binds the alternatives of "
+                                  "DDatabaseTable binds the alternatives of "
                                   "djinterp::value; this value_type holds "
                                   "another");
                 }
@@ -3402,48 +3427,48 @@ protected:
     bool
     is_mysql_family() const noexcept
     {
-        const database_type type = m_connection->get_database_type();
+        const DDatabaseType type = m_connection->get_database_type();
 
-        return ( (type == database_type::mariadb) ||
-                 (type == database_type::mysql) );
+        return ( (type == DDatabaseType::mariadb) ||
+                 (type == DDatabaseType::mysql) );
     }
 
     // layer_scope - the schema the layer acts in: the table's, or, for a
     // temporary table, SQLite's temp and PostgreSQL's pg_temp; NULL, the
     // connection's own, otherwise
-    face::string_arg
+    face::DStringArg
     layer_scope() const noexcept
     {
-        if (!m_schema.schema_name.empty())
+        if (!m_schema.m_schema_name.empty())
         {
-            return face::string_arg(m_schema.schema_name);
+            return face::DStringArg(m_schema.m_schema_name);
         }
 
-        if (m_kind == table_kind::temporary)
+        if (m_kind == DTableKind::temporary)
         {
             switch (m_connection->get_database_type())
             {
-                case database_type::sqlite:
-                    return face::string_arg("temp");
+                case DDatabaseType::sqlite:
+                    return face::DStringArg("temp");
 
-                case database_type::postgresql:
-                    return face::string_arg("pg_temp");
+                case DDatabaseType::postgresql:
+                    return face::DStringArg("pg_temp");
 
                 default:
                     break;
             }
         }
 
-        return face::string_arg();
+        return face::DStringArg();
     }
 
     // npos - no row: a cached row standing for no row read
     static constexpr size_type npos = static_cast<size_type>(-1);
 
     Connection*  m_connection;
-    table_schema m_schema;
-    table_kind   m_kind;
-    sync_config  m_sync;
+    DTableSchema m_schema;
+    DTableKind   m_kind;
+    DSyncConfig  m_sync;
     storage_type m_data;
 
     // m_original, m_original_keys - the rows as the last refresh() or
@@ -3473,11 +3498,11 @@ protected:
     std::optional<size_type> m_offset;
 
     // m_select_hint - SQL a vendor's table writes after SELECT in
-    // refresh()'s query (mysql_table's optimizer hint)
+    // refresh()'s query (DMysqlTable's optimizer hint)
     std::string m_select_hint;
 
     // m_table_suffix - SQL a vendor's table writes after the table's name in
-    // refresh()'s query (mariadb_table's FOR SYSTEM_TIME); rows read with one
+    // refresh()'s query (DMariadbTable's FOR SYSTEM_TIME); rows read with one
     // are not the table's own, and commit() refuses them
     std::string m_table_suffix;
 
@@ -3521,10 +3546,10 @@ private:
     // row, the cache and the rows read alike
     void
     m_append_column(
-        const column_info& _column
+        const DColumnInfo& _column
     )
     {
-        m_schema.columns.push_back(_column);
+        m_schema.m_columns.push_back(_column);
 
         for (row_type& record : m_data)
         {
@@ -3547,15 +3572,15 @@ private:
         size_type _col
     )
     {
-        const std::string name = m_schema.columns[_col].name;
+        const std::string name = m_schema.m_columns[_col].m_name;
 
-        m_schema.columns.erase(m_schema.columns.begin() +
-                               static_cast<difference_type>(_col));
-        m_schema.primary_key_columns.erase(
-            std::remove(m_schema.primary_key_columns.begin(),
-                        m_schema.primary_key_columns.end(),
+        m_schema.m_columns.erase(m_schema.m_columns.begin() +
+                                 static_cast<difference_type>(_col));
+        m_schema.m_primary_key_columns.erase(
+            std::remove(m_schema.m_primary_key_columns.begin(),
+                        m_schema.m_primary_key_columns.end(),
                         name),
-            m_schema.primary_key_columns.end());
+            m_schema.m_primary_key_columns.end());
 
         // each row, the cache's and the read ones
         for (storage_type* rows : { &m_data, &m_original })
@@ -3592,20 +3617,20 @@ private:
     // where the columns' names changed
     void
     m_install_columns(
-        std::vector<column_info>&& _columns,
+        std::vector<DColumnInfo>&& _columns,
         std::vector<std::string>&& _keys
     )
     {
-        bool same = (_columns.size() == m_schema.columns.size());
+        bool same = (_columns.size() == m_schema.m_columns.size());
 
         // the same names, in the same order
         for (size_type c = 0; (same) && (c < _columns.size()); ++c)
         {
-            same = (_columns[c].name == m_schema.columns[c].name);
+            same = (_columns[c].m_name == m_schema.m_columns[c].m_name);
         }
 
-        m_schema.columns             = std::move(_columns);
-        m_schema.primary_key_columns = std::move(_keys);
+        m_schema.m_columns             = std::move(_columns);
+        m_schema.m_primary_key_columns = std::move(_keys);
 
         // rows of other columns stand for nothing now
         if (!same)
@@ -3622,7 +3647,7 @@ private:
     // columns; nothing for a table it cannot see; the layer's failure
     DResult<void>
     m_describe(
-        std::vector<column_info>& _columns,
+        std::vector<DColumnInfo>& _columns,
         std::vector<std::string>& _keys
     ) const
     {
@@ -3632,10 +3657,10 @@ private:
             "fetch_schema",
             [this, &_columns, &places](const auto& _db) -> int
             {
-                face::column_list described;
+                face::DColumnList described;
                 const int         result =
                     _db.list_columns(layer_scope(),
-                                     face::string_arg(m_schema.table_name),
+                                     face::DStringArg(m_schema.m_table_name),
                                      described);
 
                 // a table the layer cannot see keeps the query's description
@@ -3649,35 +3674,36 @@ private:
                     const dj_db_column_info& info = described[i];
 
                     // the column of the same name
-                    for (column_info& column : _columns)
+                    for (DColumnInfo& column : _columns)
                     {
-                        if (column.name != info.name)
+                        if (column.m_name != info.name)
                         {
                             continue;
                         }
 
-                        column.nullable     = !info.not_null;
-                        column.is_generated = info.generated;
+                        column.m_nullable     = !info.not_null;
+                        column.m_is_generated = info.generated;
 
                         if (info.default_sql)
                         {
-                            column.default_value =
+                            column.m_default_value =
                                 std::string(info.default_sql);
                         }
 
                         if ( (info.type) &&
                              (info.type[0] != '\0') )
                         {
-                            column.sql_type = std::string(info.type);
+                            column.m_sql_type = std::string(info.type);
                         }
 
                         // a key column, its place kept for the key's order
                         if (info.primary_key > 0)
                         {
-                            column.is_primary_key = true;
-                            column.is_unique      = true;
-                            column.is_indexed     = true;
-                            places.emplace_back(info.primary_key, column.name);
+                            column.m_is_primary_key = true;
+                            column.m_is_unique      = true;
+                            column.m_is_indexed     = true;
+                            places.emplace_back(info.primary_key,
+                                                column.m_name);
                         }
 
                         break;
@@ -3709,7 +3735,7 @@ private:
     DResult<void>
     m_read(
         storage_type&             _rows,
-        std::vector<column_info>& _adopted
+        std::vector<DColumnInfo>& _adopted
     ) const
     {
         DResult<std::string> query = build_select_query();
@@ -3719,8 +3745,7 @@ private:
             return internal::fail(std::move(query.error()));
         }
 
-        DResult<buffered_result_set> found =
-            m_connection->execute_query(*query);
+        DResult<DBufferedResultSet> found = m_connection->execute_query(*query);
 
         if (!found)
         {
@@ -3730,23 +3755,23 @@ private:
         const size_type width = found->column_count();
 
         // a table not yet described takes the result's columns
-        if (m_schema.columns.empty())
+        if (m_schema.m_columns.empty())
         {
             for (size_type c = 0; c < width; ++c)
             {
-                column_info column;
+                DColumnInfo column;
 
-                column.name = found->column_name(c);
-                column.type = found->column_type(c);
+                column.m_name = found->column_name(c);
+                column.m_type = found->column_type(c);
 
                 _adopted.push_back(std::move(column));
             }
         }
         else if (width != cols())
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_MISMATCH,
-                                  "database_table::refresh: the query read " +
+                                  "DDatabaseTable::refresh: the query read " +
                                       std::to_string(width) + " columns, the "
                                       "schema describes " +
                                       std::to_string(cols()));
@@ -3775,13 +3800,13 @@ private:
     DResult<void>
     m_take(
         storage_type&&             _rows,
-        std::vector<column_info>&& _adopted
+        std::vector<DColumnInfo>&& _adopted
     )
     {
         // the columns of a table described by its rows
         if (!_adopted.empty())
         {
-            m_schema.columns = std::move(_adopted);
+            m_schema.m_columns = std::move(_adopted);
         }
 
         // the key, which can refuse, before the rows change
@@ -3882,7 +3907,7 @@ private:
             }
         }
 
-        transaction<Connection> unit(*m_connection);
+        DTransaction<Connection> unit(*m_connection);
 
         // a unit begun, or the failure to begin one
         if (!unit.result())
@@ -3963,12 +3988,12 @@ private:
     template<typename Inserter>
     DResult<bool>
     m_differ(
-        const commit_plan&            _plan,
+        const DCommitPlan&            _plan,
         const std::vector<size_type>& _keys,
         Inserter&&                    _insert
     )
     {
-        DResult<void> written = m_delete_rows(_plan.gone, _keys);
+        DResult<void> written = m_delete_rows(_plan.m_gone, _keys);
 
         // gone, then moved, then changed, each after the one before
         if (written)
@@ -3978,7 +4003,7 @@ private:
 
         if (written)
         {
-            written = m_update_rows(_plan.changed, _keys);
+            written = m_update_rows(_plan.m_changed, _keys);
         }
 
         if (!written)
@@ -3987,12 +4012,12 @@ private:
         }
 
         // a row updated changes what a generated column computes
-        const bool    recomputed = ( ( (!_plan.changed.empty()) ||
-                                       (!_plan.rekeyed.empty()) ) &&
+        const bool    recomputed = ( ( (!_plan.m_changed.empty()) ||
+                                       (!_plan.m_rekeyed.empty()) ) &&
                                      (m_has_generated()) );
-        DResult<bool> left       = (_plan.fresh.empty())
+        DResult<bool> left       = (_plan.m_fresh.empty())
                                        ? DResult<bool>(false)
-                                       : _insert(_plan.fresh);
+                                       : _insert(_plan.m_fresh);
 
         if (!left)
         {
@@ -4078,7 +4103,7 @@ private:
         const std::vector<size_type>&                                   _keys
     )
     {
-        const database_type    type = m_connection->get_database_type();
+        const DDatabaseType    type = m_connection->get_database_type();
         std::vector<size_type> others;
         std::string            sets;
 
@@ -4087,10 +4112,10 @@ private:
         for (size_type c = 0; c < cols(); ++c)
         {
             if ( (std::find(_keys.begin(), _keys.end(), c) == _keys.end()) &&
-                 (!m_schema.columns[c].is_generated) )
+                 (!m_schema.m_columns[c].m_is_generated) )
             {
                 DResult<std::string> column =
-                    quote_identifier(m_schema.columns[c].name, type);
+                    quote_identifier(m_schema.m_columns[c].m_name, type);
 
                 if (!column)
                 {
@@ -4186,14 +4211,14 @@ private:
         size_type                     _before
     ) const
     {
-        const database_type type      = m_connection->get_database_type();
+        const DDatabaseType type      = m_connection->get_database_type();
         std::string         condition = " WHERE ";
         size_type           number    = _before;
 
         for (const size_type key : _keys)
         {
             DResult<std::string> column =
-                quote_identifier(m_schema.columns[key].name, type);
+                quote_identifier(m_schema.m_columns[key].m_name, type);
 
             if (!column)
             {
@@ -4224,7 +4249,7 @@ private:
 
         for (size_type c = 0; c < _row.size(); ++c)
         {
-            if ( (!m_schema.columns[c].is_generated) &&
+            if ( (!m_schema.m_columns[c].m_is_generated) &&
                  (!(m_widened(_row[c]) == m_widened(_other[c]))) )
             {
                 return false;
@@ -4235,7 +4260,7 @@ private:
     }
 
     // m_mark_read - the cache as the rows read: each row numbered afresh,
-    // the number it travels with (table_row), and the rows read a copy of it
+    // the number it travels with (DTableRow), and the rows read a copy of it
     void
     m_mark_read()
     {
@@ -4349,15 +4374,15 @@ private:
 
             for (size_type c = 0; (read != npos) && (c < cols()); ++c)
             {
-                if ( (m_schema.columns[c].is_generated) &&
+                if ( (m_schema.m_columns[c].m_is_generated) &&
                      (!(m_widened(record[c]) ==
                         m_widened(m_original[read][c]))) )
                 {
                     return internal::fail(
-                        failure_kind::query,
+                        DFailureKind::query,
                         D_DB_UNSUPPORTED,
-                        "database_table::commit: the cache changed generated "
-                        "column '" + m_schema.columns[c].name + "'; the "
+                        "DDatabaseTable::commit: the cache changed generated "
+                        "column '" + m_schema.m_columns[c].m_name + "'; the "
                         "database computes it");
                 }
             }
@@ -4371,7 +4396,7 @@ private:
     // read with a NULL in its key that the cache changed or removed, which
     // no key can find, and rows exchanging keys where the key cannot be
     // deferred, D_DB_UNSUPPORTED; each a query failure
-    DResult<commit_plan>
+    DResult<DCommitPlan>
     m_plan(
         const std::vector<size_type>& _keys,
         bool                          _was_loaded
@@ -4381,8 +4406,8 @@ private:
         std::vector<bool>                         claimed(m_original.size(),
                                                           false);
         std::set<std::vector<value_type>>         held;
-        std::vector<typename commit_plan::pair_type>       rekeyed;
-        commit_plan                               plan;
+        std::vector<typename DCommitPlan::pair_type>       rekeyed;
+        DCommitPlan                               plan;
 
         for (const row_type& record : m_data)
         {
@@ -4393,9 +4418,9 @@ private:
             if ( (keyed) &&
                  (!held.insert(key).second) )
             {
-                return internal::fail(failure_kind::query,
+                return internal::fail(DFailureKind::query,
                                       D_DB_INVALID_ARGUMENT,
-                                      "database_table::commit: two rows hold "
+                                      "DDatabaseTable::commit: two rows hold "
                                       "the same primary key");
             }
 
@@ -4406,7 +4431,7 @@ private:
             // a row the cache adds, or one standing for a row read
             if (read == npos)
             {
-                plan.fresh.push_back(&record);
+                plan.m_fresh.push_back(&record);
             }
             else
             {
@@ -4437,11 +4462,11 @@ private:
                     return internal::fail(std::move(found.error()));
                 }
 
-                plan.gone.push_back(&m_original[r]);
+                plan.m_gone.push_back(&m_original[r]);
             }
         }
 
-        DResult<std::vector<typename commit_plan::pair_type>> ordered =
+        DResult<std::vector<typename DCommitPlan::pair_type>> ordered =
             m_order_rekeyed(std::move(rekeyed), _keys, plan);
 
         if (!ordered)
@@ -4449,7 +4474,7 @@ private:
             return internal::fail(std::move(ordered.error()));
         }
 
-        plan.rekeyed = std::move(*ordered);
+        plan.m_rekeyed = std::move(*ordered);
 
         return plan;
     }
@@ -4460,8 +4485,8 @@ private:
     // fill the key; m_require_found's failure
     DResult<void>
     m_plan_row(
-        commit_plan&                         _plan,
-        std::vector<typename commit_plan::pair_type>& _rekeyed,
+        DCommitPlan&                         _plan,
+        std::vector<typename DCommitPlan::pair_type>& _rekeyed,
         const row_type&                      _record,
         const row_type&                      _read,
         const std::vector<size_type>&        _keys,
@@ -4481,14 +4506,14 @@ private:
 
         if (!_keyed)
         {
-            _plan.gone.push_back(&_read);
-            _plan.fresh.push_back(&_record);
+            _plan.m_gone.push_back(&_read);
+            _plan.m_fresh.push_back(&_record);
         }
         else if (_key == old)
         {
             if (!m_same_row(_record, _read))
             {
-                _plan.changed.emplace_back(&_record, &_read);
+                _plan.m_changed.emplace_back(&_record, &_read);
             }
         }
         else
@@ -4511,9 +4536,9 @@ private:
 
         if (!key_of(_read, _keys, key))
         {
-            return internal::fail(failure_kind::query,
+            return internal::fail(DFailureKind::query,
                                   D_DB_UNSUPPORTED,
-                                  "database_table::commit: a row read with a "
+                                  "DDatabaseTable::commit: a row read with a "
                                   "NULL in its primary key cannot be found "
                                   "by it, to update or delete");
         }
@@ -4534,18 +4559,18 @@ private:
      *         D_DB_UNSUPPORTED, where rows exchange keys and the database
      *         cannot defer the key, and the failure of asking it.
      */
-    DResult<std::vector<typename commit_plan::pair_type>>
+    DResult<std::vector<typename DCommitPlan::pair_type>>
     m_order_rekeyed(
-        std::vector<typename commit_plan::pair_type>&& _rekeyed,
+        std::vector<typename DCommitPlan::pair_type>&& _rekeyed,
         const std::vector<size_type>&                  _keys,
-        commit_plan&                                   _plan
+        DCommitPlan&                                   _plan
     ) const
     {
         const size_type                                count = _rekeyed.size();
         std::map<std::vector<value_type>, size_type>   by_old;
         std::vector<size_type>                         waits(count, npos);
         std::vector<int>                               state(count, 0);
-        std::vector<typename commit_plan::pair_type>   ordered;
+        std::vector<typename DCommitPlan::pair_type>   ordered;
         bool                                           cycle = false;
 
         // each row by the key it leaves, then the row it waits for
@@ -4597,20 +4622,20 @@ private:
         if (cycle)
         {
             DResult<std::string> deferrable =
-                m_deferrable_key(_plan.initially_deferred);
+                m_deferrable_key(_plan.m_initially_deferred);
 
             if (!deferrable)
             {
                 return internal::fail(std::move(deferrable.error()));
             }
 
-            _plan.deferred = std::move(*deferrable);
+            _plan.m_deferred = std::move(*deferrable);
 
-            if (_plan.deferred.empty())
+            if (_plan.m_deferred.empty())
             {
-                return internal::fail(failure_kind::query,
+                return internal::fail(DFailureKind::query,
                                       D_DB_UNSUPPORTED,
-                                      "database_table::commit: rows exchange "
+                                      "DDatabaseTable::commit: rows exchange "
                                       "their primary keys, which the "
                                       "database checks row by row; remove "
                                       "the rows and insert them again, or, "
@@ -4634,7 +4659,7 @@ private:
         _initially_deferred = false;
 
         // only PostgreSQL defers a primary key
-        if (m_connection->get_database_type() != database_type::postgresql)
+        if (m_connection->get_database_type() != DDatabaseType::postgresql)
         {
             return std::string();
         }
@@ -4665,7 +4690,7 @@ private:
             return internal::fail(std::move(bound.error()));
         }
 
-        DResult<buffered_result_set> found = (*statement)->execute_query();
+        DResult<DBufferedResultSet> found = (*statement)->execute_query();
 
         if (!found)
         {
@@ -4703,9 +4728,9 @@ private:
         _initially_deferred = initially->value_or(false);
 
         DResult<std::string> quoted_schema =
-            quote_identifier(schema->value_or(""), database_type::postgresql);
+            quote_identifier(schema->value_or(""), DDatabaseType::postgresql);
         DResult<std::string> quoted_key    =
-            quote_identifier(key->value_or(""), database_type::postgresql);
+            quote_identifier(key->value_or(""), DDatabaseType::postgresql);
 
         if (!quoted_schema)
         {
@@ -4727,17 +4752,17 @@ private:
     // taken before any row moves (m_locate_rows); the statements' failure
     DResult<void>
     m_rekey_rows(
-        const commit_plan&            _plan,
+        const DCommitPlan&            _plan,
         const std::vector<size_type>& _keys
     )
     {
         // nothing to move, nothing prepared
-        if (_plan.rekeyed.empty())
+        if (_plan.m_rekeyed.empty())
         {
             return DResult<void>();
         }
 
-        const database_type    type = m_connection->get_database_type();
+        const DDatabaseType    type = m_connection->get_database_type();
         std::vector<size_type> written(_keys);
         std::string            sets;
 
@@ -4746,7 +4771,7 @@ private:
         for (size_type c = 0; c < cols(); ++c)
         {
             if ( (std::find(_keys.begin(), _keys.end(), c) == _keys.end()) &&
-                 (!m_schema.columns[c].is_generated) )
+                 (!m_schema.m_columns[c].m_is_generated) )
             {
                 written.push_back(c);
             }
@@ -4755,7 +4780,7 @@ private:
         for (size_type w = 0; w < written.size(); ++w)
         {
             DResult<std::string> column =
-                quote_identifier(m_schema.columns[written[w]].name, type);
+                quote_identifier(m_schema.m_columns[written[w]].m_name, type);
 
             if (!column)
             {
@@ -4767,7 +4792,7 @@ private:
                     internal::dialect_placeholder(type, w + 1u);
         }
 
-        const bool               deferred = !_plan.deferred.empty();
+        const bool               deferred = !_plan.m_deferred.empty();
         std::vector<std::string> places;
         DResult<std::string>     name     = qualified_name();
         DResult<std::string>     where    =
@@ -4816,9 +4841,9 @@ private:
 
         DResult<void> moved = m_defer_key(_plan, true);
 
-        for (size_type e = 0; (moved) && (e < _plan.rekeyed.size()); ++e)
+        for (size_type e = 0; (moved) && (e < _plan.m_rekeyed.size()); ++e)
         {
-            const typename commit_plan::pair_type& entry  = _plan.rekeyed[e];
+            const typename DCommitPlan::pair_type& entry  = _plan.m_rekeyed[e];
             size_type                              number = 0;
 
             moved = (*statement)->clear_parameters();
@@ -4889,7 +4914,7 @@ private:
     // the statement's failure
     DResult<std::vector<std::string>>
     m_locate_rows(
-        const commit_plan&            _plan,
+        const DCommitPlan&            _plan,
         const std::vector<size_type>& _keys
     )
     {
@@ -4916,9 +4941,9 @@ private:
             return internal::fail(std::move(locate.error()));
         }
 
-        places.reserve(2u * _plan.rekeyed.size());
+        places.reserve(2u * _plan.m_rekeyed.size());
 
-        for (const typename commit_plan::pair_type& entry : _plan.rekeyed)
+        for (const typename DCommitPlan::pair_type& entry : _plan.m_rekeyed)
         {
             size_type     number = 0;
             DResult<void> bound  = (*locate)->clear_parameters();
@@ -4938,7 +4963,7 @@ private:
                 return internal::fail(std::move(bound.error()));
             }
 
-            DResult<buffered_result_set> found = (*locate)->execute_query();
+            DResult<DBufferedResultSet> found = (*locate)->execute_query();
 
             if (!found)
             {
@@ -4948,9 +4973,9 @@ private:
             // a row another session deleted since it was read
             if (!found->next())
             {
-                return internal::fail(failure_kind::query,
+                return internal::fail(DFailureKind::query,
                                       D_DB_NOT_FOUND,
-                                      "database_table::commit: a row whose "
+                                      "DDatabaseTable::commit: a row whose "
                                       "key changed is no longer in the "
                                       "table");
             }
@@ -4978,11 +5003,11 @@ private:
     // statements' failure
     DResult<void>
     m_defer_key(
-        const commit_plan& _plan,
+        const DCommitPlan& _plan,
         bool               _before
     )
     {
-        if (_plan.deferred.empty())
+        if (_plan.m_deferred.empty())
         {
             return DResult<void>();
         }
@@ -4990,18 +5015,18 @@ private:
         if (_before)
         {
             return m_connection->execute("SET CONSTRAINTS " +
-                                         _plan.deferred + " DEFERRED");
+                                         _plan.m_deferred + " DEFERRED");
         }
 
         DResult<void> checked = m_connection->execute("SET CONSTRAINTS " +
-                                                      _plan.deferred +
+                                                      _plan.m_deferred +
                                                       " IMMEDIATE");
 
         if ( (checked) &&
-             (_plan.initially_deferred) )
+             (_plan.m_initially_deferred) )
         {
             checked = m_connection->execute("SET CONSTRAINTS " +
-                                            _plan.deferred + " DEFERRED");
+                                            _plan.m_deferred + " DEFERRED");
         }
 
         return checked;
@@ -5035,9 +5060,9 @@ private:
     bool
     m_has_generated() const noexcept
     {
-        for (const column_info& column : m_schema.columns)
+        for (const DColumnInfo& column : m_schema.m_columns)
         {
-            if (column.is_generated)
+            if (column.m_is_generated)
             {
                 return true;
             }
@@ -5053,12 +5078,12 @@ private:
         const value_type& _cell
     )
     {
-        if constexpr (std::is_same_v<value_type, value>)
+        if constexpr (std::is_same_v<value_type, DValue>)
         {
             if (const re_std::int32_t* number =
                     std::get_if<re_std::int32_t>(&_cell))
             {
-                return value(static_cast<re_std::int64_t>(*number));
+                return DValue(static_cast<re_std::int64_t>(*number));
             }
         }
 
@@ -5072,7 +5097,7 @@ private:
         const value_type& _cell
     ) noexcept
     {
-        if constexpr (std::is_same_v<value_type, value>)
+        if constexpr (std::is_same_v<value_type, DValue>)
         {
             return std::holds_alternative<std::monostate>(_cell);
         }
@@ -5097,7 +5122,7 @@ private:
             return internal::fail(std::move(name.error()));
         }
 
-        DResult<buffered_result_set> probed =
+        DResult<DBufferedResultSet> probed =
             m_connection->execute_query("SELECT 1 FROM " + *name +
                                         " WHERE 1=0");
 
@@ -5116,6 +5141,12 @@ private:
         return true;
     }
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Connection,
+         typename ValueType = DValue,
+         typename Config    = void>
+using database_table = DDatabaseTable<Connection, ValueType, Config>;
 
 NS_END  // db
 NS_END  // djinterp

@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [db]                                              t_postgres_core.cpp
 *
-*   core/db's PostgreSQL connection, pg_connection, over the PostgreSQL
+*   core/db's PostgreSQL connection, DPgConnection, over the PostgreSQL
 * layer, against a live server - PostgreSQL from 10, through whichever libpq
 * the layer is built with. It runs the operations every vendor shares
-* (t_db_core.hpp), database_table among them, in a schema of its own, and
-* then what pg_connection adds: how a configuration and a connection string
+* (t_db_core.hpp), DDatabaseTable among them, in a schema of its own, and
+* then what DPgConnection adds: how a configuration and a connection string
 * combine, the session's settings, failed transactions, SQL sent without
 * waiting, parameters, COPY, notifications, rows a few at a time, pipelines,
 * statements closed by name, escaping, the server's parameters and the
 * connection's state, and a connection the server ends; and what
-* postgres_table adds: a schema off the search path, commits by COPY, and
+* DPostgresTable adds: a schema off the search path, commits by COPY, and
 * upkeep.
 *   Server: DJINTERP_TEST_POSTGRES_HOST (default 127.0.0.1), _PORT (5432),
 * _USER (postgres), _PASSWORD (none) and _DATABASE (postgres) say where; the
@@ -29,7 +29,7 @@
 * path:      /tests/unintegrated/cpp/db/postgres/t_postgres_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -86,125 +86,125 @@ namespace core     = d_tests_db_core;
 
 // the operations that do not block, as a trait from C++17 (database_
 // connection.hpp, section 2)
-static_assert(db::has_async_operations<postgres::pg_connection>::value);
+static_assert(db::has_async_operations<postgres::DPgConnection>::value);
 static_assert(!db::has_async_operations<int>::value);
 
 // the concepts (C++20) - postgres::concepts' own, the class's among them,
 // and a former name, which forwards to its concept for one release
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-static_assert(db::concepts::async_connection<postgres::pg_connection>);
-static_assert(db::concepts::async_connection<postgres::pg_connection&>);
+static_assert(db::concepts::async_connection<postgres::DPgConnection>);
+static_assert(db::concepts::async_connection<postgres::DPgConnection&>);
 static_assert(!db::concepts::async_connection<int>);
-static_assert(postgres::concepts::pg_connection<postgres::pg_connection>);
-static_assert(postgres::concepts::pg_connection<postgres::pg_connection&>);
+static_assert(postgres::concepts::pg_connection<postgres::DPgConnection>);
+static_assert(postgres::concepts::pg_connection<postgres::DPgConnection&>);
 static_assert(!postgres::concepts::pg_connection<int>);
 static_assert(postgres::concepts::non_postgres_connection<int>);
-static_assert(postgres::Pg_connection<postgres::pg_connection>);
+static_assert(postgres::Pg_connection<postgres::DPgConnection>);
 static_assert(!postgres::Pg_connection<int>);
 
 // every concept of the family, against the class (C8): one the class
 // failed would name a member it does not have; the non_ concepts fail it
 // by design
-static_assert(postgres::concepts::postgres_connection<postgres::pg_connection>);
-static_assert(postgres::concepts::pg_connection<postgres::pg_connection>);
+static_assert(postgres::concepts::postgres_connection<postgres::DPgConnection>);
+static_assert(postgres::concepts::pg_connection<postgres::DPgConnection>);
 static_assert(
-    !postgres::concepts::non_postgres_connection<postgres::pg_connection>);
+    !postgres::concepts::non_postgres_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_async_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_async_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_pipeline_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_pipeline_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_copy_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_copy_connection<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_listen_notify_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_diagnostics_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_escape_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_escape_connection<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_large_object_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_schema_query_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_send_query_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_result_polling_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_busy_state_query<postgres::pg_connection>);
+    postgres::concepts::postgres_busy_state_query<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_input_consuming_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_pipeline_enterable_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_pipeline_exitable_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_pipeline_sync_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_pipeline_flush_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_copy_in_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_copy_in_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_copy_data_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_copy_data_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_copy_end_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_copy_end_connection<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_listenable_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_notifiable_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_notification_query_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(postgres::concepts::postgres_parameterized_execution_connection<
-                  postgres::pg_connection>);
+                  postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_backend_pid_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_transaction_status_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_parameter_status_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_has_table_query<postgres::pg_connection>);
+    postgres::concepts::postgres_has_table_query<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_table_names_query<postgres::pg_connection>);
+    postgres::concepts::postgres_table_names_query<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_escape_literal_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_escape_identifier_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_lo_import_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_lo_import_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_lo_export_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_lo_export_connection<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_async_dispatchable<postgres::pg_connection>);
+    postgres::concepts::postgres_async_dispatchable<postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_pipelined_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_pipelined_connection<postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_copy_protocol_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
     postgres::concepts::postgres_listen_notifiable_connection<
-        postgres::pg_connection>);
+        postgres::DPgConnection>);
 static_assert(
-    postgres::concepts::postgres_full_connection<postgres::pg_connection>);
-static_assert(postgres::concepts::pg_full_connection<postgres::pg_connection>);
+    postgres::concepts::postgres_full_connection<postgres::DPgConnection>);
+static_assert(postgres::concepts::pg_full_connection<postgres::DPgConnection>);
 #endif
 
 /*
@@ -237,7 +237,7 @@ std::string sqlstate(
     const db::DFailure& _failure
 )
 {
-    return db::face::postgres::result_sqlstate(_failure.m_code);
+    return db::face::DPostgres::result_sqlstate(_failure.m_code);
 }
 
 // g_dialect
@@ -257,8 +257,8 @@ const core::dialect g_dialect =
     "SELECT name, small FROM core_t WHERE id = $1",
     "SELECT (moment AT TIME ZONE 'UTC')::text FROM core_t WHERE id = $1",
     "1971-01-01 00:00:00.25",
-    db::field_type::big_integer,
-    db::field_type::integer,
+    db::DFieldType::big_integer,
+    db::DFieldType::integer,
     D_POSTGRES_SQLSTATE_SYNTAX_ERROR,
     &unique_violation,
     "SELECT 0 FROM pg_sleep(0.3)",
@@ -274,25 +274,25 @@ server_config
   The run's server, as PostgreSQL's configuration, its search path the
 schema given.
 */
-postgres::pg_connect_config server_config(
+postgres::DPgConnectConfig server_config(
     const std::string& _schema
 )
 {
-    postgres::pg_connect_config config;
+    postgres::DPgConnectConfig config;
 
-    config.base.host     = core::setting("DJINTERP_TEST_POSTGRES_HOST",
-                                         "127.0.0.1");
-    config.base.port     = static_cast<re_std::uint16_t>(std::strtoul(
+    config.m_base.m_host     = core::setting("DJINTERP_TEST_POSTGRES_HOST",
+                                             "127.0.0.1");
+    config.m_base.m_port     = static_cast<re_std::uint16_t>(std::strtoul(
         core::setting("DJINTERP_TEST_POSTGRES_PORT", "5432").c_str(),
         nullptr,
         10));
-    config.base.username = core::setting("DJINTERP_TEST_POSTGRES_USER",
-                                         "postgres");
-    config.base.password = core::setting("DJINTERP_TEST_POSTGRES_PASSWORD",
-                                         "");
-    config.base.database = core::setting("DJINTERP_TEST_POSTGRES_DATABASE",
-                                         "postgres");
-    config.search_path   = _schema;
+    config.m_base.m_username = core::setting("DJINTERP_TEST_POSTGRES_USER",
+                                             "postgres");
+    config.m_base.m_password = core::setting("DJINTERP_TEST_POSTGRES_PASSWORD",
+                                             "");
+    config.m_base.m_database = core::setting("DJINTERP_TEST_POSTGRES_DATABASE",
+                                             "postgres");
+    config.m_search_path   = _schema;
 
     return config;
 }
@@ -305,14 +305,14 @@ std::string keywords(
     const std::string& _more
 )
 {
-    const postgres::pg_connect_config config = server_config("");
+    const postgres::DPgConnectConfig config = server_config("");
 
-    return "host='" + config.base.host + "' port=" +
-           std::to_string(config.base.port) + " user='" +
-           config.base.username + "'" +
-           ( (config.base.password.empty())
+    return "host='" + config.m_base.m_host + "' port=" +
+           std::to_string(config.m_base.m_port) + " user='" +
+           config.m_base.m_username + "'" +
+           ( (config.m_base.m_password.empty())
                  ? std::string()
-                 : " password='" + config.base.password + "'" ) +
+                 : " password='" + config.m_base.m_password + "'" ) +
            " " + _more;
 }
 
@@ -326,7 +326,7 @@ settings.
   - a URI read by parse_connection_string connects, its scheme no keyword;
     a list of hosts with their ports is split into libpq's lists
   - the search path, the statement timeout, the client encoding and the
-    application name, as the configuration names them; base.schema holding
+    application name, as the configuration names them; base.m_schema holding
     a comma, a search path; the same through connect_async, whose setup
     does not wait either; a search path holding a NUL refused by both
   - a keyword libpq does not know, D_DB_INVALID_ARGUMENT in libpq's words;
@@ -340,54 +340,56 @@ void d_tests_postgres_core_configuring(
 {
     std::printf("configuring\n");
 
-    postgres::pg_connect_config both(keywords("application_name=from_string"));
+    postgres::DPgConnectConfig both(keywords("application_name=from_string"));
 
-    both.application_name = "from_field";
-    both.base.database    = server_config("").base.database;
+    both.m_application_name   = "from_field";
+    both.m_base.m_database    = server_config("").m_base.m_database;
 
-    postgres::pg_connection combined(both);
+    postgres::DPgConnection combined(both);
 
     D_TESTS_DB_CORE_OK(combined.connect());
     D_TESTS_DB_CORE_CHECK(combined.get_parameter_status("application_name") ==
                           "from_string");
     D_TESTS_DB_CORE_CHECK(
         core::scalar_text(combined, "SELECT current_database()") ==
-        both.base.database);
+        both.m_base.m_database);
 
     // a URI, and a host list
-    const postgres::pg_connect_config base = server_config("");
+    const postgres::DPgConnectConfig base = server_config("");
     const std::string           authority =
-        base.base.username + ":" + base.base.password + "@" +
-        base.base.host + ":" + std::to_string(base.base.port);
-    db::connection_config       uri = D_TESTS_DB_CORE_MUST(
+        base.m_base.m_username + ":" + base.m_base.m_password + "@" +
+        base.m_base.m_host + ":" + std::to_string(base.m_base.m_port);
+    db::DConnectionConfig       uri = D_TESTS_DB_CORE_MUST(
         db::parse_connection_string("postgresql://" + authority + "/" +
-                                    base.base.database +
+                                    base.m_base.m_database +
                                     "?application_name=from_uri"));
-    postgres::pg_connection           from_uri(uri);
+    postgres::DPgConnection           from_uri(uri);
 
     D_TESTS_DB_CORE_OK(from_uri.connect());
     D_TESTS_DB_CORE_CHECK(from_uri.get_parameter_status("application_name") ==
                           "from_uri");
-    D_TESTS_DB_CORE_OK(from_uri.connect(base.base));
+    D_TESTS_DB_CORE_OK(from_uri.connect(base.m_base));
     D_TESTS_DB_CORE_CHECK(
-        from_uri.get_pg_config().base.custom_options.empty());
-    uri.host = base.base.host + ":" + std::to_string(base.base.port) + "," +
-               base.base.host + ":" + std::to_string(base.base.port);
+        from_uri.get_pg_config().m_base.m_custom_options.empty());
+    uri.m_host = base.m_base.m_host + ":" +
+                 std::to_string(base.m_base.m_port) + "," +
+                 base.m_base.m_host + ":" +
+                 std::to_string(base.m_base.m_port);
 
-    postgres::pg_connection listed(uri);
+    postgres::DPgConnection listed(uri);
 
     D_TESTS_DB_CORE_OK(listed.connect());
     D_TESTS_DB_CORE_CHECK(listed.is_connected());
 
     // the session's settings
-    postgres::pg_connect_config session = server_config(_schema);
+    postgres::DPgConnectConfig session = server_config(_schema);
 
-    session.statement_timeout_ms = 60000;
-    session.client_encoding      = "LATIN1";
-    session.application_name     = "core";
-    session.extra_params["target_session_attrs"] = "any";
+    session.m_statement_timeout_ms = 60000;
+    session.m_client_encoding      = "LATIN1";
+    session.m_application_name     = "core";
+    session.m_extra_params["target_session_attrs"] = "any";
 
-    postgres::pg_connection settled(session);
+    postgres::DPgConnection settled(session);
 
     D_TESTS_DB_CORE_OK(settled.connect());
     D_TESTS_DB_CORE_CHECK(
@@ -401,11 +403,11 @@ void d_tests_postgres_core_configuring(
                            (settled.get_parameter_status("application_name") ==
                             "core") );
 
-    postgres::pg_connect_config listed_schema = server_config("");
+    postgres::DPgConnectConfig listed_schema = server_config("");
 
-    listed_schema.base.schema = _schema + ", public";
+    listed_schema.m_base.m_schema = _schema + ", public";
 
-    postgres::pg_connection searching(listed_schema);
+    postgres::DPgConnection searching(listed_schema);
 
     D_TESTS_DB_CORE_OK(searching.connect());
     D_TESTS_DB_CORE_CHECK(
@@ -414,8 +416,8 @@ void d_tests_postgres_core_configuring(
 
     // the same connected without waiting, the setup sent and read without
     // waiting too
-    postgres::pg_connection settled_async(session);
-    postgres::pg_connection searching_async(listed_schema);
+    postgres::DPgConnection settled_async(session);
+    postgres::DPgConnection searching_async(listed_schema);
     auto              opening = settled_async.connect_async();
     auto              looking = searching_async.connect_async();
 
@@ -435,11 +437,11 @@ void d_tests_postgres_core_configuring(
 
     // a search path holding a NUL, refused there as connect() refuses it,
     // the connection in error
-    postgres::pg_connect_config nul_path = server_config("");
+    postgres::DPgConnectConfig nul_path = server_config("");
 
-    nul_path.search_path = std::string("public\0x", 8u);
+    nul_path.m_search_path = std::string("public\0x", 8u);
 
-    postgres::pg_connection nul_async(nul_path);
+    postgres::DPgConnection nul_async(nul_path);
     auto              refusing = nul_async.connect_async();
 
     D_TESTS_DB_CORE_FAILS_ANY(core::drive(refusing),
@@ -447,32 +449,32 @@ void d_tests_postgres_core_configuring(
     D_TESTS_DB_CORE_CHECK( (!nul_async.is_connected()) &&
                            (nul_async.get_state() ==
                             db::DConnectionState::error) );
-    D_TESTS_DB_CORE_FAILS_ANY(postgres::pg_connection(nul_path).connect(),
+    D_TESTS_DB_CORE_FAILS_ANY(postgres::DPgConnection(nul_path).connect(),
                               connection);
 
     // what is refused
-    postgres::pg_connect_config unknown = server_config("");
+    postgres::DPgConnectConfig unknown = server_config("");
 
-    unknown.extra_params["no_such_option"] = "x";
+    unknown.m_extra_params["no_such_option"] = "x";
 
     const db::DResult<void> unknown_refused =
-        postgres::pg_connection(unknown).connect();
+        postgres::DPgConnection(unknown).connect();
 
     D_TESTS_DB_CORE_FAILS(unknown_refused, connection, D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK( (!unknown_refused) &&
                            (unknown_refused.error().m_message.find(
                                 "no_such_option") != std::string::npos) );
 
-    postgres::pg_connect_config wrong = server_config("");
+    postgres::DPgConnectConfig wrong = server_config("");
 
-    wrong.base.password = "not the password";
+    wrong.m_base.m_password = "not the password";
 
     const db::DResult<void> wrong_refused =
-        postgres::pg_connection(wrong).connect();
+        postgres::DPgConnection(wrong).connect();
 
     D_TESTS_DB_CORE_CHECK( (!wrong_refused)                &&
                            (wrong_refused.error().m_kind ==
-                            db::failure_kind::connection)  &&
+                            db::DFailureKind::connection)  &&
                            (sqlstate(wrong_refused.error()) == "08001") );
 
     return;
@@ -494,13 +496,13 @@ d_tests_postgres_core_transactions
   - no auto-commit mode to turn off: set_auto_commit does not exist
 */
 void d_tests_postgres_core_transactions(
-    postgres::pg_connection& _db
+    postgres::DPgConnection& _db
 )
 {
     std::printf("PostgreSQL's transactions\n");
 
     {
-        db::transaction<postgres::pg_connection> work(_db);
+        db::DTransaction<postgres::DPgConnection> work(_db);
 
         D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'T');
         D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1 / 0"),
@@ -537,24 +539,24 @@ void d_tests_postgres_core_transactions(
 
     // levels
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
-                          db::isolation_level::read_committed);
+                          db::DIsolationLevel::read_committed);
     D_TESTS_DB_CORE_OK(
-        _db.set_isolation_level(db::isolation_level::serializable));
+        _db.set_isolation_level(db::DIsolationLevel::serializable));
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
-                          db::isolation_level::serializable);
+                          db::DIsolationLevel::serializable);
     D_TESTS_DB_CORE_OK(
-        _db.set_isolation_level(db::isolation_level::default_level));
+        _db.set_isolation_level(db::DIsolationLevel::default_level));
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
-                          db::isolation_level::read_committed);
+                          db::DIsolationLevel::read_committed);
     D_TESTS_DB_CORE_OK(
-        _db.begin_transaction(db::isolation_level::repeatable_read));
+        _db.begin_transaction(db::DIsolationLevel::repeatable_read));
     D_TESTS_DB_CORE_CHECK(
         core::scalar_text(_db, "SHOW transaction_isolation") ==
         "repeatable read");
     D_TESTS_DB_CORE_OK(_db.commit());
     D_TESTS_DB_CORE_CHECK(
         (!djinterp::is_detected<db::internal::set_auto_commit_hook_t,
-                          postgres::pg_connection>::value));
+                          postgres::DPgConnection>::value));
 
     return;
 }
@@ -577,7 +579,7 @@ d_tests_postgres_core_protocol
     NUL refused; the large-object traits (C++17) and concepts (C++20)
 */
 void d_tests_postgres_core_protocol(
-    postgres::pg_connection& _db
+    postgres::DPgConnection& _db
 )
 {
     std::printf("the protocol\n");
@@ -588,9 +590,9 @@ void d_tests_postgres_core_protocol(
     D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'A');
     D_TESTS_DB_CORE_CHECK(_db.ping());
 
-    std::unique_ptr<db::buffered_result_set> first =
+    std::unique_ptr<db::DBufferedResultSet> first =
         D_TESTS_DB_CORE_MUST(_db.get_result());
-    std::unique_ptr<db::buffered_result_set> second =
+    std::unique_ptr<db::DBufferedResultSet> second =
         D_TESTS_DB_CORE_MUST(_db.get_result());
 
     D_TESTS_DB_CORE_CHECK( (first) &&
@@ -604,7 +606,7 @@ void d_tests_postgres_core_protocol(
     D_TESTS_DB_CORE_OK(_db.consume_input());
 
     // parameters
-    db::buffered_result_set computed = D_TESTS_DB_CORE_MUST(_db.exec_params(
+    db::DBufferedResultSet computed = D_TESTS_DB_CORE_MUST(_db.exec_params(
         "SELECT $1::int + 1, $2::text IS NULL",
         std::vector<std::optional<std::string>>{ std::string("41"),
                                                  std::nullopt }));
@@ -613,7 +615,7 @@ void d_tests_postgres_core_protocol(
                            (computed.get_int(0u) == 42)  &&
                            (computed.get_bool(1u) == true) );
 
-    db::buffered_result_set named = D_TESTS_DB_CORE_MUST(_db.exec_params(
+    db::DBufferedResultSet named = D_TESTS_DB_CORE_MUST(_db.exec_params(
         "SELECT name FROM core_t WHERE id = $1",
         std::vector<std::string>{ "2" }));
 
@@ -653,13 +655,13 @@ void d_tests_postgres_core_protocol(
     D_TESTS_DB_CORE_OK(_db.listen("core_channel"));
     D_TESTS_DB_CORE_OK(_db.notify("core_channel", "hello"));
 
-    const std::optional<postgres::pg_notification> arrived =
+    const std::optional<postgres::DPgNotification> arrived =
         D_TESTS_DB_CORE_MUST(_db.get_notification());
 
-    D_TESTS_DB_CORE_CHECK( (arrived)                             &&
-                           (arrived->channel == "core_channel")  &&
-                           (arrived->payload == "hello")         &&
-                           (arrived->backend_pid == _db.get_backend_pid()) );
+    D_TESTS_DB_CORE_CHECK( (arrived)                               &&
+                           (arrived->m_channel == "core_channel")  &&
+                           (arrived->m_payload == "hello")         &&
+                           (arrived->m_backend_pid == _db.get_backend_pid()) );
     D_TESTS_DB_CORE_CHECK(_db.get_notification() == std::nullopt);
     D_TESTS_DB_CORE_OK(_db.unlisten("core_channel"));
     D_TESTS_DB_CORE_OK(_db.unlisten_all());
@@ -712,13 +714,13 @@ void d_tests_postgres_core_protocol(
         _db.execute("SELECT lo_unlink(" + std::to_string(oid) + ")"));
     (void)std::remove(in.c_str());
     (void)std::remove(out.c_str());
-    static_assert(postgres::has_pg_large_objects_v<postgres::pg_connection>,
-                  "pg_connection copies large objects");
+    static_assert(postgres::has_pg_large_objects_v<postgres::DPgConnection>,
+                  "DPgConnection copies large objects");
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     static_assert(postgres::concepts::postgres_large_object_connection<
-                      postgres::pg_connection>);
+                      postgres::DPgConnection>);
     static_assert(postgres::concepts::postgres_lo_import_connection<
-                      postgres::pg_connection>);
+                      postgres::DPgConnection>);
     static_assert(!postgres::concepts::postgres_large_object_connection<int>);
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -745,7 +747,7 @@ d_tests_postgres_core_pipelines
   - the pipeline concepts (C++20)
 */
 void d_tests_postgres_core_pipelines(
-    postgres::pg_connection& _db
+    postgres::DPgConnection& _db
 )
 {
     std::printf("rows a few at a time, pipelines\n");
@@ -756,13 +758,13 @@ void d_tests_postgres_core_pipelines(
 
     for (int r = 0; r < 2; ++r)
     {
-        std::unique_ptr<db::buffered_result_set> row =
+        std::unique_ptr<db::DBufferedResultSet> row =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (row) && (row->row_count() == 1) );
     }
 
-    std::unique_ptr<db::buffered_result_set> end =
+    std::unique_ptr<db::DBufferedResultSet> end =
         D_TESTS_DB_CORE_MUST(_db.get_result());
 
     D_TESTS_DB_CORE_CHECK( (end)                        &&
@@ -776,11 +778,11 @@ void d_tests_postgres_core_pipelines(
     D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(0),
                           query,
                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_CHECK(postgres::pg_connection::supports_chunked_rows() ==
-                          (db::face::postgres::client_version_number() >=
+    D_TESTS_DB_CORE_CHECK(postgres::DPgConnection::supports_chunked_rows() ==
+                          (db::face::DPostgres::client_version_number() >=
                            170000));
 
-    if (!postgres::pg_connection::supports_chunked_rows())
+    if (!postgres::DPgConnection::supports_chunked_rows())
     {
         D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(2),
                               query,
@@ -788,13 +790,13 @@ void d_tests_postgres_core_pipelines(
     }
 
     D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                          postgres::pg_pipeline_status::off);
+                          postgres::DPgPipelineStatus::off);
 
-    if (postgres::pg_connection::supports_pipeline())
+    if (postgres::DPgConnection::supports_pipeline())
     {
         D_TESTS_DB_CORE_OK(_db.enter_pipeline());
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                              postgres::pg_pipeline_status::on);
+                              postgres::DPgPipelineStatus::on);
 
         // a batch with a failure, and one after it
         D_TESTS_DB_CORE_OK(_db.send_query("SELECT 1"));
@@ -809,7 +811,7 @@ void d_tests_postgres_core_pipelines(
         D_TESTS_DB_CORE_CHECK(
             D_TESTS_DB_CORE_MUST(_db.get_result()) != nullptr);
 
-        const db::DResult<std::unique_ptr<db::buffered_result_set>> missing =
+        const db::DResult<std::unique_ptr<db::DBufferedResultSet>> missing =
             _db.get_result();
 
         D_TESTS_DB_CORE_FAILS(missing,
@@ -820,15 +822,15 @@ void d_tests_postgres_core_pipelines(
                                     "no_table") != std::string::npos) );
 
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                              postgres::pg_pipeline_status::aborted);
+                              postgres::DPgPipelineStatus::aborted);
         D_TESTS_DB_CORE_FAILS(_db.get_result(),
                               query,
                               D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
         D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                              postgres::pg_pipeline_status::on);
+                              postgres::DPgPipelineStatus::on);
 
-        std::unique_ptr<db::buffered_result_set> third =
+        std::unique_ptr<db::DBufferedResultSet> third =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (third)          &&
@@ -843,7 +845,7 @@ void d_tests_postgres_core_pipelines(
         D_TESTS_DB_CORE_OK(_db.pipeline_sync());
         D_TESTS_DB_CORE_OK(_db.set_chunked_rows_mode(1));
 
-        std::unique_ptr<db::buffered_result_set> one =
+        std::unique_ptr<db::DBufferedResultSet> one =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (one) && (one->row_count() == 1) );
@@ -852,7 +854,7 @@ void d_tests_postgres_core_pipelines(
         D_TESTS_DB_CORE_CHECK(
             D_TESTS_DB_CORE_MUST(_db.get_result()) != nullptr);
 
-        std::unique_ptr<db::buffered_result_set> both =
+        std::unique_ptr<db::DBufferedResultSet> both =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (both) && (both->row_count() == 2) );
@@ -861,7 +863,7 @@ void d_tests_postgres_core_pipelines(
         // after the last synchronization point: waited for, then polled for
         D_TESTS_DB_CORE_OK(_db.send_query("SELECT 42"));
 
-        std::unique_ptr<db::buffered_result_set> waited =
+        std::unique_ptr<db::DBufferedResultSet> waited =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (waited)          &&
@@ -884,7 +886,7 @@ void d_tests_postgres_core_pipelines(
 
         D_TESTS_DB_CORE_OK(consumed);
 
-        std::unique_ptr<db::buffered_result_set> polled =
+        std::unique_ptr<db::DBufferedResultSet> polled =
             D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (polled)          &&
@@ -895,7 +897,7 @@ void d_tests_postgres_core_pipelines(
 
         D_TESTS_DB_CORE_OK(_db.exit_pipeline());
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                              postgres::pg_pipeline_status::off);
+                              postgres::DPgPipelineStatus::off);
         D_TESTS_DB_CORE_FAILS(_db.pipeline_sync(),
                               query,
                               D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
@@ -916,7 +918,7 @@ void d_tests_postgres_core_pipelines(
                               query,
                               D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
-                              postgres::pg_pipeline_status::off);
+                              postgres::DPgPipelineStatus::off);
     }
 
     // a statement PREPARE made, closed by its name
@@ -936,15 +938,15 @@ void d_tests_postgres_core_pipelines(
     // the pipeline concepts
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     static_assert(postgres::concepts::postgres_pipeline_connection<
-                      postgres::pg_connection>);
+                      postgres::DPgConnection>);
     static_assert(postgres::concepts::postgres_pipeline_flush_connection<
-                      postgres::pg_connection>);
+                      postgres::DPgConnection>);
     static_assert(postgres::concepts::postgres_pipelined_connection<
-                      postgres::pg_connection>);
+                      postgres::DPgConnection>);
     static_assert(!postgres::concepts::postgres_pipeline_flush_connection<int>);
 #endif
-    static_assert(postgres::has_pg_pipeline_v<postgres::pg_connection>,
-                  "pg_connection has pipelines");
+    static_assert(postgres::has_pg_pipeline_v<postgres::DPgConnection>,
+                  "DPgConnection has pipelines");
 
     return;
 }
@@ -963,7 +965,7 @@ and a connection the server ends.
     connection in error and its state 'U' once disconnected; reconnect
 */
 void d_tests_postgres_core_session(
-    postgres::pg_connection& _db,
+    postgres::DPgConnection& _db,
     const std::string& _schema
 )
 {
@@ -988,13 +990,13 @@ void d_tests_postgres_core_session(
                           (std::vector<std::string>{ "copied", "core_t" }));
     D_TESTS_DB_CORE_CHECK(_db.get_native_handle() != nullptr);
 
-    postgres::pg_connection fresh(server_config(_schema));
+    postgres::DPgConnection fresh(server_config(_schema));
 
     D_TESTS_DB_CORE_OK(fresh.connect());
     D_TESTS_DB_CORE_CHECK(fresh.get_last_insert_id() == 0);
 
     // ended by the server
-    postgres::pg_connection killer(server_config(_schema));
+    postgres::DPgConnection killer(server_config(_schema));
 
     D_TESTS_DB_CORE_OK(killer.connect());
     D_TESTS_DB_CORE_OK(killer.execute(
@@ -1013,7 +1015,7 @@ void d_tests_postgres_core_session(
 
 /*
 d_tests_postgres_core_tables
-  What postgres_table adds to database_table, on a connection whose search
+  What DPostgresTable adds to DDatabaseTable, on a connection whose search
 path is `_schema`.
   Tests the following:
   - a table in a schema off the search path: created there, found, written,
@@ -1028,31 +1030,31 @@ path is `_schema`.
     for the updates; inside the program's transaction as well
 */
 void d_tests_postgres_core_tables(
-    postgres::pg_connection& _db,
+    postgres::DPgConnection& _db,
     const std::string& _schema
 )
 {
     using clock = std::chrono::system_clock;
 
-    std::printf("postgres_table\n");
+    std::printf("DPostgresTable\n");
 
     const std::string other = _schema + "_other";
-    db::table_schema  schema;
+    db::DTableSchema  schema;
 
     D_TESTS_DB_CORE_OK(_db.execute("CREATE SCHEMA " + other));
-    schema.table_name = "events";
-    schema.columns    = { db::column_info("id",
-                                          db::field_type::big_integer,
-                                          false,
-                                          true),
-                          db::column_info("body", db::field_type::string),
-                          db::column_info("data", db::field_type::binary),
-                          db::column_info("at", db::field_type::timestamp),
-                          db::column_info("flag", db::field_type::boolean),
-                          db::column_info("n",
-                                          db::field_type::floating_point) };
+    schema.m_table_name = "events";
+    schema.m_columns    = { db::DColumnInfo("id",
+                                            db::DFieldType::big_integer,
+                                            false,
+                                            true),
+                            db::DColumnInfo("body", db::DFieldType::string),
+                            db::DColumnInfo("data", db::DFieldType::binary),
+                            db::DColumnInfo("at", db::DFieldType::timestamp),
+                            db::DColumnInfo("flag", db::DFieldType::boolean),
+                            db::DColumnInfo("n",
+                                            db::DFieldType::floating_point) };
 
-    postgres::postgres_table<> events(_db, schema);
+    postgres::DPostgresTable<> events(_db, schema);
 
     events.set_schema_name(other);
     D_TESTS_DB_CORE_CHECK( (events.get_schema_name() == other) &&
@@ -1073,13 +1075,13 @@ void d_tests_postgres_core_tables(
     D_TESTS_DB_CORE_OK(events.insert_row(
         { core::big_value(1),
           core::text_value("tab\there\nnew\\line"),
-          db::value(std::vector<re_std::uint8_t>{ 0x00u, 0x5Cu, 0xFFu }),
-          db::value(instant),
-          db::value(true),
-          db::value(2.5) }));
+          db::DValue(std::vector<re_std::uint8_t>{ 0x00u, 0x5Cu, 0xFFu }),
+          db::DValue(instant),
+          db::DValue(true),
+          db::DValue(2.5) }));
     D_TESTS_DB_CORE_OK(events.insert_row(
-        { core::big_value(2), db::value(), db::value(),
-          db::value(), db::value(), db::value() }));
+        { core::big_value(2), db::DValue(), db::DValue(),
+          db::DValue(), db::DValue(), db::DValue() }));
     D_TESTS_DB_CORE_OK(events.commit());
     D_TESTS_DB_CORE_CHECK( (!events.is_dirty()) &&
                            (events.row_count_remote() == 2) );
@@ -1105,10 +1107,10 @@ void d_tests_postgres_core_tables(
         _db.execute("INSERT INTO " + table + " (id) VALUES (5)"));
     D_TESTS_DB_CORE_OK(events.insert_row(
         { core::big_value(3), core::text_value("ok"),
-          db::value(), db::value(), db::value(), db::value() }));
+          db::DValue(), db::DValue(), db::DValue(), db::DValue() }));
     D_TESTS_DB_CORE_OK(events.insert_row(
         { core::big_value(5), core::text_value("again"),
-          db::value(), db::value(), db::value(), db::value() }));
+          db::DValue(), db::DValue(), db::DValue(), db::DValue() }));
     D_TESTS_DB_CORE_FAILS(events.commit(),
                           query,
                           D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
@@ -1120,21 +1122,22 @@ void d_tests_postgres_core_tables(
     D_TESTS_DB_CORE_CHECK(events.rows() == 3u);
 
     // a key left to an identity: inserted, not copied
-    db::table_schema generated;
-    db::column_info  serial("id", db::field_type::big_integer, false, true);
+    db::DTableSchema generated;
+    db::DColumnInfo  serial("id", db::DFieldType::big_integer, false, true);
 
-    serial.is_auto_increment = true;
-    generated.table_name     = "serials";
-    generated.columns        = { serial,
-                                 db::column_info("v",
-                                                 db::field_type::integer) };
+    serial.m_is_auto_increment = true;
+    generated.m_table_name     = "serials";
+    generated.m_columns        = { serial,
+                                   db::DColumnInfo("v",
+                                                   db::DFieldType::integer) };
 
-    postgres::postgres_table<> serials(_db, generated);
+    postgres::DPostgresTable<> serials(_db, generated);
 
     serials.set_schema_name(other);
     D_TESTS_DB_CORE_OK(serials.create_table());
     serials.set_use_copy_on_commit(true);
-    D_TESTS_DB_CORE_OK(serials.insert_row({ db::value(), core::int_value(4) }));
+    D_TESTS_DB_CORE_OK(serials.insert_row({ db::DValue(),
+                                            core::int_value(4) }));
     D_TESTS_DB_CORE_OK(serials.commit());
     D_TESTS_DB_CORE_CHECK( (serials.rows() == 1u) &&
                            (core::number(serials.cell(0u, 0u)) == 1) );
@@ -1172,28 +1175,28 @@ void d_tests_postgres_core_tables(
     D_TESTS_DB_CORE_OK(
         _db.execute("INSERT INTO swapped VALUES (1, 'one'), (2, 'two')"));
 
-    postgres::postgres_table<> exchanged(_db, std::string("swapped"));
+    postgres::DPostgresTable<> exchanged(_db, std::string("swapped"));
 
     D_TESTS_DB_CORE_OK(exchanged.fetch_schema());
     exchanged.set_order("id");
     D_TESTS_DB_CORE_OK(exchanged.refresh());
     D_TESTS_DB_CORE_OK(
-        exchanged.update_cell(0u, "id", db::value(re_std::int32_t(2))));
+        exchanged.update_cell(0u, "id", db::DValue(re_std::int32_t(2))));
     D_TESTS_DB_CORE_OK(
-        exchanged.update_cell(1u, "id", db::value(re_std::int32_t(1))));
+        exchanged.update_cell(1u, "id", db::DValue(re_std::int32_t(1))));
     D_TESTS_DB_CORE_OK(exchanged.commit());
     D_TESTS_DB_CORE_CHECK(
         core::scalar_text(_db, "SELECT name FROM swapped WHERE id = 2") ==
         "one");
 
     {
-        db::transaction<postgres::pg_connection> work(_db);
+        db::DTransaction<postgres::DPgConnection> work(_db);
 
         D_TESTS_DB_CORE_OK(work.result());
         D_TESTS_DB_CORE_OK(
-            exchanged.update_cell(0u, "id", db::value(re_std::int32_t(1))));
+            exchanged.update_cell(0u, "id", db::DValue(re_std::int32_t(1))));
         D_TESTS_DB_CORE_OK(
-            exchanged.update_cell(1u, "id", db::value(re_std::int32_t(2))));
+            exchanged.update_cell(1u, "id", db::DValue(re_std::int32_t(2))));
         D_TESTS_DB_CORE_OK(exchanged.commit());
         D_TESTS_DB_CORE_OK(work.commit());
     }
@@ -1224,13 +1227,13 @@ void d_tests_postgres_core_support(
 {
     std::printf("support\n");
 
-    postgres::pg_connection db(server_config(_schema));
+    postgres::DPgConnection db(server_config(_schema));
 
     D_TESTS_DB_CORE_CHECK( (!db.supports_jsonb())  &&
                            (!db.supports_merge())  &&
                            (!db.supports_modern_sql()) );
-    D_TESTS_DB_CORE_CHECK(postgres::pg_connection::supports_pipeline() ==
-                          (db::face::postgres::client_version_number() >=
+    D_TESTS_DB_CORE_CHECK(postgres::DPgConnection::supports_pipeline() ==
+                          (db::face::DPostgres::client_version_number() >=
                            140000));
     D_TESTS_DB_CORE_OK(db.connect());
 
@@ -1252,7 +1255,7 @@ void d_tests_postgres_core_support(
     D_TESTS_DB_CORE_CHECK(!db.supports_jsonb());
 
     // the compile-time struct, and its former names
-    static_assert(std::is_same_v<postgres::pg_connection::client_capabilities,
+    static_assert(std::is_same_v<postgres::DPgConnection::client_capabilities,
                                  postgres::pg_client_capabilities>,
                   "client_capabilities is the compile-time struct");
     // naming them is the test: each compiler's deprecation is quieted for
@@ -1291,13 +1294,13 @@ void d_tests_postgres_core_stubs(void)
 {
     std::printf("over the stubs\n");
 
-    postgres::pg_connection db(server_config(""));
+    postgres::DPgConnection db(server_config(""));
 
     D_TESTS_DB_CORE_FAILS(db.connect(), connection, D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK( (db.get_state() == db::DConnectionState::error) &&
                            (db.get_transaction_status() == 'U') );
     D_TESTS_DB_CORE_FAILS_ANY(db.execute("SELECT 1"), connection);
-    D_TESTS_DB_CORE_CHECK( (!postgres::pg_connection::supports_pipeline()) &&
+    D_TESTS_DB_CORE_CHECK( (!postgres::DPgConnection::supports_pipeline()) &&
                            (!db.supports_jsonb()) );
 
     return;
@@ -1312,7 +1315,7 @@ own, dropped at the end; over the stubs, what the stubs report.
 */
 int main(void)
 {
-    const bool stubs    = (db::face::postgres::client_version_number() == 0);
+    const bool stubs    = (db::face::DPostgres::client_version_number() == 0);
     const bool required =
         (core::setting("DJINTERP_TEST_POSTGRES_REQUIRED", "0") == "1");
 
@@ -1324,7 +1327,7 @@ int main(void)
         return core::summary("built without libpq");
     }
 
-    postgres::pg_connection setup(server_config(""));
+    postgres::DPgConnection setup(server_config(""));
 
     const db::DResult<void> reached = setup.connect();
 
@@ -1347,7 +1350,7 @@ int main(void)
     D_TESTS_DB_CORE_MUST(setup.execute("CREATE SCHEMA " + schema));
 
     {
-        postgres::pg_connection db(server_config(schema));
+        postgres::DPgConnection db(server_config(schema));
 
         D_TESTS_DB_CORE_MUST(db.connect());
         core::queries(db, g_dialect);
@@ -1358,24 +1361,24 @@ int main(void)
         core::async_operations(
             db,
             g_dialect,
-            [&schema]() -> postgres::pg_connection
+            [&schema]() -> postgres::DPgConnection
             {
-                return postgres::pg_connection(server_config(schema));
+                return postgres::DPgConnection(server_config(schema));
             },
-            [&schema]() -> postgres::pg_connection
+            [&schema]() -> postgres::DPgConnection
             {
-                postgres::pg_connect_config wrong = server_config(schema);
+                postgres::DPgConnectConfig wrong = server_config(schema);
 
-                wrong.base.password = "certainly not the password";
+                wrong.m_base.m_password = "certainly not the password";
 
-                return postgres::pg_connection(wrong);
+                return postgres::DPgConnection(wrong);
             },
             true);
-        core::lifetimes<postgres::pg_connection>(
+        core::lifetimes<postgres::DPgConnection>(
             [&schema]() {
-                return postgres::pg_connection(server_config(schema));
+                return postgres::DPgConnection(server_config(schema));
             });
-        core::tables<db::database_table<postgres::pg_connection>>(
+        core::tables<db::DDatabaseTable<postgres::DPgConnection>>(
             db,
             g_dialect,
             core::table_abilities
@@ -1398,7 +1401,7 @@ int main(void)
     return core::summary("PostgreSQL " + setup.get_server_version() +
                          ", libpq " +
                          std::to_string(
-                             db::face::postgres::client_version_number()));
+                             db::face::DPostgres::client_version_number()));
 }
 
 #else

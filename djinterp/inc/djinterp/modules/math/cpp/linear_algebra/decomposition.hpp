@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -140,7 +140,7 @@ NS_INTERNAL
     template<typename T>
     struct decomp_roots
     {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         static constexpr void
         qr(T* _q, T* _r, std::size_t _m, std::size_t _n, T* _v) noexcept
         {
@@ -245,7 +245,7 @@ NS_INTERNAL
             return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
                                         _max_iter, _tol);
         }
-#elif D_ENV_LANG_IS_CPP14_OR_HIGHER
+#elif D_MATH_CONSTANT_KERNELS
         static constexpr void
         qr(T* _q, T* _r, std::size_t _m, std::size_t _n, T* _v) noexcept
         {
@@ -368,7 +368,7 @@ NS_INTERNAL
             return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
                                         _max_iter, _tol);
         }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
     };
 
     // decomp_requires_float

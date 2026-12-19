@@ -36,13 +36,13 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// KIND_LETTERS
+// dj_internal_kind_letters
 //   constant: each dj_arg_internal_complete_kind as the scripts spell it:
 // `-` for none, `c` for choices, `f` for files, `d` for directories and `n`
 // for nothing.
-static const char KIND_LETTERS[] = "-cfdn";
+static const char dj_internal_kind_letters[] = "-cfdn";
 
-// WALK_LINES
+// dj_internal_walk_lines
 //   constant: the functions bash and zsh share - the walk over the words
 // before the cursor - which read the model through the data functions and
 // keep their state in the caller's variables: cmd and cf, the command
@@ -51,7 +51,7 @@ static const char KIND_LETTERS[] = "-cfdn";
 // (-1 for any number); only, set past `--`; used and counts, the
 // subcommands each command was given and the values each positional took;
 // extra, the switches of the command a word no positional takes ends at.
-static const char* const WALK_LINES[] =
+static const char* const dj_internal_walk_lines[] =
 {
     "__djarg_@@_first() {",
     "    # whether `$1` may begin a name",
@@ -263,11 +263,11 @@ static const char* const WALK_LINES[] =
     "}"
 };
 
-// BASH_LINES
+// dj_internal_bash_lines
 //   constant: bash's own functions - the words, rejoined; their quoting
 // removed; what may come at the cursor; the reply as readline takes it -
 // and the completion function itself.
-static const char* const BASH_LINES[] =
+static const char* const dj_internal_bash_lines[] =
 {
     "__djarg_@@_words() {",
     "    # words and cword: the line to the cursor in words, rejoining",
@@ -526,10 +526,10 @@ static const char* const BASH_LINES[] =
     "}"
 };
 
-// ZSH_LINES
+// dj_internal_zsh_lines
 //   constant: zsh's own functions - what may come at the cursor, offered
 // through the completion system - and the completion function itself.
-static const char* const ZSH_LINES[] =
+static const char* const dj_internal_zsh_lines[] =
 {
     "__djarg_@@_values() {",
     "    # offers the values option `$1` takes",
@@ -671,11 +671,9 @@ static const char* const ZSH_LINES[] =
 
 // WALK_LINE_COUNT, BASH_LINE_COUNT, ZSH_LINE_COUNT
 //   constants: how many lines each of the three holds.
-static const size_t WALK_LINE_COUNT =
-    sizeof(WALK_LINES) / sizeof(WALK_LINES[0]);
-static const size_t BASH_LINE_COUNT =
-    sizeof(BASH_LINES) / sizeof(BASH_LINES[0]);
-static const size_t ZSH_LINE_COUNT = sizeof(ZSH_LINES) / sizeof(ZSH_LINES[0]);
+static const size_t WALK_LINE_COUNT = D_ARRAY_COUNT(dj_internal_walk_lines);
+static const size_t BASH_LINE_COUNT = D_ARRAY_COUNT(dj_internal_bash_lines);
+static const size_t ZSH_LINE_COUNT  = D_ARRAY_COUNT(dj_internal_zsh_lines);
 
 
 //==============================================================================
@@ -695,7 +693,7 @@ static const size_t ZSH_LINE_COUNT = sizeof(ZSH_LINES) / sizeof(ZSH_LINES[0]);
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_text(
+d_internal_complete_sh_text(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _line
@@ -741,7 +739,7 @@ d_arg_internal_complete_sh_text(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_word(
+d_internal_complete_sh_word(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _line
@@ -749,9 +747,9 @@ d_arg_internal_complete_sh_word(
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    " '");
-    d_arg_internal_complete_sh_text(_out,
-                                    _text,
-                                    _line);
+    d_internal_complete_sh_text(_out,
+                                _text,
+                                _line);
     (void)d_arg_buffer_append_char(_out,
                                    '\'');
 
@@ -771,16 +769,16 @@ d_arg_internal_complete_sh_word(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_entry(
+d_internal_complete_sh_entry(
     struct dj_arg_buffer*                        _out,
     const struct dj_arg_internal_complete_entry* _entry
 )
 {
     (void)d_arg_buffer_append_cstr(_out,
                                    (_entry->long_name) ? " '--" : " '-");
-    d_arg_internal_complete_sh_text(_out,
-                                    d_arg_internal_text_of(_entry->name),
-                                    false);
+    d_internal_complete_sh_text(_out,
+                                d_arg_internal_text_of(_entry->name),
+                                false);
     (void)d_arg_buffer_append_char(_out,
                                    '\'');
 
@@ -805,7 +803,7 @@ d_arg_internal_complete_sh_entry(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_open(
+d_internal_complete_sh_open(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _ident,
     const char*           _name,
@@ -835,7 +833,7 @@ d_arg_internal_complete_sh_open(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_close(
+d_internal_complete_sh_close(
     struct dj_arg_buffer* _out,
     const char*           _fallback
 )
@@ -860,16 +858,16 @@ d_arg_internal_complete_sh_close(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_commands(
+d_internal_complete_sh_commands(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "cmd",
-                                    "$1");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "cmd",
+                                "$1");
 
     // each command
     for (size_t index = 0u; index < _model->command_count; ++index)
@@ -885,12 +883,12 @@ d_arg_internal_complete_sh_commands(
                                   command->most);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "p=0 f=- m=0");
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "sub",
-                                    "$1:$2");
+    d_internal_complete_sh_close(_out,
+                                 "p=0 f=- m=0");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "sub",
+                                "$1:$2");
 
     // each subcommand name
     for (size_t index = 0u; index < _model->name_count; ++index)
@@ -901,16 +899,16 @@ d_arg_internal_complete_sh_commands(
         (void)d_arg_buffer_printf(_out,
                                   "        '%zu:",
                                   name->command);
-        d_arg_internal_complete_sh_text(_out,
-                                        d_arg_internal_text_of(name->name),
-                                        false);
+        d_internal_complete_sh_text(_out,
+                                    d_arg_internal_text_of(name->name),
+                                    false);
         (void)d_arg_buffer_printf(_out,
                                   "') r=%zu ;;\n",
                                   name->target);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "r=");
+    d_internal_complete_sh_close(_out,
+                                 "r=");
 
     return;
 }
@@ -928,16 +926,16 @@ d_arg_internal_complete_sh_commands(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_options(
+d_internal_complete_sh_options(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "opt",
-                                    "$1:$2");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "opt",
+                                "$1:$2");
 
     // each option name
     for (size_t index = 0u; index < _model->entry_count; ++index)
@@ -949,20 +947,20 @@ d_arg_internal_complete_sh_options(
                                   "        '%zu:%s",
                                   _model->options[entry->option].command,
                                   (entry->long_name) ? "--" : "-");
-        d_arg_internal_complete_sh_text(_out,
-                                        d_arg_internal_text_of(entry->name),
-                                        false);
+        d_internal_complete_sh_text(_out,
+                                    d_arg_internal_text_of(entry->name),
+                                    false);
         (void)d_arg_buffer_printf(_out,
                                   "') r=%zu ;;\n",
                                   entry->option);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "r=");
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "info",
-                                    "$1");
+    d_internal_complete_sh_close(_out,
+                                 "r=");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "info",
+                                "$1");
 
     // each option
     for (size_t index = 0u; index < _model->option_count; ++index)
@@ -975,11 +973,11 @@ d_arg_internal_complete_sh_options(
                                   index,
                                   option->least,
                                   option->most,
-                                  KIND_LETTERS[option->kind]);
+                                  dj_internal_kind_letters[option->kind]);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "n=0 x=0 k=-");
+    d_internal_complete_sh_close(_out,
+                                 "n=0 x=0 k=-");
 
     return;
 }
@@ -996,7 +994,7 @@ d_arg_internal_complete_sh_options(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_slots(
+d_internal_complete_sh_slots(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -1005,10 +1003,10 @@ d_arg_internal_complete_sh_slots(
     size_t command = 0u;
     size_t slot    = 0u;
 
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "pos",
-                                    "$1:$2");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "pos",
+                                "$1:$2");
 
     // each positional, counted within its command
     for (size_t index = 0u; index < _model->option_count; ++index)
@@ -1032,8 +1030,8 @@ d_arg_internal_complete_sh_slots(
         ++slot;
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "r=");
+    d_internal_complete_sh_close(_out,
+                                 "r=");
 
     return;
 }
@@ -1053,7 +1051,7 @@ d_arg_internal_complete_sh_slots(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_list_names(
+d_internal_complete_sh_list_names(
     const struct dj_arg_internal_model* _model,
     size_t                              _first,
     size_t                              _count,
@@ -1066,12 +1064,12 @@ d_arg_internal_complete_sh_list_names(
     {
         if (_options)
         {
-            d_arg_internal_complete_sh_entry(_out,
-                                             &_model->entries[index]);
+            d_internal_complete_sh_entry(_out,
+                                         &_model->entries[index]);
         }
         else
         {
-            d_arg_internal_complete_sh_word(
+            d_internal_complete_sh_word(
                 _out,
                 d_arg_internal_text_of(_model->names[index].name),
                 false);
@@ -1091,12 +1089,12 @@ d_arg_internal_complete_sh_list_names(
  * @param[in]     _options  whether they are option names, not subcommand names.
  * @param[in,out] _out      the buffer that gains them, its failure kept in it.
  *
- * The descriptions of the names d_arg_internal_complete_sh_list_names
+ * The descriptions of the names d_internal_complete_sh_list_names
  * writes, as single-quoted words, each a line.
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_list_texts(
+d_internal_complete_sh_list_texts(
     const struct dj_arg_internal_model* _model,
     size_t                              _first,
     size_t                              _count,
@@ -1107,7 +1105,7 @@ d_arg_internal_complete_sh_list_texts(
     // each description
     for (size_t index = _first; index < _first + _count; ++index)
     {
-        d_arg_internal_complete_sh_word(
+        d_internal_complete_sh_word(
             _out,
             (_options)
             ? _model->options[_model->entries[index].option].summary
@@ -1135,7 +1133,7 @@ d_arg_internal_complete_sh_list_texts(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_list(
+d_internal_complete_sh_list(
     const struct dj_arg_internal_model* _model,
     size_t                              _command,
     bool                                _options,
@@ -1160,22 +1158,22 @@ d_arg_internal_complete_sh_list(
     (void)d_arg_buffer_printf(_out,
                               "        %zu) c=(",
                               _command);
-    d_arg_internal_complete_sh_list_names(_model,
-                                          first,
-                                          count,
-                                          _options,
-                                          _out);
+    d_internal_complete_sh_list_names(_model,
+                                      first,
+                                      count,
+                                      _options,
+                                      _out);
 
     // the descriptions, when asked for
     if (_described)
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        " ) d=(");
-        d_arg_internal_complete_sh_list_texts(_model,
-                                              first,
-                                              count,
-                                              _options,
-                                              _out);
+        d_internal_complete_sh_list_texts(_model,
+                                          first,
+                                          count,
+                                          _options,
+                                          _out);
     }
 
     (void)d_arg_buffer_append_cstr(_out,
@@ -1199,7 +1197,7 @@ d_arg_internal_complete_sh_list(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_names(
+d_internal_complete_sh_names(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     bool                                _described,
@@ -1208,40 +1206,40 @@ d_arg_internal_complete_sh_names(
 {
     const char* const fallback = (_described) ? "c=() d=()" : "c=()";
 
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "subs",
-                                    "$1");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "subs",
+                                "$1");
 
     // each command's subcommand names
     for (size_t index = 0u; index < _model->command_count; ++index)
     {
-        d_arg_internal_complete_sh_list(_model,
-                                        index,
-                                        false,
-                                        _described,
-                                        _out);
+        d_internal_complete_sh_list(_model,
+                                    index,
+                                    false,
+                                    _described,
+                                    _out);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     fallback);
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "opts",
-                                    "$1");
+    d_internal_complete_sh_close(_out,
+                                 fallback);
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "opts",
+                                "$1");
 
     // each command's option names
     for (size_t index = 0u; index < _model->command_count; ++index)
     {
-        d_arg_internal_complete_sh_list(_model,
-                                        index,
-                                        true,
-                                        _described,
-                                        _out);
+        d_internal_complete_sh_list(_model,
+                                    index,
+                                    true,
+                                    _described,
+                                    _out);
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     fallback);
+    d_internal_complete_sh_close(_out,
+                                 fallback);
 
     return;
 }
@@ -1257,16 +1255,16 @@ d_arg_internal_complete_sh_names(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_values(
+d_internal_complete_sh_values(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_sh_open(_out,
-                                    _ident,
-                                    "vals",
-                                    "$1");
+    d_internal_complete_sh_open(_out,
+                                _ident,
+                                "vals",
+                                "$1");
 
     // each option with choices
     for (size_t index = 0u; index < _model->option_count; ++index)
@@ -1288,7 +1286,7 @@ d_arg_internal_complete_sh_values(
              choice < option->first_choice + option->choices;
              ++choice)
         {
-            d_arg_internal_complete_sh_word(
+            d_internal_complete_sh_word(
                 _out,
                 d_arg_internal_text_of(_model->choices.items[choice]),
                 false);
@@ -1298,8 +1296,8 @@ d_arg_internal_complete_sh_values(
                                        " ) ;;\n");
     }
 
-    d_arg_internal_complete_sh_close(_out,
-                                     "c=()");
+    d_internal_complete_sh_close(_out,
+                                 "c=()");
 
     return;
 }
@@ -1317,29 +1315,29 @@ d_arg_internal_complete_sh_values(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_data(
+d_internal_complete_sh_data(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     bool                                _described,
     struct dj_arg_buffer*               _out
 )
 {
-    d_arg_internal_complete_sh_commands(_model,
-                                        _ident,
-                                        _out);
-    d_arg_internal_complete_sh_options(_model,
-                                       _ident,
-                                       _out);
-    d_arg_internal_complete_sh_slots(_model,
-                                     _ident,
-                                     _out);
-    d_arg_internal_complete_sh_names(_model,
-                                     _ident,
-                                     _described,
-                                     _out);
-    d_arg_internal_complete_sh_values(_model,
-                                      _ident,
-                                      _out);
+    d_internal_complete_sh_commands(_model,
+                                    _ident,
+                                    _out);
+    d_internal_complete_sh_options(_model,
+                                   _ident,
+                                   _out);
+    d_internal_complete_sh_slots(_model,
+                                 _ident,
+                                 _out);
+    d_internal_complete_sh_names(_model,
+                                 _ident,
+                                 _described,
+                                 _out);
+    d_internal_complete_sh_values(_model,
+                                  _ident,
+                                  _out);
 
     return;
 }
@@ -1361,7 +1359,7 @@ d_arg_internal_complete_sh_data(
  */
 D_STATIC
 void
-d_arg_internal_complete_sh_header(
+d_internal_complete_sh_header(
     struct dj_arg_buffer* _out,
     const char*           _shell,
     struct dj_pack_text   _program,
@@ -1371,9 +1369,9 @@ d_arg_internal_complete_sh_header(
     (void)d_arg_buffer_printf(_out,
                               "# %s completion for ",
                               _shell);
-    d_arg_internal_complete_sh_text(_out,
-                                    _program,
-                                    true);
+    d_internal_complete_sh_text(_out,
+                                _program,
+                                true);
     (void)d_arg_buffer_append_cstr(_out,
                                    ", generated by djinterp's arg_parser.\n");
     (void)d_arg_buffer_append_cstr(_out,
@@ -1398,21 +1396,21 @@ d_arg_internal_complete_bash(
     int                  status = d_arg_internal_complete_ident(_program,
                                                                 &ident);
 
-    d_arg_internal_complete_sh_header(
+    d_internal_complete_sh_header(
         _out,
         "bash",
         _program,
         "# Source it in bash, or save it among bash-completion's "
         "completions.\n\n");
-    d_arg_internal_complete_sh_data(_model,
-                                    d_arg_buffer_text(&ident),
-                                    false,
-                                    _out);
-    (void)d_arg_internal_complete_lines(WALK_LINES,
+    d_internal_complete_sh_data(_model,
+                                d_arg_buffer_text(&ident),
+                                false,
+                                _out);
+    (void)d_arg_internal_complete_lines(dj_internal_walk_lines,
                                         WALK_LINE_COUNT,
                                         d_arg_buffer_text(&ident),
                                         _out);
-    (void)d_arg_internal_complete_lines(BASH_LINES,
+    (void)d_arg_internal_complete_lines(dj_internal_bash_lines,
                                         BASH_LINE_COUNT,
                                         d_arg_buffer_text(&ident),
                                         _out);
@@ -1420,9 +1418,9 @@ d_arg_internal_complete_bash(
                                    "complete -F _djarg_");
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&ident));
-    d_arg_internal_complete_sh_word(_out,
-                                    _program,
-                                    false);
+    d_internal_complete_sh_word(_out,
+                                _program,
+                                false);
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
     status = ( (status == D_ARG_OK) &&
@@ -1446,7 +1444,7 @@ d_arg_internal_complete_bash(
  */
 D_STATIC
 bool
-d_arg_internal_complete_zsh_tag(
+d_internal_complete_zsh_tag(
     struct dj_pack_text _program
 )
 {
@@ -1484,7 +1482,7 @@ d_arg_internal_complete_zsh_tag(
  */
 D_STATIC
 void
-d_arg_internal_complete_zsh_footer(
+d_internal_complete_zsh_footer(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _program,
     struct dj_pack_text   _ident
@@ -1496,14 +1494,14 @@ d_arg_internal_complete_zsh_footer(
                                    "compdef _djarg_");
     (void)d_arg_buffer_append_text(&name,
                                    _ident);
-    d_arg_internal_complete_sh_word(&name,
-                                    _program,
-                                    false);
+    d_internal_complete_sh_word(&name,
+                                _program,
+                                false);
     (void)d_arg_buffer_append_cstr(_out,
                                    "if [[ ${funcstack[1]-} == '_");
-    d_arg_internal_complete_sh_text(_out,
-                                    _program,
-                                    false);
+    d_internal_complete_sh_text(_out,
+                                _program,
+                                false);
     (void)d_arg_buffer_printf(_out,
                               "' ]]; then\n    %s\n    _djarg_",
                               (name.data != NULL) ? name.data : "");
@@ -1513,9 +1511,9 @@ d_arg_internal_complete_zsh_footer(
                               " \"$@\"\nelif (( ${+functions[compdef]} ));"
                               " then\n    %s\nelse\n    print -ru2 --",
                               (name.data != NULL) ? name.data : "");
-    d_arg_internal_complete_sh_word(_out,
-                                    _program,
-                                    true);
+    d_internal_complete_sh_word(_out,
+                                _program,
+                                true);
     (void)d_arg_buffer_append_cstr(_out,
                                    " 'completion needs compinit first'\n"
                                    "fi\n");
@@ -1542,7 +1540,7 @@ d_arg_internal_complete_zsh(
                                                                 &ident);
 
     // loaded by `#compdef` when saved as _<program>
-    if (d_arg_internal_complete_zsh_tag(_program))
+    if (d_internal_complete_zsh_tag(_program))
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        "#compdef ");
@@ -1552,27 +1550,27 @@ d_arg_internal_complete_zsh(
                                        '\n');
     }
 
-    d_arg_internal_complete_sh_header(
+    d_internal_complete_sh_header(
         _out,
         "zsh",
         _program,
         "# Source it after compinit, or save it as _<program> in a "
         "directory of $fpath.\n\n");
-    d_arg_internal_complete_sh_data(_model,
-                                    d_arg_buffer_text(&ident),
-                                    true,
-                                    _out);
-    (void)d_arg_internal_complete_lines(WALK_LINES,
+    d_internal_complete_sh_data(_model,
+                                d_arg_buffer_text(&ident),
+                                true,
+                                _out);
+    (void)d_arg_internal_complete_lines(dj_internal_walk_lines,
                                         WALK_LINE_COUNT,
                                         d_arg_buffer_text(&ident),
                                         _out);
-    (void)d_arg_internal_complete_lines(ZSH_LINES,
+    (void)d_arg_internal_complete_lines(dj_internal_zsh_lines,
                                         ZSH_LINE_COUNT,
                                         d_arg_buffer_text(&ident),
                                         _out);
-    d_arg_internal_complete_zsh_footer(_out,
-                                       _program,
-                                       d_arg_buffer_text(&ident));
+    d_internal_complete_zsh_footer(_out,
+                                   _program,
+                                   d_arg_buffer_text(&ident));
     status = ( (status == D_ARG_OK) &&
                (_out->failed == 0) )
              ? D_ARG_OK

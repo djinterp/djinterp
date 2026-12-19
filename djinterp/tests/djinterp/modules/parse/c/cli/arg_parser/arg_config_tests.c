@@ -5061,7 +5061,7 @@ struct dj_tests_arg_config_table
     size_t      calls;
 };
 
-// d_tests_arg_config_read
+// d_internal_config_read
 //   struct: one text of a reading section: its tag; the text and its
 // length, which may hold NUL bytes; and the settings it is read under, which
 // end at the first NULL or fill the room.
@@ -5324,7 +5324,7 @@ static const struct dj_tests_arg_config_settings TOML_BRACKET =
  * @return `_held`.
  */
 static bool
-d_tests_arg_config_held(
+d_internal_config_held(
     bool        _held,
     const char* _what
 )
@@ -5348,7 +5348,7 @@ d_tests_arg_config_held(
  * @param[in]     _part  the part.
  */
 static void
-d_tests_arg_config_part(
+d_internal_config_part(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _part
 )
@@ -5381,7 +5381,7 @@ d_tests_arg_config_part(
  * @param[in]     _list  the parts.
  */
 static void
-d_tests_arg_config_list(
+d_internal_config_list(
     struct dj_arg_buffer*          _out,
     const struct dj_arg_text_list* _list
 )
@@ -5391,8 +5391,8 @@ d_tests_arg_config_list(
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        (index > 0u) ? "|" : "");
-        d_tests_arg_config_part(_out,
-                                _list->items[index]);
+        d_internal_config_part(_out,
+                               _list->items[index]);
     }
 
     return;
@@ -5408,7 +5408,7 @@ d_tests_arg_config_list(
  * @param[in]     _item  the item.
  */
 static void
-d_tests_arg_config_item(
+d_internal_config_item(
     struct dj_arg_buffer*            _out,
     const char*                      _lead,
     const struct dj_arg_config_item* _item
@@ -5418,18 +5418,18 @@ d_tests_arg_config_item(
                               "%sP#%lu=",
                               _lead,
                               (unsigned long)_item->parents.count);
-    d_tests_arg_config_list(_out,
-                            &_item->parents);
+    d_internal_config_list(_out,
+                           &_item->parents);
     (void)d_arg_buffer_append_cstr(_out,
                                    " N=");
-    d_tests_arg_config_part(_out,
-                            _item->name);
+    d_internal_config_part(_out,
+                           _item->name);
     (void)d_arg_buffer_printf(_out,
                               " M=%d I#%lu=",
                               (_item->multiline) ? 1 : 0,
                               (unsigned long)_item->inputs.count);
-    d_tests_arg_config_list(_out,
-                            &_item->inputs);
+    d_internal_config_list(_out,
+                           &_item->inputs);
     (void)d_arg_buffer_append_char(_out,
                                    '\n');
 
@@ -5448,7 +5448,7 @@ d_tests_arg_config_item(
  * @return whether the section could be set.
  */
 static bool
-d_tests_arg_config_format_of(
+d_internal_config_format_of(
     struct dj_arg_config_format*               _format,
     const struct dj_tests_arg_config_settings* _settings
 )
@@ -5485,7 +5485,7 @@ d_tests_arg_config_format_of(
  * @return whether the format was made and the description kept.
  */
 static bool
-d_tests_arg_config_read_with(
+d_internal_config_read_with(
     struct dj_arg_buffer*                      _out,
     struct dj_pack_text                        _text,
     const struct dj_tests_arg_config_settings* _settings
@@ -5495,8 +5495,8 @@ d_tests_arg_config_read_with(
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error  = D_ARG_BUFFER_INIT;
     const bool                     made   =
-        d_tests_arg_config_format_of(&format,
-                                     _settings);
+        d_internal_config_format_of(&format,
+                                    _settings);
     const int                      status = d_arg_config_from_text(&format,
                                                                    _text,
                                                                    &items,
@@ -5513,9 +5513,9 @@ d_tests_arg_config_read_with(
         // each item
         for (size_t index = 0u; index < items.count; ++index)
         {
-            d_tests_arg_config_item(_out,
-                                    "  ",
-                                    &items.items[index]);
+            d_internal_config_item(_out,
+                                   "  ",
+                                   &items.items[index]);
         }
     }
     else
@@ -5545,7 +5545,7 @@ d_tests_arg_config_read_with(
  * @brief Reads a text under one settings from storage of exactly its length
  *        - none, for no text - so that a read past either end of it is
  *        AddressSanitizer's to see, and appends what came of it as
- *        d_tests_arg_config_read_with appends it.
+ *        d_internal_config_read_with appends it.
  *
  * @param[in,out] _out       the transcript.
  * @param[in]     _text      the text.
@@ -5554,7 +5554,7 @@ d_tests_arg_config_read_with(
  *         kept.
  */
 static bool
-d_tests_arg_config_read_exact(
+d_internal_config_read_exact(
     struct dj_arg_buffer*                      _out,
     struct dj_pack_text                        _text,
     const struct dj_tests_arg_config_settings* _settings
@@ -5580,10 +5580,10 @@ d_tests_arg_config_read_exact(
     }
 
     const bool held =
-        d_tests_arg_config_read_with(_out,
-                                     d_pack_text_from_span(exact,
-                                                           _text.length),
-                                     _settings);
+        d_internal_config_read_with(_out,
+                                    d_pack_text_from_span(exact,
+                                                          _text.length),
+                                    _settings);
 
     free(exact);
 
@@ -5602,7 +5602,7 @@ d_tests_arg_config_read_exact(
  *         text does not end in one newline.
  */
 static bool
-d_tests_arg_config_read_cut(
+d_internal_config_read_cut(
     const struct dj_tests_arg_config_read*     _read,
     const struct dj_tests_arg_config_settings* _settings,
     const char*                                _came
@@ -5619,10 +5619,10 @@ d_tests_arg_config_read_cut(
     struct dj_arg_buffer cut  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer name = D_ARG_BUFFER_INIT;
     const bool           read =
-        d_tests_arg_config_read_exact(&cut,
-                                      d_pack_text_from_span(_read->text,
-                                                            _read->length - 1u),
-                                      _settings);
+        d_internal_config_read_exact(&cut,
+                                     d_pack_text_from_span(_read->text,
+                                                           _read->length - 1u),
+                                     _settings);
     const int            told = d_arg_buffer_printf(&name,
                                                     "%s %s, without its last "
                                                     "newline",
@@ -5654,7 +5654,7 @@ d_tests_arg_config_read_cut(
  *         text read without its newline as it was with it.
  */
 static bool
-d_tests_arg_config_read(
+d_internal_config_read(
     struct dj_arg_buffer*                  _out,
     const struct dj_tests_arg_config_read* _read
 )
@@ -5679,15 +5679,15 @@ d_tests_arg_config_read(
     {
         const size_t before = _out->length;
 
-        held = ( (d_tests_arg_config_read_exact(_out,
-                                                text,
-                                                _read->settings[index])) &&
+        held = ( (d_internal_config_read_exact(_out,
+                                               text,
+                                               _read->settings[index])) &&
                  (held) );
-        held = ( (d_tests_arg_config_read_cut(_read,
-                                              _read->settings[index],
-                                              (_out->data != NULL)
-                                              ? (_out->data + before)
-                                              : "")) &&
+        held = ( (d_internal_config_read_cut(_read,
+                                             _read->settings[index],
+                                             (_out->data != NULL)
+                                             ? (_out->data + before)
+                                             : "")) &&
                  (held) );
     }
 
@@ -5705,7 +5705,7 @@ d_tests_arg_config_read(
  * @return whether every read ran and the transcript was as expected.
  */
 static bool
-d_tests_arg_config_reads(
+d_internal_config_reads(
     const char*                            _name,
     const struct dj_tests_arg_config_read* _reads,
     size_t                                 _count,
@@ -5718,8 +5718,8 @@ d_tests_arg_config_reads(
     // each read
     for (size_t index = 0u; index < _count; ++index)
     {
-        held = ( (d_tests_arg_config_read(&written,
-                                          &_reads[index])) &&
+        held = ( (d_internal_config_read(&written,
+                                         &_reads[index])) &&
                  (held) );
     }
 
@@ -5747,7 +5747,7 @@ d_tests_arg_config_reads(
  * @return the format; NULL when it could not be kept, which fails the run.
  */
 static struct dj_arg_config_format*
-d_tests_arg_config_kept(
+d_internal_config_kept(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     bool                     _ini,
@@ -5793,16 +5793,15 @@ d_tests_arg_config_kept(
  * @param[in,out] _command  the command given the format.
  */
 static void
-d_tests_arg_config_characters(
+d_internal_config_characters(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command
 )
 {
-    struct dj_arg_config_format* const format =
-        d_tests_arg_config_kept(_run,
-                                _command,
-                                false,
-                                0u);
+    struct dj_arg_config_format* const format = d_internal_config_kept(_run,
+                                                                       _command,
+                                                                       false,
+                                                                       0u);
 
     // a format that was kept, its characters changed
     if (format != NULL)
@@ -5829,16 +5828,15 @@ d_tests_arg_config_characters(
  * @param[in,out] _command  the command given the format.
  */
 static void
-d_tests_arg_config_parenthesized(
+d_internal_config_parenthesized(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command
 )
 {
-    struct dj_arg_config_format* const format =
-        d_tests_arg_config_kept(_run,
-                                _command,
-                                false,
-                                0u);
+    struct dj_arg_config_format* const format = d_internal_config_kept(_run,
+                                                                       _command,
+                                                                       false,
+                                                                       0u);
 
     // a format that was kept, its arrays changed
     if (format != NULL)
@@ -5859,7 +5857,7 @@ d_tests_arg_config_parenthesized(
  * @return the number; what the digits make before anything else.
  */
 static long
-d_tests_arg_config_number(
+d_internal_config_number(
     struct dj_pack_text _value
 )
 {
@@ -5889,14 +5887,14 @@ d_tests_arg_config_number(
  * @return D_ARG_OK, or the rejection's status.
  */
 static int
-d_tests_arg_config_bang(
+d_internal_config_bang(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     (void)_validator;
 
-    return (d_tests_arg_config_number(_validation->value) > 5)
+    return (d_internal_config_number(_validation->value) > 5)
            ? d_arg_validation_reject(_validation,
                                      "!")
            : D_ARG_OK;
@@ -5911,7 +5909,7 @@ d_tests_arg_config_bang(
  * @return D_ARG_OK, or the replacement's status.
  */
 static int
-d_tests_arg_config_doubled(
+d_internal_config_doubled(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5920,7 +5918,7 @@ d_tests_arg_config_doubled(
     const int            made   =
         d_arg_buffer_printf(&twice,
                             "%ld",
-                            d_tests_arg_config_number(
+                            d_internal_config_number(
                                 _validation->value) * 2);
     const int            status = (made == D_ARG_OK)
                                   ? d_arg_validation_replace(
@@ -5943,7 +5941,7 @@ d_tests_arg_config_doubled(
  * @return D_ARG_OK, or the replacement's status.
  */
 static int
-d_tests_arg_config_one(
+d_internal_config_one(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5972,7 +5970,7 @@ d_tests_arg_config_one(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_config_value(
+d_internal_config_value(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -6001,7 +5999,7 @@ d_tests_arg_config_value(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_config_final(
+d_internal_config_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -6022,7 +6020,7 @@ d_tests_arg_config_final(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_config_complete(
+d_internal_config_complete(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -6044,7 +6042,7 @@ d_tests_arg_config_complete(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_config_preparse(
+d_internal_config_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -6072,7 +6070,7 @@ d_tests_arg_config_preparse(
  * @param[in]     _count  how many.
  */
 static void
-d_tests_arg_config_line(
+d_internal_config_line(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _what,
@@ -6110,18 +6108,18 @@ d_tests_arg_config_line(
  * @param[in]     _count  how many.
  */
 static void
-d_tests_arg_config_parsed(
+d_internal_config_parsed(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
     size_t                   _count
 )
 {
-    d_tests_arg_config_line(_run,
-                            _tag,
-                            "",
-                            _args,
-                            _count);
+    d_internal_config_line(_run,
+                           _tag,
+                           "",
+                           _args,
+                           _count);
     (void)d_tests_arg_parse(_run,
                             _args,
                             _count);
@@ -6138,17 +6136,17 @@ d_tests_arg_config_parsed(
  * @param[in]     _text  the configuration text.
  */
 static void
-d_tests_arg_config_streamed(
+d_internal_config_streamed(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _text
 )
 {
-    d_tests_arg_config_line(_run,
-                            _tag,
-                            " stream",
-                            &_text,
-                            1u);
+    d_internal_config_line(_run,
+                           _tag,
+                           " stream",
+                           &_text,
+                           1u);
     d_tests_arg_record(_run,
                        d_arg_parser_parse_config(&_run->parser,
                                                  d_pack_text_from_cstr(
@@ -6165,7 +6163,7 @@ d_tests_arg_config_streamed(
  * @param[in]     _text  the configuration text.
  */
 static void
-d_tests_arg_config_put(
+d_internal_config_put(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text
 )
@@ -6203,7 +6201,7 @@ d_tests_arg_config_put(
  * @param[in,out] _out  receives the line.
  */
 static void
-d_tests_arg_config_report_text(
+d_internal_config_report_text(
     const struct dj_tests_arg_run* _run,
     struct dj_arg_buffer*          _out
 )
@@ -6235,7 +6233,7 @@ d_tests_arg_config_report_text(
  * @param[in]     _prefix     what precedes each name.
  */
 static void
-d_tests_arg_config_write_one(
+d_internal_config_write_one(
     struct dj_tests_arg_run* _run,
     int                      _mode,
     bool                     _described,
@@ -6251,8 +6249,8 @@ d_tests_arg_config_write_one(
     struct dj_arg_buffer                     before = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer                     after  = D_ARG_BUFFER_INIT;
 
-    d_tests_arg_config_report_text(_run,
-                                   &before);
+    d_internal_config_report_text(_run,
+                                  &before);
 
     const int status = d_arg_config_to_text(format,
                                             app,
@@ -6265,12 +6263,12 @@ d_tests_arg_config_write_one(
                               "--- m%d d%d\n",
                               _mode,
                               (_described) ? 1 : 0);
-    d_tests_arg_config_put(&_run->transcript,
-                           d_arg_buffer_text(&text));
+    d_internal_config_put(&_run->transcript,
+                          d_arg_buffer_text(&text));
     d_tests_arg_record_error(_run,
                              status);
-    d_tests_arg_config_report_text(_run,
-                                   &after);
+    d_internal_config_report_text(_run,
+                                  &after);
 
     const bool left = ( (status != D_ARG_OK)          ||
                         ( (before.data != NULL)  &&
@@ -6280,10 +6278,10 @@ d_tests_arg_config_write_one(
 
     _run->failed = ( (_run->failed)      ||
                      (text.failed != 0)  ||
-                     (!d_tests_arg_config_held(left,
-                                               "writing left the "
-                                               "parser's report as it "
-                                               "was")) );
+                     (!d_internal_config_held(left,
+                                              "writing left the "
+                                              "parser's report as it "
+                                              "was")) );
     d_arg_buffer_release(&text);
     d_arg_buffer_release(&before);
     d_arg_buffer_release(&after);
@@ -6293,14 +6291,14 @@ d_tests_arg_config_write_one(
 
 /**
  * @brief Writes the root's configuration in each output mode, without
- *        descriptions and with them, as d_tests_arg_config_write_one
+ *        descriptions and with them, as d_internal_config_write_one
  *        writes it.
  *
  * @param[in,out] _run     the run.
  * @param[in]     _prefix  what precedes each name.
  */
 static void
-d_tests_arg_config_write_all(
+d_internal_config_write_all(
     struct dj_tests_arg_run* _run,
     const char*              _prefix
 )
@@ -6311,10 +6309,10 @@ d_tests_arg_config_write_all(
         // without descriptions, then with them
         for (int described = 0; described < 2; ++described)
         {
-            d_tests_arg_config_write_one(_run,
-                                         mode,
-                                         (described != 0),
-                                         _prefix);
+            d_internal_config_write_one(_run,
+                                        mode,
+                                        (described != 0),
+                                        _prefix);
         }
     }
 
@@ -6331,18 +6329,18 @@ d_tests_arg_config_write_all(
  * @param[in]     _count  how many.
  */
 static void
-d_tests_arg_config_given(
+d_internal_config_given(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
     size_t                   _count
 )
 {
-    d_tests_arg_config_line(_run,
-                            _tag,
-                            "",
-                            _args,
-                            _count);
+    d_internal_config_line(_run,
+                           _tag,
+                           "",
+                           _args,
+                           _count);
     d_tests_arg_record_error(_run,
                              d_tests_arg_parse_quiet(_run,
                                                      _args,
@@ -6353,7 +6351,7 @@ d_tests_arg_config_given(
 
 /**
  * @brief A writing case: its line and its parse, as
- *        d_tests_arg_config_given has them, and the root's configuration
+ *        d_internal_config_given has them, and the root's configuration
  *        written in each mode.
  *
  * @param[in,out] _run     the run.
@@ -6363,7 +6361,7 @@ d_tests_arg_config_given(
  * @param[in]     _prefix  what precedes each name written.
  */
 static void
-d_tests_arg_config_written(
+d_internal_config_written(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
@@ -6371,12 +6369,12 @@ d_tests_arg_config_written(
     const char*              _prefix
 )
 {
-    d_tests_arg_config_given(_run,
-                             _tag,
-                             _args,
-                             _count);
-    d_tests_arg_config_write_all(_run,
-                                 _prefix);
+    d_internal_config_given(_run,
+                            _tag,
+                            _args,
+                            _count);
+    d_internal_config_write_all(_run,
+                                _prefix);
 
     return;
 }
@@ -6442,10 +6440,10 @@ d_tests_arg_config_values
 bool
 d_tests_arg_config_values(void)
 {
-    return d_tests_arg_config_reads("VALUES",
-                                    VALUE_READS,
-                                    VALUE_COUNT,
-                                    VALUES);
+    return d_internal_config_reads("VALUES",
+                                   VALUE_READS,
+                                   VALUE_COUNT,
+                                   VALUES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6507,10 +6505,10 @@ comments after a header.
 bool
 d_tests_arg_config_sections(void)
 {
-    return d_tests_arg_config_reads("SECTIONS",
-                                    SECTION_READS,
-                                    SECTION_COUNT,
-                                    SECTIONS);
+    return d_internal_config_reads("SECTIONS",
+                                   SECTION_READS,
+                                   SECTION_COUNT,
+                                   SECTIONS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6571,10 +6569,10 @@ d_tests_arg_config_headers
 bool
 d_tests_arg_config_headers(void)
 {
-    return d_tests_arg_config_reads("HEADERS",
-                                    HEADER_READS,
-                                    HEADER_COUNT,
-                                    HEADERS);
+    return d_internal_config_reads("HEADERS",
+                                   HEADER_READS,
+                                   HEADER_COUNT,
+                                   HEADERS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6642,10 +6640,10 @@ section.
 bool
 d_tests_arg_config_chosen(void)
 {
-    return d_tests_arg_config_reads("CHOSEN",
-                                    CHOSEN_READS,
-                                    CHOSEN_COUNT,
-                                    CHOSEN);
+    return d_internal_config_reads("CHOSEN",
+                                   CHOSEN_READS,
+                                   CHOSEN_COUNT,
+                                   CHOSEN);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6707,10 +6705,10 @@ d_tests_arg_config_layers
 bool
 d_tests_arg_config_layers(void)
 {
-    return d_tests_arg_config_reads("LAYERS",
-                                    LAYER_READS,
-                                    LAYER_COUNT,
-                                    LAYERS);
+    return d_internal_config_reads("LAYERS",
+                                   LAYER_READS,
+                                   LAYER_COUNT,
+                                   LAYERS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6793,10 +6791,10 @@ d_tests_arg_config_names
 bool
 d_tests_arg_config_names(void)
 {
-    return d_tests_arg_config_reads("NAMES",
-                                    NAME_READS,
-                                    NAME_COUNT,
-                                    NAMES);
+    return d_internal_config_reads("NAMES",
+                                   NAME_READS,
+                                   NAME_COUNT,
+                                   NAMES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6901,10 +6899,10 @@ d_tests_arg_config_multiline
 bool
 d_tests_arg_config_multiline(void)
 {
-    return d_tests_arg_config_reads("MULTILINE",
-                                    MULTILINE_READS,
-                                    MULTILINE_COUNT,
-                                    MULTILINE);
+    return d_internal_config_reads("MULTILINE",
+                                   MULTILINE_READS,
+                                   MULTILINE_COUNT,
+                                   MULTILINE);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7051,10 +7049,10 @@ d_tests_arg_config_comments
 bool
 d_tests_arg_config_comments(void)
 {
-    return d_tests_arg_config_reads("COMMENTS",
-                                    COMMENT_READS,
-                                    COMMENT_COUNT,
-                                    COMMENTS);
+    return d_internal_config_reads("COMMENTS",
+                                   COMMENT_READS,
+                                   COMMENT_COUNT,
+                                   COMMENTS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7142,10 +7140,10 @@ otherwise.
 bool
 d_tests_arg_config_arrays(void)
 {
-    return d_tests_arg_config_reads("ARRAYS",
-                                    ARRAY_READS,
-                                    ARRAY_COUNT,
-                                    ARRAYS);
+    return d_internal_config_reads("ARRAYS",
+                                   ARRAY_READS,
+                                   ARRAY_COUNT,
+                                   ARRAYS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7206,10 +7204,10 @@ d_tests_arg_config_escapes
 bool
 d_tests_arg_config_escapes(void)
 {
-    return d_tests_arg_config_reads("ESCAPES",
-                                    ESCAPE_READS,
-                                    ESCAPE_COUNT,
-                                    ESCAPES);
+    return d_internal_config_reads("ESCAPES",
+                                   ESCAPE_READS,
+                                   ESCAPE_COUNT,
+                                   ESCAPES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7282,10 +7280,10 @@ d_tests_arg_config_duplicates
 bool
 d_tests_arg_config_duplicates(void)
 {
-    return d_tests_arg_config_reads("DUPLICATES",
-                                    DUPLICATE_READS,
-                                    DUPLICATE_COUNT,
-                                    DUPLICATES);
+    return d_internal_config_reads("DUPLICATES",
+                                   DUPLICATE_READS,
+                                   DUPLICATE_COUNT,
+                                   DUPLICATES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7371,10 +7369,10 @@ d_tests_arg_config_odd_lines
 bool
 d_tests_arg_config_odd_lines(void)
 {
-    return d_tests_arg_config_reads("ODD_LINES",
-                                    ODD_LINE_READS,
-                                    ODD_LINE_COUNT,
-                                    ODD_LINES);
+    return d_internal_config_reads("ODD_LINES",
+                                   ODD_LINE_READS,
+                                   ODD_LINE_COUNT,
+                                   ODD_LINES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7448,10 +7446,10 @@ d_tests_arg_config_delimiters
 bool
 d_tests_arg_config_delimiters(void)
 {
-    return d_tests_arg_config_reads("DELIMITERS",
-                                    DELIMITER_READS,
-                                    DELIMITER_COUNT,
-                                    DELIMITERS);
+    return d_internal_config_reads("DELIMITERS",
+                                   DELIMITER_READS,
+                                   DELIMITER_COUNT,
+                                   DELIMITERS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7529,10 +7527,10 @@ values and many names.
 bool
 d_tests_arg_config_bytes(void)
 {
-    return d_tests_arg_config_reads("BYTES",
-                                    BYTE_READS,
-                                    BYTE_COUNT,
-                                    BYTES);
+    return d_internal_config_reads("BYTES",
+                                   BYTE_READS,
+                                   BYTE_COUNT,
+                                   BYTES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7582,10 +7580,10 @@ asked for as nothing.
 bool
 d_tests_arg_config_entered(void)
 {
-    return d_tests_arg_config_reads("ENTERED",
-                                    ENTERED_READS,
-                                    ENTERED_COUNT,
-                                    ENTERED);
+    return d_internal_config_reads("ENTERED",
+                                   ENTERED_READS,
+                                   ENTERED_COUNT,
+                                   ENTERED);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7643,10 +7641,10 @@ sections between.
 bool
 d_tests_arg_config_transitions(void)
 {
-    return d_tests_arg_config_reads("TRANSITIONS",
-                                    TRANSITION_READS,
-                                    TRANSITION_COUNT,
-                                    TRANSITIONS);
+    return d_internal_config_reads("TRANSITIONS",
+                                   TRANSITION_READS,
+                                   TRANSITION_COUNT,
+                                   TRANSITIONS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7710,10 +7708,10 @@ comment character.
 bool
 d_tests_arg_config_header_edges(void)
 {
-    return d_tests_arg_config_reads("HEADER_EDGES",
-                                    HEADER_EDGE_READS,
-                                    HEADER_EDGE_COUNT,
-                                    HEADER_EDGES);
+    return d_internal_config_reads("HEADER_EDGES",
+                                   HEADER_EDGE_READS,
+                                   HEADER_EDGE_COUNT,
+                                   HEADER_EDGES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7761,10 +7759,10 @@ d_tests_arg_config_multiline_edges
 bool
 d_tests_arg_config_multiline_edges(void)
 {
-    return d_tests_arg_config_reads("MULTILINE_EDGES",
-                                    MULTILINE_EDGE_READS,
-                                    MULTILINE_EDGE_COUNT,
-                                    MULTILINE_EDGES);
+    return d_internal_config_reads("MULTILINE_EDGES",
+                                   MULTILINE_EDGE_READS,
+                                   MULTILINE_EDGE_COUNT,
+                                   MULTILINE_EDGES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7836,10 +7834,10 @@ that are only quoted, values in brackets quoted.
 bool
 d_tests_arg_config_quote_edges(void)
 {
-    return d_tests_arg_config_reads("QUOTE_EDGES",
-                                    QUOTE_EDGE_READS,
-                                    QUOTE_EDGE_COUNT,
-                                    QUOTE_EDGES);
+    return d_internal_config_reads("QUOTE_EDGES",
+                                   QUOTE_EDGE_READS,
+                                   QUOTE_EDGE_COUNT,
+                                   QUOTE_EDGES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7887,10 +7885,10 @@ separator, and arrays separated by spaces.
 bool
 d_tests_arg_config_list_edges(void)
 {
-    return d_tests_arg_config_reads("LIST_EDGES",
-                                    LIST_EDGE_READS,
-                                    LIST_EDGE_COUNT,
-                                    LIST_EDGES);
+    return d_internal_config_reads("LIST_EDGES",
+                                   LIST_EDGE_READS,
+                                   LIST_EDGE_COUNT,
+                                   LIST_EDGES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7936,10 +7934,10 @@ d_tests_arg_config_merges
 bool
 d_tests_arg_config_merges(void)
 {
-    return d_tests_arg_config_reads("MERGES",
-                                    MERGE_READS,
-                                    MERGE_COUNT,
-                                    MERGES);
+    return d_internal_config_reads("MERGES",
+                                   MERGE_READS,
+                                   MERGE_COUNT,
+                                   MERGES);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -8000,10 +7998,10 @@ that is not there (ISSUES 14).
 bool
 d_tests_arg_config_departed_reads(void)
 {
-    return d_tests_arg_config_reads("DEPARTED_READS",
-                                    DEPARTURE_READS,
-                                    DEPARTURE_COUNT,
-                                    DEPARTED_READS);
+    return d_internal_config_reads("DEPARTED_READS",
+                                   DEPARTURE_READS,
+                                   DEPARTURE_COUNT,
+                                   DEPARTED_READS);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -8022,7 +8020,7 @@ d_tests_arg_config_departed_reads(void)
  * @return whether every part was copied in.
  */
 static bool
-d_tests_arg_config_make(
+d_internal_config_make(
     struct dj_arg_config_item*             _item,
     const struct dj_tests_arg_config_made* _made
 )
@@ -8068,7 +8066,7 @@ d_tests_arg_config_make(
  * @return whether the item was made and every text kept.
  */
 static bool
-d_tests_arg_config_flagged(
+d_internal_config_flagged(
     struct dj_arg_buffer*                  _out,
     const struct dj_arg_config_format*     _format,
     const struct dj_tests_arg_config_made* _made
@@ -8077,8 +8075,8 @@ d_tests_arg_config_flagged(
     struct dj_arg_config_item item  = D_ARG_CONFIG_ITEM_INIT;
     struct dj_arg_buffer      name  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer      flag  = D_ARG_BUFFER_INIT;
-    const bool                made  = d_tests_arg_config_make(&item,
-                                                              _made);
+    const bool                made  = d_internal_config_make(&item,
+                                                             _made);
     const int                 named = d_arg_config_item_fullname(&item,
                                                                  &name);
     const int                 taken = d_arg_config_to_flag(_format,
@@ -8087,9 +8085,9 @@ d_tests_arg_config_flagged(
 
     (void)d_arg_buffer_append_cstr(_out,
                                    _made->tag);
-    d_tests_arg_config_item(_out,
-                            " ",
-                            &item);
+    d_internal_config_item(_out,
+                           " ",
+                           &item);
     (void)d_arg_buffer_append_cstr(_out,
                                    "  fullname ");
     d_tests_arg_escape(_out,
@@ -8145,9 +8143,9 @@ d_tests_arg_config_items(void)
     // each item
     for (size_t index = 0u; index < MADE_COUNT; ++index)
     {
-        held = ( (d_tests_arg_config_flagged(&written,
-                                             &format,
-                                             &MADE_ITEMS[index])) &&
+        held = ( (d_internal_config_flagged(&written,
+                                            &format,
+                                            &MADE_ITEMS[index])) &&
                  (held) );
     }
 
@@ -8178,7 +8176,7 @@ d_tests_arg_config_items(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e01(
+d_internal_config_e01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8219,7 +8217,7 @@ d_tests_arg_config_e01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e02(
+d_internal_config_e02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8265,7 +8263,7 @@ d_tests_arg_config_e02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e03(
+d_internal_config_e03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8302,7 +8300,7 @@ d_tests_arg_config_e03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e04(
+d_internal_config_e04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8335,7 +8333,7 @@ d_tests_arg_config_e04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e13(
+d_internal_config_e13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8368,7 +8366,7 @@ d_tests_arg_config_e13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e14(
+d_internal_config_e14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8411,7 +8409,7 @@ d_tests_arg_config_e14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e18(
+d_internal_config_e18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8448,7 +8446,7 @@ d_tests_arg_config_e18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e32(
+d_internal_config_e32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8490,7 +8488,7 @@ d_tests_arg_config_e32(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e34(
+d_internal_config_e34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8523,7 +8521,7 @@ d_tests_arg_config_e34(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e36(
+d_internal_config_e36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8556,7 +8554,7 @@ d_tests_arg_config_e36(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e43(
+d_internal_config_e43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8590,7 +8588,7 @@ d_tests_arg_config_e43(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e44(
+d_internal_config_e44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8628,7 +8626,7 @@ d_tests_arg_config_e44(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e49(
+d_internal_config_e49(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8671,7 +8669,7 @@ d_tests_arg_config_e49(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e50(
+d_internal_config_e50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8816,72 +8814,72 @@ static const struct dj_tests_arg_file E50_FILES[] =
 static const struct dj_tests_arg_case FILE_OPTION_CASES[] =
 {
     { "E01",
-      d_tests_arg_config_e01,
+      d_internal_config_e01,
       { "--config", "E01.cfg" },
       NULL,
       E01_FILES },
     { "E02",
-      d_tests_arg_config_e02,
+      d_internal_config_e02,
       { "--config", "E02.cfg" },
       NULL,
       E02_FILES },
     { "E03",
-      d_tests_arg_config_e03,
+      d_internal_config_e03,
       { "--config", "E03.cfg" },
       NULL,
       E03_FILES },
     { "E04",
-      d_tests_arg_config_e04,
+      d_internal_config_e04,
       { "--config", "E04.cfg" },
       NULL,
       E04_FILES },
     { "E13",
-      d_tests_arg_config_e13,
+      d_internal_config_e13,
       { "--a", "5", "--config", "E13.cfg" },
       NULL,
       E13_FILES },
     { "E14",
-      d_tests_arg_config_e14,
+      d_internal_config_e14,
       { "--config", "E14.cfg" },
       NULL,
       E14_FILES },
     { "E18",
-      d_tests_arg_config_e18,
+      d_internal_config_e18,
       { "--config", "E18a.cfg", "--config", "E18b.cfg" },
       NULL,
       E18_FILES },
     { "E32",
-      d_tests_arg_config_e32,
+      d_internal_config_e32,
       { "--config", "E32.cfg" },
       NULL,
       E32_FILES },
     { "E34",
-      d_tests_arg_config_e34,
+      d_internal_config_e34,
       { "--config", "E34.cfg" },
       NULL,
       E34_FILES },
     { "E36",
-      d_tests_arg_config_e36,
+      d_internal_config_e36,
       { "--config", "E36.cfg" },
       NULL,
       E36_FILES },
     { "E43",
-      d_tests_arg_config_e43,
+      d_internal_config_e43,
       { "--config", "E43.cfg" },
       NULL,
       E43_FILES },
     { "E44",
-      d_tests_arg_config_e44,
+      d_internal_config_e44,
       { "--config", "E44.cfg" },
       NULL,
       E44_FILES },
     { "E49",
-      d_tests_arg_config_e49,
+      d_internal_config_e49,
       { "--config", "E49.cfg" },
       NULL,
       E49_FILES },
     { "E50",
-      d_tests_arg_config_e50,
+      d_internal_config_e50,
       { "--config", "E50.cfg" },
       NULL,
       E50_FILES }
@@ -8928,7 +8926,7 @@ d_tests_arg_config_file_options(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e20(
+d_internal_config_e20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -8977,7 +8975,7 @@ d_tests_arg_config_e20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e21(
+d_internal_config_e21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9010,7 +9008,7 @@ d_tests_arg_config_e21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e22(
+d_internal_config_e22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9053,7 +9051,7 @@ d_tests_arg_config_e22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e23(
+d_internal_config_e23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9094,7 +9092,7 @@ d_tests_arg_config_e23(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e30(
+d_internal_config_e30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9123,7 +9121,7 @@ d_tests_arg_config_e30(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e38(
+d_internal_config_e38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9152,7 +9150,7 @@ d_tests_arg_config_e38(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e40(
+d_internal_config_e40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9185,7 +9183,7 @@ d_tests_arg_config_e40(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e46(
+d_internal_config_e46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9220,7 +9218,7 @@ d_tests_arg_config_e46(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e59(
+d_internal_config_e59(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9332,47 +9330,47 @@ static const struct dj_tests_arg_file E59_FILES[] =
 static const struct dj_tests_arg_case FILE_VALUE_CASES[] =
 {
     { "E20",
-      d_tests_arg_config_e20,
+      d_internal_config_e20,
       { "--config", "E20.cfg" },
       NULL,
       E20_FILES },
     { "E21",
-      d_tests_arg_config_e21,
+      d_internal_config_e21,
       { "--config", "E21.cfg" },
       NULL,
       E21_FILES },
     { "E22",
-      d_tests_arg_config_e22,
+      d_internal_config_e22,
       { "--config", "E22.cfg" },
       NULL,
       E22_FILES },
     { "E23",
-      d_tests_arg_config_e23,
+      d_internal_config_e23,
       { "--config", "E23.cfg" },
       NULL,
       E23_FILES },
     { "E30",
-      d_tests_arg_config_e30,
+      d_internal_config_e30,
       { "--config", "E30.cfg" },
       NULL,
       E30_FILES },
     { "E38",
-      d_tests_arg_config_e38,
+      d_internal_config_e38,
       { "--config", "E38.cfg" },
       NULL,
       E38_FILES },
     { "E40",
-      d_tests_arg_config_e40,
+      d_internal_config_e40,
       { "--config", "E40.cfg" },
       NULL,
       E40_FILES },
     { "E46",
-      d_tests_arg_config_e46,
+      d_internal_config_e46,
       { "--config", "E46.cfg" },
       NULL,
       E46_FILES },
     { "E59",
-      d_tests_arg_config_e59,
+      d_internal_config_e59,
       { "--config", "E59.cfg" },
       NULL,
       E59_FILES }
@@ -9418,7 +9416,7 @@ d_tests_arg_config_file_values(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e05(
+d_internal_config_e05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9456,7 +9454,7 @@ d_tests_arg_config_e05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e06(
+d_internal_config_e06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9497,7 +9495,7 @@ d_tests_arg_config_e06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e07(
+d_internal_config_e07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9540,7 +9538,7 @@ d_tests_arg_config_e07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e19(
+d_internal_config_e19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9554,10 +9552,10 @@ d_tests_arg_config_e19(
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
-    (void)d_tests_arg_config_kept(_run,
-                                  _app,
-                                  true,
-                                  0u);
+    (void)d_internal_config_kept(_run,
+                                 _app,
+                                 true,
+                                 0u);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
                                                                    _app,
@@ -9590,7 +9588,7 @@ d_tests_arg_config_e19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e24(
+d_internal_config_e24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9636,7 +9634,7 @@ d_tests_arg_config_e24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e25(
+d_internal_config_e25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9676,7 +9674,7 @@ d_tests_arg_config_e25(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e26(
+d_internal_config_e26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9718,7 +9716,7 @@ d_tests_arg_config_e26(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e27(
+d_internal_config_e27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9754,7 +9752,7 @@ d_tests_arg_config_e27(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e33(
+d_internal_config_e33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9788,7 +9786,7 @@ d_tests_arg_config_e33(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e39(
+d_internal_config_e39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9825,7 +9823,7 @@ d_tests_arg_config_e39(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e42(
+d_internal_config_e42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9865,7 +9863,7 @@ d_tests_arg_config_e42(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e48(
+d_internal_config_e48(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -9997,62 +9995,62 @@ static const struct dj_tests_arg_file E48_FILES[] =
 static const struct dj_tests_arg_case FILE_COMMAND_CASES[] =
 {
     { "E05",
-      d_tests_arg_config_e05,
+      d_internal_config_e05,
       { "--config", "E05.cfg" },
       NULL,
       E05_FILES },
     { "E06",
-      d_tests_arg_config_e06,
+      d_internal_config_e06,
       { "--config", "E06.cfg" },
       NULL,
       E06_FILES },
     { "E07",
-      d_tests_arg_config_e07,
+      d_internal_config_e07,
       { "--config", "E07.cfg" },
       NULL,
       E07_FILES },
     { "E19",
-      d_tests_arg_config_e19,
+      d_internal_config_e19,
       { "--config", "E19.cfg" },
       NULL,
       E19_FILES },
     { "E24",
-      d_tests_arg_config_e24,
+      d_internal_config_e24,
       { "--config", "E24.cfg" },
       NULL,
       E24_FILES },
     { "E25",
-      d_tests_arg_config_e25,
+      d_internal_config_e25,
       { "--config", "E25.cfg" },
       NULL,
       E25_FILES },
     { "E26",
-      d_tests_arg_config_e26,
+      d_internal_config_e26,
       { "--config", "E26.cfg" },
       NULL,
       E26_FILES },
     { "E27",
-      d_tests_arg_config_e27,
+      d_internal_config_e27,
       { "--config", "E27.cfg" },
       NULL,
       E27_FILES },
     { "E33",
-      d_tests_arg_config_e33,
+      d_internal_config_e33,
       { "--config", "E33.cfg" },
       NULL,
       E33_FILES },
     { "E39",
-      d_tests_arg_config_e39,
+      d_internal_config_e39,
       { "--config", "E39.cfg" },
       NULL,
       E39_FILES },
     { "E42",
-      d_tests_arg_config_e42,
+      d_internal_config_e42,
       { "--config", "E42.cfg" },
       NULL,
       E42_FILES },
     { "E48",
-      d_tests_arg_config_e48,
+      d_internal_config_e48,
       { "sub", "--x", "9", "--config", "E48.cfg" },
       NULL,
       E48_FILES }
@@ -10100,7 +10098,7 @@ d_tests_arg_config_file_commands(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e60(
+d_internal_config_e60(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10136,7 +10134,7 @@ d_tests_arg_config_e60(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e61(
+d_internal_config_e61(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10172,7 +10170,7 @@ d_tests_arg_config_e61(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e62(
+d_internal_config_e62(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10209,7 +10207,7 @@ d_tests_arg_config_e62(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e63(
+d_internal_config_e63(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10251,7 +10249,7 @@ d_tests_arg_config_e63(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e64(
+d_internal_config_e64(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10325,27 +10323,27 @@ static const struct dj_tests_arg_file E64_FILES[] =
 static const struct dj_tests_arg_case FILE_NAME_CASES[] =
 {
     { "E60",
-      d_tests_arg_config_e60,
+      d_internal_config_e60,
       { "--config", "E60.cfg" },
       NULL,
       E60_FILES },
     { "E61",
-      d_tests_arg_config_e61,
+      d_internal_config_e61,
       { "--config", "E61.cfg" },
       NULL,
       E61_FILES },
     { "E62",
-      d_tests_arg_config_e62,
+      d_internal_config_e62,
       { "--config", "E62.cfg" },
       NULL,
       E62_FILES },
     { "E63",
-      d_tests_arg_config_e63,
+      d_internal_config_e63,
       { "--config", "E63.cfg" },
       NULL,
       E63_FILES },
     { "E64",
-      d_tests_arg_config_e64,
+      d_internal_config_e64,
       { "sub", "--config", "E64.cfg" },
       NULL,
       E64_FILES }
@@ -10390,7 +10388,7 @@ d_tests_arg_config_file_names(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e35(
+d_internal_config_e35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10408,7 +10406,7 @@ d_tests_arg_config_e35(
     struct dj_arg_option* const a =
         d_arg_command_add_option_callback(_app,
                                           "--a",
-                                          d_tests_arg_config_value,
+                                          d_internal_config_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -10426,11 +10424,11 @@ d_tests_arg_config_e35(
                                   sub,
                                   "--x");
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_config_final,
+                                     d_internal_config_final,
                                      _run,
                                      NULL);
     d_arg_command_set_preparse_callback(sub,
-                                        d_tests_arg_config_preparse,
+                                        d_internal_config_preparse,
                                         _run,
                                         NULL);
 
@@ -10444,7 +10442,7 @@ d_tests_arg_config_e35(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e51(
+d_internal_config_e51(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10470,11 +10468,11 @@ d_tests_arg_config_e51(
                                   sub,
                                   "--x");
     d_arg_command_set_preparse_callback(sub,
-                                        d_tests_arg_config_preparse,
+                                        d_internal_config_preparse,
                                         _run,
                                         NULL);
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_config_final,
+                                     d_internal_config_final,
                                      _run,
                                      NULL);
 
@@ -10488,7 +10486,7 @@ d_tests_arg_config_e51(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e52(
+d_internal_config_e52(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10521,7 +10519,7 @@ d_tests_arg_config_e52(
                                   deep,
                                   "--y");
     d_arg_command_set_final_callback(deep,
-                                     d_tests_arg_config_final,
+                                     d_internal_config_final,
                                      _run,
                                      NULL);
     (void)d_tests_arg_make_option(_run,
@@ -10539,7 +10537,7 @@ d_tests_arg_config_e52(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e53(
+d_internal_config_e53(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10565,7 +10563,7 @@ d_tests_arg_config_e53(
                                   sub,
                                   "--x");
     d_arg_command_set_parse_complete_callback(sub,
-                                              d_tests_arg_config_complete,
+                                              d_internal_config_complete,
                                               _run,
                                               NULL);
     (void)d_tests_arg_make_option(_run,
@@ -10583,7 +10581,7 @@ d_tests_arg_config_e53(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e54(
+d_internal_config_e54(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10619,7 +10617,7 @@ d_tests_arg_config_e54(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e55(
+d_internal_config_e55(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10668,7 +10666,7 @@ d_tests_arg_config_e55(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e56(
+d_internal_config_e56(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10696,7 +10694,7 @@ d_tests_arg_config_e56(
                                   sub,
                                   "--x");
     d_arg_command_set_callback(sub,
-                               d_tests_arg_config_final,
+                               d_internal_config_final,
                                _run,
                                NULL);
 
@@ -10764,37 +10762,37 @@ static const struct dj_tests_arg_file E56_FILES[] =
 static const struct dj_tests_arg_case FILE_SUBCOMMAND_CASES[] =
 {
     { "E35",
-      d_tests_arg_config_e35,
+      d_internal_config_e35,
       { "--config", "E35.cfg" },
       NULL,
       E35_FILES },
     { "E51",
-      d_tests_arg_config_e51,
+      d_internal_config_e51,
       { "--config", "E51.cfg" },
       NULL,
       E51_FILES },
     { "E52",
-      d_tests_arg_config_e52,
+      d_internal_config_e52,
       { "--config", "E52.cfg" },
       NULL,
       E52_FILES },
     { "E53",
-      d_tests_arg_config_e53,
+      d_internal_config_e53,
       { "--config", "E53.cfg" },
       NULL,
       E53_FILES },
     { "E54",
-      d_tests_arg_config_e54,
+      d_internal_config_e54,
       { "--config", "E54.cfg" },
       NULL,
       E54_FILES },
     { "E55",
-      d_tests_arg_config_e55,
+      d_internal_config_e55,
       { "--config", "E55.cfg" },
       NULL,
       E55_FILES },
     { "E56",
-      d_tests_arg_config_e56,
+      d_internal_config_e56,
       { "--config", "E56.cfg" },
       NULL,
       E56_FILES }
@@ -10839,7 +10837,7 @@ d_tests_arg_config_file_subcommands(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e08(
+d_internal_config_e08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10872,7 +10870,7 @@ d_tests_arg_config_e08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e09(
+d_internal_config_e09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10901,7 +10899,7 @@ d_tests_arg_config_e09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e10(
+d_internal_config_e10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10932,7 +10930,7 @@ d_tests_arg_config_e10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e11(
+d_internal_config_e11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10963,7 +10961,7 @@ d_tests_arg_config_e11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e12(
+d_internal_config_e12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -10998,7 +10996,7 @@ d_tests_arg_config_e12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e15(
+d_internal_config_e15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11039,7 +11037,7 @@ d_tests_arg_config_e15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e45(
+d_internal_config_e45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11079,7 +11077,7 @@ d_tests_arg_config_e45(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e65(
+d_internal_config_e65(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11176,42 +11174,42 @@ static const struct dj_tests_arg_file E65_FILES[] =
 static const struct dj_tests_arg_case FILE_EXTRA_CASES[] =
 {
     { "E08",
-      d_tests_arg_config_e08,
+      d_internal_config_e08,
       { "--config", "E08.cfg" },
       NULL,
       E08_FILES },
     { "E09",
-      d_tests_arg_config_e09,
+      d_internal_config_e09,
       { "--config", "E09.cfg" },
       NULL,
       E09_FILES },
     { "E10",
-      d_tests_arg_config_e10,
+      d_internal_config_e10,
       { "--config", "E10.cfg" },
       NULL,
       E10_FILES },
     { "E11",
-      d_tests_arg_config_e11,
+      d_internal_config_e11,
       { "--config", "E11.cfg" },
       NULL,
       E11_FILES },
     { "E12",
-      d_tests_arg_config_e12,
+      d_internal_config_e12,
       { "--config", "E12.cfg" },
       NULL,
       E12_FILES },
     { "E15",
-      d_tests_arg_config_e15,
+      d_internal_config_e15,
       { "--config", "E15.cfg" },
       NULL,
       E15_FILES },
     { "E45",
-      d_tests_arg_config_e45,
+      d_internal_config_e45,
       { "--config", "E45.cfg" },
       NULL,
       E45_FILES },
     { "E65",
-      d_tests_arg_config_e65,
+      d_internal_config_e65,
       { "--config", "E65.cfg" },
       NULL,
       E65_FILES }
@@ -11257,7 +11255,7 @@ d_tests_arg_config_file_extras(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e17(
+d_internal_config_e17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11286,7 +11284,7 @@ d_tests_arg_config_e17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e41(
+d_internal_config_e41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11304,10 +11302,10 @@ d_tests_arg_config_e41(
                                "a",
                                _app,
                                "--a");
-    (void)d_tests_arg_config_kept(_run,
-                                  _app,
-                                  false,
-                                  D_ARG_CONFIG_ALLOW_DUPLICATE_FIELDS);
+    (void)d_internal_config_kept(_run,
+                                 _app,
+                                 false,
+                                 D_ARG_CONFIG_ALLOW_DUPLICATE_FIELDS);
 
     return;
 }
@@ -11319,7 +11317,7 @@ d_tests_arg_config_e41(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e47(
+d_internal_config_e47(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11348,7 +11346,7 @@ d_tests_arg_config_e47(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e66(
+d_internal_config_e66(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11377,7 +11375,7 @@ d_tests_arg_config_e66(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e67(
+d_internal_config_e67(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11449,27 +11447,27 @@ static const struct dj_tests_arg_file E67_FILES[] =
 static const struct dj_tests_arg_case FILE_SOURCE_CASES[] =
 {
     { "E17",
-      d_tests_arg_config_e17,
+      d_internal_config_e17,
       { NULL },
       NULL,
       E17_FILES },
     { "E41",
-      d_tests_arg_config_e41,
+      d_internal_config_e41,
       { "--config", "E41.cfg" },
       NULL,
       E41_FILES },
     { "E47",
-      d_tests_arg_config_e47,
+      d_internal_config_e47,
       { "--config", "E47.cfg" },
       NULL,
       E47_FILES },
     { "E66",
-      d_tests_arg_config_e66,
+      d_internal_config_e66,
       { "--config", "E66.cfg", "--config", "E66x.cfg" },
       NULL,
       E66_FILES },
     { "E67",
-      d_tests_arg_config_e67,
+      d_internal_config_e67,
       { "--config", "E67b.cfg" },
       NULL,
       E67_FILES }
@@ -11516,7 +11514,7 @@ d_tests_arg_config_file_sources(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e16(
+d_internal_config_e16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11547,7 +11545,7 @@ d_tests_arg_config_e16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e68(
+d_internal_config_e68(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11582,7 +11580,7 @@ d_tests_arg_config_e68(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e58(
+d_internal_config_e58(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11662,17 +11660,17 @@ static const struct dj_tests_arg_file E58_FILES[] =
 static const struct dj_tests_arg_case FILE_ENVIRONMENT_CASES[] =
 {
     { "E16",
-      d_tests_arg_config_e16,
+      d_internal_config_e16,
       { NULL },
       E16_VARIABLES,
       E16_FILES },
     { "E68",
-      d_tests_arg_config_e68,
+      d_internal_config_e68,
       { "--config", "E68b.cfg" },
       E68_VARIABLES,
       E68_FILES },
     { "E58",
-      d_tests_arg_config_e58,
+      d_internal_config_e58,
       { "--config", "E58.cfg" },
       E58_VARIABLES,
       E58_FILES }
@@ -11717,7 +11715,7 @@ d_tests_arg_config_file_environment(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e74(
+d_internal_config_e74(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11782,7 +11780,7 @@ d_tests_arg_config_e74(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e75(
+d_internal_config_e75(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11824,7 +11822,7 @@ d_tests_arg_config_e75(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e76(
+d_internal_config_e76(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11857,7 +11855,7 @@ d_tests_arg_config_e76(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e77(
+d_internal_config_e77(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11891,7 +11889,7 @@ d_tests_arg_config_e77(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e78(
+d_internal_config_e78(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11925,7 +11923,7 @@ d_tests_arg_config_e78(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e79(
+d_internal_config_e79(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11960,7 +11958,7 @@ d_tests_arg_config_e79(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e80(
+d_internal_config_e80(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -11997,7 +11995,7 @@ d_tests_arg_config_e80(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e81(
+d_internal_config_e81(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12095,42 +12093,42 @@ static const struct dj_tests_arg_file E81_FILES[] =
 static const struct dj_tests_arg_case FILE_FLAG_CASES[] =
 {
     { "E74",
-      d_tests_arg_config_e74,
+      d_internal_config_e74,
       { "--config", "E74.cfg" },
       NULL,
       E74_FILES },
     { "E75",
-      d_tests_arg_config_e75,
+      d_internal_config_e75,
       { "--config", "E75.cfg" },
       NULL,
       E75_FILES },
     { "E76",
-      d_tests_arg_config_e76,
+      d_internal_config_e76,
       { "--config", "E76.cfg" },
       NULL,
       E76_FILES },
     { "E77",
-      d_tests_arg_config_e77,
+      d_internal_config_e77,
       { "--config", "E77.cfg" },
       NULL,
       E77_FILES },
     { "E78",
-      d_tests_arg_config_e78,
+      d_internal_config_e78,
       { "--config", "E78.cfg" },
       NULL,
       E78_FILES },
     { "E79",
-      d_tests_arg_config_e79,
+      d_internal_config_e79,
       { "--config", "E79.cfg" },
       NULL,
       E79_FILES },
     { "E80",
-      d_tests_arg_config_e80,
+      d_internal_config_e80,
       { "--config", "E80.cfg" },
       NULL,
       E80_FILES },
     { "E81",
-      d_tests_arg_config_e81,
+      d_internal_config_e81,
       { "--config", "E81.cfg" },
       NULL,
       E81_FILES }
@@ -12179,7 +12177,7 @@ d_tests_arg_config_file_flags(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e82(
+d_internal_config_e82(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12212,7 +12210,7 @@ d_tests_arg_config_e82(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e83(
+d_internal_config_e83(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12246,7 +12244,7 @@ d_tests_arg_config_e83(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e84(
+d_internal_config_e84(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12288,7 +12286,7 @@ d_tests_arg_config_e84(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e85(
+d_internal_config_e85(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12325,7 +12323,7 @@ d_tests_arg_config_e85(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e86(
+d_internal_config_e86(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12369,7 +12367,7 @@ d_tests_arg_config_e86(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e87(
+d_internal_config_e87(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12410,7 +12408,7 @@ d_tests_arg_config_e87(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e100(
+d_internal_config_e100(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12463,7 +12461,7 @@ d_tests_arg_config_e100(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e101(
+d_internal_config_e101(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12501,7 +12499,7 @@ d_tests_arg_config_e101(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e102(
+d_internal_config_e102(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12537,7 +12535,7 @@ d_tests_arg_config_e102(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e103(
+d_internal_config_e103(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12646,52 +12644,52 @@ static const struct dj_tests_arg_file E103_FILES[] =
 static const struct dj_tests_arg_case FILE_LOOKUP_CASES[] =
 {
     { "E82",
-      d_tests_arg_config_e82,
+      d_internal_config_e82,
       { "--config", "E82.cfg" },
       NULL,
       E82_FILES },
     { "E83",
-      d_tests_arg_config_e83,
+      d_internal_config_e83,
       { "--config", "E83.cfg" },
       NULL,
       E83_FILES },
     { "E84",
-      d_tests_arg_config_e84,
+      d_internal_config_e84,
       { "--config", "E84.cfg" },
       NULL,
       E84_FILES },
     { "E85",
-      d_tests_arg_config_e85,
+      d_internal_config_e85,
       { "--config", "E85.cfg" },
       NULL,
       E85_FILES },
     { "E86",
-      d_tests_arg_config_e86,
+      d_internal_config_e86,
       { "--config", "E86.cfg" },
       NULL,
       E86_FILES },
     { "E87",
-      d_tests_arg_config_e87,
+      d_internal_config_e87,
       { "--config", "E87.cfg" },
       NULL,
       E87_FILES },
     { "E100",
-      d_tests_arg_config_e100,
+      d_internal_config_e100,
       { "--config", "E100.cfg" },
       NULL,
       E100_FILES },
     { "E101",
-      d_tests_arg_config_e101,
+      d_internal_config_e101,
       { "--config", "E101.cfg" },
       NULL,
       E101_FILES },
     { "E102",
-      d_tests_arg_config_e102,
+      d_internal_config_e102,
       { "--config", "E102.cfg" },
       NULL,
       E102_FILES },
     { "E103",
-      d_tests_arg_config_e103,
+      d_internal_config_e103,
       { "--config", "E103.cfg" },
       NULL,
       E103_FILES }
@@ -12741,7 +12739,7 @@ d_tests_arg_config_file_lookups(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e88(
+d_internal_config_e88(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12773,7 +12771,7 @@ d_tests_arg_config_e88(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e90(
+d_internal_config_e90(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12791,7 +12789,7 @@ d_tests_arg_config_e90(
     struct dj_arg_option* const b =
         d_arg_command_add_option_callback(_app,
                                           "--b",
-                                          d_tests_arg_config_value,
+                                          d_internal_config_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -12803,7 +12801,7 @@ d_tests_arg_config_e90(
     struct dj_arg_option* const a =
         d_arg_command_add_option_callback(_app,
                                           "--a",
-                                          d_tests_arg_config_value,
+                                          d_internal_config_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -12836,12 +12834,12 @@ static const struct dj_tests_arg_file E90_FILES[] =
 static const struct dj_tests_arg_case FILE_MARK_CASES[] =
 {
     { "E88",
-      d_tests_arg_config_e88,
+      d_internal_config_e88,
       { "--config", "E88.cfg" },
       NULL,
       E88_FILES },
     { "E90",
-      d_tests_arg_config_e90,
+      d_internal_config_e90,
       { "--b", "2", "--config", "E90.cfg" },
       NULL,
       E90_FILES }
@@ -12886,7 +12884,7 @@ d_tests_arg_config_file_marks(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e91(
+d_internal_config_e91(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12915,7 +12913,7 @@ d_tests_arg_config_e91(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e92(
+d_internal_config_e92(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12944,7 +12942,7 @@ d_tests_arg_config_e92(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e93(
+d_internal_config_e93(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12973,7 +12971,7 @@ d_tests_arg_config_e93(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e94(
+d_internal_config_e94(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13002,7 +13000,7 @@ d_tests_arg_config_e94(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e95(
+d_internal_config_e95(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13031,7 +13029,7 @@ d_tests_arg_config_e95(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e104(
+d_internal_config_e104(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13060,7 +13058,7 @@ d_tests_arg_config_e104(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e105(
+d_internal_config_e105(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13089,7 +13087,7 @@ d_tests_arg_config_e105(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e98(
+d_internal_config_e98(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13118,7 +13116,7 @@ d_tests_arg_config_e98(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e99(
+d_internal_config_e99(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13147,7 +13145,7 @@ d_tests_arg_config_e99(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e109(
+d_internal_config_e109(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13180,7 +13178,7 @@ d_tests_arg_config_e109(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e110(
+d_internal_config_e110(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13275,57 +13273,57 @@ static const struct dj_tests_arg_file E110_FILES[] =
 static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
 {
     { "E91",
-      d_tests_arg_config_e91,
+      d_internal_config_e91,
       { "--config", "{}" },
       NULL,
       NULL },
     { "E92",
-      d_tests_arg_config_e92,
+      d_internal_config_e92,
       { "--config", "%%", "--config", "{}" },
       NULL,
       E92_FILES },
     { "E93",
-      d_tests_arg_config_e93,
+      d_internal_config_e93,
       { "--config", "{}", "--config", "%%" },
       NULL,
       E93_FILES },
     { "E94",
-      d_tests_arg_config_e94,
+      d_internal_config_e94,
       { "--config", "x", "--config", "{}" },
       NULL,
       E94_FILES },
     { "E95",
-      d_tests_arg_config_e95,
+      d_internal_config_e95,
       { "--config", "" },
       NULL,
       NULL },
     { "E104",
-      d_tests_arg_config_e104,
+      d_internal_config_e104,
       { "--config", "", "--config", "{}" },
       NULL,
       E104_FILES },
     { "E105",
-      d_tests_arg_config_e105,
+      d_internal_config_e105,
       { NULL },
       NULL,
       E105_FILES },
     { "E98",
-      d_tests_arg_config_e98,
+      d_internal_config_e98,
       { NULL },
       NULL,
       NULL },
     { "E99",
-      d_tests_arg_config_e99,
+      d_internal_config_e99,
       { NULL },
       NULL,
       E99_FILES },
     { "E109",
-      d_tests_arg_config_e109,
+      d_internal_config_e109,
       { "--config", "{}" },
       NULL,
       E109_FILES },
     { "E110",
-      d_tests_arg_config_e110,
+      d_internal_config_e110,
       { "--config", "", "--config", "{}" },
       NULL,
       E110_FILES }
@@ -13379,7 +13377,7 @@ d_tests_arg_config_file_named(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e89(
+d_internal_config_e89(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13413,7 +13411,7 @@ d_tests_arg_config_e89(
     (void)d_arg_option_set_env_name(y,
                                     "DJ_CFG_E89");
     d_arg_command_set_parse_complete_callback(sub,
-                                              d_tests_arg_config_complete,
+                                              d_internal_config_complete,
                                               _run,
                                               NULL);
 
@@ -13427,7 +13425,7 @@ d_tests_arg_config_e89(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e96(
+d_internal_config_e96(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13458,7 +13456,7 @@ d_tests_arg_config_e96(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e97(
+d_internal_config_e97(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13489,7 +13487,7 @@ d_tests_arg_config_e97(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e106(
+d_internal_config_e106(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13574,22 +13572,22 @@ static const struct dj_tests_arg_file E106_FILES[] =
 static const struct dj_tests_arg_case FILE_VARIABLE_CASES[] =
 {
     { "E89",
-      d_tests_arg_config_e89,
+      d_internal_config_e89,
       { "--config", "E89.cfg" },
       E89_VARIABLES,
       E89_FILES },
     { "E96",
-      d_tests_arg_config_e96,
+      d_internal_config_e96,
       { NULL },
       E96_VARIABLES,
       E96_FILES },
     { "E97",
-      d_tests_arg_config_e97,
+      d_internal_config_e97,
       { NULL },
       E97_VARIABLES,
       NULL },
     { "E106",
-      d_tests_arg_config_e106,
+      d_internal_config_e106,
       { NULL },
       E106_VARIABLES,
       E106_FILES }
@@ -13637,7 +13635,7 @@ d_tests_arg_config_file_variables(void)
  * @return whether it opened.
  */
 static bool
-d_tests_arg_config_readable(
+d_internal_config_readable(
     const char* _name
 )
 {
@@ -13663,7 +13661,7 @@ d_tests_arg_config_readable(
  * @return whether it was made and its permissions taken.
  */
 static bool
-d_tests_arg_config_unreadable(
+d_internal_config_unreadable(
     struct dj_tests_arg_files* _scratch,
     const char*                _name,
     const char*                _content
@@ -13691,7 +13689,7 @@ d_tests_arg_config_unreadable(
  * @return whether the run was made and kept what it made.
  */
 static bool
-d_tests_arg_config_permitted(
+d_internal_config_permitted(
     struct dj_arg_buffer* _out,
     const char*           _tag,
     const char*           _default,
@@ -13713,11 +13711,11 @@ d_tests_arg_config_permitted(
                                   "a",
                                   app,
                                   "--a");
-    d_tests_arg_config_line(&run,
-                            _tag,
-                            "",
-                            _args,
-                            _count);
+    d_internal_config_line(&run,
+                           _tag,
+                           "",
+                           _args,
+                           _count);
     (void)d_tests_arg_parse(&run,
                             _args,
                             _count);
@@ -13758,28 +13756,28 @@ d_tests_arg_config_file_permissions(void)
     struct dj_tests_arg_files scratch = { 0 };
     struct dj_arg_buffer      written = D_ARG_BUFFER_INIT;
     const bool                made    =
-        ( (d_tests_arg_files_enter(&scratch))       &&
-          (d_tests_arg_config_unreadable(&scratch,
-                                         "E107.cfg",
-                                         "a=1\n"))  &&
-          (d_tests_arg_config_unreadable(&scratch,
-                                         "E108.cfg",
-                                         "a=2\n")) );
+        ( (d_tests_arg_files_enter(&scratch))      &&
+          (d_internal_config_unreadable(&scratch,
+                                        "E107.cfg",
+                                        "a=1\n"))  &&
+          (d_internal_config_unreadable(&scratch,
+                                        "E108.cfg",
+                                        "a=2\n")) );
     const bool                denied  =
         ( (made) &&
-          (!d_tests_arg_config_readable("E107.cfg")) );
+          (!d_internal_config_readable("E107.cfg")) );
     const bool                ran     =
-        ( (made)                                                            &&
-          (d_tests_arg_config_permitted(&written,
-                                        "E107",
-                                        NULL,
-                                        GIVEN,
-                                        sizeof(GIVEN) / sizeof(GIVEN[0])))  &&
-          (d_tests_arg_config_permitted(&written,
-                                        "E108",
-                                        "E108.cfg",
-                                        NULL,
-                                        0u)) );
+        ( (made)                                                           &&
+          (d_internal_config_permitted(&written,
+                                       "E107",
+                                       NULL,
+                                       GIVEN,
+                                       sizeof(GIVEN) / sizeof(GIVEN[0])))  &&
+          (d_internal_config_permitted(&written,
+                                       "E108",
+                                       "E108.cfg",
+                                       NULL,
+                                       0u)) );
     const bool                same    =
         d_tests_arg_same("FILE_PERMISSIONS",
                          d_arg_buffer_text(&written),
@@ -13820,7 +13818,7 @@ d_tests_arg_config_file_permissions(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e28(
+d_internal_config_e28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13845,13 +13843,13 @@ d_tests_arg_config_e28(
         "--a", "1"
     };
 
-    (void)d_tests_arg_config_parsed(_run,
-                                    "E28",
-                                    ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]));
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E28",
-                                      "b=true\na=2\nc=3\n");
+    (void)d_internal_config_parsed(_run,
+                                   "E28",
+                                   ARGS,
+                                   sizeof(ARGS) / sizeof(ARGS[0]));
+    (void)d_internal_config_streamed(_run,
+                                     "E28",
+                                     "b=true\na=2\nc=3\n");
 
     return;
 }
@@ -13863,7 +13861,7 @@ d_tests_arg_config_e28(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e29(
+d_internal_config_e29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13881,9 +13879,9 @@ d_tests_arg_config_e29(
                                   "x",
                                   sub,
                                   "--x");
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E29",
-                                      "a=1\n[sub]\nx=2\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E29",
+                                     "a=1\n[sub]\nx=2\n");
 
     return;
 }
@@ -13895,7 +13893,7 @@ d_tests_arg_config_e29(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e31(
+d_internal_config_e31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13904,9 +13902,9 @@ d_tests_arg_config_e31(
                                   "a",
                                   _app,
                                   "--a");
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E31",
-                                      "\"bad\\qname\".x=1\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E31",
+                                     "\"bad\\qname\".x=1\n");
 
     return;
 }
@@ -13918,7 +13916,7 @@ d_tests_arg_config_e31(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e57(
+d_internal_config_e57(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13945,13 +13943,13 @@ d_tests_arg_config_e57(
         "--a", "1"
     };
 
-    (void)d_tests_arg_config_parsed(_run,
-                                    "E57",
-                                    ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]));
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E57",
-                                      "[sub]\nx=5\n");
+    (void)d_internal_config_parsed(_run,
+                                   "E57",
+                                   ARGS,
+                                   sizeof(ARGS) / sizeof(ARGS[0]));
+    (void)d_internal_config_streamed(_run,
+                                     "E57",
+                                     "[sub]\nx=5\n");
 
     return;
 }
@@ -13963,15 +13961,15 @@ d_tests_arg_config_e57(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e69(
+d_internal_config_e69(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    (void)d_tests_arg_config_kept(_run,
-                                  _app,
-                                  true,
-                                  0u);
+    (void)d_internal_config_kept(_run,
+                                 _app,
+                                 true,
+                                 0u);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
                                                          "v",
@@ -13984,9 +13982,9 @@ d_tests_arg_config_e69(
                                   "s",
                                   _app,
                                   "--s");
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E69",
-                                      "v = 1 2 3\ns = 'a b' ; c\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E69",
+                                     "v = 1 2 3\ns = 'a b' ; c\n");
 
     return;
 }
@@ -13998,7 +13996,7 @@ d_tests_arg_config_e69(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e70(
+d_internal_config_e70(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14010,9 +14008,9 @@ d_tests_arg_config_e70(
 
     d_arg_option_set_configurable(a,
                                   false);
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E70",
-                                      "a=1\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E70",
+                                     "a=1\n");
 
     return;
 }
@@ -14025,7 +14023,7 @@ d_tests_arg_config_e70(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e111(
+d_internal_config_e111(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14037,9 +14035,9 @@ d_tests_arg_config_e111(
     d_arg_command_require_option(_app,
                                  2u,
                                  1u);
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E111",
-                                      "a=1\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E111",
+                                     "a=1\n");
 
     return;
 }
@@ -14052,7 +14050,7 @@ d_tests_arg_config_e111(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e112(
+d_internal_config_e112(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14069,9 +14067,9 @@ d_tests_arg_config_e112(
                                   "x",
                                   s,
                                   "--x");
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E112",
-                                      "");
+    (void)d_internal_config_streamed(_run,
+                                     "E112",
+                                     "");
 
     return;
 }
@@ -14084,7 +14082,7 @@ d_tests_arg_config_e112(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e113(
+d_internal_config_e113(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14093,16 +14091,16 @@ d_tests_arg_config_e113(
                                   "a",
                                   _app,
                                   "--a");
-    (void)d_tests_arg_config_parsed(_run,
-                                    "E113",
-                                    NULL,
-                                    0u);
+    (void)d_internal_config_parsed(_run,
+                                   "E113",
+                                   NULL,
+                                   0u);
     d_arg_command_require_option(_app,
                                  2u,
                                  1u);
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E113",
-                                      "a=1\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E113",
+                                     "a=1\n");
 
     return;
 }
@@ -14115,7 +14113,7 @@ d_tests_arg_config_e113(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e114(
+d_internal_config_e114(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14125,20 +14123,20 @@ d_tests_arg_config_e114(
                                   _app,
                                   "--a");
     d_arg_command_set_preparse_callback(_app,
-                                        d_tests_arg_config_preparse,
+                                        d_internal_config_preparse,
                                         _run,
                                         NULL);
     d_arg_command_set_parse_complete_callback(_app,
-                                              d_tests_arg_config_complete,
+                                              d_internal_config_complete,
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_config_final,
+                                     d_internal_config_final,
                                      _run,
                                      NULL);
-    (void)d_tests_arg_config_streamed(_run,
-                                      "E114",
-                                      "a=1\n");
+    (void)d_internal_config_streamed(_run,
+                                     "E114",
+                                     "a=1\n");
 
     return;
 }
@@ -14147,16 +14145,16 @@ d_tests_arg_config_e114(
 //   constant: the cases of d_tests_arg_config_streams.
 static const dj_tests_arg_define_fn STREAM_STEPS[] =
 {
-    d_tests_arg_config_e28,
-    d_tests_arg_config_e29,
-    d_tests_arg_config_e31,
-    d_tests_arg_config_e57,
-    d_tests_arg_config_e69,
-    d_tests_arg_config_e70,
-    d_tests_arg_config_e111,
-    d_tests_arg_config_e112,
-    d_tests_arg_config_e113,
-    d_tests_arg_config_e114
+    d_internal_config_e28,
+    d_internal_config_e29,
+    d_internal_config_e31,
+    d_internal_config_e57,
+    d_internal_config_e69,
+    d_internal_config_e70,
+    d_internal_config_e111,
+    d_internal_config_e112,
+    d_internal_config_e113,
+    d_internal_config_e114
 };
 
 // STREAM_COUNT
@@ -14202,7 +14200,7 @@ d_tests_arg_config_streams(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e37(
+d_internal_config_e37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14235,7 +14233,7 @@ d_tests_arg_config_e37(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e71(
+d_internal_config_e71(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14268,7 +14266,7 @@ d_tests_arg_config_e71(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e72(
+d_internal_config_e72(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14301,7 +14299,7 @@ d_tests_arg_config_e72(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_e73(
+d_internal_config_e73(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14364,22 +14362,22 @@ static const struct dj_tests_arg_file E73_FILES[] =
 static const struct dj_tests_arg_case TEXT_MODE_CASES[] =
 {
     { "E37",
-      d_tests_arg_config_e37,
+      d_internal_config_e37,
       { "--config", "E37.cfg" },
       NULL,
       E37_FILES },
     { "E71",
-      d_tests_arg_config_e71,
+      d_internal_config_e71,
       { "--config", "E71.cfg" },
       NULL,
       E71_FILES },
     { "E72",
-      d_tests_arg_config_e72,
+      d_internal_config_e72,
       { "--config", "E72.cfg" },
       NULL,
       E72_FILES },
     { "E73",
-      d_tests_arg_config_e73,
+      d_internal_config_e73,
       { "--config", "E73.cfg" },
       NULL,
       E73_FILES }
@@ -14431,7 +14429,7 @@ d_tests_arg_config_text_mode(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w01(
+d_internal_config_w01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14467,11 +14465,11 @@ d_tests_arg_config_w01(
         "--a", "1", "--b", "--v", "1", "2", "3", "p"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W01",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W01",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14483,7 +14481,7 @@ d_tests_arg_config_w01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w02(
+d_internal_config_w02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14552,11 +14550,11 @@ d_tests_arg_config_w02(
         "--r", "x", "--n", "6"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W02",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W02",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14568,7 +14566,7 @@ d_tests_arg_config_w02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w10(
+d_internal_config_w10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14609,11 +14607,11 @@ d_tests_arg_config_w10(
         "--f", "--nok", "--h", "-vvv"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W10",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W10",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14625,15 +14623,15 @@ d_tests_arg_config_w10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w11(
+d_internal_config_w11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    (void)d_tests_arg_config_kept(_run,
-                                  _app,
-                                  false,
-                                  D_ARG_CONFIG_COMMENT_DEFAULTS);
+    (void)d_internal_config_kept(_run,
+                                 _app,
+                                 false,
+                                 D_ARG_CONFIG_COMMENT_DEFAULTS);
 
     struct dj_arg_option* const s = d_tests_arg_make_option(_run,
                                                             "s",
@@ -14670,11 +14668,11 @@ d_tests_arg_config_w11(
         "--given", "1", "--h", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W11",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W11",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14686,7 +14684,7 @@ d_tests_arg_config_w11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w14(
+d_internal_config_w14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14715,11 +14713,11 @@ d_tests_arg_config_w14(
         "--v", "{}", "--w", "{}"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W14",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W14",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14731,7 +14729,7 @@ d_tests_arg_config_w14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w15(
+d_internal_config_w15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14764,11 +14762,11 @@ d_tests_arg_config_w15(
         "p1", "-s", "2", "-t", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W15",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W15",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14780,7 +14778,7 @@ d_tests_arg_config_w15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w16(
+d_internal_config_w16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14806,11 +14804,11 @@ d_tests_arg_config_w16(
         "--n", "3", "4"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W16",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W16",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14822,7 +14820,7 @@ d_tests_arg_config_w16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w17(
+d_internal_config_w17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14852,11 +14850,11 @@ d_tests_arg_config_w17(
         "--a", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W17",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W17",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -14868,7 +14866,7 @@ d_tests_arg_config_w17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w19(
+d_internal_config_w19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14884,13 +14882,13 @@ d_tests_arg_config_w19(
     (void)d_arg_option_add_result(t,
                                   d_pack_text_from_cstr("2"),
                                   NULL);
-    (void)d_tests_arg_config_line(_run,
-                                  "W19",
-                                  "",
-                                  NULL,
-                                  0u);
-    (void)d_tests_arg_config_write_all(_run,
-                                       "");
+    (void)d_internal_config_line(_run,
+                                 "W19",
+                                 "",
+                                 NULL,
+                                 0u);
+    (void)d_internal_config_write_all(_run,
+                                      "");
 
     return;
 }
@@ -14899,15 +14897,15 @@ d_tests_arg_config_w19(
 //   constant: the cases of d_tests_arg_config_write_basics.
 static const dj_tests_arg_define_fn WRITE_BASIC_STEPS[] =
 {
-    d_tests_arg_config_w01,
-    d_tests_arg_config_w02,
-    d_tests_arg_config_w10,
-    d_tests_arg_config_w11,
-    d_tests_arg_config_w14,
-    d_tests_arg_config_w15,
-    d_tests_arg_config_w16,
-    d_tests_arg_config_w17,
-    d_tests_arg_config_w19
+    d_internal_config_w01,
+    d_internal_config_w02,
+    d_internal_config_w10,
+    d_internal_config_w11,
+    d_internal_config_w14,
+    d_internal_config_w15,
+    d_internal_config_w16,
+    d_internal_config_w17,
+    d_internal_config_w19
 };
 
 // WRITE_BASIC_COUNT
@@ -14952,7 +14950,7 @@ d_tests_arg_config_write_basics(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w03(
+d_internal_config_w03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15058,11 +15056,11 @@ d_tests_arg_config_w03(
         "line\nbreak", "--o20", "0x"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W03",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W03",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15074,7 +15072,7 @@ d_tests_arg_config_w03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w05(
+d_internal_config_w05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15120,11 +15118,11 @@ d_tests_arg_config_w05(
         "5", "--back\\slash", "6", "--semi;colon", "7", "--eq", "8"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W05",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W05",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15133,8 +15131,8 @@ d_tests_arg_config_w05(
 //   constant: the cases of d_tests_arg_config_write_text.
 static const dj_tests_arg_define_fn WRITE_TEXT_STEPS[] =
 {
-    d_tests_arg_config_w03,
-    d_tests_arg_config_w05
+    d_internal_config_w03,
+    d_internal_config_w05
 };
 
 // WRITE_TEXT_COUNT
@@ -15177,7 +15175,7 @@ d_tests_arg_config_write_text(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w04(
+d_internal_config_w04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15208,11 +15206,11 @@ d_tests_arg_config_w04(
         "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W04",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W04",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15221,7 +15219,7 @@ d_tests_arg_config_w04(
 //   constant: the cases of d_tests_arg_config_write_long.
 static const dj_tests_arg_define_fn WRITE_LONG_STEPS[] =
 {
-    d_tests_arg_config_w04
+    d_internal_config_w04
 };
 
 // WRITE_LONG_COUNT
@@ -15262,7 +15260,7 @@ d_tests_arg_config_write_long(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w26(
+d_internal_config_w26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15297,11 +15295,11 @@ d_tests_arg_config_w26(
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "x"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W26",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W26",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15310,7 +15308,7 @@ d_tests_arg_config_w26(
 //   constant: the cases of d_tests_arg_config_write_longer.
 static const dj_tests_arg_define_fn WRITE_LONGER_STEPS[] =
 {
-    d_tests_arg_config_w26
+    d_internal_config_w26
 };
 
 // WRITE_LONGER_COUNT
@@ -15350,7 +15348,7 @@ d_tests_arg_config_write_longer(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w09(
+d_internal_config_w09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15428,11 +15426,11 @@ d_tests_arg_config_w09(
         "b", "--first", "f1", "--first", "f2", "--last", "l1", "--last", "l2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W09",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W09",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15444,7 +15442,7 @@ d_tests_arg_config_w09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w23(
+d_internal_config_w23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15497,11 +15495,11 @@ d_tests_arg_config_w23(
         ",,b", "--s", "x", "y"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W23",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W23",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15510,8 +15508,8 @@ d_tests_arg_config_w23(
 //   constant: the cases of d_tests_arg_config_write_policies.
 static const dj_tests_arg_define_fn WRITE_POLICY_STEPS[] =
 {
-    d_tests_arg_config_w09,
-    d_tests_arg_config_w23
+    d_internal_config_w09,
+    d_internal_config_w23
 };
 
 // WRITE_POLICY_COUNT
@@ -15553,7 +15551,7 @@ d_tests_arg_config_write_policies(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w06(
+d_internal_config_w06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15602,11 +15600,11 @@ d_tests_arg_config_w06(
         "--a", "0", "sub", "--x", "1", "deep", "--y", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W06",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W06",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15618,7 +15616,7 @@ d_tests_arg_config_w06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w07(
+d_internal_config_w07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15673,11 +15671,11 @@ d_tests_arg_config_w07(
         "--a", "0", "plain", "--p", "3", "sub", "--x", "1", "deep", "--y", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W07",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W07",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15689,7 +15687,7 @@ d_tests_arg_config_w07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w18(
+d_internal_config_w18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15727,11 +15725,11 @@ d_tests_arg_config_w18(
         "a"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W18",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W18",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15743,7 +15741,7 @@ d_tests_arg_config_w18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w21(
+d_internal_config_w21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15769,11 +15767,11 @@ d_tests_arg_config_w21(
         "insub", "--x", "1"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W21",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W21",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15782,10 +15780,10 @@ d_tests_arg_config_w21(
 //   constant: the cases of d_tests_arg_config_write_commands.
 static const dj_tests_arg_define_fn WRITE_COMMAND_STEPS[] =
 {
-    d_tests_arg_config_w06,
-    d_tests_arg_config_w07,
-    d_tests_arg_config_w18,
-    d_tests_arg_config_w21
+    d_internal_config_w06,
+    d_internal_config_w07,
+    d_internal_config_w18,
+    d_internal_config_w21
 };
 
 // WRITE_COMMAND_COUNT
@@ -15827,7 +15825,7 @@ d_tests_arg_config_write_commands(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w08(
+d_internal_config_w08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15888,11 +15886,11 @@ d_tests_arg_config_w08(
         "--gx", "1", "--hx", "2", "--top", "3", "--hid", "4", "--top3", "5"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W08",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W08",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15904,7 +15902,7 @@ d_tests_arg_config_w08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w13(
+d_internal_config_w13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15939,11 +15937,11 @@ d_tests_arg_config_w13(
         "--a", "1", "--b", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W13",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W13",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15955,7 +15953,7 @@ d_tests_arg_config_w13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w22(
+d_internal_config_w22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15982,11 +15980,11 @@ d_tests_arg_config_w22(
         "--a", "1", "--b", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W22",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W22",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -15995,9 +15993,9 @@ d_tests_arg_config_w22(
 //   constant: the cases of d_tests_arg_config_write_groups.
 static const dj_tests_arg_define_fn WRITE_GROUP_STEPS[] =
 {
-    d_tests_arg_config_w08,
-    d_tests_arg_config_w13,
-    d_tests_arg_config_w22
+    d_internal_config_w08,
+    d_internal_config_w13,
+    d_internal_config_w22
 };
 
 // WRITE_GROUP_COUNT
@@ -16040,15 +16038,15 @@ d_tests_arg_config_write_groups(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w12(
+d_internal_config_w12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    (void)d_tests_arg_config_kept(_run,
-                                  _app,
-                                  true,
-                                  0u);
+    (void)d_internal_config_kept(_run,
+                                 _app,
+                                 true,
+                                 0u);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
                                                          "v",
@@ -16080,11 +16078,11 @@ d_tests_arg_config_w12(
         "--v", "1", "2", "3", "--s", "a b", "sub", "--x", "y"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W12",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W12",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16096,13 +16094,13 @@ d_tests_arg_config_w12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w25(
+d_internal_config_w25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    (void)d_tests_arg_config_characters(_run,
-                                        _app);
+    (void)d_internal_config_characters(_run,
+                                       _app);
 
     struct dj_arg_option* const v = d_arg_command_add_option(_app,
                                                              "--v",
@@ -16163,11 +16161,11 @@ d_tests_arg_config_w25(
         "--p/q<r>", "7", "sub", "--x", "5", "deep", "--y", "6"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W25",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W25",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16176,8 +16174,8 @@ d_tests_arg_config_w25(
 //   constant: the cases of d_tests_arg_config_write_formats.
 static const dj_tests_arg_define_fn WRITE_FORMAT_STEPS[] =
 {
-    d_tests_arg_config_w12,
-    d_tests_arg_config_w25
+    d_internal_config_w12,
+    d_internal_config_w25
 };
 
 // WRITE_FORMAT_COUNT
@@ -16218,7 +16216,7 @@ d_tests_arg_config_write_formats(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w24(
+d_internal_config_w24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16255,11 +16253,11 @@ d_tests_arg_config_w24(
         "--a", "1", "sub", "--x", "2", "plain", "--p", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W24",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "pre.");
+    (void)d_internal_config_written(_run,
+                                    "W24",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "pre.");
 
     return;
 }
@@ -16271,7 +16269,7 @@ d_tests_arg_config_w24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w27(
+d_internal_config_w27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16315,11 +16313,11 @@ d_tests_arg_config_w27(
         "--a", "1", "--p", "2", "--g", "3", "--n", "4"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W27",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "pre.");
+    (void)d_internal_config_written(_run,
+                                    "W27",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "pre.");
 
     return;
 }
@@ -16328,8 +16326,8 @@ d_tests_arg_config_w27(
 //   constant: the cases of d_tests_arg_config_write_prefix.
 static const dj_tests_arg_define_fn WRITE_PREFIX_STEPS[] =
 {
-    d_tests_arg_config_w24,
-    d_tests_arg_config_w27
+    d_internal_config_w24,
+    d_internal_config_w27
 };
 
 // WRITE_PREFIX_COUNT
@@ -16372,7 +16370,7 @@ d_tests_arg_config_write_prefix(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w28(
+d_internal_config_w28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16460,11 +16458,11 @@ d_tests_arg_config_w28(
         "--v15", "0b2", "--v16", "\x01x", "--v17", "\"", "--v18", "\\"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W28",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W28",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16473,7 +16471,7 @@ d_tests_arg_config_w28(
 //   constant: the cases of d_tests_arg_config_write_values.
 static const dj_tests_arg_define_fn WRITE_VALUE_STEPS[] =
 {
-    d_tests_arg_config_w28
+    d_internal_config_w28
 };
 
 // WRITE_VALUE_COUNT
@@ -16516,7 +16514,7 @@ d_tests_arg_config_write_values(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w29(
+d_internal_config_w29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16541,11 +16539,11 @@ d_tests_arg_config_w29(
         "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W29",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W29",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16554,7 +16552,7 @@ d_tests_arg_config_w29(
 //   constant: the cases of d_tests_arg_config_write_quoting.
 static const dj_tests_arg_define_fn WRITE_QUOTING_STEPS[] =
 {
-    d_tests_arg_config_w29
+    d_internal_config_w29
 };
 
 // WRITE_QUOTING_COUNT
@@ -16595,7 +16593,7 @@ d_tests_arg_config_write_quoting(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w44(
+d_internal_config_w44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16626,11 +16624,11 @@ d_tests_arg_config_w44(
         "ttttttttttttttttttttttttttttttttttt"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W44",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W44",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16639,7 +16637,7 @@ d_tests_arg_config_w44(
 //   constant: the cases of d_tests_arg_config_write_triples.
 static const dj_tests_arg_define_fn WRITE_TRIPLE_STEPS[] =
 {
-    d_tests_arg_config_w44
+    d_internal_config_w44
 };
 
 // WRITE_TRIPLE_COUNT
@@ -16680,7 +16678,7 @@ d_tests_arg_config_write_triples(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w30(
+d_internal_config_w30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16705,11 +16703,11 @@ d_tests_arg_config_w30(
         "--.a", "1", "--`b", "2", "--\\c", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W30",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W30",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16721,13 +16719,13 @@ d_tests_arg_config_w30(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w31(
+d_internal_config_w31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    (void)d_tests_arg_config_parenthesized(_run,
-                                           _app);
+    (void)d_internal_config_parenthesized(_run,
+                                          _app);
     (void)d_tests_arg_make_option(_run,
                                   "both",
                                   _app,
@@ -16748,11 +16746,11 @@ d_tests_arg_config_w31(
         "--[a]", "1", "--a]", "2", "--[b", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W31",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W31",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16761,8 +16759,8 @@ d_tests_arg_config_w31(
 //   constant: the cases of d_tests_arg_config_write_names.
 static const dj_tests_arg_define_fn WRITE_NAME_STEPS[] =
 {
-    d_tests_arg_config_w30,
-    d_tests_arg_config_w31
+    d_internal_config_w30,
+    d_internal_config_w31
 };
 
 // WRITE_NAME_COUNT
@@ -16804,7 +16802,7 @@ d_tests_arg_config_write_names(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w32(
+d_internal_config_w32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16880,11 +16878,11 @@ d_tests_arg_config_w32(
         "a", "--o", "b"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W32",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W32",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16893,7 +16891,7 @@ d_tests_arg_config_w32(
 //   constant: the cases of d_tests_arg_config_write_flags.
 static const dj_tests_arg_define_fn WRITE_FLAG_STEPS[] =
 {
-    d_tests_arg_config_w32
+    d_internal_config_w32
 };
 
 // WRITE_FLAG_COUNT
@@ -16935,7 +16933,7 @@ d_tests_arg_config_write_flags(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w33(
+d_internal_config_w33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16968,11 +16966,11 @@ d_tests_arg_config_w33(
         "--r1", "1", "2", "3", "--r2", "1", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W33",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W33",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -16981,7 +16979,7 @@ d_tests_arg_config_w33(
 //   constant: the cases of d_tests_arg_config_write_orders.
 static const dj_tests_arg_define_fn WRITE_ORDER_STEPS[] =
 {
-    d_tests_arg_config_w33
+    d_internal_config_w33
 };
 
 // WRITE_ORDER_COUNT
@@ -17020,7 +17018,7 @@ d_tests_arg_config_write_orders(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w34(
+d_internal_config_w34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17075,7 +17073,7 @@ d_tests_arg_config_w34(
                              NULL);
 
     struct dj_arg_validator bang =
-        d_arg_validator_custom(d_tests_arg_config_bang,
+        d_arg_validator_custom(d_internal_config_bang,
                                NULL,
                                "bang");
 
@@ -17084,7 +17082,7 @@ d_tests_arg_config_w34(
                              NULL);
 
     struct dj_arg_validator doubled =
-        d_arg_validator_custom(d_tests_arg_config_doubled,
+        d_arg_validator_custom(d_internal_config_doubled,
                                NULL,
                                "doubled");
 
@@ -17094,7 +17092,7 @@ d_tests_arg_config_w34(
                                  NULL);
 
     struct dj_arg_validator again =
-        d_arg_validator_custom(d_tests_arg_config_doubled,
+        d_arg_validator_custom(d_internal_config_doubled,
                                NULL,
                                "doubled");
 
@@ -17110,11 +17108,11 @@ d_tests_arg_config_w34(
         "--s1", "3", "4", "--s2", "3", "4", "--s3", "3", "4", "--s4", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W34",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W34",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17123,7 +17121,7 @@ d_tests_arg_config_w34(
 //   constant: the cases of d_tests_arg_config_write_sums.
 static const dj_tests_arg_define_fn WRITE_SUM_STEPS[] =
 {
-    d_tests_arg_config_w34
+    d_internal_config_w34
 };
 
 // WRITE_SUM_COUNT
@@ -17164,7 +17162,7 @@ d_tests_arg_config_write_sums(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w35(
+d_internal_config_w35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17217,7 +17215,7 @@ d_tests_arg_config_w35(
     d_arg_option_set_multi_option_policy(j5,
                                          (int)D_ARG_MULTI_JOIN);
 
-    struct dj_arg_validator one = d_arg_validator_custom(d_tests_arg_config_one,
+    struct dj_arg_validator one = d_arg_validator_custom(d_internal_config_one,
                                                          NULL,
                                                          "one");
 
@@ -17245,11 +17243,11 @@ d_tests_arg_config_w35(
         "--j6", "", "--j6", "", "--j6", ""
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W35",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W35",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17261,7 +17259,7 @@ d_tests_arg_config_w35(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w36(
+d_internal_config_w36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17298,18 +17296,18 @@ d_tests_arg_config_w36(
         "--j3", "b,"
     };
 
-    (void)d_tests_arg_config_given(_run,
-                                   "W36",
-                                   ARGS,
-                                   sizeof(ARGS) / sizeof(ARGS[0]));
+    (void)d_internal_config_given(_run,
+                                  "W36",
+                                  ARGS,
+                                  sizeof(ARGS) / sizeof(ARGS[0]));
     d_arg_option_set_delimiter(j,
                                ',');
     d_arg_option_set_delimiter(j2,
                                ',');
     d_arg_option_set_delimiter(j3,
                                ',');
-    (void)d_tests_arg_config_write_all(_run,
-                                       "");
+    (void)d_internal_config_write_all(_run,
+                                      "");
 
     return;
 }
@@ -17318,8 +17316,8 @@ d_tests_arg_config_w36(
 //   constant: the cases of d_tests_arg_config_write_joins.
 static const dj_tests_arg_define_fn WRITE_JOIN_STEPS[] =
 {
-    d_tests_arg_config_w35,
-    d_tests_arg_config_w36
+    d_internal_config_w35,
+    d_internal_config_w36
 };
 
 // WRITE_JOIN_COUNT
@@ -17363,7 +17361,7 @@ d_tests_arg_config_write_joins(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w37(
+d_internal_config_w37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17427,11 +17425,11 @@ d_tests_arg_config_w37(
                                     5);
     (void)d_arg_option_set_default_text(f,
                                         "[{},x]");
-    (void)d_tests_arg_config_written(_run,
-                                     "W37",
-                                     NULL,
-                                     0u,
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W37",
+                                    NULL,
+                                    0u,
+                                    "");
 
     return;
 }
@@ -17443,7 +17441,7 @@ d_tests_arg_config_w37(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w38(
+d_internal_config_w38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17457,11 +17455,11 @@ d_tests_arg_config_w38(
                                         "[{},x]");
     d_arg_option_set_expected(v,
                               -1);
-    (void)d_tests_arg_config_written(_run,
-                                     "W38",
-                                     NULL,
-                                     0u,
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W38",
+                                    NULL,
+                                    0u,
+                                    "");
 
     return;
 }
@@ -17473,7 +17471,7 @@ d_tests_arg_config_w38(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w45(
+d_internal_config_w45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17489,11 +17487,11 @@ d_tests_arg_config_w45(
                                          (int)D_ARG_MULTI_TAKE_ALL);
     (void)d_arg_option_set_default_text(k,
                                         ",");
-    (void)d_tests_arg_config_written(_run,
-                                     "W45",
-                                     NULL,
-                                     0u,
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W45",
+                                    NULL,
+                                    0u,
+                                    "");
 
     return;
 }
@@ -17505,7 +17503,7 @@ d_tests_arg_config_w45(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w46(
+d_internal_config_w46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17519,11 +17517,11 @@ d_tests_arg_config_w46(
                                ',');
     (void)d_arg_option_set_default_text(k,
                                         ",");
-    (void)d_tests_arg_config_written(_run,
-                                     "W46",
-                                     NULL,
-                                     0u,
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W46",
+                                    NULL,
+                                    0u,
+                                    "");
 
     return;
 }
@@ -17532,10 +17530,10 @@ d_tests_arg_config_w46(
 //   constant: the cases of d_tests_arg_config_write_defaults.
 static const dj_tests_arg_define_fn WRITE_DEFAULT_STEPS[] =
 {
-    d_tests_arg_config_w37,
-    d_tests_arg_config_w38,
-    d_tests_arg_config_w45,
-    d_tests_arg_config_w46
+    d_internal_config_w37,
+    d_internal_config_w38,
+    d_internal_config_w45,
+    d_internal_config_w46
 };
 
 // WRITE_DEFAULT_COUNT
@@ -17581,7 +17579,7 @@ d_tests_arg_config_write_defaults(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w39(
+d_internal_config_w39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17614,11 +17612,11 @@ d_tests_arg_config_w39(
         "--a", "1", "--b", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W39",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W39",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17630,7 +17628,7 @@ d_tests_arg_config_w39(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w40(
+d_internal_config_w40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17666,11 +17664,11 @@ d_tests_arg_config_w40(
         "--a", "1", "--b", "2", "--c", "3"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W40",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W40",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17682,7 +17680,7 @@ d_tests_arg_config_w40(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w41(
+d_internal_config_w41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17709,11 +17707,11 @@ d_tests_arg_config_w41(
         "--a", "1"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W41",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W41",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17725,7 +17723,7 @@ d_tests_arg_config_w41(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w42(
+d_internal_config_w42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17755,11 +17753,11 @@ d_tests_arg_config_w42(
         "s", "--x", "1", "t", "--y", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W42",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "p.");
+    (void)d_internal_config_written(_run,
+                                    "W42",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "p.");
 
     return;
 }
@@ -17771,7 +17769,7 @@ d_tests_arg_config_w42(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w43(
+d_internal_config_w43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17801,11 +17799,11 @@ d_tests_arg_config_w43(
         "--x", "1", "t", "--y", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W43",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "p");
+    (void)d_internal_config_written(_run,
+                                    "W43",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "p");
 
     return;
 }
@@ -17814,11 +17812,11 @@ d_tests_arg_config_w43(
 //   constant: the cases of d_tests_arg_config_write_layout.
 static const dj_tests_arg_define_fn WRITE_LAYOUT_STEPS[] =
 {
-    d_tests_arg_config_w39,
-    d_tests_arg_config_w40,
-    d_tests_arg_config_w41,
-    d_tests_arg_config_w42,
-    d_tests_arg_config_w43
+    d_internal_config_w39,
+    d_internal_config_w40,
+    d_internal_config_w41,
+    d_internal_config_w42,
+    d_internal_config_w43
 };
 
 // WRITE_LAYOUT_COUNT
@@ -17863,7 +17861,7 @@ d_tests_arg_config_write_layout(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_w20(
+d_internal_config_w20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17897,11 +17895,11 @@ d_tests_arg_config_w20(
         "--moved", "1", "--moved2", "2"
     };
 
-    (void)d_tests_arg_config_written(_run,
-                                     "W20",
-                                     ARGS,
-                                     sizeof(ARGS) / sizeof(ARGS[0]),
-                                     "");
+    (void)d_internal_config_written(_run,
+                                    "W20",
+                                    ARGS,
+                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    "");
 
     return;
 }
@@ -17910,7 +17908,7 @@ d_tests_arg_config_w20(
 //   constant: the cases of d_tests_arg_config_departed_moved.
 static const dj_tests_arg_define_fn DEPARTED_MOVED_STEPS[] =
 {
-    d_tests_arg_config_w20
+    d_internal_config_w20
 };
 
 // DEPARTED_MOVED_COUNT
@@ -17950,7 +17948,7 @@ d_tests_arg_config_departed_moved(void)
  * @return whether each is the format's.
  */
 static bool
-d_tests_arg_config_marks(
+d_internal_config_marks(
     const struct dj_arg_config_format* _format,
     const char*                        _characters
 )
@@ -17981,7 +17979,7 @@ d_tests_arg_config_marks(
  * @return whether it is.
  */
 static bool
-d_tests_arg_config_plain(
+d_internal_config_plain(
     const struct dj_arg_config_format* _format
 )
 {
@@ -18000,7 +17998,7 @@ d_tests_arg_config_plain(
  * @return whether every check held.
  */
 static bool
-d_tests_arg_config_made_formats(void)
+d_internal_config_made_formats(void)
 {
     struct dj_arg_config_format toml = { 0 };
     struct dj_arg_config_format ini  = { 0 };
@@ -18008,15 +18006,15 @@ d_tests_arg_config_made_formats(void)
     d_arg_config_format_init(&toml);
     d_arg_config_format_init_ini(&ini);
 
-    const bool made = ( (d_tests_arg_config_held(
-                             ( (d_tests_arg_config_plain(&toml)) &&
-                               (d_tests_arg_config_marks(&toml,
-                                                         "#[],=\"'.")) ),
+    const bool made = ( (d_internal_config_held(
+                             ( (d_internal_config_plain(&toml)) &&
+                               (d_internal_config_marks(&toml,
+                                                        "#[],=\"'.")) ),
                              "init: CLI11's ConfigTOML")) &&
-                        (d_tests_arg_config_held(
-                             ( (d_tests_arg_config_plain(&ini)) &&
-                               (d_tests_arg_config_marks(&ini,
-                                                         ";\0\0 =\"'.")) ),
+                        (d_internal_config_held(
+                             ( (d_internal_config_plain(&ini)) &&
+                               (d_internal_config_marks(&ini,
+                                                        ";\0\0 =\"'.")) ),
                              "init_ini: CLI11's ConfigINI")) );
     const int  named = d_arg_config_format_set_section(&ini,
                                                        "sub");
@@ -18027,12 +18025,12 @@ d_tests_arg_config_made_formats(void)
     d_arg_config_format_release(&ini);
 
     const bool released =
-        d_tests_arg_config_held(( (named == D_ARG_OK)               &&
-                                  (d_tests_arg_config_plain(&ini))  &&
-                                  (d_tests_arg_config_marks(&ini,
-                                                            "#[],=\"'.")) ),
-                                "release: ConfigTOML again, the section "
-                                "freed");
+        d_internal_config_held(( (named == D_ARG_OK)              &&
+                                 (d_internal_config_plain(&ini))  &&
+                                 (d_internal_config_marks(&ini,
+                                                          "#[],=\"'.")) ),
+                               "release: ConfigTOML again, the section "
+                               "freed");
 
     d_arg_config_format_release(&toml);
 
@@ -18047,7 +18045,7 @@ d_tests_arg_config_made_formats(void)
  * @return whether every check held.
  */
 static bool
-d_tests_arg_config_sections_set(void)
+d_internal_config_sections_set(void)
 {
     struct dj_arg_config_format format = { 0 };
     char                        name[] = "sub";
@@ -18083,16 +18081,16 @@ d_tests_arg_config_sections_set(void)
 
     d_arg_config_format_release(&format);
 
-    return ( (d_tests_arg_config_held(copied,
-                                      "a section copied"))        &&
-             (d_tests_arg_config_held(other,
-                                      "a section replaced"))      &&
-             (d_tests_arg_config_held(none,
-                                      "\"\" for every section"))  &&
-             (d_tests_arg_config_held(clear,
-                                      "NULL for every section"))  &&
-             (d_tests_arg_config_held(nobody == D_ARG_ERROR_BAD_ARGUMENT,
-                                      "a section for no format")) );
+    return ( (d_internal_config_held(copied,
+                                     "a section copied"))        &&
+             (d_internal_config_held(other,
+                                     "a section replaced"))      &&
+             (d_internal_config_held(none,
+                                     "\"\" for every section"))  &&
+             (d_internal_config_held(clear,
+                                     "NULL for every section"))  &&
+             (d_internal_config_held(nobody == D_ARG_ERROR_BAD_ARGUMENT,
+                                     "a section for no format")) );
 }
 
 /**
@@ -18101,7 +18099,7 @@ d_tests_arg_config_sections_set(void)
  * @return whether each was stored so.
  */
 static bool
-d_tests_arg_config_layers_set(void)
+d_internal_config_layers_set(void)
 {
     struct dj_arg_config_format format = { 0 };
 
@@ -18128,9 +18126,9 @@ d_tests_arg_config_layers_set(void)
 
     d_arg_config_format_release(&format);
 
-    return d_tests_arg_config_held(layered,
-                                   "layers held from 0 to 255, an index as "
-                                   "given");
+    return d_internal_config_held(layered,
+                                  "layers held from 0 to 255, an index as "
+                                  "given");
 }
 
 /**
@@ -18140,7 +18138,7 @@ d_tests_arg_config_layers_set(void)
  * @return whether the switches were stored so.
  */
 static bool
-d_tests_arg_config_switches_set(void)
+d_internal_config_switches_set(void)
 {
     struct dj_arg_config_format format = { 0 };
 
@@ -18179,8 +18177,8 @@ d_tests_arg_config_switches_set(void)
     d_arg_config_format_release(NULL);
     d_arg_config_format_release(&format);
 
-    return d_tests_arg_config_held(switched,
-                                   "the switches, other bits ignored");
+    return d_internal_config_held(switched,
+                                  "the switches, other bits ignored");
 }
 
 /**
@@ -18195,7 +18193,7 @@ d_tests_arg_config_switches_set(void)
  * @return whether every check held.
  */
 static bool
-d_tests_arg_config_resolution(
+d_internal_config_resolution(
     struct dj_tests_arg_run*     _run,
     struct dj_arg_config_format* _first,
     struct dj_arg_config_format* _later
@@ -18234,14 +18232,14 @@ d_tests_arg_config_resolution(
     d_arg_command_set_config_format(after,
                                     NULL);
 
-    return ( (d_tests_arg_config_held(own,
-                                      "the parser's, for the root and a "
-                                      "subcommand"))  &&
-             (d_tests_arg_config_held(shared,
-                                      "the parent's, and one shared when "
-                                      "made"))        &&
-             (d_tests_arg_config_held(nothing,
-                                      "no command's")) );
+    return ( (d_internal_config_held(own,
+                                     "the parser's, for the root and a "
+                                     "subcommand"))  &&
+             (d_internal_config_held(shared,
+                                     "the parent's, and one shared when "
+                                     "made"))        &&
+             (d_internal_config_held(nothing,
+                                     "no command's")) );
 }
 
 /*
@@ -18266,14 +18264,14 @@ d_tests_arg_config_formats(void)
     d_arg_config_format_init(&first);
     d_arg_config_format_init_ini(&later);
 
-    const bool made       = d_tests_arg_config_made_formats();
-    const bool sections   = d_tests_arg_config_sections_set();
-    const bool settings   = ( (d_tests_arg_config_layers_set()) &&
-                              (d_tests_arg_config_switches_set()) );
+    const bool made       = d_internal_config_made_formats();
+    const bool sections   = d_internal_config_sections_set();
+    const bool settings   = ( (d_internal_config_layers_set()) &&
+                              (d_internal_config_switches_set()) );
     const bool resolution = ( (app != NULL) &&
-                              (d_tests_arg_config_resolution(&run,
-                                                             &first,
-                                                             &later)) );
+                              (d_internal_config_resolution(&run,
+                                                            &first,
+                                                            &later)) );
     const bool held       = ( (made)        &&
                               (sections)    &&
                               (settings)    &&
@@ -18300,7 +18298,7 @@ d_tests_arg_config_formats(void)
  * @return whether every check held.
  */
 static bool
-d_tests_arg_config_built(void)
+d_internal_config_built(void)
 {
     struct dj_arg_config_item item   = D_ARG_CONFIG_ITEM_INIT;
     const int                 first  =
@@ -18348,11 +18346,11 @@ d_tests_arg_config_built(void)
                             (item.storage.count == 0u)  &&
                             (!item.multiline) );
 
-    return ( (d_tests_arg_config_held(made,
-                                      "an item's name, sections and "
-                                      "values, NUL bytes kept")) &&
-             (d_tests_arg_config_held(released,
-                                      "an item released")) );
+    return ( (d_internal_config_held(made,
+                                     "an item's name, sections and "
+                                     "values, NUL bytes kept")) &&
+             (d_internal_config_held(released,
+                                     "an item released")) );
 }
 
 /**
@@ -18362,7 +18360,7 @@ d_tests_arg_config_built(void)
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_parts_refused(void)
+d_internal_config_parts_refused(void)
 {
     const struct dj_pack_text none   = { NULL, 1u };
     struct dj_arg_config_item item   = D_ARG_CONFIG_ITEM_INIT;
@@ -18395,9 +18393,9 @@ d_tests_arg_config_parts_refused(void)
 
     d_arg_config_item_release(&item);
 
-    return d_tests_arg_config_held(held,
-                                   "a part of a length but no data, and no "
-                                   "item, refused");
+    return d_internal_config_held(held,
+                                  "a part of a length but no data, and no "
+                                  "item, refused");
 }
 
 /**
@@ -18408,7 +18406,7 @@ d_tests_arg_config_parts_refused(void)
  * @return whether every check held.
  */
 static bool
-d_tests_arg_config_adopted(void)
+d_internal_config_adopted(void)
 {
     struct dj_arg_config_item_list list    = D_ARG_LIST_INIT;
     struct dj_arg_config_item      item    = D_ARG_CONFIG_ITEM_INIT;
@@ -18452,17 +18450,17 @@ d_tests_arg_config_adopted(void)
     d_arg_config_item_list_release(&list);
     d_arg_config_item_list_release(NULL);
 
-    return ( (d_tests_arg_config_held(( (adopted) &&
-                                        (kept) ),
-                                      "twenty items adopted, each left "
-                                      "empty"))  &&
-             (d_tests_arg_config_held(refused,
-                                      "adoption without a list or an "
-                                      "item"))   &&
-             (d_tests_arg_config_held(( (list.count == 0u)     &&
-                                        (list.capacity == 0u)  &&
-                                        (list.items == NULL) ),
-                                      "a list released")) );
+    return ( (d_internal_config_held(( (adopted) &&
+                                       (kept) ),
+                                     "twenty items adopted, each left "
+                                     "empty"))  &&
+             (d_internal_config_held(refused,
+                                     "adoption without a list or an "
+                                     "item"))   &&
+             (d_internal_config_held(( (list.count == 0u)     &&
+                                       (list.capacity == 0u)  &&
+                                       (list.items == NULL) ),
+                                     "a list released")) );
 }
 
 /**
@@ -18475,7 +18473,7 @@ d_tests_arg_config_adopted(void)
  * @return the buffer's status.
  */
 static int
-d_tests_arg_config_flag_text(
+d_internal_config_flag_text(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -18496,13 +18494,13 @@ d_tests_arg_config_flag_text(
  * @return whether the buffer came to what it should.
  */
 static bool
-d_tests_arg_config_appended(void)
+d_internal_config_appended(void)
 {
     // OWN_FLAG
     //   constant: a table whose to_flag is the caller's, the rest CLI11's.
     static const struct dj_arg_config_format_vtable OWN_FLAG =
     {
-        .to_flag = d_tests_arg_config_flag_text
+        .to_flag = d_internal_config_flag_text
     };
 
     struct dj_arg_config_format format = { 0 };
@@ -18551,7 +18549,7 @@ d_tests_arg_config_appended(void)
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_names_refused(void)
+d_internal_config_names_refused(void)
 {
     struct dj_arg_config_format format = { 0 };
     struct dj_arg_config_item   item   = D_ARG_CONFIG_ITEM_INIT;
@@ -18585,9 +18583,9 @@ d_tests_arg_config_names_refused(void)
     d_arg_buffer_release(&text);
     d_arg_config_format_release(&format);
 
-    return d_tests_arg_config_held(refused,
-                                   "a full name and a flag without an item, "
-                                   "a buffer or a format");
+    return d_internal_config_held(refused,
+                                  "a full name and a flag without an item, "
+                                  "a buffer or a format");
 }
 
 /*
@@ -18608,13 +18606,13 @@ them; in every build.
 bool
 d_tests_arg_config_building(void)
 {
-    const bool built    = d_tests_arg_config_built();
-    const bool parts    = d_tests_arg_config_parts_refused();
-    const bool adopted  = d_tests_arg_config_adopted();
+    const bool built    = d_internal_config_built();
+    const bool parts    = d_internal_config_parts_refused();
+    const bool adopted  = d_internal_config_adopted();
     const bool appended =
-        d_tests_arg_config_held(d_tests_arg_config_appended(),
-                                "a full name and flags, appended");
-    const bool refused  = d_tests_arg_config_names_refused();
+        d_internal_config_held(d_internal_config_appended(),
+                               "a full name and flags, appended");
+    const bool refused  = d_internal_config_names_refused();
 
     return ( (built)     &&
              (parts)     &&
@@ -18642,7 +18640,7 @@ d_tests_arg_config_building(void)
  * @return D_ARG_OK, D_ARG_ERROR_PARSE for `!`, or what refused the item.
  */
 static int
-d_tests_arg_config_line_item(
+d_internal_config_line_item(
     const struct dj_tests_arg_config_table* _table,
     struct dj_pack_text                     _line,
     struct dj_arg_config_item_list*         _out,
@@ -18692,7 +18690,7 @@ d_tests_arg_config_line_item(
 
 /**
  * @brief A from_config of the caller's: each line of the text read by
- *        d_tests_arg_config_line_item, until one refuses it; the call
+ *        d_internal_config_line_item, until one refuses it; the call
  *        counted in the format's context.
  *
  * @param[in]     _format  the format; its context the table's.
@@ -18702,7 +18700,7 @@ d_tests_arg_config_line_item(
  * @return the first status that is not D_ARG_OK, or D_ARG_OK.
  */
 static int
-d_tests_arg_config_lines(
+d_internal_config_lines(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
@@ -18727,11 +18725,11 @@ d_tests_arg_config_lines(
                                  ? (size_t)(end - from)
                                  : (_input.length - start);
 
-        status = d_tests_arg_config_line_item(table,
-                                              d_pack_text_from_span(from,
-                                                                    size),
-                                              _out,
-                                              _error);
+        status = d_internal_config_line_item(table,
+                                             d_pack_text_from_span(from,
+                                                                   size),
+                                             _out,
+                                             _error);
         start += size + 1u;
     }
 
@@ -18752,7 +18750,7 @@ d_tests_arg_config_lines(
  * @return the buffer's status.
  */
 static int
-d_tests_arg_config_summary(
+d_internal_config_summary(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -18784,7 +18782,7 @@ d_tests_arg_config_summary(
  * @return the buffer's status.
  */
 static int
-d_tests_arg_config_always(
+d_internal_config_always(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -18810,7 +18808,7 @@ d_tests_arg_config_always(
  *                         table passed over.
  */
 static void
-d_tests_arg_config_read_through(
+d_internal_config_read_through(
     struct dj_arg_buffer*              _out,
     const struct dj_arg_config_format* _format,
     const char*                        _text,
@@ -18834,9 +18832,9 @@ d_tests_arg_config_read_through(
     // each item, then the failure's line
     for (size_t index = 0u; index < items.count; ++index)
     {
-        d_tests_arg_config_item(_out,
-                                "",
-                                &items.items[index]);
+        d_internal_config_item(_out,
+                               "",
+                               &items.items[index]);
     }
 
     // a failure, with what described it
@@ -18864,29 +18862,29 @@ d_tests_arg_config_read_through(
  * @return whether every text came to what it should.
  */
 static bool
-d_tests_arg_config_tables_read(
+d_internal_config_tables_read(
     const struct dj_arg_config_format* _lines,
     const struct dj_arg_config_format* _flags
 )
 {
     struct dj_arg_buffer written = D_ARG_BUFFER_INIT;
 
-    d_tests_arg_config_read_through(&written,
-                                    _lines,
-                                    "a 1\nb\nc d e",
-                                    false);
-    d_tests_arg_config_read_through(&written,
-                                    _lines,
-                                    "a 1\n!\nb 2",
-                                    false);
-    d_tests_arg_config_read_through(&written,
-                                    _flags,
-                                    "a=1",
-                                    false);
-    d_tests_arg_config_read_through(&written,
-                                    _lines,
-                                    "a=1\n[s]\nb = [2, 3]",
-                                    true);
+    d_internal_config_read_through(&written,
+                                   _lines,
+                                   "a 1\nb\nc d e",
+                                   false);
+    d_internal_config_read_through(&written,
+                                   _lines,
+                                   "a 1\n!\nb 2",
+                                   false);
+    d_internal_config_read_through(&written,
+                                   _flags,
+                                   "a=1",
+                                   false);
+    d_internal_config_read_through(&written,
+                                   _lines,
+                                   "a=1\n[s]\nb = [2, 3]",
+                                   true);
 
     const bool same = d_tests_arg_same("reading through tables",
                                        d_arg_buffer_text(&written),
@@ -18920,7 +18918,7 @@ d_tests_arg_config_tables_read(
  * @return whether every text came to what it should.
  */
 static bool
-d_tests_arg_config_tables_write(
+d_internal_config_tables_write(
     struct dj_tests_arg_run*     _run,
     struct dj_arg_config_format* _summary
 )
@@ -18985,7 +18983,7 @@ d_tests_arg_config_tables_write(
  * @param[in]     _refusal  the description, which may be empty.
  */
 static void
-d_tests_arg_config_tables_refused(
+d_internal_config_tables_refused(
     struct dj_tests_arg_run*          _run,
     struct dj_tests_arg_config_table* _table,
     const char*                       _refusal
@@ -19017,7 +19015,7 @@ d_tests_arg_config_tables_refused(
  * @return whether every parse came to what it should.
  */
 static bool
-d_tests_arg_config_tables_parse(
+d_internal_config_tables_parse(
     struct dj_arg_config_format* _format
 )
 {
@@ -19055,15 +19053,15 @@ d_tests_arg_config_tables_parse(
     (void)d_tests_arg_parse(&run,
                             good,
                             2u);
-    d_tests_arg_config_tables_refused(&run,
-                                      table,
-                                      refusal);
-    d_tests_arg_config_tables_refused(&run,
-                                      table,
-                                      "");
-    d_tests_arg_config_tables_refused(&run,
-                                      table,
-                                      "!");
+    d_internal_config_tables_refused(&run,
+                                     table,
+                                     refusal);
+    d_internal_config_tables_refused(&run,
+                                     table,
+                                     "");
+    d_internal_config_tables_refused(&run,
+                                     table,
+                                     "!");
     table->refusal = refusal;
 
     const bool kept = (!scratch.failed);
@@ -19107,7 +19105,7 @@ d_tests_arg_config_tables_parse(
  * @return whether every call was refused without the table.
  */
 static bool
-d_tests_arg_config_tables_unread(
+d_internal_config_tables_unread(
     const struct dj_arg_config_format* _format
 )
 {
@@ -19136,9 +19134,9 @@ d_tests_arg_config_tables_unread(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(held,
-                                   "what a table would read, refused before "
-                                   "it");
+    return d_internal_config_held(held,
+                                  "what a table would read, refused before "
+                                  "it");
 }
 
 /**
@@ -19151,7 +19149,7 @@ d_tests_arg_config_tables_unread(
  * @return whether every call was refused without the table.
  */
 static bool
-d_tests_arg_config_tables_unwritten(
+d_internal_config_tables_unwritten(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command
 )
@@ -19193,9 +19191,9 @@ d_tests_arg_config_tables_unwritten(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(held,
-                                   "what a table would write, refused before "
-                                   "it");
+    return d_internal_config_held(held,
+                                  "what a table would write, refused before "
+                                  "it");
 }
 
 /**
@@ -19207,7 +19205,7 @@ d_tests_arg_config_tables_unwritten(
  * @return whether both reached the table and came to what they should.
  */
 static bool
-d_tests_arg_config_tables_passed(
+d_internal_config_tables_passed(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command
 )
@@ -19241,9 +19239,9 @@ d_tests_arg_config_tables_passed(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(passed,
-                                   "an empty text and a prefix of no data, "
-                                   "given to a table");
+    return d_internal_config_held(passed,
+                                  "an empty text and a prefix of no data, "
+                                  "given to a table");
 }
 
 /*
@@ -19271,15 +19269,15 @@ d_tests_arg_config_tables(void)
     // flag's text `true`.
     static const struct dj_arg_config_format_vtable LINES =
     {
-        .from_config = d_tests_arg_config_lines,
-        .to_config   = d_tests_arg_config_summary,
-        .to_flag     = d_tests_arg_config_always
+        .from_config = d_internal_config_lines,
+        .to_config   = d_internal_config_summary,
+        .to_flag     = d_internal_config_always
     };
     // FLAGS_ONLY
     //   constant: a table replacing to_flag alone.
     static const struct dj_arg_config_format_vtable FLAGS_ONLY =
     {
-        .to_flag = d_tests_arg_config_always
+        .to_flag = d_internal_config_always
     };
 
     struct dj_tests_arg_config_table lined   = { "refused by the caller", 0u };
@@ -19296,18 +19294,18 @@ d_tests_arg_config_tables(void)
     flags.vtable  = &FLAGS_ONLY;
     flags.context = &flagged;
 
-    const bool read    = d_tests_arg_config_tables_read(&lines,
-                                                        &flags);
+    const bool read    = d_internal_config_tables_read(&lines,
+                                                       &flags);
     const bool write   = ( (app != NULL) &&
-                           (d_tests_arg_config_tables_write(&run,
-                                                            &lines)) );
-    const bool parsed  = d_tests_arg_config_tables_parse(&lines);
-    const bool refused = ( (app != NULL)                               &&
-                           (d_tests_arg_config_tables_unread(&lines))  &&
-                           (d_tests_arg_config_tables_unwritten(&lines,
-                                                                app))  &&
-                           (d_tests_arg_config_tables_passed(&lines,
-                                                             app)) );
+                           (d_internal_config_tables_write(&run,
+                                                           &lines)) );
+    const bool parsed  = d_internal_config_tables_parse(&lines);
+    const bool refused = ( (app != NULL)                              &&
+                           (d_internal_config_tables_unread(&lines))  &&
+                           (d_internal_config_tables_unwritten(&lines,
+                                                               app))  &&
+                           (d_internal_config_tables_passed(&lines,
+                                                            app)) );
     const bool held    = ( (read)     &&
                            (write)    &&
                            (parsed)   &&
@@ -19340,7 +19338,7 @@ d_tests_arg_config_tables(void)
  * @param[in]     _error   the description of a failure.
  */
 static void
-d_tests_arg_config_outcome(
+d_internal_config_outcome(
     struct dj_arg_buffer*                 _out,
     int                                   _status,
     const struct dj_arg_config_item_list* _items,
@@ -19350,9 +19348,9 @@ d_tests_arg_config_outcome(
     // each item read
     for (size_t index = 0u; index < _items->count; ++index)
     {
-        d_tests_arg_config_item(_out,
-                                "",
-                                &_items->items[index]);
+        d_internal_config_item(_out,
+                               "",
+                               &_items->items[index]);
     }
 
     // a failure, with what described it
@@ -19379,7 +19377,7 @@ d_tests_arg_config_outcome(
  * @return whether both were read, and the same.
  */
 static bool
-d_tests_arg_config_files_same(
+d_internal_config_files_same(
     struct dj_tests_arg_files*         _scratch,
     const struct dj_arg_config_format* _format
 )
@@ -19406,14 +19404,14 @@ d_tests_arg_config_files_same(
                                &texts,
                                &error);
 
-    d_tests_arg_config_outcome(&written,
-                               plain,
-                               &items,
-                               &error);
-    d_tests_arg_config_outcome(&read,
-                               text,
-                               &texts,
-                               &error);
+    d_internal_config_outcome(&written,
+                              plain,
+                              &items,
+                              &error);
+    d_internal_config_outcome(&read,
+                              text,
+                              &texts,
+                              &error);
 
     const bool same = ( (made)               &&
                         (plain == D_ARG_OK)  &&
@@ -19442,7 +19440,7 @@ d_tests_arg_config_files_same(
  * @return whether the reads came to what they should.
  */
 static bool
-d_tests_arg_config_files_appended(
+d_internal_config_files_appended(
     struct dj_tests_arg_files*         _scratch,
     const struct dj_arg_config_format* _format
 )
@@ -19483,9 +19481,9 @@ d_tests_arg_config_files_appended(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&error);
 
-    return d_tests_arg_config_held(held,
-                                   "a UTF-8 name, then two files not there, "
-                                   "appended");
+    return d_internal_config_held(held,
+                                  "a UTF-8 name, then two files not there, "
+                                  "appended");
 }
 
 /**
@@ -19496,7 +19494,7 @@ d_tests_arg_config_files_appended(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_files_refused(
+d_internal_config_files_refused(
     const struct dj_arg_config_format* _format
 )
 {
@@ -19540,9 +19538,9 @@ d_tests_arg_config_files_refused(
           (items.count == 0u)                                           &&
           (error.length == 0u) );
 
-    return d_tests_arg_config_held(held,
-                                   "reading without a format, text, items "
-                                   "or description");
+    return d_internal_config_held(held,
+                                  "reading without a format, text, items "
+                                  "or description");
 }
 
 /*
@@ -19565,12 +19563,12 @@ d_tests_arg_config_files(void)
     d_arg_config_format_init(&format);
 
     const bool entered = d_tests_arg_files_enter(&scratch);
-    const bool read    = ( (entered)                                 &&
-                           (d_tests_arg_config_files_same(&scratch,
-                                                          &format))  &&
-                           (d_tests_arg_config_files_appended(&scratch,
-                                                              &format)) );
-    const bool refused = d_tests_arg_config_files_refused(&format);
+    const bool read    = ( (entered)                                &&
+                           (d_internal_config_files_same(&scratch,
+                                                         &format))  &&
+                           (d_internal_config_files_appended(&scratch,
+                                                             &format)) );
+    const bool refused = d_internal_config_files_refused(&format);
     const bool kept    = (!scratch.failed);
 
     d_tests_arg_files_leave(&scratch);
@@ -19599,7 +19597,7 @@ d_tests_arg_config_files(void)
  * @return 0, the bytes taken.
  */
 static size_t
-d_tests_arg_config_refusing(
+d_internal_config_refusing(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -19621,7 +19619,7 @@ d_tests_arg_config_refusing(
  * @return whether each was written, and the same.
  */
 static bool
-d_tests_arg_config_sunk(
+d_internal_config_sunk(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19673,7 +19671,7 @@ d_tests_arg_config_sunk(
  * @return whether it was appended.
  */
 static bool
-d_tests_arg_config_sinks_appended(
+d_internal_config_sinks_appended(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19699,8 +19697,8 @@ d_tests_arg_config_sinks_appended(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(after,
-                                   "a configuration appended");
+    return d_internal_config_held(after,
+                                  "a configuration appended");
 }
 
 /**
@@ -19711,7 +19709,7 @@ d_tests_arg_config_sinks_appended(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_sinks_unsent(
+d_internal_config_sinks_unsent(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19720,7 +19718,7 @@ d_tests_arg_config_sinks_unsent(
         d_arg_command_config_format(app);
     const struct dj_pack_sink                refusing =
     {
-        d_tests_arg_config_refusing,
+        d_internal_config_refusing,
         NULL
     };
     const struct dj_pack_text empty   = d_pack_text_from_cstr("");
@@ -19751,9 +19749,9 @@ d_tests_arg_config_sinks_unsent(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(refused,
-                                   "a sink that takes nothing, and modes "
-                                   "that are none");
+    return d_internal_config_held(refused,
+                                  "a sink that takes nothing, and modes "
+                                  "that are none");
 }
 
 /**
@@ -19764,7 +19762,7 @@ d_tests_arg_config_sinks_unsent(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_sinks_refused(
+d_internal_config_sinks_refused(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19809,9 +19807,9 @@ d_tests_arg_config_sinks_refused(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(refused,
-                                   "no format, command or buffer, and a "
-                                   "prefix of no data");
+    return d_internal_config_held(refused,
+                                  "no format, command or buffer, and a "
+                                  "prefix of no data");
 }
 
 /*
@@ -19864,10 +19862,10 @@ d_tests_arg_config_sinks(void)
                                                  ARGS,
                                                  sizeof(ARGS) /
                                                  sizeof(ARGS[0]));
-    const bool sunk    = d_tests_arg_config_sunk(&run);
-    const bool refused = ( (d_tests_arg_config_sinks_appended(&run))  &&
-                           (d_tests_arg_config_sinks_unsent(&run))    &&
-                           (d_tests_arg_config_sinks_refused(&run)) );
+    const bool sunk    = d_internal_config_sunk(&run);
+    const bool refused = ( (d_internal_config_sinks_appended(&run))  &&
+                           (d_internal_config_sinks_unsent(&run))    &&
+                           (d_internal_config_sinks_refused(&run)) );
     const bool held    = ( (parsed == D_ARG_OK)  &&
                            (sunk)                &&
                            (refused)             &&
@@ -19897,7 +19895,7 @@ d_tests_arg_config_sinks(void)
  * @return whether every call came to what it should.
  */
 static bool
-d_tests_arg_config_defaults_read(void)
+d_internal_config_defaults_read(void)
 {
     struct dj_arg_config_format    format = { 0 };
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
@@ -19942,9 +19940,9 @@ d_tests_arg_config_defaults_read(void)
     d_arg_buffer_release(&error);
     d_arg_config_format_release(&format);
 
-    return d_tests_arg_config_held(held,
-                                   "CLI11's reading refusing what it cannot "
-                                   "read, and reading no data as nothing");
+    return d_internal_config_held(held,
+                                  "CLI11's reading refusing what it cannot "
+                                  "read, and reading no data as nothing");
 }
 
 /**
@@ -19956,7 +19954,7 @@ d_tests_arg_config_defaults_read(void)
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_defaults_unwritten(
+d_internal_config_defaults_unwritten(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19989,9 +19987,9 @@ d_tests_arg_config_defaults_unwritten(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(refused,
-                                   "CLI11's writing without a format, a "
-                                   "command or a buffer");
+    return d_internal_config_held(refused,
+                                  "CLI11's writing without a format, a "
+                                  "command or a buffer");
 }
 
 /**
@@ -20004,7 +20002,7 @@ d_tests_arg_config_defaults_unwritten(
  * @return whether every call was refused.
  */
 static bool
-d_tests_arg_config_defaults_unmoded(
+d_internal_config_defaults_unmoded(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -20038,9 +20036,9 @@ d_tests_arg_config_defaults_unmoded(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(refused,
-                                   "CLI11's writing in a mode that is none, "
-                                   "and with a prefix of no data");
+    return d_internal_config_held(refused,
+                                  "CLI11's writing in a mode that is none, "
+                                  "and with a prefix of no data");
 }
 
 /**
@@ -20052,7 +20050,7 @@ d_tests_arg_config_defaults_unmoded(
  * @return whether it was written so.
  */
 static bool
-d_tests_arg_config_defaults_written(
+d_internal_config_defaults_written(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -20076,9 +20074,9 @@ d_tests_arg_config_defaults_written(
 
     d_arg_buffer_release(&text);
 
-    return d_tests_arg_config_held(same,
-                                   "CLI11's writing with a prefix of no "
-                                   "data");
+    return d_internal_config_held(same,
+                                  "CLI11's writing with a prefix of no "
+                                  "data");
 }
 
 /*
@@ -20115,11 +20113,11 @@ d_tests_arg_config_defaults(void)
                                                 ARGS,
                                                 sizeof(ARGS) /
                                                 sizeof(ARGS[0]));
-    const bool read   = d_tests_arg_config_defaults_read();
-    const bool wrote  = ( (parsed == D_ARG_OK)                           &&
-                          (d_tests_arg_config_defaults_unwritten(&run))  &&
-                          (d_tests_arg_config_defaults_unmoded(&run))    &&
-                          (d_tests_arg_config_defaults_written(&run)) );
+    const bool read   = d_internal_config_defaults_read();
+    const bool wrote  = ( (parsed == D_ARG_OK)                          &&
+                          (d_internal_config_defaults_unwritten(&run))  &&
+                          (d_internal_config_defaults_unmoded(&run))    &&
+                          (d_internal_config_defaults_written(&run)) );
     const bool held   = ( (read)   &&
                           (wrote)  &&
                           (!run.failed) );
@@ -20213,7 +20211,7 @@ d_tests_arg_config_stream_nulls(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_u01(
+d_internal_config_u01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20242,7 +20240,7 @@ d_tests_arg_config_u01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_u02(
+d_internal_config_u02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20271,7 +20269,7 @@ d_tests_arg_config_u02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_config_u03(
+d_internal_config_u03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -20306,17 +20304,17 @@ static const struct dj_tests_arg_file U01_FILES[] =
 static const struct dj_tests_arg_case UNBUILT_CASES[] =
 {
     { "U01",
-      d_tests_arg_config_u01,
+      d_internal_config_u01,
       { "--config", "there.cfg" },
       NULL,
       U01_FILES },
     { "U02",
-      d_tests_arg_config_u02,
+      d_internal_config_u02,
       { "--config", "gone.cfg" },
       NULL,
       NULL },
     { "U03",
-      d_tests_arg_config_u03,
+      d_internal_config_u03,
       { NULL },
       NULL,
       NULL }

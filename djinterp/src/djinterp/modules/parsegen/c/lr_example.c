@@ -117,7 +117,7 @@ struct dj_parsegen_internal_ex_pair
  * @return The storage, or NULL when the arena refused.
  */
 static void*
-d_parsegen_ex_internal_alloc(
+d_internal_alloc(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _count,
     uint32_t                        _stride
@@ -147,7 +147,7 @@ d_parsegen_ex_internal_alloc(
  * @return The entry, or NULL when the arena refused.
  */
 static void*
-d_parsegen_ex_internal_push(
+d_internal_push(
     struct dj_parsegen_internal_ex* _ex,
     struct dj_parsegen_lr_vec*      _vec
 )
@@ -157,9 +157,9 @@ d_parsegen_ex_internal_push(
     {
         const uint32_t capacity = (_vec->capacity > 0u) ? _vec->capacity * 2u
                                                         : 64u;
-        void* const    grown    = d_parsegen_ex_internal_alloc(_ex,
-                                                               capacity,
-                                                               _vec->stride);
+        void* const    grown    = d_internal_alloc(_ex,
+                                                   capacity,
+                                                   _vec->stride);
 
         // the arena refused: the search stops
         if (!grown)
@@ -198,7 +198,7 @@ d_parsegen_ex_internal_push(
  * @return The symbol, or D_PARSEGEN_LR_NONE past the end.
  */
 static uint32_t
-d_parsegen_ex_internal_rhs(
+d_internal_rhs(
     const struct dj_parsegen_tables* _t,
     uint32_t                         _p,
     uint32_t                         _at
@@ -222,7 +222,7 @@ d_parsegen_ex_internal_rhs(
  * @return 1 if it does; 0 otherwise.
  */
 static int
-d_parsegen_ex_internal_nullable(
+d_internal_nullable(
     const struct dj_parsegen_tables* _t,
     uint32_t                         _symbol
 )
@@ -241,7 +241,7 @@ d_parsegen_ex_internal_nullable(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_shortest(
+d_internal_shortest(
     struct dj_parsegen_internal_ex* _ex
 )
 {
@@ -249,13 +249,13 @@ d_parsegen_ex_internal_shortest(
     int changed = 1;
 
     _ex->min_length     =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->symbol_count,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->symbol_count,
+                                    4u);
     _ex->min_production =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->symbol_count,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->symbol_count,
+                                    4u);
 
     if ( (!_ex->min_length) ||
          (!_ex->min_production) )
@@ -287,9 +287,9 @@ d_parsegen_ex_internal_shortest(
                                                    p);
                  at++)
             {
-                total += _ex->min_length[d_parsegen_ex_internal_rhs(t,
-                                                                    p,
-                                                                    at)];
+                total += _ex->min_length[d_internal_rhs(t,
+                                                        p,
+                                                        at)];
                 total  = (total > D_INTERNAL_EX_INFINITE)
                          ? D_INTERNAL_EX_INFINITE : total;
             }
@@ -318,7 +318,7 @@ d_parsegen_ex_internal_shortest(
  * @return The length of the string, or D_INTERNAL_EX_INFINITE.
  */
 static uint32_t
-d_parsegen_ex_internal_lead_one(
+d_internal_lead_one(
     const struct dj_parsegen_internal_ex* _ex,
     uint32_t                              _p,
     uint32_t*                             _position
@@ -333,9 +333,9 @@ d_parsegen_ex_internal_lead_one(
     // each place the lead could stand in the production
     for (uint32_t at = 0u; at < length; at++)
     {
-        const uint32_t symbol = d_parsegen_ex_internal_rhs(t,
-                                                           _p,
-                                                           at);
+        const uint32_t symbol = d_internal_rhs(t,
+                                               _p,
+                                               at);
         uint32_t       total  = (symbol == _ex->token)
                                 ? 1u
                                 : ( (symbol >= t->terminal_count)
@@ -348,9 +348,9 @@ d_parsegen_ex_internal_lead_one(
                (total < D_INTERNAL_EX_INFINITE) );
              rest++)
         {
-            total += _ex->min_length[d_parsegen_ex_internal_rhs(t,
-                                                                _p,
-                                                                rest)];
+            total += _ex->min_length[d_internal_rhs(t,
+                                                    _p,
+                                                    rest)];
         }
 
         // the shortest so far is kept, with where its lead stands
@@ -361,8 +361,8 @@ d_parsegen_ex_internal_lead_one(
         }
 
         // only a symbol that derives nothing may come before the lead
-        if (!d_parsegen_ex_internal_nullable(t,
-                                             symbol))
+        if (!d_internal_nullable(t,
+                                 symbol))
         {
             break;
         }
@@ -379,7 +379,7 @@ d_parsegen_ex_internal_lead_one(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_leading(
+d_internal_leading(
     struct dj_parsegen_internal_ex* _ex
 )
 {
@@ -387,17 +387,17 @@ d_parsegen_ex_internal_leading(
     int changed = 1;
 
     _ex->lead_length     =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->symbol_count,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->symbol_count,
+                                    4u);
     _ex->lead_production =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->symbol_count,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->symbol_count,
+                                    4u);
     _ex->lead_position   =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->symbol_count,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->symbol_count,
+                                    4u);
 
     if ( (!_ex->lead_length)      ||
          (!_ex->lead_production)  ||
@@ -421,10 +421,9 @@ d_parsegen_ex_internal_leading(
         for (uint32_t p = 0u; p < t->production_count; p++)
         {
             uint32_t       position = 0u;
-            const uint32_t total    =
-                d_parsegen_ex_internal_lead_one(_ex,
-                                                p,
-                                                &position);
+            const uint32_t total    = d_internal_lead_one(_ex,
+                                                          p,
+                                                          &position);
 
             // a shorter one replaces the one known
             if (total < _ex->lead_length[t->production_lhs[p]])
@@ -448,16 +447,16 @@ d_parsegen_ex_internal_leading(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_items(
+d_internal_items(
     struct dj_parsegen_internal_ex* _ex
 )
 {
     const struct dj_parsegen_tables* const t = _ex->t;
 
     _ex->item_base =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                t->production_count + 1u,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    t->production_count + 1u,
+                                    4u);
 
     if (!_ex->item_base)
     {
@@ -473,9 +472,9 @@ d_parsegen_ex_internal_items(
     }
 
     _ex->items           = _ex->item_base[t->production_count];
-    _ex->item_production = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                   _ex->items,
-                                                                   4u);
+    _ex->item_production = (uint32_t*)d_internal_alloc(_ex,
+                                                       _ex->items,
+                                                       4u);
 
     if (!_ex->item_production)
     {
@@ -502,7 +501,7 @@ d_parsegen_ex_internal_items(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_first(
+d_internal_first(
     struct dj_parsegen_internal_ex* _ex
 )
 {
@@ -512,18 +511,18 @@ d_parsegen_ex_internal_first(
     int                                    changed      = 1;
 
     _ex->first            =
-        (struct dj_parsegen_termset*)d_parsegen_ex_internal_alloc(
+        (struct dj_parsegen_termset*)d_internal_alloc(
             _ex,
             nonterminals,
             (uint32_t)sizeof(struct dj_parsegen_termset));
     _ex->first_production =
-        (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                nonterminals + 1u,
-                                                4u);
+        (uint32_t*)d_internal_alloc(_ex,
+                                    nonterminals + 1u,
+                                    4u);
 
     if ( (!_ex->first)             ||
          (!_ex->first_production)  ||
-         (d_parsegen_ex_internal_items(_ex) != 0) )
+         (d_internal_items(_ex) != 0) )
     {
         return -1;
     }
@@ -564,9 +563,9 @@ d_parsegen_ex_internal_first(
                                                    p);
                  at++)
             {
-                const uint32_t s = d_parsegen_ex_internal_rhs(t,
-                                                              p,
-                                                              at);
+                const uint32_t s = d_internal_rhs(t,
+                                                  p,
+                                                  at);
 
                 changed |= (s < t->terminal_count)
                            ? d_parsegen_termset_add(out,
@@ -576,8 +575,8 @@ d_parsegen_ex_internal_first(
                                  &_ex->first[s - t->terminal_count]);
 
                 // a symbol that cannot be empty ends the right side's FIRST
-                if (!d_parsegen_ex_internal_nullable(t,
-                                                     s))
+                if (!d_internal_nullable(t,
+                                         s))
                 {
                     break;
                 }
@@ -639,7 +638,7 @@ struct dj_parsegen_internal_ex_prefix
  * @return 1 if it was new; 0 if it was there; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_insert(
+d_internal_insert(
     struct dj_parsegen_internal_ex*     _ex,
     struct dj_parsegen_internal_ex_set* _set,
     uint64_t                            _key
@@ -652,9 +651,9 @@ d_parsegen_ex_internal_insert(
 
         grown.capacity = (_set->capacity > 0u) ? _set->capacity * 2u : 1024u;
         grown.count    = 0u;
-        grown.keys     = (uint64_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 grown.capacity,
-                                                                 8u);
+        grown.keys     = (uint64_t*)d_internal_alloc(_ex,
+                                                     grown.capacity,
+                                                     8u);
 
         if (!grown.keys)
         {
@@ -670,9 +669,9 @@ d_parsegen_ex_internal_insert(
         {
             if (_set->keys[at] != ~(uint64_t)0u)
             {
-                (void)d_parsegen_ex_internal_insert(_ex,
-                                                    &grown,
-                                                    _set->keys[at]);
+                (void)d_internal_insert(_ex,
+                                        &grown,
+                                        _set->keys[at]);
             }
         }
 
@@ -709,7 +708,7 @@ d_parsegen_ex_internal_insert(
  * @return The state, or D_PARSEGEN_LR_NONE.
  */
 static uint32_t
-d_parsegen_ex_internal_shift(
+d_internal_shift(
     const struct dj_parsegen_tables* _t,
     uint32_t                         _state,
     uint32_t                         _symbol
@@ -755,7 +754,7 @@ d_parsegen_ex_internal_shift(
  * after the production itself.
  */
 static uint32_t
-d_parsegen_ex_internal_follows(
+d_internal_follows(
     const struct dj_parsegen_internal_ex* _ex,
     uint32_t                              _item,
     uint32_t                              _flag
@@ -770,9 +769,9 @@ d_parsegen_ex_internal_follows(
     // each symbol after the item's next one
     for (uint32_t at = _item - _ex->item_base[p] + 1u; at < len; at++)
     {
-        const uint32_t s = d_parsegen_ex_internal_rhs(t,
-                                                      p,
-                                                      at);
+        const uint32_t s = d_internal_rhs(t,
+                                          p,
+                                          at);
 
         // the token itself follows
         if (s == _ex->token)
@@ -789,8 +788,8 @@ d_parsegen_ex_internal_follows(
         }
 
         // a symbol that cannot be empty ends the search
-        if (!d_parsegen_ex_internal_nullable(t,
-                                             s))
+        if (!d_internal_nullable(t,
+                                 s))
         {
             return 0u;
         }
@@ -812,7 +811,7 @@ d_parsegen_ex_internal_follows(
  * @return 0 on success; -1 when the arena refused or the budget is spent.
  */
 static int
-d_parsegen_ex_internal_visit(
+d_internal_visit(
     struct dj_parsegen_internal_ex*     _ex,
     struct dj_parsegen_lr_vec*          _nodes,
     struct dj_parsegen_internal_ex_set* _seen,
@@ -824,9 +823,9 @@ d_parsegen_ex_internal_visit(
 {
     const uint64_t key   = ((uint64_t)_place * (uint64_t)_ex->items + _item) *
                            2u + _flag;
-    const int      fresh = d_parsegen_ex_internal_insert(_ex,
-                                                         _seen,
-                                                         key);
+    const int      fresh = d_internal_insert(_ex,
+                                             _seen,
+                                             key);
 
     // a node seen before is not made again
     if (fresh <= 0)
@@ -842,8 +841,8 @@ d_parsegen_ex_internal_visit(
 
     struct dj_parsegen_internal_ex_node* const node =
         (struct dj_parsegen_internal_ex_node*)
-        d_parsegen_ex_internal_push(_ex,
-                                    _nodes);
+        d_internal_push(_ex,
+                        _nodes);
 
     if (!node)
     {
@@ -869,7 +868,7 @@ d_parsegen_ex_internal_visit(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_step(
+d_internal_step(
     struct dj_parsegen_internal_ex*     _ex,
     struct dj_parsegen_lr_vec*          _nodes,
     struct dj_parsegen_internal_ex_set* _seen,
@@ -882,9 +881,9 @@ d_parsegen_ex_internal_step(
     const uint32_t                            p    =
         _ex->item_production[node.item];
     const uint32_t                            next =
-        d_parsegen_ex_internal_rhs(t,
-                                   p,
-                                   node.item - _ex->item_base[p]);
+        d_internal_rhs(t,
+                       p,
+                       node.item - _ex->item_base[p]);
 
     // a complete item moves nowhere
     if (next == D_PARSEGEN_LR_NONE)
@@ -892,19 +891,19 @@ d_parsegen_ex_internal_step(
         return 0;
     }
 
-    const uint32_t to = d_parsegen_ex_internal_shift(t,
-                                                     node.place,
-                                                     next);
+    const uint32_t to = d_internal_shift(t,
+                                         node.place,
+                                         next);
 
     // the next symbol shifted, where the state has a move on it
     if ( (to != D_PARSEGEN_LR_NONE)                    &&
-         (d_parsegen_ex_internal_visit(_ex,
-                                       _nodes,
-                                       _seen,
-                                       to,
-                                       node.item + 1u,
-                                       node.flag,
-                                       _at) < 0)       )
+         (d_internal_visit(_ex,
+                           _nodes,
+                           _seen,
+                           to,
+                           node.item + 1u,
+                           node.flag,
+                           _at) < 0)       )
     {
         return -1;
     }
@@ -915,22 +914,22 @@ d_parsegen_ex_internal_step(
         return 0;
     }
 
-    const uint32_t flag = d_parsegen_ex_internal_follows(_ex,
-                                                         node.item,
-                                                         node.flag);
+    const uint32_t flag = d_internal_follows(_ex,
+                                             node.item,
+                                             node.flag);
 
     // each of the nonterminal's productions, its dot at the start
     for (uint32_t q = _ex->first_production[next - t->terminal_count];
          q < _ex->first_production[next - t->terminal_count + 1u];
          q++)
     {
-        if (d_parsegen_ex_internal_visit(_ex,
-                                         _nodes,
-                                         _seen,
-                                         node.place,
-                                         _ex->item_base[q],
-                                         flag,
-                                         _at) < 0)
+        if (d_internal_visit(_ex,
+                             _nodes,
+                             _seen,
+                             node.place,
+                             _ex->item_base[q],
+                             flag,
+                             _at) < 0)
         {
             return -1;
         }
@@ -950,7 +949,7 @@ d_parsegen_ex_internal_step(
  * @return 1 if a path was found; 0 if not; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_forward(
+d_internal_forward(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _state,
     uint32_t                        _item,
@@ -969,7 +968,7 @@ d_parsegen_ex_internal_forward(
     // a node per start, at its start state's place
     for (uint32_t k = 0u; k < t->start_count; k++)
     {
-        if (d_parsegen_ex_internal_visit(
+        if (d_internal_visit(
                 _ex,
                 _nodes,
                 &seen,
@@ -995,8 +994,8 @@ d_parsegen_ex_internal_forward(
             // the goal goes last, so the caller finds it there
             struct dj_parsegen_internal_ex_node* const last =
                 (struct dj_parsegen_internal_ex_node*)
-                d_parsegen_ex_internal_push(_ex,
-                                            _nodes);
+                d_internal_push(_ex,
+                                _nodes);
 
             // the goal's node, kept
             if (!last)
@@ -1009,10 +1008,10 @@ d_parsegen_ex_internal_forward(
             return 1;
         }
 
-        if (d_parsegen_ex_internal_step(_ex,
-                                        _nodes,
-                                        &seen,
-                                        at) != 0)
+        if (d_internal_step(_ex,
+                            _nodes,
+                            &seen,
+                            at) != 0)
         {
             return -1;
         }
@@ -1031,7 +1030,7 @@ d_parsegen_ex_internal_forward(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_closure(
+d_internal_closure(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _state,
     struct dj_parsegen_termset*     _set,
@@ -1058,8 +1057,8 @@ d_parsegen_ex_internal_closure(
         const uint32_t  item = _ex->item_base[t->kernels[at].production] +
                                t->kernels[at].dot;
         uint32_t* const slot = (uint32_t*)
-            d_parsegen_ex_internal_push(_ex,
-                                        _list);
+            d_internal_push(_ex,
+                            _list);
 
         if (!slot)
         {
@@ -1076,10 +1075,9 @@ d_parsegen_ex_internal_closure(
     {
         const uint32_t item = ((const uint32_t*)_list->data)[at];
         const uint32_t p    = _ex->item_production[item];
-        const uint32_t next =
-            d_parsegen_ex_internal_rhs(t,
-                                       p,
-                                       item - _ex->item_base[p]);
+        const uint32_t next = d_internal_rhs(t,
+                                             p,
+                                             item - _ex->item_base[p]);
 
         // a complete item or a terminal adds nothing
         if ( (next == D_PARSEGEN_LR_NONE) ||
@@ -1099,8 +1097,8 @@ d_parsegen_ex_internal_closure(
                 continue;
             }
 
-            uint32_t* slot = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                                    _list);
+            uint32_t* slot = (uint32_t*)d_internal_push(_ex,
+                                                        _list);
 
             if (!slot)
             {
@@ -1124,7 +1122,7 @@ d_parsegen_ex_internal_closure(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_prefix(
+d_internal_prefix(
     struct dj_parsegen_internal_ex*        _ex,
     const struct dj_parsegen_lr_vec*       _nodes,
     struct dj_parsegen_internal_ex_prefix* _prefix,
@@ -1143,25 +1141,25 @@ d_parsegen_ex_internal_prefix(
         length++;
     }
 
-    uint32_t* const path = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                   length,
-                                                                   4u);
+    uint32_t* const path = (uint32_t*)d_internal_alloc(_ex,
+                                                       length,
+                                                       4u);
 
-    _prefix->state     = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length + 1u,
-                                                                 4u);
-    _prefix->symbol    = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
-    _chain->production = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
-    _chain->position   = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
-    _chain->dot        = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
+    _prefix->state     = (uint32_t*)d_internal_alloc(_ex,
+                                                     length + 1u,
+                                                     4u);
+    _prefix->symbol    = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
+    _chain->production = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
+    _chain->position   = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
+    _chain->dot        = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
 
     if ( (!path)                ||
          (!_prefix->state)      ||
@@ -1201,9 +1199,9 @@ d_parsegen_ex_internal_prefix(
              (_ex->item_production[b->item] == p)               )
         {
             _prefix->symbol[_prefix->depth]  =
-                d_parsegen_ex_internal_rhs(_ex->t,
-                                           p,
-                                           a->item - _ex->item_base[p]);
+                d_internal_rhs(_ex->t,
+                               p,
+                               a->item - _ex->item_base[p]);
             _prefix->state[++_prefix->depth] = b->place;
 
             continue;
@@ -1233,7 +1231,7 @@ d_parsegen_ex_internal_prefix(
  * @return 1 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_unwind(
+d_internal_unwind(
     struct dj_parsegen_internal_ex*       _ex,
     const struct dj_parsegen_lr_vec*      _nodes,
     uint32_t                              _goal,
@@ -1250,15 +1248,15 @@ d_parsegen_ex_internal_unwind(
         length++;
     }
 
-    _chain->production = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
-    _chain->position   = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
-    _chain->dot        = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                 length,
-                                                                 4u);
+    _chain->production = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
+    _chain->position   = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
+    _chain->dot        = (uint32_t*)d_internal_alloc(_ex,
+                                                     length,
+                                                     4u);
 
     if ( (!_chain->production)  ||
          (!_chain->position)    ||
@@ -1316,7 +1314,7 @@ d_parsegen_ex_internal_unwind(
  * @return 0 on success; -1 when the arena refused or the budget is spent.
  */
 static int
-d_parsegen_ex_internal_backward_step(
+d_internal_backward_step(
     struct dj_parsegen_internal_ex*              _ex,
     const struct dj_parsegen_internal_ex_prefix* _prefix,
     const struct dj_parsegen_termset*            _sets,
@@ -1339,21 +1337,20 @@ d_parsegen_ex_internal_backward_step(
         const uint32_t k = node.place;
 
         // back one state, if the prefix has the symbol there and the item
-        if ( (k > 0u)                                &&
-             (_prefix->symbol[k - 1u] ==
-              d_parsegen_ex_internal_rhs(_ex->t,
-                                         p,
-                                         dot - 1u))  &&
+        if ( (k > 0u)                                               &&
+             (_prefix->symbol[k - 1u] == d_internal_rhs(_ex->t,
+                                                        p,
+                                                        dot - 1u))  &&
              (d_parsegen_termset_test(&_sets[k - 1u],
                                       node.item - 1u)) )
         {
-            return d_parsegen_ex_internal_visit(_ex,
-                                                _nodes,
-                                                _seen,
-                                                k - 1u,
-                                                node.item - 1u,
-                                                node.flag,
-                                                _at);
+            return d_internal_visit(_ex,
+                                    _nodes,
+                                    _seen,
+                                    k - 1u,
+                                    node.item - 1u,
+                                    node.flag,
+                                    _at);
         }
 
         return 0;
@@ -1371,23 +1368,23 @@ d_parsegen_ex_internal_backward_step(
         uint32_t       flag   = 0u;
 
         // only items that have the left-hand side after their dot
-        if (d_parsegen_ex_internal_rhs(_ex->t,
-                                       q,
-                                       parent - _ex->item_base[q]) != lhs)
+        if (d_internal_rhs(_ex->t,
+                           q,
+                           parent - _ex->item_base[q]) != lhs)
         {
             continue;
         }
 
         // the terminal must still follow: here, or later, or nowhere
         if ( (node.flag != 0u)                        &&
-             (!d_parsegen_ex_internal_follows(_ex,
-                                              parent,
-                                              0u))    )
+             (!d_internal_follows(_ex,
+                                  parent,
+                                  0u))    )
         {
             // the terminal must still follow: here, or later, or nowhere
-            if (!d_parsegen_ex_internal_follows(_ex,
-                                                parent,
-                                                1u))
+            if (!d_internal_follows(_ex,
+                                    parent,
+                                    1u))
             {
                 continue;
             }
@@ -1396,13 +1393,13 @@ d_parsegen_ex_internal_backward_step(
         }
 
         // the item before, as a node
-        if (d_parsegen_ex_internal_visit(_ex,
-                                         _nodes,
-                                         _seen,
-                                         node.place,
-                                         parent,
-                                         flag,
-                                         _at) < 0)
+        if (d_internal_visit(_ex,
+                             _nodes,
+                             _seen,
+                             node.place,
+                             parent,
+                             flag,
+                             _at) < 0)
         {
             return -1;
         }
@@ -1426,7 +1423,7 @@ d_parsegen_ex_internal_backward_step(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_backward_seed(
+d_internal_backward_seed(
     struct dj_parsegen_internal_ex*     _ex,
     const struct dj_parsegen_lr_vec*    _list,
     uint32_t                            _depth,
@@ -1444,10 +1441,9 @@ d_parsegen_ex_internal_backward_seed(
     {
         const uint32_t item = ((const uint32_t*)_list->data)[i];
         const uint32_t p    = _ex->item_production[item];
-        const uint32_t next =
-            d_parsegen_ex_internal_rhs(t,
-                                       p,
-                                       item - _ex->item_base[p]);
+        const uint32_t next = d_internal_rhs(t,
+                                             p,
+                                             item - _ex->item_base[p]);
         const int      want =
             (_second == D_PARSEGEN_LR_NONE)
             ? (next == _ex->token)
@@ -1456,13 +1452,13 @@ d_parsegen_ex_internal_backward_seed(
 
         // an item that takes the second action seeds the search
         if ( (want)                                                     &&
-             (d_parsegen_ex_internal_visit(_ex,
-                                           _nodes,
-                                           _seen,
-                                           _depth,
-                                           item,
-                                           flag,
-                                           D_PARSEGEN_LR_NONE) < 0)     )
+             (d_internal_visit(_ex,
+                               _nodes,
+                               _seen,
+                               _depth,
+                               item,
+                               flag,
+                               D_PARSEGEN_LR_NONE) < 0)     )
         {
             return -1;
         }
@@ -1483,7 +1479,7 @@ d_parsegen_ex_internal_backward_seed(
  * @return 1 if a chain was found; 0 if not; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_backward(
+d_internal_backward(
     struct dj_parsegen_internal_ex*              _ex,
     const struct dj_parsegen_internal_ex_prefix* _prefix,
     uint32_t                                     _second,
@@ -1495,12 +1491,12 @@ d_parsegen_ex_internal_backward(
     struct dj_parsegen_internal_ex_set     seen  = {0};
     struct dj_parsegen_lr_vec              nodes = {0};
     struct dj_parsegen_termset* const      sets  =
-        (struct dj_parsegen_termset*)d_parsegen_ex_internal_alloc(
+        (struct dj_parsegen_termset*)d_internal_alloc(
             _ex,
             depth + 1u,
             (uint32_t)sizeof(struct dj_parsegen_termset));
     struct dj_parsegen_lr_vec* const       lists =
-        (struct dj_parsegen_lr_vec*)d_parsegen_ex_internal_alloc(
+        (struct dj_parsegen_lr_vec*)d_internal_alloc(
             _ex,
             depth + 1u,
             (uint32_t)sizeof(struct dj_parsegen_lr_vec));
@@ -1522,21 +1518,21 @@ d_parsegen_ex_internal_backward(
     // each state of the prefix, as its closure and as a list
     for (uint32_t k = 0u; k <= depth; k++)
     {
-        if (d_parsegen_ex_internal_closure(_ex,
-                                           _prefix->state[k],
-                                           &sets[k],
-                                           &lists[k]) != 0)
+        if (d_internal_closure(_ex,
+                               _prefix->state[k],
+                               &sets[k],
+                               &lists[k]) != 0)
         {
             return -1;
         }
     }
 
-    if (d_parsegen_ex_internal_backward_seed(_ex,
-                                             &lists[depth],
-                                             depth,
-                                             _second,
-                                             &nodes,
-                                             &seen) != 0)
+    if (d_internal_backward_seed(_ex,
+                                 &lists[depth],
+                                 depth,
+                                 _second,
+                                 &nodes,
+                                 &seen) != 0)
     {
         return -1;
     }
@@ -1556,20 +1552,20 @@ d_parsegen_ex_internal_backward(
              ( (node.flag == 0u) ||
                (_ex->token == D_PARSEGEN_LR_END) ) )
         {
-            return d_parsegen_ex_internal_unwind(_ex,
-                                                 &nodes,
-                                                 at,
-                                                 _chain);
+            return d_internal_unwind(_ex,
+                                     &nodes,
+                                     at,
+                                     _chain);
         }
 
         // each node's step back
-        if (d_parsegen_ex_internal_backward_step(_ex,
-                                                 _prefix,
-                                                 sets,
-                                                 lists,
-                                                 &nodes,
-                                                 &seen,
-                                                 at) != 0)
+        if (d_internal_backward_step(_ex,
+                                     _prefix,
+                                     sets,
+                                     lists,
+                                     &nodes,
+                                     &seen,
+                                     at) != 0)
         {
             return -1;
         }
@@ -1587,7 +1583,7 @@ d_parsegen_ex_internal_backward(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_reserve(
+d_internal_reserve(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _node,
     uint32_t                        _production
@@ -1602,8 +1598,8 @@ d_parsegen_ex_internal_reserve(
     {
         struct dj_parsegen_derivation* const child =
             (struct dj_parsegen_derivation*)
-            d_parsegen_ex_internal_push(_ex,
-                                        &_ex->nodes);
+            d_internal_push(_ex,
+                            &_ex->nodes);
 
         // an arena that refused stops the search
         if (!child)
@@ -1611,9 +1607,9 @@ d_parsegen_ex_internal_reserve(
             return -1;
         }
 
-        child->symbol     = d_parsegen_ex_internal_rhs(_ex->t,
-                                                       _production,
-                                                       at);
+        child->symbol     = d_internal_rhs(_ex->t,
+                                           _production,
+                                           at);
         child->production = D_PARSEGEN_LR_NONE;
     }
 
@@ -1640,7 +1636,7 @@ d_parsegen_ex_internal_reserve(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_expand(
+d_internal_expand(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _node,
     int                             _lead
@@ -1659,9 +1655,9 @@ d_parsegen_ex_internal_expand(
     }
 
     // its children, by the production chosen
-    if (d_parsegen_ex_internal_reserve(_ex,
-                                       _node,
-                                       production) != 0)
+    if (d_internal_reserve(_ex,
+                           _node,
+                           production) != 0)
     {
         return -1;
     }
@@ -1674,13 +1670,13 @@ d_parsegen_ex_internal_expand(
     {
         const int lead = ( (_lead)                             &&
                            (at == _ex->lead_position[symbol])  &&
-                           (d_parsegen_ex_internal_rhs(_ex->t,
-                                                       production,
-                                                       at) != _ex->token) );
+                           (d_internal_rhs(_ex->t,
+                                           production,
+                                           at) != _ex->token) );
 
-        if (d_parsegen_ex_internal_expand(_ex,
-                                          node.first_child + at,
-                                          lead) != 0)
+        if (d_internal_expand(_ex,
+                              node.first_child + at,
+                              lead) != 0)
         {
             return -1;
         }
@@ -1702,7 +1698,7 @@ d_parsegen_ex_internal_expand(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_suffix(
+d_internal_suffix(
     struct dj_parsegen_internal_ex* _ex,
     const uint32_t*                 _slots,
     uint32_t                        _count,
@@ -1733,9 +1729,9 @@ d_parsegen_ex_internal_suffix(
             _owe = 0;
         }
 
-        if (d_parsegen_ex_internal_expand(_ex,
-                                          _slots[at],
-                                          lead) != 0)
+        if (d_internal_expand(_ex,
+                              _slots[at],
+                              lead) != 0)
         {
             return -1;
         }
@@ -1754,7 +1750,7 @@ d_parsegen_ex_internal_suffix(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_order_suffix(
+d_internal_order_suffix(
     struct dj_parsegen_internal_ex*             _ex,
     const struct dj_parsegen_internal_ex_chain* _chain,
     int                                         _owe
@@ -1762,9 +1758,9 @@ d_parsegen_ex_internal_order_suffix(
 {
     const uint32_t        pairs = _ex->scratch.count / 2u;
     const uint32_t* const stack = (const uint32_t*)_ex->scratch.data;
-    uint32_t* const       order = (uint32_t*)d_parsegen_ex_internal_alloc(_ex,
-                                                                          pairs,
-                                                                          4u);
+    uint32_t* const       order = (uint32_t*)d_internal_alloc(_ex,
+                                                              pairs,
+                                                              4u);
     uint32_t              count = 0u;
 
     if (!order)
@@ -1786,10 +1782,10 @@ d_parsegen_ex_internal_order_suffix(
         }
     }
 
-    return d_parsegen_ex_internal_suffix(_ex,
-                                         order,
-                                         count,
-                                         _owe);
+    return d_internal_suffix(_ex,
+                             order,
+                             count,
+                             _owe);
 }
 
 /**
@@ -1805,7 +1801,7 @@ d_parsegen_ex_internal_order_suffix(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_tree(
+d_internal_tree(
     struct dj_parsegen_internal_ex*             _ex,
     const struct dj_parsegen_internal_ex_chain* _chain,
     int                                         _shift,
@@ -1813,8 +1809,8 @@ d_parsegen_ex_internal_tree(
 )
 {
     struct dj_parsegen_derivation* root = (struct dj_parsegen_derivation*)
-        d_parsegen_ex_internal_push(_ex,
-                                    &_ex->nodes);
+        d_internal_push(_ex,
+                        &_ex->nodes);
     uint32_t node = _ex->nodes.count - 1u;
 
     // an arena that refused stops the search
@@ -1834,9 +1830,9 @@ d_parsegen_ex_internal_tree(
         const uint32_t dot   = _chain->dot[level];
         const int      inner = (level + 1u == _chain->levels);
 
-        if (d_parsegen_ex_internal_reserve(_ex,
-                                           node,
-                                           p) != 0)
+        if (d_internal_reserve(_ex,
+                               node,
+                               p) != 0)
         {
             return -1;
         }
@@ -1849,9 +1845,9 @@ d_parsegen_ex_internal_tree(
         {
             // the children before the dot are expanded now
             if ( (c < dot) &&
-                 (d_parsegen_ex_internal_expand(_ex,
-                                                at.first_child + c,
-                                                0) != 0) )
+                 (d_internal_expand(_ex,
+                                    at.first_child + c,
+                                    0) != 0) )
             {
                 return -1;
             }
@@ -1868,8 +1864,8 @@ d_parsegen_ex_internal_tree(
 
             // each suffix slot is stacked with its level
             uint32_t* slot =
-                (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                       &_ex->scratch);
+                (uint32_t*)d_internal_push(_ex,
+                                           &_ex->scratch);
 
             // an arena that refused stops the search
             if (!slot)
@@ -1878,8 +1874,8 @@ d_parsegen_ex_internal_tree(
             }
 
             *slot = level;
-            slot  = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                           &_ex->scratch);
+            slot  = (uint32_t*)d_internal_push(_ex,
+                                               &_ex->scratch);
 
             // an arena that refused stops the search
             if (!slot)
@@ -1895,9 +1891,9 @@ d_parsegen_ex_internal_tree(
 
     // the levels' suffixes were gathered outermost first; the string has
     // the innermost first, so they are reordered level by level
-    return d_parsegen_ex_internal_order_suffix(_ex,
-                                               _chain,
-                                               !_shift);
+    return d_internal_order_suffix(_ex,
+                                   _chain,
+                                   !_shift);
 }
 
 /**
@@ -1908,15 +1904,15 @@ d_parsegen_ex_internal_tree(
  * @return Its index, or D_PARSEGEN_LR_NONE when the arena refused.
  */
 static uint32_t
-d_parsegen_ex_internal_leaf(
+d_internal_leaf(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _symbol
 )
 {
     struct dj_parsegen_internal_ex_tree* const tree =
         (struct dj_parsegen_internal_ex_tree*)
-        d_parsegen_ex_internal_push(_ex,
-                                    &_ex->trees);
+        d_internal_push(_ex,
+                        &_ex->trees);
 
     // an arena that refused stops the search
     if (!tree)
@@ -1940,7 +1936,7 @@ d_parsegen_ex_internal_leaf(
  * @return The cell, or D_PARSEGEN_LR_NONE when the arena refused.
  */
 static uint32_t
-d_parsegen_ex_internal_cell(
+d_internal_cell(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _parent,
     uint32_t                        _state,
@@ -1949,8 +1945,8 @@ d_parsegen_ex_internal_cell(
 {
     struct dj_parsegen_internal_ex_entry* const entry =
         (struct dj_parsegen_internal_ex_entry*)
-        d_parsegen_ex_internal_push(_ex,
-                                    &_ex->entries);
+        d_internal_push(_ex,
+                        &_ex->entries);
 
     // an arena that refused stops the search
     if (!entry)
@@ -1982,7 +1978,7 @@ d_parsegen_ex_internal_cell(
  * @return The cell.
  */
 static struct dj_parsegen_internal_ex_entry
-d_parsegen_ex_internal_at(
+d_internal_at(
     const struct dj_parsegen_internal_ex* _ex,
     uint32_t                              _cell
 )
@@ -2001,20 +1997,19 @@ d_parsegen_ex_internal_at(
  * @return The new top, or D_PARSEGEN_LR_NONE when the state has no move on it.
  */
 static uint32_t
-d_parsegen_ex_internal_push_symbol(
+d_internal_push_symbol(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _top,
     uint32_t                        _symbol
 )
 {
-    const uint32_t to   =
-        d_parsegen_ex_internal_shift(_ex->t,
-                                     d_parsegen_ex_internal_at(_ex,
-                                                               _top).state,
-                                     _symbol);
+    const uint32_t to   = d_internal_shift(_ex->t,
+                                           d_internal_at(_ex,
+                                                         _top).state,
+                                           _symbol);
     const uint32_t tree = (to != D_PARSEGEN_LR_NONE)
-                          ? d_parsegen_ex_internal_leaf(_ex,
-                                                        _symbol)
+                          ? d_internal_leaf(_ex,
+                                            _symbol)
                           : D_PARSEGEN_LR_NONE;
 
     // a symbol with no derivation cannot be pushed
@@ -2023,10 +2018,10 @@ d_parsegen_ex_internal_push_symbol(
         return D_PARSEGEN_LR_NONE;
     }
 
-    return d_parsegen_ex_internal_cell(_ex,
-                                       _top,
-                                       to,
-                                       tree);
+    return d_internal_cell(_ex,
+                           _top,
+                           to,
+                           tree);
 }
 
 /**
@@ -2041,7 +2036,7 @@ d_parsegen_ex_internal_push_symbol(
  *         is no goto, or the arena refused.
  */
 static uint32_t
-d_parsegen_ex_internal_reduce(
+d_internal_reduce(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _top,
     uint32_t                        _production
@@ -2052,8 +2047,8 @@ d_parsegen_ex_internal_reduce(
     uint32_t       below  = _top;
 
     // a stack too shallow cannot reduce
-    if (d_parsegen_ex_internal_at(_ex,
-                                  _top).depth < length)
+    if (d_internal_at(_ex,
+                      _top).depth < length)
     {
         return D_PARSEGEN_LR_NONE;
     }
@@ -2064,8 +2059,8 @@ d_parsegen_ex_internal_reduce(
     for (uint32_t at = 0u; at < length; at++)
     {
         // an arena that refused stops the search
-        if (!d_parsegen_ex_internal_push(_ex,
-                                         &_ex->kids))
+        if (!d_internal_push(_ex,
+                             &_ex->kids))
         {
             return D_PARSEGEN_LR_NONE;
         }
@@ -2075,22 +2070,22 @@ d_parsegen_ex_internal_reduce(
     for (uint32_t at = length; at > 0u; at--)
     {
         ((uint32_t*)_ex->kids.data)[first + at - 1u] =
-            d_parsegen_ex_internal_at(_ex,
-                                      below).tree;
-        below = d_parsegen_ex_internal_at(_ex,
-                                          below).parent;
+            d_internal_at(_ex,
+                          below).tree;
+        below = d_internal_at(_ex,
+                              below).parent;
     }
 
     const uint32_t to =
         d_parsegen_tables_goto(_ex->t,
-                               d_parsegen_ex_internal_at(_ex,
-                                                         below).state,
+                               d_internal_at(_ex,
+                                             below).state,
                                _ex->t->production_lhs[_production]);
     struct dj_parsegen_internal_ex_tree* const tree =
         (to != D_PARSEGEN_LR_NONE)
         ? (struct dj_parsegen_internal_ex_tree*)
-          d_parsegen_ex_internal_push(_ex,
-                                      &_ex->trees)
+          d_internal_push(_ex,
+                          &_ex->trees)
         : NULL;
 
     // an arena that refused stops the search
@@ -2104,10 +2099,10 @@ d_parsegen_ex_internal_reduce(
     tree->first      = first;
     tree->count      = length;
 
-    return d_parsegen_ex_internal_cell(_ex,
-                                       below,
-                                       to,
-                                       _ex->trees.count - 1u);
+    return d_internal_cell(_ex,
+                           below,
+                           to,
+                           _ex->trees.count - 1u);
 }
 
 /**
@@ -2120,7 +2115,7 @@ d_parsegen_ex_internal_reduce(
  * @return 1 if an earlier one does; 0 otherwise.
  */
 static int
-d_parsegen_ex_internal_seen_reduce(
+d_internal_seen_reduce(
     const struct dj_parsegen_tables* _t,
     uint32_t                         _state,
     uint32_t                         _action
@@ -2153,7 +2148,7 @@ d_parsegen_ex_internal_seen_reduce(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_reach(
+d_internal_reach(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _top,
     struct dj_parsegen_lr_vec*      _out
@@ -2163,8 +2158,8 @@ d_parsegen_ex_internal_reach(
 
     _out->count  = 0u;
     _out->stride = 4u;
-    uint32_t* slot = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                            _out);
+    uint32_t* slot = (uint32_t*)d_internal_push(_ex,
+                                                _out);
 
     // an arena that refused stops the search
     if (!slot)
@@ -2180,9 +2175,8 @@ d_parsegen_ex_internal_reach(
            (_out->count < D_INTERNAL_EX_MAX_REDUCED) );
          at++)
     {
-        const uint32_t state =
-            d_parsegen_ex_internal_at(_ex,
-                                      ((uint32_t*)_out->data)[at]).state;
+        const uint32_t state = d_internal_at(_ex,
+                                             ((uint32_t*)_out->data)[at]).state;
 
         // each action of the top's state
         for (uint32_t a = t->action_index[state];
@@ -2196,9 +2190,9 @@ d_parsegen_ex_internal_reach(
                  ((uint32_t)action->length !=
                   d_parsegen_tables_rhs_length(t,
                                                action->value))         ||
-                 (d_parsegen_ex_internal_seen_reduce(t,
-                                                     state,
-                                                     a))               )
+                 (d_internal_seen_reduce(t,
+                                         state,
+                                         a))               )
             {
                 continue;
             }
@@ -2209,10 +2203,9 @@ d_parsegen_ex_internal_reach(
                 break;
             }
 
-            const uint32_t next =
-                d_parsegen_ex_internal_reduce(_ex,
-                                              ((uint32_t*)_out->data)[at],
-                                              action->value);
+            const uint32_t next = d_internal_reduce(_ex,
+                                                    ((uint32_t*)_out->data)[at],
+                                                    action->value);
 
             // a reduction the stack cannot take reaches nothing
             if (next == D_PARSEGEN_LR_NONE)
@@ -2220,8 +2213,8 @@ d_parsegen_ex_internal_reach(
                 continue;
             }
 
-            slot = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                          _out);
+            slot = (uint32_t*)d_internal_push(_ex,
+                                              _out);
 
             // an arena that refused stops the search
             if (!slot)
@@ -2245,7 +2238,7 @@ d_parsegen_ex_internal_reach(
  * @return 1 if they do; 0 otherwise.
  */
 static int
-d_parsegen_ex_internal_same(
+d_internal_same(
     const struct dj_parsegen_internal_ex* _ex,
     uint32_t                              _x,
     uint32_t                              _y
@@ -2254,12 +2247,10 @@ d_parsegen_ex_internal_same(
     // cell by cell down both stacks, until they meet
     while (_x != _y)
     {
-        const struct dj_parsegen_internal_ex_entry a =
-            d_parsegen_ex_internal_at(_ex,
-                                      _x);
-        const struct dj_parsegen_internal_ex_entry b =
-            d_parsegen_ex_internal_at(_ex,
-                                      _y);
+        const struct dj_parsegen_internal_ex_entry a = d_internal_at(_ex,
+                                                                     _x);
+        const struct dj_parsegen_internal_ex_entry b = d_internal_at(_ex,
+                                                                     _y);
 
         // cells that differ are different stacks
         if ( (a.hash != b.hash)    ||
@@ -2291,18 +2282,18 @@ d_parsegen_ex_internal_same(
  * @return The derivation, or D_PARSEGEN_LR_NONE when the arena refused.
  */
 static uint32_t
-d_parsegen_ex_internal_root(
+d_internal_root(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _tree,
     uint32_t                        _start
 )
 {
-    uint32_t* const kid = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                                 &_ex->kids);
+    uint32_t* const kid = (uint32_t*)d_internal_push(_ex,
+                                                     &_ex->kids);
     struct dj_parsegen_internal_ex_tree* const root =
         (kid != NULL) ? (struct dj_parsegen_internal_ex_tree*)
-                        d_parsegen_ex_internal_push(_ex,
-                                                    &_ex->trees)
+                        d_internal_push(_ex,
+                                        &_ex->trees)
                       : NULL;
 
     // an arena that refused stops the search
@@ -2332,7 +2323,7 @@ d_parsegen_ex_internal_root(
  *         was found within the bound.
  */
 static uint32_t
-d_parsegen_ex_internal_complete(
+d_internal_complete(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _top
 )
@@ -2342,9 +2333,8 @@ d_parsegen_ex_internal_complete(
     // at most 256 steps toward the accepting state
     for (uint32_t step = 0u; step < 256u; step++)
     {
-        const struct dj_parsegen_internal_ex_entry top =
-            d_parsegen_ex_internal_at(_ex,
-                                      _top);
+        const struct dj_parsegen_internal_ex_entry top = d_internal_at(_ex,
+                                                                       _top);
         uint32_t best = D_PARSEGEN_LR_NONE;
 
         // a single cell in an accepting state is done
@@ -2355,9 +2345,9 @@ d_parsegen_ex_internal_complete(
         {
             if (t->accept_state[k] == top.state)
             {
-                return d_parsegen_ex_internal_root(_ex,
-                                                   top.tree,
-                                                   k);
+                return d_internal_root(_ex,
+                                       top.tree,
+                                       k);
             }
         }
 
@@ -2389,18 +2379,18 @@ d_parsegen_ex_internal_complete(
                                                   p)) );
              at++)
         {
-            _top = d_parsegen_ex_internal_push_symbol(
+            _top = d_internal_push_symbol(
                        _ex,
                        _top,
-                       d_parsegen_ex_internal_rhs(t,
-                                                  p,
-                                                  at));
+                       d_internal_rhs(t,
+                                      p,
+                                      at));
         }
 
         _top = (_top != D_PARSEGEN_LR_NONE)
-               ? d_parsegen_ex_internal_reduce(_ex,
-                                               _top,
-                                               p)
+               ? d_internal_reduce(_ex,
+                                   _top,
+                                   p)
                : D_PARSEGEN_LR_NONE;
 
         // a stack that cannot go on completes nothing
@@ -2423,7 +2413,7 @@ d_parsegen_ex_internal_complete(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_convert(
+d_internal_convert(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _tree,
     uint32_t                        _node
@@ -2435,15 +2425,15 @@ d_parsegen_ex_internal_convert(
     // a leaf converts as itself
     if (tree.production == D_PARSEGEN_LR_NONE)
     {
-        return d_parsegen_ex_internal_expand(_ex,
-                                             _node,
-                                             0);
+        return d_internal_expand(_ex,
+                                 _node,
+                                 0);
     }
 
     // room for the children
-    if (d_parsegen_ex_internal_reserve(_ex,
-                                       _node,
-                                       tree.production) != 0)
+    if (d_internal_reserve(_ex,
+                           _node,
+                           tree.production) != 0)
     {
         return -1;
     }
@@ -2454,7 +2444,7 @@ d_parsegen_ex_internal_convert(
     // each child converted in turn
     for (uint32_t at = 0u; at < tree.count; at++)
     {
-        if (d_parsegen_ex_internal_convert(
+        if (d_internal_convert(
                 _ex,
                 ((const uint32_t*)_ex->kids.data)[tree.first + at],
                 first + at) != 0)
@@ -2476,7 +2466,7 @@ d_parsegen_ex_internal_convert(
  * @return The key; never all ones.
  */
 static uint64_t
-d_parsegen_ex_internal_pair_key(
+d_internal_pair_key(
     uint64_t _a,
     uint64_t _b,
     uint32_t _shifts
@@ -2498,7 +2488,7 @@ d_parsegen_ex_internal_pair_key(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_queue(
+d_internal_queue(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _a,
     uint32_t                        _b,
@@ -2507,8 +2497,8 @@ d_parsegen_ex_internal_queue(
 {
     struct dj_parsegen_internal_ex_pair* const pair =
         (struct dj_parsegen_internal_ex_pair*)
-        d_parsegen_ex_internal_push(_ex,
-                                    &_ex->pairs);
+        d_internal_push(_ex,
+                        &_ex->pairs);
 
     // an arena that refused stops the search
     if (!pair)
@@ -2541,7 +2531,7 @@ d_parsegen_ex_internal_queue(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_advance(
+d_internal_advance(
     struct dj_parsegen_internal_ex*     _ex,
     struct dj_parsegen_internal_ex_set* _seen,
     uint32_t                            _x,
@@ -2550,12 +2540,10 @@ d_parsegen_ex_internal_advance(
 )
 {
     const struct dj_parsegen_tables* const     t      = _ex->t;
-    const struct dj_parsegen_internal_ex_entry x      =
-        d_parsegen_ex_internal_at(_ex,
-                                  _x);
-    const struct dj_parsegen_internal_ex_entry y      =
-        d_parsegen_ex_internal_at(_ex,
-                                  _y);
+    const struct dj_parsegen_internal_ex_entry x      = d_internal_at(_ex,
+                                                                      _x);
+    const struct dj_parsegen_internal_ex_entry y      = d_internal_at(_ex,
+                                                                      _y);
     const uint32_t                             shifts =
         t->action_index[x.state + 1u] -
         t->action_index[x.state];
@@ -2587,12 +2575,12 @@ d_parsegen_ex_internal_advance(
             continue;
         }
 
-        const uint32_t to_x = d_parsegen_ex_internal_shift(t,
-                                                           x.state,
-                                                           symbol);
-        const uint32_t to_y = d_parsegen_ex_internal_shift(t,
-                                                           y.state,
-                                                           symbol);
+        const uint32_t to_x = d_internal_shift(t,
+                                               x.state,
+                                               symbol);
+        const uint32_t to_y = d_internal_shift(t,
+                                               y.state,
+                                               symbol);
 
         // both stacks must move on the symbol
         if ( (to_x == D_PARSEGEN_LR_NONE) ||
@@ -2602,15 +2590,14 @@ d_parsegen_ex_internal_advance(
         }
 
         // the digests the two new cells will have, as a cell makes them
-        const int fresh =
-            d_parsegen_ex_internal_insert(_ex,
-                                          _seen,
-                                          d_parsegen_ex_internal_pair_key(
-                                              (x.hash ^ (uint64_t)to_x) *
-                                              1099511628211ULL,
-                                              (y.hash ^ (uint64_t)to_y) *
-                                              1099511628211ULL,
-                                              _shifts + 1u));
+        const int fresh = d_internal_insert(_ex,
+                                            _seen,
+                                            d_internal_pair_key(
+                                                (x.hash ^ (uint64_t)to_x) *
+                                                1099511628211ULL,
+                                                (y.hash ^ (uint64_t)to_y) *
+                                                1099511628211ULL,
+                                                _shifts + 1u));
 
         // a pair met before is not queued again
         if (fresh <= 0)
@@ -2624,21 +2611,21 @@ d_parsegen_ex_internal_advance(
             continue;
         }
 
-        const uint32_t a = d_parsegen_ex_internal_push_symbol(_ex,
-                                                              _x,
-                                                              symbol);
+        const uint32_t a = d_internal_push_symbol(_ex,
+                                                  _x,
+                                                  symbol);
         const uint32_t b = (a != D_PARSEGEN_LR_NONE)
-                           ? d_parsegen_ex_internal_push_symbol(_ex,
-                                                                _y,
-                                                                symbol)
+                           ? d_internal_push_symbol(_ex,
+                                                    _y,
+                                                    symbol)
                            : D_PARSEGEN_LR_NONE;
 
         // both stacks pushed, and queued as a pair
         if ( (b == D_PARSEGEN_LR_NONE)                                    ||
-             (d_parsegen_ex_internal_queue(_ex,
-                                           a,
-                                           b,
-                                           _shifts + 1u) != 0) )
+             (d_internal_queue(_ex,
+                               a,
+                               b,
+                               _shifts + 1u) != 0) )
         {
             return -1;
         }
@@ -2659,7 +2646,7 @@ d_parsegen_ex_internal_advance(
  *         refused.
  */
 static int
-d_parsegen_ex_internal_unified(
+d_internal_unified(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _x,
     uint32_t                        _y,
@@ -2671,8 +2658,8 @@ d_parsegen_ex_internal_unified(
     // each side's derivation, from its stack
     for (uint32_t side = 0u; side < 2u; side++)
     {
-        const uint32_t tree = d_parsegen_ex_internal_complete(_ex,
-                                                              tops[side]);
+        const uint32_t tree = d_internal_complete(_ex,
+                                                  tops[side]);
 
         // a side that cannot complete has no derivation
         if (tree == D_PARSEGEN_LR_NONE)
@@ -2681,7 +2668,7 @@ d_parsegen_ex_internal_unified(
         }
 
         struct dj_parsegen_derivation* const node =
-            (struct dj_parsegen_derivation*)d_parsegen_ex_internal_push(
+            (struct dj_parsegen_derivation*)d_internal_push(
                 _ex,
                 &_ex->nodes);
 
@@ -2697,9 +2684,9 @@ d_parsegen_ex_internal_unified(
         _root[side]      = _ex->nodes.count - 1u;
 
         // the side's stack converted into its tree
-        if (d_parsegen_ex_internal_convert(_ex,
-                                           tree,
-                                           _root[side]) != 0)
+        if (d_internal_convert(_ex,
+                               tree,
+                               _root[side]) != 0)
         {
             return -1;
         }
@@ -2729,7 +2716,7 @@ d_parsegen_ex_internal_unified(
  * @return 1 when two stacks unify; 0 when none do; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_take(
+d_internal_take(
     struct dj_parsegen_internal_ex*            _ex,
     struct dj_parsegen_internal_ex_set*        _seen,
     const struct dj_parsegen_internal_ex_pair* _pair,
@@ -2756,23 +2743,23 @@ d_parsegen_ex_internal_take(
         // the other side's digests, once
         for (uint32_t j = 0u; j < ny; j++)
         {
-            digest[j] = d_parsegen_ex_internal_at(_ex,
-                                                  ys[j]).hash;
+            digest[j] = d_internal_at(_ex,
+                                      ys[j]).hash;
         }
 
         // each pair of stacks the reductions reach
         for (uint32_t i = 0u; i < nx; i++)
         {
-            const uint64_t hash = d_parsegen_ex_internal_at(_ex,
-                                                            xs[i]).hash;
+            const uint64_t hash = d_internal_at(_ex,
+                                                xs[i]).hash;
 
             // the same stack on both sides unifies
             for (uint32_t j = 0u; j < ny; j++)
             {
                 if ( (digest[j] == hash)                            &&
-                     (d_parsegen_ex_internal_same(_ex,
-                                                  xs[i],
-                                                  ys[j])) )
+                     (d_internal_same(_ex,
+                                      xs[i],
+                                      ys[j])) )
                 {
                     *_x = xs[i];
                     *_y = ys[j];
@@ -2802,11 +2789,11 @@ d_parsegen_ex_internal_take(
             }
 
             // each pair advanced
-            if (d_parsegen_ex_internal_advance(_ex,
-                                               _seen,
-                                               xs[i],
-                                               ys[j],
-                                               _pair->shifts) != 0)
+            if (d_internal_advance(_ex,
+                                   _seen,
+                                   xs[i],
+                                   ys[j],
+                                   _pair->shifts) != 0)
             {
                 return -1;
             }
@@ -2824,15 +2811,15 @@ d_parsegen_ex_internal_take(
  * @return the top cell, or D_PARSEGEN_LR_NONE where a cell could not be made.
  */
 static uint32_t
-d_parsegen_ex_internal_push_prefix(
+d_internal_push_prefix(
     struct dj_parsegen_internal_ex*              _ex,
     const struct dj_parsegen_internal_ex_prefix* _prefix
 )
 {
-    uint32_t top = d_parsegen_ex_internal_cell(_ex,
-                                               D_PARSEGEN_LR_NONE,
-                                               _prefix->state[0],
-                                               D_PARSEGEN_LR_NONE);
+    uint32_t top = d_internal_cell(_ex,
+                                   D_PARSEGEN_LR_NONE,
+                                   _prefix->state[0],
+                                   D_PARSEGEN_LR_NONE);
 
     // the prefix pushed, cell by cell
     for (uint32_t k = 0u;
@@ -2840,14 +2827,14 @@ d_parsegen_ex_internal_push_prefix(
            (k < _prefix->depth) );
          k++)
     {
-        const uint32_t leaf = d_parsegen_ex_internal_leaf(_ex,
-                                                          _prefix->symbol[k]);
+        const uint32_t leaf = d_internal_leaf(_ex,
+                                              _prefix->symbol[k]);
 
         top = (leaf != D_PARSEGEN_LR_NONE)
-              ? d_parsegen_ex_internal_cell(_ex,
-                                            top,
-                                            _prefix->state[k + 1u],
-                                            leaf)
+              ? d_internal_cell(_ex,
+                                top,
+                                _prefix->state[k + 1u],
+                                leaf)
               : D_PARSEGEN_LR_NONE;
     }
 
@@ -2868,7 +2855,7 @@ d_parsegen_ex_internal_push_prefix(
  *         arena refused.
  */
 static int
-d_parsegen_ex_internal_unify(
+d_internal_unify(
     struct dj_parsegen_internal_ex*              _ex,
     const struct dj_parsegen_internal_ex_prefix* _prefix,
     uint32_t                                     _first,
@@ -2877,24 +2864,23 @@ d_parsegen_ex_internal_unify(
 )
 {
     struct dj_parsegen_internal_ex_set seen = {0};
-    const uint32_t                     top  =
-        d_parsegen_ex_internal_push_prefix(_ex,
-                                           _prefix);
+    const uint32_t                     top  = d_internal_push_prefix(_ex,
+                                                                     _prefix);
 
     memset(&seen,
            0,
            sizeof(seen));
 
     const uint32_t a = (top != D_PARSEGEN_LR_NONE)
-                       ? d_parsegen_ex_internal_reduce(_ex,
-                                                       top,
-                                                       _first)
+                       ? d_internal_reduce(_ex,
+                                           top,
+                                           _first)
                        : D_PARSEGEN_LR_NONE;
     const uint32_t b = (_second == D_PARSEGEN_LR_NONE)
                        ? top
-                       : d_parsegen_ex_internal_reduce(_ex,
-                                                       top,
-                                                       _second);
+                       : d_internal_reduce(_ex,
+                                           top,
+                                           _second);
 
     if ( (a == D_PARSEGEN_LR_NONE) ||
          (b == D_PARSEGEN_LR_NONE) )
@@ -2902,20 +2888,19 @@ d_parsegen_ex_internal_unify(
         return 0;
     }
 
-    const uint64_t key =
-        d_parsegen_ex_internal_pair_key(d_parsegen_ex_internal_at(_ex,
-                                                                  a).hash,
-                                        d_parsegen_ex_internal_at(_ex,
-                                                                  b).hash,
-                                        0u);
+    const uint64_t key = d_internal_pair_key(d_internal_at(_ex,
+                                                           a).hash,
+                                             d_internal_at(_ex,
+                                                           b).hash,
+                                             0u);
 
-    if ( (d_parsegen_ex_internal_insert(_ex,
-                                        &seen,
-                                        key) < 0)    ||
-         (d_parsegen_ex_internal_queue(_ex,
-                                       a,
-                                       b,
-                                       0u) != 0) )
+    if ( (d_internal_insert(_ex,
+                            &seen,
+                            key) < 0)    ||
+         (d_internal_queue(_ex,
+                           a,
+                           b,
+                           0u) != 0) )
     {
         return 0;
     }
@@ -2932,30 +2917,30 @@ d_parsegen_ex_internal_unify(
         uint32_t                                  y    = D_PARSEGEN_LR_NONE;
 
         // the reductions both sides reach
-        if ( (d_parsegen_ex_internal_reach(_ex,
-                                           pair.a,
-                                           &_ex->reduced[0]) != 0)         ||
-             (d_parsegen_ex_internal_reach(_ex,
-                                           pair.b,
-                                           &_ex->reduced[1]) != 0)         )
+        if ( (d_internal_reach(_ex,
+                               pair.a,
+                               &_ex->reduced[0]) != 0)         ||
+             (d_internal_reach(_ex,
+                               pair.b,
+                               &_ex->reduced[1]) != 0)         )
         {
             return -1;
         }
 
-        const int found = d_parsegen_ex_internal_take(_ex,
-                                                      &seen,
-                                                      &pair,
-                                                      _second,
-                                                      &x,
-                                                      &y);
+        const int found = d_internal_take(_ex,
+                                          &seen,
+                                          &pair,
+                                          _second,
+                                          &x,
+                                          &y);
 
         // a unifying example is found
         if (found != 0)
         {
-            return (found > 0) ? d_parsegen_ex_internal_unified(_ex,
-                                                                x,
-                                                                y,
-                                                                _root)
+            return (found > 0) ? d_internal_unified(_ex,
+                                                    x,
+                                                    y,
+                                                    _root)
                                : -1;
         }
     }
@@ -2972,7 +2957,7 @@ d_parsegen_ex_internal_unify(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_leaves(
+d_internal_leaves(
     struct dj_parsegen_internal_ex* _ex,
     uint32_t                        _root,
     struct dj_parsegen_lr_vec*      _out
@@ -2990,8 +2975,8 @@ d_parsegen_ex_internal_leaves(
             return 0;
         }
 
-        uint32_t* slot = (uint32_t*)d_parsegen_ex_internal_push(_ex,
-                                                                _out);
+        uint32_t* slot = (uint32_t*)d_internal_push(_ex,
+                                                    _out);
 
         if (!slot)
         {
@@ -3006,9 +2991,9 @@ d_parsegen_ex_internal_leaves(
     // each child's leaves in order
     for (uint32_t at = 0u; at < node.child_count; at++)
     {
-        if (d_parsegen_ex_internal_leaves(_ex,
-                                          node.first_child + at,
-                                          _out) != 0)
+        if (d_internal_leaves(_ex,
+                              node.first_child + at,
+                              _out) != 0)
         {
             return -1;
         }
@@ -3029,7 +3014,7 @@ d_parsegen_ex_internal_leaves(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_setup(
+d_internal_setup(
     struct dj_parsegen_internal_ex*  _ex,
     const struct dj_parsegen_tables* _tables,
     uint32_t                         _token,
@@ -3060,9 +3045,9 @@ d_parsegen_ex_internal_setup(
     _ex->reduced[0].stride = 4u;
     _ex->reduced[1].stride = 4u;
 
-    return ( (d_parsegen_ex_internal_first(_ex) == 0)     &&
-             (d_parsegen_ex_internal_shortest(_ex) == 0)  &&
-             (d_parsegen_ex_internal_leading(_ex) == 0)   )
+    return ( (d_internal_first(_ex) == 0)     &&
+             (d_internal_shortest(_ex) == 0)  &&
+             (d_internal_leading(_ex) == 0)   )
            ? 0
            : -1;
 }
@@ -3078,7 +3063,7 @@ d_parsegen_ex_internal_setup(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_strings(
+d_internal_strings(
     struct dj_parsegen_internal_ex*              _ex,
     const struct dj_parsegen_internal_ex_prefix* _prefix,
     struct dj_parsegen_counterexample*           _out,
@@ -3103,9 +3088,9 @@ d_parsegen_ex_internal_strings(
                sizeof(text));
         text.stride = 4u;
 
-        if (d_parsegen_ex_internal_leaves(_ex,
-                                          _out->root[side],
-                                          &text) != 0)
+        if (d_internal_leaves(_ex,
+                              _out->root[side],
+                              &text) != 0)
         {
             return -1;
         }
@@ -3129,7 +3114,7 @@ d_parsegen_ex_internal_strings(
  * @return 1 if a path was found; 0 if not; -1 when the arena refused.
  */
 static int
-d_parsegen_ex_internal_first_path(
+d_internal_first_path(
     struct dj_parsegen_internal_ex* _ex,
     struct dj_parsegen_conflict*    _conflict,
     struct dj_parsegen_lr_vec*      _nodes
@@ -3141,10 +3126,10 @@ d_parsegen_ex_internal_first_path(
         d_parsegen_tables_rhs_length(t,
                                      _conflict->first);
     int                                    found =
-        d_parsegen_ex_internal_forward(_ex,
-                                       _conflict->state,
-                                       item,
-                                       _nodes);
+        d_internal_forward(_ex,
+                           _conflict->state,
+                           item,
+                           _nodes);
 
     // the second reduction's prefix may serve where the first's does not
     if ( (found == 0) &&
@@ -3157,10 +3142,10 @@ d_parsegen_ex_internal_first_path(
         item              = _ex->item_base[_conflict->first] +
                             d_parsegen_tables_rhs_length(t,
                                                          _conflict->first);
-        found             = d_parsegen_ex_internal_forward(_ex,
-                                                           _conflict->state,
-                                                           item,
-                                                           _nodes);
+        found             = d_internal_forward(_ex,
+                                               _conflict->state,
+                                               item,
+                                               _nodes);
     }
 
     return found;
@@ -3203,18 +3188,18 @@ d_parsegen_lr_counterexample(
 
     struct dj_parsegen_conflict c = _tables->conflicts[_conflict];
 
-    if (d_parsegen_ex_internal_setup(&ex,
-                                     _tables,
-                                     c.terminal,
-                                     _budget,
-                                     _arena) != 0)
+    if (d_internal_setup(&ex,
+                         _tables,
+                         c.terminal,
+                         _budget,
+                         _arena) != 0)
     {
         return -1;
     }
 
-    int found = d_parsegen_ex_internal_first_path(&ex,
-                                                  &c,
-                                                  &nodes);
+    int found = d_internal_first_path(&ex,
+                                      &c,
+                                      &nodes);
 
     // no path to the conflict's first reduction: no example
     if (found <= 0)
@@ -3222,14 +3207,14 @@ d_parsegen_lr_counterexample(
         return found;
     }
 
-    if ( (d_parsegen_ex_internal_prefix(&ex,
-                                        &nodes,
-                                        &prefix,
-                                        &chains[0]) != 0)               ||
-         ((found = d_parsegen_ex_internal_backward(&ex,
-                                                   &prefix,
-                                                   c.second,
-                                                   &chains[1])) < 0)    )
+    if ( (d_internal_prefix(&ex,
+                            &nodes,
+                            &prefix,
+                            &chains[0]) != 0)               ||
+         ((found = d_internal_backward(&ex,
+                                       &prefix,
+                                       c.second,
+                                       &chains[1])) < 0)    )
     {
         return -1;
     }
@@ -3240,11 +3225,11 @@ d_parsegen_lr_counterexample(
         return 0;
     }
 
-    found = d_parsegen_ex_internal_unify(&ex,
-                                         &prefix,
-                                         c.first,
-                                         c.second,
-                                         _out->root);
+    found = d_internal_unify(&ex,
+                             &prefix,
+                             c.first,
+                             c.second,
+                             _out->root);
 
     // an arena that refused stops the search
     if (found < 0)
@@ -3256,23 +3241,23 @@ d_parsegen_lr_counterexample(
 
     // without a unifying example, each side's own derivation
     if ( (!_out->unifying)                                               &&
-         ( (d_parsegen_ex_internal_tree(&ex,
-                                        &chains[0],
-                                        0,
-                                        &_out->root[0]) != 0)          ||
-           (d_parsegen_ex_internal_tree(&ex,
-                                        &chains[1],
-                                        c.second == D_PARSEGEN_LR_NONE,
-                                        &_out->root[1]) != 0) )          )
+         ( (d_internal_tree(&ex,
+                            &chains[0],
+                            0,
+                            &_out->root[0]) != 0)          ||
+           (d_internal_tree(&ex,
+                            &chains[1],
+                            c.second == D_PARSEGEN_LR_NONE,
+                            &_out->root[1]) != 0) )          )
     {
         return -1;
     }
 
     // the strings, one per side or one for both
-    if (d_parsegen_ex_internal_strings(&ex,
-                                       &prefix,
-                                       _out,
-                                       _out->unifying ? 1u : 2u) != 0)
+    if (d_internal_strings(&ex,
+                           &prefix,
+                           _out,
+                           _out->unifying ? 1u : 2u) != 0)
     {
         return -1;
     }
@@ -3308,7 +3293,7 @@ struct dj_parsegen_internal_ex_render
  * @param[in]     _text  the text.
  */
 static void
-d_parsegen_ex_internal_text(
+d_internal_text(
     struct dj_parsegen_internal_ex_render* _r,
     const char*                            _text
 )
@@ -3333,7 +3318,7 @@ d_parsegen_ex_internal_text(
  * @param[in]     _terminal  the terminal.
  */
 static void
-d_parsegen_ex_internal_terminal(
+d_internal_terminal(
     struct dj_parsegen_internal_ex_render* _r,
     uint32_t                               _terminal
 )
@@ -3350,15 +3335,15 @@ d_parsegen_ex_internal_terminal(
     if ( (!_r->dotted) &&
          (_r->written == _r->dot) )
     {
-        d_parsegen_ex_internal_text(_r,
-                                    "\xE2\x80\xA2 ");
+        d_internal_text(_r,
+                        "\xE2\x80\xA2 ");
         _r->dotted = 1;
     }
 
-    d_parsegen_ex_internal_text(_r,
-                                (text != NULL) ? text : name);
-    d_parsegen_ex_internal_text(_r,
-                                " ");
+    d_internal_text(_r,
+                    (text != NULL) ? text : name);
+    d_internal_text(_r,
+                    " ");
     _r->written++;
 
     return;
@@ -3371,7 +3356,7 @@ d_parsegen_ex_internal_terminal(
  * @param[in]     _side  which string.
  */
 static void
-d_parsegen_ex_internal_string(
+d_internal_string(
     struct dj_parsegen_internal_ex_render* _r,
     uint32_t                               _side
 )
@@ -3383,15 +3368,15 @@ d_parsegen_ex_internal_string(
     // each terminal of the side
     for (uint32_t at = 0u; at < _r->ce->length[_side]; at++)
     {
-        d_parsegen_ex_internal_terminal(_r,
-                                        _r->ce->example[_side][at]);
+        d_internal_terminal(_r,
+                            _r->ce->example[_side][at]);
     }
 
     // a dot not yet written goes at the end
     if (!_r->dotted)
     {
-        d_parsegen_ex_internal_text(_r,
-                                    "\xE2\x80\xA2");
+        d_internal_text(_r,
+                        "\xE2\x80\xA2");
     }
 
     return;
@@ -3405,7 +3390,7 @@ d_parsegen_ex_internal_string(
  * @param[in]     _node  the derivation's node.
  */
 static void
-d_parsegen_ex_internal_derivation(
+d_internal_derivation(
     struct dj_parsegen_internal_ex_render* _r,
     uint32_t                               _node
 )
@@ -3417,17 +3402,17 @@ d_parsegen_ex_internal_derivation(
     {
         if (node.symbol < _r->t->terminal_count)
         {
-            d_parsegen_ex_internal_terminal(_r,
-                                            node.symbol);
+            d_internal_terminal(_r,
+                                node.symbol);
         }
         else
         {
-            d_parsegen_ex_internal_text(
+            d_internal_text(
                 _r,
                 d_parsegen_tables_symbol_name(_r->t,
                                               node.symbol));
-            d_parsegen_ex_internal_text(_r,
-                                        " ");
+            d_internal_text(_r,
+                            " ");
         }
 
         return;
@@ -3436,25 +3421,25 @@ d_parsegen_ex_internal_derivation(
     // $accept is the frame, not a node a reader wants
     if (node.symbol != _r->t->terminal_count)
     {
-        d_parsegen_ex_internal_text(_r,
-                                    d_parsegen_tables_symbol_name(_r->t,
-                                                                  node.symbol));
-        d_parsegen_ex_internal_text(_r,
-                                    " -> [ ");
+        d_internal_text(_r,
+                        d_parsegen_tables_symbol_name(_r->t,
+                                                      node.symbol));
+        d_internal_text(_r,
+                        " -> [ ");
     }
 
     // each child, in order
     for (uint32_t at = 0u; at < node.child_count; at++)
     {
-        d_parsegen_ex_internal_derivation(_r,
-                                          node.first_child + at);
+        d_internal_derivation(_r,
+                              node.first_child + at);
     }
 
     // the node's bracket closed, but for $accept's
     if (node.symbol != _r->t->terminal_count)
     {
-        d_parsegen_ex_internal_text(_r,
-                                    "] ");
+        d_internal_text(_r,
+                        "] ");
     }
 
     return;
@@ -3469,7 +3454,7 @@ d_parsegen_ex_internal_derivation(
  * @param[in]     _dot    where its dot is.
  */
 static void
-d_parsegen_ex_internal_side(
+d_internal_side(
     struct dj_parsegen_internal_ex_render* _r,
     const char*                            _label,
     uint32_t                               _side,
@@ -3480,10 +3465,10 @@ d_parsegen_ex_internal_side(
     _r->dot     = _dot;
     _r->dotted  = 0;
 
-    d_parsegen_ex_internal_text(_r,
-                                _label);
-    d_parsegen_ex_internal_derivation(_r,
-                                      _r->ce->root[_side]);
+    d_internal_text(_r,
+                    _label);
+    d_internal_derivation(_r,
+                          _r->ce->root[_side]);
 
     return;
 }
@@ -3527,39 +3512,39 @@ d_parsegen_counterexample_render(
     // a unifying example has one string and two derivations
     if (_example->unifying)
     {
-        d_parsegen_ex_internal_text(&r,
-                                    "ambiguous: ");
-        d_parsegen_ex_internal_string(&r,
-                                      0u);
-        d_parsegen_ex_internal_side(&r,
-                                    "\n  one derivation: ",
-                                    0u,
-                                    _example->dot[0]);
-        d_parsegen_ex_internal_side(&r,
-                                    "\n  another: ",
-                                    1u,
-                                    _example->dot[0]);
+        d_internal_text(&r,
+                        "ambiguous: ");
+        d_internal_string(&r,
+                          0u);
+        d_internal_side(&r,
+                        "\n  one derivation: ",
+                        0u,
+                        _example->dot[0]);
+        d_internal_side(&r,
+                        "\n  another: ",
+                        1u,
+                        _example->dot[0]);
 
         return r.needed;
     }
 
-    d_parsegen_ex_internal_text(&r,
-                                "one more terminal of lookahead would "
-                                "decide:\n  by the first action: ");
-    d_parsegen_ex_internal_string(&r,
-                                  0u);
-    d_parsegen_ex_internal_side(&r,
-                                "\n    ",
-                                0u,
-                                _example->dot[0]);
-    d_parsegen_ex_internal_text(&r,
-                                "\n  by the second: ");
-    d_parsegen_ex_internal_string(&r,
-                                  1u);
-    d_parsegen_ex_internal_side(&r,
-                                "\n    ",
-                                1u,
-                                _example->dot[1]);
+    d_internal_text(&r,
+                    "one more terminal of lookahead would "
+                    "decide:\n  by the first action: ");
+    d_internal_string(&r,
+                      0u);
+    d_internal_side(&r,
+                    "\n    ",
+                    0u,
+                    _example->dot[0]);
+    d_internal_text(&r,
+                    "\n  by the second: ");
+    d_internal_string(&r,
+                      1u);
+    d_internal_side(&r,
+                    "\n    ",
+                    1u,
+                    _example->dot[1]);
 
     return r.needed;
 }

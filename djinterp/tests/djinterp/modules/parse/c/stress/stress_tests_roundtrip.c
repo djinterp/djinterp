@@ -40,7 +40,7 @@ typedef uint32_t (*dj_tests_stress_gen_fn)(struct dj_parse_expr_term*,
  * @return true when it was made, false otherwise.
  */
 static bool
-d_tests_stress_math_make(
+d_internal_math_make(
     struct dj_parse_expr_signature* _s
 )
 {
@@ -58,7 +58,7 @@ d_tests_stress_math_make(
  * @return the leaf's index.
  */
 static uint32_t
-d_tests_stress_awk_leaf(
+d_internal_awk_leaf(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     bool                       _name
@@ -87,7 +87,7 @@ d_tests_stress_awk_leaf(
  * @return the term's root index.
  */
 static uint32_t
-d_tests_stress_awk_any(
+d_internal_awk_any(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth,
@@ -105,7 +105,7 @@ d_tests_stress_awk_any(
  * @return the node's index.
  */
 static uint32_t
-d_tests_stress_awk_mixfix(
+d_internal_awk_mixfix(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth,
@@ -120,10 +120,10 @@ d_tests_stress_awk_mixfix(
         // its three operands
         for (uint32_t i = 0u; i < 3u; ++i)
         {
-            c[i] = d_tests_stress_awk_any(_t,
-                                          _rng,
-                                          _depth,
-                                          false);
+            c[i] = d_internal_awk_any(_t,
+                                      _rng,
+                                      _depth,
+                                      false);
         }
 
         return d_parse_expr_term_apply(_t,
@@ -137,17 +137,17 @@ d_tests_stress_awk_mixfix(
     const uint32_t items = d_tests_expr_random(_rng,
                                                3u);
 
-    c[0] = d_tests_stress_awk_leaf(_t,
-                                   _rng,
-                                   true);
+    c[0] = d_internal_awk_leaf(_t,
+                               _rng,
+                               true);
 
     // the list's items after the leading operand
     for (uint32_t i = 0u; i < items; ++i)
     {
-        c[1u + i] = d_tests_stress_awk_any(_t,
-                                           _rng,
-                                           _depth,
-                                           false);
+        c[1u + i] = d_internal_awk_any(_t,
+                                       _rng,
+                                       _depth,
+                                       false);
     }
 
     return d_parse_expr_term_apply(_t,
@@ -159,13 +159,13 @@ d_tests_stress_awk_mixfix(
 }
 
 /*
-d_tests_stress_awk_any
+d_internal_awk_any
   A concatenation is never directly another's operand, since the language
 flattens one into the other: `a b c` is one concatenation of three. Declared
 ahead because a mixfix's operands are drawn by it.
 */
 static uint32_t
-d_tests_stress_awk_any(
+d_internal_awk_any(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth,
@@ -177,9 +177,9 @@ d_tests_stress_awk_any(
          (d_tests_expr_random(_rng,
                               4u) == 0u) )
     {
-        return d_tests_stress_awk_leaf(_t,
-                                       _rng,
-                                       false);
+        return d_internal_awk_leaf(_t,
+                                   _rng,
+                                   false);
     }
 
     static const uint32_t BINARY[2] = { O_SUB, O_GT };
@@ -207,10 +207,10 @@ d_tests_stress_awk_any(
             // each operand of the concatenation
             for (uint32_t i = 0u; i < n; ++i)
             {
-                c[i] = d_tests_stress_awk_any(_t,
-                                              _rng,
-                                              _depth - 1u,
-                                              true);
+                c[i] = d_internal_awk_any(_t,
+                                          _rng,
+                                          _depth - 1u,
+                                          true);
             }
 
             const uint32_t joined = d_parse_expr_term_apply(_t,
@@ -235,14 +235,14 @@ d_tests_stress_awk_any(
 
         case 1u:
         case 2u:
-            c[0] = d_tests_stress_awk_any(_t,
-                                          _rng,
-                                          _depth - 1u,
-                                          false);
-            c[1] = d_tests_stress_awk_any(_t,
-                                          _rng,
-                                          _depth - 1u,
-                                          false);
+            c[0] = d_internal_awk_any(_t,
+                                      _rng,
+                                      _depth - 1u,
+                                      false);
+            c[1] = d_internal_awk_any(_t,
+                                      _rng,
+                                      _depth - 1u,
+                                      false);
 
             return d_parse_expr_term_apply(_t,
                                            BINARY[form - 1u],
@@ -252,10 +252,10 @@ d_tests_stress_awk_any(
                                            0u);
 
         case 3u:
-            c[0] = d_tests_stress_awk_any(_t,
-                                          _rng,
-                                          _depth - 1u,
-                                          false);
+            c[0] = d_internal_awk_any(_t,
+                                      _rng,
+                                      _depth - 1u,
+                                      false);
 
             return d_parse_expr_term_apply(_t,
                                            UNARY[d_tests_expr_random(_rng,
@@ -266,11 +266,11 @@ d_tests_stress_awk_any(
                                            0u);
 
         default:
-            return d_tests_stress_awk_mixfix(_t,
-                                             _rng,
-                                             _depth - 1u,
-                                             d_tests_expr_random(_rng,
-                                                                 3u));
+            return d_internal_awk_mixfix(_t,
+                                         _rng,
+                                         _depth - 1u,
+                                         d_tests_expr_random(_rng,
+                                                             3u));
     }
 }
 
@@ -283,16 +283,16 @@ d_tests_stress_awk_any(
  * @return the term's root index.
  */
 static uint32_t
-d_tests_stress_awk_gen(
+d_internal_awk_gen(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth
 )
 {
-    return d_tests_stress_awk_any(_t,
-                                  _rng,
-                                  _depth,
-                                  false);
+    return d_internal_awk_any(_t,
+                              _rng,
+                              _depth,
+                              false);
 }
 
 /**
@@ -310,7 +310,7 @@ d_tests_stress_awk_gen(
  * to.
  */
 static bool
-d_tests_stress_roundtrip(
+d_internal_roundtrip(
     dj_tests_stress_make_fn _make,
     dj_tests_stress_gen_fn  _gen,
     uint32_t                _seed,
@@ -417,10 +417,10 @@ bool
 d_tests_stress_math_roundtrip(void)
 {
     return d_tests_expr_expect(
-               d_tests_stress_roundtrip(d_tests_stress_math_make,
-                                        d_tests_expr_gen,
-                                        20261118u,
-                                        "math"),
+               d_internal_roundtrip(d_internal_math_make,
+                                    d_tests_expr_gen,
+                                    20261118u,
+                                    "math"),
                "every random term of math's reads back as itself",
                __LINE__);
 }
@@ -440,10 +440,10 @@ bool
 d_tests_stress_awk_roundtrip(void)
 {
     return d_tests_expr_expect(
-               d_tests_stress_roundtrip(d_tests_expr_awk,
-                                        d_tests_stress_awk_gen,
-                                        11182026u,
-                                        "awk"),
+               d_internal_roundtrip(d_tests_expr_awk,
+                                    d_internal_awk_gen,
+                                    11182026u,
+                                    "awk"),
                "every random term of the awk-like language reads back as "
                "itself",
                __LINE__);

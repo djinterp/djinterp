@@ -182,7 +182,7 @@ d_parsegen_lr_internal_vec_push(
  * @return Negative, zero or positive, as strcmp.
  */
 static int
-d_parsegen_lr_internal_compare(
+d_internal_compare(
     const struct dj_parsegen_internal_lr_sort* _sort,
     uint32_t                                   _left,
     uint32_t                                   _right,
@@ -252,7 +252,7 @@ d_parsegen_lr_internal_compare(
 }
 
 /**
- * @brief Sorts record indices by d_parsegen_lr_internal_compare: a bottom-up
+ * @brief Sorts record indices by d_internal_compare: a bottom-up
  *        merge sort, since C's qsort takes no context.
  *
  * @param[in]     _sort   what the comparison reads.
@@ -261,7 +261,7 @@ d_parsegen_lr_internal_compare(
  * @param[in]     _count  how many.
  */
 static void
-d_parsegen_lr_internal_sort(
+d_internal_sort(
     const struct dj_parsegen_internal_lr_sort* _sort,
     uint32_t*                                  _order,
     uint32_t*                                  _spare,
@@ -290,10 +290,10 @@ d_parsegen_lr_internal_sort(
                 const int take_left =
                     ( (j >= high) ||
                       ( (i < mid) &&
-                        (d_parsegen_lr_internal_compare(_sort,
-                                                        _order[i],
-                                                        _order[j],
-                                                        1) <= 0) ) );
+                        (d_internal_compare(_sort,
+                                            _order[i],
+                                            _order[j],
+                                            1) <= 0) ) );
 
                 _spare[out++] = (take_left) ? _order[i++] : _order[j++];
             }
@@ -316,7 +316,7 @@ d_parsegen_lr_internal_sort(
  * @return The order, or NULL when the arena refused.
  */
 static uint32_t*
-d_parsegen_lr_internal_names(
+d_internal_names(
     struct dj_parsegen_lr_build* _build,
     const char* const*           _texts,
     uint32_t                     _count
@@ -362,7 +362,7 @@ d_parsegen_lr_internal_names(
  * @return Its offset, or D_PARSEGEN_LR_NONE when the arena refused.
  */
 static uint32_t
-d_parsegen_lr_internal_intern(
+d_internal_intern(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _buffer,
     const char*                  _text
@@ -416,7 +416,7 @@ d_parsegen_lr_internal_intern(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_symbols(
+d_internal_symbols(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _names,
     uint32_t*                    _term_map,
@@ -454,13 +454,12 @@ d_parsegen_lr_internal_symbols(
                                             rule);
     }
 
-    const uint32_t* const torder =
-        d_parsegen_lr_internal_names(_build,
-                                     tnames,
-                                     G->terminal_count);
-    const uint32_t* const rorder = d_parsegen_lr_internal_names(_build,
-                                                                rnames,
-                                                                G->rule_count);
+    const uint32_t* const torder = d_internal_names(_build,
+                                                    tnames,
+                                                    G->terminal_count);
+    const uint32_t* const rorder = d_internal_names(_build,
+                                                    rnames,
+                                                    G->rule_count);
 
     if ( (!torder) ||
          (!rorder) )
@@ -468,21 +467,20 @@ d_parsegen_lr_internal_symbols(
         return -1;
     }
 
-    g->name[0]         = d_parsegen_lr_internal_intern(_build,
-                                                       _names,
-                                                       "$end");
-    g->name[g->accept] = d_parsegen_lr_internal_intern(_build,
-                                                       _names,
-                                                       "$accept");
+    g->name[0]         = d_internal_intern(_build,
+                                           _names,
+                                           "$end");
+    g->name[g->accept] = d_internal_intern(_build,
+                                           _names,
+                                           "$accept");
 
     // terminals numbered in name order
     for (uint32_t rank = 0u; rank < G->terminal_count; rank++)
     {
         _term_map[torder[rank]] = 1u + rank;
-        g->name[1u + rank]      =
-            d_parsegen_lr_internal_intern(_build,
-                                          _names,
-                                          tnames[torder[rank]]);
+        g->name[1u + rank]      = d_internal_intern(_build,
+                                                    _names,
+                                                    tnames[torder[rank]]);
     }
 
     // rules numbered in name order after the terminals
@@ -492,10 +490,9 @@ d_parsegen_lr_internal_symbols(
         const uint32_t sym   = g->accept + 1u + rank;
 
         _rule_map[rorder[rank]] = sym;
-        g->name[sym]            =
-            d_parsegen_lr_internal_intern(_build,
-                                          _names,
-                                          rnames[rorder[rank]]);
+        g->name[sym]            = d_internal_intern(_build,
+                                                    _names,
+                                                    rnames[rorder[rank]]);
         g->flags[sym]           = (uint8_t)(
             (((flags & D_PARSEGEN_RULE_GENERATED) != 0u)
              ? D_PARSEGEN_SYMBOL_GENERATED : 0u) |
@@ -529,7 +526,7 @@ d_parsegen_lr_internal_symbols(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_record(
+d_internal_record(
     struct dj_parsegen_lr_build*           _build,
     struct dj_parsegen_lr_vec*             _names,
     struct dj_parsegen_lr_vec*             _rhs,
@@ -556,11 +553,10 @@ d_parsegen_lr_internal_record(
     _out->length   = node->length;
     _out->priority = d_parsegen_source_priority(G,
                                                 node->source);
-    _out->source   =
-        d_parsegen_lr_internal_intern(_build,
-                                      _names,
-                                      d_parsegen_source_name(G,
-                                                             node->source));
+    _out->source   = d_internal_intern(_build,
+                                       _names,
+                                       d_parsegen_source_name(G,
+                                                              node->source));
 
     const struct dj_parsegen_node* const body = &G->nodes[node->child];
     int32_t cursor = (body->kind == (uint16_t)D_PARSEGEN_NODE_SEQUENCE)
@@ -597,7 +593,7 @@ d_parsegen_lr_internal_record(
  * @return 0 on success; -1 when a start names no rule, reported.
  */
 static int
-d_parsegen_lr_internal_starts(
+d_internal_starts(
     struct dj_parsegen_lr_build* _build,
     const uint32_t*              _rule_map
 )
@@ -661,7 +657,7 @@ d_parsegen_lr_internal_starts(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_place(
+d_internal_place(
     struct dj_parsegen_lr_build*                 _build,
     const struct dj_parsegen_internal_lr_record* _records,
     const uint32_t*                              _order,
@@ -693,10 +689,10 @@ d_parsegen_lr_internal_place(
         // a production that is another in all but provenance is the same
         // production; the first in sorted order is the one kept
         if ( (index > 0u) &&
-             (d_parsegen_lr_internal_compare(_sort,
-                                             _order[index - 1u],
-                                             _order[index],
-                                             0) == 0) )
+             (d_internal_compare(_sort,
+                                 _order[index - 1u],
+                                 _order[index],
+                                 0) == 0) )
         {
             continue;
         }
@@ -737,7 +733,7 @@ d_parsegen_lr_internal_place(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_read_records(
+d_internal_read_records(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _names,
     struct dj_parsegen_lr_vec*   _records,
@@ -759,9 +755,9 @@ d_parsegen_lr_internal_read_records(
         return -1;
     }
 
-    placeholder->source = d_parsegen_lr_internal_intern(_build,
-                                                        _names,
-                                                        "");
+    placeholder->source = d_internal_intern(_build,
+                                            _names,
+                                            "");
 
     // every production of every rule, as the lowering wrote them
     for (uint32_t rule = 0u; rule < G->rule_count; rule++)
@@ -782,14 +778,14 @@ d_parsegen_lr_internal_read_records(
                                                 _records);
 
             if ( (!record)                                              ||
-                 (d_parsegen_lr_internal_record(_build,
-                                                _names,
-                                                _rhs,
-                                                _term_map,
-                                                _rule_map,
-                                                _rule_map[rule],
-                                                node,
-                                                record) != 0)           )
+                 (d_internal_record(_build,
+                                    _names,
+                                    _rhs,
+                                    _term_map,
+                                    _rule_map,
+                                    _rule_map[rule],
+                                    node,
+                                    record) != 0)           )
             {
                 return -1;
             }
@@ -809,7 +805,7 @@ d_parsegen_lr_internal_read_records(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_production_arrays(
+d_internal_production_arrays(
     struct dj_parsegen_lr_build* _build,
     uint32_t                     _total,
     uint32_t                     _rhs_count
@@ -869,7 +865,7 @@ d_parsegen_lr_internal_production_arrays(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_productions(
+d_internal_productions(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _names,
     const uint32_t*              _term_map,
@@ -893,12 +889,12 @@ d_parsegen_lr_internal_productions(
         return -1;
     }
 
-    if (d_parsegen_lr_internal_read_records(_build,
-                                            _names,
-                                            &records,
-                                            &rhs,
-                                            _term_map,
-                                            _rule_map) != 0)
+    if (d_internal_read_records(_build,
+                                _names,
+                                &records,
+                                &rhs,
+                                _term_map,
+                                _rule_map) != 0)
     {
         return -1;
     }
@@ -930,22 +926,22 @@ d_parsegen_lr_internal_productions(
     sort.rhs     = (const uint32_t*)rhs.data;
     sort.names   = (const char*)_names->data;
 
-    d_parsegen_lr_internal_sort(&sort,
-                                order,
-                                spare,
-                                count);
+    d_internal_sort(&sort,
+                    order,
+                    spare,
+                    count);
 
     const uint32_t total     = g->start_count + count;
     const uint32_t rhs_total = rhs.count + g->start_count;
 
-    if (d_parsegen_lr_internal_production_arrays(_build,
-                                                 total,
-                                                 rhs_total) != 0)
+    if (d_internal_production_arrays(_build,
+                                     total,
+                                     rhs_total) != 0)
     {
         return -1;
     }
 
-    return d_parsegen_lr_internal_place(
+    return d_internal_place(
                _build,
                (const struct dj_parsegen_internal_lr_record*)records.data,
                order,
@@ -962,7 +958,7 @@ d_parsegen_lr_internal_productions(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_items(
+d_internal_items(
     struct dj_parsegen_lr_build* _build
 )
 {
@@ -1033,7 +1029,7 @@ d_parsegen_lr_internal_items(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_nullable_first(
+d_internal_nullable_first(
     struct dj_parsegen_lr_build* _build
 )
 {
@@ -1247,7 +1243,7 @@ d_parsegen_lr_internal_follow(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_bytemap(
+d_internal_bytemap(
     struct dj_parsegen_lr_build* _build,
     const uint32_t*              _term_map
 )
@@ -1336,28 +1332,28 @@ d_parsegen_lr_internal_grammar(
                                                 G->rule_count,
                                                 4u);
 
-    if ( (!g->name)                                            ||
-         (!g->flags)                                           ||
-         (!term_map)                                           ||
-         (!rule_map)                                           ||
+    if ( (!g->name)                                     ||
+         (!g->flags)                                    ||
+         (!term_map)                                    ||
+         (!rule_map)                                    ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &names,
                                           1u,
-                                          1024u) != 0)         ||
-         (d_parsegen_lr_internal_symbols(_build,
-                                         &names,
-                                         term_map,
-                                         rule_map) != 0)       ||
-         (d_parsegen_lr_internal_starts(_build,
-                                        rule_map) != 0)        ||
-         (d_parsegen_lr_internal_productions(_build,
-                                             &names,
-                                             term_map,
-                                             rule_map) != 0)   ||
-         (d_parsegen_lr_internal_nullable_first(_build) != 0)  ||
-         (d_parsegen_lr_internal_items(_build) != 0)           ||
-         (d_parsegen_lr_internal_bytemap(_build,
-                                         term_map) != 0) )
+                                          1024u) != 0)  ||
+         (d_internal_symbols(_build,
+                             &names,
+                             term_map,
+                             rule_map) != 0)            ||
+         (d_internal_starts(_build,
+                            rule_map) != 0)             ||
+         (d_internal_productions(_build,
+                                 &names,
+                                 term_map,
+                                 rule_map) != 0)        ||
+         (d_internal_nullable_first(_build) != 0)       ||
+         (d_internal_items(_build) != 0)                ||
+         (d_internal_bytemap(_build,
+                             term_map) != 0) )
     {
         return -1;
     }

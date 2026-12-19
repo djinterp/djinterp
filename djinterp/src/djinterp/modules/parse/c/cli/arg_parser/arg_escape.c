@@ -29,19 +29,20 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// ESCAPE_CODES / ESCAPE_CHARACTERS
+// dj_internal_escape_codes / dj_internal_escape_characters
 //   constant: CLI11's escapedCharsCode and escapedChars: the letter after a
 // backslash, and the character it stands for, position for position.
-static const char ESCAPE_CODES[]      = "btnfr\"\\";
-static const char ESCAPE_CHARACTERS[] = "\b\t\n\f\r\"\\";
+static const char dj_internal_escape_codes[]      = "btnfr\"\\";
+static const char dj_internal_escape_characters[] = "\b\t\n\f\r\"\\";
 
-D_STATIC_ASSERT( sizeof(ESCAPE_CODES) == sizeof(ESCAPE_CHARACTERS),
+D_STATIC_ASSERT( sizeof(dj_internal_escape_codes) ==
+                 sizeof(dj_internal_escape_characters),
                  "every escape code needs its character" );
 
-// HEX_DIGITS
+// dj_internal_hex_digits
 //   constant: the digits of a `\xHH` escape, lowercase, as CLI11's std::hex
 // writes them.
-static const char HEX_DIGITS[] = "0123456789abcdef";
+static const char dj_internal_hex_digits[] = "0123456789abcdef";
 
 /**
  * @brief Records CLI11's message for a malformed escape.
@@ -57,7 +58,7 @@ static const char HEX_DIGITS[] = "0123456789abcdef";
  */
 D_STATIC
 int
-d_arg_internal_escape_fail(
+d_internal_escape_fail(
     struct dj_arg_buffer* _error,
     const char*           _prefix,
     struct dj_pack_text   _text
@@ -84,7 +85,7 @@ d_arg_internal_escape_fail(
  */
 D_STATIC
 int
-d_arg_internal_codepoint_fail(
+d_internal_codepoint_fail(
     struct dj_arg_buffer* _error,
     const char*           _message
 )
@@ -109,7 +110,7 @@ d_arg_internal_codepoint_fail(
  */
 D_STATIC
 int
-d_arg_internal_append_codepoint(
+d_internal_append_codepoint(
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error,
     uint32_t              _code
@@ -119,7 +120,7 @@ d_arg_internal_append_codepoint(
     if ( (_code >= 0xD800u) &&
          (_code <= 0xDFFFu) )
     {
-        return d_arg_internal_codepoint_fail(
+        return d_internal_codepoint_fail(
                    _error,
                    "[0xD800, 0xDFFF] are not valid code points.");
     }
@@ -127,7 +128,7 @@ d_arg_internal_append_codepoint(
     // nor is anything past Unicode
     if (_code >= 0x110000u)
     {
-        return d_arg_internal_codepoint_fail(
+        return d_internal_codepoint_fail(
                    _error,
                    "values above 0x10FFFF are not valid code points.");
     }
@@ -185,7 +186,7 @@ d_arg_internal_append_codepoint(
  */
 D_STATIC
 int
-d_arg_internal_unicode_escape(
+d_internal_unicode_escape(
     struct dj_pack_text   _text,
     size_t                _index,
     size_t                _digits,
@@ -200,9 +201,9 @@ d_arg_internal_unicode_escape(
     // the backslash, the letter and every digit must be there
     if ((_text.length - _index) < (_digits + 2u))
     {
-        return d_arg_internal_escape_fail(_error,
-                                          message,
-                                          _text);
+        return d_internal_escape_fail(_error,
+                                      message,
+                                      _text);
     }
 
     uint32_t code = 0u;
@@ -215,17 +216,17 @@ d_arg_internal_unicode_escape(
 
         if (digit < 0)
         {
-            return d_arg_internal_escape_fail(_error,
-                                              message,
-                                              _text);
+            return d_internal_escape_fail(_error,
+                                          message,
+                                          _text);
         }
 
         code = (code * 16u) + (uint32_t)digit;
     }
 
-    return d_arg_internal_append_codepoint(_out,
-                                           _error,
-                                           code);
+    return d_internal_append_codepoint(_out,
+                                       _error,
+                                       code);
 }
 
 /**
@@ -242,16 +243,16 @@ d_arg_internal_unicode_escape(
  */
 D_STATIC
 bool
-d_arg_internal_escape_code(
+d_internal_escape_code(
     char  _code,
     char* _out
 )
 {
     const char* const found = (_code != '\0')
-                              ? (const char*)memchr(ESCAPE_CODES,
-                                                    _code,
-                                                    sizeof(ESCAPE_CODES) -
-                                                    1u)
+                              ? (const char*)memchr(
+                                    dj_internal_escape_codes,
+                                    _code,
+                                    sizeof(dj_internal_escape_codes) - 1u)
                               : NULL;
 
     // a letter outside the table is not a code
@@ -260,7 +261,7 @@ d_arg_internal_escape_code(
         return false;
     }
 
-    *_out = ESCAPE_CHARACTERS[found - ESCAPE_CODES];
+    *_out = dj_internal_escape_characters[found - dj_internal_escape_codes];
 
     return true;
 }
@@ -276,19 +277,19 @@ d_arg_internal_escape_code(
  */
 D_STATIC
 int
-d_arg_internal_escape_index(
+d_internal_escape_index(
     char _c
 )
 {
     const char* const found = (_c != '\0')
-                              ? (const char*)memchr(ESCAPE_CHARACTERS,
-                                                    _c,
-                                                    sizeof(ESCAPE_CHARACTERS) -
-                                                    1u)
+                              ? (const char*)memchr(
+                                    dj_internal_escape_characters,
+                                    _c,
+                                    sizeof(dj_internal_escape_characters) - 1u)
                               : NULL;
 
     return (found != NULL)
-           ? (int)(found - ESCAPE_CHARACTERS)
+           ? (int)(found - dj_internal_escape_characters)
            : -1;
 }
 
@@ -303,7 +304,7 @@ d_arg_internal_escape_index(
  */
 D_STATIC
 bool
-d_arg_internal_printable(
+d_internal_printable(
     char _c
 )
 {
@@ -323,7 +324,7 @@ d_arg_internal_printable(
  */
 D_STATIC
 void
-d_arg_internal_binary_byte(
+d_internal_binary_byte(
     unsigned char         _byte,
     struct dj_arg_buffer* _out
 )
@@ -332,9 +333,9 @@ d_arg_internal_binary_byte(
                               "\\x",
                               2u);
     (void)d_arg_buffer_append_char(_out,
-                                   HEX_DIGITS[_byte >> 4]);
+                                   dj_internal_hex_digits[_byte >> 4]);
     (void)d_arg_buffer_append_char(_out,
-                                   HEX_DIGITS[_byte & 0x0Fu]);
+                                   dj_internal_hex_digits[_byte & 0x0Fu]);
 
     return;
 }
@@ -354,7 +355,7 @@ d_arg_internal_binary_byte(
  */
 D_STATIC
 bool
-d_arg_internal_binary_bounds(
+d_internal_binary_bounds(
     struct dj_pack_text _text,
     size_t*             _start,
     size_t*             _tail
@@ -419,7 +420,7 @@ d_arg_internal_binary_bounds(
  */
 D_STATIC
 int
-d_arg_internal_unescape_one(
+d_internal_unescape_one(
     struct dj_pack_text   _text,
     size_t                _index,
     struct dj_arg_buffer* _out,
@@ -433,8 +434,8 @@ d_arg_internal_unescape_one(
     *_consumed = 2u;
 
     // a single-letter escape
-    if (d_arg_internal_escape_code(code,
-                                   &character))
+    if (d_internal_escape_code(code,
+                               &character))
     {
         return d_arg_buffer_append_char(_out,
                                         character);
@@ -455,11 +456,11 @@ d_arg_internal_unescape_one(
 
         *_consumed = digits + 2u;
 
-        return d_arg_internal_unicode_escape(_text,
-                                             _index,
-                                             digits,
-                                             _out,
-                                             _error);
+        return d_internal_unicode_escape(_text,
+                                         _index,
+                                         digits,
+                                         _out,
+                                         _error);
     }
 
     const int written = d_arg_buffer_printf(_error,
@@ -503,17 +504,17 @@ d_arg_internal_unescape(
         // a backslash needs a byte after it
         else if ((index + 1u) >= _text.length)
         {
-            return d_arg_internal_escape_fail(_error,
-                                              "invalid escape sequence ",
-                                              _text);
+            return d_internal_escape_fail(_error,
+                                          "invalid escape sequence ",
+                                          _text);
         }
         else
         {
-            status = d_arg_internal_unescape_one(_text,
-                                                 index,
-                                                 _out,
-                                                 _error,
-                                                 &consumed);
+            status = d_internal_unescape_one(_text,
+                                             index,
+                                             _out,
+                                             _error,
+                                             &consumed);
         }
 
         index += consumed;
@@ -534,7 +535,7 @@ d_arg_internal_escapable(
     // each byte in turn
     for (size_t index = 0u; index < _text.length; ++index)
     {
-        if (d_arg_internal_escape_index(_text.data[index]) >= 0)
+        if (d_internal_escape_index(_text.data[index]) >= 0)
         {
             return true;
         }
@@ -557,14 +558,14 @@ d_arg_internal_escape(
     // each byte in turn
     for (size_t index = 0u; index < _text.length; ++index)
     {
-        const int at = d_arg_internal_escape_index(_text.data[index]);
+        const int at = d_internal_escape_index(_text.data[index]);
 
         if (at >= 0)
         {
             (void)d_arg_buffer_append_char(_out,
                                            '\\');
             (void)d_arg_buffer_append_char(_out,
-                                           ESCAPE_CODES[at]);
+                                           dj_internal_escape_codes[at]);
         }
         else
         {
@@ -580,7 +581,7 @@ d_arg_internal_escape(
 
 /*
 d_arg_internal_is_binary_string
-  d_arg_internal_binary_bounds, without the bounds.
+  d_internal_binary_bounds, without the bounds.
 */
 bool
 d_arg_internal_is_binary_string(
@@ -591,9 +592,9 @@ d_arg_internal_is_binary_string(
     size_t tail  = 0u;
 
     return ( (_text.data != NULL) &&
-             (d_arg_internal_binary_bounds(_text,
-                                           &start,
-                                           &tail)) );
+             (d_internal_binary_bounds(_text,
+                                       &start,
+                                       &tail)) );
 }
 
 /*
@@ -613,9 +614,9 @@ d_arg_internal_extract_binary(
 
     // anything but a binary string is kept as it is
     if ( (!_text.data) ||
-         (!d_arg_internal_binary_bounds(_text,
-                                        &start,
-                                        &tail)) )
+         (!d_internal_binary_bounds(_text,
+                                    &start,
+                                    &tail)) )
     {
         return d_arg_buffer_append_text(_out,
                                         _text);
@@ -673,7 +674,7 @@ d_arg_internal_extract_binary(
  */
 D_STATIC
 void
-d_arg_internal_binary_escaped(
+d_internal_binary_escaped(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 )
@@ -685,17 +686,17 @@ d_arg_internal_binary_escaped(
         const bool after = ( (_out->length > 0u) &&
                              (_out->data[_out->length - 1u] == '\\') );
 
-        if (!d_arg_internal_printable(c))
+        if (!d_internal_printable(c))
         {
-            d_arg_internal_binary_byte((unsigned char)c,
-                                       _out);
+            d_internal_binary_byte((unsigned char)c,
+                                   _out);
         }
         else if ( ( (c == 'x') ||
                     (c == 'X') ) &&
                   (after) )
         {
-            d_arg_internal_binary_byte((unsigned char)c,
-                                       _out);
+            d_internal_binary_byte((unsigned char)c,
+                                   _out);
         }
         else
         {
@@ -722,8 +723,8 @@ d_arg_internal_binary_escape(
 {
     struct dj_arg_buffer escaped = D_ARG_BUFFER_INIT;
 
-    d_arg_internal_binary_escaped(_text,
-                                  &escaped);
+    d_internal_binary_escaped(_text,
+                              &escaped);
 
     const bool changed = ( (escaped.length != _text.length) ||
                            ( (escaped.length > 0u) &&

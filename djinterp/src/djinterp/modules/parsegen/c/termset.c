@@ -27,7 +27,7 @@
  * @return The bit index, 0 to 63.
  */
 static uint32_t
-d_parsegen_internal_termset_ctz(
+d_internal_termset_ctz(
     uint64_t _word
 )
 {
@@ -51,7 +51,7 @@ d_parsegen_internal_termset_ctz(
  * @return The count, 0 to 64.
  */
 static uint32_t
-d_parsegen_internal_termset_popcount(
+d_internal_termset_popcount(
     uint64_t _word
 )
 {
@@ -71,7 +71,7 @@ d_parsegen_internal_termset_popcount(
  * @return 1 if they can; 0 otherwise.
  */
 static int
-d_parsegen_internal_termset_pair(
+d_internal_termset_pair(
     const struct dj_parsegen_termset* _set,
     const struct dj_parsegen_termset* _other
 )
@@ -99,7 +99,7 @@ d_parsegen_internal_termset_pair(
  * whole length, so the count goes on past a full buffer.
  */
 static void
-d_parsegen_internal_termset_put(
+d_internal_termset_put(
     char*       _out,
     size_t      _size,
     size_t*     _needed,
@@ -244,8 +244,8 @@ d_parsegen_termset_copy(
 )
 {
     // sets of different widths do not combine
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -280,8 +280,8 @@ d_parsegen_termset_unite(
 )
 {
     // sets of different widths do not combine
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -313,8 +313,8 @@ d_parsegen_termset_intersect(
 )
 {
     // sets of different widths do not combine
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -346,8 +346,8 @@ d_parsegen_termset_subtract(
 )
 {
     // sets of different widths do not combine
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -379,8 +379,8 @@ d_parsegen_termset_equal(
 )
 {
     // sets of different widths are not equal
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -404,8 +404,8 @@ d_parsegen_termset_disjoint(
 )
 {
     // sets of different widths share nothing
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -435,8 +435,8 @@ d_parsegen_termset_subset(
 )
 {
     // a set of another width is no subset
-    if (!d_parsegen_internal_termset_pair(_set,
-                                          _other))
+    if (!d_internal_termset_pair(_set,
+                                 _other))
     {
         return 0;
     }
@@ -491,7 +491,7 @@ d_parsegen_termset_count(
     // the members of every word
     for (uint32_t index = 0u; index < count; index++)
     {
-        total += d_parsegen_internal_termset_popcount(_set->words[index]);
+        total += d_internal_termset_popcount(_set->words[index]);
     }
 
     return total;
@@ -566,7 +566,7 @@ d_parsegen_termset_next(
     {
         if (word != 0u)
         {
-            return (index * 64u) + d_parsegen_internal_termset_ctz(word);
+            return (index * 64u) + d_internal_termset_ctz(word);
         }
 
         index++;
@@ -604,10 +604,10 @@ d_parsegen_termset_render(
         _out[0] = '\0';
     }
 
-    d_parsegen_internal_termset_put(_out,
-                                    _size,
-                                    &needed,
-                                    "{");
+    d_internal_termset_put(_out,
+                           _size,
+                           &needed,
+                           "{");
 
     // each member, in order
     for (uint32_t id = d_parsegen_termset_next(_set,
@@ -631,20 +631,20 @@ d_parsegen_termset_render(
             text = number;
         }
 
-        d_parsegen_internal_termset_put(_out,
-                                        _size,
-                                        &needed,
-                                        " ");
-        d_parsegen_internal_termset_put(_out,
-                                        _size,
-                                        &needed,
-                                        text);
+        d_internal_termset_put(_out,
+                               _size,
+                               &needed,
+                               " ");
+        d_internal_termset_put(_out,
+                               _size,
+                               &needed,
+                               text);
     }
 
-    d_parsegen_internal_termset_put(_out,
-                                    _size,
-                                    &needed,
-                                    " }");
+    d_internal_termset_put(_out,
+                           _size,
+                           &needed,
+                           " }");
 
     return needed;
 }

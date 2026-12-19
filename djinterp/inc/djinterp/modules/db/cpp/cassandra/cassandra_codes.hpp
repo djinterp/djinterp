@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                              cassandra_codes.hpp
 *
-* The values of cassandra.hpp's enums, as #defines: cassandra_protocol_version.
+* The values of cassandra.hpp's enums, as #defines: DCassandraProtocolVersion.
 * Each value is defined and commented here and nowhere else: cassandra.hpp's
 * enums take their values from these names. This file includes nothing and
 * defines nothing but these names, each ending in _V, so a program can take
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  cassandra_protocol_version
+1.  DCassandraProtocolVersion
     --------------------------
     1.  D_CASSANDRA_PROTOCOL_VERSION_AUTO_NEGOTIATE_V
     2.  D_CASSANDRA_PROTOCOL_VERSION_V3_V
@@ -45,9 +45,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  cassandra_protocol_version
+// 1.  DCassandraProtocolVersion
 //==============================================================================
-// cassandra_protocol_version's values (cassandra.hpp). The versions of
+// DCassandraProtocolVersion's values (cassandra.hpp). The versions of
 // Cassandra's native protocol, as a frame's version byte carries them; 0 is the
 // layer's own.
 

@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [db]                                               t_mariadb_core.cpp
 *
-*   core/db's MySQL-family connections, mariadb_connection and
-* mysql_connection, over the MariaDB layer, against a live server - MariaDB
+*   core/db's MySQL-family connections, DMariadbConnection and
+* DMysqlConnection, over the MariaDB layer, against a live server - MariaDB
 * from 10.3 or MySQL from 5.7, through whichever client the layer is built
 * with. Each leaf runs the operations every vendor shares (t_db_core.hpp) and
-* the family's own members (mysql_common_connection's) - the session's reset
+* the family's own members (DMysqlCommonConnection's) - the session's reset
 * and its tracked changes among them - in a database of its own,
-* database_table among them, and then its own configuration: MariaDB's
+* DDatabaseTable among them, and then its own configuration: MariaDB's
 * storage engine and Galera's causal reads, MySQL's TLS modes, connect
 * attributes, the settings it refuses and its query attributes; and its
-* table class, mariadb_table or mysql_table, with what mysql_common_table
+* table class, DMariadbTable or DMysqlTable, with what DMysqlCommonTable
 * adds to both. Where an answer depends on the server, the check asks it.
 *   Server: DJINTERP_TEST_MARIADB_HOST (default 127.0.0.1), _PORT (3306),
 * _USER (root), _PASSWORD (none) and _SOCKET (none) say where; the user needs
@@ -29,7 +29,7 @@
 * path:      /tests/unintegrated/cpp/db/mariadb/t_mariadb_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -84,8 +84,8 @@ namespace core    = d_tests_db_core;
 
 // the operations that do not block, as a trait from C++17 (database_
 // connection.hpp, section 2)
-static_assert(db::has_async_operations<mariadb::mariadb_connection>::value);
-static_assert(db::has_async_operations<mysql::mysql_connection>::value);
+static_assert(db::has_async_operations<mariadb::DMariadbConnection>::value);
+static_assert(db::has_async_operations<mysql::DMysqlConnection>::value);
 static_assert(!db::has_async_operations<int>::value);
 
 // the concepts (C++20) - the family's, in mysql::concepts, which both
@@ -93,26 +93,26 @@ static_assert(!db::has_async_operations<int>::value);
 // names, which forward to their concepts for one release
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(
-    mysql::concepts::mysql_family_connection<mariadb::mariadb_connection>);
-static_assert(mysql::has_mysql_result_modes_v<mariadb::mariadb_connection>);
-static_assert(mysql::has_mysql_result_modes_v<mysql::mysql_connection>);
-static_assert(mysql::mysql_can_use_result<mysql::mysql_connection>);
-static_assert(mysql::has_mysql_options_v<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_family_connection<mariadb::DMariadbConnection>);
+static_assert(mysql::has_mysql_result_modes_v<mariadb::DMariadbConnection>);
+static_assert(mysql::has_mysql_result_modes_v<mysql::DMysqlConnection>);
+static_assert(mysql::mysql_can_use_result<mysql::DMysqlConnection>);
+static_assert(mysql::has_mysql_options_v<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_family_connection<mysql::mysql_connection>);
+    mysql::concepts::mysql_family_connection<mysql::DMysqlConnection>);
 static_assert(!mysql::concepts::mysql_family_connection<int>);
 static_assert(mysql::concepts::non_mysql_connection<int>);
 static_assert(
-    mysql::concepts::mysql_full_connection<mariadb::mariadb_connection>);
-static_assert(mysql::concepts::mysql_full_connection<mysql::mysql_connection>);
+    mysql::concepts::mysql_full_connection<mariadb::DMariadbConnection>);
+static_assert(mysql::concepts::mysql_full_connection<mysql::DMysqlConnection>);
 static_assert(
-    mariadb::concepts::mariadb_connection<mariadb::mariadb_connection>);
+    mariadb::concepts::mariadb_connection<mariadb::DMariadbConnection>);
 static_assert(!mariadb::concepts::mariadb_connection<int>);
-static_assert(mysql::concepts::mysql_ora_connection<mysql::mysql_connection>);
+static_assert(mysql::concepts::mysql_ora_connection<mysql::DMysqlConnection>);
 static_assert(!mysql::concepts::mysql_ora_connection<int>);
-static_assert(mysql::Mysql_connection<mysql::mysql_connection>);
-static_assert(mariadb::Mariadb_connection<mariadb::mariadb_connection>);
-static_assert(mysql::mysql_ora_connection<mysql::mysql_connection>);
+static_assert(mysql::Mysql_connection<mysql::DMysqlConnection>);
+static_assert(mariadb::Mariadb_connection<mariadb::DMariadbConnection>);
+static_assert(mysql::mysql_ora_connection<mysql::DMysqlConnection>);
 static_assert(!mysql::Mysql_connection<int>);
 
 // the reset, which both leaves have, the family's; session tracking, which
@@ -120,174 +120,174 @@ static_assert(!mysql::Mysql_connection<int>);
 // alone
 static_assert(
     mariadb::concepts::mariadb_resettable_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
     mariadb::concepts::mariadb_reset_connection_capable<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_ora_resettable_connection<mysql::mysql_connection>);
+    mysql::concepts::mysql_ora_resettable_connection<mysql::DMysqlConnection>);
 static_assert(
     mysql::concepts::mysql_ora_reset_connection_capable<
-        mysql::mysql_connection>);
+        mysql::DMysqlConnection>);
 static_assert(
     mysql::concepts::mysql_ora_session_tracking_connection<
-        mysql::mysql_connection>);
+        mysql::DMysqlConnection>);
 static_assert(
-    mysql::concepts::mysql_ora_session_trackable<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_ora_session_trackable<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_ora_query_attributes_connection<
-        mysql::mysql_connection>);
+        mysql::DMysqlConnection>);
 static_assert(
     mysql::concepts::mysql_ora_query_attribute_settable<
-        mysql::mysql_connection>);
+        mysql::DMysqlConnection>);
 static_assert(
     !mysql::concepts::mysql_ora_query_attribute_settable<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(!mariadb::concepts::mariadb_resettable_connection<int>);
 
 // the operations that do not block, on both leaves
-static_assert(db::concepts::async_connection<mariadb::mariadb_connection>);
-static_assert(db::concepts::async_connection<mysql::mysql_connection>);
+static_assert(db::concepts::async_connection<mariadb::DMariadbConnection>);
+static_assert(db::concepts::async_connection<mysql::DMysqlConnection>);
 static_assert(!db::concepts::async_connection<int>);
 
 // every concept of the family, against the class (C8): one the class
 // failed would name a member it does not have; the non_ concepts fail it
 // by design
 static_assert(
-    mysql::concepts::mysql_family_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_family_connection<mariadb::DMariadbConnection>);
 static_assert(
-    !mysql::concepts::non_mysql_connection<mariadb::mariadb_connection>);
+    !mysql::concepts::non_mysql_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_charset_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_charset_connection<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_multi_result_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_diagnostics_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_diagnostics_connection<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_result_modes_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_escape_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_escape_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_options_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_options_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_engine_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_engine_connection<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_use_database_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_autocommit_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_autocommit_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_set_option_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_set_option_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_get_option_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_get_option_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_stat_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_stat_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_thread_id_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_thread_id_connection<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_warning_count_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_sqlstate_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_sqlstate_connection<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_store_result_connection<
-        mariadb::mariadb_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_use_result_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_use_result_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_change_user_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_change_user_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_set_engine_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_set_engine_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_get_engine_connection<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_get_engine_connection<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_charset_manageable<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_charset_manageable<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_multi_result_iterable<mariadb::mariadb_connection>);
+    mysql::concepts::mysql_multi_result_iterable<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_result_mode_selectable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_diagnostic_connection_tagless<
-        mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_charset_settable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_charset_gettable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_result_iterable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_more_results_query<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_string_escapable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_database_selectable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_user_switchable<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_full_connection<mariadb::mariadb_connection>);
-static_assert(
-    mysql::concepts::mysql_family_connection<mysql::mysql_connection>);
-static_assert(!mysql::concepts::non_mysql_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_charset_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_multi_result_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_diagnostics_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_result_modes_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_escape_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_options_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_engine_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_use_database_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_autocommit_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_set_option_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_get_option_connection<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_stat_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_thread_id_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_warning_count_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_sqlstate_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_store_result_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_use_result_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_change_user_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_set_engine_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_get_engine_connection<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_charset_manageable<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_multi_result_iterable<mysql::mysql_connection>);
-static_assert(
-    mysql::concepts::mysql_result_mode_selectable<mysql::mysql_connection>);
+    mysql::concepts::mysql_result_mode_selectable<mariadb::DMariadbConnection>);
 static_assert(
     mysql::concepts::mysql_diagnostic_connection_tagless<
-        mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_charset_settable<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_charset_gettable<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_result_iterable<mysql::mysql_connection>);
+        mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_more_results_query<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_string_escapable<mysql::mysql_connection>);
+    mysql::concepts::mysql_charset_settable<mariadb::DMariadbConnection>);
 static_assert(
-    mysql::concepts::mysql_database_selectable<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_user_switchable<mysql::mysql_connection>);
-static_assert(mysql::concepts::mysql_full_connection<mysql::mysql_connection>);
+    mysql::concepts::mysql_charset_gettable<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_result_iterable<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_more_results_query<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_string_escapable<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_database_selectable<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_user_switchable<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_full_connection<mariadb::DMariadbConnection>);
+static_assert(
+    mysql::concepts::mysql_family_connection<mysql::DMysqlConnection>);
+static_assert(!mysql::concepts::non_mysql_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_charset_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_multi_result_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_diagnostics_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_result_modes_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_escape_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_options_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_engine_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_use_database_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_autocommit_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_set_option_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_get_option_connection<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_stat_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_thread_id_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_warning_count_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_sqlstate_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_store_result_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_use_result_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_change_user_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_set_engine_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_get_engine_connection<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_charset_manageable<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_multi_result_iterable<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_result_mode_selectable<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_diagnostic_connection_tagless<
+        mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_charset_settable<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_charset_gettable<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_result_iterable<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_more_results_query<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_string_escapable<mysql::DMysqlConnection>);
+static_assert(
+    mysql::concepts::mysql_database_selectable<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_user_switchable<mysql::DMysqlConnection>);
+static_assert(mysql::concepts::mysql_full_connection<mysql::DMysqlConnection>);
 #endif
 
 // ER_* - the server errors the checks compare with, as both servers number
@@ -342,8 +342,8 @@ core::dialect make_dialect(
         "SELECT name, small FROM core_t WHERE id = ?",
         "SELECT moment FROM core_t WHERE id = ?",
         "1971-01-01 00:00:00.250000",
-        db::field_type::big_integer,
-        db::field_type::integer,
+        db::DFieldType::big_integer,
+        db::DFieldType::integer,
         ER_PARSE_ERROR,
         &unique_violation,
         "SELECT SLEEP(0.3)",
@@ -358,21 +358,21 @@ core::dialect make_dialect(
 server_config
   The run's server, as a generic configuration, with a database or none.
 */
-db::connection_config server_config(
+db::DConnectionConfig server_config(
     const std::string& _database
 )
 {
-    db::connection_config config;
+    db::DConnectionConfig config;
 
-    config.host     = core::setting("DJINTERP_TEST_MARIADB_HOST",
-                                    "127.0.0.1");
-    config.port     = static_cast<re_std::uint16_t>(std::strtoul(
+    config.m_host     = core::setting("DJINTERP_TEST_MARIADB_HOST",
+                                      "127.0.0.1");
+    config.m_port     = static_cast<re_std::uint16_t>(std::strtoul(
         core::setting("DJINTERP_TEST_MARIADB_PORT", "3306").c_str(),
         nullptr,
         10));
-    config.username = core::setting("DJINTERP_TEST_MARIADB_USER", "root");
-    config.password = core::setting("DJINTERP_TEST_MARIADB_PASSWORD", "");
-    config.database = _database;
+    config.m_username = core::setting("DJINTERP_TEST_MARIADB_USER", "root");
+    config.m_password = core::setting("DJINTERP_TEST_MARIADB_PASSWORD", "");
+    config.m_database = _database;
 
     return config;
 }
@@ -381,13 +381,13 @@ db::connection_config server_config(
 family_config
   The run's server, as the family's configuration: the socket too.
 */
-mysql::mysql_connect_config family_config(
+mysql::DMysqlConnectConfig family_config(
     const std::string& _database
 )
 {
-    mysql::mysql_connect_config config(server_config(_database));
+    mysql::DMysqlConnectConfig config(server_config(_database));
 
-    config.unix_socket = core::setting("DJINTERP_TEST_MARIADB_SOCKET", "");
+    config.m_unix_socket = core::setting("DJINTERP_TEST_MARIADB_SOCKET", "");
 
     return config;
 }
@@ -400,8 +400,8 @@ for Connector/C before 3.4.10 with Schannel.
 */
 bool d_tests_mariadb_core_carried(void)
 {
-    return ( (!db::face::mariadb::client_is_mariadb()) ||
-             (db::face::mariadb::client_nonblocking_tls()) );
+    return ( (!db::face::DMariadb::client_is_mariadb()) ||
+             (db::face::DMariadb::client_nonblocking_tls()) );
 }
 
 // d_tests_mariadb_core_off
@@ -442,7 +442,7 @@ bool d_tests_mariadb_core_under_tls(
     Connection& _db
 )
 {
-    db::DResult<db::buffered_result_set> status =
+    db::DResult<db::DBufferedResultSet> status =
         _db.execute_query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
 
     // no row, or no answer: not under TLS, as far as can be told
@@ -478,7 +478,7 @@ void fresh_database(
 
 /*
 d_tests_mariadb_core_family
-  mysql_common_connection's own members, on a connection to `_database`,
+  DMysqlCommonConnection's own members, on a connection to `_database`,
 which core_t is in.
   Tests the following:
   - the character set: utf8mb4, set to another and back
@@ -514,7 +514,7 @@ void d_tests_mariadb_core_family(
     // the database, diagnostics
     D_TESTS_DB_CORE_OK(_db.use_database("information_schema"));
     D_TESTS_DB_CORE_CHECK( (_db.get_database_name() == "information_schema") &&
-                           (_db.get_mysql_config().base.database ==
+                           (_db.get_mysql_config().m_base.m_database ==
                             "information_schema") );
     D_TESTS_DB_CORE_OK(_db.use_database(_database));
     D_TESTS_DB_CORE_CHECK(!D_TESTS_DB_CORE_MUST(_db.get_stat()).empty());
@@ -549,16 +549,16 @@ void d_tests_mariadb_core_family(
 
     // levels and auto-commit
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
-                          db::isolation_level::repeatable_read);
+                          db::DIsolationLevel::repeatable_read);
     D_TESTS_DB_CORE_OK(
-        _db.set_isolation_level(db::isolation_level::read_committed));
+        _db.set_isolation_level(db::DIsolationLevel::read_committed));
     D_TESTS_DB_CORE_OK(
-        _db.begin_transaction(db::isolation_level::serializable));
+        _db.begin_transaction(db::DIsolationLevel::serializable));
     D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
-                          db::isolation_level::read_committed);
+                          db::DIsolationLevel::read_committed);
     D_TESTS_DB_CORE_OK(
-        _db.set_isolation_level(db::isolation_level::repeatable_read));
+        _db.set_isolation_level(db::DIsolationLevel::repeatable_read));
     D_TESTS_DB_CORE_OK(_db.set_auto_commit(false));
     D_TESTS_DB_CORE_CHECK(_db.get_auto_commit() == false);
     D_TESTS_DB_CORE_OK(_db.set_autocommit(true));
@@ -598,9 +598,9 @@ void d_tests_mariadb_core_session(
 {
     std::printf("the session: reset and tracking\n");
 
-    mysql::mysql_connect_config config = family_config(_database);
+    mysql::DMysqlConnectConfig config = family_config(_database);
 
-    config.init_command = "SET @core_init = 42";
+    config.m_init_command = "SET @core_init = 42";
 
     Connection session(config);
 
@@ -631,7 +631,7 @@ void d_tests_mariadb_core_session(
         D_TESTS_DB_CORE_CHECK(core::scalar(session, "SELECT @core_init") ==
                               42);
         D_TESTS_DB_CORE_CHECK(session.execute_scalar("SELECT @core_kept") ==
-                              db::value());
+                              db::DValue());
         D_TESTS_DB_CORE_CHECK(
             core::scalar_text(session, "SELECT DATABASE()") == _database);
         D_TESTS_DB_CORE_FAILED(prepared->execute_query());
@@ -652,19 +652,19 @@ void d_tests_mariadb_core_session(
         D_TESTS_DB_CORE_OK(session.execute("SET SESSION time_zone = '+02:00'"));
         D_TESTS_DB_CORE_CHECK(
             session.get_session_track_info(
-                mysql::mysql_session_track::system_variables) ==
+                mysql::DMysqlSessionTrack::system_variables) ==
             (std::vector<std::string>{ "time_zone", "+02:00" }));
         D_TESTS_DB_CORE_OK(session.execute_query("SELECT 1"));
         D_TESTS_DB_CORE_CHECK(
             session.get_session_track_info(
-                mysql::mysql_session_track::system_variables) ==
+                mysql::DMysqlSessionTrack::system_variables) ==
             std::vector<std::string>());
     }
     else
     {
         D_TESTS_DB_CORE_FAILS(
             session.get_session_track_info(
-                mysql::mysql_session_track::schema),
+                mysql::DMysqlSessionTrack::schema),
             query,
             D_DB_UNSUPPORTED);
     }
@@ -692,9 +692,9 @@ void d_tests_mariadb_core_connecting(
 {
     std::printf("connecting\n");
 
-    db::connection_config wrong = server_config(_database);
+    db::DConnectionConfig wrong = server_config(_database);
 
-    wrong.password = "not the password";
+    wrong.m_password = "not the password";
 
     Connection refused(wrong);
 
@@ -705,22 +705,22 @@ void d_tests_mariadb_core_connecting(
                            (denied.error().m_message.find(
                                 "Access denied") != std::string::npos) );
 
-    mysql::mysql_connect_config several = family_config(_database);
+    mysql::DMysqlConnectConfig several = family_config(_database);
 
-    several.multi_statements = true;
+    several.m_multi_statements = true;
     D_TESTS_DB_CORE_FAILS(Connection(several).connect(),
                           connection,
                           D_DB_UNSUPPORTED);
 
-    db::connection_config optioned = server_config(_database);
+    db::DConnectionConfig optioned = server_config(_database);
 
-    optioned.custom_options["scheme"] = "mysql";
+    optioned.m_custom_options["scheme"] = "mysql";
 
     Connection schemed(optioned);
 
     D_TESTS_DB_CORE_OK(schemed.connect());
     D_TESTS_DB_CORE_CHECK(schemed.is_connected());
-    optioned.custom_options["ssl-mode"] = "REQUIRED";
+    optioned.m_custom_options["ssl-mode"] = "REQUIRED";
     D_TESTS_DB_CORE_FAILS(Connection(optioned).connect(),
                           connection,
                           D_DB_UNSUPPORTED);
@@ -728,22 +728,22 @@ void d_tests_mariadb_core_connecting(
     // found rows
     Connection counting(family_config(_database));
 
-    counting.add_client_flag(mysql::mysql_client_flag::found_rows);
+    counting.add_client_flag(mysql::DMysqlClientFlag::found_rows);
     D_TESTS_DB_CORE_CHECK(counting.has_client_flag(
-                              mysql::mysql_client_flag::found_rows));
+                              mysql::DMysqlClientFlag::found_rows));
     D_TESTS_DB_CORE_OK(counting.connect());
     D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(counting.execute_update(
                               "UPDATE core_t SET small = small")) > 0);
 
     // changing user
-    const db::connection_config same = server_config(_database);
+    const db::DConnectionConfig same = server_config(_database);
 
     D_TESTS_DB_CORE_OK(
-        counting.change_user(same.username, same.password, _database));
+        counting.change_user(same.m_username, same.m_password, _database));
     D_TESTS_DB_CORE_CHECK(counting.is_connected());
 
     const db::DResult<void> changed =
-        counting.change_user(same.username, "not the password", "");
+        counting.change_user(same.m_username, "not the password", "");
 
     // MariaDB keeps the connection, a query failure; MySQL closes it, a
     // connection failure
@@ -773,7 +773,7 @@ d_tests_mariadb_core_lost
     statement's values past it, which libmysqlclient refuses - a query
     failure, 2020, the connection kept - and Connector/C sends; a row past
     it, which loses the connection: a connection failure, 2020 or 2013, the
-    connection in error; connection_config's 16 MiB reads 2 MiB
+    connection in error; DConnectionConfig's 16 MiB reads 2 MiB
 */
 template<typename Connection>
 void d_tests_mariadb_core_lost(
@@ -784,12 +784,12 @@ void d_tests_mariadb_core_lost(
 
     // the largest packet the client takes
     {
-        mysql::mysql_connect_config limited = family_config(_database);
+        mysql::DMysqlConnectConfig limited = family_config(_database);
         const std::string        big(2097152u, 'z');
         const bool               refuses =
-            (!db::face::mariadb::client_is_mariadb());
+            (!db::face::DMariadb::client_is_mariadb());
 
-        limited.base.max_packet_size = 1024u * 1024u;
+        limited.m_base.m_max_packet_size = 1024u * 1024u;
 
         Connection cramped(limited);
 
@@ -808,7 +808,7 @@ void d_tests_mariadb_core_lost(
         }
         else
         {
-            db::buffered_result_set length =
+            db::DBufferedResultSet length =
                 D_TESTS_DB_CORE_MUST(measured->execute_query());
 
             D_TESTS_DB_CORE_CHECK( (length.next()) &&
@@ -816,14 +816,14 @@ void d_tests_mariadb_core_lost(
                                     2097152) );
         }
 
-        const db::DResult<std::optional<db::value>> large =
+        const db::DResult<std::optional<db::DValue>> large =
             cramped.execute_scalar("SELECT REPEAT('x', 2097152)");
 
         // 2026 where the connection was closed under TLS, as Connector/C
         // before 3.4 reports it
         D_TESTS_DB_CORE_CHECK( (!large)                        &&
                                (large.error().m_kind ==
-                                db::failure_kind::connection)  &&
+                                db::DFailureKind::connection)  &&
                                ( (large.error().m_code == 2020)  ||
                                  (large.error().m_code == 2013)  ||
                                  (large.error().m_code == 2026) ) );
@@ -858,7 +858,7 @@ void d_tests_mariadb_core_lost(
     // reports it
     D_TESTS_DB_CORE_CHECK( (!lost)                         &&
                            (lost.error().m_kind ==
-                            db::failure_kind::connection)  &&
+                            db::DFailureKind::connection)  &&
                            ( (lost.error().m_code == 2013)  ||
                              (lost.error().m_code == 2006)  ||
                              (lost.error().m_code == 2026) ) );
@@ -873,7 +873,7 @@ void d_tests_mariadb_core_lost(
 
 /*
 d_tests_mariadb_core_leaf_mariadb
-  mariadb_connection's configuration.
+  DMariadbConnection's configuration.
   Tests the following:
   - the default storage engine set within the connect; one the server lacks
     leaves the connection unopened, a connection failure, as does a name no
@@ -891,37 +891,37 @@ void d_tests_mariadb_core_leaf_mariadb(
     bool               _mariadb
 )
 {
-    std::printf("mariadb_connection's configuration\n");
+    std::printf("DMariadbConnection's configuration\n");
 
-    mariadb::mariadb_connect_config config(server_config(_database));
+    mariadb::DMariadbConnectConfig config(server_config(_database));
 
-    config.default_storage_engine = "MyISAM";
+    config.m_default_storage_engine = "MyISAM";
 
-    mariadb::mariadb_connection engined(config);
+    mariadb::DMariadbConnection engined(config);
 
     D_TESTS_DB_CORE_OK(engined.connect());
     D_TESTS_DB_CORE_CHECK(engined.get_engine() == "MyISAM");
     D_TESTS_DB_CORE_CHECK(
-        engined.get_mariadb_config().default_storage_engine == "MyISAM");
+        engined.get_mariadb_config().m_default_storage_engine == "MyISAM");
     // connected without waiting, a character set other than the layer's
     // with it
     {
-        mariadb::mariadb_connect_config latin1 = config;
+        mariadb::DMariadbConnectConfig latin1 = config;
 
-        latin1.mysql_config.default_charset = "latin1";
+        latin1.m_mysql_config.m_default_charset = "latin1";
 
-        mariadb::mariadb_connection blocking(latin1);
-        mariadb::mariadb_connection waiting =
+        mariadb::DMariadbConnection blocking(latin1);
+        mariadb::DMariadbConnection waiting =
             (d_tests_mariadb_core_carried())
-                ? mariadb::mariadb_connection(latin1)
+                ? mariadb::DMariadbConnection(latin1)
                 : d_tests_mariadb_core_untls(
-                      mariadb::mariadb_connection(latin1));
+                      mariadb::DMariadbConnection(latin1));
         auto                   opening = waiting.connect_async();
 
         D_TESTS_DB_CORE_OK(blocking.connect());
         D_TESTS_DB_CORE_OK(core::drive(opening));
 
-        for (mariadb::mariadb_connection* each : { &blocking, &waiting })
+        for (mariadb::DMariadbConnection* each : { &blocking, &waiting })
         {
             D_TESTS_DB_CORE_CHECK( (each->is_connected()) &&
                                    (each->get_engine() == "MyISAM") );
@@ -932,13 +932,13 @@ void d_tests_mariadb_core_leaf_mariadb(
         }
     }
 
-    config.default_storage_engine = "NoSuchEngine";
+    config.m_default_storage_engine = "NoSuchEngine";
 
-    mariadb::mariadb_connection refused(config);
-    mariadb::mariadb_connection refused_async =
+    mariadb::DMariadbConnection refused(config);
+    mariadb::DMariadbConnection refused_async =
         (d_tests_mariadb_core_carried())
-            ? mariadb::mariadb_connection(config)
-            : d_tests_mariadb_core_untls(mariadb::mariadb_connection(config));
+            ? mariadb::DMariadbConnection(config)
+            : d_tests_mariadb_core_untls(mariadb::DMariadbConnection(config));
     auto                   refusing = refused_async.connect_async();
 
     D_TESTS_DB_CORE_FAILS_ANY(refused.connect(), connection);
@@ -948,9 +948,9 @@ void d_tests_mariadb_core_leaf_mariadb(
                            (refused_async.get_state() ==
                             db::DConnectionState::error) );
 
-    config.default_storage_engine = "No'Such";
+    config.m_default_storage_engine = "No'Such";
 
-    mariadb::mariadb_connection unnamed(config);
+    mariadb::DMariadbConnection unnamed(config);
 
     D_TESTS_DB_CORE_FAILS(unnamed.connect(),
                           connection,
@@ -962,10 +962,10 @@ void d_tests_mariadb_core_leaf_mariadb(
          (D_TESTS_DB_CORE_MUST(engined.execute_query(
               "SHOW VARIABLES LIKE 'wsrep_sync_wait'")).row_count() == 1) )
     {
-        config.default_storage_engine.clear();
-        config.galera_wsrep_sync_wait = true;
+        config.m_default_storage_engine.clear();
+        config.m_galera_wsrep_sync_wait = true;
 
-        mariadb::mariadb_connection causal(config);
+        mariadb::DMariadbConnection causal(config);
 
         D_TESTS_DB_CORE_OK(causal.connect());
         D_TESTS_DB_CORE_CHECK(
@@ -980,7 +980,7 @@ void d_tests_mariadb_core_leaf_mariadb(
 
 /*
 d_tests_mariadb_core_leaf_mysql
-  mysql_connection's configuration.
+  DMysqlConnection's configuration.
   Tests the following:
   - ssl_mode disabled connects without TLS; required with it, where the
     server has TLS
@@ -1006,32 +1006,32 @@ void d_tests_mariadb_core_leaf_mysql(
     bool               _mariadb
 )
 {
-    std::printf("mysql_connection's configuration\n");
+    std::printf("DMysqlConnection's configuration\n");
 
-    mysql::oracle_mysql_connect_config config(server_config(_database));
+    mysql::DOracleMysqlConnectConfig config(server_config(_database));
 
-    config.ssl_mode = mysql::mysql_ssl_mode::disabled;
-    config.connect_attributes["program_role"] = "core";
+    config.m_ssl_mode = mysql::DMysqlSslMode::disabled;
+    config.m_connect_attributes["program_role"] = "core";
 
-    mysql::mysql_connection plain(config);
+    mysql::DMysqlConnection plain(config);
 
     D_TESTS_DB_CORE_OK(plain.connect());
 
-    db::buffered_result_set cipher = D_TESTS_DB_CORE_MUST(plain.execute_query(
+    db::DBufferedResultSet cipher = D_TESTS_DB_CORE_MUST(plain.execute_query(
         "SHOW SESSION STATUS LIKE 'Ssl_cipher'"));
 
     // without TLS - which MariaDB's client, with no switch for DISABLED,
     // uses unasked from its 3.4
     D_TESTS_DB_CORE_CHECK(cipher.next());
-    D_TESTS_DB_CORE_CHECK( ( (db::face::mariadb::client_is_mariadb()) &&
-                             (db::face::mariadb::client_version_number() >=
+    D_TESTS_DB_CORE_CHECK( ( (db::face::DMariadb::client_is_mariadb()) &&
+                             (db::face::DMariadb::client_version_number() >=
                               30400ul) ) ||
                            (cipher.get_string(1u) == std::string()) );
 
     // the attribute, where performance_schema keeps it
     if (!_mariadb)
     {
-        db::buffered_result_set attribute = D_TESTS_DB_CORE_MUST(
+        db::DBufferedResultSet attribute = D_TESTS_DB_CORE_MUST(
             plain.execute_query(
                 "SELECT ATTR_VALUE "
                 "FROM performance_schema.session_connect_attrs "
@@ -1045,18 +1045,18 @@ void d_tests_mariadb_core_leaf_mysql(
 
     // TLS required, where the server has it: the version and the cipher
     // suite allowed, the suite where the client has the option
-    db::buffered_result_set have = D_TESTS_DB_CORE_MUST(plain.execute_query(
+    db::DBufferedResultSet have = D_TESTS_DB_CORE_MUST(plain.execute_query(
         "SHOW VARIABLES LIKE 'have_ssl'"));
-    const bool suites = ( (!db::face::mariadb::client_is_mariadb()) &&
-                          (db::face::mariadb::client_version_number() >=
+    const bool suites = ( (!db::face::DMariadb::client_is_mariadb()) &&
+                          (db::face::DMariadb::client_version_number() >=
                            80016ul) );
 
     if ( (have.next()) &&
          (have.get_string(1u) == "YES") )
     {
-        config.ssl_mode = mysql::mysql_ssl_mode::required;
+        config.m_ssl_mode = mysql::DMysqlSslMode::required;
 
-        mysql::mysql_connection secured(config);
+        mysql::DMysqlConnection secured(config);
 
         D_TESTS_DB_CORE_OK(secured.connect());
         cipher = D_TESTS_DB_CORE_MUST(
@@ -1064,9 +1064,9 @@ void d_tests_mariadb_core_leaf_mysql(
         D_TESTS_DB_CORE_CHECK( (cipher.next()) &&
                                (!core::column_text(cipher, 1u).empty()) );
 
-        config.tls_version = "TLSv1.2";
+        config.m_tls_version = "TLSv1.2";
 
-        mysql::mysql_connection versioned(config);
+        mysql::DMysqlConnection versioned(config);
 
         D_TESTS_DB_CORE_OK(versioned.connect());
         cipher = D_TESTS_DB_CORE_MUST(versioned.execute_query(
@@ -1075,12 +1075,12 @@ void d_tests_mariadb_core_leaf_mysql(
                                (cipher.get_string(1u) ==
                                 "TLSv1.2") );
 
-        config.tls_version      = "TLSv1.3";
-        config.tls_ciphersuites = "TLS_AES_128_GCM_SHA256";
+        config.m_tls_version      = "TLSv1.3";
+        config.m_tls_ciphersuites = "TLS_AES_128_GCM_SHA256";
 
         if (suites)
         {
-            mysql::mysql_connection suited(config);
+            mysql::DMysqlConnection suited(config);
 
             D_TESTS_DB_CORE_OK(suited.connect());
             cipher = D_TESTS_DB_CORE_MUST(suited.execute_query(
@@ -1090,48 +1090,48 @@ void d_tests_mariadb_core_leaf_mysql(
                                     "TLS_AES_128_GCM_SHA256") );
         }
 
-        config.tls_version.clear();
-        config.tls_ciphersuites.clear();
+        config.m_tls_version.clear();
+        config.m_tls_ciphersuites.clear();
     }
 
     // TLS 1.3's cipher suites, which only libmysqlclient has an option for
-    config.ssl_mode         = mysql::mysql_ssl_mode::preferred;
-    config.tls_ciphersuites = "TLS_AES_128_GCM_SHA256";
+    config.m_ssl_mode         = mysql::DMysqlSslMode::preferred;
+    config.m_tls_ciphersuites = "TLS_AES_128_GCM_SHA256";
 
     if (!suites)
     {
-        D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+        D_TESTS_DB_CORE_FAILS(mysql::DMysqlConnection(config).connect(),
                               connection,
                               D_DB_UNSUPPORTED);
     }
 
-    config.tls_ciphersuites.clear();
+    config.m_tls_ciphersuites.clear();
 
     // the plugin to answer with first, which the server's own replaces, and
     // the clear-text switch
-    config.auth_plugin             = "caching_sha2_password";
-    config.enable_cleartext_plugin = true;
+    config.m_auth_plugin             = "caching_sha2_password";
+    config.m_enable_cleartext_plugin = true;
 
-    mysql::mysql_connection authenticated(config);
+    mysql::DMysqlConnection authenticated(config);
 
     D_TESTS_DB_CORE_OK(authenticated.connect());
     D_TESTS_DB_CORE_CHECK(authenticated.is_connected());
-    config.auth_plugin.clear();
-    config.enable_cleartext_plugin = false;
+    config.m_auth_plugin.clear();
+    config.m_enable_cleartext_plugin = false;
 
     // every kind of session state, which a MariaDB server, without GTIDs to
     // track, refuses
-    config.enable_session_tracking = true;
+    config.m_enable_session_tracking = true;
 
     if (_mariadb)
     {
-        D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+        D_TESTS_DB_CORE_FAILS(mysql::DMysqlConnection(config).connect(),
                               connection,
                               ER_UNKNOWN_SYSTEM_VARIABLE);
     }
     else
     {
-        mysql::mysql_connection tracking(config);
+        mysql::DMysqlConnection tracking(config);
 
         D_TESTS_DB_CORE_OK(tracking.connect());
         D_TESTS_DB_CORE_CHECK(
@@ -1145,7 +1145,7 @@ void d_tests_mariadb_core_leaf_mysql(
         // changes (statement_id)
         const std::vector<std::string> changed = D_TESTS_DB_CORE_MUST(
             tracking.get_session_track_info(
-                mysql::mysql_session_track::system_variables));
+                mysql::DMysqlSessionTrack::system_variables));
         bool                           found   = false;
 
         for (std::size_t i = 0u; (i + 1u) < changed.size(); i += 2u)
@@ -1167,22 +1167,22 @@ void d_tests_mariadb_core_leaf_mysql(
         }
     }
 
-    config.enable_session_tracking = false;
+    config.m_enable_session_tracking = false;
 
     // what no client has
-    config.use_x_protocol = true;
-    D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+    config.m_use_x_protocol = true;
+    D_TESTS_DB_CORE_FAILS(mysql::DMysqlConnection(config).connect(),
                           connection,
                           D_DB_UNSUPPORTED);
-    config.use_x_protocol       = false;
-    config.statement_cache_size = 16u;
-    D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+    config.m_use_x_protocol       = false;
+    config.m_statement_cache_size = 16u;
+    D_TESTS_DB_CORE_FAILS(mysql::DMysqlConnection(config).connect(),
                           connection,
                           D_DB_UNSUPPORTED);
-    config.statement_cache_size = 0u;
+    config.m_statement_cache_size = 0u;
 
     // query attributes
-    mysql::mysql_connection tagged(family_config(_database));
+    mysql::DMysqlConnection tagged(family_config(_database));
 
     D_TESTS_DB_CORE_CHECK(!tagged.supports_query_attributes());
     D_TESTS_DB_CORE_OK(tagged.connect());
@@ -1222,11 +1222,11 @@ void d_tests_mariadb_core_leaf_mysql(
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
                                (core::scalar_text(tagged, read) == "hi") );
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
-                               (tagged.execute_scalar(read) == db::value()) );
+                               (tagged.execute_scalar(read) == db::DValue()) );
         D_TESTS_DB_CORE_OK(tagged.set_query_attribute("core_a", "x"));
         D_TESTS_DB_CORE_OK(tagged.clear_query_attributes());
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
-                               (tagged.execute_scalar(read) == db::value()) );
+                               (tagged.execute_scalar(read) == db::DValue()) );
         D_TESTS_DB_CORE_FAILS(tagged.set_query_attribute("", "x"),
                               query,
                               D_DB_INVALID_ARGUMENT);
@@ -1275,8 +1275,8 @@ void d_tests_mariadb_core_support(
 {
     std::printf("support\n");
 
-    mariadb::mariadb_connection maria(family_config(_database));
-    mysql::mysql_connection   oracle(family_config(_database));
+    mariadb::DMariadbConnection maria(family_config(_database));
+    mysql::DMysqlConnection   oracle(family_config(_database));
 
     D_TESTS_DB_CORE_CHECK( (!maria.supports_json())        &&
                            (!maria.supports_modern_sql())  &&
@@ -1359,11 +1359,11 @@ void d_tests_mariadb_core_support(
     D_TESTS_DB_CORE_CHECK(!maria.supports_json());
 
     // the compile-time struct, and its former names
-    static_assert(std::is_same_v<mysql::mysql_connection::client_capabilities,
+    static_assert(std::is_same_v<mysql::DMysqlConnection::client_capabilities,
                                  mysql::mysql_client_capabilities>,
                   "client_capabilities is the compile-time struct");
     static_assert(
-        std::is_same_v<mariadb::mariadb_connection::client_capabilities,
+        std::is_same_v<mariadb::DMariadbConnection::client_capabilities,
                                  mariadb::mariadb_client_capabilities>,
                   "client_capabilities is the compile-time struct");
 #if defined(__GNUC__)
@@ -1388,7 +1388,7 @@ void d_tests_mariadb_core_support(
 
 /*
 d_tests_mariadb_core_common_table
-  What mysql_common_table adds, through Table, a leaf's table class, on a
+  What DMysqlCommonTable adds, through Table, a leaf's table class, on a
 connection to its database.
   Tests the following:
   - a table created with the engine named, which SHOW CREATE TABLE shows,
@@ -1403,18 +1403,18 @@ void d_tests_mariadb_core_common_table(
     Connection& _db
 )
 {
-    std::printf("mysql_common_table\n");
+    std::printf("DMysqlCommonTable\n");
 
     const std::string engine =
         core::scalar_text(_db, "SELECT @@default_storage_engine");
-    db::table_schema  schema;
+    db::DTableSchema  schema;
 
-    schema.table_name = "core_engine";
-    schema.columns    = { db::column_info("id",
-                                          db::field_type::integer,
-                                          false,
-                                          true),
-                          db::column_info("score", db::field_type::integer) };
+    schema.m_table_name = "core_engine";
+    schema.m_columns    = { db::DColumnInfo("id",
+                                            db::DFieldType::integer,
+                                            false,
+                                            true),
+                            db::DColumnInfo("score", db::DFieldType::integer) };
 
     Table engined(_db, schema);
 
@@ -1430,9 +1430,9 @@ void d_tests_mariadb_core_common_table(
                                 "SELECT @@default_storage_engine") ==
                             engine) );
 
-    db::table_schema refused_schema = schema;
+    db::DTableSchema refused_schema = schema;
 
-    refused_schema.table_name = "core_refused";
+    refused_schema.m_table_name = "core_refused";
 
     Table refused(_db, refused_schema);
 
@@ -1443,9 +1443,9 @@ void d_tests_mariadb_core_common_table(
 
     // a column redefined, the rows read again
     Table changed(_db, std::string("core_engine"));
-    db::column_info wide("score", db::field_type::big_integer);
+    db::DColumnInfo wide("score", db::DFieldType::big_integer);
 
-    wide.default_value = "5";
+    wide.m_default_value = "5";
     D_TESTS_DB_CORE_OK(changed.fetch_schema());
     D_TESTS_DB_CORE_OK(changed.add_row());
     D_TESTS_DB_CORE_OK(changed.update_cell(0u, 0u, core::int_value(1)));
@@ -1460,10 +1460,10 @@ void d_tests_mariadb_core_common_table(
                                 changed.show_create_table()).find("bigint") !=
                             std::string::npos)            &&
                            (changed.column_type(1u) ==
-                            db::field_type::big_integer)  &&
+                            db::DFieldType::big_integer)  &&
                            (changed.rows() == 1u) );
     D_TESTS_DB_CORE_THROWS_ANY(
-        (void)changed.alter_modify_column(db::column_info("none")),
+        (void)changed.alter_modify_column(db::DColumnInfo("none")),
         std::out_of_range);
     D_TESTS_DB_CORE_OK(changed.drop_table());
 
@@ -1472,7 +1472,7 @@ void d_tests_mariadb_core_common_table(
 
 /*
 d_tests_mariadb_core_mysql_table
-  mysql_table, on a mysql_connection to `_database`.
+  DMysqlTable, on a DMysqlConnection to `_database`.
   Tests the following:
   - a JSON column told apart where the server has the type, MySQL's; text,
     and no JSON column, on MariaDB
@@ -1485,9 +1485,9 @@ void d_tests_mariadb_core_mysql_table(
     bool               _mariadb
 )
 {
-    std::printf("mysql_table\n");
+    std::printf("DMysqlTable\n");
 
-    mysql::mysql_connection db(family_config(_database));
+    mysql::DMysqlConnection db(family_config(_database));
 
     D_TESTS_DB_CORE_OK(db.connect());
     D_TESTS_DB_CORE_OK(
@@ -1495,14 +1495,14 @@ void d_tests_mariadb_core_mysql_table(
     D_TESTS_DB_CORE_OK(
         db.execute("INSERT INTO core_json VALUES (1, '{\"a\": 1}')"));
 
-    mysql::mysql_table<> documents(db, std::string("core_json"));
+    mysql::DMysqlTable<> documents(db, std::string("core_json"));
 
     D_TESTS_DB_CORE_OK(documents.fetch_schema());
     D_TESTS_DB_CORE_CHECK( (documents.is_json_column(1u) == !_mariadb)     &&
                            (documents.is_json_column("doc") == !_mariadb)  &&
                            (!documents.is_json_column(0u))                 &&
                            (!documents.is_json_column(9u))                 &&
-                           (mysql::mysql_table<>::json_is_native()) );
+                           (mysql::DMysqlTable<>::json_is_native()) );
     D_TESTS_DB_CORE_OK(
         documents.set_optimizer_hint("MAX_EXECUTION_TIME(10000)"));
     D_TESTS_DB_CORE_CHECK( (documents.is_stale()) &&
@@ -1520,14 +1520,14 @@ void d_tests_mariadb_core_mysql_table(
     D_TESTS_DB_CORE_OK(documents.analyze_table());
     D_TESTS_DB_CORE_OK(documents.optimize_table());
     D_TESTS_DB_CORE_CHECK(documents.check_table() == true);
-    d_tests_mariadb_core_common_table<mysql::mysql_table<>>(db);
+    d_tests_mariadb_core_common_table<mysql::DMysqlTable<>>(db);
 
     return;
 }
 
 /*
 d_tests_mariadb_core_mariadb_table
-  mariadb_table, on a mariadb_connection to `_database`.
+  DMariadbTable, on a DMariadbConnection to `_database`.
   Tests the following:
   - what the server supports, by its flavor and version
   - a system-versioned table, where the server has them: told so by
@@ -1547,9 +1547,9 @@ void d_tests_mariadb_core_mariadb_table(
 {
     using clock = std::chrono::system_clock;
 
-    std::printf("mariadb_table\n");
+    std::printf("DMariadbTable\n");
 
-    mariadb::mariadb_connection db(family_config(_database));
+    mariadb::DMariadbConnection db(family_config(_database));
 
     D_TESTS_DB_CORE_OK(db.connect());
 
@@ -1560,7 +1560,7 @@ void d_tests_mariadb_core_mariadb_table(
     D_TESTS_DB_CORE_OK(
         db.execute("CREATE TABLE core_plainv (id INT PRIMARY KEY, v INT)"));
 
-    mariadb::mariadb_table<> plain(db, std::string("core_plainv"));
+    mariadb::DMariadbTable<> plain(db, std::string("core_plainv"));
 
     D_TESTS_DB_CORE_OK(plain.fetch_schema());
     D_TESTS_DB_CORE_CHECK( (plain.has_returning_support() == returning)  &&
@@ -1584,7 +1584,7 @@ void d_tests_mariadb_core_mariadb_table(
         D_TESTS_DB_CORE_OK(
             db.execute("UPDATE core_ver SET v = 11 WHERE id = 1"));
 
-        mariadb::mariadb_table<> history(db, std::string("core_ver"));
+        mariadb::DMariadbTable<> history(db, std::string("core_ver"));
 
         D_TESTS_DB_CORE_OK(history.fetch_schema());
         D_TESTS_DB_CORE_CHECK(history.is_system_versioned());
@@ -1625,7 +1625,7 @@ void d_tests_mariadb_core_mariadb_table(
             plain.insert_row({ core::int_value(1), core::int_value(5) }));
         D_TESTS_DB_CORE_OK(plain.commit());
 
-        const db::database_table<mariadb::mariadb_connection>::row_type made =
+        const db::DDatabaseTable<mariadb::DMariadbConnection>::row_type made =
             D_TESTS_DB_CORE_MUST(plain.insert_row_returning(
                 { core::int_value(2), core::int_value(6) }));
 
@@ -1634,7 +1634,7 @@ void d_tests_mariadb_core_mariadb_table(
                                (plain.rows() == 2u)          &&
                                (!plain.is_dirty()) );
 
-        const std::vector<db::database_table<mariadb::mariadb_connection>::
+        const std::vector<db::DDatabaseTable<mariadb::DMariadbConnection>::
                               row_type> gone =
             D_TESTS_DB_CORE_MUST(plain.delete_returning("v = 5"));
 
@@ -1669,7 +1669,7 @@ void d_tests_mariadb_core_mariadb_table(
     D_TESTS_DB_CORE_OK(plain.commit());
     D_TESTS_DB_CORE_CHECK(core::scalar(db, "SELECT COUNT(*) FROM core_plainv "
                                            "WHERE id = 9") == 1);
-    d_tests_mariadb_core_common_table<mariadb::mariadb_table<>>(db);
+    d_tests_mariadb_core_common_table<mariadb::DMariadbTable<>>(db);
 
     return;
 }
@@ -1730,8 +1730,8 @@ void d_tests_mariadb_core_leaf(
 )
 {
     std::printf("%s\n",
-                (Connection::is_mariadb()) ? "== mariadb_connection"
-                                           : "== mysql_connection");
+                (Connection::is_mariadb()) ? "== DMariadbConnection"
+                                           : "== DMysqlConnection");
 
     const core::dialect dialect = make_dialect(_mariadb);
     Connection          db(family_config(_database));
@@ -1768,14 +1768,14 @@ void d_tests_mariadb_core_leaf(
         },
         [&_database, carried]() -> Connection
         {
-            mysql::mysql_connect_config wrong = family_config(_database);
+            mysql::DMysqlConnectConfig wrong = family_config(_database);
 
-            wrong.base.password = "certainly not the password";
+            wrong.m_base.m_password = "certainly not the password";
 
             return (carried) ? Connection(wrong)
                              : d_tests_mariadb_core_untls(Connection(wrong));
         },
-        db::face::mariadb::client_is_mariadb());
+        db::face::DMariadb::client_is_mariadb());
 
     // the client's names for the two ways of reading rows
     {
@@ -1798,10 +1798,10 @@ void d_tests_mariadb_core_leaf(
         // MYSQL_OPT_CONNECT_TIMEOUT: mysql.h's first option in both
         // clients, which the core leaves out of view
         const int                CONNECT_TIMEOUT = 0;
-        mysql::mysql_connect_config timed           = family_config(_database);
+        mysql::DMysqlConnectConfig timed           = family_config(_database);
         unsigned int             seconds         = 0u;
 
-        timed.base.connect_timeout = std::chrono::seconds(9);
+        timed.m_base.m_connect_timeout = std::chrono::seconds(9);
 
         Connection reading(timed);
 
@@ -1817,7 +1817,7 @@ void d_tests_mariadb_core_leaf(
     }
     core::lifetimes<Connection>(
         [&_database]() { return Connection(family_config(_database)); });
-    core::tables<db::database_table<Connection>>(
+    core::tables<db::DDatabaseTable<Connection>>(
         db,
         dialect,
         core::table_abilities
@@ -1845,8 +1845,8 @@ void d_tests_mariadb_core_stubs(void)
 {
     std::printf("over the stubs\n");
 
-    mariadb::mariadb_connection mariadb(server_config(""));
-    mysql::mysql_connection   mysql(server_config(""));
+    mariadb::DMariadbConnection mariadb(server_config(""));
+    mysql::DMysqlConnection   mysql(server_config(""));
 
     D_TESTS_DB_CORE_FAILS(mariadb.connect(), connection, D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_FAILS(mysql.connect(), connection, D_DB_UNSUPPORTED);
@@ -1867,7 +1867,7 @@ own, dropped at the end; over the stubs, what the stubs report.
 */
 int main(void)
 {
-    const bool stubs    = (db::face::mariadb::client_version_number() == 0ul);
+    const bool stubs    = (db::face::DMariadb::client_version_number() == 0ul);
     const bool required =
         (core::setting("DJINTERP_TEST_MARIADB_REQUIRED", "0") == "1");
 
@@ -1879,7 +1879,7 @@ int main(void)
         return core::summary("built without a client");
     }
 
-    mariadb::mariadb_connection setup(family_config(""));
+    mariadb::DMariadbConnection setup(family_config(""));
 
     const db::DResult<void> reached = setup.connect();
 
@@ -1903,8 +1903,8 @@ int main(void)
 
     fresh_database(setup, first);
     fresh_database(setup, second);
-    d_tests_mariadb_core_leaf<mariadb::mariadb_connection>(first, mariadb);
-    d_tests_mariadb_core_leaf<mysql::mysql_connection>(second, mariadb);
+    d_tests_mariadb_core_leaf<mariadb::DMariadbConnection>(first, mariadb);
+    d_tests_mariadb_core_leaf<mysql::DMysqlConnection>(second, mariadb);
     d_tests_mariadb_core_leaf_mariadb(first, mariadb);
     d_tests_mariadb_core_leaf_mysql(second, mariadb);
     d_tests_mariadb_core_support(first, mariadb);
@@ -1914,7 +1914,7 @@ int main(void)
     D_TESTS_DB_CORE_OK(setup.execute("DROP DATABASE " + second));
 
     return core::summary(setup.get_server_version() + ", client " +
-                         db::face::mariadb::client_version());
+                         db::face::DMariadb::client_version());
 }
 
 #else

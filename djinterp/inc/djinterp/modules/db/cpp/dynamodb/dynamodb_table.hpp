@@ -7,10 +7,10 @@
 * dialect (PartiQL aside), no INFORMATION_SCHEMA, no identifier quoting,
 * and paginates with a LastEvaluatedKey cursor rather than LIMIT/OFFSET.
 * The note in `database_table.hpp` placing key-value / document stores
-* out of scope for the SQL-based `database_table<>` hierarchy therefore
+* out of scope for the SQL-based `DDatabaseTable<>` hierarchy therefore
 * applies to DynamoDB as well, so this header models a table using
 * DynamoDB's native primitives instead of inheriting from
-* `database_table<>`:
+* `DDatabaseTable<>`:
 *   - the wrapper binds to one real DynamoDB table by name
 *   - the table's key schema (partition key, plus an optional sort key)
 *     is held alongside the connection
@@ -19,21 +19,21 @@
 *   - an in-memory cache mirrors `refresh()` / `commit()` semantics for
 *     batch round-trips
 *
-*   This makes `dynamodb_table` a STANDALONE class. It does NOT extend
-* `database_table<>` because that template's contract (SQL queries,
+*   This makes `DDynamodbTable` a STANDALONE class. It does NOT extend
+* `DDatabaseTable<>` because that template's contract (SQL queries,
 * schema introspection via INFORMATION_SCHEMA, identifier quoting) does
 * not apply to DynamoDB. Because DynamoDB has genuine native tables, the
 * wrapper is a thin typed layer over a real table rather than a synthesised
-* one (contrast `redis_table`, which fabricates a table from hashes). It
+* one (contrast `DRedisTable`, which fabricates a table from hashes). It
 * still exposes a similar API surface (`refresh`, `commit`, `set_row`,
 * `get_row`, `row_count`, ...) so that code generic over storage back-ends
-* can constrain on the `database_table` concept where applicable and on
+* can constrain on the `DDatabaseTable` concept where applicable and on
 * more DynamoDB-specific concepts where finer-grained behaviour is needed.
 *
 *   LAYER DIAGRAM:
-*     dynamodb_table<Config>
+*     DDynamodbTable<Config>
 *       — STANDALONE; no SQL inheritance —
-*       wraps dynamodb_connection
+*       wraps DDynamodbConnection
 *
 *   PORTABILITY:
 *   Requires C++17 or later.
@@ -42,9 +42,9 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp"
 *     using namespace djinterp::db;
-*     dynamodb::dynamodb_table<> people(connection, "people");
+*     dynamodb::DDynamodbTable<> people(connection, "people");
 *
-*   A preview: the class compiles over dynamodb_connection, a preview whose
+*   A preview: the class compiles over DDynamodbConnection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DYNAMODB_TABLE_HPP
@@ -85,8 +85,8 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../db_failure.hpp"             // DFailure, DResult
-#include "../database.hpp"               // value
-#include "./dynamodb.hpp"                // dynamodb_connection
+#include "../database.hpp"               // DValue
+#include "./dynamodb.hpp"                // DDynamodbConnection
 
 
 NS_DJINTERP
@@ -134,10 +134,10 @@ namespace dynamodb {
     // II.  DYNAMODB TABLE
     // =========================================================================
 
-    // dynamodb_table
+    // DDynamodbTable
     //   class: typed wrapper over a single native DynamoDB table. Holds
     // the table name and key schema (partition key plus an optional sort
-    // key) alongside a bound dynamodb_connection. Rows are native items
+    // key) alongside a bound DDynamodbConnection. Rows are native items
     // (attribute maps); an in-memory cache supports refresh()/commit()
     // batch round-trips.
     //
@@ -149,55 +149,55 @@ namespace dynamodb {
     //   Config: optional compile-time configuration tag (defaults to
     //            `void`); reserved for downstream specialisations.
     template<typename Config = void>
-    class dynamodb_table
+    class DDynamodbTable
     {
     private:
         using config_type = Config;
 
     public:
         using size_type       = std::size_t;
-        using value_type      = value;
-        using item_type       = dynamodb_item;
-        using key_type        = dynamodb_key;
-        using row_type        = dynamodb_item;
-        using connection_type = dynamodb_connection;
-        using self_type       = dynamodb_table<Config>;
+        using value_type      = DValue;
+        using item_type       = DDynamodbItem;
+        using key_type        = DDynamodbKey;
+        using row_type        = DDynamodbItem;
+        using connection_type = DDynamodbConnection;
+        using self_type       = DDynamodbTable<Config>;
 
         using type_support    = dynamodb_type_support;
         using feature_support = dynamodb_feature_support;
-        using version_info    = dynamodb_version_info;
+        using version_info    = DDynamodbVersionInfo;
 
         // =================================================================
         //  constructors
         // =================================================================
 
-        // dynamodb_table()
+        // DDynamodbTable()
         //   constructor: default - empty, disconnected table.
-        dynamodb_table()
+        DDynamodbTable()
             : m_connection(nullptr)
             , m_separator(dynamodb_default_key_separator)
-            , m_consistency(dynamodb_read_consistency::eventual)
+            , m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
-        // dynamodb_table(connection, table_name)
+        // DDynamodbTable(connection, table_name)
         //   constructor: binds to a DynamoDB connection and table name
         // with an unspecified key schema (set later via
         // set_key_schema()).
-        explicit dynamodb_table(
-                dynamodb_connection& _conn,
+        explicit DDynamodbTable(
+                DDynamodbConnection& _conn,
                 std::string          _table_name
             )
                 : m_connection(&_conn)
                 , m_table_name(std::move(_table_name))
                 , m_separator(dynamodb_default_key_separator)
-                , m_consistency(dynamodb_read_consistency::eventual)
+                , m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
-        // dynamodb_table(connection, table_name, partition_key, sort_key)
+        // DDynamodbTable(connection, table_name, partition_key, sort_key)
         //   constructor: binds with an explicit key schema. An empty
         // _sort_key denotes a simple (partition-only) key schema.
-        explicit dynamodb_table(
-                dynamodb_connection& _conn,
+        explicit DDynamodbTable(
+                DDynamodbConnection& _conn,
                 std::string          _table_name,
                 std::string          _partition_key,
                 std::string          _sort_key = std::string()
@@ -207,18 +207,18 @@ namespace dynamodb {
                 , m_partition_key(std::move(_partition_key))
                 , m_sort_key(std::move(_sort_key))
                 , m_separator(dynamodb_default_key_separator)
-                , m_consistency(dynamodb_read_consistency::eventual)
+                , m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
-        ~dynamodb_table() = default;
+        ~DDynamodbTable() = default;
 
         // disable copying
-        dynamodb_table(const dynamodb_table&)            = delete;
-        dynamodb_table& operator=(const dynamodb_table&) = delete;
+        DDynamodbTable(const DDynamodbTable&)            = delete;
+        DDynamodbTable& operator=(const DDynamodbTable&) = delete;
 
         // enable moving
-        dynamodb_table(dynamodb_table&&) noexcept            = default;
-        dynamodb_table& operator=(dynamodb_table&&) noexcept = default;
+        DDynamodbTable(DDynamodbTable&&) noexcept            = default;
+        DDynamodbTable& operator=(DDynamodbTable&&) noexcept = default;
 
         // =================================================================
         //  connection access
@@ -227,14 +227,14 @@ namespace dynamodb {
         // get_connection
         //   function: returns a pointer to the bound DynamoDB
         // connection, or nullptr if disconnected.
-        dynamodb_connection* get_connection() noexcept
+        DDynamodbConnection* get_connection() noexcept
         {
             return m_connection;
         }
 
         // get_connection (const)
         //   function: const overload of get_connection.
-        const dynamodb_connection* get_connection() const noexcept
+        const DDynamodbConnection* get_connection() const noexcept
         {
             return m_connection;
         }
@@ -242,7 +242,7 @@ namespace dynamodb {
         // set_connection
         //   function: rebinds the table to a different DynamoDB
         // connection.
-        void set_connection(dynamodb_connection& _conn) noexcept
+        void set_connection(DDynamodbConnection& _conn) noexcept
         {
             m_connection = &_conn;
 
@@ -337,11 +337,11 @@ namespace dynamodb {
         // build_key
         //   function: composes a DynamoDB primary key from a partition
         // value alone (simple key schema).
-        dynamodb_key build_key(const std::string& _partition_value) const
+        DDynamodbKey build_key(const std::string& _partition_value) const
         {
-            dynamodb_key key;
+            DDynamodbKey key;
             key.emplace(m_partition_key,
-                        value{_partition_value});
+                        DValue{_partition_value});
 
             return key;
         }
@@ -349,14 +349,14 @@ namespace dynamodb {
         // build_key
         //   function: composes a DynamoDB primary key from a partition
         // value and a sort value (composite key schema).
-        dynamodb_key build_key(const std::string& _partition_value,
+        DDynamodbKey build_key(const std::string& _partition_value,
                                const std::string& _sort_value) const
         {
-            dynamodb_key key;
+            DDynamodbKey key;
             key.emplace(m_partition_key,
-                        value{_partition_value});
+                        DValue{_partition_value});
             key.emplace(m_sort_key,
-                        value{_sort_value});
+                        DValue{_sort_value});
 
             return key;
         }
@@ -368,7 +368,7 @@ namespace dynamodb {
         // set_read_consistency
         //   function: sets the default read consistency for this table's
         // reads.
-        void set_read_consistency(dynamodb_read_consistency _c) noexcept
+        void set_read_consistency(DDynamodbReadConsistency _c) noexcept
         {
             m_consistency = _c;
 
@@ -377,7 +377,7 @@ namespace dynamodb {
 
         // get_read_consistency
         //   function: returns the default read consistency.
-        dynamodb_read_consistency get_read_consistency() const noexcept
+        DDynamodbReadConsistency get_read_consistency() const noexcept
         {
             return m_consistency;
         }
@@ -403,7 +403,7 @@ namespace dynamodb {
 
             item_type keyed = _item;
 
-            keyed.insert_or_assign(m_partition_key, value{_partition_value});
+            keyed.insert_or_assign(m_partition_key, DValue{_partition_value});
 
             return m_connection->put_item(m_table_name, keyed);
         }
@@ -526,7 +526,7 @@ namespace dynamodb {
         //   function: reads a single attribute from the item identified
         // by partition value. Returns an empty optional if the item or
         // attribute does not exist.
-        D_NODISCARD DResult<std::optional<value>> get_field(
+        D_NODISCARD DResult<std::optional<DValue>> get_field(
                 const std::string& _partition_value,
                 const std::string& _field
             ) const
@@ -540,26 +540,26 @@ namespace dynamodb {
 
             if (!item->has_value())
             {
-                return std::optional<value>();
+                return std::optional<DValue>();
             }
 
             const auto it = (*item)->find(_field);
 
             if (it == (*item)->end())
             {
-                return std::optional<value>();
+                return std::optional<DValue>();
             }
 
-            return std::optional<value>(it->second);
+            return std::optional<DValue>(it->second);
         }
 
         // set_field
         //   function: writes a single attribute into the item identified
         // by partition value via an UpdateItem call.
         D_NODISCARD DResult<bool> set_field(
-            const std::string& _partition_value,
-            const std::string& _field,
-            const value&       _value)
+            const std::string&  _partition_value,
+            const std::string&  _field,
+            const DValue&       _value)
         {
             DResult<void> ready = validate_connected("set_field");
 
@@ -801,23 +801,23 @@ namespace dynamodb {
         // validate_connected
         //   function: a connection failure if no connection is bound or
         // the bound connection is not live. Naming and behaviour mirror
-        // the database_table convention so call sites read consistently.
+        // the DDatabaseTable convention so call sites read consistently.
         DResult<void> validate_connected(const char* _op) const
         {
             if (m_connection == nullptr)
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string("dynamodb_table::")
+                                      std::string("DDynamodbTable::")
                                       + _op
                                       + ": no connection bound.");
             }
 
             if (!m_connection->is_connected())
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string("dynamodb_table::")
+                                      std::string("DDynamodbTable::")
                                       + _op
                                       + ": connection is not live.");
             }
@@ -841,9 +841,9 @@ namespace dynamodb {
 
             if (_page->second.has_value())
             {
-                return internal::fail(failure_kind::query,
+                return internal::fail(DFailureKind::query,
                                       D_DB_UNSUPPORTED,
-                                      std::string("dynamodb_table::")
+                                      std::string("DDynamodbTable::")
                                       + _op
                                       + ": the result has more than one "
                                         "page, which the connection cannot "
@@ -864,7 +864,7 @@ namespace dynamodb {
         //   function: stringifies a key attribute value. DynamoDB key
         // attributes are restricted to S / N / B; this covers the
         // string and numeric alternatives of the generic value variant.
-        static std::string value_to_key_string(const value& _v)
+        static std::string value_to_key_string(const DValue& _v)
         {
             if (std::holds_alternative<std::string>(_v))
             {
@@ -929,9 +929,9 @@ namespace dynamodb {
         // key_from_item
         //   function: extracts the primary key (partition, plus sort
         // when present) from a full item.
-        dynamodb_key key_from_item(const item_type& _item) const
+        DDynamodbKey key_from_item(const item_type& _item) const
         {
-            dynamodb_key key;
+            DDynamodbKey key;
 
             const auto pit = _item.find(m_partition_key);
 
@@ -957,14 +957,18 @@ namespace dynamodb {
         //  protected members
         // =================================================================
 
-        dynamodb_connection*             m_connection;
+        DDynamodbConnection*             m_connection;
         std::string                      m_table_name;
         std::string                      m_partition_key;
         std::string                      m_sort_key;
         char                             m_separator;
-        dynamodb_read_consistency        m_consistency;
+        DDynamodbReadConsistency         m_consistency;
         std::map<std::string, item_type> m_cache;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using dynamodb_table = DDynamodbTable<Config>;
 
 }  // namespace dynamodb
 NS_END  // db

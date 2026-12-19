@@ -25,7 +25,7 @@
  * @return true when every case held, false otherwise.
  */
 static bool
-d_tests_expr_spans(
+d_internal_spans(
     const struct dj_parse_expr_signature* _s
 )
 {
@@ -219,7 +219,7 @@ d_tests_expr_roundtrip(void)
     }
 
     ok = ( (ok) &&
-           (d_tests_expr_spans(&s)) );
+           (d_internal_spans(&s)) );
 
     d_parse_expr_signature_release(&s);
 
@@ -259,7 +259,7 @@ struct dj_tests_expr_eval
  * @return 0, or nonzero to fail the fold.
  */
 static int
-d_tests_expr_eval(
+d_internal_eval(
     void*                                 _ctx,
     const struct dj_parse_expr_fold_view* _view,
     void*                                 _out
@@ -319,7 +319,7 @@ d_tests_expr_eval(
  * @return D_PARSE_EXPR_WALK_SKIP.
  */
 static int
-d_tests_expr_skip_all(
+d_internal_skip_all(
     void*                            _ctx,
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node,
@@ -371,7 +371,7 @@ d_tests_expr_fold_walk(void)
                                                   sizeof(long),
                                                   NULL,
                                                   NULL,
-                                                  d_tests_expr_eval,
+                                                  d_internal_eval,
                                                   &eval,
                                                   0u,
                                                   &value) == 0)  &&
@@ -396,7 +396,7 @@ d_tests_expr_fold_walk(void)
                                                   sizeof(long),
                                                   NULL,
                                                   NULL,
-                                                  d_tests_expr_eval,
+                                                  d_internal_eval,
                                                   &eval,
                                                   0u,
                                                   &value) == 0)  &&
@@ -419,7 +419,7 @@ d_tests_expr_fold_walk(void)
                                                   sizeof(long),
                                                   NULL,
                                                   NULL,
-                                                  d_tests_expr_eval,
+                                                  d_internal_eval,
                                                   &eval,
                                                   0u,
                                                   &value) == 1) ),
@@ -441,7 +441,7 @@ d_tests_expr_fold_walk(void)
                                     sizeof(long),
                                     NULL,
                                     NULL,
-                                    d_tests_expr_eval,
+                                    d_internal_eval,
                                     &eval,
                                     0u,
                                     &value) == D_PARSE_EXPR_FOLD_HAS_HOLES)  &&
@@ -450,7 +450,7 @@ d_tests_expr_fold_walk(void)
                                                   sizeof(long),
                                                   NULL,
                                                   NULL,
-                                                  d_tests_expr_eval,
+                                                  d_internal_eval,
                                                   &eval,
                                                   D_PARSE_EXPR_FOLD_HOLES,
                                                   &value) == 0)              &&
@@ -460,7 +460,7 @@ d_tests_expr_fold_walk(void)
     ok = d_tests_expr_expect(( (ok)                           &&
                                (d_parse_expr_walk(&run.term,
                                                   run.result.root,
-                                                  d_tests_expr_skip_all,
+                                                  d_internal_skip_all,
                                                   NULL,
                                                   &entered))  &&
                                (entered == 1) ),

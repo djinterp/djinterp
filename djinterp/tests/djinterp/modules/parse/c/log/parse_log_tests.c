@@ -55,7 +55,7 @@
  * @return D_TESTS_PARSE_LOG_TIME.
  */
 static uint64_t
-d_tests_parse_log_clock(
+d_internal_log_clock(
     void* _context
 )
 {
@@ -82,7 +82,7 @@ static struct dj_tests_parse_log_out d_tests_parse_log_out;
  * @return true when parse's tables were registered, false otherwise.
  */
 static bool
-d_tests_parse_log_reset(void)
+d_internal_log_reset(void)
 {
     // the log's switches are cleared, where the log is registered
     if (d_log_djin() != NULL)
@@ -101,7 +101,7 @@ d_tests_parse_log_reset(void)
     d_log_set_stream(&d_tests_parse_log_out.os);
     d_log_set_writer(NULL,
                      NULL);
-    d_log_set_clock(d_tests_parse_log_clock,
+    d_log_set_clock(d_internal_log_clock,
                     NULL);
 
     return (d_parse_log_add() == 0);
@@ -118,7 +118,7 @@ d_tests_parse_log_reset(void)
  * @return true when the log wrote it, false otherwise.
  */
 static bool
-d_tests_parse_log_wrote(
+d_internal_log_wrote(
     const char* _expected
 )
 {
@@ -157,7 +157,7 @@ d_tests_parse_log_wrote(
  * @return the template, or NULL when the table has no row for the code.
  */
 static const char*
-d_tests_parse_log_pattern(
+d_internal_log_pattern(
     uint16_t _code
 )
 {
@@ -185,7 +185,7 @@ d_tests_parse_log_pattern(
  * @return what d_parse_diag_report returns: 0 when the sink took it.
  */
 static int
-d_tests_parse_log_report(
+d_internal_log_report(
     struct dj_parse_diag_sink*       _sink,
     uint16_t                         _code,
     uint32_t                         _offset,
@@ -212,7 +212,7 @@ d_tests_parse_log_report(
     reports[0].fact_count = _count;
     reports[0].span       = d_parse_span_make(_offset,
                                               _length);
-    reports[0].pattern    = d_tests_parse_log_pattern(_code);
+    reports[0].pattern    = d_internal_log_pattern(_code);
     reports[0].facts      = _facts;
 
     // the notes after the diagnostic, as many as asked and the array holds
@@ -326,7 +326,7 @@ d_tests_parse_log_records(void)
     struct dj_parse_diag_sink  sink = {0};
     struct dj_parse_diag_fact  facts[4] = {0};
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
 
     d_parse_diag_sink_init(&sink,
                            items,
@@ -342,22 +342,22 @@ d_tests_parse_log_records(void)
                                       1u);
     facts[1] = d_parse_diag_fact_flag("after_operand",
                                       0);
-    D_TEST_REQUIRE(d_tests_parse_log_report(&sink,
-                                            D_PARSE_EXPR_DIAG_UNEXPECTED,
-                                            4u,
-                                            1u,
-                                            facts,
-                                            2u,
-                                            0u) == 0);
+    D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                         D_PARSE_EXPR_DIAG_UNEXPECTED,
+                                         4u,
+                                         1u,
+                                         facts,
+                                         2u,
+                                         0u) == 0);
     D_TEST_REQUIRE(strcmp(d_parse_diag_message(&sink,
                                                &items[0]),
                           "unexpected '*'") == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "warning parse.expr.unexpected: unexpected '*' "
                        "offset=4 length=1 token=* after_operand=false\n"));
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
     facts[0] = d_parse_diag_fact_text("token",
                                       ")",
                                       1u);
@@ -367,20 +367,20 @@ d_tests_parse_log_records(void)
     facts[2] = d_parse_diag_fact_text("outer",
                                       "(",
                                       1u);
-    D_TEST_REQUIRE(d_tests_parse_log_report(&sink,
-                                            D_PARSE_EXPR_DIAG_MISMATCHED,
-                                            7u,
-                                            1u,
-                                            facts,
-                                            3u,
-                                            0u) == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                         D_PARSE_EXPR_DIAG_MISMATCHED,
+                                         7u,
+                                         1u,
+                                         facts,
+                                         3u,
+                                         0u) == 0);
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "warning parse.expr.mismatched: ')' closes '(' "
                        "while '[' is open offset=7 length=1 token=) open=[ "
                        "outer=(\n"));
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
     facts[0] = d_parse_diag_fact_unsigned("items",
                                           0ul);
     facts[1] = d_parse_diag_fact_unsigned("min",
@@ -388,14 +388,14 @@ d_tests_parse_log_records(void)
     facts[2] = d_parse_diag_fact_flag("unbounded",
                                       1);
     facts[3] = d_parse_diag_fact_none("max");
-    D_TEST_REQUIRE(d_tests_parse_log_report(&sink,
-                                            D_PARSE_EXPR_DIAG_ARITY,
-                                            1u,
-                                            2u,
-                                            facts,
-                                            4u,
-                                            0u) == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                         D_PARSE_EXPR_DIAG_ARITY,
+                                         1u,
+                                         2u,
+                                         facts,
+                                         4u,
+                                         0u) == 0);
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "warning parse.expr.arity: 0 items, where at "
                        "least 1 are needed offset=1 length=2 items=0 min=1 "
@@ -429,7 +429,7 @@ d_tests_parse_log_notes(void)
                                1u)
     };
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
 
     d_parse_diag_sink_init(&sink,
                            NULL,
@@ -438,14 +438,14 @@ d_tests_parse_log_notes(void)
                            0u);
     D_TEST_REQUIRE(d_parse_log_attach(&sink) == 1);
 
-    D_TEST_REQUIRE(d_tests_parse_log_report(&sink,
-                                            D_PARSE_EXPR_DIAG_UNCLOSED,
-                                            0u,
-                                            1u,
-                                            open,
-                                            1u,
-                                            1u) == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                         D_PARSE_EXPR_DIAG_UNCLOSED,
+                                         0u,
+                                         1u,
+                                         open,
+                                         1u,
+                                         1u) == 0);
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "warning parse.expr.unclosed: '(' is never "
                        "closed offset=0 length=1 open=( notes.0.text=\"the "
@@ -453,15 +453,15 @@ d_tests_parse_log_notes(void)
                        "operator begins here\" notes.0.offset=10 "
                        "notes.0.length=1\n"));
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
-    D_TEST_REQUIRE(d_tests_parse_log_report(&sink,
-                                            D_PARSE_EXPR_DIAG_UNCLOSED,
-                                            0u,
-                                            1u,
-                                            open,
-                                            1u,
-                                            2u) == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_reset());
+    D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                         D_PARSE_EXPR_DIAG_UNCLOSED,
+                                         0u,
+                                         1u,
+                                         open,
+                                         1u,
+                                         2u) == 0);
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "warning parse.expr.unclosed: '(' is never "
                        "closed offset=0 length=1 open=( notes.0.text=\"the "
@@ -493,7 +493,7 @@ d_tests_parse_log_left_out(void)
 #if (D_TESTS_PARSE_LOG_LINES == 1)
     struct dj_parse_diag_sink sink = {0};
 
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
 
     d_parse_diag_sink_init(&sink,
                            NULL,
@@ -512,7 +512,7 @@ d_tests_parse_log_left_out(void)
                                                           2u,
                                                           3u),
                                      "step limit exceeded") == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(
+    D_TEST_REQUIRE(d_internal_log_wrote(
                        D_TESTS_PARSE_LOG_AT
                        "error parse.core.step_limit: the run passed "
                        "its step limit offset=5 length=0 line=2 column=3 "
@@ -520,7 +520,7 @@ d_tests_parse_log_left_out(void)
                        "limit exceeded\"\n"));
 
     // nothing of these
-    D_TEST_REQUIRE(d_tests_parse_log_reset());
+    D_TEST_REQUIRE(d_internal_log_reset());
     D_TEST_REQUIRE(d_parse_diag_emit_flagged(
                        &sink,
                        D_PARSE_SEVERITY_NOTE,
@@ -547,9 +547,9 @@ d_tests_parse_log_left_out(void)
                                      d_parse_span_make(0u,
                                                        1u),
                                      NULL) == 0);
-    D_TEST_REQUIRE(d_tests_parse_log_wrote(""));
+    D_TEST_REQUIRE(d_internal_log_wrote(""));
 
-    (void)d_tests_parse_log_reset();
+    (void)d_internal_log_reset();
 
     return true;
 #else
@@ -582,7 +582,7 @@ struct dj_tests_parse_log_case
  * @return true when the line has a body that fits, false otherwise.
  */
 static bool
-d_tests_parse_log_body(
+d_internal_log_body(
     char*  _out,
     size_t _size
 )
@@ -828,7 +828,7 @@ d_tests_parse_log_agree(void)
         const struct dj_msg_code* const code = d_parse_log_code(cases[i].domain,
                                                                 cases[i].code);
 
-        D_TEST_REQUIRE(d_tests_parse_log_reset());
+        D_TEST_REQUIRE(d_internal_log_reset());
         d_parse_diag_sink_init(&sink,
                                items,
                                4u,
@@ -853,8 +853,8 @@ d_tests_parse_log_agree(void)
                                            1u) == 0);
 
         // the log's body must be the sink's message
-        if ( (!d_tests_parse_log_body(body,
-                                      sizeof(body))) ||
+        if ( (!d_internal_log_body(body,
+                                   sizeof(body))) ||
              (strcmp(body,
                      d_parse_diag_message(&sink,
                                           &items[0])) != 0) )
@@ -888,7 +888,7 @@ static struct dj_parse_diag_settings d_tests_parse_log_switches;
  * @param[out] _settings  receives the switches set for the test.
  */
 static void
-d_tests_parse_log_read(
+d_internal_log_read(
     struct dj_parse_diag_settings* _settings
 )
 {
@@ -905,7 +905,7 @@ d_tests_parse_log_read(
  * @param[in]     _event  unused.
  */
 static void
-d_tests_parse_log_other(
+d_internal_log_other(
     void*                             _ctx,
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diag_event* _event
@@ -940,7 +940,7 @@ d_tests_parse_log_switch(void)
     d_tests_parse_log_switches.text  = 1u;
     d_tests_parse_log_switches.facts = 1u;
     d_tests_parse_log_switches.log   = 0u;
-    d_parse_diag_settings_from(d_tests_parse_log_read);
+    d_parse_diag_settings_from(d_internal_log_read);
 
     const int off = d_parse_log_attach(&sink);
 
@@ -956,12 +956,12 @@ d_tests_parse_log_switch(void)
 
     // another hook stays where it is
     (void)d_parse_diag_sink_stream(&sink,
-                                   d_tests_parse_log_other,
+                                   d_internal_log_other,
                                    NULL,
                                    0u);
     d_parse_log_detach(&sink);
     d_parse_log_detach(NULL);
-    D_TEST_REQUIRE(sink.stream == d_tests_parse_log_other);
+    D_TEST_REQUIRE(sink.stream == d_internal_log_other);
 
     return true;
 }
@@ -975,7 +975,7 @@ d_tests_parse_log_switch(void)
  * @return true when the body is that text, false otherwise.
  */
 static bool
-d_tests_parse_log_json_case(
+d_internal_log_json_case(
     const struct dj_tests_parse_log_case* _case
 )
 {
@@ -984,8 +984,8 @@ d_tests_parse_log_json_case(
                                                             _case->code);
 
     // the log reset, and the code known with its words
-    if ( (!d_tests_parse_log_reset())  ||
-         (!code)                       ||
+    if ( (!d_internal_log_reset())  ||
+         (!code)                    ||
          (!code->text) )
     {
         return false;
@@ -1021,9 +1021,9 @@ d_tests_parse_log_json_case(
     // the body the log wrote must be the message the sink holds
     if ( (d_parse_diag_report(&sink,
                               &report,
-                              1u) != 0)           ||
-         (!d_tests_parse_log_body(body,
-                                  sizeof(body)))  ||
+                              1u) != 0)        ||
+         (!d_internal_log_body(body,
+                               sizeof(body)))  ||
          (strcmp(body,
                  d_parse_diag_message(&sink,
                                       &items[0])) != 0) )
@@ -1051,7 +1051,7 @@ d_tests_parse_log_json_case(
  * @return true when every row was written as it must be, false otherwise.
  */
 static bool
-d_tests_parse_log_json_rows(void)
+d_internal_log_json_rows(void)
 {
     struct dj_tests_parse_log_case cases[19] = {0};
     size_t                         n  = 0u;
@@ -1165,7 +1165,7 @@ d_tests_parse_log_json_rows(void)
     // each case, every one run
     for (size_t i = 0u; i < n; ++i)
     {
-        ok = ( (d_tests_parse_log_json_case(&cases[i])) &&
+        ok = ( (d_internal_log_json_case(&cases[i])) &&
                (ok) );
     }
 
@@ -1181,10 +1181,10 @@ d_tests_parse_log_json_rows(void)
  *         false otherwise.
  */
 static bool
-d_tests_parse_log_json_named_twice(void)
+d_internal_log_json_named_twice(void)
 {
     // the log reset
-    if (!d_tests_parse_log_reset())
+    if (!d_internal_log_reset())
     {
         return false;
     }
@@ -1238,7 +1238,7 @@ d_tests_parse_log_json_named_twice(void)
     return ( (d_parse_diag_report(&sink,
                                   reports,
                                   2u) == 0) &&
-             (d_tests_parse_log_wrote(
+             (d_internal_log_wrote(
                   D_TESTS_PARSE_LOG_AT
                   "notice parse.json.duplicate: 'a' "
                   "names a second member of one object; both are kept "
@@ -1292,8 +1292,8 @@ d_tests_parse_log_json(void)
                                     17u) == NULL);
 
 #if (D_TESTS_PARSE_LOG_LINES == 1)
-    D_TEST_REQUIRE(d_tests_parse_log_json_rows());
-    D_TEST_REQUIRE(d_tests_parse_log_json_named_twice());
+    D_TEST_REQUIRE(d_internal_log_json_rows());
+    D_TEST_REQUIRE(d_internal_log_json_named_twice());
 #endif  // D_TESTS_PARSE_LOG_LINES
 
     return true;

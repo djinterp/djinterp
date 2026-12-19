@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
@@ -665,23 +665,21 @@ d_internal_cli_io_modes(
         ( (D_TESTS_CLI_CHECK(held,
                              "W03",
                              "the files to replace could not be made")) &&
-          (D_TESTS_CLI_CHECK(( (d_cli_write_file(
-                                    "fresh.txt",
-                                    "x",
-                                    1u) == 0)                                 &&
-                               (d_internal_cli_io_mode("fresh.txt") == 0644u) &&
-                               (d_cli_write_file("private.txt",
-                                                 "new",
-                                                 3u) == 0)                    &&
-                               (d_internal_cli_io_mode("private.txt") ==
-                                0600u)                                        &&
-                               (d_cli_write_file("tool.sh",
-                                                 "new",
-                                                 3u) == 0)                    &&
-                               (d_internal_cli_io_mode("tool.sh") == 0755u) ),
-                             "W03",
-                             "a new file's mode under the umask; a "
-                             "replaced file's kept")) );
+          (D_TESTS_CLI_CHECK(
+               ( (d_cli_write_file("fresh.txt",
+                                   "x",
+                                   1u) == 0)                       &&
+                 (d_internal_cli_io_mode("fresh.txt") == 0644u)    &&
+                 (d_cli_write_file("private.txt",
+                                   "new",
+                                   3u) == 0)                       &&
+                 (d_internal_cli_io_mode("private.txt") == 0600u)  &&
+                 (d_cli_write_file("tool.sh",
+                                   "new",
+                                   3u) == 0)                       &&
+                 (d_internal_cli_io_mode("tool.sh") == 0755u) ),
+               "W03",
+               "a new file's mode under the umask; a replaced file's kept")) );
 
     (void)remove("fresh.txt");
     (void)d_internal_cli_io_umask(mask);

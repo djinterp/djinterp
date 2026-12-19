@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [db]                                               postgres_table.hpp
 *
-* A table of a PostgreSQL database held in memory: database_table over a
-* pg_connection, with what PostgreSQL adds.
-*   postgres_table is database_table<pg_connection> - the cache, refresh,
+* A table of a PostgreSQL database held in memory: DDatabaseTable over a
+* DPgConnection, with what PostgreSQL adds.
+*   DPostgresTable is DDatabaseTable<DPgConnection> - the cache, refresh,
 * commit and the table's operations, through the PostgreSQL layer - and
 * adds: the schema the table lives in; COPY, for the rows a commit inserts;
 * and upkeep through the layer: VACUUM, VACUUM FULL, ANALYZE and REINDEX of
@@ -13,7 +13,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/postgres/postgres_table.hpp"
 *     using namespace djinterp::db;
-*     postgres::postgres_table<> orders(db, "orders");
+*     postgres::DPostgresTable<> orders(db, "orders");
 *     orders.set_schema_name("sales");
 *     orders.set_use_copy_on_commit(true);
 *     orders.refresh();
@@ -23,7 +23,7 @@
 * OPTIONS
 * -------
 *   set_use_copy_on_commit sends the rows a commit inserts by COPY.
-* database_table's own: its schema, filter, order, limit and sync_config.
+* DDatabaseTable's own: its schema, filter, order, limit and DSyncConfig.
 *
 * CONFIGURATION
 * -------------
@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 2.  POSTGRESQL TABLE
     ----------------
     1.  The class
-         1.  postgres_table
+         1.  DPostgresTable
 */
 
 #ifndef DJINTERP_DB_POSTGRES_TABLE_HPP
@@ -66,9 +66,9 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
-#include "./postgres.hpp"                // pg_connection, D_POSTGRES_FULL,
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
+#include "./postgres.hpp"                // DPgConnection, D_POSTGRES_FULL,
                                          // D_POSTGRES_CONCURRENTLY
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
@@ -123,18 +123,18 @@ std::string double_quote(
 // 2.1    The class
 //------------------------------------------------------------------------------
 // 2.1.1
-// postgres_table
+// DPostgresTable
 //   class template: a table of a PostgreSQL database, as the banner
 // describes. Its schema is set_schema_name's, "" for the current one, the
 // search path's first that exists. With COPY on, a commit sends the rows it
 // inserts as one COPY ... FROM STDIN, rows of text, unless one of them
 // leaves a value to the database - a NULL a default or an identity fills,
 // a generated column's - which only an INSERT can: such a commit inserts
-// row by row. Each member fails as database_table's do. Not copyable;
+// row by row. Each member fails as DDatabaseTable's do. Not copyable;
 // movable.
 //
 // Usage:
-//     postgres_table<> events(db, "events");
+//     DPostgresTable<> events(db, "events");
 //
 //     events.set_schema_name("audit");
 //     events.fetch_schema();
@@ -142,10 +142,10 @@ std::string double_quote(
 //     ...                                // rows added
 //     events.commit();                   // one COPY
 template<typename Config = void>
-class postgres_table : public database_table<pg_connection, value, Config>
+class DPostgresTable : public DDatabaseTable<DPgConnection, DValue, Config>
 {
 private:
-    using base_type = database_table<pg_connection, value, Config>;
+    using base_type = DDatabaseTable<DPgConnection, DValue, Config>;
 
 public:
     using typename base_type::size_type;
@@ -153,10 +153,10 @@ public:
     using typename base_type::row_type;
     using typename base_type::connection_type;
     using typename base_type::schema_type;
-    using self_type = postgres_table<Config>;
+    using self_type = DPostgresTable<Config>;
 
     using client_capabilities = pg_client_capabilities;
-    using version_info        = pg_version_info;
+    using version_info        = DPgVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.21), for one release
@@ -165,47 +165,47 @@ public:
     using feature_support [[deprecated("client_capabilities")]] =
         pg_client_capabilities;
 
-    // construction - as database_table's
-    postgres_table()
+    // construction - as DDatabaseTable's
+    DPostgresTable()
         : base_type(),
           m_use_copy_on_commit(false)
     {}
 
-    explicit postgres_table(
-        pg_connection& _conn,
+    explicit DPostgresTable(
+        DPgConnection& _conn,
         std::string    _table_name,
-        table_kind     _kind = table_kind::base_table
+        DTableKind     _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_table_name), _kind),
           m_use_copy_on_commit(false)
     {}
 
-    explicit postgres_table(
-        pg_connection& _conn,
-        table_schema   _schema,
-        table_kind     _kind = table_kind::base_table
+    explicit DPostgresTable(
+        DPgConnection& _conn,
+        DTableSchema   _schema,
+        DTableKind     _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_schema), _kind),
           m_use_copy_on_commit(false)
     {}
 
-    explicit postgres_table(
-        pg_connection&     _conn,
-        table_schema       _schema,
-        table_kind         _kind,
-        const sync_config& _sync
+    explicit DPostgresTable(
+        DPgConnection&     _conn,
+        DTableSchema       _schema,
+        DTableKind         _kind,
+        const DSyncConfig& _sync
     )
         : base_type(_conn, std::move(_schema), _kind, _sync),
           m_use_copy_on_commit(false)
     {}
 
-    ~postgres_table() = default;
+    ~DPostgresTable() = default;
 
-    postgres_table(const postgres_table&)            = delete;
-    postgres_table& operator=(const postgres_table&) = delete;
+    DPostgresTable(const DPostgresTable&)            = delete;
+    DPostgresTable& operator=(const DPostgresTable&) = delete;
 
-    postgres_table(postgres_table&&) noexcept            = default;
-    postgres_table& operator=(postgres_table&&) noexcept = default;
+    DPostgresTable(DPostgresTable&&) noexcept            = default;
+    DPostgresTable& operator=(DPostgresTable&&) noexcept = default;
 
     // get_schema_name - the table's schema, as schema_name()
     const std::string&
@@ -239,11 +239,11 @@ public:
     }
 
     /**
-     * @brief Writes the cache's changes to the table, as database_table's
+     * @brief Writes the cache's changes to the table, as DDatabaseTable's
      *        commit does, the rows it inserts sent as one COPY where COPY is
      *        on and no row leaves a value to the database.
      *
-     * @return nothing; a failure as database_table's commit; a row the server
+     * @return nothing; a failure as DDatabaseTable's commit; a row the server
      *         refuses fails the COPY, with its SQLSTATE, and the whole commit
      *         is rolled back.
      */
@@ -268,7 +268,7 @@ public:
     // table under an exclusive lock, neither inside a transaction (25001);
     // REINDEX TABLE, CONCURRENTLY from PostgreSQL 12 (D_DB_UNSUPPORTED
     // before), without blocking writes, and then outside a transaction. Each
-    // fails as database_table's members do.
+    // fails as DDatabaseTable's members do.
     D_NODISCARD DResult<void>
     analyze_table()
     {
@@ -282,10 +282,10 @@ public:
 
         return this->m_connection->run_layer(
             "analyze",
-            [this](face::postgres& _db) -> int
+            [this](face::DPostgres& _db) -> int
             {
                 return _db.analyze(this->layer_scope(),
-                                   face::string_arg(this->table_name()));
+                                   face::DStringArg(this->table_name()));
             });
     }
 
@@ -316,10 +316,10 @@ public:
 
         return this->m_connection->run_layer(
             "reindex",
-            [this, _concurrently](face::postgres& _db) -> int
+            [this, _concurrently](face::DPostgres& _db) -> int
             {
                 return _db.reindex(this->layer_scope(),
-                                   face::string_arg(this->table_name()),
+                                   face::DStringArg(this->table_name()),
                                    (_concurrently) ? D_POSTGRES_CONCURRENTLY
                                                    : 0u);
             });
@@ -346,10 +346,10 @@ private:
 
         return this->m_connection->run_layer(
             "vacuum",
-            [this, _flags](face::postgres& _db) -> int
+            [this, _flags](face::DPostgres& _db) -> int
             {
                 return _db.vacuum(this->layer_scope(),
-                                  face::string_arg(this->table_name()),
+                                  face::DStringArg(this->table_name()),
                                   _flags);
             });
     }
@@ -374,7 +374,7 @@ private:
         // the first failure is the one reported.
         struct aborter
         {
-            pg_connection& m_db;
+            DPgConnection& m_db;
             bool           m_armed;
 
             ~aborter()
@@ -408,7 +408,7 @@ private:
             }
         }
 
-        pg_connection&       db   = *this->m_connection;
+        DPgConnection&       db   = *this->m_connection;
         DResult<std::string> name = this->qualified_name();
         std::string          columns;
 
@@ -420,7 +420,7 @@ private:
         for (size_type c = 0; c < this->cols(); ++c)
         {
             columns += (c > 0) ? ", " : "";
-            columns += double_quote(this->get_schema().columns[c].name);
+            columns += double_quote(this->get_schema().m_columns[c].m_name);
         }
 
         DResult<void> copied = db.copy_in_start("COPY " + *name + " (" +
@@ -509,18 +509,18 @@ private:
                                        std::vector<re_std::uint8_t>>)
                 {
                     // bytea's \x, its backslash escaped for COPY
-                    _text += "\\\\x" + value_to_string(value(_held));
+                    _text += "\\\\x" + value_to_string(DValue(_held));
                 }
                 else if constexpr (std::is_same_v<
                                        held_t,
                                        std::chrono::system_clock::time_point>)
                 {
-                    _text += value_to_string(value(_held)) +
-                             postgres_layer::utc_offset;
+                    _text += value_to_string(DValue(_held)) +
+                             DPostgresLayer::utc_offset;
                 }
                 else
                 {
-                    m_append_escaped(_text, value_to_string(value(_held)));
+                    m_append_escaped(_text, value_to_string(DValue(_held)));
                 }
 
                 return;
@@ -552,6 +552,10 @@ private:
         return;
     }
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Config = void>
+using postgres_table = DPostgresTable<Config>;
 
 }  // namespace postgres
 NS_END  // db

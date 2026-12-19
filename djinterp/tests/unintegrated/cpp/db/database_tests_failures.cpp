@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [db]                                    database_tests_exceptions.cpp
+* djinterp [db]                                      database_tests_failures.cpp
 *
 *   Tests for how core/db reports what fails (db_failure.hpp): the failure
 * value, DFailure, the DResult that carries it or a value, the helpers that
@@ -7,10 +7,10 @@
 * NUL would cut short (database.hpp 1).
 *
 *
-* path:      /tests/unintegrated/cpp/db/database_tests_exceptions.cpp
+* path:      /tests/unintegrated/cpp/db/database_tests_failures.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -36,10 +36,10 @@ namespace testing
     */
     bool tests_failure_kinds()
     {
-        const failure_kind kinds[] = { failure_kind::connection,
-                                       failure_kind::query,
-                                       failure_kind::transaction,
-                                       failure_kind::conversion };
+        const DFailureKind kinds[] = { DFailureKind::connection,
+                                       DFailureKind::query,
+                                       DFailureKind::transaction,
+                                       DFailureKind::conversion };
 
         // each against every later one
         for (std::size_t i = 0u; i < 4u; ++i)
@@ -62,18 +62,18 @@ namespace testing
     */
     bool tests_failure_fields()
     {
-        const DFailure failure{ failure_kind::query, 42, "q" };
+        const DFailure failure{ DFailureKind::query, 42, "q" };
 
-        D_DB_CHECK(failure.m_kind == failure_kind::query);
+        D_DB_CHECK(failure.m_kind == DFailureKind::query);
         D_DB_CHECK(failure.m_code == 42);
         D_DB_CHECK(failure.m_message == "q");
 
-        const DResult<int> made = internal::fail(failure_kind::connection,
+        const DResult<int> made = internal::fail(DFailureKind::connection,
                                                  D_DB_INVALID_ARGUMENT,
                                                  "connect: refused");
 
         D_DB_CHECK(!made.has_value());
-        D_DB_CHECK(made.error().m_kind == failure_kind::connection);
+        D_DB_CHECK(made.error().m_kind == DFailureKind::connection);
         D_DB_CHECK(made.error().m_code == D_DB_INVALID_ARGUMENT);
         D_DB_CHECK(made.error().m_message == "connect: refused");
 
@@ -94,14 +94,14 @@ namespace testing
     */
     bool tests_failure_equality()
     {
-        const DFailure failure{ failure_kind::transaction, 7, "commit" };
+        const DFailure failure{ DFailureKind::transaction, 7, "commit" };
 
-        D_DB_CHECK(failure == (DFailure{ failure_kind::transaction, 7,
+        D_DB_CHECK(failure == (DFailure{ DFailureKind::transaction, 7,
                                          "commit" }));
-        D_DB_CHECK(failure != (DFailure{ failure_kind::query, 7, "commit" }));
-        D_DB_CHECK(failure != (DFailure{ failure_kind::transaction, 8,
+        D_DB_CHECK(failure != (DFailure{ DFailureKind::query, 7, "commit" }));
+        D_DB_CHECK(failure != (DFailure{ DFailureKind::transaction, 8,
                                          "commit" }));
-        D_DB_CHECK(failure != (DFailure{ failure_kind::transaction, 7,
+        D_DB_CHECK(failure != (DFailure{ DFailureKind::transaction, 7,
                                          "rollback" }));
 
         return true;
@@ -119,7 +119,7 @@ namespace testing
     bool tests_result_value()
     {
         const DResult<int> held(5);
-        const DResult<int> failed = internal::fail(failure_kind::query,
+        const DResult<int> failed = internal::fail(DFailureKind::query,
                                                    1,
                                                    "x");
 
@@ -131,7 +131,7 @@ namespace testing
                     (failed != 1) );
         D_DB_CHECK(held == DResult<int>(5));
         D_DB_CHECK(held != failed);
-        D_DB_CHECK(failed == DResult<int>(internal::fail(failure_kind::query,
+        D_DB_CHECK(failed == DResult<int>(internal::fail(DFailureKind::query,
                                                          1,
                                                          "x")));
 
@@ -158,7 +158,7 @@ namespace testing
 
         try
         {
-            internal::broken_precondition(precondition::out_of_range,
+            internal::broken_precondition(DPrecondition::out_of_range,
                                           "get: past");
         }
         catch (const std::out_of_range& _e)
@@ -168,7 +168,7 @@ namespace testing
 
         try
         {
-            internal::broken_precondition(precondition::logic_error,
+            internal::broken_precondition(DPrecondition::logic_error,
                                           "start: twice");
         }
         catch (const std::logic_error& _e)
@@ -178,7 +178,7 @@ namespace testing
 
         try
         {
-            internal::broken_precondition(precondition::invalid_argument,
+            internal::broken_precondition(DPrecondition::invalid_argument,
                                           "key: short");
         }
         catch (const std::invalid_argument& _e)
@@ -211,12 +211,12 @@ namespace testing
             internal::refuse_nul_setting(std::string("\0", 1), "op", "host");
 
         D_DB_CHECK( (!text.has_value())                             &&
-                    (text.error().m_kind == failure_kind::query)    &&
+                    (text.error().m_kind == DFailureKind::query)    &&
                     (text.error().m_code == D_DB_INVALID_ARGUMENT)  &&
                     (text.error().m_message ==
                      "execute: the SQL holds a NUL character") );
         D_DB_CHECK( (!setting.has_value())                                &&
-                    (setting.error().m_kind == failure_kind::connection)  &&
+                    (setting.error().m_kind == DFailureKind::connection)  &&
                     (setting.error().m_code == D_DB_INVALID_ARGUMENT) );
         D_DB_CHECK(internal::refuse_nul("plain", "op").has_value());
         D_DB_CHECK(

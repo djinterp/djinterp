@@ -49,7 +49,7 @@ static const struct dj_tests_expr_code_row D_TESTS_EXPR_CODE_ROWS[] =
  * @return true when it is, false otherwise.
  */
 static bool
-d_tests_expr_template_holds(
+d_internal_template_holds(
     const struct dj_tests_expr_code_row* _row
 )
 {
@@ -132,7 +132,7 @@ d_tests_expr_code_table(void)
                    (strcmp(row->grade,
                            "REJECTED") == 0) );
         facts  = ( (facts) &&
-                   (d_tests_expr_template_holds(row)) );
+                   (d_internal_template_holds(row)) );
     }
 
     named = ( (named)                               &&
@@ -299,7 +299,7 @@ struct dj_tests_expr_sub
  * @return true when it gave what it must, false otherwise.
  */
 static bool
-d_tests_expr_subparse_one(
+d_internal_subparse_one(
     const struct dj_parse_expr_signature* _sig,
     const struct dj_tests_expr_sub*       _case
 )
@@ -357,7 +357,7 @@ d_tests_expr_subparse_one(
  * @return 0, declining.
  */
 static int
-d_tests_expr_sub_declines(
+d_internal_sub_declines(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -446,8 +446,8 @@ d_tests_expr_subparse(void)
     // each case, every one run
     for (size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
     {
-        ok = ( (d_tests_expr_subparse_one(&s,
-                                          &CASES[i])) &&
+        ok = ( (d_internal_subparse_one(&s,
+                                        &CASES[i])) &&
                (ok) );
     }
 
@@ -497,18 +497,18 @@ d_tests_expr_subparse(void)
                sizeof(run));
         d_parse_expr_signature_init_heap(&q);
         ok = d_tests_expr_expect(
-                 ( (ok)                                                   &&
+                 ( (ok)                                                 &&
                    (d_parse_expr_define_atom(&q,
                                              C_NAME,
-                                             0u))                         &&
+                                             0u))                       &&
                    (d_tests_expr_dawk_custom(&q,
                                              C_QMARK,
                                              D_PARSE_EXPR_OPERAND,
                                              0u,
                                              0u,
-                                             d_tests_expr_sub_declines))  &&
+                                             d_internal_sub_declines))  &&
                    (d_parse_expr_signature_seal(&q,
-                                                NULL))                    &&
+                                                NULL))                  &&
                    (d_tests_expr_parse(&run,
                                        &q,
                                        "? a",
@@ -544,7 +544,7 @@ struct dj_tests_expr_modal
  * @return what the inner source returns.
  */
 static int
-d_tests_expr_modal_next(
+d_internal_modal_next(
     void*                       _ctx,
     uint8_t                     _position,
     uint32_t                    _mode,
@@ -578,7 +578,7 @@ d_tests_expr_modal_next(
  * @return 1 with the leaf, 0 to decline, or -1 on a failure it reported.
  */
 static int
-d_tests_expr_raw(
+d_internal_raw(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -661,7 +661,7 @@ d_tests_expr_hooks(void)
         raw.cls        = C_LB;
         raw.position   = D_PARSE_EXPR_OPERAND;
         raw.kind       = D_PARSE_EXPR_ROLE_CUSTOM;
-        raw.custom     = d_tests_expr_raw;
+        raw.custom     = d_internal_raw;
         raw.custom_ctx = (declines) ? &m : NULL;
         d_parse_expr_signature_init_heap(&s);
         ok = ( (ok)                              &&
@@ -689,7 +689,7 @@ d_tests_expr_hooks(void)
                                   run.tokens,
                                   (uint32_t)count,
                                   5u);
-        source.next = d_tests_expr_modal_next;
+        source.next = d_internal_modal_next;
         source.ctx  = &m;
         d_parse_expr_term_init_heap(&run.term);
         run.status = d_parse_expr_parse(&s,
@@ -730,7 +730,7 @@ d_tests_expr_hooks(void)
  * @return true when it has it, false otherwise.
  */
 static bool
-d_tests_expr_message_of(
+d_internal_message_of(
     const struct dj_parse_expr_signature* _sig,
     const char*                           _text,
     bool                                  _given,
@@ -811,7 +811,7 @@ d_tests_expr_message_of(
  * @return true when they did and these hold, false otherwise.
  */
 static bool
-d_tests_expr_mismatched_messages(
+d_internal_mismatched_messages(
     const struct dj_parse_expr_signature* _math,
     bool                                  _ok
 )
@@ -819,7 +819,7 @@ d_tests_expr_mismatched_messages(
     bool ok = _ok;
 
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(
+                               (d_internal_message_of(
                                     _math,
                                     "(1 + 2]",
                                     true,
@@ -827,7 +827,7 @@ d_tests_expr_mismatched_messages(
                              "a close of another kind names both brackets",
                              __LINE__);
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(
+                               (d_internal_message_of(
                                     _math,
                                     "f([1, 2)",
                                     true,
@@ -835,7 +835,7 @@ d_tests_expr_mismatched_messages(
                              "an outer operator's close names all three",
                              __LINE__);
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(
+                               (d_internal_message_of(
                                     _math,
                                     "(1 + 2]",
                                     false,
@@ -843,7 +843,7 @@ d_tests_expr_mismatched_messages(
                              "without the text, the spellings stand in",
                              __LINE__);
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(
+                               (d_internal_message_of(
                                     _math,
                                     "f([1, 2)",
                                     false,
@@ -852,14 +852,14 @@ d_tests_expr_mismatched_messages(
                              "part's spelling",
                              __LINE__);
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(_math,
-                                                        "1 + * 2",
-                                                        false,
-                                                        "unexpected '*'")) ),
+                               (d_internal_message_of(_math,
+                                                      "1 + * 2",
+                                                      false,
+                                                      "unexpected '*'")) ),
                              "without the text, an operator's own spelling",
                              __LINE__);
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_message_of(
+                               (d_internal_message_of(
                                     _math,
                                     "(1 + 2",
                                     false,
@@ -992,8 +992,8 @@ d_tests_expr_diagnostics(void)
              __LINE__);
     d_parse_expr_term_release(&run.term);
 
-    ok = d_tests_expr_mismatched_messages(&math,
-                                          ok);
+    ok = d_internal_mismatched_messages(&math,
+                                        ok);
 
     d_parse_expr_signature_release(&math);
     d_parse_expr_signature_release(&cli);
@@ -1012,7 +1012,7 @@ d_tests_expr_diagnostics(void)
  * @return true to keep the application, false to refuse it, reported.
  */
 static bool
-d_tests_expr_refuse_index(
+d_internal_refuse_index(
     void*                            _ctx,
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node,
@@ -1065,7 +1065,7 @@ d_tests_expr_limits(void)
     memset(&run,
            0,
            sizeof(run));
-    run.options.check = d_tests_expr_refuse_index;
+    run.options.check = d_internal_refuse_index;
     (void)d_tests_expr_parse(&run,
                              &s,
                              "1 + f()",

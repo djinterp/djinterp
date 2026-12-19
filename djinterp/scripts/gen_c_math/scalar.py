@@ -29,7 +29,7 @@ SCALAR_TEMPLATE = r"""
 // is set. No comparison sees a zero's sign or a NaN's: GCC and Clang read it
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
-// at run time but no constant expression (as tangent.h's negative is).
+// at run time but no constant expression (as float_order.h's negative is).
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_sign_set(
     @T@ _x
@@ -563,7 +563,7 @@ def scalar():
         "one the C library's, the two agreeing bit for bit; the rest, which C99",
         "lacks, one body.",
     ]
-    text = banner("scalar.h", lines, "2026.11.24", "2026.12.03")
+    text = banner("scalar.h", lines, "2026.11.24", "2026.12.17")
     text += "\n" + SCALAR_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = SCALAR_TEMPLATE.replace("@SECTION@", str(i + 1)).replace(

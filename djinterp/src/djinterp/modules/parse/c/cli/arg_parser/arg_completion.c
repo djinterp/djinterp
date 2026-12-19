@@ -43,10 +43,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// SHELL_NAMES
+// dj_internal_shell_names
 //   constant: each shell's name, in dj_arg_shell's order, then "pwsh", which
 // names PowerShell too.
-static const char* const SHELL_NAMES[] =
+static const char* const dj_internal_shell_names[] =
 {
     "bash",
     "zsh",
@@ -56,24 +56,24 @@ static const char* const SHELL_NAMES[] =
 };
 
 // SHELL_NAME_COUNT
-//   constant: how many names SHELL_NAMES holds.
+//   constant: how many names dj_internal_shell_names holds.
 static const size_t SHELL_NAME_COUNT =
-    sizeof(SHELL_NAMES) / sizeof(SHELL_NAMES[0]);
+    sizeof(dj_internal_shell_names) / sizeof(dj_internal_shell_names[0]);
 
-// SHELL_SET
+// dj_internal_shell_set
 //   constant: the names as a rejection lists them, as CLI11's IsMember
 // writes its set.
-static const char SHELL_SET[] = "{bash,zsh,fish,powershell,pwsh}";
+static const char dj_internal_shell_set[] = "{bash,zsh,fish,powershell,pwsh}";
 
-// DEFAULT_DESCRIPTION
+// dj_internal_default_description
 //   constant: the completion option's help text when none is given.
-static const char DEFAULT_DESCRIPTION[] =
+static const char dj_internal_default_description[] =
     "Print a completion script for a shell (bash, zsh, fish or powershell) "
     "and exit";
 
-// HEX_DIGITS
+// dj_internal_hex_digits
 //   constant: the digits an identifier writes a byte with.
-static const char HEX_DIGITS[] = "0123456789abcdef";
+static const char dj_internal_hex_digits[] = "0123456789abcdef";
 
 // dj_arg_internal_complete_listing
 //   struct: a listing of an option's choices under way: the model they are
@@ -91,9 +91,9 @@ typedef int (*dj_arg_internal_complete_writer)(
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out);
 
-// WRITERS
+// dj_internal_writers
 //   constant: each shell's writer, in dj_arg_shell's order.
-static const dj_arg_internal_complete_writer WRITERS[] =
+static const dj_arg_internal_complete_writer dj_internal_writers[] =
 {
     d_arg_internal_complete_bash,
     d_arg_internal_complete_zsh,
@@ -126,7 +126,7 @@ d_arg_shell_from_name(
     for (size_t index = 0u; index < SHELL_NAME_COUNT; ++index)
     {
         if (d_arg_internal_equal_nocase_cstr(_name,
-                                             SHELL_NAMES[index]))
+                                             dj_internal_shell_names[index]))
         {
             return (index < (size_t)D_ARG_SHELL_COUNT)
                    ? (int)index
@@ -148,7 +148,7 @@ d_arg_shell_name(
 {
     return ( (_shell >= 0) &&
              (_shell < (int)D_ARG_SHELL_COUNT) )
-           ? SHELL_NAMES[_shell]
+           ? dj_internal_shell_names[_shell]
            : "";
 }
 
@@ -172,7 +172,7 @@ d_arg_shell_name(
  */
 D_STATIC
 void*
-d_arg_internal_complete_room(
+d_internal_complete_room(
     void*   _items,
     size_t  _count,
     size_t* _capacity,
@@ -214,7 +214,7 @@ d_arg_internal_complete_room(
  */
 D_STATIC
 void
-d_arg_internal_complete_flags(
+d_internal_complete_flags(
     const struct dj_arg_command* _command,
     char*                        _out
 )
@@ -275,16 +275,16 @@ d_arg_internal_complete_flags(
  */
 D_STATIC
 int
-d_arg_internal_complete_add_command(
+d_internal_complete_add_command(
     struct dj_arg_internal_model* _model,
     const struct dj_arg_command*  _command,
     size_t                        _parent
 )
 {
-    void* const items = d_arg_internal_complete_room(_model->commands,
-                                                     _model->command_count,
-                                                     &_model->command_capacity,
-                                                     sizeof(*_model->commands));
+    void* const items = d_internal_complete_room(_model->commands,
+                                                 _model->command_count,
+                                                 &_model->command_capacity,
+                                                 sizeof(*_model->commands));
 
     // check if memory allocation was successful
     if (!items)
@@ -304,8 +304,8 @@ d_arg_internal_complete_add_command(
     record->names       = 0u;
     record->first_entry = 0u;
     record->entries     = 0u;
-    d_arg_internal_complete_flags(_command,
-                                  record->flags);
+    d_internal_complete_flags(_command,
+                              record->flags);
     _model->command_count++;
 
     return D_ARG_OK;
@@ -325,7 +325,7 @@ d_arg_internal_complete_add_command(
  */
 D_STATIC
 int
-d_arg_internal_complete_add_name(
+d_internal_complete_add_name(
     struct dj_arg_internal_model* _model,
     size_t                        _command,
     size_t                        _target,
@@ -333,10 +333,10 @@ d_arg_internal_complete_add_name(
     struct dj_pack_text           _summary
 )
 {
-    void* const items = d_arg_internal_complete_room(_model->names,
-                                                     _model->name_count,
-                                                     &_model->name_capacity,
-                                                     sizeof(*_model->names));
+    void* const items = d_internal_complete_room(_model->names,
+                                                 _model->name_count,
+                                                 &_model->name_capacity,
+                                                 sizeof(*_model->names));
 
     // check if memory allocation was successful
     if (!items)
@@ -371,17 +371,17 @@ d_arg_internal_complete_add_name(
  */
 D_STATIC
 int
-d_arg_internal_complete_add_entry(
+d_internal_complete_add_entry(
     struct dj_arg_internal_model* _model,
     size_t                        _option,
     const char*                   _name,
     bool                          _long
 )
 {
-    void* const items = d_arg_internal_complete_room(_model->entries,
-                                                     _model->entry_count,
-                                                     &_model->entry_capacity,
-                                                     sizeof(*_model->entries));
+    void* const items = d_internal_complete_room(_model->entries,
+                                                 _model->entry_count,
+                                                 &_model->entry_capacity,
+                                                 sizeof(*_model->entries));
 
     // check if memory allocation was successful
     if (!items)
@@ -414,7 +414,7 @@ d_arg_internal_complete_add_entry(
  */
 D_STATIC
 int
-d_arg_internal_complete_choice(
+d_internal_complete_choice(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -451,7 +451,7 @@ d_arg_internal_complete_choice(
  */
 D_STATIC
 bool
-d_arg_internal_complete_applies(
+d_internal_complete_applies(
     const struct dj_arg_validator* _validator
 )
 {
@@ -473,7 +473,7 @@ d_arg_internal_complete_applies(
  */
 D_STATIC
 int
-d_arg_internal_complete_listed(
+d_internal_complete_listed(
     struct dj_arg_internal_model* _model,
     const struct dj_arg_option*   _option
 )
@@ -493,10 +493,10 @@ d_arg_internal_complete_listed(
         const struct dj_arg_validator* const validator =
             &_option->validators.items[index];
 
-        if (d_arg_internal_complete_applies(validator))
+        if (d_internal_complete_applies(validator))
         {
             status = d_arg_validator_each_choice(validator,
-                                                 d_arg_internal_complete_choice,
+                                                 d_internal_complete_choice,
                                                  &listing);
         }
     }
@@ -518,7 +518,7 @@ d_arg_internal_complete_listed(
  */
 D_STATIC
 int
-d_arg_internal_complete_value_kind(
+d_internal_complete_value_kind(
     const struct dj_arg_option* _option
 )
 {
@@ -532,7 +532,7 @@ d_arg_internal_complete_value_kind(
     // what the validators that speak for the values take
     for (size_t index = 0u; index < _option->validators.count; ++index)
     {
-        if (d_arg_internal_complete_applies(
+        if (d_internal_complete_applies(
                 &_option->validators.items[index]))
         {
             kinds |= _option->validators.items[index].flags;
@@ -572,7 +572,7 @@ d_arg_internal_complete_value_kind(
  */
 D_STATIC
 int
-d_arg_internal_complete_count(
+d_internal_complete_count(
     const struct dj_arg_option* _option,
     int                         _count
 )
@@ -595,12 +595,12 @@ d_arg_internal_complete_count(
  * An option record's counts and kind: the values a name of it takes -
  * CLI11's min_num and max_num - and as a positional; then, for one that
  * takes values, how they complete: as its choices, if its validators list
- * any, or as d_arg_internal_complete_value_kind says - or, for one help
+ * any, or as d_internal_complete_value_kind says - or, for one help
  * hides, as nothing.
  */
 D_STATIC
 int
-d_arg_internal_complete_values(
+d_internal_complete_values(
     struct dj_arg_internal_model*           _model,
     struct dj_arg_internal_complete_option* _record,
     bool                                    _shown
@@ -611,10 +611,10 @@ d_arg_internal_complete_values(
     const int                         most   = d_arg_internal_parse_max(option);
 
     _record->least        = (least > 0) ? least : 0;
-    _record->most         = d_arg_internal_complete_count(option,
-                                                          most);
+    _record->most         = d_internal_complete_count(option,
+                                                      most);
     _record->slots        = d_arg_option_is_positional(option)
-                            ? d_arg_internal_complete_count(
+                            ? d_internal_complete_count(
                                   option,
                                   d_arg_option_items_expected_max(option))
                             : 0;
@@ -637,13 +637,13 @@ d_arg_internal_complete_values(
         return D_ARG_OK;
     }
 
-    const int status = d_arg_internal_complete_listed(_model,
-                                                      option);
+    const int status = d_internal_complete_listed(_model,
+                                                  option);
 
     _record->choices = _model->choices.count - _record->first_choice;
     _record->kind    = (_record->choices > 0u)
                        ? (int)D_ARG_INTERNAL_COMPLETE_CHOICES
-                       : d_arg_internal_complete_value_kind(option);
+                       : d_internal_complete_value_kind(option);
 
     return status;
 }
@@ -664,7 +664,7 @@ d_arg_internal_complete_values(
  */
 D_STATIC
 bool
-d_arg_internal_complete_known(
+d_internal_complete_known(
     const struct dj_arg_internal_model* _model,
     size_t                              _option,
     const char*                         _name,
@@ -705,22 +705,22 @@ d_arg_internal_complete_known(
  */
 D_STATIC
 int
-d_arg_internal_complete_name_once(
+d_internal_complete_name_once(
     struct dj_arg_internal_model* _model,
     size_t                        _index,
     const char*                   _name,
     bool                          _long
 )
 {
-    return d_arg_internal_complete_known(_model,
-                                         _index,
-                                         _name,
-                                         _long)
+    return d_internal_complete_known(_model,
+                                     _index,
+                                     _name,
+                                     _long)
            ? D_ARG_OK
-           : d_arg_internal_complete_add_entry(_model,
-                                               _index,
-                                               _name,
-                                               _long);
+           : d_internal_complete_add_entry(_model,
+                                           _index,
+                                           _name,
+                                           _long);
 }
 
 /**
@@ -737,7 +737,7 @@ d_arg_internal_complete_name_once(
  */
 D_STATIC
 int
-d_arg_internal_complete_names(
+d_internal_complete_names(
     struct dj_arg_internal_model* _model,
     size_t                        _index,
     const struct dj_arg_option*   _option
@@ -752,10 +752,10 @@ d_arg_internal_complete_names(
          ++index)
     {
         status =
-            d_arg_internal_complete_name_once(_model,
-                                              _index,
-                                              _option->short_names.items[index],
-                                              false);
+            d_internal_complete_name_once(_model,
+                                          _index,
+                                          _option->short_names.items[index],
+                                          false);
     }
 
     // each long name
@@ -764,11 +764,10 @@ d_arg_internal_complete_names(
            (index < _option->long_names.count) );
          ++index)
     {
-        status =
-            d_arg_internal_complete_name_once(_model,
-                                              _index,
-                                              _option->long_names.items[index],
-                                              true);
+        status = d_internal_complete_name_once(_model,
+                                               _index,
+                                               _option->long_names.items[index],
+                                               true);
     }
 
     return status;
@@ -789,7 +788,7 @@ d_arg_internal_complete_names(
  */
 D_STATIC
 int
-d_arg_internal_complete_add_option(
+d_internal_complete_add_option(
     struct dj_arg_internal_model* _model,
     size_t                        _command,
     const struct dj_arg_option*   _option
@@ -806,10 +805,10 @@ d_arg_internal_complete_add_option(
         return D_ARG_OK;
     }
 
-    void* const items = d_arg_internal_complete_room(_model->options,
-                                                     _model->option_count,
-                                                     &_model->option_capacity,
-                                                     sizeof(*_model->options));
+    void* const items = d_internal_complete_room(_model->options,
+                                                 _model->option_count,
+                                                 &_model->option_capacity,
+                                                 sizeof(*_model->options));
 
     // check if memory allocation was successful
     if (!items)
@@ -826,15 +825,15 @@ d_arg_internal_complete_add_option(
     record->summary = d_arg_internal_complete_line_text(_option->description);
     _model->option_count++;
 
-    const int status = d_arg_internal_complete_values(_model,
-                                                      record,
-                                                      shown);
+    const int status = d_internal_complete_values(_model,
+                                                  record,
+                                                  shown);
 
     return ( (status == D_ARG_OK) &&
              (named) )
-           ? d_arg_internal_complete_names(_model,
-                                           _model->option_count - 1u,
-                                           _option)
+           ? d_internal_complete_names(_model,
+                                       _model->option_count - 1u,
+                                       _option)
            : status;
 }
 
@@ -849,7 +848,7 @@ d_arg_internal_complete_add_option(
  */
 D_STATIC
 bool
-d_arg_internal_complete_shown(
+d_internal_complete_shown(
     const struct dj_arg_command* _command
 )
 {
@@ -873,7 +872,7 @@ d_arg_internal_complete_shown(
  */
 D_STATIC
 int
-d_arg_internal_complete_options(
+d_internal_complete_options(
     struct dj_arg_internal_model* _model,
     size_t                        _index,
     const struct dj_arg_command*  _command
@@ -887,10 +886,9 @@ d_arg_internal_complete_options(
            (index < _command->options.count) );
          ++index)
     {
-        status =
-            d_arg_internal_complete_add_option(_model,
-                                               _index,
-                                               _command->options.items[index]);
+        status = d_internal_complete_add_option(_model,
+                                                _index,
+                                                _command->options.items[index]);
     }
 
     // each option group shown
@@ -903,11 +901,11 @@ d_arg_internal_complete_options(
             _command->subcommands.items[index];
 
         if ( (d_arg_command_is_option_group(group)) &&
-             (d_arg_internal_complete_shown(group)) )
+             (d_internal_complete_shown(group)) )
         {
-            status = d_arg_internal_complete_options(_model,
-                                                     _index,
-                                                     group);
+            status = d_internal_complete_options(_model,
+                                                 _index,
+                                                 group);
         }
     }
 
@@ -927,7 +925,7 @@ d_arg_internal_complete_options(
  */
 D_STATIC
 int
-d_arg_internal_complete_subcommand(
+d_internal_complete_subcommand(
     struct dj_arg_internal_model* _model,
     size_t                        _index,
     const struct dj_arg_command*  _sub
@@ -936,17 +934,16 @@ d_arg_internal_complete_subcommand(
     const size_t              target  = _model->command_count;
     const struct dj_pack_text summary =
         d_arg_internal_complete_line_text(_sub->description);
-    int                       status  =
-        d_arg_internal_complete_add_command(_model,
-                                            _sub,
-                                            _index);
+    int                       status  = d_internal_complete_add_command(_model,
+                                                                        _sub,
+                                                                        _index);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_complete_add_name(_model,
-                                                _index,
-                                                target,
-                                                d_arg_command_name(_sub),
-                                                summary)
+             ? d_internal_complete_add_name(_model,
+                                            _index,
+                                            target,
+                                            d_arg_command_name(_sub),
+                                            summary)
              : status;
 
     // each alias
@@ -955,11 +952,11 @@ d_arg_internal_complete_subcommand(
            (index < _sub->aliases.count) );
          ++index)
     {
-        status = d_arg_internal_complete_add_name(_model,
-                                                  _index,
-                                                  target,
-                                                  _sub->aliases.items[index],
-                                                  summary);
+        status = d_internal_complete_add_name(_model,
+                                              _index,
+                                              target,
+                                              _sub->aliases.items[index],
+                                              summary);
     }
 
     return status;
@@ -980,7 +977,7 @@ d_arg_internal_complete_subcommand(
  */
 D_STATIC
 int
-d_arg_internal_complete_subcommands(
+d_internal_complete_subcommands(
     struct dj_arg_internal_model* _model,
     size_t                        _index,
     const struct dj_arg_command*  _command
@@ -997,18 +994,18 @@ d_arg_internal_complete_subcommands(
         const struct dj_arg_command* const sub =
             _command->subcommands.items[index];
 
-        if (!d_arg_internal_complete_shown(sub))
+        if (!d_internal_complete_shown(sub))
         {
             continue;
         }
 
         status = d_arg_command_is_option_group(sub)
-                 ? d_arg_internal_complete_subcommands(_model,
-                                                       _index,
-                                                       sub)
-                 : d_arg_internal_complete_subcommand(_model,
-                                                      _index,
-                                                      sub);
+                 ? d_internal_complete_subcommands(_model,
+                                                   _index,
+                                                   sub)
+                 : d_internal_complete_subcommand(_model,
+                                                  _index,
+                                                  sub);
     }
 
     return status;
@@ -1030,9 +1027,9 @@ d_arg_internal_complete_build(
 
     *_model = empty;
 
-    int status = d_arg_internal_complete_add_command(_model,
-                                                     _root,
-                                                     0u);
+    int status = d_internal_complete_add_command(_model,
+                                                 _root,
+                                                 0u);
 
     // each command in turn
     for (size_t index = 0u;
@@ -1044,16 +1041,16 @@ d_arg_internal_complete_build(
             _model->commands[index].command;
 
         _model->commands[index].first_name = _model->name_count;
-        status = d_arg_internal_complete_subcommands(_model,
-                                                     index,
-                                                     command);
+        status = d_internal_complete_subcommands(_model,
+                                                 index,
+                                                 command);
         _model->commands[index].names =
             _model->name_count - _model->commands[index].first_name;
         _model->commands[index].first_entry = _model->entry_count;
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_complete_options(_model,
-                                                   index,
-                                                   command)
+                 ? d_internal_complete_options(_model,
+                                               index,
+                                               command)
                  : status;
         _model->commands[index].entries =
             _model->entry_count - _model->commands[index].first_entry;
@@ -1133,9 +1130,10 @@ d_arg_internal_complete_ident(
             (void)d_arg_buffer_append_char(_out,
                                            '_');
             (void)d_arg_buffer_append_char(_out,
-                                           HEX_DIGITS[byte >> 4]);
-            (void)d_arg_buffer_append_char(_out,
-                                           HEX_DIGITS[byte & 0x0Fu]);
+                                           dj_internal_hex_digits[byte >> 4]);
+            (void)d_arg_buffer_append_char(
+                _out,
+                dj_internal_hex_digits[byte & 0x0Fu]);
         }
     }
 
@@ -1222,7 +1220,7 @@ d_arg_internal_complete_line_text(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_complete_base(
+d_internal_complete_base(
     struct dj_pack_text _path
 )
 {
@@ -1268,11 +1266,11 @@ d_arg_internal_complete_base(
  *
  * The script for a shell, appended to a buffer: the model built, then
  * written by the shell's writer, for the program given - or named by the
- * command's name, as d_arg_internal_complete_base reads it.
+ * command's name, as d_internal_complete_base reads it.
  */
 D_STATIC
 int
-d_arg_internal_complete_script(
+d_internal_complete_script(
     const struct dj_arg_command* _command,
     int                          _shell,
     struct dj_pack_text          _program,
@@ -1282,7 +1280,7 @@ d_arg_internal_complete_script(
     const struct dj_pack_text name =
         (_program.length > 0u)
         ? _program
-        : d_arg_internal_complete_base(
+        : d_internal_complete_base(
               d_arg_internal_text_of(d_arg_command_name(_command)));
 
     // a shell, and a name to complete
@@ -1299,9 +1297,9 @@ d_arg_internal_complete_script(
                                       _command);
 
     status = (status == D_ARG_OK)
-             ? WRITERS[_shell](&model,
-                               name,
-                               _out)
+             ? dj_internal_writers[_shell](&model,
+                                           name,
+                                           _out)
              : status;
     d_arg_internal_complete_release(&model);
 
@@ -1329,10 +1327,10 @@ d_arg_completion_script(
     }
 
     struct dj_arg_buffer script = D_ARG_BUFFER_INIT;
-    int                  status = d_arg_internal_complete_script(_command,
-                                                                 _shell,
-                                                                 _program,
-                                                                 &script);
+    int                  status = d_internal_complete_script(_command,
+                                                             _shell,
+                                                             _program,
+                                                             &script);
 
     status = (status == D_ARG_OK)
              ? d_arg_sink_write(_sink,
@@ -1363,7 +1361,7 @@ d_arg_completion_script(
  */
 D_STATIC
 int
-d_arg_internal_complete_shell_check(
+d_internal_complete_shell_check(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1381,7 +1379,7 @@ d_arg_internal_complete_shell_check(
                "%.*s not in %s",
                d_arg_internal_print_length(_validation->value),
                _validation->value.data,
-               SHELL_SET);
+               dj_internal_shell_set);
 }
 
 /**
@@ -1397,7 +1395,7 @@ d_arg_internal_complete_shell_check(
  */
 D_STATIC
 int
-d_arg_internal_complete_shell_choices(
+d_internal_complete_shell_choices(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -1413,7 +1411,7 @@ d_arg_internal_complete_shell_choices(
            (index < SHELL_NAME_COUNT) );
          ++index)
     {
-        status = _each(d_arg_internal_text_of(SHELL_NAMES[index]),
+        status = _each(d_arg_internal_text_of(dj_internal_shell_names[index]),
                        _context);
     }
 
@@ -1435,13 +1433,13 @@ d_arg_internal_complete_shell_choices(
  *
  * The completion option's callback: the script for the shell named last,
  * for the program as the parse was given its name - `argv[0]`, as
- * d_arg_internal_complete_base reads it - or else as the root is named,
+ * d_internal_complete_base reads it - or else as the root is named,
  * becomes the parse's report, its storage handed over, which ends the parse
  * with D_ARG_CALL_FOR_COMPLETION.
  */
 D_STATIC
 int
-d_arg_internal_complete_requested(
+d_internal_complete_requested(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -1461,10 +1459,10 @@ d_arg_internal_complete_requested(
 
     struct dj_arg_buffer script = D_ARG_BUFFER_INIT;
     int                  status =
-        d_arg_internal_complete_script(
+        d_internal_complete_script(
             &parser->command,
             d_arg_shell_from_name(_results[_count - 1u]),
-            d_arg_internal_complete_base(
+            d_internal_complete_base(
                 d_arg_internal_text_of(parser->program)),
             &script);
 
@@ -1497,17 +1495,17 @@ d_arg_internal_complete_requested(
  */
 D_STATIC
 int
-d_arg_internal_complete_set_up(
+d_internal_complete_set_up(
     struct dj_arg_option* _option
 )
 {
     struct dj_arg_validator check =
-        d_arg_validator_custom(d_arg_internal_complete_shell_check,
+        d_arg_validator_custom(d_internal_complete_shell_check,
                                NULL,
                                NULL);
 
     d_arg_validator_set_choices(&check,
-                                d_arg_internal_complete_shell_choices);
+                                d_internal_complete_shell_choices);
 
     const int named   = d_arg_option_set_type_name(_option,
                                                    "SHELL");
@@ -1520,7 +1518,7 @@ d_arg_internal_complete_set_up(
     d_arg_option_set_callback_priority(_option,
                                        (int)D_ARG_PRIORITY_FIRST);
     d_arg_option_set_callback(_option,
-                              d_arg_internal_complete_requested,
+                              d_internal_complete_requested,
                               NULL,
                               NULL);
 
@@ -1566,7 +1564,7 @@ d_arg_parser_set_completion_flag(
                                  _names,
                                  (_description != NULL)
                                  ? _description
-                                 : DEFAULT_DESCRIPTION);
+                                 : dj_internal_default_description);
 
     // refused, recorded
     if (!option)
@@ -1574,7 +1572,7 @@ d_arg_parser_set_completion_flag(
         return NULL;
     }
 
-    const int status = d_arg_internal_complete_set_up(option);
+    const int status = d_internal_complete_set_up(option);
 
     // an option that cannot be set up is not the completion option
     if (status != D_ARG_OK)

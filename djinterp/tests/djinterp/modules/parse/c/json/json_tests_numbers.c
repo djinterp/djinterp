@@ -173,7 +173,7 @@ d_tests_json_numbers_refused(void)
  * @return true when it does, false otherwise.
  */
 static bool
-d_tests_json_integer_matches(
+d_internal_integer_matches(
     const struct dj_tests_json_integer_case* _case
 )
 {
@@ -231,7 +231,7 @@ d_tests_json_numbers_integers(void)
     // each case
     for (size_t i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
     {
-        D_TEST_REQUIRE( d_tests_json_integer_matches(&cases[i]) );
+        D_TEST_REQUIRE( d_internal_integer_matches(&cases[i]) );
     }
 
     return true;
@@ -272,7 +272,7 @@ d_tests_json_numbers_limits(void)
     // each case
     for (size_t i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
     {
-        D_TEST_REQUIRE( d_tests_json_integer_matches(&cases[i]) );
+        D_TEST_REQUIRE( d_internal_integer_matches(&cases[i]) );
     }
 
     (void)d_parse_json_integer("2147483647",

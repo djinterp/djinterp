@@ -754,7 +754,7 @@ static const struct dj_tests_arg_checked SIZE_OPTION =
  *         d_arg_validator_as_number_with_unit's.
  */
 static struct dj_arg_validator
-d_tests_arg_unit_of(
+d_internal_unit_of(
     int                          _builtin,
     const struct dj_arg_mapping* _units,
     size_t                       _count,
@@ -779,7 +779,7 @@ d_tests_arg_unit_of(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_unit_units(
+d_internal_unit_units(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -802,7 +802,7 @@ d_tests_arg_unit_units(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_unit_sized(
+d_internal_unit_sized(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char*             _expected
@@ -825,7 +825,7 @@ d_tests_arg_unit_sized(
  * @return whether d_arg_validator_run returned it.
  */
 static bool
-d_tests_arg_unit_runs_as(
+d_internal_unit_runs_as(
     struct dj_arg_validator _validator,
     const char*             _value,
     int                     _status
@@ -864,7 +864,7 @@ d_tests_arg_unit_runs_as(
  *         as the failure.
  */
 static bool
-d_tests_arg_unit_refused(
+d_internal_unit_refused(
     struct dj_arg_validator _validator,
     int                     _status,
     const char*             _reason
@@ -877,10 +877,10 @@ d_tests_arg_unit_refused(
                         : (_validator.description == NULL);
     const bool held   = (_validator.status == _status);
 
-    return ( (d_tests_arg_unit_runs_as(_validator,
-                                       "1 kb",
-                                       _status))  &&
-             (held)                               &&
+    return ( (d_internal_unit_runs_as(_validator,
+                                      "1 kb",
+                                      _status))  &&
+             (held)                              &&
              (reason) );
 }
 
@@ -895,19 +895,19 @@ d_tests_arg_unit_refused(
  *         the message, and runs as that failure.
  */
 static bool
-d_tests_arg_unit_thrown(
+d_internal_unit_thrown(
     const struct dj_arg_mapping* _units,
     size_t                       _count,
     const char*                  _message
 )
 {
-    return d_tests_arg_unit_refused(d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                        _units,
-                                                        _count,
-                                                        D_ARG_UNIT_DEFAULT,
-                                                        NULL),
-                                    D_ARG_ERROR_VALIDATION,
-                                    _message);
+    return d_internal_unit_refused(d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                      _units,
+                                                      _count,
+                                                      D_ARG_UNIT_DEFAULT,
+                                                      NULL),
+                                   D_ARG_ERROR_VALIDATION,
+                                   _message);
 }
 
 /**
@@ -918,7 +918,7 @@ d_tests_arg_unit_thrown(
  *         D_ARG_ERROR_VALIDATION and CLI11's message.
  */
 static bool
-d_tests_arg_unit_unmade_cli11(void)
+d_internal_unit_unmade_cli11(void)
 {
     static const struct dj_arg_mapping EMPTY[]   = { { "", "1" } };
     static const struct dj_arg_mapping DIGIT[]   = { { "k1", "1" } };
@@ -932,29 +932,29 @@ d_tests_arg_unit_unmade_cli11(void)
                                                     { "c",  "3" },
                                                     { "C",  "4" } };
 
-    return ( (d_tests_arg_unit_thrown(EMPTY,
-                                      1u,
-                                      "Unit must not be empty."))          &&
-             (d_tests_arg_unit_thrown(DIGIT,
-                                      1u,
-                                      "Unit must contain only letters."))  &&
-             (d_tests_arg_unit_thrown(BOTH,
-                                      2u,
-                                      "Unit must not be empty."))          &&
-             (d_tests_arg_unit_thrown(LEADING,
-                                      2u,
-                                      "Unit must not be empty."))          &&
-             (d_tests_arg_unit_thrown(SPACED,
-                                      1u,
-                                      "Unit must contain only letters."))  &&
-             (d_tests_arg_unit_thrown(CASED,
-                                      2u,
-                                      "Several matching lowercase unit "
-                                      "representations are found: kb"))    &&
-             (d_tests_arg_unit_thrown(FOLDED,
-                                      4u,
-                                      "Several matching lowercase unit "
-                                      "representations are found: ab")) );
+    return ( (d_internal_unit_thrown(EMPTY,
+                                     1u,
+                                     "Unit must not be empty."))          &&
+             (d_internal_unit_thrown(DIGIT,
+                                     1u,
+                                     "Unit must contain only letters."))  &&
+             (d_internal_unit_thrown(BOTH,
+                                     2u,
+                                     "Unit must not be empty."))          &&
+             (d_internal_unit_thrown(LEADING,
+                                     2u,
+                                     "Unit must not be empty."))          &&
+             (d_internal_unit_thrown(SPACED,
+                                     1u,
+                                     "Unit must contain only letters."))  &&
+             (d_internal_unit_thrown(CASED,
+                                     2u,
+                                     "Several matching lowercase unit "
+                                     "representations are found: kb"))    &&
+             (d_internal_unit_thrown(FOLDED,
+                                     4u,
+                                     "Several matching lowercase unit "
+                                     "representations are found: ab")) );
 }
 
 /**
@@ -968,7 +968,7 @@ d_tests_arg_unit_unmade_cli11(void)
  *         and no reason, and runs as that failure.
  */
 static bool
-d_tests_arg_unit_bad(
+d_internal_unit_bad(
     int                          _builtin,
     const struct dj_arg_mapping* _units,
     size_t                       _count
@@ -978,7 +978,7 @@ d_tests_arg_unit_bad(
                                          ? d_arg_type_builtin(_builtin)
                                          : NULL;
 
-    return d_tests_arg_unit_refused(
+    return d_internal_unit_refused(
                d_arg_validator_as_number_with_unit(type,
                                                    _units,
                                                    _count,
@@ -996,34 +996,34 @@ d_tests_arg_unit_bad(
  *         D_ARG_ERROR_BAD_ARGUMENT and no reason.
  */
 static bool
-d_tests_arg_unit_unmade_c(void)
+d_internal_unit_unmade_c(void)
 {
     static const struct dj_arg_mapping NO_FROM[] = { { NULL, "1" } };
     static const struct dj_arg_mapping NO_TO[]   = { { "k", NULL } };
     static const struct dj_arg_mapping UNREAD[]  = { { "k", "x" } };
     static const struct dj_arg_mapping TOO_BIG[] = { { "k", "70000" } };
 
-    return ( (d_tests_arg_unit_bad(-1,
-                                   BYTES,
-                                   3u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_STRING,
-                                   BYTES,
-                                   3u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
-                                   NULL,
-                                   1u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
-                                   NO_FROM,
-                                   1u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
-                                   NO_TO,
-                                   1u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_INT,
-                                   UNREAD,
-                                   1u))  &&
-             (d_tests_arg_unit_bad(D_ARG_BUILTIN_SHORT,
-                                   TOO_BIG,
-                                   1u)) );
+    return ( (d_internal_unit_bad(-1,
+                                  BYTES,
+                                  3u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_STRING,
+                                  BYTES,
+                                  3u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_INT,
+                                  NULL,
+                                  1u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_INT,
+                                  NO_FROM,
+                                  1u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_INT,
+                                  NO_TO,
+                                  1u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_INT,
+                                  UNREAD,
+                                  1u))  &&
+             (d_internal_unit_bad(D_ARG_BUILTIN_SHORT,
+                                  TOO_BIG,
+                                  1u)) );
 }
 
 /**
@@ -1034,7 +1034,7 @@ d_tests_arg_unit_unmade_c(void)
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_unit_count_choice(
+d_internal_unit_count_choice(
     struct dj_pack_text _choice,
     void*               _context
 )
@@ -1053,14 +1053,14 @@ d_tests_arg_unit_count_choice(
  *         lists nothing.
  */
 static bool
-d_tests_arg_unit_numeric(
+d_internal_unit_numeric(
     struct dj_arg_validator _validator
 )
 {
     size_t    listed = 0u;
     const int status =
         d_arg_validator_each_choice(&_validator,
-                                    d_tests_arg_unit_count_choice,
+                                    d_internal_unit_count_choice,
                                     &listed);
 
     return ( (status == D_ARG_OK)  &&
@@ -1081,7 +1081,7 @@ d_tests_arg_unit_numeric(
  * @return whether the copy was made and its transcript was as expected.
  */
 static bool
-d_tests_arg_unit_copied(
+d_internal_unit_copied(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char* const*      _inputs,
@@ -1111,7 +1111,7 @@ d_tests_arg_unit_copied(
  * @return whether the transcript was as expected.
  */
 static bool
-d_tests_arg_unit_size(
+d_internal_unit_size(
     const char* _value,
     const char* _expected
 )
@@ -1147,30 +1147,30 @@ bool
 d_tests_arg_unit_integers(void)
 {
     const bool plain    =
-        d_tests_arg_unit_units("U_INT",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                   BYTES,
-                                                   3u,
-                                                   D_ARG_UNIT_DEFAULT,
-                                                   NULL),
-                               U_INT);
+        d_internal_unit_units("U_INT",
+                              d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                 BYTES,
+                                                 3u,
+                                                 D_ARG_UNIT_DEFAULT,
+                                                 NULL),
+                              U_INT);
     const bool required =
-        d_tests_arg_unit_units("U_REQ",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                   BYTES,
-                                                   3u,
-                                                   ( D_ARG_UNIT_CASE_SENSITIVE |
-                                                     D_ARG_UNIT_REQUIRED ),
-                                                   "SIZE"),
-                               U_REQ);
+        d_internal_unit_units("U_REQ",
+                              d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                 BYTES,
+                                                 3u,
+                                                 ( D_ARG_UNIT_CASE_SENSITIVE |
+                                                   D_ARG_UNIT_REQUIRED ),
+                                                 "SIZE"),
+                              U_REQ);
     const bool natural  =
-        d_tests_arg_unit_units("U_UINT",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_UNSIGNED_INT,
-                                                   SCALES,
-                                                   2u,
-                                                   D_ARG_UNIT_CASE_INSENSITIVE,
-                                                   "N"),
-                               U_UINT);
+        d_internal_unit_units("U_UINT",
+                              d_internal_unit_of(D_ARG_BUILTIN_UNSIGNED_INT,
+                                                 SCALES,
+                                                 2u,
+                                                 D_ARG_UNIT_CASE_INSENSITIVE,
+                                                 "N"),
+                              U_UINT);
 
     return ( (plain)     &&
              (required)  &&
@@ -1190,29 +1190,29 @@ bool
 d_tests_arg_unit_others(void)
 {
     const bool real  =
-        d_tests_arg_unit_units("U_DBL",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_DOUBLE,
-                                                   TIMES,
-                                                   3u,
-                                                   D_ARG_UNIT_DEFAULT,
-                                                   NULL),
-                               U_DBL);
+        d_internal_unit_units("U_DBL",
+                              d_internal_unit_of(D_ARG_BUILTIN_DOUBLE,
+                                                 TIMES,
+                                                 3u,
+                                                 D_ARG_UNIT_DEFAULT,
+                                                 NULL),
+                              U_DBL);
     const bool small =
-        d_tests_arg_unit_units("U_SHORT",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_SHORT,
-                                                   SHORT_SCALES,
-                                                   3u,
-                                                   D_ARG_UNIT_DEFAULT,
-                                                   NULL),
-                               U_SHORT);
+        d_internal_unit_units("U_SHORT",
+                              d_internal_unit_of(D_ARG_BUILTIN_SHORT,
+                                                 SHORT_SCALES,
+                                                 3u,
+                                                 D_ARG_UNIT_DEFAULT,
+                                                 NULL),
+                              U_SHORT);
     const bool wide  =
-        d_tests_arg_unit_units("U_I64",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_INT64,
-                                                   WIDE_SCALES,
-                                                   3u,
-                                                   D_ARG_UNIT_DEFAULT,
-                                                   NULL),
-                               U_I64);
+        d_internal_unit_units("U_I64",
+                              d_internal_unit_of(D_ARG_BUILTIN_INT64,
+                                                 WIDE_SCALES,
+                                                 3u,
+                                                 D_ARG_UNIT_DEFAULT,
+                                                 NULL),
+                              U_I64);
 
     return ( (real)   &&
              (small)  &&
@@ -1234,21 +1234,21 @@ d_tests_arg_unit_case(void)
 
     const bool exact    =
         d_tests_arg_holds("U_CS",
-                          d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                              CASED,
-                                              2u,
-                                              D_ARG_UNIT_CASE_SENSITIVE,
-                                              NULL),
+                          d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                             CASED,
+                                             2u,
+                                             D_ARG_UNIT_CASE_SENSITIVE,
+                                             NULL),
                           CASES,
                           CASE_COUNT,
                           U_CS);
     const bool required =
         d_tests_arg_holds("U_KB",
-                          d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                              MIXED,
-                                              1u,
-                                              D_ARG_UNIT_REQUIRED,
-                                              NULL),
+                          d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                             MIXED,
+                                             1u,
+                                             D_ARG_UNIT_REQUIRED,
+                                             NULL),
                           CASES,
                           CASE_COUNT,
                           U_KB);
@@ -1276,19 +1276,19 @@ d_tests_arg_unit_maps(void)
     };
 
     const bool none  =
-        d_tests_arg_unit_units("U_NONE",
-                               d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                   NULL,
-                                                   0u,
-                                                   D_ARG_UNIT_DEFAULT,
-                                                   NULL),
-                               U_NONE);
+        d_internal_unit_units("U_NONE",
+                              d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                 NULL,
+                                                 0u,
+                                                 D_ARG_UNIT_DEFAULT,
+                                                 NULL),
+                              U_NONE);
     const bool twice = d_tests_arg_holds("U_TWICE",
-                                         d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                             REPEATED,
-                                                             3u,
-                                                             D_ARG_UNIT_DEFAULT,
-                                                             NULL),
+                                         d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                            REPEATED,
+                                                            3u,
+                                                            D_ARG_UNIT_DEFAULT,
+                                                            NULL),
                                          TWICE,
                                          TWICE_COUNT,
                                          U_TWICE);
@@ -1317,13 +1317,13 @@ bool
 d_tests_arg_unit_sizes(void)
 {
     const bool decimal =
-        d_tests_arg_unit_sized("S_1000",
-                               d_arg_validator_as_size_value(true),
-                               S_1000);
+        d_internal_unit_sized("S_1000",
+                              d_arg_validator_as_size_value(true),
+                              S_1000);
     const bool binary  =
-        d_tests_arg_unit_sized("S_1024",
-                               d_arg_validator_as_size_value(false),
-                               S_1024);
+        d_internal_unit_sized("S_1024",
+                              d_arg_validator_as_size_value(false),
+                              S_1024);
 
     return ( (decimal) &&
              (binary) );
@@ -1350,27 +1350,27 @@ d_tests_arg_unit_composites(void)
     const int  low   = 0;
     const int  high  = 5;
     const bool size  =
-        d_tests_arg_unit_sized("K_OR",
-                               d_arg_validator_or(
-                                   d_arg_validator_as_size_value(false),
-                                   d_arg_validator_range(
-                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                       &low,
-                                       &high)),
-                               K_OR);
+        d_internal_unit_sized("K_OR",
+                              d_arg_validator_or(
+                                  d_arg_validator_as_size_value(false),
+                                  d_arg_validator_range(
+                                      d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                      &low,
+                                      &high)),
+                              K_OR);
     const bool units =
-        d_tests_arg_unit_units("K_UNIT_OR",
-                               d_arg_validator_or(
-                                   d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                       BYTES,
-                                                       3u,
-                                                       D_ARG_UNIT_DEFAULT,
-                                                       NULL),
-                                   d_arg_validator_is_member(NULL,
-                                                             MEMBERS,
-                                                             3u,
-                                                             NULL)),
-                               K_UNIT_OR);
+        d_internal_unit_units("K_UNIT_OR",
+                              d_arg_validator_or(
+                                  d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                     BYTES,
+                                                     3u,
+                                                     D_ARG_UNIT_DEFAULT,
+                                                     NULL),
+                                  d_arg_validator_is_member(NULL,
+                                                            MEMBERS,
+                                                            3u,
+                                                            NULL)),
+                              K_UNIT_OR);
 
     return ( (size) &&
              (units) );
@@ -1394,11 +1394,11 @@ d_tests_arg_unit_departures(void)
     static const struct dj_arg_mapping THREE[] = { { "x", "3" } };
 
     return d_tests_arg_holds("DEPARTED_UFLT",
-                             d_tests_arg_unit_of(D_ARG_BUILTIN_FLOAT,
-                                                 THREE,
-                                                 1u,
-                                                 D_ARG_UNIT_DEFAULT,
-                                                 NULL),
+                             d_internal_unit_of(D_ARG_BUILTIN_FLOAT,
+                                                THREE,
+                                                1u,
+                                                D_ARG_UNIT_DEFAULT,
+                                                NULL),
                              FLOAT_UNITS,
                              sizeof(FLOAT_UNITS) / sizeof(FLOAT_UNITS[0]),
                              DEPARTED_UFLT);
@@ -1426,8 +1426,8 @@ d_tests_arg_unit_construction
 bool
 d_tests_arg_unit_construction(void)
 {
-    const bool cli11 = d_tests_arg_unit_unmade_cli11();
-    const bool c     = d_tests_arg_unit_unmade_c();
+    const bool cli11 = d_internal_unit_unmade_cli11();
+    const bool c     = d_internal_unit_unmade_c();
 
     return ( (cli11) &&
              (c) );
@@ -1445,29 +1445,29 @@ bool
 d_tests_arg_unit_value_kinds(void)
 {
     const bool units =
-        d_tests_arg_unit_numeric(d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                     BYTES,
-                                                     3u,
-                                                     D_ARG_UNIT_DEFAULT,
-                                                     NULL));
+        d_internal_unit_numeric(d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                   BYTES,
+                                                   3u,
+                                                   D_ARG_UNIT_DEFAULT,
+                                                   NULL));
     const bool size  =
-        d_tests_arg_unit_numeric(d_arg_validator_as_size_value(true));
+        d_internal_unit_numeric(d_arg_validator_as_size_value(true));
     const bool kept  =
-        d_tests_arg_unit_copied("U_INT",
-                                d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                                    BYTES,
-                                                    3u,
-                                                    D_ARG_UNIT_DEFAULT,
-                                                    NULL),
-                                UNITS,
-                                UNIT_COUNT,
-                                U_INT);
+        d_internal_unit_copied("U_INT",
+                               d_internal_unit_of(D_ARG_BUILTIN_INT,
+                                                  BYTES,
+                                                  3u,
+                                                  D_ARG_UNIT_DEFAULT,
+                                                  NULL),
+                               UNITS,
+                               UNIT_COUNT,
+                               U_INT);
     const bool sized =
-        d_tests_arg_unit_copied("S_1024",
-                                d_arg_validator_as_size_value(false),
-                                SIZES,
-                                SIZE_COUNT,
-                                S_1024);
+        d_internal_unit_copied("S_1024",
+                               d_arg_validator_as_size_value(false),
+                               SIZES,
+                               SIZE_COUNT,
+                               S_1024);
 
     return ( (units)  &&
              (size)   &&
@@ -1492,12 +1492,12 @@ d_tests_arg_unit_in_a_parse
 bool
 d_tests_arg_unit_in_a_parse(void)
 {
-    const bool size    = d_tests_arg_unit_size("10kb",
-                                               P_SIZE);
-    const bool empty   = d_tests_arg_unit_size("",
-                                               P_SIZE_EMPTY);
-    const bool unknown = d_tests_arg_unit_size("1zb",
-                                               P_SIZE_UNKNOWN);
+    const bool size    = d_internal_unit_size("10kb",
+                                              P_SIZE);
+    const bool empty   = d_internal_unit_size("",
+                                              P_SIZE_EMPTY);
+    const bool unknown = d_internal_unit_size("1zb",
+                                              P_SIZE_UNKNOWN);
 
     return ( (size)   &&
              (empty)  &&

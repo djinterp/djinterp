@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -664,7 +664,7 @@ NS_INTERNAL
     template<typename Type>
     struct linalg_elementary
     {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         static constexpr Type
         sqrt(Type _x) noexcept
         {
@@ -675,7 +675,7 @@ NS_INTERNAL
 
             return d_math_sqrt(_x);
         }
-#elif D_ENV_LANG_IS_CPP14_OR_HIGHER
+#elif D_MATH_CONSTANT_KERNELS
         static constexpr Type
         sqrt(Type _x) noexcept
         {
@@ -687,12 +687,12 @@ NS_INTERNAL
         {
             return d_math_sqrt(_x);
         }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
         // norm, distance, normalize, cos_angle
         //   the C core's, scaled where a sum of squares would leave the
         // range (S256), in the form the level allows, as sqrt.
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         static constexpr Type
         norm(const Type* _a, std::size_t _n) noexcept
         {
@@ -738,7 +738,7 @@ NS_INTERNAL
 
             return d_vector_cos_angle(_a, _b, _n);
         }
-#elif D_ENV_LANG_IS_CPP14_OR_HIGHER
+#elif D_MATH_CONSTANT_KERNELS
         static constexpr Type
         norm(const Type* _a, std::size_t _n) noexcept
         {
@@ -786,11 +786,11 @@ NS_INTERNAL
         {
             return d_vector_cos_angle(_a, _b, _n);
         }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
 
         // acos, sin, cos
         //   the library's at run time; constant expressions from C++20.
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         static constexpr Type
         acos(Type _x) noexcept
         {
@@ -841,7 +841,7 @@ NS_INTERNAL
         {
             return d_math_cos(_x);
         }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
     };
 
 NS_END  // internal
@@ -1403,7 +1403,7 @@ NS_INTERNAL
         // what takes a root alone, and the sines' library bodies, by level:
         // the root's two bodies the same bits, the sines' the C library's at
         // run time, constant expressions from C++20
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_MATH_CONSTANT_EVALUATION
         static constexpr Type
         quat_norm(const Type* _q) noexcept
         {
@@ -1519,7 +1519,7 @@ NS_INTERNAL
             }
         }
 #else
-#if D_ENV_LANG_IS_CPP14_OR_HIGHER
+#if D_MATH_CONSTANT_KERNELS
         static constexpr Type
         quat_norm(const Type* _q) noexcept
         {
@@ -1589,7 +1589,7 @@ NS_INTERNAL
         {
             d_quaternion_nlerp(_out, _a, _b, _t);
         }
-#endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
+#endif  // D_MATH_CONSTANT_KERNELS
 
         static void
         quat_from_axis_angle(Type*       _out,
@@ -1615,7 +1615,7 @@ NS_INTERNAL
         {
             d_quaternion_slerp(_out, _a, _b, _t);
         }
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // D_MATH_CONSTANT_EVALUATION
     };
 
 NS_END  // internal

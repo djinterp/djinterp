@@ -77,7 +77,7 @@ struct dj_arg_internal_suggest_band
  */
 D_STATIC
 size_t
-d_arg_internal_suggest_least(
+d_internal_suggest_least(
     size_t _a,
     size_t _b
 )
@@ -104,7 +104,7 @@ d_arg_internal_suggest_least(
  */
 D_STATIC
 size_t
-d_arg_internal_suggest_cell(
+d_internal_suggest_cell(
     const struct dj_arg_internal_suggest_band* _band,
     struct dj_pack_text                        _a,
     struct dj_pack_text                        _b,
@@ -123,15 +123,15 @@ d_arg_internal_suggest_cell(
     // a deletion, from the cell above
     if (_t < (2u * reach))
     {
-        best = d_arg_internal_suggest_least(best,
-                                            previous[_t + 1u] + 1u);
+        best = d_internal_suggest_least(best,
+                                        previous[_t + 1u] + 1u);
     }
 
     // an insertion, from the cell before
     if (_t > 0u)
     {
-        best = d_arg_internal_suggest_least(best,
-                                            current[_t - 1u] + 1u);
+        best = d_internal_suggest_least(best,
+                                        current[_t - 1u] + 1u);
     }
 
     // two neighbours swapped
@@ -140,12 +140,12 @@ d_arg_internal_suggest_cell(
          (_a.data[_i - 1u] == _b.data[j - 2u])  &&
          (_a.data[_i - 2u] == _b.data[j - 1u]) )
     {
-        best = d_arg_internal_suggest_least(best,
-                                            earlier[_t] + 1u);
+        best = d_internal_suggest_least(best,
+                                        earlier[_t] + 1u);
     }
 
-    return d_arg_internal_suggest_least(best,
-                                        reach + 1u);
+    return d_internal_suggest_least(best,
+                                    reach + 1u);
 }
 
 /**
@@ -163,7 +163,7 @@ d_arg_internal_suggest_cell(
  */
 D_STATIC
 size_t
-d_arg_internal_suggest_row(
+d_internal_suggest_row(
     struct dj_arg_internal_suggest_band* _band,
     struct dj_pack_text                  _a,
     struct dj_pack_text                  _b,
@@ -189,15 +189,15 @@ d_arg_internal_suggest_row(
         }
         else
         {
-            current[t] = d_arg_internal_suggest_cell(_band,
-                                                     _a,
-                                                     _b,
-                                                     _i,
-                                                     t);
+            current[t] = d_internal_suggest_cell(_band,
+                                                 _a,
+                                                 _b,
+                                                 _i,
+                                                 t);
         }
 
-        least = d_arg_internal_suggest_least(least,
-                                             current[t]);
+        least = d_internal_suggest_least(least,
+                                         current[t]);
     }
 
     return least;
@@ -222,8 +222,8 @@ d_arg_internal_edit_distance(
 {
     struct dj_arg_internal_suggest_band band =
     {
-        d_arg_internal_suggest_least(_limit,
-                                     D_INTERNAL_ARG_SUGGEST_REACH),
+        d_internal_suggest_least(_limit,
+                                 D_INTERNAL_ARG_SUGGEST_REACH),
         { { 0u } }
     };
 
@@ -252,10 +252,10 @@ d_arg_internal_edit_distance(
            (i <= _a.length) );
          ++i)
     {
-        least = d_arg_internal_suggest_row(&band,
-                                           _a,
-                                           _b,
-                                           i);
+        least = d_internal_suggest_row(&band,
+                                       _a,
+                                       _b,
+                                       i);
     }
 
     return (least > band.reach)
@@ -268,7 +268,7 @@ d_arg_internal_edit_distance(
 // 2.  CANDIDATES
 //==============================================================================
 
-// d_arg_internal_suggest_target
+// d_internal_suggest_target
 //   struct: what an unexpected argument names: its name - without its dashes
 // or slash and value for an option's, the whole argument for a
 // subcommand's --; whether it names an option, else a subcommand; whether
@@ -315,7 +315,7 @@ struct dj_arg_internal_suggestion
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_suggest_fold(
+d_internal_suggest_fold(
     struct dj_pack_text   _name,
     bool                  _case,
     bool                  _underscore,
@@ -358,7 +358,7 @@ d_arg_internal_suggest_fold(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_suggest_write(
+d_internal_suggest_write(
     struct dj_arg_internal_suggestion* _search,
     struct dj_pack_text                _candidate,
     size_t                             _dashes
@@ -393,7 +393,7 @@ d_arg_internal_suggest_write(
  * @param[in]     _candidate  the name.
  * @param[in]     _dashes     how many dashes it is written with.
  * @param[in]     _folding    how its record compares names, as
- *                            d_arg_internal_suggest_folding gives it.
+ *                            d_internal_suggest_folding gives it.
  *
  * One candidate name: its distance from the argument's, both compared as
  * the candidate's command or option compares them; the nearest kept, and a
@@ -404,7 +404,7 @@ d_arg_internal_suggest_write(
  */
 D_STATIC
 void
-d_arg_internal_suggest_consider(
+d_internal_suggest_consider(
     struct dj_arg_internal_suggestion* _search,
     struct dj_pack_text                _candidate,
     size_t                             _dashes,
@@ -413,20 +413,19 @@ d_arg_internal_suggest_consider(
 {
     const bool                fold_case  = ((_folding & 1u) != 0u);
     const bool                underscore = ((_folding & 2u) != 0u);
-    const struct dj_pack_text written    =
-        d_arg_internal_suggest_write(_search,
-                                     _candidate,
-                                     _dashes);
+    const struct dj_pack_text written    = d_internal_suggest_write(_search,
+                                                                    _candidate,
+                                                                    _dashes);
     const struct dj_pack_text left       =
-        d_arg_internal_suggest_fold(_search->target.name,
-                                    fold_case,
-                                    underscore,
-                                    &_search->left);
+        d_internal_suggest_fold(_search->target.name,
+                                fold_case,
+                                underscore,
+                                &_search->left);
     const struct dj_pack_text right      =
-        d_arg_internal_suggest_fold(_candidate,
-                                    fold_case,
-                                    underscore,
-                                    &_search->right);
+        d_internal_suggest_fold(_candidate,
+                                fold_case,
+                                underscore,
+                                &_search->right);
     const size_t              longer     = (left.length > right.length)
                                            ? left.length
                                            : right.length;
@@ -476,7 +475,7 @@ d_arg_internal_suggest_consider(
  */
 D_STATIC
 uint32_t
-d_arg_internal_suggest_folding(
+d_internal_suggest_folding(
     bool _case,
     bool _underscore
 )
@@ -495,7 +494,7 @@ d_arg_internal_suggest_folding(
  */
 D_STATIC
 void
-d_arg_internal_suggest_option(
+d_internal_suggest_option(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_option*        _option
 )
@@ -507,17 +506,17 @@ d_arg_internal_suggest_option(
     }
 
     const uint32_t folding =
-        d_arg_internal_suggest_folding(d_arg_option_has_flag(
-                                           _option,
-                                           D_ARG_OPTION_IGNORE_CASE),
-                                       d_arg_option_has_flag(
-                                           _option,
-                                           D_ARG_OPTION_IGNORE_UNDERSCORE));
+        d_internal_suggest_folding(d_arg_option_has_flag(
+                                       _option,
+                                       D_ARG_OPTION_IGNORE_CASE),
+                                   d_arg_option_has_flag(
+                                       _option,
+                                       D_ARG_OPTION_IGNORE_UNDERSCORE));
 
     // each short name
     for (size_t index = 0u; index < _option->short_names.count; ++index)
     {
-        d_arg_internal_suggest_consider(
+        d_internal_suggest_consider(
             _search,
             d_arg_internal_text_of(_option->short_names.items[index]),
             1u,
@@ -527,7 +526,7 @@ d_arg_internal_suggest_option(
     // each long name
     for (size_t index = 0u; index < _option->long_names.count; ++index)
     {
-        d_arg_internal_suggest_consider(
+        d_internal_suggest_consider(
             _search,
             d_arg_internal_text_of(_option->long_names.items[index]),
             2u,
@@ -550,7 +549,7 @@ d_arg_internal_suggest_option(
  */
 D_STATIC
 void
-d_arg_internal_suggest_options(
+d_internal_suggest_options(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -558,8 +557,8 @@ d_arg_internal_suggest_options(
     // its own options
     for (size_t index = 0u; index < _command->options.count; ++index)
     {
-        d_arg_internal_suggest_option(_search,
-                                      _command->options.items[index]);
+        d_internal_suggest_option(_search,
+                                  _command->options.items[index]);
     }
 
     // its enabled option groups
@@ -572,8 +571,8 @@ d_arg_internal_suggest_options(
              (!d_arg_command_has_flag(sub,
                                       D_ARG_COMMAND_DISABLED)) )
         {
-            d_arg_internal_suggest_options(_search,
-                                           sub);
+            d_internal_suggest_options(_search,
+                                       sub);
         }
     }
 
@@ -590,7 +589,7 @@ d_arg_internal_suggest_options(
  */
 D_STATIC
 void
-d_arg_internal_suggest_command(
+d_internal_suggest_command(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _sub
 )
@@ -604,14 +603,14 @@ d_arg_internal_suggest_command(
     }
 
     const uint32_t folding =
-        d_arg_internal_suggest_folding(d_arg_command_has_flag(
-                                           _sub,
-                                           D_ARG_COMMAND_IGNORE_CASE),
-                                       d_arg_command_has_flag(
-                                           _sub,
-                                           D_ARG_COMMAND_IGNORE_UNDERSCORE));
+        d_internal_suggest_folding(d_arg_command_has_flag(
+                                       _sub,
+                                       D_ARG_COMMAND_IGNORE_CASE),
+                                   d_arg_command_has_flag(
+                                       _sub,
+                                       D_ARG_COMMAND_IGNORE_UNDERSCORE));
 
-    d_arg_internal_suggest_consider(
+    d_internal_suggest_consider(
         _search,
         d_arg_internal_text_of(d_arg_command_name(_sub)),
         0u,
@@ -620,7 +619,7 @@ d_arg_internal_suggest_command(
     // each alias
     for (size_t index = 0u; index < _sub->aliases.count; ++index)
     {
-        d_arg_internal_suggest_consider(
+        d_internal_suggest_consider(
             _search,
             d_arg_internal_text_of(_sub->aliases.items[index]),
             0u,
@@ -641,7 +640,7 @@ d_arg_internal_suggest_command(
  */
 D_STATIC
 void
-d_arg_internal_suggest_commands(
+d_internal_suggest_commands(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -654,13 +653,13 @@ d_arg_internal_suggest_commands(
         // an option group's subcommands, or a subcommand
         if (d_arg_command_name(sub)[0] == '\0')
         {
-            d_arg_internal_suggest_commands(_search,
-                                            sub);
+            d_internal_suggest_commands(_search,
+                                        sub);
         }
         else
         {
-            d_arg_internal_suggest_command(_search,
-                                           sub);
+            d_internal_suggest_command(_search,
+                                       sub);
         }
     }
 
@@ -679,7 +678,7 @@ d_arg_internal_suggest_commands(
  */
 D_STATIC
 void
-d_arg_internal_suggest_climb(
+d_internal_suggest_climb(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -689,8 +688,8 @@ d_arg_internal_suggest_climb(
     // the command, then each parent its subcommands fall through to
     while (at != NULL)
     {
-        d_arg_internal_suggest_commands(_search,
-                                        at);
+        d_internal_suggest_commands(_search,
+                                    at);
         at = (d_arg_command_has_flag(at,
                                      D_ARG_COMMAND_SUBCOMMAND_FALLTHROUGH))
              ? at->parent
@@ -712,7 +711,7 @@ d_arg_internal_suggest_climb(
  */
 D_STATIC
 void
-d_arg_internal_suggest_reached(
+d_internal_suggest_reached(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -726,17 +725,17 @@ d_arg_internal_suggest_reached(
         // its options, or its subcommands
         if (_search->target.option)
         {
-            d_arg_internal_suggest_options(_search,
-                                           sub);
+            d_internal_suggest_options(_search,
+                                       sub);
         }
         else
         {
-            d_arg_internal_suggest_commands(_search,
-                                            sub);
+            d_internal_suggest_commands(_search,
+                                        sub);
         }
 
-        d_arg_internal_suggest_reached(_search,
-                                       sub);
+        d_internal_suggest_reached(_search,
+                                   sub);
     }
 
     return;
@@ -763,7 +762,7 @@ d_arg_internal_suggest_reached(
  */
 D_STATIC
 struct dj_arg_internal_suggest_target
-d_arg_internal_suggest_target(
+d_internal_suggest_target(
     const struct dj_arg_extra* _extra
 )
 {
@@ -827,7 +826,7 @@ d_arg_internal_suggest_target(
  */
 D_STATIC
 void
-d_arg_internal_suggest_search(
+d_internal_suggest_search(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -835,17 +834,17 @@ d_arg_internal_suggest_search(
     // an option's name, or a subcommand's
     if (_search->target.option)
     {
-        d_arg_internal_suggest_options(_search,
-                                       _command);
+        d_internal_suggest_options(_search,
+                                   _command);
     }
     else
     {
-        d_arg_internal_suggest_climb(_search,
-                                     _command);
+        d_internal_suggest_climb(_search,
+                                 _command);
     }
 
-    d_arg_internal_suggest_reached(_search,
-                                   _command);
+    d_internal_suggest_reached(_search,
+                               _command);
 
     return;
 }
@@ -878,7 +877,7 @@ d_arg_internal_suggest_search(
  */
 D_STATIC
 bool
-d_arg_internal_suggest(
+d_internal_suggest(
     const struct dj_arg_command* _command,
     const struct dj_arg_extra*   _extra,
     struct dj_arg_buffer*        _out
@@ -887,7 +886,7 @@ d_arg_internal_suggest(
     struct dj_arg_internal_suggestion search =
     {
         _extra->text,                                   // given
-        d_arg_internal_suggest_target(_extra),          // target
+        d_internal_suggest_target(_extra),          // target
         D_INTERNAL_ARG_PARSER_SUGGESTION_DISTANCE + 1u, // distance
         false,                                          // tied
         D_ARG_BUFFER_INIT,                              // best
@@ -899,8 +898,8 @@ d_arg_internal_suggest(
     // the candidates, when the argument names anything
     if (search.target.named)
     {
-        d_arg_internal_suggest_search(&search,
-                                      _command);
+        d_internal_suggest_search(&search,
+                                  _command);
     }
 
     const bool found = ( (search.best.length > 0u)     &&
@@ -936,7 +935,7 @@ d_arg_internal_suggest(
  */
 D_STATIC
 void
-d_arg_internal_suggest_line(
+d_internal_suggest_line(
     const struct dj_arg_command* _command,
     const struct dj_arg_extra*   _extra,
     bool                         _several,
@@ -947,9 +946,9 @@ d_arg_internal_suggest_line(
     d_arg_buffer_clear(_name);
 
     // no suggestion, no line
-    if (!d_arg_internal_suggest(_command,
-                                _extra,
-                                _name))
+    if (!d_internal_suggest(_command,
+                            _extra,
+                            _name))
     {
         return;
     }
@@ -1016,11 +1015,11 @@ d_arg_internal_suggest_extras(
             : _unused[index].classifier                   // classifier
         };
 
-        d_arg_internal_suggest_line(_command,
-                                    &extra,
-                                    (_count > 1u),
-                                    &name,
-                                    _text);
+        d_internal_suggest_line(_command,
+                                &extra,
+                                (_count > 1u),
+                                &name,
+                                _text);
     }
 
     d_arg_buffer_release(&name);

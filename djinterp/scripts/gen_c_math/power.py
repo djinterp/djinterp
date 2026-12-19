@@ -3,6 +3,7 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
+from .pow_d import (pow_d_swap)
 
 
 # -----------------------------------------------------------------------------
@@ -1437,9 +1438,8 @@ TABLE OF CONTENTS
                              // _product_exact_ldbl
 #include "./exponential.h"   // d_internal_math_exp_scale_*, _log_arg_of_*
 #include "./float_order.h"   // d_internal_math_binade_of_*,
-                             // d_math_next_up_*
+                             // _negative_*, d_math_next_up_*
 #include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
-#include "./tangent.h"       // d_internal_math_negative_*
 """
 
 POWER_TAIL = r"""
@@ -1471,13 +1471,19 @@ def power():
         "Newton's iteration in long double, then the family's last bit settled",
         "exactly. The library's cube root need not be - glibc's differs from it",
         "at about half of all doubles - and C++ before C++11 has none, so that",
-        "there cbrt's library body is cbrt_c. pow_c is exp(y log x) carried some",
-        "18 bits past long double, the exact powers - integer powers, roots'",
-        "powers, powers of 2 - computed exactly: correctly rounded wherever it",
-        "has been measured. hypot_c is correctly rounded, as cbrt_c is: the root",
-        "of the squares' sum in long double, its last bit settled by an exact",
-        "sum, with no overflow or underflow on the way; C++ before C++11 has no",
-        "hypot either.",
+        "there cbrt's library body is cbrt_c. The float and long double",
+        "families' pow_c is exp(y log x) carried some 18 bits past long double,",
+        "the exact powers - integer powers, roots' powers, powers of 2 -",
+        "computed exactly: correctly rounded wherever it has been measured. The",
+        "double family's is correctly rounded in double arithmetic alone, on",
+        "log's and exp's phases, each with a proven bound, but for pow's",
+        "hardest cases, which no search has found (section 3.3, S638); its",
+        "library pow is that one (ruling 12, S640), but where",
+        "D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than double,",
+        "where it is the C library's. hypot_c is correctly rounded, as",
+        "cbrt_c is: the root of the squares' sum in long double, its last bit",
+        "settled by an exact sum, with no overflow or underflow on the way;",
+        "C++ before C++11 has no hypot either.",
     ]
     text = banner("power.h", lines, "2026.10.10", "2026.12.03")
     text += "\n" + POWER_HEAD
@@ -1488,7 +1494,11 @@ def power():
         body = body.replace("@CCBRT@", {"float": "cbrtf", "double": "cbrt", "long double": "cbrtl"}[ctype])
         body = body.replace("@CPOW@", {"float": "powf", "double": "pow", "long double": "powl"}[ctype])
         body = body.replace("@CHYPOT@", {"float": "hypotf", "double": "hypot", "long double": "hypotl"}[ctype])
-        text += instantiate(body, suffix, ctype, prefix, prose)
+        family = instantiate(body, suffix, ctype, prefix, prose)
+        if ctype == "double":
+            # the double power on log's and exp's phases (S638)
+            family = pow_d_swap(family)
+        text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", POWER_OVERLOADS)
     text += POWER_TAIL
     return text

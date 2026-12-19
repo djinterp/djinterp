@@ -120,7 +120,7 @@ d_parsegen_abnf_internal_report(
  * @return D_PARSEGEN_NO_NODE, so a builder can return the report.
  */
 static int32_t
-d_parsegen_abnf_internal_error(
+d_internal_error(
     struct dj_parsegen_internal_abnf* _abnf,
     int                               _code,
     size_t                            _offset,
@@ -154,7 +154,7 @@ d_parsegen_abnf_internal_error(
  * @return The byte, or D_INTERNAL_ABNF_END past the text.
  */
 static int
-d_parsegen_abnf_internal_peek(
+d_internal_peek(
     const struct dj_parsegen_internal_abnf* _abnf,
     size_t                                  _ahead
 )
@@ -171,7 +171,7 @@ d_parsegen_abnf_internal_peek(
  * @return 1 if it is; 0 otherwise.
  */
 static int
-d_parsegen_abnf_internal_is_alpha(
+d_internal_is_alpha(
     int _c
 )
 {
@@ -189,7 +189,7 @@ d_parsegen_abnf_internal_is_alpha(
  * @return The digit's value, or -1 when it is none.
  */
 static int
-d_parsegen_abnf_internal_digit(
+d_internal_digit(
     int      _c,
     uint32_t _radix
 )
@@ -223,18 +223,18 @@ d_parsegen_abnf_internal_digit(
  * @return 2 for CRLF, 1 for LF or CR, 0 for none.
  */
 static size_t
-d_parsegen_abnf_internal_newline(
+d_internal_newline(
     const struct dj_parsegen_internal_abnf* _abnf
 )
 {
-    const int c = d_parsegen_abnf_internal_peek(_abnf,
-                                                0u);
+    const int c = d_internal_peek(_abnf,
+                                  0u);
 
     // CRLF is one line break, and so is a lone LF or CR
     if (c == '\r')
     {
-        return (d_parsegen_abnf_internal_peek(_abnf,
-                                              1u) == '\n') ? 2u : 1u;
+        return (d_internal_peek(_abnf,
+                                1u) == '\n') ? 2u : 1u;
     }
 
     return (c == '\n') ? 1u : 0u;
@@ -248,26 +248,26 @@ d_parsegen_abnf_internal_newline(
  * @return 1 if one was consumed; 0 otherwise.
  */
 static int
-d_parsegen_abnf_internal_c_nl(
+d_internal_c_nl(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) == ';')
+    if (d_internal_peek(_abnf,
+                        0u) == ';')
     {
         // a comment runs to the end of its line
         while ( (_abnf->at < _abnf->length)                     &&
-                (d_parsegen_abnf_internal_newline(_abnf) == 0u) )
+                (d_internal_newline(_abnf) == 0u) )
         {
             _abnf->at++;
         }
 
-        _abnf->at += d_parsegen_abnf_internal_newline(_abnf);
+        _abnf->at += d_internal_newline(_abnf);
 
         return 1;
     }
 
-    const size_t newline = d_parsegen_abnf_internal_newline(_abnf);
+    const size_t newline = d_internal_newline(_abnf);
 
     _abnf->at += newline;
 
@@ -282,7 +282,7 @@ d_parsegen_abnf_internal_c_nl(
  * @return 1 if anything was consumed; 0 otherwise.
  */
 static int
-d_parsegen_abnf_internal_skip(
+d_internal_skip(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
@@ -292,8 +292,8 @@ d_parsegen_abnf_internal_skip(
     // continuation line follows
     for (;;)
     {
-        const int    c    = d_parsegen_abnf_internal_peek(_abnf,
-                                                          0u);
+        const int    c    = d_internal_peek(_abnf,
+                                            0u);
         const size_t mark = _abnf->at;
 
         // a space or a tab is passed
@@ -305,11 +305,11 @@ d_parsegen_abnf_internal_skip(
             continue;
         }
 
-        if ( (d_parsegen_abnf_internal_c_nl(_abnf))            &&
-             ( (d_parsegen_abnf_internal_peek(_abnf,
-                                              0u) == ' ')   ||
-               (d_parsegen_abnf_internal_peek(_abnf,
-                                              0u) == '\t') )   )
+        if ( (d_internal_c_nl(_abnf))            &&
+             ( (d_internal_peek(_abnf,
+                                0u) == ' ')   ||
+               (d_internal_peek(_abnf,
+                                0u) == '\t') )   )
         {
             continue;
         }
@@ -330,7 +330,7 @@ d_parsegen_abnf_internal_skip(
  *         (reported).
  */
 static int
-d_parsegen_abnf_internal_push(
+d_internal_push(
     struct dj_parsegen_internal_abnf* _abnf,
     int32_t                           _node
 )
@@ -352,7 +352,7 @@ d_parsegen_abnf_internal_push(
             return 0;
         }
 
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_NO_MEMORY,
             _abnf->at,
@@ -379,7 +379,7 @@ d_parsegen_abnf_internal_push(
  * @return The node, or D_PARSEGEN_NO_NODE.
  */
 static int32_t
-d_parsegen_abnf_internal_build(
+d_internal_build(
     struct dj_parsegen_internal_abnf* _abnf,
     uint32_t                          _base,
     int                               _choice,
@@ -422,7 +422,7 @@ d_parsegen_abnf_internal_build(
  * @return The node, or D_PARSEGEN_NO_NODE.
  */
 static int32_t
-d_parsegen_abnf_internal_class(
+d_internal_class(
     struct dj_parsegen_internal_abnf* _abnf,
     uint32_t                          _low,
     uint32_t                          _high
@@ -449,7 +449,7 @@ d_parsegen_abnf_internal_class(
  * @return The node, or D_PARSEGEN_NO_NODE.
  */
 static int32_t
-d_parsegen_abnf_internal_bytes(
+d_internal_bytes(
     struct dj_parsegen_internal_abnf* _abnf,
     size_t                            _start
 )
@@ -481,9 +481,9 @@ d_parsegen_abnf_internal_bytes(
         // a NUL matches as a class of its own
         if (end == at)
         {
-            node = d_parsegen_abnf_internal_class(_abnf,
-                                                  0u,
-                                                  0u);
+            node = d_internal_class(_abnf,
+                                    0u,
+                                    0u);
             end  = at + 1u;
         }
         else
@@ -497,8 +497,8 @@ d_parsegen_abnf_internal_bytes(
         }
 
         if ( (node == D_PARSEGEN_NO_NODE)           ||
-             (!d_parsegen_abnf_internal_push(_abnf,
-                                             node)) )
+             (!d_internal_push(_abnf,
+                               node)) )
         {
             _abnf->stack_count = base;
 
@@ -508,10 +508,10 @@ d_parsegen_abnf_internal_bytes(
         at = end;
     }
 
-    return d_parsegen_abnf_internal_build(_abnf,
-                                          base,
-                                          0,
-                                          _start);
+    return d_internal_build(_abnf,
+                            base,
+                            0,
+                            _start);
 }
 
 /**
@@ -522,7 +522,7 @@ d_parsegen_abnf_internal_bytes(
  * @return 1 on success; 0 when the buffer could not grow (reported).
  */
 static int
-d_parsegen_abnf_internal_put(
+d_internal_put(
     struct dj_parsegen_internal_abnf* _abnf,
     unsigned char                     _byte
 )
@@ -536,7 +536,7 @@ d_parsegen_abnf_internal_put(
     // an arena that refused ends the string
     if (!grown)
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_NO_MEMORY,
             _abnf->at,
@@ -561,7 +561,7 @@ d_parsegen_abnf_internal_put(
  * @return 1 on success; 0 when the grammar or the stack could not grow.
  */
 static int
-d_parsegen_abnf_internal_letter(
+d_internal_letter(
     struct dj_parsegen_internal_abnf* _abnf,
     int                               _letter
 )
@@ -575,9 +575,9 @@ d_parsegen_abnf_internal_letter(
                         (unsigned char)(_letter & ~0x20));
     _abnf->g->features |= D_PARSEGEN_CASE_INSENSITIVE;
 
-    return d_parsegen_abnf_internal_push(_abnf,
-                                         d_parsegen_class(_abnf->g,
-                                                          &set));
+    return d_internal_push(_abnf,
+                           d_parsegen_class(_abnf->g,
+                                            &set));
 }
 
 /**
@@ -591,7 +591,7 @@ d_parsegen_abnf_internal_letter(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_string(
+d_internal_string(
     struct dj_parsegen_internal_abnf* _abnf,
     int                               _sensitive,
     size_t                            _start
@@ -603,21 +603,21 @@ d_parsegen_abnf_internal_string(
     const size_t from = _abnf->at;
 
     // printable characters up to the closing quote
-    while ( (d_parsegen_abnf_internal_peek(_abnf,
-                                           0u) >= 0x20)  &&
-            (d_parsegen_abnf_internal_peek(_abnf,
-                                           0u) <= 0x7E)  &&
-            (d_parsegen_abnf_internal_peek(_abnf,
-                                           0u) != '"')   )
+    while ( (d_internal_peek(_abnf,
+                             0u) >= 0x20)  &&
+            (d_internal_peek(_abnf,
+                             0u) <= 0x7E)  &&
+            (d_internal_peek(_abnf,
+                             0u) != '"')   )
     {
         _abnf->at++;
     }
 
     // a string must close on its line
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) != '"')
+    if (d_internal_peek(_abnf,
+                        0u) != '"')
     {
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                    _start,
@@ -640,10 +640,10 @@ d_parsegen_abnf_internal_string(
         // a byte that keeps its case joins the run
         if ( (c >= 0) &&
              ( (_sensitive) ||
-               (!d_parsegen_abnf_internal_is_alpha(c)) ) )
+               (!d_internal_is_alpha(c)) ) )
         {
-            if (!d_parsegen_abnf_internal_put(_abnf,
-                                              (unsigned char)c))
+            if (!d_internal_put(_abnf,
+                                (unsigned char)c))
             {
                 return D_PARSEGEN_NO_NODE;
             }
@@ -653,7 +653,7 @@ d_parsegen_abnf_internal_string(
 
         // a letter, or the end: the run so far, then the letter's class
         if ( (_abnf->bytes_count > 0u)                &&
-             (!d_parsegen_abnf_internal_push(
+             (!d_internal_push(
                    _abnf,
                    d_parsegen_literal(_abnf->g,
                                       _abnf->bytes))) )
@@ -667,8 +667,8 @@ d_parsegen_abnf_internal_string(
 
         // a letter matches either case
         if ( (c >= 0) &&
-             (!d_parsegen_abnf_internal_letter(_abnf,
-                                               c)) )
+             (!d_internal_letter(_abnf,
+                                 c)) )
         {
             _abnf->stack_count = base;
 
@@ -682,10 +682,10 @@ d_parsegen_abnf_internal_string(
         return d_parsegen_empty(_abnf->g);
     }
 
-    return d_parsegen_abnf_internal_build(_abnf,
-                                          base,
-                                          0,
-                                          _start);
+    return d_internal_build(_abnf,
+                            base,
+                            0,
+                            _start);
 }
 
 /**
@@ -697,7 +697,7 @@ d_parsegen_abnf_internal_string(
  * @return The number of digits read.
  */
 static uint32_t
-d_parsegen_abnf_internal_number(
+d_internal_number(
     struct dj_parsegen_internal_abnf* _abnf,
     uint32_t                          _radix,
     uint32_t*                         _value
@@ -709,10 +709,9 @@ d_parsegen_abnf_internal_number(
     *_value = 0u;
 
     // each digit of the radix, accumulated
-    while ((digit =
-        d_parsegen_abnf_internal_digit(d_parsegen_abnf_internal_peek(_abnf,
-                                                                     0u),
-                                       _radix)) >= 0)
+    while ((digit = d_internal_digit(d_internal_peek(_abnf,
+                                                     0u),
+                                     _radix)) >= 0)
     {
         *_value = (*_value > (0xFFFFFFFEu - (uint32_t)digit) / _radix)
                   ? 0xFFFFFFFFu
@@ -734,7 +733,7 @@ d_parsegen_abnf_internal_number(
  * @return 1 on success; 0 on a value no byte or scalar value is (reported).
  */
 static int
-d_parsegen_abnf_internal_encode(
+d_internal_encode(
     struct dj_parsegen_internal_abnf* _abnf,
     uint32_t                          _value,
     size_t                            _start
@@ -749,7 +748,7 @@ d_parsegen_abnf_internal_encode(
     // a value with no encoding is reported
     if (count == 0u)
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_VALUE,
             _start,
@@ -775,8 +774,8 @@ d_parsegen_abnf_internal_encode(
     // the encoded bytes, appended
     for (uint32_t at = 0u; at < count; at++)
     {
-        if (!d_parsegen_abnf_internal_put(_abnf,
-                                          encoded[at]))
+        if (!d_internal_put(_abnf,
+                            encoded[at]))
         {
             return 0;
         }
@@ -796,7 +795,7 @@ d_parsegen_abnf_internal_encode(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_range(
+d_internal_range(
     struct dj_parsegen_internal_abnf* _abnf,
     uint32_t                          _first,
     uint32_t                          _last,
@@ -813,7 +812,7 @@ d_parsegen_abnf_internal_range(
     if ( (_first > _last)                          ||
          (_last > (bytes ? 0xFFu : 0x10FFFFu))     )
     {
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_VALUE,
                    _start,
@@ -826,9 +825,9 @@ d_parsegen_abnf_internal_range(
     if ( (bytes) ||
          (_last <= 0x7Fu) )
     {
-        return d_parsegen_abnf_internal_class(_abnf,
-                                              _first,
-                                              _last);
+        return d_internal_class(_abnf,
+                                _first,
+                                _last);
     }
 
     node = d_parsegen_utf8_range(_abnf->g,
@@ -839,7 +838,7 @@ d_parsegen_abnf_internal_range(
     // the UTF-8 sequences of a range past ASCII are a choice of classes
     if (node == D_PARSEGEN_NO_NODE)
     {
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_VALUE,
                    _start,
@@ -860,13 +859,13 @@ d_parsegen_abnf_internal_range(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_numeric(
+d_internal_numeric(
     struct dj_parsegen_internal_abnf* _abnf,
     size_t                            _start
 )
 {
-    const int      letter = d_parsegen_abnf_internal_peek(_abnf,
-                                                          0u) | 0x20;
+    const int      letter = d_internal_peek(_abnf,
+                                            0u) | 0x20;
     const uint32_t radix  = (letter == 'b') ? 2u
                           : (letter == 'd') ? 10u : 16u;
     uint32_t       first  = 0u;
@@ -875,28 +874,28 @@ d_parsegen_abnf_internal_numeric(
     _abnf->at++;
 
     // the first value
-    if (d_parsegen_abnf_internal_number(_abnf,
-                                        radix,
-                                        &first) == 0u)
+    if (d_internal_number(_abnf,
+                          radix,
+                          &first) == 0u)
     {
-        return d_parsegen_abnf_internal_error(_abnf,
-                                              (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
-                                              _start,
-                                              _abnf->at - _start,
-                                              "a numeric value needs digits");
+        return d_internal_error(_abnf,
+                                (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
+                                _start,
+                                _abnf->at - _start,
+                                "a numeric value needs digits");
     }
 
     // a hyphen makes the value a range
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) == '-')
+    if (d_internal_peek(_abnf,
+                        0u) == '-')
     {
         _abnf->at++;
 
-        if (d_parsegen_abnf_internal_number(_abnf,
-                                            radix,
-                                            &last) == 0u)
+        if (d_internal_number(_abnf,
+                              radix,
+                              &last) == 0u)
         {
-            return d_parsegen_abnf_internal_error(
+            return d_internal_error(
                        _abnf,
                        (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                        _start,
@@ -904,33 +903,33 @@ d_parsegen_abnf_internal_numeric(
                        "a range needs its last value");
         }
 
-        return d_parsegen_abnf_internal_range(_abnf,
-                                              first,
-                                              last,
-                                              _start);
+        return d_internal_range(_abnf,
+                                first,
+                                last,
+                                _start);
     }
 
     _abnf->bytes_count = 0u;
 
     // a value alone, or the first of a dotted string
-    if (!d_parsegen_abnf_internal_encode(_abnf,
-                                         first,
-                                         _start))
+    if (!d_internal_encode(_abnf,
+                           first,
+                           _start))
     {
         return D_PARSEGEN_NO_NODE;
     }
 
     // each value after a dot joins the string
-    while (d_parsegen_abnf_internal_peek(_abnf,
-                                         0u) == '.')
+    while (d_internal_peek(_abnf,
+                           0u) == '.')
     {
         _abnf->at++;
 
-        if (d_parsegen_abnf_internal_number(_abnf,
-                                            radix,
-                                            &last) == 0u)
+        if (d_internal_number(_abnf,
+                              radix,
+                              &last) == 0u)
         {
-            return d_parsegen_abnf_internal_error(
+            return d_internal_error(
                        _abnf,
                        (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                        _start,
@@ -938,20 +937,20 @@ d_parsegen_abnf_internal_numeric(
                        "a dotted value needs digits after each dot");
         }
 
-        if (!d_parsegen_abnf_internal_encode(_abnf,
-                                             last,
-                                             _start))
+        if (!d_internal_encode(_abnf,
+                               last,
+                               _start))
         {
             return D_PARSEGEN_NO_NODE;
         }
     }
 
-    return d_parsegen_abnf_internal_bytes(_abnf,
-                                          _start);
+    return d_internal_bytes(_abnf,
+                            _start);
 }
 
 static int32_t
-d_parsegen_abnf_internal_alternation(
+d_internal_alternation(
     struct dj_parsegen_internal_abnf* _abnf
 );
 
@@ -962,17 +961,17 @@ d_parsegen_abnf_internal_alternation(
  * @return 1 on success; 0 on a name past the cap (reported).
  */
 static int
-d_parsegen_abnf_internal_name(
+d_internal_name(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
     const size_t start = _abnf->at;
     uint32_t     count = 0u;
-    int          c     = d_parsegen_abnf_internal_peek(_abnf,
-                                                       0u);
+    int          c     = d_internal_peek(_abnf,
+                                         0u);
 
     // letters, digits and hyphens
-    while ( (d_parsegen_abnf_internal_is_alpha(c)) ||
+    while ( (d_internal_is_alpha(c)) ||
             ( (count > 0u) &&
               ( ( (c >= '0') &&
                   (c <= '9') ) ||
@@ -989,14 +988,14 @@ d_parsegen_abnf_internal_name(
 
         count++;
         _abnf->at++;
-        c = d_parsegen_abnf_internal_peek(_abnf,
-                                          0u);
+        c = d_internal_peek(_abnf,
+                            0u);
     }
 
     // a name past the cap is reported
     if (count > _abnf->max_name)
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_LIMIT,
             start,
@@ -1019,7 +1018,7 @@ d_parsegen_abnf_internal_name(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_group(
+d_internal_group(
     struct dj_parsegen_internal_abnf* _abnf,
     int                               _close
 )
@@ -1032,7 +1031,7 @@ d_parsegen_abnf_internal_group(
     {
         _abnf->depth--;
 
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_LIMIT,
                    start,
@@ -1040,9 +1039,9 @@ d_parsegen_abnf_internal_group(
                    "groups and options nest more deeply than the cap");
     }
 
-    (void)d_parsegen_abnf_internal_skip(_abnf);
-    node = d_parsegen_abnf_internal_alternation(_abnf);
-    (void)d_parsegen_abnf_internal_skip(_abnf);
+    (void)d_internal_skip(_abnf);
+    node = d_internal_alternation(_abnf);
+    (void)d_internal_skip(_abnf);
     _abnf->depth--;
 
     if (node == D_PARSEGEN_NO_NODE)
@@ -1051,10 +1050,10 @@ d_parsegen_abnf_internal_group(
     }
 
     // the group must close with its own bracket
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) != _close)
+    if (d_internal_peek(_abnf,
+                        0u) != _close)
     {
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                    start,
@@ -1088,21 +1087,21 @@ d_parsegen_abnf_internal_group(
  * A prose-val is refused, and stands for nothing so the read goes on.
  */
 static int32_t
-d_parsegen_abnf_internal_element(
+d_internal_element(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
     const size_t start = _abnf->at;
-    const int    c     = d_parsegen_abnf_internal_peek(_abnf,
-                                                       0u);
-    const int    next  = d_parsegen_abnf_internal_peek(_abnf,
-                                                       1u) | 0x20;
+    const int    c     = d_internal_peek(_abnf,
+                                         0u);
+    const int    next  = d_internal_peek(_abnf,
+                                         1u) | 0x20;
 
     // by what the element starts with: a name, a group, a string, a value, or
     // prose
-    if (d_parsegen_abnf_internal_is_alpha(c))
+    if (d_internal_is_alpha(c))
     {
-        if (!d_parsegen_abnf_internal_name(_abnf))
+        if (!d_internal_name(_abnf))
         {
             return D_PARSEGEN_NO_NODE;
         }
@@ -1118,30 +1117,30 @@ d_parsegen_abnf_internal_element(
     if ( (c == '(') ||
          (c == '[') )
     {
-        return d_parsegen_abnf_internal_group(_abnf,
-                                              (c == '(') ? ')' : ']');
+        return d_internal_group(_abnf,
+                                (c == '(') ? ')' : ']');
     }
 
     // a quoted string, matched without regard to case
     if (c == '"')
     {
-        return d_parsegen_abnf_internal_string(_abnf,
-                                               0,
-                                               start);
+        return d_internal_string(_abnf,
+                                 0,
+                                 start);
     }
 
     // %s or %i before a string chooses its case rule
     if ( (c == '%')         &&
          ( (next == 's') ||
            (next == 'i') )  &&
-         (d_parsegen_abnf_internal_peek(_abnf,
-                                        2u) == '"') )
+         (d_internal_peek(_abnf,
+                          2u) == '"') )
     {
         _abnf->at += 2u;
 
-        return d_parsegen_abnf_internal_string(_abnf,
-                                               (next == 's'),
-                                               start);
+        return d_internal_string(_abnf,
+                                 (next == 's'),
+                                 start);
     }
 
     // %b, %d or %x a numeric value
@@ -1152,24 +1151,24 @@ d_parsegen_abnf_internal_element(
     {
         _abnf->at++;
 
-        return d_parsegen_abnf_internal_numeric(_abnf,
-                                                start);
+        return d_internal_numeric(_abnf,
+                                  start);
     }
 
     // prose between angle brackets is reported: nothing can run it
     if (c == '<')
     {
-        while ( (_abnf->at < _abnf->length)                 &&
-                (d_parsegen_abnf_internal_peek(_abnf,
-                                               0u) != '>')  &&
-                (d_parsegen_abnf_internal_newline(_abnf) == 0u) )
+        while ( (_abnf->at < _abnf->length)   &&
+                (d_internal_peek(_abnf,
+                                 0u) != '>')  &&
+                (d_internal_newline(_abnf) == 0u) )
         {
             _abnf->at++;
         }
 
-        _abnf->at += (d_parsegen_abnf_internal_peek(_abnf,
-                                                    0u) == '>');
-        (void)d_parsegen_abnf_internal_error(
+        _abnf->at += (d_internal_peek(_abnf,
+                                      0u) == '>');
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_PROSE,
             start,
@@ -1180,7 +1179,7 @@ d_parsegen_abnf_internal_element(
         return d_parsegen_empty(_abnf->g);
     }
 
-    return d_parsegen_abnf_internal_error(
+    return d_internal_error(
                _abnf,
                (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                start,
@@ -1197,28 +1196,28 @@ d_parsegen_abnf_internal_element(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_repetition(
+d_internal_repetition(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
     const size_t   start   = _abnf->at;
     uint32_t       minimum = 1u;
     uint32_t       maximum = 1u;
-    const uint32_t digits  = d_parsegen_abnf_internal_number(_abnf,
-                                                             10u,
-                                                             &minimum);
+    const uint32_t digits  = d_internal_number(_abnf,
+                                               10u,
+                                               &minimum);
     uint32_t       upper   = 0u;
     int32_t        node    = D_PARSEGEN_NO_NODE;
 
     // a star with optional bounds on each side, or a count alone
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) == '*')
+    if (d_internal_peek(_abnf,
+                        0u) == '*')
     {
         _abnf->at++;
         minimum = (digits > 0u) ? minimum : 0u;
-        upper   = d_parsegen_abnf_internal_number(_abnf,
-                                                  10u,
-                                                  &maximum);
+        upper   = d_internal_number(_abnf,
+                                    10u,
+                                    &maximum);
         maximum = (upper > 0u) ? maximum : D_PARSEGEN_UNBOUNDED;
     }
     else
@@ -1234,17 +1233,17 @@ d_parsegen_abnf_internal_repetition(
          ( (upper > 0u) &&
            (maximum == 0xFFFFFFFFu) ) )
     {
-        return d_parsegen_abnf_internal_error(_abnf,
-                                              (int)D_PARSEGEN_DIAG_ABNF_LIMIT,
-                                              start,
-                                              _abnf->at - start,
-                                              "a repeat count is too large");
+        return d_internal_error(_abnf,
+                                (int)D_PARSEGEN_DIAG_ABNF_LIMIT,
+                                start,
+                                _abnf->at - start,
+                                "a repeat count is too large");
     }
 
     // a minimum past the maximum is reported
     if (minimum > maximum)
     {
-        return d_parsegen_abnf_internal_error(
+        return d_internal_error(
                    _abnf,
                    (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                    start,
@@ -1252,7 +1251,7 @@ d_parsegen_abnf_internal_repetition(
                    "a repeat's minimum is past its maximum");
     }
 
-    node = d_parsegen_abnf_internal_element(_abnf);
+    node = d_internal_element(_abnf);
 
     if ( (node == D_PARSEGEN_NO_NODE) ||
          ( (minimum == 1u) &&
@@ -1279,19 +1278,19 @@ d_parsegen_abnf_internal_repetition(
  * @return 1 if it can; 0 otherwise.
  */
 static int
-d_parsegen_abnf_internal_starts(
+d_internal_starts(
     int _c
 )
 {
-    return ( (d_parsegen_abnf_internal_is_alpha(_c))  ||
+    return ( (d_internal_is_alpha(_c))  ||
              ( (_c >= '0') &&
-               (_c <= '9') )                          ||
-             (_c == '*')                              ||
-             (_c == '(')                              ||
-             (_c == '[')                              ||
-             (_c == '"')                              ||
-             (_c == '%')                              ||
-             (_c == '<')                              ) ? 1 : 0;
+               (_c <= '9') )            ||
+             (_c == '*')                ||
+             (_c == '(')                ||
+             (_c == '[')                ||
+             (_c == '"')                ||
+             (_c == '%')                ||
+             (_c == '<')                ) ? 1 : 0;
 }
 
 /**
@@ -1301,7 +1300,7 @@ d_parsegen_abnf_internal_starts(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_concatenation(
+d_internal_concatenation(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
@@ -1311,24 +1310,24 @@ d_parsegen_abnf_internal_concatenation(
     // elements until something other than whitespace and an element follows
     do
     {
-        if (!d_parsegen_abnf_internal_push(
+        if (!d_internal_push(
                  _abnf,
-                 d_parsegen_abnf_internal_repetition(_abnf)))
+                 d_internal_repetition(_abnf)))
         {
             _abnf->stack_count = base;
 
             return D_PARSEGEN_NO_NODE;
         }
     }
-    while ( (d_parsegen_abnf_internal_skip(_abnf))    &&
-            (d_parsegen_abnf_internal_starts(
-                 d_parsegen_abnf_internal_peek(_abnf,
-                                               0u)))  );
+    while ( (d_internal_skip(_abnf))    &&
+            (d_internal_starts(
+                 d_internal_peek(_abnf,
+                                 0u)))  );
 
-    return d_parsegen_abnf_internal_build(_abnf,
-                                          base,
-                                          0,
-                                          start);
+    return d_internal_build(_abnf,
+                            base,
+                            0,
+                            start);
 }
 
 /**
@@ -1339,7 +1338,7 @@ d_parsegen_abnf_internal_concatenation(
  * @return The node, or D_PARSEGEN_NO_NODE (reported).
  */
 static int32_t
-d_parsegen_abnf_internal_alternation(
+d_internal_alternation(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
@@ -1349,32 +1348,32 @@ d_parsegen_abnf_internal_alternation(
     // concatenations until no `/` follows
     for (;;)
     {
-        if (!d_parsegen_abnf_internal_push(
+        if (!d_internal_push(
                  _abnf,
-                 d_parsegen_abnf_internal_concatenation(_abnf)))
+                 d_internal_concatenation(_abnf)))
         {
             _abnf->stack_count = base;
 
             return D_PARSEGEN_NO_NODE;
         }
 
-        (void)d_parsegen_abnf_internal_skip(_abnf);
+        (void)d_internal_skip(_abnf);
 
         // a slash starts the next alternative
-        if (d_parsegen_abnf_internal_peek(_abnf,
-                                          0u) != '/')
+        if (d_internal_peek(_abnf,
+                            0u) != '/')
         {
             break;
         }
 
         _abnf->at++;
-        (void)d_parsegen_abnf_internal_skip(_abnf);
+        (void)d_internal_skip(_abnf);
     }
 
-    return d_parsegen_abnf_internal_build(_abnf,
-                                          base,
-                                          1,
-                                          start);
+    return d_internal_build(_abnf,
+                            base,
+                            1,
+                            start);
 }
 
 /**
@@ -1384,7 +1383,7 @@ d_parsegen_abnf_internal_alternation(
  * @param[in,out] _abnf  the reader.
  */
 static void
-d_parsegen_abnf_internal_recover(
+d_internal_recover(
     struct dj_parsegen_internal_abnf* _abnf
 )
 {
@@ -1392,19 +1391,19 @@ d_parsegen_abnf_internal_recover(
     for (;;)
     {
         while ( (_abnf->at < _abnf->length)                       &&
-                (d_parsegen_abnf_internal_newline(_abnf) == 0u)   )
+                (d_internal_newline(_abnf) == 0u)   )
         {
             _abnf->at++;
         }
 
-        _abnf->at += d_parsegen_abnf_internal_newline(_abnf);
+        _abnf->at += d_internal_newline(_abnf);
 
         // a line that starts with whitespace continues the rule in error
         if ( (_abnf->at >= _abnf->length)                          ||
-             ( (d_parsegen_abnf_internal_peek(_abnf,
-                                              0u) != ' ')   &&
-               (d_parsegen_abnf_internal_peek(_abnf,
-                                              0u) != '\t') ) )
+             ( (d_internal_peek(_abnf,
+                                0u) != ' ')   &&
+               (d_internal_peek(_abnf,
+                                0u) != '\t') ) )
         {
             return;
         }
@@ -1424,7 +1423,7 @@ d_parsegen_abnf_internal_recover(
  * @return 1 on success; 0 otherwise (reported).
  */
 static int
-d_parsegen_abnf_internal_settle(
+d_internal_settle(
     struct dj_parsegen_internal_abnf* _abnf,
     const char*                       _name,
     int32_t                           _body,
@@ -1440,7 +1439,7 @@ d_parsegen_abnf_internal_settle(
          (d_parsegen_rule_index(_abnf->g,
                                 _name) < 0)         )
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_LIMIT,
             _start,
@@ -1480,7 +1479,7 @@ d_parsegen_abnf_internal_settle(
  *                        is.
  */
 static void
-d_parsegen_abnf_internal_rule(
+d_internal_rule(
     struct dj_parsegen_internal_abnf* _abnf,
     int*                              _first
 )
@@ -1489,9 +1488,9 @@ d_parsegen_abnf_internal_rule(
     int32_t      body        = D_PARSEGEN_NO_NODE;
     char         name[D_INTERNAL_ABNF_NAME + 1u] = {0};
 
-    if (!d_parsegen_abnf_internal_name(_abnf))
+    if (!d_internal_name(_abnf))
     {
-        d_parsegen_abnf_internal_recover(_abnf);
+        d_internal_recover(_abnf);
 
         return;
     }
@@ -1499,60 +1498,60 @@ d_parsegen_abnf_internal_rule(
     memcpy(name,
            _abnf->name,
            sizeof(name));
-    (void)d_parsegen_abnf_internal_skip(_abnf);
+    (void)d_internal_skip(_abnf);
 
     // a name must be followed by `=` or `=/`
-    if (d_parsegen_abnf_internal_peek(_abnf,
-                                      0u) != '=')
+    if (d_internal_peek(_abnf,
+                        0u) != '=')
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
             _abnf->at,
             1u,
             "a rule's name must be followed by `=` or `=/`");
-        d_parsegen_abnf_internal_recover(_abnf);
+        d_internal_recover(_abnf);
 
         return;
     }
 
     _abnf->at++;
-    const int incremental = (d_parsegen_abnf_internal_peek(_abnf,
-                                                           0u) == '/');
+    const int incremental = (d_internal_peek(_abnf,
+                                             0u) == '/');
     _abnf->at  += (size_t)incremental;
-    (void)d_parsegen_abnf_internal_skip(_abnf);
-    body = d_parsegen_abnf_internal_alternation(_abnf);
+    (void)d_internal_skip(_abnf);
+    body = d_internal_alternation(_abnf);
 
     // a body that failed was reported: skip the rest of the rule
     if (body == D_PARSEGEN_NO_NODE)
     {
-        d_parsegen_abnf_internal_recover(_abnf);
+        d_internal_recover(_abnf);
 
         return;
     }
 
     // the rule must end at the end of its line
     if ( (_abnf->at < _abnf->length)                 &&
-         (!d_parsegen_abnf_internal_c_nl(_abnf))     )
+         (!d_internal_c_nl(_abnf))     )
     {
-        (void)d_parsegen_abnf_internal_error(
+        (void)d_internal_error(
             _abnf,
             (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
             _abnf->at,
             1u,
             "expected the end of the rule: another element is written "
             "after whitespace, an alternative after `/`");
-        d_parsegen_abnf_internal_recover(_abnf);
+        d_internal_recover(_abnf);
 
         return;
     }
 
     // the first rule defined is the start
-    if ( (d_parsegen_abnf_internal_settle(_abnf,
-                                          name,
-                                          body,
-                                          incremental,
-                                          start))                    &&
+    if ( (d_internal_settle(_abnf,
+                            name,
+                            body,
+                            incremental,
+                            start))                    &&
          (*_first)                                                   )
     {
         *_first = 0;
@@ -1567,10 +1566,10 @@ d_parsegen_abnf_internal_rule(
  * @brief A rulelist: rules, and lines with nothing but whitespace and comments.
  *
  * @param[in,out] _abnf   the reader.
- * @param[in,out] _first  as d_parsegen_abnf_internal_rule's.
+ * @param[in,out] _first  as d_internal_rule's.
  */
 static void
-d_parsegen_abnf_internal_rules(
+d_internal_rules(
     struct dj_parsegen_internal_abnf* _abnf,
     int*                              _first
 )
@@ -1579,30 +1578,30 @@ d_parsegen_abnf_internal_rules(
     while (_abnf->at < _abnf->length)
     {
         // a letter starts a rule
-        if (d_parsegen_abnf_internal_is_alpha(
-                d_parsegen_abnf_internal_peek(_abnf,
-                                              0u)))
+        if (d_internal_is_alpha(
+                d_internal_peek(_abnf,
+                                0u)))
         {
-            d_parsegen_abnf_internal_rule(_abnf,
-                                          _first);
+            d_internal_rule(_abnf,
+                            _first);
 
             continue;
         }
 
-        (void)d_parsegen_abnf_internal_skip(_abnf);
+        (void)d_internal_skip(_abnf);
 
         // anything else on a line of its own is an error
-        if ( (!d_parsegen_abnf_internal_c_nl(_abnf))     &&
+        if ( (!d_internal_c_nl(_abnf))     &&
              (_abnf->at < _abnf->length)                 )
         {
-            (void)d_parsegen_abnf_internal_error(
+            (void)d_internal_error(
                 _abnf,
                 (int)D_PARSEGEN_DIAG_ABNF_SYNTAX,
                 _abnf->at,
                 1u,
                 "a rule starts at the beginning of a line, with its "
                 "name");
-            d_parsegen_abnf_internal_recover(_abnf);
+            d_internal_recover(_abnf);
         }
     }
 
@@ -1619,7 +1618,7 @@ d_parsegen_abnf_internal_rules(
  * @return 0 on success; -1 when the grammar could not add it.
  */
 static int
-d_parsegen_abnf_internal_select(
+d_internal_select(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _source
 )
@@ -1659,7 +1658,7 @@ d_parsegen_abnf_internal_select(
  * @param[in,out] _diag     the sink.
  */
 static void
-d_parsegen_abnf_internal_setup(
+d_internal_setup(
     struct dj_parsegen_internal_abnf*      _abnf,
     struct dj_parsegen_grammar*            _grammar,
     const char*                            _text,
@@ -1734,7 +1733,7 @@ static const struct
  * @return 1 if it was defined; -1 on failure.
  */
 static int
-d_parsegen_abnf_internal_core_define(
+d_internal_core_define(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     uint32_t                    _index,
@@ -1755,19 +1754,19 @@ d_parsegen_abnf_internal_core_define(
     options.flags = D_PARSEGEN_ABNF_BYTES;
 
     // the core's rules go into their own source
-    if (d_parsegen_abnf_internal_select(_grammar,
-                                        "abnf-core") != 0)
+    if (d_internal_select(_grammar,
+                          "abnf-core") != 0)
     {
         return -1;
     }
 
-    d_parsegen_abnf_internal_setup(&abnf,
-                                   _grammar,
-                                   body,
-                                   strlen(body),
-                                   &options,
-                                   _diag);
-    node = d_parsegen_abnf_internal_alternation(&abnf);
+    d_internal_setup(&abnf,
+                     _grammar,
+                     body,
+                     strlen(body),
+                     &options,
+                     _diag);
+    node = d_internal_alternation(&abnf);
 
     // the core rule's body read, and defined in the core's source
     if ( (node != D_PARSEGEN_NO_NODE)                              &&
@@ -1801,7 +1800,7 @@ d_parsegen_abnf_internal_core_define(
  * @return -1.
  */
 static int
-d_parsegen_abnf_internal_core_define(
+d_internal_core_define(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     uint32_t                    _index,
@@ -1854,7 +1853,7 @@ d_parsegen_abnf_internal_core(
 
     // read and defined, where the build has the heap to read with, by the
     // table's name
-    return d_parsegen_abnf_internal_core_define(
+    return d_internal_core_define(
                _grammar,
                dj_parsegen_abnf_internal_core_rules[index].name,
                index,
@@ -1877,7 +1876,7 @@ d_parsegen_abnf_internal_core(
  *         a rule did not read.
  */
 static int
-d_parsegen_abnf_internal_read(
+d_internal_read(
     struct dj_parsegen_grammar*            _grammar,
     const char*                            _text,
     size_t                                 _length,
@@ -1890,20 +1889,20 @@ d_parsegen_abnf_internal_read(
     int                              first = (_grammar->rule_count == 0u);
 
     // the spec's rules go into its own source
-    if (d_parsegen_abnf_internal_select(_grammar,
-                                        _source) != 0)
+    if (d_internal_select(_grammar,
+                          _source) != 0)
     {
         return -1;
     }
 
-    d_parsegen_abnf_internal_setup(&abnf,
-                                   _grammar,
-                                   _text,
-                                   _length,
-                                   _options,
-                                   _diag);
-    d_parsegen_abnf_internal_rules(&abnf,
-                                   &first);
+    d_internal_setup(&abnf,
+                     _grammar,
+                     _text,
+                     _length,
+                     _options,
+                     _diag);
+    d_internal_rules(&abnf,
+                     &first);
 
     free(abnf.stack);
     free(abnf.bytes);
@@ -1928,7 +1927,7 @@ d_parsegen_abnf_internal_read(
  * @return -1, D_PARSEGEN_DIAG_ABNF_NO_MEMORY reported.
  */
 static int
-d_parsegen_abnf_internal_read(
+d_internal_read(
     struct dj_parsegen_grammar*            _grammar,
     const char*                            _text,
     size_t                                 _length,
@@ -1982,10 +1981,10 @@ d_parsegen_abnf_read(
     }
 
     // read, where the build has the heap to read with
-    return d_parsegen_abnf_internal_read(_grammar,
-                                         _text,
-                                         _length,
-                                         _source,
-                                         _options,
-                                         _diag);
+    return d_internal_read(_grammar,
+                           _text,
+                           _length,
+                           _source,
+                           _options,
+                           _diag);
 }

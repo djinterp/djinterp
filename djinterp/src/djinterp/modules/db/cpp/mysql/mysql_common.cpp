@@ -4,7 +4,7 @@
 * Definitions for mysql_common.hpp that are not the template's: the MariaDB
 * layer's failures - described, then returned - and its prepared statements'
 * one instantiation.
-*   mysql_common_connection's own members are defined in its header and
+*   DMysqlCommonConnection's own members are defined in its header and
 * instantiated by each leaf's source, mariadb.cpp and mysql.cpp, so that a
 * program builds only the leaves it uses, with this source beside them.
 *
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // corresponding header
 
@@ -24,8 +24,8 @@
 #include <utility>  // std::move
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // prepared_statement
-#include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, failure_kind
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // DPreparedStatement
+#include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, DFailureKind
 
 
 NS_DJINTERP
@@ -93,13 +93,13 @@ const char* server_name(
 //==============================================================================
 
 /*
-mariadb_layer::describe
+DMariadbLayer::describe
   The connection's text and SQLSTATE describe the latest failure the client
 met; for a result of the layer's own they may describe an older one, so the
 result's own description stands in, and no SQLSTATE is named. HY000, the
 general error, says nothing a message does not.
 */
-std::string mariadb_layer::describe(
+std::string DMariadbLayer::describe(
     handle_type _db,
     const char* _operation,
     int         _result
@@ -137,21 +137,21 @@ std::string mariadb_layer::describe(
     return message;
 }
 
-DFailure mariadb_layer::fail_as(
-    failure_kind _kind,
+DFailure DMariadbLayer::fail_as(
+    DFailureKind _kind,
     std::string  _message,
     int          _result
 )
 {
     // a lost connection is the connection's failure, whatever was running
-    return DFailure{ (connection_lost(_result)) ? failure_kind::connection
+    return DFailure{ (connection_lost(_result)) ? DFailureKind::connection
                                                 : _kind,
                      _result,
                      std::move(_message) };
 }
 
 /*
-mariadb_layer::fail
+DMariadbLayer::fail
   The failure is described before anything more is asked of the connection.
 A packet too large for the client (2020) is a statement's failure when the
 client refused to send a statement that large, which leaves the connection
@@ -160,9 +160,9 @@ client takes, which closes it; a TLS failure (2026) is the connection's when
 the server closed it under TLS, as Connector/C before 3.4 reports that: a
 ping, which a closed connection answers without the server, tells which.
 */
-DFailure mariadb_layer::fail(
+DFailure DMariadbLayer::fail(
     handle_type  _db,
-    failure_kind _kind,
+    DFailureKind _kind,
     const char*  _operation,
     int          _result
 )
@@ -173,17 +173,17 @@ DFailure mariadb_layer::fail(
                             (_db)                  &&
                             (d_mariadb_ping(_db) != 0) );
 
-    return fail_as((closed) ? failure_kind::connection : _kind,
+    return fail_as((closed) ? DFailureKind::connection : _kind,
                    std::move(message),
                    _result);
 }
 
 /*
-mariadb_layer::cancel
+DMariadbLayer::cancel
   The request's own connection is gone by the time it fails, so its reason
 is the only word on the failure.
 */
-DResult<void> mariadb_layer::cancel(
+DResult<void> DMariadbLayer::cancel(
     handle_type _db
 )
 {
@@ -200,7 +200,7 @@ DResult<void> mariadb_layer::cancel(
 
         d_db_free(reason);
 
-        return db::internal::fail(failure_kind::query,
+        return db::internal::fail(DFailureKind::query,
                                   result,
                                   std::move(message));
     }
@@ -210,8 +210,8 @@ DResult<void> mariadb_layer::cancel(
 
 }  // namespace mysql
 
-template class prepared_statement<mysql::mariadb_layer>;
-template class streaming_result_set<mysql::mariadb_layer>;
+template class DPreparedStatement<mysql::DMariadbLayer>;
+template class DStreamingResultSet<mysql::DMariadbLayer>;
 
 namespace mysql {
 

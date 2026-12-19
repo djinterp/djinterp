@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                           mysql_common_codes.hpp
 *
-* The values of mysql_common.hpp's enums, as #defines: mysql_client_flag. Each
+* The values of mysql_common.hpp's enums, as #defines: DMysqlClientFlag. Each
 * value is defined and commented here and nowhere else: mysql_common.hpp's enums
 * take their values from these names. This file includes nothing and defines
 * nothing but these names, each ending in _V, so a program can take every value
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  mysql_client_flag
+1.  DMysqlClientFlag
     -----------------
     1.  D_MYSQL_CLIENT_FLAG_NONE_V
     2.  D_MYSQL_CLIENT_FLAG_LONG_PASSWORD_V
@@ -60,9 +60,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  mysql_client_flag
+// 1.  DMysqlClientFlag
 //==============================================================================
-// mysql_client_flag's values (mysql_common.hpp, 1.1.1). The capability flags of
+// DMysqlClientFlag's values (mysql_common.hpp, 1.1.1). The capability flags of
 // MySQL's client/server protocol (CLIENT_*), which the handshake exchanges;
 // MariaDB keeps them.
 

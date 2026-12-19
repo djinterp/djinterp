@@ -4178,11 +4178,11 @@ d_parse_expr_locate(
 // 10. THE SETTINGS IN FORCE
 //==============================================================================
 
-// d_internal_expr_reader
+// dj_internal_expr_reader
 //   variable: the reader an option of 0 consults, or NULL for the knobs.
 // Written only by d_parse_expr_settings_from, before the program's threads
 // start; every parse reads it.
-static dj_parse_expr_settings_fn d_internal_expr_reader = NULL;
+static dj_parse_expr_settings_fn dj_internal_expr_reader = NULL;
 
 /*
 d_parse_expr_settings
@@ -4209,7 +4209,7 @@ d_parse_expr_settings(
     _settings->max_errors  = (uint32_t)D_CFG_PARSE_EXPR_MAX_ERRORS;
     _settings->error_order = (uint8_t)D_CFG_PARSE_EXPR_ERROR_ORDER;
 
-    if (!d_internal_expr_reader)
+    if (!dj_internal_expr_reader)
     {
         return;
     }
@@ -4217,7 +4217,7 @@ d_parse_expr_settings(
     memset(&read,
            0,
            sizeof(read));
-    d_internal_expr_reader(&read);
+    dj_internal_expr_reader(&read);
 
     if ( ( (read.max_depth >= 1u) &&
            (read.max_depth <= D_PARSE_EXPR_NODE_DEPTH_MAX) ) ||
@@ -4250,7 +4250,7 @@ d_parse_expr_settings_from(
     dj_parse_expr_settings_fn _reader
 )
 {
-    d_internal_expr_reader = _reader;
+    dj_internal_expr_reader = _reader;
 
     return;
 }

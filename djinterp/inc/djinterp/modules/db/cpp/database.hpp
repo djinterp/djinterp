@@ -8,13 +8,13 @@
 * values. A member that can fail returns db::DResult: its value, or a
 * DFailure (db_failure.hpp) carrying its kind and the result of the layer
 * call that failed, so that nothing the database said is lost on the way.
-*   The interfaces are CRTP bases - connection, statement, result_set - each
+*   The interfaces are CRTP bases - connection, statement, DResultSet - each
 * forwarding to the class that derives from it, so code written against
 * connection<Derived> runs on any vendor's connection with no virtual call.
 * database_connection.hpp implements connection's operations once for every
-* vendor; database_statement.hpp implements statement and result_set over
+* vendor; database_statement.hpp implements statement and DResultSet over
 * the C layers' prepared statements and rows. transaction is the scope guard
-* over any connection, connection_pool a pool of them.
+* over any connection, DConnectionPool a pool of them.
 *   The utilities read and write connection strings, quote and escape for
 * SQL, and convert values to text and back, the same under every locale.
 * They are defined in database.cpp, which every program that uses core/db
@@ -33,7 +33,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite.hpp"
 *     using namespace djinterp::db;
-*     sqlite::sqlite_connection db("app.db");
+*     sqlite::DSqliteConnection db("app.db");
 *     DResult<void> opened = db.connect();
 *     if (!opened)
 *     {
@@ -41,14 +41,14 @@
 *         return 1;
 *     }
 *     {
-*         transaction<sqlite::sqlite_connection> tx(db);
+*         DTransaction<sqlite::DSqliteConnection> tx(db);
 *         if ( (tx.result()) &&
 *              (db.execute_update("INSERT INTO t (x) VALUES (1)") == 1) )
 *         {
 *             DResult<void> committed = tx.commit();
 *         }
 *     }
-*     DResult<buffered_result_set> rows = db.execute_query("SELECT x FROM t");
+*     DResult<DBufferedResultSet> rows = db.execute_query("SELECT x FROM t");
 *     while ( (rows) &&
 *             (rows->next()) )
 *     {
@@ -63,9 +63,9 @@
 *
 * OPTIONS
 * -------
-*   connection_config names a connection, and parse_connection_string reads one
-* from a string; transaction takes an isolation_level, and connection_pool a
-* pool_config.
+*   DConnectionConfig names a connection, and parse_connection_string reads one
+* from a string; transaction takes an DIsolationLevel, and DConnectionPool a
+* DPoolConfig.
 *
 * CONFIGURATION
 * -------------
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -85,15 +85,15 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Enumerations
-         1.  database_type
-         2.  isolation_level
+         1.  DDatabaseType
+         2.  DIsolationLevel
          3.  DConnectionState
-         4.  field_type
+         4.  DFieldType
     2.  Values
-         1.  value
-         2.  parameter_map
-         3.  row
-         4.  result_rows
+         1.  DValue
+         2.  DParameterMap
+         3.  DRow
+         4.  DResultRows
 2.  FAILURES
     --------
     1.  Refusals
@@ -103,10 +103,10 @@ TABLE OF CONTENTS
 3.  CONFIGURATION
     -------------
     1.  Connections
-         1.  connection_config
-         2.  pool_config
+         1.  DConnectionConfig
+         2.  DPoolConfig
     2.  Vendors
-         1.  vendor_info
+         1.  DVendorInfo
          2.  vendor_traits
 4.  INTERFACES
     ----------
@@ -114,16 +114,16 @@ TABLE OF CONTENTS
          1.  internal hook detectors
          2.  interface probes
     2.  Result sets
-         1.  result_set
+         1.  DResultSet
     3.  Statements
-         1.  statement
+         1.  DStatement
     4.  Transactions
-         1.  transaction
+         1.  DTransaction
     5.  Connections
-         1.  connection
+         1.  DConnection
     6.  Pools
-         1.  pooled_connection
-         2.  connection_pool
+         1.  DPooledConnection
+         2.  DConnectionPool
 5.  DETECTION
     ---------
     1.  Connection interface
@@ -194,11 +194,11 @@ NS_DB
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
-// database_type
+// DDatabaseType
 //   enum: a database vendor. The values are identifiers, not bit flags: for
 // compile-time flag queries, env_db.h's D_ENV_DB_FLAG_* macros. MSSQL,
 // Firebase, CouchDB and Neo4j are reserved: no connection stands behind them.
-enum class database_type : re_std::uint16_t
+enum class DDatabaseType : re_std::uint16_t
 {
     unknown    = 0x00,
     mariadb    = 0x01,
@@ -218,13 +218,16 @@ enum class database_type : re_std::uint16_t
     dynamodb   = 0x0F
 };
 
+// old name, until 0.9.0-rc.1
+using database_type = DDatabaseType;
+
 // 1.1.2
-// isolation_level
+// DIsolationLevel
 //   enum: the SQL standard's transaction isolation levels, and the
 // connection's default. A connection may run a transaction at a stronger
 // level than the one asked for, as the standard allows: SQLite runs every
 // one serializable, PostgreSQL a read-uncommitted one read committed.
-enum class isolation_level
+enum class DIsolationLevel
 {
     read_uncommitted,
     read_committed,
@@ -232,6 +235,9 @@ enum class isolation_level
     serializable,
     default_level
 };
+
+// old name, until 0.9.0-rc.1
+using isolation_level = DIsolationLevel;
 
 // 1.1.3
 // DConnectionState
@@ -248,11 +254,11 @@ enum class DConnectionState
 };
 
 // 1.1.4
-// field_type
+// DFieldType
 //   enum: what a column holds, independent of any vendor. From `boolean` to
 // `uuid` it mirrors the C layers' enum dj_db_type member for member; `null`
 // is a column of no type, `custom` one whose type maps to none of these.
-enum class field_type
+enum class DFieldType
 {
     null,
     boolean,
@@ -273,38 +279,53 @@ enum class field_type
     custom
 };
 
+// old name, until 0.9.0-rc.1
+using field_type = DFieldType;
+
 // 1.2    Values
 //------------------------------------------------------------------------------
 // 1.2.1
-// value
+// DValue
 //   type: one value of one row, or of one parameter: NULL (std::monostate),
 // a boolean, a 32- or 64-bit integer, a double, text, bytes, or a point in
 // time, which core/db writes and reads as UTC.
-using value = std::variant<
+using DValue = std::variant<
     std::monostate,                         // NULL
     bool,                                   // boolean
     re_std::int32_t,                        // integer
     re_std::int64_t,                        // big integer
     double,                                 // floating point
-    std::string,                            // text
+    std::string,                            // DText
     std::vector<re_std::uint8_t>,           // bytes
     std::chrono::system_clock::time_point   // a point in time
 >;
 
+// old name, until 0.9.0-rc.1
+using value = DValue;
+
 // 1.2.2
-// parameter_map
+// DParameterMap
 //   type: values by parameter name.
-using parameter_map = std::map<std::string, value>;
+using DParameterMap = std::map<std::string, DValue>;
+
+// old name, until 0.9.0-rc.1
+using parameter_map = DParameterMap;
 
 // 1.2.3
-// row
+// DRow
 //   type: one row's values by column name.
-using row = std::map<std::string, value>;
+using DRow = std::map<std::string, DValue>;
+
+// old name, until 0.9.0-rc.1
+using row = DRow;
 
 // 1.2.4
-// result_rows
+// DResultRows
 //   type: rows, in the order a query returned them.
-using result_rows = std::vector<row>;
+using DResultRows = std::vector<DRow>;
+
+// old name, until 0.9.0-rc.1
+using result_rows = DResultRows;
 
 
 //==============================================================================
@@ -337,7 +358,7 @@ NS_INTERNAL
         // a C string ends at its first NUL
         if (_text.find('\0') != std::string::npos)
         {
-            return fail(failure_kind::query,
+            return fail(DFailureKind::query,
                         D_DB_INVALID_ARGUMENT,
                         std::string(_operation) + ": " + _what +
                             " holds a NUL character");
@@ -360,7 +381,7 @@ NS_INTERNAL
         // a C string ends at its first NUL
         if (_text.find('\0') != std::string::npos)
         {
-            return fail(failure_kind::connection,
+            return fail(DFailureKind::connection,
                         D_DB_INVALID_ARGUMENT,
                         std::string(_operation) + ": " + _what +
                             " holds a NUL character");
@@ -402,107 +423,116 @@ NS_END  // internal
 // 3.1    Connections
 //------------------------------------------------------------------------------
 // 3.1.1
-// connection_config
+// DConnectionConfig
 //   struct: what any vendor needs to connect, in its own terms where it has
-// them: SQLite reads `database` as the file. A connection never reconnects
-// on its own, so `auto_reconnect` must stay false: a program reconnects with
+// them: SQLite reads `m_database` as the file. A connection never reconnects
+// on its own, so `m_auto_reconnect` must stay false: a program reconnects with
 // reconnect(), which says that it did. Timeouts of 0 leave the vendor's own,
 // which for reading and writing is none: a query may take as long as it
-// takes. custom_options are settings a vendor has no field for, by the
+// takes. m_custom_options are settings a vendor has no field for, by the
 // vendor's own names: PostgreSQL gives each to libpq as a connection
 // keyword; SQLite and the MySQL family have nothing to give them to, and
 // refuse any at connect. "scheme", under which parse_connection_string
 // records a URI's scheme, is no setting, and every vendor leaves it out.
-struct connection_config
+struct DConnectionConfig
 {
-    std::string      host;      // "localhost" by default
-    re_std::uint16_t port;      // 0: the vendor's default
-    std::string      database;
-    std::string      username;
-    std::string      password;
+    std::string      m_host;      // "localhost" by default
+    re_std::uint16_t m_port;      // 0: the vendor's default
+    std::string      m_database;
+    std::string      m_username;
+    std::string      m_password;
 
-    std::optional<std::string> charset;
-    std::optional<std::string> schema;
-    std::optional<std::string> ssl_cert;
-    std::optional<std::string> ssl_key;
-    std::optional<std::string> ssl_ca;
+    std::optional<std::string> m_charset;
+    std::optional<std::string> m_schema;
+    std::optional<std::string> m_ssl_cert;
+    std::optional<std::string> m_ssl_key;
+    std::optional<std::string> m_ssl_ca;
 
-    std::chrono::milliseconds connect_timeout;  // 30 s by default
-    std::chrono::milliseconds read_timeout;     // 0: none, by default
-    std::chrono::milliseconds write_timeout;    // 0: none, by default
+    std::chrono::milliseconds m_connect_timeout;  // 30 s by default
+    std::chrono::milliseconds m_read_timeout;     // 0: none, by default
+    std::chrono::milliseconds m_write_timeout;    // 0: none, by default
 
-    bool        auto_reconnect;   // false; true is refused (above)
-    bool        enable_ssl;       // false
-    bool        verify_ssl;       // true: with enable_ssl, verify the server
-    std::size_t max_packet_size;  // 16 MiB
+    bool        m_auto_reconnect;   // false; true is refused (above)
+    bool        m_enable_ssl;       // false
+    bool        m_verify_ssl;       // true: with m_enable_ssl, verify the peer
+    std::size_t m_max_packet_size;  // 16 MiB
 
-    std::map<std::string, std::string> custom_options;
+    std::map<std::string, std::string> m_custom_options;
 
-    connection_config();
+    DConnectionConfig();
 };
+
+// old name, until 0.9.0-rc.1
+using connection_config = DConnectionConfig;
 
 // 3.1.2
-// pool_config
-//   struct: how many connections a connection_pool keeps, how long, and when
-// it checks them. A duration of 0 is no limit. connection_queue_size and
-// connection_timeout are a waiting pool's; connection_pool never waits,
+// DPoolConfig
+//   struct: how many connections a DConnectionPool keeps, how long, and when
+// it checks them. A duration of 0 is no limit. m_connection_queue_size and
+// m_connection_timeout are a waiting pool's; DConnectionPool never waits,
 // since it is not thread-safe, and reads neither.
-struct pool_config
+struct DPoolConfig
 {
-    std::size_t min_connections;        // 1: made up front
-    std::size_t max_connections;        // 10: lent and idle together
-    std::size_t connection_queue_size;  // 100: not read
+    std::size_t m_min_connections;        // 1: made up front
+    std::size_t m_max_connections;        // 10: lent and idle together
+    std::size_t m_connection_queue_size;  // 100: not read
 
-    std::chrono::milliseconds connection_timeout;  // 30 s: not read
-    std::chrono::milliseconds idle_timeout;        // 10 min: then retired,
+    std::chrono::milliseconds m_connection_timeout;  // 30 s: not read
+    std::chrono::milliseconds m_idle_timeout;        // 10 min: then retired,
                                                    // down to the minimum
-    std::chrono::milliseconds max_lifetime;        // 1 h: then retired
+    std::chrono::milliseconds m_max_lifetime;        // 1 h: then retired
 
-    bool validate_on_acquire;  // false
-    bool validate_on_return;   // false
+    bool m_validate_on_acquire;  // false
+    bool m_validate_on_return;   // false
 
-    std::string validation_query;  // empty: a check is a ping
+    std::string m_validation_query;  // empty: a check is a ping
 
-    pool_config();
+    DPoolConfig();
 };
+
+// old name, until 0.9.0-rc.1
+using pool_config = DPoolConfig;
 
 // 3.2    Vendors
 //------------------------------------------------------------------------------
 // 3.2.1
-// vendor_info
+// DVendorInfo
 //   struct: a vendor's identity, at run time, whatever the connection's type.
-struct vendor_info
+struct DVendorInfo
 {
-    database_type    type;
-    std::string      name;
-    std::string      display_name;
-    re_std::uint16_t default_port;
-    bool             is_relational;
-    bool             is_embedded;
-    bool             supports_ssl;
+    DDatabaseType    m_type;
+    std::string      m_name;
+    std::string      m_display_name;
+    re_std::uint16_t m_default_port;
+    bool             m_is_relational;
+    bool             m_is_embedded;
+    bool             m_supports_ssl;
 
-    vendor_info()
-        : type(database_type::unknown),
-          default_port(0),
-          is_relational(false),
-          is_embedded(false),
-          supports_ssl(false)
+    DVendorInfo()
+        : m_type(DDatabaseType::unknown),
+          m_default_port(0),
+          m_is_relational(false),
+          m_is_embedded(false),
+          m_supports_ssl(false)
     {}
 };
+
+// old name, until 0.9.0-rc.1
+using vendor_info = DVendorInfo;
 
 // 3.2.2
 // vendor_traits
 //   trait: a vendor's compile-time identity: its native handle type, default
 // port and names. database_connection_template.hpp specializes it for each
 // vendor; this primary template describes an unknown one.
-template<database_type DbType>
+template<DDatabaseType DbType>
 struct vendor_traits
 {
     // native_handle_type
     //   type: the vendor's connection handle; void* for an unknown vendor.
     using native_handle_type = void*;
 
-    static constexpr database_type    db_type       = DbType;
+    static constexpr DDatabaseType    db_type       = DbType;
     static constexpr re_std::uint16_t default_port  = 0;
     static constexpr const char*      name          = "unknown";
     static constexpr const char*      display_name  = "Unknown Database";
@@ -510,31 +540,31 @@ struct vendor_traits
     static constexpr bool             is_embedded   = false;
     static constexpr bool             supports_ssl  = false;
 
-    // get_info - the traits as a vendor_info
+    // get_info - the traits as a DVendorInfo
     static
-    vendor_info get_info()
+    DVendorInfo get_info()
     {
-        vendor_info info;
+        DVendorInfo info;
 
-        info.type          = db_type;
-        info.name          = name;
-        info.display_name  = display_name;
-        info.default_port  = default_port;
-        info.is_relational = is_relational;
-        info.is_embedded   = is_embedded;
-        info.supports_ssl  = supports_ssl;
+        info.m_type          = db_type;
+        info.m_name          = name;
+        info.m_display_name  = display_name;
+        info.m_default_port  = default_port;
+        info.m_is_relational = is_relational;
+        info.m_is_embedded   = is_embedded;
+        info.m_supports_ssl  = supports_ssl;
 
         return info;
     }
 
     // make_default_config - a configuration with the vendor's defaults
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host = "localhost";
-        config.port = default_port;
+        config.m_host = "localhost";
+        config.m_port = default_port;
 
         return config;
     }
@@ -550,9 +580,9 @@ struct vendor_traits
 // through its base, which would skip the derived class's destructor:
 // connections, statements and result sets are handed out as std::unique_ptr
 // to the derived class. connection's and statement's destructors are
-// protected, which makes such a deletion a compile-time error; result_set's
+// protected, which makes such a deletion a compile-time error; DResultSet's
 // stays public while the Db2, DynamoDB and Redis skeletons, which no layer
-// stands behind yet, declare members that return std::unique_ptr<result_set<
+// stands behind yet, declare members that return std::unique_ptr<DResultSet<
 // ...>>.
 
 // 4.1    Hooks
@@ -560,7 +590,7 @@ struct vendor_traits
 // 4.1.1
 // internal hook detectors
 //   type: the calls that tell whether a connection class can do what the
-// gated operations below need. database_connection (database_connection.hpp)
+// gated operations below need. DDatabaseConnection (database_connection.hpp)
 // implements each operation over a hook of the derived class, named after it
 // with the suffix `_impl`; an operation exists where its hook does.
 NS_INTERNAL
@@ -575,7 +605,7 @@ NS_INTERNAL
     template<typename Type>
     using begin_transaction_level_hook_t =
         decltype(std::declval<Type&>().begin_transaction_impl(
-            std::declval<isolation_level>()));
+            std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using get_isolation_level_hook_t =
@@ -584,7 +614,7 @@ NS_INTERNAL
     template<typename Type>
     using set_isolation_level_hook_t =
         decltype(std::declval<Type&>().set_isolation_level_impl(
-            std::declval<isolation_level>()));
+            std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using create_savepoint_hook_t =
@@ -616,7 +646,7 @@ NS_INTERNAL
 
     // prepare_hook_t, begin_transaction_hook_t, commit_hook_t,
     // rollback_hook_t - prepared statements and transactions, each the gate
-    // of database_connection's operation of its name: a vendor without
+    // of DDatabaseConnection's operation of its name: a vendor without
     // prepared statements (MongoDB) has no prepare, nor stream_query over
     // it, and one without transactions none of their operations (B6,
     // 2026.10.28)
@@ -654,7 +684,7 @@ NS_INTERNAL
     using face_hook_t = decltype(std::declval<const Type&>().get_face());
 
     // pool_execute_t - a pooled connection that runs a statement, which
-    // connection_pool then checks with the configuration's validation_query
+    // DConnectionPool then checks with the configuration's validation_query
     template<typename Type>
     using pool_execute_t = decltype(std::declval<Type&>().execute(
                                std::declval<const std::string&>()));
@@ -668,7 +698,7 @@ NS_INTERNAL
     template<typename Type>
     using statement_bind_value_t = decltype(std::declval<Type&>().bind_value(
                                        std::declval<std::size_t>(),
-                                       std::declval<const value&>()));
+                                       std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_named_t = decltype(std::declval<Type&>().bind_null(
@@ -689,7 +719,7 @@ NS_INTERNAL
         decltype(std::declval<Type&>()
                      .template bind_value<DInterfaceProbe, Type, void>(
                          std::declval<std::size_t>(),
-                         std::declval<const value&>()));
+                         std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_named_base_t =
@@ -889,7 +919,7 @@ NS_INTERNAL
         decltype(std::declval<Type&>()
                      .template bind_value<DInterfaceProbe, Type, void>(
                          std::declval<std::size_t>(),
-                         std::declval<const value&>()));
+                         std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_execute_query_probe_t =
@@ -995,7 +1025,7 @@ NS_INTERNAL
                      .template set_isolation_level<DInterfaceProbe,
                                                    Type,
                                                    void>(
-                         std::declval<isolation_level>()));
+                         std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using connection_create_savepoint_probe_t =
@@ -1074,13 +1104,13 @@ NS_END  // internal
 // 4.2    Result sets
 //------------------------------------------------------------------------------
 // 4.2.1
-// result_set
+// DResultSet
 //   class template: the rows a query returned, read through a cursor that
 // starts before the first row. Derived implements every member; the cursor,
 // the columns and the conversions are Derived's, as database_statement.hpp's
-// buffered_result_set describes them. Not copyable.
+// DBufferedResultSet describes them. Not copyable.
 template<typename Derived>
-class result_set
+class DResultSet
 {
 public:
     // navigation - move the cursor, answering whether it is on a row
@@ -1091,7 +1121,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_next_probe_t,
                          Derived>::value,
-            "result_set<Derived>::next forwards to "
+            "DResultSet<Derived>::next forwards to "
             "Derived, which declares no member of the name");
 
         return impl().next();
@@ -1104,7 +1134,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_previous_probe_t,
                          Derived>::value,
-            "result_set<Derived>::previous forwards to "
+            "DResultSet<Derived>::previous forwards to "
             "Derived, which declares no member of the name");
 
         return impl().previous();
@@ -1117,7 +1147,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_first_probe_t,
                          Derived>::value,
-            "result_set<Derived>::first forwards to "
+            "DResultSet<Derived>::first forwards to "
             "Derived, which declares no member of the name");
 
         return impl().first();
@@ -1130,7 +1160,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_last_probe_t,
                          Derived>::value,
-            "result_set<Derived>::last forwards to "
+            "DResultSet<Derived>::last forwards to "
             "Derived, which declares no member of the name");
 
         return impl().last();
@@ -1147,7 +1177,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_absolute_probe_t,
                          Derived>::value,
-            "result_set<Derived>::absolute forwards to "
+            "DResultSet<Derived>::absolute forwards to "
             "Derived, which declares no member of the name");
 
         return impl().absolute(_row);
@@ -1161,7 +1191,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_column_count_probe_t,
                          Derived>::value,
-            "result_set<Derived>::column_count forwards to "
+            "DResultSet<Derived>::column_count forwards to "
             "Derived, which declares no member of the name");
 
         return impl().column_count();
@@ -1176,14 +1206,14 @@ public:
         static_assert(
             !is_detected<internal::result_set_column_name_probe_t,
                          Derived>::value,
-            "result_set<Derived>::column_name forwards to "
+            "DResultSet<Derived>::column_name forwards to "
             "Derived, which declares no member of the name");
 
         return impl().column_name(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    field_type
+    DFieldType
     column_type(
         std::size_t _index
     ) const
@@ -1191,7 +1221,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_column_type_probe_t,
                          Derived>::value,
-            "result_set<Derived>::column_type forwards to "
+            "DResultSet<Derived>::column_type forwards to "
             "Derived, which declares no member of the name");
 
         return impl().column_type(_index);
@@ -1206,7 +1236,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_column_index_probe_t,
                          Derived>::value,
-            "result_set<Derived>::column_index forwards to "
+            "DResultSet<Derived>::column_index forwards to "
             "Derived, which declares no member of the name");
 
         return impl().column_index(_name);
@@ -1219,7 +1249,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_row_count_probe_t,
                          Derived>::value,
-            "result_set<Derived>::row_count forwards to "
+            "DResultSet<Derived>::row_count forwards to "
             "Derived, which declares no member of the name");
 
         return impl().row_count();
@@ -1232,7 +1262,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_current_row_probe_t,
                          Derived>::value,
-            "result_set<Derived>::current_row forwards to "
+            "DResultSet<Derived>::current_row forwards to "
             "Derived, which declares no member of the name");
 
         return impl().current_row();
@@ -1240,7 +1270,7 @@ public:
 
     // values by column index - the current row's
     template<typename Probe = internal::DInterfaceProbe>
-    value
+    DValue
     get_value(
         std::size_t _index
     ) const
@@ -1248,7 +1278,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_value_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_value forwards to "
+            "DResultSet<Derived>::get_value forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_value(_index);
@@ -1263,7 +1293,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_is_null_probe_t,
                          Derived>::value,
-            "result_set<Derived>::is_null forwards to "
+            "DResultSet<Derived>::is_null forwards to "
             "Derived, which declares no member of the name");
 
         return impl().is_null(_index);
@@ -1278,7 +1308,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_bool_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_bool forwards to "
+            "DResultSet<Derived>::get_bool forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_bool(_index);
@@ -1293,7 +1323,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_int_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_int forwards to "
+            "DResultSet<Derived>::get_int forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_int(_index);
@@ -1308,7 +1338,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_long_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_long forwards to "
+            "DResultSet<Derived>::get_long forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_long(_index);
@@ -1323,7 +1353,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_double_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_double forwards to "
+            "DResultSet<Derived>::get_double forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_double(_index);
@@ -1338,7 +1368,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_string_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_string forwards to "
+            "DResultSet<Derived>::get_string forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_string(_index);
@@ -1353,7 +1383,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_binary_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_binary forwards to "
+            "DResultSet<Derived>::get_binary forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_binary(_index);
@@ -1361,7 +1391,7 @@ public:
 
     // values by column name - the current row's
     template<typename Probe = internal::DInterfaceProbe>
-    value
+    DValue
     get_value(
         const std::string& _name
     ) const
@@ -1369,7 +1399,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_value_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_value forwards to "
+            "DResultSet<Derived>::get_value forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_value(_name);
@@ -1384,7 +1414,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_is_null_probe_t,
                          Derived>::value,
-            "result_set<Derived>::is_null forwards to "
+            "DResultSet<Derived>::is_null forwards to "
             "Derived, which declares no member of the name");
 
         return impl().is_null(_name);
@@ -1399,7 +1429,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_bool_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_bool forwards to "
+            "DResultSet<Derived>::get_bool forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_bool(_name);
@@ -1414,7 +1444,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_int_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_int forwards to "
+            "DResultSet<Derived>::get_int forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_int(_name);
@@ -1429,7 +1459,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_long_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_long forwards to "
+            "DResultSet<Derived>::get_long forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_long(_name);
@@ -1444,7 +1474,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_double_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_double forwards to "
+            "DResultSet<Derived>::get_double forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_double(_name);
@@ -1459,7 +1489,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_string_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_string forwards to "
+            "DResultSet<Derived>::get_string forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_string(_name);
@@ -1474,7 +1504,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_get_binary_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_binary forwards to "
+            "DResultSet<Derived>::get_binary forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_binary(_name);
@@ -1482,26 +1512,26 @@ public:
 
     // rows - the current one by name, the rest, and releasing them all
     template<typename Probe = internal::DInterfaceProbe>
-    row
+    DRow
     get_current_row() const
     {
         static_assert(
             !is_detected<internal::result_set_get_current_row_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_current_row forwards to "
+            "DResultSet<Derived>::get_current_row forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_current_row();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<result_rows>
+    D_NODISCARD DResult<DResultRows>
     get_all_rows()
     {
         static_assert(
             !is_detected<internal::result_set_get_all_rows_probe_t,
                          Derived>::value,
-            "result_set<Derived>::get_all_rows forwards to "
+            "DResultSet<Derived>::get_all_rows forwards to "
             "Derived, which declares no member of the name");
 
         return impl().get_all_rows();
@@ -1514,7 +1544,7 @@ public:
         static_assert(
             !is_detected<internal::result_set_close_probe_t,
                          Derived>::value,
-            "result_set<Derived>::close forwards to "
+            "DResultSet<Derived>::close forwards to "
             "Derived, which declares no member of the name");
 
         impl().close();
@@ -1522,24 +1552,24 @@ public:
         return;
     }
 
-    // ~result_set - public, and not virtual: see section 4's description
-    ~result_set() = default;
+    // ~DResultSet - public, and not virtual: see section 4's description
+    ~DResultSet() = default;
 
 protected:
-    result_set() = default;
+    DResultSet() = default;
 
-    result_set(
-        const result_set&
+    DResultSet(
+        const DResultSet&
     ) = delete;
-    result_set& operator=(
-        const result_set&
+    DResultSet& operator=(
+        const DResultSet&
     ) = delete;
 
-    result_set(
-        result_set&&
+    DResultSet(
+        DResultSet&&
     ) noexcept = default;
-    result_set& operator=(
-        result_set&&
+    DResultSet& operator=(
+        DResultSet&&
     ) noexcept = default;
 
 private:
@@ -1554,16 +1584,20 @@ private:
     }
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Derived>
+using result_set = DResultSet<Derived>;
+
 // 4.3    Statements
 //------------------------------------------------------------------------------
 // 4.3.1
-// statement
+// DStatement
 //   class template: a prepared statement, whose parameters are numbered from
 // 1 and keep the values bound to them until they are bound again or cleared.
 // Derived implements every member; binding by name and bind_value exist
 // where Derived has them. Not copyable.
 template<typename Derived>
-class statement
+class DStatement
 {
 public:
     // binding by index - the parameter, from 1, and its value
@@ -1683,8 +1717,8 @@ public:
              typename       = internal::statement_bind_value_gate_t<Type>>
     D_NODISCARD DResult<void>
     bind_value(
-        std::size_t  _index,
-        const value& _value
+        std::size_t   _index,
+        const DValue& _value
     )
     {
         static_assert(
@@ -1920,21 +1954,21 @@ public:
     }
 
 protected:
-    statement() = default;
-    ~statement() = default;
+    DStatement() = default;
+    ~DStatement() = default;
 
-    statement(
-        const statement&
+    DStatement(
+        const DStatement&
     ) = delete;
-    statement& operator=(
-        const statement&
+    DStatement& operator=(
+        const DStatement&
     ) = delete;
 
-    statement(
-        statement&&
+    DStatement(
+        DStatement&&
     ) noexcept = default;
-    statement& operator=(
-        statement&&
+    DStatement& operator=(
+        DStatement&&
     ) noexcept = default;
 
 private:
@@ -1949,21 +1983,25 @@ private:
     }
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Derived>
+using statement = DStatement<Derived>;
+
 // 4.4    Transactions
 //------------------------------------------------------------------------------
 // 4.4.1
-// transaction
+// DTransaction
 //   class template: begins a transaction on a connection when made, and rolls
 // it back when it goes unless commit or rollback ended it first; a rollback
 // that fails then is the connection's to record, since a destructor cannot
 // hand back a failure. result() is what beginning returned: a guard whose
 // beginning failed is not active, and ends nothing. Connection is any
 // connection with begin_transaction, commit, rollback and in_transaction, as
-// face::transaction asks of a face; the level and the savepoints need the
+// face::DTransaction asks of a face; the level and the savepoints need the
 // members of the same names. Not copyable; movable, the object moved from
 // ending nothing.
 template<typename Connection>
-class transaction
+class DTransaction
 {
 public:
     /**
@@ -1973,11 +2011,11 @@ public:
      * @post result() is what beginning returned; the guard is active when it
      *       holds no failure.
      */
-    explicit transaction(
+    explicit DTransaction(
         Connection& _conn
     )
         : m_connection(&_conn),
-          m_isolation_level(isolation_level::default_level),
+          m_isolation_level(DIsolationLevel::default_level),
           m_result(_conn.begin_transaction()),
           m_active(m_result.has_value())
     {}
@@ -1987,12 +2025,12 @@ public:
      *
      * @param[in,out] _conn       the connection; it must outlive the guard.
      * @param[in]     _isolation  the level, as the connection's
-     *                            begin_transaction(isolation_level) takes it.
+     *                            begin_transaction(DIsolationLevel) takes it.
      * @post As for the constructor above.
      */
-    transaction(
+    DTransaction(
         Connection&     _conn,
-        isolation_level _isolation
+        DIsolationLevel _isolation
     )
         : m_connection(&_conn),
           m_isolation_level(_isolation),
@@ -2000,20 +2038,20 @@ public:
           m_active(m_result.has_value())
     {}
 
-    ~transaction()
+    ~DTransaction()
     {
         m_end_quietly();
     }
 
-    transaction(
-        const transaction&
+    DTransaction(
+        const DTransaction&
     ) = delete;
-    transaction& operator=(
-        const transaction&
+    DTransaction& operator=(
+        const DTransaction&
     ) = delete;
 
-    transaction(
-        transaction&& _other
+    DTransaction(
+        DTransaction&& _other
     ) noexcept
         : m_connection(_other.m_connection),
           m_isolation_level(_other.m_isolation_level),
@@ -2024,9 +2062,9 @@ public:
         _other.m_active     = false;
     }
 
-    transaction&
+    DTransaction&
     operator=(
-        transaction&& _other
+        DTransaction&& _other
     ) noexcept
     {
         // what this guard still holds goes back before it takes another's
@@ -2139,7 +2177,7 @@ public:
         return m_active;
     }
 
-    isolation_level get_isolation_level() const noexcept
+    DIsolationLevel get_isolation_level() const noexcept
     {
         return m_isolation_level;
     }
@@ -2152,7 +2190,7 @@ private:
         const char* _operation
     )
     {
-        return internal::fail(failure_kind::transaction,
+        return internal::fail(DFailureKind::transaction,
                               D_DB_INVALID_ARGUMENT,
                               std::string("transaction ") + _operation +
                                   ": the transaction is not active");
@@ -2193,23 +2231,27 @@ private:
     }
 
     Connection*     m_connection;
-    isolation_level m_isolation_level;
+    DIsolationLevel m_isolation_level;
     DResult<void>   m_result;
     bool            m_active;
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Connection>
+using transaction = DTransaction<Connection>;
+
 // 4.5    Connections
 //------------------------------------------------------------------------------
 // 4.5.1
-// connection
+// DConnection
 //   class template: a connection to a database, and its configuration and
-// state. Every operation forwards to Derived, which database_connection
+// state. Every operation forwards to Derived, which DDatabaseConnection
 // (database_connection.hpp) implements once for every vendor, with the
 // contracts written there; the operations marked gated exist where Derived
-// has the hook database_connection implements them over (4.1.1). Not
+// has the hook DDatabaseConnection implements them over (4.1.1). Not
 // copyable; movable.
 template<typename Derived>
-class connection
+class DConnection
 {
 public:
     // management - open, close and test the connection
@@ -2281,7 +2323,7 @@ public:
     }
 
     // execution - run SQL, or the vendor's own language, or prepare it;
-    // prepare forwards to Derived's, which database_connection gates (B6)
+    // prepare forwards to Derived's, which DDatabaseConnection gates
     template<typename Probe = internal::DInterfaceProbe>
     auto
     execute_query(
@@ -2344,7 +2386,7 @@ public:
 
     // transactions - begin_transaction with a level, the level itself and
     // the savepoints are gated; the others forward to Derived's, which
-    // database_connection gates by their hooks (B6)
+    // DDatabaseConnection gates by their hooks (B6)
     template<typename Probe = internal::DInterfaceProbe>
     D_NODISCARD DResult<void>
     begin_transaction()
@@ -2363,7 +2405,7 @@ public:
              typename       = internal::begin_transaction_level_hook_t<Type>>
     D_NODISCARD DResult<void>
     begin_transaction(
-        isolation_level _isolation
+        DIsolationLevel _isolation
     )
     {
         static_assert(
@@ -2417,7 +2459,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::get_isolation_level_hook_t<Type>>
-    D_NODISCARD DResult<isolation_level>
+    D_NODISCARD DResult<DIsolationLevel>
     get_isolation_level() const
     {
         static_assert(
@@ -2434,7 +2476,7 @@ public:
              typename       = internal::set_isolation_level_hook_t<Type>>
     D_NODISCARD DResult<void>
     set_isolation_level(
-        isolation_level _level
+        DIsolationLevel _level
     )
     {
         static_assert(
@@ -2500,7 +2542,7 @@ public:
     // metadata - the vendor, the database, the server, and what the latest
     // statements did
     template<typename Probe = internal::DInterfaceProbe>
-    database_type
+    DDatabaseType
     get_database_type() const noexcept
     {
         static_assert(
@@ -2578,7 +2620,7 @@ public:
     }
 
     // configuration - set_auto_commit is gated
-    const connection_config& get_config() const noexcept
+    const DConnectionConfig& get_config() const noexcept
     {
         return m_config;
     }
@@ -2641,32 +2683,32 @@ public:
     }
 
 protected:
-    connection()
+    DConnection()
         : m_state(DConnectionState::disconnected),
           m_in_transaction(false),
           m_auto_commit(true)
     {}
 
-    ~connection() = default;
+    ~DConnection() = default;
 
-    connection(
-        const connection&
+    DConnection(
+        const DConnection&
     ) = delete;
-    connection& operator=(
-        const connection&
+    DConnection& operator=(
+        const DConnection&
     ) = delete;
 
-    connection(
-        connection&&
+    DConnection(
+        DConnection&&
     ) noexcept = default;
-    connection& operator=(
-        connection&&
+    DConnection& operator=(
+        DConnection&&
     ) noexcept = default;
 
-    // m_config, ... - the configuration and the state database_connection
+    // m_config, ... - the configuration and the state DDatabaseConnection
     // keeps; m_in_transaction and m_auto_commit answer for a vendor whose
     // connection cannot say for itself
-    connection_config m_config;
+    DConnectionConfig m_config;
     DConnectionState  m_state;
     bool              m_in_transaction;
     bool              m_auto_commit;
@@ -2683,44 +2725,48 @@ private:
     }
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Derived>
+using connection = DConnection<Derived>;
+
 // 4.6    Pools
 //------------------------------------------------------------------------------
-// connection_pool is defined below, and referred to first by
-// pooled_connection
+// DConnectionPool is defined below, and referred to first by
+// DPooledConnection
 template<typename Connection>
-class connection_pool;
+class DConnectionPool;
 
 // 4.6.1
-// pooled_connection
+// DPooledConnection
 //   class template: a connection borrowed from a pool, which returns it when
 // it goes or when released. Not copyable; movable, the object moved from
 // returning nothing.
 template<typename Connection>
-class pooled_connection
+class DPooledConnection
 {
 public:
-    pooled_connection(
-        connection_pool<Connection>& _pool,
+    DPooledConnection(
+        DConnectionPool<Connection>& _pool,
         std::unique_ptr<Connection>  _connection
     )
         : m_pool(&_pool),
           m_connection(std::move(_connection))
     {}
 
-    ~pooled_connection()
+    ~DPooledConnection()
     {
         release();
     }
 
-    pooled_connection(
-        const pooled_connection&
+    DPooledConnection(
+        const DPooledConnection&
     ) = delete;
-    pooled_connection& operator=(
-        const pooled_connection&
+    DPooledConnection& operator=(
+        const DPooledConnection&
     ) = delete;
 
-    pooled_connection(
-        pooled_connection&& _other
+    DPooledConnection(
+        DPooledConnection&& _other
     ) noexcept
         : m_pool(_other.m_pool),
           m_connection(std::move(_other.m_connection))
@@ -2728,9 +2774,9 @@ public:
         _other.m_pool = nullptr;
     }
 
-    pooled_connection&
+    DPooledConnection&
     operator=(
-        pooled_connection&& _other
+        DPooledConnection&& _other
     ) noexcept
     {
         // what this object borrowed goes back before it takes another's
@@ -2800,24 +2846,28 @@ public:
     }
 
 private:
-    connection_pool<Connection>* m_pool;
+    DConnectionPool<Connection>* m_pool;
     std::unique_ptr<Connection>  m_connection;
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Connection>
+using pooled_connection = DPooledConnection<Connection>;
+
 // 4.6.2
-// connection_pool
+// DConnectionPool
 //   class template: connections made by a factory, connected, and lent out
-// as pooled_connection. Connection is any type with connect(), whose result
+// as DPooledConnection. Connection is any type with connect(), whose result
 // tests true once connected, and ping(); one with execute(const
 // std::string&) is checked by the configuration's validation_query, where
 // it has one. The pool retires what waited idle or lived too long
-// (pool_config's idle_timeout and max_lifetime) when it lends and when it
+// (DPoolConfig's idle_timeout and max_lifetime) when it lends and when it
 // takes back, never while a connection is lent. result() is what making
 // the minimum returned. Not thread-safe: a program that shares a pool
 // between threads guards it, and so the pool never waits for a connection.
 // Not copyable or movable.
 template<typename Connection>
-class connection_pool
+class DConnectionPool
 {
 private:
     // clock
@@ -2829,17 +2879,17 @@ private:
     // waits.
     struct DIdleSlot
     {
-        std::unique_ptr<Connection> connection;
-        clock::time_point           created;
-        clock::time_point           idle_since;
+        std::unique_ptr<Connection> m_connection;
+        clock::time_point           m_created;
+        clock::time_point           m_idle_since;
     };
 
     // DLentSlot
     //   struct: a connection lent out, and when it was made.
     struct DLentSlot
     {
-        Connection*       connection;
-        clock::time_point created;
+        Connection*       m_connection;
+        clock::time_point m_created;
     };
 
 public:
@@ -2858,25 +2908,25 @@ public:
      *       connection, or what a connection's connect() returned - the
      *       connections made before it kept.
      */
-    connection_pool(
+    DConnectionPool(
         connection_factory _factory,
-        const pool_config& _config
+        const DPoolConfig& _config
     )
         : m_factory(std::move(_factory)),
           m_config(_config),
-          m_result(m_fill(_config.min_connections))
+          m_result(m_fill(_config.m_min_connections))
     {}
 
-    ~connection_pool()
+    ~DConnectionPool()
     {
         clear();
     }
 
-    connection_pool(
-        const connection_pool&
+    DConnectionPool(
+        const DConnectionPool&
     ) = delete;
-    connection_pool& operator=(
-        const connection_pool&
+    DConnectionPool& operator=(
+        const DConnectionPool&
     ) = delete;
 
     /**
@@ -2889,13 +2939,13 @@ public:
      *         connection failure, with no result (0), when the pool is at
      *         its maximum; and what making a connection returns.
      */
-    D_NODISCARD DResult<pooled_connection<Connection>> acquire()
+    D_NODISCARD DResult<DPooledConnection<Connection>> acquire()
     {
         cleanup_idle_connections();
 
         // room for every connection to come back idle, so that release()
         // never needs memory
-        m_idle_connections.reserve(m_config.max_connections);
+        m_idle_connections.reserve(m_config.m_max_connections);
 
         DIdleSlot slot;
 
@@ -2906,8 +2956,8 @@ public:
             m_idle_connections.pop_back();
 
             // one that fails its check is replaced
-            if ( (m_config.validate_on_acquire) &&
-                 (!validate_connection(slot.connection.get())) )
+            if ( (m_config.m_validate_on_acquire) &&
+                 (!validate_connection(slot.m_connection.get())) )
             {
                 DResult<DIdleSlot> made = m_make_slot();
 
@@ -2920,7 +2970,7 @@ public:
                 slot = std::move(*made);
             }
         }
-        else if (total_connections() < m_config.max_connections)
+        else if (total_connections() < m_config.m_max_connections)
         {
             DResult<DIdleSlot> made = m_make_slot();
 
@@ -2934,20 +2984,20 @@ public:
         }
         else
         {
-            return internal::fail(failure_kind::connection,
+            return internal::fail(DFailureKind::connection,
                                   0,
-                                  "connection_pool acquire: every one of "
+                                  "DConnectionPool acquire: every one of "
                                   "the pool's " +
                                       std::to_string(
-                                          m_config.max_connections) +
+                                          m_config.m_max_connections) +
                                       " connections is lent out");
         }
 
         m_active_connections.push_back(
-            DLentSlot{slot.connection.get(), slot.created});
+            DLentSlot{slot.m_connection.get(), slot.m_created});
 
-        return pooled_connection<Connection>(*this,
-                                             std::move(slot.connection));
+        return DPooledConnection<Connection>(*this,
+                                             std::move(slot.m_connection));
     }
 
     /**
@@ -2975,19 +3025,19 @@ public:
                                m_active_connections.end(),
                                [&_conn](const DLentSlot& _slot)
                                {
-                                   return (_slot.connection == _conn.get());
+                                   return (_slot.m_connection == _conn.get());
                                });
 
         // no longer lent out
         if (it != m_active_connections.end())
         {
-            created = it->created;
+            created = it->m_created;
             m_active_connections.erase(it);
         }
 
         // one that lived too long, or fails its check, is dropped
         if ( (m_lived_too_long(created, now)) ||
-             ( (m_config.validate_on_return) &&
+             ( (m_config.m_validate_on_return) &&
                (!validate_connection(_conn.get())) ) )
         {
             return;
@@ -2995,7 +3045,7 @@ public:
 
         // idle again while there is room, dropped otherwise; acquire made
         // the room, so this needs no memory
-        if (m_idle_connections.size() < m_config.max_connections)
+        if (m_idle_connections.size() < m_config.m_max_connections)
         {
             m_idle_connections.push_back(
                 DIdleSlot{std::move(_conn), created, now});
@@ -3021,8 +3071,8 @@ public:
         std::size_t _max
     )
     {
-        m_config.min_connections = _min;
-        m_config.max_connections = _max;
+        m_config.m_min_connections = _min;
+        m_config.m_max_connections = _max;
 
         // down to the new maximum
         while (m_idle_connections.size() > _max)
@@ -3056,7 +3106,7 @@ public:
     }
 
     // configuration, and what making the minimum returned
-    const pool_config& get_config() const noexcept
+    const DPoolConfig& get_config() const noexcept
     {
         return m_config;
     }
@@ -3067,7 +3117,7 @@ public:
     }
 
     void set_config(
-        const pool_config& _config
+        const DPoolConfig& _config
     )
     {
         m_config = _config;
@@ -3086,9 +3136,9 @@ protected:
         // the factory made nothing
         if (!conn)
         {
-            return internal::fail(failure_kind::connection,
+            return internal::fail(DFailureKind::connection,
                                   0,
-                                  "connection_pool: the factory made no "
+                                  "DConnectionPool: the factory made no "
                                   "connection");
         }
 
@@ -3121,10 +3171,10 @@ protected:
         if constexpr (is_detected<internal::pool_execute_t,
                                   Connection>::value)
         {
-            if (!m_config.validation_query.empty())
+            if (!m_config.m_validation_query.empty())
             {
                 return static_cast<bool>(
-                    _conn->execute(m_config.validation_query));
+                    _conn->execute(m_config.m_validation_query));
             }
         }
 
@@ -3144,9 +3194,9 @@ protected:
         // the slots kept close up, in order, over the slots retired
         for (std::size_t i = 0; i < m_idle_connections.size(); ++i)
         {
-            if ( (m_lived_too_long(m_idle_connections[i].created, now)) ||
-                 ( (total > m_config.min_connections) &&
-                   (m_waited_too_long(m_idle_connections[i].idle_since,
+            if ( (m_lived_too_long(m_idle_connections[i].m_created, now)) ||
+                 ( (total > m_config.m_min_connections) &&
+                   (m_waited_too_long(m_idle_connections[i].m_idle_since,
                                       now)) ) )
             {
                 --total;
@@ -3217,9 +3267,9 @@ private:
         clock::time_point _now
     ) const noexcept
     {
-        return ( (m_config.max_lifetime >
+        return ( (m_config.m_max_lifetime >
                   std::chrono::milliseconds::zero()) &&
-                 (_now - _created >= m_config.max_lifetime) );
+                 (_now - _created >= m_config.m_max_lifetime) );
     }
 
     // m_waited_too_long - whether a connection idle since _idle_since is
@@ -3229,17 +3279,21 @@ private:
         clock::time_point _now
     ) const noexcept
     {
-        return ( (m_config.idle_timeout >
+        return ( (m_config.m_idle_timeout >
                   std::chrono::milliseconds::zero()) &&
-                 (_now - _idle_since >= m_config.idle_timeout) );
+                 (_now - _idle_since >= m_config.m_idle_timeout) );
     }
 
     connection_factory     m_factory;
-    pool_config            m_config;
+    DPoolConfig            m_config;
     std::vector<DIdleSlot> m_idle_connections;
     std::vector<DLentSlot> m_active_connections;
     DResult<void>          m_result;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Connection>
+using connection_pool = DConnectionPool<Connection>;
 
 
 //==============================================================================
@@ -3322,7 +3376,7 @@ struct is_connection : conjunction<has_connect<Type>,
 // 5.1.4
 // is_vendor_connection
 //   trait: a connection that also reports its server version and its last
-// error, the surface database_connection adds for every vendor.
+// error, the surface DDatabaseConnection adds for every vendor.
 template<typename Type>
 struct is_vendor_connection : conjunction<is_connection<Type>,
                                           has_server_version<Type>,
@@ -3384,12 +3438,12 @@ inline constexpr bool can_execute_query = has_execute_query<Type>::value;
  *
  * @param[in] _connection_string  the string.
  * @return the configuration, every field the string does not set left as
- *         connection_config() leaves it; a connection failure,
+ *         DConnectionConfig() leaves it; a connection failure,
  *         D_DB_INVALID_ARGUMENT, for a string that is neither form: an
  *         unterminated quote, a pair without `=`, a port that is no number
  *         from 1 to 65535, a malformed percent escape.
  */
-D_NODISCARD DResult<connection_config> parse_connection_string(
+D_NODISCARD DResult<DConnectionConfig> parse_connection_string(
     const std::string& _connection_string
 );
 
@@ -3414,7 +3468,7 @@ D_NODISCARD DResult<connection_config> parse_connection_string(
  * @return the string.
  */
 std::string build_connection_string(
-    const connection_config& _config
+    const DConnectionConfig& _config
 );
 
 // 6.2    Quoting and escaping
@@ -3454,7 +3508,7 @@ D_NODISCARD DResult<std::string> escape_string(
  */
 D_NODISCARD DResult<std::string> quote_identifier(
     const std::string& _identifier,
-    database_type      _database_type
+    DDatabaseType      _database_type
 );
 
 // 6.3    Values as text
@@ -3471,10 +3525,10 @@ D_NODISCARD DResult<std::string> quote_identifier(
  *
  * @param[in] _value  the value.
  * @return the text, which string_to_value reads back as the same value given
- *         the matching field_type.
+ *         the matching DFieldType.
  */
 std::string value_to_string(
-    const value& _value
+    const DValue& _value
 );
 
 /**
@@ -3497,9 +3551,9 @@ std::string value_to_string(
  * @return the value; a conversion failure, D_DB_MISMATCH, for text that is
  *         not a value of the type, or an integer out of the type's range.
  */
-D_NODISCARD DResult<value> string_to_value(
+D_NODISCARD DResult<DValue> string_to_value(
     const std::string& _str,
-    field_type         _type
+    DFieldType         _type
 );
 
 // 6.4    Names
@@ -3508,10 +3562,10 @@ D_NODISCARD DResult<value> string_to_value(
 // "unknown" for unknown), and a field type's enumerator name ("big_integer"),
 // the C layers' d_db_type_name for the types the two share
 std::string get_type_name(
-    database_type _type
+    DDatabaseType _type
 );
 std::string get_field_type_name(
-    field_type _type
+    DFieldType _type
 );
 
 
@@ -3531,7 +3585,7 @@ std::string get_field_type_name(
 // quoting, type spelling, the statements that change a table - is the
 // store side, and already lives below the fold: in the vendor's C layer,
 // which spells each column's type and every change to a table, in
-// quote_identifier, and in database_table's write path, its commit().
+// quote_identifier, and in DDatabaseTable's write path, its commit().
 // store_table and load_table are declared here and defined in
 // database_table_render.hpp, which owns the encoder, so that this header
 // includes nothing of database_table.hpp.
@@ -3550,7 +3604,7 @@ enum class DStoreDirection
 // 7.1.2
 // store_table
 //   function template: renders a table-shaped container into the store
-// behind a connection, through Theta - a database_table bound to that
+// behind a connection, through Theta - a DDatabaseTable bound to that
 // connection by its commit(), which changes it, so it is taken by a
 // forwarding reference; defined in database_table_render.hpp. Nothing, or
 // what the commit returned.
@@ -3564,7 +3618,7 @@ D_NODISCARD DResult<void> store_table(
 // 7.1.3
 // load_table
 //   function template: the adjoint direction, a table-shaped container
-// filled from the store behind a connection - a database_table bound to
+// filled from the store behind a connection - a DDatabaseTable bound to
 // that connection by its refresh(); defined in database_table_render.hpp.
 // Nothing, or what the refresh returned.
 template<typename Connection,

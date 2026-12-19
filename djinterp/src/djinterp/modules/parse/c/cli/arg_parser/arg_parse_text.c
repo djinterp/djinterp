@@ -57,7 +57,7 @@
  */
 D_STATIC
 int
-d_arg_internal_parse_text_split(
+d_internal_parse_text_split(
     struct dj_arg_parser*    _parser,
     struct dj_pack_text      _text,
     struct dj_arg_text_list* _words
@@ -115,7 +115,7 @@ d_arg_internal_parse_text_split(
  */
 D_STATIC
 int
-d_arg_internal_parse_text_line(
+d_internal_parse_text_line(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _line,
     bool                  _with_program_name
@@ -140,9 +140,9 @@ d_arg_internal_parse_text_line(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_split(_parser,
-                                               rest,
-                                               &words)
+             ? d_internal_parse_text_split(_parser,
+                                           rest,
+                                           &words)
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_internal_parse_words(_parser,
@@ -178,12 +178,12 @@ d_arg_parser_parse_line(
     int status = d_arg_internal_parse_begin(_parser);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_line(_parser,
-                                              (_line.data != NULL)
-                                              ? _line
-                                              : d_arg_internal_span("",
-                                                                    0u),
-                                              _with_program_name)
+             ? d_internal_parse_text_line(_parser,
+                                          (_line.data != NULL)
+                                          ? _line
+                                          : d_arg_internal_span("",
+                                                                0u),
+                                          _with_program_name)
              : status;
 
     return (status == D_ARG_OK)
@@ -212,7 +212,7 @@ d_arg_parser_parse_line(
  */
 D_STATIC
 int
-d_arg_internal_parse_text_wide(
+d_internal_parse_text_wide(
     struct dj_arg_parser*    _parser,
     int                      _argc,
     wchar_t* const*          _argv,
@@ -282,10 +282,10 @@ d_arg_parser_parse_wide(
     if ( (status == D_ARG_OK) &&
          (_argc > 0) )
     {
-        status = d_arg_internal_parse_text_wide(_parser,
-                                                _argc,
-                                                _argv,
-                                                &words);
+        status = d_internal_parse_text_wide(_parser,
+                                            _argc,
+                                            _argv,
+                                            &words);
         status = (status == D_ARG_OK)
                  ? d_arg_internal_parse_name(_parser,
                                              words.items[0].data)
@@ -335,9 +335,9 @@ d_arg_parser_parse_line_wide(
                                                                 &line))
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_line(_parser,
-                                              d_arg_buffer_text(&line),
-                                              _with_program_name)
+             ? d_internal_parse_text_line(_parser,
+                                          d_arg_buffer_text(&line),
+                                          _with_program_name)
              : status;
     d_arg_buffer_release(&line);
 
@@ -442,7 +442,7 @@ d_arg_parser_ensure_utf8(
  */
 D_STATIC
 int
-d_arg_internal_parse_text_stream(
+d_internal_parse_text_stream(
     struct dj_arg_command* _root,
     struct dj_pack_text    _text
 )
@@ -527,11 +527,11 @@ d_arg_parser_parse_config(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_stream(root,
-                                                (_text.data != NULL)
-                                                ? _text
-                                                : d_arg_internal_span("",
-                                                                      0u))
+             ? d_internal_parse_text_stream(root,
+                                            (_text.data != NULL)
+                                            ? _text
+                                            : d_arg_internal_span("",
+                                                                  0u))
              : status;
 
     return (status == D_ARG_OK)

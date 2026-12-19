@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/c/core/scalar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -118,7 +118,7 @@ TABLE OF CONTENTS
 // is set. No comparison sees a zero's sign or a NaN's: GCC and Clang read it
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
-// at run time but no constant expression (as tangent.h's negative is).
+// at run time but no constant expression (as float_order.h's negative is).
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_f(
     float _x
@@ -675,7 +675,7 @@ d_math_frexp_f(
 // is set. No comparison sees a zero's sign or a NaN's: GCC and Clang read it
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
-// at run time but no constant expression (as tangent.h's negative is).
+// at run time but no constant expression (as float_order.h's negative is).
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_dbl(
     double _x
@@ -1232,7 +1232,7 @@ d_math_frexp_dbl(
 // is set. No comparison sees a zero's sign or a NaN's: GCC and Clang read it
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
-// at run time but no constant expression (as tangent.h's negative is).
+// at run time but no constant expression (as float_order.h's negative is).
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_sign_set_ldbl(
     long double _x

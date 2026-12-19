@@ -592,7 +592,7 @@ static const char CONFIGURATION_ENVIRONMENT[] =
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_process_final(
+d_internal_process_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -613,7 +613,7 @@ d_tests_arg_process_final(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_process_complete(
+d_internal_process_complete(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -635,7 +635,7 @@ d_tests_arg_process_complete(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_process_pre(
+d_internal_process_pre(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -657,7 +657,7 @@ d_tests_arg_process_pre(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_process_preparse(
+d_internal_process_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -684,7 +684,7 @@ d_tests_arg_process_preparse(
  * @return D_ARG_OK.
  */
 static int
-d_tests_arg_process_value(
+d_internal_process_value(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -714,7 +714,7 @@ d_tests_arg_process_value(
  * @return D_ARG_ERROR_VALIDATION.
  */
 static int
-d_tests_arg_process_bad(
+d_internal_process_bad(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -735,7 +735,7 @@ d_tests_arg_process_bad(
  * @return D_ARG_SUCCESS.
  */
 static int
-d_tests_arg_process_success(
+d_internal_process_success(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -755,7 +755,7 @@ d_tests_arg_process_success(
  * @return D_ARG_RUNTIME_ERROR.
  */
 static int
-d_tests_arg_process_runtime(
+d_internal_process_runtime(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -775,7 +775,7 @@ d_tests_arg_process_runtime(
  * @return D_ARG_CALL_FOR_HELP.
  */
 static int
-d_tests_arg_process_ask_help(
+d_internal_process_ask_help(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -797,7 +797,7 @@ d_tests_arg_process_ask_help(
  * @return D_ARG_ERROR_CONVERSION.
  */
 static int
-d_tests_arg_process_refuse(
+d_internal_process_refuse(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -823,7 +823,7 @@ d_tests_arg_process_refuse(
  * @return D_ARG_ERROR_VALIDATION.
  */
 static int
-d_tests_arg_process_nope(
+d_internal_process_nope(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -849,7 +849,7 @@ d_tests_arg_process_nope(
  * @return D_ARG_ERROR_VALIDATION.
  */
 static int
-d_tests_arg_process_each_nope(
+d_internal_process_each_nope(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -872,7 +872,7 @@ d_tests_arg_process_each_nope(
  * @return the sink's status.
  */
 static int
-d_tests_arg_process_version(
+d_internal_process_version(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -897,7 +897,7 @@ d_tests_arg_process_version(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r01(
+d_internal_process_r01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -920,7 +920,7 @@ d_tests_arg_process_r01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r13(
+d_internal_process_r13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -942,7 +942,7 @@ d_tests_arg_process_r13(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r14(
+d_internal_process_r14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -968,7 +968,7 @@ d_tests_arg_process_r14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s06(
+d_internal_process_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -993,7 +993,7 @@ d_tests_arg_process_s06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s14(
+d_internal_process_s14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1018,7 +1018,7 @@ d_tests_arg_process_s14(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s15(
+d_internal_process_s15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1041,7 +1041,7 @@ d_tests_arg_process_s15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s30(
+d_internal_process_s30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1070,7 +1070,7 @@ d_tests_arg_process_s30(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s34(
+d_internal_process_s34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1094,42 +1094,42 @@ d_tests_arg_process_s34(
 static const struct dj_tests_arg_case REQUIRED_CASES[] =
 {
     { "R01",
-      d_tests_arg_process_r01,
+      d_internal_process_r01,
       { NULL },
       NULL,
       NULL },
     { "R13",
-      d_tests_arg_process_r13,
+      d_internal_process_r13,
       { NULL },
       NULL,
       NULL },
     { "R14",
-      d_tests_arg_process_r14,
+      d_internal_process_r14,
       { NULL },
       NULL,
       NULL },
     { "S06",
-      d_tests_arg_process_s06,
+      d_internal_process_s06,
       { NULL },
       NULL,
       NULL },
     { "S14",
-      d_tests_arg_process_s14,
+      d_internal_process_s14,
       { "a" },
       NULL,
       NULL },
     { "S15",
-      d_tests_arg_process_s15,
+      d_internal_process_s15,
       { NULL },
       NULL,
       NULL },
     { "S30",
-      d_tests_arg_process_s30,
+      d_internal_process_s30,
       { "sub", "deep" },
       NULL,
       NULL },
     { "S34",
-      d_tests_arg_process_s34,
+      d_internal_process_s34,
       { "--x", "1" },
       NULL,
       NULL }
@@ -1171,7 +1171,7 @@ d_tests_arg_process_required(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r02(
+d_internal_process_r02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1198,7 +1198,7 @@ d_tests_arg_process_r02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r03(
+d_internal_process_r03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1225,7 +1225,7 @@ d_tests_arg_process_r03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r04(
+d_internal_process_r04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1251,7 +1251,7 @@ d_tests_arg_process_r04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r05(
+d_internal_process_r05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1277,7 +1277,7 @@ d_tests_arg_process_r05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r06(
+d_internal_process_r06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1302,7 +1302,7 @@ d_tests_arg_process_r06(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r36(
+d_internal_process_r36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1327,7 +1327,7 @@ d_tests_arg_process_r36(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s07(
+d_internal_process_s07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1353,7 +1353,7 @@ d_tests_arg_process_s07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s09(
+d_internal_process_s09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1385,7 +1385,7 @@ d_tests_arg_process_s09(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s29(
+d_internal_process_s29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1412,7 +1412,7 @@ d_tests_arg_process_s29(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s33(
+d_internal_process_s33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1447,7 +1447,7 @@ d_tests_arg_process_s33(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r42(
+d_internal_process_r42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1474,7 +1474,7 @@ d_tests_arg_process_r42(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r46(
+d_internal_process_r46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1505,7 +1505,7 @@ d_tests_arg_process_r46(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r47(
+d_internal_process_r47(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1537,7 +1537,7 @@ d_tests_arg_process_r47(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r48(
+d_internal_process_r48(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1567,72 +1567,72 @@ d_tests_arg_process_r48(
 static const struct dj_tests_arg_case RELATION_CASES[] =
 {
     { "R02",
-      d_tests_arg_process_r02,
+      d_internal_process_r02,
       { "--a" },
       NULL,
       NULL },
     { "R03",
-      d_tests_arg_process_r03,
+      d_internal_process_r03,
       { "--d", "--c" },
       NULL,
       NULL },
     { "R04",
-      d_tests_arg_process_r04,
+      d_internal_process_r04,
       { "--top", "sub" },
       NULL,
       NULL },
     { "R05",
-      d_tests_arg_process_r05,
+      d_internal_process_r05,
       { "--top" },
       NULL,
       NULL },
     { "R06",
-      d_tests_arg_process_r06,
+      d_internal_process_r06,
       { "sub1" },
       NULL,
       NULL },
     { "R36",
-      d_tests_arg_process_r36,
+      d_internal_process_r36,
       { "s1", "s2" },
       NULL,
       NULL },
     { "S07",
-      d_tests_arg_process_s07,
+      d_internal_process_s07,
       { "sub" },
       NULL,
       NULL },
     { "S09",
-      d_tests_arg_process_s09,
+      d_internal_process_s09,
       { "--g", "--o" },
       NULL,
       NULL },
     { "S29",
-      d_tests_arg_process_s29,
+      d_internal_process_s29,
       { "--a" },
       NULL,
       NULL },
     { "S33",
-      d_tests_arg_process_s33,
+      d_internal_process_s33,
       { "--g", "--h1" },
       NULL,
       NULL },
     { "R42",
-      d_tests_arg_process_r42,
+      d_internal_process_r42,
       { NULL },
       NULL,
       NULL },
     { "R46",
-      d_tests_arg_process_r46,
+      d_internal_process_r46,
       { "--top", "t", "s" },
       NULL,
       NULL },
     { "R47",
-      d_tests_arg_process_r47,
+      d_internal_process_r47,
       { "--o" },
       NULL,
       NULL },
     { "R48",
-      d_tests_arg_process_r48,
+      d_internal_process_r48,
       { NULL },
       NULL,
       NULL }
@@ -1677,7 +1677,7 @@ d_tests_arg_process_relations(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r07(
+d_internal_process_r07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1698,7 +1698,7 @@ d_tests_arg_process_r07(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r08(
+d_internal_process_r08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1722,7 +1722,7 @@ d_tests_arg_process_r08(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s21(
+d_internal_process_s21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1744,7 +1744,7 @@ d_tests_arg_process_s21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s22(
+d_internal_process_s22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1766,7 +1766,7 @@ d_tests_arg_process_s22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s31(
+d_internal_process_s31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1791,7 +1791,7 @@ d_tests_arg_process_s31(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r43(
+d_internal_process_r43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1810,32 +1810,32 @@ d_tests_arg_process_r43(
 static const struct dj_tests_arg_case SUBCOMMAND_COUNT_CASES[] =
 {
     { "R07",
-      d_tests_arg_process_r07,
+      d_internal_process_r07,
       { NULL },
       NULL,
       NULL },
     { "R08",
-      d_tests_arg_process_r08,
+      d_internal_process_r08,
       { "s" },
       NULL,
       NULL },
     { "S21",
-      d_tests_arg_process_s21,
+      d_internal_process_s21,
       { "sub" },
       NULL,
       NULL },
     { "S22",
-      d_tests_arg_process_s22,
+      d_internal_process_s22,
       { "sub" },
       NULL,
       NULL },
     { "S31",
-      d_tests_arg_process_s31,
+      d_internal_process_s31,
       { "sub" },
       NULL,
       NULL },
     { "R43",
-      d_tests_arg_process_r43,
+      d_internal_process_r43,
       { "s" },
       NULL,
       NULL }
@@ -1875,7 +1875,7 @@ d_tests_arg_process_subcommand_counts(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09a(
+d_internal_process_r09a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1905,7 +1905,7 @@ d_tests_arg_process_r09a(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09b(
+d_internal_process_r09b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1935,7 +1935,7 @@ d_tests_arg_process_r09b(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09c(
+d_internal_process_r09c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1966,7 +1966,7 @@ d_tests_arg_process_r09c(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09d(
+d_internal_process_r09d(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1997,7 +1997,7 @@ d_tests_arg_process_r09d(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09e(
+d_internal_process_r09e(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2028,7 +2028,7 @@ d_tests_arg_process_r09e(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r09f(
+d_internal_process_r09f(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2060,7 +2060,7 @@ d_tests_arg_process_r09f(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r10(
+d_internal_process_r10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2099,7 +2099,7 @@ d_tests_arg_process_r10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r11(
+d_internal_process_r11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2131,7 +2131,7 @@ d_tests_arg_process_r11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r12(
+d_internal_process_r12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2164,7 +2164,7 @@ d_tests_arg_process_r12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s32(
+d_internal_process_s32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2191,7 +2191,7 @@ d_tests_arg_process_s32(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r44(
+d_internal_process_r44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2223,7 +2223,7 @@ d_tests_arg_process_r44(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r49(
+d_internal_process_r49(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2255,62 +2255,62 @@ d_tests_arg_process_r49(
 static const struct dj_tests_arg_case OPTION_COUNT_CASES[] =
 {
     { "R09a",
-      d_tests_arg_process_r09a,
+      d_internal_process_r09a,
       { NULL },
       NULL,
       NULL },
     { "R09b",
-      d_tests_arg_process_r09b,
+      d_internal_process_r09b,
       { "--a", "--b" },
       NULL,
       NULL },
     { "R09c",
-      d_tests_arg_process_r09c,
+      d_internal_process_r09c,
       { NULL },
       NULL,
       NULL },
     { "R09d",
-      d_tests_arg_process_r09d,
+      d_internal_process_r09d,
       { "--a" },
       NULL,
       NULL },
     { "R09e",
-      d_tests_arg_process_r09e,
+      d_internal_process_r09e,
       { "--a", "--b" },
       NULL,
       NULL },
     { "R09f",
-      d_tests_arg_process_r09f,
+      d_internal_process_r09f,
       { "--a", "--b", "-c" },
       NULL,
       NULL },
     { "R10",
-      d_tests_arg_process_r10,
+      d_internal_process_r10,
       { NULL },
       NULL,
       NULL },
     { "R11",
-      d_tests_arg_process_r11,
+      d_internal_process_r11,
       { "--g", "--a" },
       NULL,
       NULL },
     { "R12",
-      d_tests_arg_process_r12,
+      d_internal_process_r12,
       { "--a" },
       NULL,
       NULL },
     { "S32",
-      d_tests_arg_process_s32,
+      d_internal_process_s32,
       { "--a", "--b" },
       NULL,
       NULL },
     { "R44",
-      d_tests_arg_process_r44,
+      d_internal_process_r44,
       { "--a", "-c" },
       NULL,
       NULL },
     { "R49",
-      d_tests_arg_process_r49,
+      d_internal_process_r49,
       { "--a" },
       NULL,
       NULL }
@@ -2354,7 +2354,7 @@ d_tests_arg_process_option_counts(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s08a(
+d_internal_process_s08a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2384,7 +2384,7 @@ d_tests_arg_process_s08a(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s08b(
+d_internal_process_s08b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2414,7 +2414,7 @@ d_tests_arg_process_s08b(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s08c(
+d_internal_process_s08c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2442,17 +2442,17 @@ d_tests_arg_process_s08c(
 static const struct dj_tests_arg_case GROUP_COUNT_CASES[] =
 {
     { "S08a",
-      d_tests_arg_process_s08a,
+      d_internal_process_s08a,
       { NULL },
       NULL,
       NULL },
     { "S08b",
-      d_tests_arg_process_s08b,
+      d_internal_process_s08b,
       { "--g1", "--g2" },
       NULL,
       NULL },
     { "S08c",
-      d_tests_arg_process_s08c,
+      d_internal_process_s08c,
       { "--g2" },
       NULL,
       NULL }
@@ -2491,7 +2491,7 @@ d_tests_arg_process_group_counts(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r16(
+d_internal_process_r16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2514,7 +2514,7 @@ d_tests_arg_process_r16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r17(
+d_internal_process_r17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2535,7 +2535,7 @@ d_tests_arg_process_r17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r18(
+d_internal_process_r18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2554,7 +2554,7 @@ d_tests_arg_process_r18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r19(
+d_internal_process_r19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2576,7 +2576,7 @@ d_tests_arg_process_r19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s01(
+d_internal_process_s01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2602,7 +2602,7 @@ d_tests_arg_process_s01(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s02(
+d_internal_process_s02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2624,7 +2624,7 @@ d_tests_arg_process_s02(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s03(
+d_internal_process_s03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2646,7 +2646,7 @@ d_tests_arg_process_s03(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s04(
+d_internal_process_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2670,7 +2670,7 @@ d_tests_arg_process_s04(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s05(
+d_internal_process_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2679,7 +2679,7 @@ d_tests_arg_process_s05(
 
     (void)d_arg_command_set_version_fn(_app,
                                        "-V,--version",
-                                       d_tests_arg_process_version,
+                                       d_internal_process_version,
                                        NULL,
                                        NULL,
                                        NULL);
@@ -2694,7 +2694,7 @@ d_tests_arg_process_s05(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s27(
+d_internal_process_s27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2716,7 +2716,7 @@ d_tests_arg_process_s27(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s28(
+d_internal_process_s28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2724,7 +2724,7 @@ d_tests_arg_process_s28(
     (void)_run;
 
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_ask_help,
+                                     d_internal_process_ask_help,
                                      NULL,
                                      NULL);
 
@@ -2736,57 +2736,57 @@ d_tests_arg_process_s28(
 static const struct dj_tests_arg_case HELP_CASES[] =
 {
     { "R16",
-      d_tests_arg_process_r16,
+      d_internal_process_r16,
       { "-h", "zz" },
       NULL,
       NULL },
     { "R17",
-      d_tests_arg_process_r17,
+      d_internal_process_r17,
       { "--help-all", "-h" },
       NULL,
       NULL },
     { "R18",
-      d_tests_arg_process_r18,
+      d_internal_process_r18,
       { "sub", "-h" },
       NULL,
       NULL },
     { "R19",
-      d_tests_arg_process_r19,
+      d_internal_process_r19,
       { "--version" },
       NULL,
       NULL },
     { "S01",
-      d_tests_arg_process_s01,
+      d_internal_process_s01,
       { "sub", "-h" },
       NULL,
       NULL },
     { "S02",
-      d_tests_arg_process_s02,
+      d_internal_process_s02,
       { "--version", "-h" },
       NULL,
       NULL },
     { "S03",
-      d_tests_arg_process_s03,
+      d_internal_process_s03,
       { "-h", "--version" },
       NULL,
       NULL },
     { "S04",
-      d_tests_arg_process_s04,
+      d_internal_process_s04,
       { "sub", "--version" },
       NULL,
       NULL },
     { "S05",
-      d_tests_arg_process_s05,
+      d_internal_process_s05,
       { "-V" },
       NULL,
       NULL },
     { "S27",
-      d_tests_arg_process_s27,
+      d_internal_process_s27,
       { "sub", "--help-all" },
       NULL,
       NULL },
     { "S28",
-      d_tests_arg_process_s28,
+      d_internal_process_s28,
       { NULL },
       NULL,
       NULL }
@@ -2828,13 +2828,13 @@ d_tests_arg_process_help(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r20(
+d_internal_process_r20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -2843,18 +2843,18 @@ d_tests_arg_process_r20(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
     d_arg_command_set_parse_complete_callback(sub,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
 
     struct dj_arg_option* const x =
         d_arg_command_add_option_callback(_app,
                                           "--x",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -2866,7 +2866,7 @@ d_tests_arg_process_r20(
     struct dj_arg_option* const y =
         d_arg_command_add_option_callback(sub,
                                           "--y",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -2886,7 +2886,7 @@ d_tests_arg_process_r20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r37(
+d_internal_process_r37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2897,7 +2897,7 @@ d_tests_arg_process_r37(
     struct dj_arg_option* const  go =
         d_arg_command_add_option_callback(g,
                                           "--g",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -2906,11 +2906,11 @@ d_tests_arg_process_r37(
                                    "g",
                                    go);
     d_arg_command_set_parse_complete_callback(g,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(g,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -2924,7 +2924,7 @@ d_tests_arg_process_r37(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r38(
+d_internal_process_r38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2932,7 +2932,7 @@ d_tests_arg_process_r38(
     struct dj_arg_option* const d =
         d_arg_command_add_option_callback(_app,
                                           "--d",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -2956,13 +2956,13 @@ d_tests_arg_process_r38(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r39(
+d_internal_process_r39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -2971,7 +2971,7 @@ d_tests_arg_process_r39(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
     d_arg_command_set_immediate_callback(sub,
@@ -2980,7 +2980,7 @@ d_tests_arg_process_r39(
     struct dj_arg_option* const x =
         d_arg_command_add_option_callback(_app,
                                           "--x",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -2992,7 +2992,7 @@ d_tests_arg_process_r39(
     struct dj_arg_option* const y =
         d_arg_command_add_option_callback(sub,
                                           "--y",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3012,7 +3012,7 @@ d_tests_arg_process_r39(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r40(
+d_internal_process_r40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3028,7 +3028,7 @@ d_tests_arg_process_r40(
     d_arg_option_set_required(y,
                               true);
     d_arg_command_set_parse_complete_callback(sub,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
     (void)d_tests_arg_make_flag(_run,
@@ -3047,7 +3047,7 @@ d_tests_arg_process_r40(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s17(
+d_internal_process_s17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3055,7 +3055,7 @@ d_tests_arg_process_s17(
     struct dj_arg_option* const t =
         d_arg_command_add_option_callback(_app,
                                           "--t",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3078,7 +3078,7 @@ d_tests_arg_process_s17(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s18(
+d_internal_process_s18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3086,7 +3086,7 @@ d_tests_arg_process_s18(
     d_arg_command_set_immediate_callback(_app,
                                          true);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3095,7 +3095,7 @@ d_tests_arg_process_s18(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3109,17 +3109,17 @@ d_tests_arg_process_s18(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s19(
+d_internal_process_s19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_parse_complete_callback(_app,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3128,7 +3128,7 @@ d_tests_arg_process_s19(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3142,13 +3142,13 @@ d_tests_arg_process_s19(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s20(
+d_internal_process_s20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_preparse_callback(_app,
-                                        d_tests_arg_process_preparse,
+                                        d_internal_process_preparse,
                                         _run,
                                         NULL);
     d_arg_command_set_allow_extras(_app,
@@ -3159,7 +3159,7 @@ d_tests_arg_process_s20(
                                                                    "sub");
 
     d_arg_command_set_preparse_callback(sub,
-                                        d_tests_arg_process_preparse,
+                                        d_internal_process_preparse,
                                         _run,
                                         NULL);
 
@@ -3174,13 +3174,13 @@ d_tests_arg_process_s20(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s35(
+d_internal_process_s35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3189,7 +3189,7 @@ d_tests_arg_process_s35(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3198,11 +3198,11 @@ d_tests_arg_process_s35(
                                                                     "deep");
 
     d_arg_command_set_final_callback(deep,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
     d_arg_command_set_parse_complete_callback(deep,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
 
@@ -3217,13 +3217,13 @@ d_tests_arg_process_s35(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s36(
+d_internal_process_s36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     d_arg_command_set_pre_callback(_app,
-                                   d_tests_arg_process_pre,
+                                   d_internal_process_pre,
                                    _run,
                                    NULL);
 
@@ -3232,15 +3232,15 @@ d_tests_arg_process_s36(
                                                                    "sub");
 
     d_arg_command_set_pre_callback(sub,
-                                   d_tests_arg_process_pre,
+                                   d_internal_process_pre,
                                    _run,
                                    NULL);
     d_arg_command_set_final_callback(sub,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
 
@@ -3255,7 +3255,7 @@ d_tests_arg_process_s36(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r45(
+d_internal_process_r45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3266,7 +3266,7 @@ d_tests_arg_process_r45(
     struct dj_arg_option* const  go =
         d_arg_command_add_option_callback(g,
                                           "--g",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3275,11 +3275,11 @@ d_tests_arg_process_r45(
                                    "g",
                                    go);
     d_arg_command_set_parse_complete_callback(g,
-                                              d_tests_arg_process_complete,
+                                              d_internal_process_complete,
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(g,
-                                     d_tests_arg_process_final,
+                                     d_internal_process_final,
                                      _run,
                                      NULL);
     (void)d_tests_arg_make_flag(_run,
@@ -3295,62 +3295,62 @@ d_tests_arg_process_r45(
 static const struct dj_tests_arg_case CALLBACK_CASES[] =
 {
     { "R20",
-      d_tests_arg_process_r20,
+      d_internal_process_r20,
       { "--x", "1", "sub", "--y", "2" },
       NULL,
       NULL },
     { "R37",
-      d_tests_arg_process_r37,
+      d_internal_process_r37,
       { "--g", "1" },
       NULL,
       NULL },
     { "R38",
-      d_tests_arg_process_r38,
+      d_internal_process_r38,
       { NULL },
       NULL,
       NULL },
     { "R39",
-      d_tests_arg_process_r39,
+      d_internal_process_r39,
       { "--x", "1", "sub", "--y", "2" },
       NULL,
       NULL },
     { "R40",
-      d_tests_arg_process_r40,
+      d_internal_process_r40,
       { "sub", "--z" },
       NULL,
       NULL },
     { "S17",
-      d_tests_arg_process_s17,
+      d_internal_process_s17,
       { "--t", "1", "--t", "2" },
       NULL,
       NULL },
     { "S18",
-      d_tests_arg_process_s18,
+      d_internal_process_s18,
       { "sub" },
       NULL,
       NULL },
     { "S19",
-      d_tests_arg_process_s19,
+      d_internal_process_s19,
       { "sub" },
       NULL,
       NULL },
     { "S20",
-      d_tests_arg_process_s20,
+      d_internal_process_s20,
       { "a", "sub", "b", "c" },
       NULL,
       NULL },
     { "S35",
-      d_tests_arg_process_s35,
+      d_internal_process_s35,
       { "sub", "deep" },
       NULL,
       NULL },
     { "S36",
-      d_tests_arg_process_s36,
+      d_internal_process_s36,
       { "sub" },
       NULL,
       NULL },
     { "R45",
-      d_tests_arg_process_r45,
+      d_internal_process_r45,
       { "--f" },
       NULL,
       NULL }
@@ -3395,7 +3395,7 @@ d_tests_arg_process_callbacks(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r21(
+d_internal_process_r21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3403,7 +3403,7 @@ d_tests_arg_process_r21(
     (void)_run;
 
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_bad,
+                                     d_internal_process_bad,
                                      NULL,
                                      NULL);
 
@@ -3417,7 +3417,7 @@ d_tests_arg_process_r21(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r22(
+d_internal_process_r22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3425,7 +3425,7 @@ d_tests_arg_process_r22(
     (void)_run;
 
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_success,
+                                     d_internal_process_success,
                                      NULL,
                                      NULL);
 
@@ -3439,7 +3439,7 @@ d_tests_arg_process_r22(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r23(
+d_internal_process_r23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3447,7 +3447,7 @@ d_tests_arg_process_r23(
     (void)_run;
 
     d_arg_command_set_final_callback(_app,
-                                     d_tests_arg_process_runtime,
+                                     d_internal_process_runtime,
                                      NULL,
                                      NULL);
 
@@ -3461,7 +3461,7 @@ d_tests_arg_process_r23(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r24(
+d_internal_process_r24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3469,7 +3469,7 @@ d_tests_arg_process_r24(
     struct dj_arg_option* const x =
         d_arg_command_add_option_callback(_app,
                                           "--x",
-                                          d_tests_arg_process_refuse,
+                                          d_internal_process_refuse,
                                           NULL,
                                           NULL,
                                           NULL);
@@ -3488,7 +3488,7 @@ d_tests_arg_process_r24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s16(
+d_internal_process_s16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3496,7 +3496,7 @@ d_tests_arg_process_s16(
     struct dj_arg_option* const x =
         d_arg_command_add_option_callback(_app,
                                           "--x",
-                                          d_tests_arg_process_nope,
+                                          d_internal_process_nope,
                                           NULL,
                                           NULL,
                                           NULL);
@@ -3515,7 +3515,7 @@ d_tests_arg_process_s16(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s37(
+d_internal_process_s37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3526,7 +3526,7 @@ d_tests_arg_process_s37(
                                                             "--x");
 
     (void)d_arg_option_each(x,
-                            d_tests_arg_process_each_nope,
+                            d_internal_process_each_nope,
                             NULL,
                             NULL);
 
@@ -3538,32 +3538,32 @@ d_tests_arg_process_s37(
 static const struct dj_tests_arg_case FAILURE_CASES[] =
 {
     { "R21",
-      d_tests_arg_process_r21,
+      d_internal_process_r21,
       { NULL },
       NULL,
       NULL },
     { "R22",
-      d_tests_arg_process_r22,
+      d_internal_process_r22,
       { NULL },
       NULL,
       NULL },
     { "R23",
-      d_tests_arg_process_r23,
+      d_internal_process_r23,
       { NULL },
       NULL,
       NULL },
     { "R24",
-      d_tests_arg_process_r24,
+      d_internal_process_r24,
       { "--x", "1" },
       NULL,
       NULL },
     { "S16",
-      d_tests_arg_process_s16,
+      d_internal_process_s16,
       { "--x", "1" },
       NULL,
       NULL },
     { "S37",
-      d_tests_arg_process_s37,
+      d_internal_process_s37,
       { "--x", "1" },
       NULL,
       NULL }
@@ -3604,7 +3604,7 @@ d_tests_arg_process_failures(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r25(
+d_internal_process_r25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3612,7 +3612,7 @@ d_tests_arg_process_r25(
     struct dj_arg_option* const a =
         d_arg_command_add_option_callback(_app,
                                           "--a",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3626,7 +3626,7 @@ d_tests_arg_process_r25(
     struct dj_arg_option* const b =
         d_arg_command_add_option_callback(_app,
                                           "--b",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3640,7 +3640,7 @@ d_tests_arg_process_r25(
     struct dj_arg_option* const c =
         d_arg_command_add_option_callback(_app,
                                           "--c",
-                                          d_tests_arg_process_value,
+                                          d_internal_process_value,
                                           _run,
                                           NULL,
                                           NULL);
@@ -3657,7 +3657,7 @@ d_tests_arg_process_r25(
 static const struct dj_tests_arg_case PRIORITY_CASES[] =
 {
     { "R25",
-      d_tests_arg_process_r25,
+      d_internal_process_r25,
       { "--a", "1", "--b", "2", "--c", "3" },
       NULL,
       NULL }
@@ -3695,7 +3695,7 @@ d_tests_arg_process_priorities(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r15(
+d_internal_process_r15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3715,7 +3715,7 @@ d_tests_arg_process_r15(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r33(
+d_internal_process_r33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3735,7 +3735,7 @@ d_tests_arg_process_r33(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r34(
+d_internal_process_r34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3755,7 +3755,7 @@ d_tests_arg_process_r34(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r35(
+d_internal_process_r35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3775,7 +3775,7 @@ d_tests_arg_process_r35(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s10(
+d_internal_process_s10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3796,7 +3796,7 @@ d_tests_arg_process_s10(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s11(
+d_internal_process_s11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3818,7 +3818,7 @@ d_tests_arg_process_s11(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s12(
+d_internal_process_s12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3847,7 +3847,7 @@ d_tests_arg_process_s12(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s13(
+d_internal_process_s13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3874,42 +3874,42 @@ d_tests_arg_process_s13(
 static const struct dj_tests_arg_case EXTRAS_CASES[] =
 {
     { "R15",
-      d_tests_arg_process_r15,
+      d_internal_process_r15,
       { "--o", "1", "--o", "2" },
       NULL,
       NULL },
     { "R33",
-      d_tests_arg_process_r33,
+      d_internal_process_r33,
       { "sub", "x" },
       NULL,
       NULL },
     { "R34",
-      d_tests_arg_process_r34,
+      d_internal_process_r34,
       { "x", "--", "a" },
       NULL,
       NULL },
     { "R35",
-      d_tests_arg_process_r35,
+      d_internal_process_r35,
       { "--", "a", "b" },
       NULL,
       NULL },
     { "S10",
-      d_tests_arg_process_s10,
+      d_internal_process_s10,
       { "x", "sub", "y" },
       NULL,
       NULL },
     { "S11",
-      d_tests_arg_process_s11,
+      d_internal_process_s11,
       { "sub", "x" },
       NULL,
       NULL },
     { "S12",
-      d_tests_arg_process_s12,
+      d_internal_process_s12,
       { "x" },
       NULL,
       NULL },
     { "S13",
-      d_tests_arg_process_s13,
+      d_internal_process_s13,
       { "--g", "x" },
       NULL,
       NULL }
@@ -3952,7 +3952,7 @@ d_tests_arg_process_extras(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r26(
+d_internal_process_r26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3987,7 +3987,7 @@ d_tests_arg_process_r26(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s23a(
+d_internal_process_s23a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4013,7 +4013,7 @@ d_tests_arg_process_s23a(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s23b(
+d_internal_process_s23b(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4039,7 +4039,7 @@ d_tests_arg_process_s23b(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s24(
+d_internal_process_s24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4065,7 +4065,7 @@ d_tests_arg_process_s24(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s25(
+d_internal_process_s25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4094,7 +4094,7 @@ d_tests_arg_process_s25(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_s26(
+d_internal_process_s26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4119,7 +4119,7 @@ d_tests_arg_process_s26(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r41(
+d_internal_process_r41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4197,37 +4197,37 @@ static const struct dj_tests_arg_env_var R41_VARIABLES[] =
 static const struct dj_tests_arg_case ENVIRONMENT_CASES[] =
 {
     { "R26",
-      d_tests_arg_process_r26,
+      d_internal_process_r26,
       { NULL },
       R26_VARIABLES,
       NULL },
     { "S23a",
-      d_tests_arg_process_s23a,
+      d_internal_process_s23a,
       { NULL },
       S23A_VARIABLES,
       NULL },
     { "S23b",
-      d_tests_arg_process_s23b,
+      d_internal_process_s23b,
       { "sub" },
       S23B_VARIABLES,
       NULL },
     { "S24",
-      d_tests_arg_process_s24,
+      d_internal_process_s24,
       { NULL },
       S24_VARIABLES,
       NULL },
     { "S25",
-      d_tests_arg_process_s25,
+      d_internal_process_s25,
       { "--a" },
       S25_VARIABLES,
       NULL },
     { "S26",
-      d_tests_arg_process_s26,
+      d_internal_process_s26,
       { NULL },
       S26_VARIABLES,
       NULL },
     { "R41",
-      d_tests_arg_process_r41,
+      d_internal_process_r41,
       { "--e", "1" },
       R41_VARIABLES,
       NULL }
@@ -4274,7 +4274,7 @@ d_tests_arg_process_environment(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r27(
+d_internal_process_r27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4299,7 +4299,7 @@ d_tests_arg_process_r27(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r28(
+d_internal_process_r28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4325,7 +4325,7 @@ d_tests_arg_process_r28(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r29(
+d_internal_process_r29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4351,7 +4351,7 @@ d_tests_arg_process_r29(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r30(
+d_internal_process_r30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4378,7 +4378,7 @@ d_tests_arg_process_r30(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r31(
+d_internal_process_r31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4409,27 +4409,27 @@ d_tests_arg_process_r31(
 static const struct dj_tests_arg_case CONFIGURATION_CASES[] =
 {
     { "R27",
-      d_tests_arg_process_r27,
+      d_internal_process_r27,
       { "--config", "/nonexistent/probe.ini" },
       NULL,
       NULL },
     { "R28",
-      d_tests_arg_process_r28,
+      d_internal_process_r28,
       { NULL },
       NULL,
       NULL },
     { "R29",
-      d_tests_arg_process_r29,
+      d_internal_process_r29,
       { NULL },
       NULL,
       NULL },
     { "R30",
-      d_tests_arg_process_r30,
+      d_internal_process_r30,
       { NULL },
       NULL,
       NULL },
     { "R31",
-      d_tests_arg_process_r31,
+      d_internal_process_r31,
       { "--config", "/nonexistent/probe.ini" },
       NULL,
       NULL }
@@ -4474,7 +4474,7 @@ d_tests_arg_process_configuration(void)
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r32(
+d_internal_process_r32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4502,7 +4502,7 @@ d_tests_arg_process_r32(
  * @param[in,out] _app  the run's root.
  */
 static void
-d_tests_arg_process_r50(
+d_internal_process_r50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4544,12 +4544,12 @@ static const struct dj_tests_arg_env_var R50_VARIABLES[] =
 static const struct dj_tests_arg_case CONFIG_ENV_CASES[] =
 {
     { "R32",
-      d_tests_arg_process_r32,
+      d_internal_process_r32,
       { NULL },
       R32_VARIABLES,
       NULL },
     { "R50",
-      d_tests_arg_process_r50,
+      d_internal_process_r50,
       { NULL },
       R50_VARIABLES,
       NULL }

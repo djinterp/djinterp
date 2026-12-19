@@ -70,7 +70,7 @@ enum
  * @return the copy, which the caller frees; NULL when memory is refused.
  */
 static char*
-d_tests_arg_files_copy(
+d_internal_files_copy(
     const char* _text
 )
 {
@@ -99,7 +99,7 @@ d_tests_arg_files_copy(
  * POSIX does not promise it allocates one itself.
  */
 static void*
-d_tests_arg_files_os_home(void)
+d_internal_files_os_home(void)
 {
     size_t size = 256u;
 
@@ -144,7 +144,7 @@ d_tests_arg_files_os_home(void)
  * or /tmp without it.
  */
 static void*
-d_tests_arg_files_os_scratch(void)
+d_internal_files_os_scratch(void)
 {
     static const char NAME[] = "/djinterp-arg-XXXXXX";
 
@@ -183,12 +183,12 @@ d_tests_arg_files_os_scratch(void)
 /**
  * @brief Makes a directory the working directory.
  *
- * @param[in] _path  the directory, as d_tests_arg_files_os_home or
- *                   d_tests_arg_files_os_scratch gave it.
+ * @param[in] _path  the directory, as d_internal_files_os_home or
+ *                   d_internal_files_os_scratch gave it.
  * @return whether it is.
  */
 static bool
-d_tests_arg_files_os_enter(
+d_internal_files_os_enter(
     const void* _path
 )
 {
@@ -198,11 +198,11 @@ d_tests_arg_files_os_enter(
 /**
  * @brief Removes an empty directory given by a system path.
  *
- * @param[in] _path  the directory, as d_tests_arg_files_os_scratch gave it.
+ * @param[in] _path  the directory, as d_internal_files_os_scratch gave it.
  * @return whether it was removed.
  */
 static bool
-d_tests_arg_files_os_remove_scratch(
+d_internal_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -216,7 +216,7 @@ d_tests_arg_files_os_remove_scratch(
  * @return whether it was made.
  */
 static bool
-d_tests_arg_files_os_folder(
+d_internal_files_os_folder(
     const char* _name
 )
 {
@@ -231,7 +231,7 @@ d_tests_arg_files_os_folder(
  * @return the stream, or NULL.
  */
 static FILE*
-d_tests_arg_files_os_open(
+d_internal_files_os_open(
     const char* _name
 )
 {
@@ -247,7 +247,7 @@ d_tests_arg_files_os_open(
  * @return whether they were set.
  */
 static bool
-d_tests_arg_files_os_mode(
+d_internal_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
@@ -265,7 +265,7 @@ d_tests_arg_files_os_mode(
  * @return whether it was removed.
  */
 static bool
-d_tests_arg_files_os_remove(
+d_internal_files_os_remove(
     const char* _name,
     bool        _folder
 )
@@ -285,7 +285,7 @@ d_tests_arg_files_os_remove(
  *         UTF-8 or memory is refused.
  */
 static wchar_t*
-d_tests_arg_files_wide(
+d_internal_files_wide(
     const char* _name
 )
 {
@@ -328,7 +328,7 @@ d_tests_arg_files_wide(
  *         had.
  */
 static void*
-d_tests_arg_files_os_home(void)
+d_internal_files_os_home(void)
 {
     return _wgetcwd(NULL,
                     0);
@@ -344,7 +344,7 @@ d_tests_arg_files_os_home(void)
  * tried in turn, under GetTempPathW's directory, until one is new.
  */
 static void*
-d_tests_arg_files_os_scratch(void)
+d_internal_files_os_scratch(void)
 {
     static unsigned int counter = 0u;
 
@@ -394,7 +394,7 @@ d_tests_arg_files_os_scratch(void)
  * @return whether it is.
  */
 static bool
-d_tests_arg_files_os_enter(
+d_internal_files_os_enter(
     const void* _path
 )
 {
@@ -408,7 +408,7 @@ d_tests_arg_files_os_enter(
  * @return whether it was removed.
  */
 static bool
-d_tests_arg_files_os_remove_scratch(
+d_internal_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -422,11 +422,11 @@ d_tests_arg_files_os_remove_scratch(
  * @return whether it was made.
  */
 static bool
-d_tests_arg_files_os_folder(
+d_internal_files_os_folder(
     const char* _name
 )
 {
-    wchar_t* const wide = d_tests_arg_files_wide(_name);
+    wchar_t* const wide = d_internal_files_wide(_name);
     const bool     made = ( (wide != NULL) &&
                             (_wmkdir(wide) == 0) );
 
@@ -442,11 +442,11 @@ d_tests_arg_files_os_folder(
  * @return the stream, or NULL.
  */
 static FILE*
-d_tests_arg_files_os_open(
+d_internal_files_os_open(
     const char* _name
 )
 {
-    wchar_t* const wide   = d_tests_arg_files_wide(_name);
+    wchar_t* const wide   = d_internal_files_wide(_name);
     FILE* const    stream = (wide != NULL)
                             ? _wfopen(wide,
                                       L"wb")
@@ -466,12 +466,12 @@ d_tests_arg_files_os_open(
  * @return whether the attribute was set.
  */
 static bool
-d_tests_arg_files_os_mode(
+d_internal_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
 {
-    wchar_t* const wide = d_tests_arg_files_wide(_name);
+    wchar_t* const wide = d_internal_files_wide(_name);
     const int      bits = ((_mode & 0200u) != 0u)
                           ? (_S_IREAD | _S_IWRITE)
                           : _S_IREAD;
@@ -494,12 +494,12 @@ d_tests_arg_files_os_mode(
  * @return whether it was removed.
  */
 static bool
-d_tests_arg_files_os_remove(
+d_internal_files_os_remove(
     const char* _name,
     bool        _folder
 )
 {
-    wchar_t* const wide = d_tests_arg_files_wide(_name);
+    wchar_t* const wide = d_internal_files_wide(_name);
 
     // a name the system cannot have
     if (!wide)
@@ -531,7 +531,7 @@ d_tests_arg_files_os_remove(
  * @return NULL.
  */
 static void*
-d_tests_arg_files_os_home(void)
+d_internal_files_os_home(void)
 {
     return NULL;
 }
@@ -542,7 +542,7 @@ d_tests_arg_files_os_home(void)
  * @return NULL.
  */
 static void*
-d_tests_arg_files_os_scratch(void)
+d_internal_files_os_scratch(void)
 {
     return NULL;
 }
@@ -554,7 +554,7 @@ d_tests_arg_files_os_scratch(void)
  * @return false.
  */
 static bool
-d_tests_arg_files_os_enter(
+d_internal_files_os_enter(
     const void* _path
 )
 {
@@ -570,7 +570,7 @@ d_tests_arg_files_os_enter(
  * @return false.
  */
 static bool
-d_tests_arg_files_os_remove_scratch(
+d_internal_files_os_remove_scratch(
     const void* _path
 )
 {
@@ -586,7 +586,7 @@ d_tests_arg_files_os_remove_scratch(
  * @return false.
  */
 static bool
-d_tests_arg_files_os_folder(
+d_internal_files_os_folder(
     const char* _name
 )
 {
@@ -602,7 +602,7 @@ d_tests_arg_files_os_folder(
  * @return NULL.
  */
 static FILE*
-d_tests_arg_files_os_open(
+d_internal_files_os_open(
     const char* _name
 )
 {
@@ -619,7 +619,7 @@ d_tests_arg_files_os_open(
  * @return false.
  */
 static bool
-d_tests_arg_files_os_mode(
+d_internal_files_os_mode(
     const char*  _name,
     unsigned int _mode
 )
@@ -638,7 +638,7 @@ d_tests_arg_files_os_mode(
  * @return false.
  */
 static bool
-d_tests_arg_files_os_remove(
+d_internal_files_os_remove(
     const char* _name,
     bool        _folder
 )
@@ -663,7 +663,7 @@ d_tests_arg_files_os_remove(
  * fails for want of its files says so.
  */
 static void
-d_tests_arg_files_failed(
+d_internal_files_failed(
     struct dj_tests_arg_files* _files,
     const char*                _what,
     const char*                _name
@@ -690,7 +690,7 @@ d_tests_arg_files_failed(
  * - is removed again at once, so that nothing outlives the directory.
  */
 static bool
-d_tests_arg_files_record(
+d_internal_files_record(
     struct dj_tests_arg_files* _files,
     const char*                _name,
     bool                       _made,
@@ -699,7 +699,7 @@ d_tests_arg_files_record(
 {
     char* const copy = ( (_made) &&
                          (_files->count < D_TESTS_ARG_FILES_MAX) )
-                       ? d_tests_arg_files_copy(_name)
+                       ? d_internal_files_copy(_name)
                        : NULL;
 
     // made and recorded
@@ -715,13 +715,13 @@ d_tests_arg_files_record(
     // made, but past what the record holds
     if (_made)
     {
-        (void)d_tests_arg_files_os_remove(_name,
-                                          _folder);
+        (void)d_internal_files_os_remove(_name,
+                                         _folder);
     }
 
-    d_tests_arg_files_failed(_files,
-                             (_made) ? "keep" : "make",
-                             _name);
+    d_internal_files_failed(_files,
+                            (_made) ? "keep" : "make",
+                            _name);
 
     return false;
 }
@@ -750,14 +750,14 @@ d_tests_arg_files_enter(
     memset(_files,
            0,
            sizeof(*_files));
-    _files->home = d_tests_arg_files_os_home();
+    _files->home = d_internal_files_os_home();
     _files->path = (_files->home != NULL)
-                   ? d_tests_arg_files_os_scratch()
+                   ? d_internal_files_os_scratch()
                    : NULL;
 
     // the directory made and entered
     if ( (_files->path != NULL) &&
-         (d_tests_arg_files_os_enter(_files->path)) )
+         (d_internal_files_os_enter(_files->path)) )
     {
         return true;
     }
@@ -765,7 +765,7 @@ d_tests_arg_files_enter(
     // a directory made but not entered is removed
     if (_files->path != NULL)
     {
-        (void)d_tests_arg_files_os_remove_scratch(_files->path);
+        (void)d_internal_files_os_remove_scratch(_files->path);
     }
 
     free(_files->path);
@@ -805,13 +805,13 @@ d_tests_arg_files_leave(
         struct dj_tests_arg_files_entry* const entry =
             &_files->entries[_files->count];
 
-        (void)d_tests_arg_files_os_remove(entry->name,
-                                          entry->folder);
+        (void)d_internal_files_os_remove(entry->name,
+                                         entry->folder);
         free(entry->name);
     }
 
-    (void)d_tests_arg_files_os_enter(_files->home);
-    (void)d_tests_arg_files_os_remove_scratch(_files->path);
+    (void)d_internal_files_os_enter(_files->home);
+    (void)d_internal_files_os_remove_scratch(_files->path);
     free(_files->path);
     free(_files->home);
     memset(_files,
@@ -843,10 +843,10 @@ d_tests_arg_files_folder(
         return false;
     }
 
-    return d_tests_arg_files_record(_files,
-                                    _name,
-                                    d_tests_arg_files_os_folder(_name),
-                                    true);
+    return d_internal_files_record(_files,
+                                   _name,
+                                   d_internal_files_os_folder(_name),
+                                   true);
 }
 
 /*
@@ -873,7 +873,7 @@ d_tests_arg_files_write(
         return false;
     }
 
-    FILE* const stream  = d_tests_arg_files_os_open(_name);
+    FILE* const stream  = d_internal_files_os_open(_name);
     const bool  written = ( (stream != NULL) &&
                             ( (_size == 0u) ||
                               (fwrite(_data,
@@ -882,19 +882,19 @@ d_tests_arg_files_write(
                                       stream) == _size) ) );
     const bool  closed  = ( (stream != NULL) &&
                             (fclose(stream) == 0) );
-    const bool  kept    = d_tests_arg_files_record(_files,
-                                                   _name,
-                                                   (stream != NULL),
-                                                   false);
+    const bool  kept    = d_internal_files_record(_files,
+                                                  _name,
+                                                  (stream != NULL),
+                                                  false);
 
     // every byte written and kept
     if ( (stream != NULL) &&
          ( (!written) ||
            (!closed) ) )
     {
-        d_tests_arg_files_failed(_files,
-                                 "write",
-                                 _name);
+        d_internal_files_failed(_files,
+                                "write",
+                                _name);
 
         return false;
     }
@@ -943,15 +943,15 @@ d_tests_arg_files_mode(
         return false;
     }
 
-    const bool set = d_tests_arg_files_os_mode(_name,
-                                               _mode);
+    const bool set = d_internal_files_os_mode(_name,
+                                              _mode);
 
     // a mode that could not be set
     if (!set)
     {
-        d_tests_arg_files_failed(_files,
-                                 "set the mode of",
-                                 _name);
+        d_internal_files_failed(_files,
+                                "set the mode of",
+                                _name);
     }
 
     return set;
@@ -979,11 +979,11 @@ d_tests_arg_files_link(
         return false;
     }
 
-    return d_tests_arg_files_record(_files,
-                                    _name,
-                                    (symlink(_target,
-                                             _name) == 0),
-                                    false);
+    return d_internal_files_record(_files,
+                                   _name,
+                                   (symlink(_target,
+                                            _name) == 0),
+                                   false);
 }
 
 /*
@@ -1003,11 +1003,11 @@ d_tests_arg_files_fifo(
         return false;
     }
 
-    return d_tests_arg_files_record(_files,
-                                    _name,
-                                    (mkfifo(_name,
-                                            0644) == 0),
-                                    false);
+    return d_internal_files_record(_files,
+                                   _name,
+                                   (mkfifo(_name,
+                                           0644) == 0),
+                                   false);
 }
 
 #endif  // D_TESTS_ARG_FILES_POSIX

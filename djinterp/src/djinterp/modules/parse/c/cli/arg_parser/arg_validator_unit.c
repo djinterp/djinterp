@@ -104,27 +104,27 @@ static const struct dj_arg_internal_unit_parts UNIT_PARTS_NONE =
     false        // fold
 };
 
-// DEFAULT_UNIT_NAME
+// dj_internal_default_unit_name
 //   constant: the name help gives a unit when none is given, CLI11's
 // default.
-static const char DEFAULT_UNIT_NAME[] = "UNIT";
+static const char dj_internal_default_unit_name[] = "UNIT";
 
-// SIZE_PREFIXES
+// dj_internal_size_prefixes
 //   constant: AsSizeValue's prefixes, each standing for the next power of
 // its base.
-static const char SIZE_PREFIXES[] = "kmgtpe";
+static const char dj_internal_size_prefixes[] = "kmgtpe";
 
-// SIZE_UNITS
+// dj_internal_size_units
 //   constant: AsSizeValue's units, as CLI11 lists them when a unit is not
 // recognized: the keys of its std::map, in order.
-static const char SIZE_UNITS[] =
+static const char dj_internal_size_units[] =
     "{b,e,eb,ei,eib,g,gb,gi,gib,k,kb,ki,kib,m,mb,mi,mib,p,pb,pi,pib,t,tb,ti,"
     "tib}";
 
-// SIZE_DESCRIPTIONS
+// dj_internal_size_descriptions
 //   constant: AsSizeValue's descriptions, with a kilobyte of 1024 bytes and
 // of 1000.
-static const char* const SIZE_DESCRIPTIONS[2] =
+static const char* const dj_internal_size_descriptions[2] =
 {
     "SIZE [b, kb(=1024b), ...]",
     "SIZE [b, kb(=1000b), kib(=1024b), ...]"
@@ -147,7 +147,7 @@ static const char* const SIZE_DESCRIPTIONS[2] =
  */
 D_STATIC
 int
-d_arg_internal_unit_append(
+d_internal_unit_append(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _unit,
     bool                  _fold
@@ -188,7 +188,7 @@ d_arg_internal_unit_append(
  */
 D_STATIC
 int
-d_arg_internal_unit_thrown(
+d_internal_unit_thrown(
     const struct dj_arg_buffer* _message
 )
 {
@@ -219,7 +219,7 @@ d_arg_internal_unit_thrown(
  */
 D_STATIC
 int
-d_arg_internal_unit_split(
+d_internal_unit_split(
     struct dj_arg_validation*          _validation,
     uint32_t                           _options,
     struct dj_arg_internal_unit_parts* _parts
@@ -283,7 +283,7 @@ d_arg_internal_unit_split(
  */
 D_STATIC
 int
-d_arg_internal_unit_read(
+d_internal_unit_read(
     const struct dj_arg_type* _type,
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _number,
@@ -312,7 +312,7 @@ d_arg_internal_unit_read(
     (void)d_arg_buffer_append_cstr(&_validation->message,
                                    _type->name);
 
-    return d_arg_internal_unit_thrown(&_validation->message);
+    return d_internal_unit_thrown(&_validation->message);
 }
 
 /**
@@ -329,7 +329,7 @@ d_arg_internal_unit_read(
  */
 D_STATIC
 int
-d_arg_internal_unit_plain(
+d_internal_unit_plain(
     const struct dj_arg_type* _type,
     struct dj_arg_validation* _validation,
     struct dj_pack_text       _number
@@ -346,10 +346,10 @@ d_arg_internal_unit_plain(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
-    const int status = d_arg_internal_unit_read(_type,
-                                                _validation,
-                                                _number,
-                                                object);
+    const int status = d_internal_unit_read(_type,
+                                            _validation,
+                                            _number,
+                                            object);
 
     d_arg_internal_scratch_release(&scratch,
                                    object);
@@ -375,7 +375,7 @@ d_arg_internal_unit_plain(
  */
 D_STATIC
 bool
-d_arg_internal_unit_times_float(
+d_internal_unit_times_float(
     long double _a,
     long double _b,
     void*       _object
@@ -408,12 +408,12 @@ d_arg_internal_unit_times_float(
  * @param[out] _object  receives the product, a `double`; untouched on overflow.
  * @return `true`, or `false` for a product infinite though neither factor is.
  *
- * As d_arg_internal_unit_times_float, in `double`
+ * As d_internal_unit_times_float, in `double`
  * (d_arg_internal_double_stored).
  */
 D_STATIC
 bool
-d_arg_internal_unit_times_double(
+d_internal_unit_times_double(
     long double _a,
     long double _b,
     void*       _object
@@ -447,11 +447,11 @@ d_arg_internal_unit_times_double(
  *                      overflow.
  * @return `true`, or `false` for a product infinite though neither factor is.
  *
- * As d_arg_internal_unit_times_float, in `long double`.
+ * As d_internal_unit_times_float, in `long double`.
  */
 D_STATIC
 bool
-d_arg_internal_unit_times_long_double(
+d_internal_unit_times_long_double(
     long double _a,
     long double _b,
     void*       _object
@@ -488,7 +488,7 @@ d_arg_internal_unit_times_long_double(
  */
 D_STATIC
 bool
-d_arg_internal_unit_overflows(
+d_internal_unit_overflows(
     intmax_t _a,
     intmax_t _b
 )
@@ -517,7 +517,7 @@ d_arg_internal_unit_overflows(
  */
 D_STATIC
 bool
-d_arg_internal_unit_times_integer(
+d_internal_unit_times_integer(
     struct dj_arg_internal_number*       _a,
     const struct dj_arg_internal_number* _b
 )
@@ -551,8 +551,8 @@ d_arg_internal_unit_times_integer(
     // with the least value anything else overflows
     if ( (_a->s == INTMAX_MIN)  ||
          (_b->s == INTMAX_MIN)  ||
-         (d_arg_internal_unit_overflows(_a->s,
-                                        _b->s)) )
+         (d_internal_unit_overflows(_a->s,
+                                    _b->s)) )
     {
         return false;
     }
@@ -579,7 +579,7 @@ d_arg_internal_unit_times_integer(
  */
 D_STATIC
 bool
-d_arg_internal_unit_multiply(
+d_internal_unit_multiply(
     const struct dj_arg_type*            _type,
     void*                                _object,
     const struct dj_arg_internal_number* _factor
@@ -594,8 +594,8 @@ d_arg_internal_unit_multiply(
     // integers exactly, then narrowed into the type
     if (number.kind != (int)D_ARG_INTERNAL_NUMBER_REAL)
     {
-        return ( (d_arg_internal_unit_times_integer(&number,
-                                                    _factor)) &&
+        return ( (d_internal_unit_times_integer(&number,
+                                                _factor)) &&
                  (d_arg_internal_number_store(_type,
                                               &number,
                                               _object)) );
@@ -604,18 +604,18 @@ d_arg_internal_unit_multiply(
     // floating point in the type's own arithmetic
     if (_type->size == sizeof(float))
     {
-        return d_arg_internal_unit_times_float(number.r,
-                                               _factor->r,
-                                               _object);
+        return d_internal_unit_times_float(number.r,
+                                           _factor->r,
+                                           _object);
     }
 
     return (_type->size == sizeof(double))
-           ? d_arg_internal_unit_times_double(number.r,
-                                              _factor->r,
-                                              _object)
-           : d_arg_internal_unit_times_long_double(number.r,
-                                                   _factor->r,
-                                                   _object);
+           ? d_internal_unit_times_double(number.r,
+                                          _factor->r,
+                                          _object)
+           : d_internal_unit_times_long_double(number.r,
+                                               _factor->r,
+                                               _object);
 }
 
 /**
@@ -633,7 +633,7 @@ d_arg_internal_unit_multiply(
  */
 D_STATIC
 int
-d_arg_internal_unit_overflow(
+d_internal_unit_overflow(
     const struct dj_arg_type*                _type,
     const void*                              _object,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -648,14 +648,14 @@ d_arg_internal_unit_overflow(
                                       message);
     (void)d_arg_buffer_append_cstr(message,
                                    " multiplied by ");
-    (void)d_arg_internal_unit_append(message,
-                                     _parts->unit,
-                                     _parts->fold);
+    (void)d_internal_unit_append(message,
+                                 _parts->unit,
+                                 _parts->fold);
     (void)d_arg_buffer_append_cstr(message,
                                    " factor would cause number overflow. "
                                    "Use smaller value.");
 
-    return d_arg_internal_unit_thrown(message);
+    return d_internal_unit_thrown(message);
 }
 
 /**
@@ -675,7 +675,7 @@ d_arg_internal_unit_overflow(
  */
 D_STATIC
 int
-d_arg_internal_unit_scale(
+d_internal_unit_scale(
     const struct dj_arg_type*                _type,
     struct dj_arg_validation*                _validation,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -683,10 +683,10 @@ d_arg_internal_unit_scale(
     void*                                    _object
 )
 {
-    const int status = d_arg_internal_unit_read(_type,
-                                                _validation,
-                                                _parts->number,
-                                                _object);
+    const int status = d_internal_unit_read(_type,
+                                            _validation,
+                                            _parts->number,
+                                            _object);
 
     // a number that does not convert has stopped validation
     if (status != D_ARG_OK)
@@ -694,14 +694,14 @@ d_arg_internal_unit_scale(
         return status;
     }
 
-    return (d_arg_internal_unit_multiply(_type,
-                                         _object,
-                                         _factor))
+    return (d_internal_unit_multiply(_type,
+                                     _object,
+                                     _factor))
            ? D_ARG_OK
-           : d_arg_internal_unit_overflow(_type,
-                                          _object,
-                                          _parts,
-                                          _validation);
+           : d_internal_unit_overflow(_type,
+                                      _object,
+                                      _parts,
+                                      _validation);
 }
 
 /**
@@ -720,7 +720,7 @@ d_arg_internal_unit_scale(
  */
 D_STATIC
 int
-d_arg_internal_unit_apply(
+d_internal_unit_apply(
     const struct dj_arg_type*                _type,
     struct dj_arg_validation*                _validation,
     const struct dj_arg_internal_unit_parts* _parts,
@@ -749,11 +749,11 @@ d_arg_internal_unit_apply(
     }
     else
     {
-        status = d_arg_internal_unit_scale(_type,
-                                           _validation,
-                                           _parts,
-                                           _factor,
-                                           object);
+        status = d_internal_unit_scale(_type,
+                                       _validation,
+                                       _parts,
+                                       _factor,
+                                       object);
     }
 
     // the result replaces the value
@@ -781,15 +781,15 @@ d_arg_internal_unit_apply(
  */
 D_STATIC
 void
-d_arg_internal_unit_unknown(
+d_internal_unit_unknown(
     const struct dj_arg_internal_unit_parts* _parts,
     struct dj_arg_buffer*                    _message
 )
 {
     d_arg_buffer_clear(_message);
-    (void)d_arg_internal_unit_append(_message,
-                                     _parts->unit,
-                                     _parts->fold);
+    (void)d_internal_unit_append(_message,
+                                 _parts->unit,
+                                 _parts->fold);
     (void)d_arg_buffer_append_cstr(_message,
                                    " unit not recognized. Allowed values: ");
 
@@ -813,7 +813,7 @@ d_arg_internal_unit_unknown(
  */
 D_STATIC
 const struct dj_arg_internal_unit*
-d_arg_internal_units_find(
+d_internal_units_find(
     const struct dj_arg_internal_units*      _units,
     const struct dj_arg_internal_unit_parts* _parts
 )
@@ -852,7 +852,7 @@ d_arg_internal_units_find(
  */
 D_STATIC
 int
-d_arg_internal_units_unknown(
+d_internal_units_unknown(
     const struct dj_arg_internal_units*      _units,
     const struct dj_arg_internal_unit_parts* _parts,
     struct dj_arg_validation*                _validation
@@ -860,8 +860,8 @@ d_arg_internal_units_unknown(
 {
     struct dj_arg_buffer* const message = &_validation->message;
 
-    d_arg_internal_unit_unknown(_parts,
-                                message);
+    d_internal_unit_unknown(_parts,
+                            message);
     (void)d_arg_buffer_append_char(message,
                                    '{');
 
@@ -879,7 +879,7 @@ d_arg_internal_units_unknown(
     (void)d_arg_buffer_append_char(message,
                                    '}');
 
-    return d_arg_internal_unit_thrown(message);
+    return d_internal_unit_thrown(message);
 }
 
 /**
@@ -896,7 +896,7 @@ d_arg_internal_units_unknown(
  */
 D_STATIC
 int
-d_arg_internal_units_validate(
+d_internal_units_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -905,9 +905,9 @@ d_arg_internal_units_validate(
         (const struct dj_arg_internal_units*)_validator->data;
     struct dj_arg_internal_unit_parts         parts  = UNIT_PARTS_NONE;
     const int                                 status =
-        d_arg_internal_unit_split(_validation,
-                                  units->options,
-                                  &parts);
+        d_internal_unit_split(_validation,
+                              units->options,
+                              &parts);
 
     // stopped, or a number without a unit
     if ( (status != D_ARG_OK) ||
@@ -915,27 +915,27 @@ d_arg_internal_units_validate(
     {
         return (status != D_ARG_OK)
                ? status
-               : d_arg_internal_unit_plain(units->type,
-                                           _validation,
-                                           parts.number);
+               : d_internal_unit_plain(units->type,
+                                       _validation,
+                                       parts.number);
     }
 
     const struct dj_arg_internal_unit* const unit =
-        d_arg_internal_units_find(units,
-                                  &parts);
+        d_internal_units_find(units,
+                              &parts);
 
     // a unit the map does not hold
     if (!unit)
     {
-        return d_arg_internal_units_unknown(units,
-                                            &parts,
-                                            _validation);
+        return d_internal_units_unknown(units,
+                                        &parts,
+                                        _validation);
     }
 
-    return d_arg_internal_unit_apply(units->type,
-                                     _validation,
-                                     &parts,
-                                     &unit->factor);
+    return d_internal_unit_apply(units->type,
+                                 _validation,
+                                 &parts,
+                                 &unit->factor);
 }
 
 /**
@@ -950,7 +950,7 @@ d_arg_internal_units_validate(
  */
 D_STATIC
 int
-d_arg_internal_units_describe(
+d_internal_units_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -981,7 +981,7 @@ d_arg_internal_units_describe(
  */
 D_STATIC
 void
-d_arg_internal_units_release(
+d_internal_units_release(
     void* _context
 )
 {
@@ -1005,7 +1005,7 @@ d_arg_internal_units_release(
  * @brief Copies a units record, as its validator's copy function.
  *
  * @param[in] _context  the record; NULL for none.
- * @return the copy, which d_arg_internal_units_release frees; NULL for no
+ * @return the copy, which d_internal_units_release frees; NULL for no
  *         record, or, with nothing kept, when an allocation is refused.
  *
  * The validator's copy function: the record, its units and its text copied
@@ -1014,7 +1014,7 @@ d_arg_internal_units_release(
  */
 D_STATIC
 void*
-d_arg_internal_units_copy(
+d_internal_units_copy(
     const void* _context
 )
 {
@@ -1073,7 +1073,7 @@ d_arg_internal_units_copy(
  */
 D_STATIC
 bool
-d_arg_internal_units_given(
+d_internal_units_given(
     const struct dj_arg_mapping* _units,
     size_t                       _count
 )
@@ -1113,7 +1113,7 @@ d_arg_internal_units_given(
  */
 D_STATIC
 bool
-d_arg_internal_units_text(
+d_internal_units_text(
     struct dj_arg_internal_units* _units,
     const struct dj_arg_mapping*  _mapping,
     const char*                   _unit_name
@@ -1166,7 +1166,7 @@ d_arg_internal_units_text(
  */
 D_STATIC
 int
-d_arg_internal_units_factors(
+d_internal_units_factors(
     struct dj_arg_internal_units* _units,
     const struct dj_arg_mapping*  _mapping
 )
@@ -1217,7 +1217,7 @@ d_arg_internal_units_factors(
  */
 D_STATIC
 int
-d_arg_internal_units_order(
+d_internal_units_order(
     const struct dj_arg_internal_units* _units,
     struct dj_arg_internal_slice        _a,
     struct dj_arg_internal_slice        _b
@@ -1249,7 +1249,7 @@ d_arg_internal_units_order(
  */
 D_STATIC
 void
-d_arg_internal_units_sort(
+d_internal_units_sort(
     struct dj_arg_internal_units* _units
 )
 {
@@ -1261,9 +1261,9 @@ d_arg_internal_units_sort(
 
         // the greater names move up
         while ( (place > 0u)                                         &&
-                (d_arg_internal_units_order(_units,
-                                            _units->units[place - 1u].name,
-                                            unit.name) > 0) )
+                (d_internal_units_order(_units,
+                                        _units->units[place - 1u].name,
+                                        unit.name) > 0) )
         {
             _units->units[place] = _units->units[place - 1u];
             --place;
@@ -1286,7 +1286,7 @@ d_arg_internal_units_sort(
  */
 D_STATIC
 void
-d_arg_internal_units_unique(
+d_internal_units_unique(
     struct dj_arg_internal_units* _units
 )
 {
@@ -1296,9 +1296,9 @@ d_arg_internal_units_unique(
     for (size_t index = 1u; index < _units->count; ++index)
     {
         // a new name
-        if (d_arg_internal_units_order(_units,
-                                       _units->units[kept - 1u].name,
-                                       _units->units[index].name) != 0)
+        if (d_internal_units_order(_units,
+                                   _units->units[kept - 1u].name,
+                                   _units->units[index].name) != 0)
         {
             _units->units[kept] = _units->units[index];
             ++kept;
@@ -1327,7 +1327,7 @@ d_arg_internal_units_unique(
  */
 D_STATIC
 int
-d_arg_internal_units_make(
+d_internal_units_make(
     const struct dj_arg_type*      _type,
     const struct dj_arg_mapping*   _mapping,
     size_t                         _count,
@@ -1352,23 +1352,23 @@ d_arg_internal_units_make(
                                              sizeof(*units->units));
 
     const int status = ( (units->units != NULL) &&
-                         (d_arg_internal_units_text(units,
-                                                    _mapping,
-                                                    _unit_name)) )
-                       ? d_arg_internal_units_factors(units,
-                                                      _mapping)
+                         (d_internal_units_text(units,
+                                                _mapping,
+                                                _unit_name)) )
+                       ? d_internal_units_factors(units,
+                                                  _mapping)
                        : D_ARG_ERROR_OUT_OF_MEMORY;
 
     // a failure keeps nothing
     if (status != D_ARG_OK)
     {
-        d_arg_internal_units_release(units);
+        d_internal_units_release(units);
 
         return status;
     }
 
-    d_arg_internal_units_sort(units);
-    d_arg_internal_units_unique(units);
+    d_internal_units_sort(units);
+    d_internal_units_unique(units);
     *_out = units;
 
     return D_ARG_OK;
@@ -1385,7 +1385,7 @@ d_arg_internal_units_make(
  */
 D_STATIC
 bool
-d_arg_internal_units_letters(
+d_internal_units_letters(
     struct dj_pack_text _name
 )
 {
@@ -1413,7 +1413,7 @@ d_arg_internal_units_letters(
  */
 D_STATIC
 bool
-d_arg_internal_units_seen(
+d_internal_units_seen(
     const struct dj_arg_internal_units* _units,
     size_t                              _index
 )
@@ -1422,9 +1422,9 @@ d_arg_internal_units_seen(
     for (size_t earlier = 0u; earlier < _index; ++earlier)
     {
         // the same name
-        if (d_arg_internal_units_order(_units,
-                                       _units->units[earlier].name,
-                                       _units->units[_index].name) == 0)
+        if (d_internal_units_order(_units,
+                                   _units->units[earlier].name,
+                                   _units->units[_index].name) == 0)
         {
             return true;
         }
@@ -1448,7 +1448,7 @@ d_arg_internal_units_seen(
  */
 D_STATIC
 int
-d_arg_internal_units_lower(
+d_internal_units_lower(
     struct dj_arg_internal_units* _units,
     struct dj_arg_buffer*         _reason
 )
@@ -1466,8 +1466,8 @@ d_arg_internal_units_lower(
         }
 
         // a lowercase name met before
-        if (d_arg_internal_units_seen(_units,
-                                      index))
+        if (d_internal_units_seen(_units,
+                                  index))
         {
             (void)d_arg_buffer_append_cstr(_reason,
                                            "Several matching lowercase unit "
@@ -1481,7 +1481,7 @@ d_arg_internal_units_lower(
         }
     }
 
-    d_arg_internal_units_sort(_units);
+    d_internal_units_sort(_units);
 
     return D_ARG_OK;
 }
@@ -1500,7 +1500,7 @@ d_arg_internal_units_lower(
  */
 D_STATIC
 int
-d_arg_internal_units_check(
+d_internal_units_check(
     struct dj_arg_internal_units* _units,
     struct dj_arg_buffer*         _reason
 )
@@ -1514,7 +1514,7 @@ d_arg_internal_units_check(
 
         // empty, or more than letters
         if ( (name.length == 0u) ||
-             (!d_arg_internal_units_letters(name)) )
+             (!d_internal_units_letters(name)) )
         {
             (void)d_arg_buffer_append_cstr(_reason,
                                            (name.length == 0u)
@@ -1527,8 +1527,8 @@ d_arg_internal_units_check(
     }
 
     return ((_units->options & D_ARG_UNIT_CASE_INSENSITIVE) != 0u)
-           ? d_arg_internal_units_lower(_units,
-                                        _reason)
+           ? d_internal_units_lower(_units,
+                                    _reason)
            : D_ARG_OK;
 }
 
@@ -1548,13 +1548,13 @@ d_arg_internal_units_check(
  */
 D_STATIC
 struct dj_arg_validator
-d_arg_internal_units_validator(
+d_internal_units_validator(
     struct dj_arg_internal_units* _units
 )
 {
     struct dj_arg_buffer reason = D_ARG_BUFFER_INIT;
-    int                  status = d_arg_internal_units_check(_units,
-                                                             &reason);
+    int                  status = d_internal_units_check(_units,
+                                                         &reason);
 
     // a reason that could not be kept is a refused allocation
     if ( (status != D_ARG_OK) &&
@@ -1572,30 +1572,30 @@ d_arg_internal_units_validator(
                 (status == D_ARG_ERROR_VALIDATION) ? reason.data : NULL);
 
         d_arg_buffer_release(&reason);
-        d_arg_internal_units_release(_units);
+        d_internal_units_release(_units);
 
         return failed;
     }
 
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_arg_internal_units_validate,
+        d_arg_validator_custom(d_internal_units_validate,
                                _units,
                                NULL);
 
     d_arg_buffer_release(&reason);
-    validator.describe  = d_arg_internal_units_describe;
+    validator.describe  = d_internal_units_describe;
     validator.parameter = _units->type;
     validator.flags    |= D_ARG_VALIDATOR_NUMBER;
     d_arg_validator_own_context(&validator,
-                                d_arg_internal_units_copy,
-                                d_arg_internal_units_release);
+                                d_internal_units_copy,
+                                d_internal_units_release);
 
     return validator;
 }
 
 /*
 d_arg_validator_as_number_with_unit
-  The units read into a record, which d_arg_internal_units_validator checks
+  The units read into a record, which d_internal_units_validator checks
 as CLI11 checks its map and makes the validator over.
 */
 struct dj_arg_validator
@@ -1614,8 +1614,8 @@ d_arg_validator_as_number_with_unit(
          ( (!_units) &&
            (_count > 0u) )                            ||
          ( (_units != NULL) &&
-           (!d_arg_internal_units_given(_units,
-                                        _count)) ) )
+           (!d_internal_units_given(_units,
+                                    _count)) ) )
     {
         return d_arg_internal_validator_failed(D_ARG_ERROR_BAD_ARGUMENT,
                                                NULL);
@@ -1623,12 +1623,12 @@ d_arg_validator_as_number_with_unit(
 
     struct dj_arg_internal_units* units  = NULL;
     const int                     status =
-        d_arg_internal_units_make(_number,
-                                  _units,
-                                  _count,
-                                  (_name != NULL) ? _name
-                                                  : DEFAULT_UNIT_NAME,
-                                  &units);
+        d_internal_units_make(_number,
+                              _units,
+                              _count,
+                              (_name != NULL) ? _name
+                                              : dj_internal_default_unit_name,
+                              &units);
 
     // a record that could not be made fails the validator
     if (status != D_ARG_OK)
@@ -1639,7 +1639,7 @@ d_arg_validator_as_number_with_unit(
 
     units->options = _options;
 
-    return d_arg_internal_units_validator(units);
+    return d_internal_units_validator(units);
 }
 
 
@@ -1662,19 +1662,18 @@ d_arg_validator_as_number_with_unit(
  */
 D_STATIC
 bool
-d_arg_internal_size_factor(
+d_internal_size_factor(
     struct dj_pack_text            _unit,
     bool                           _kb_is_1000,
     struct dj_arg_internal_number* _factor
 )
 {
-    const char* const         prefix = (_unit.length > 0u)
-                                       ? (const char*)memchr(
-                                             SIZE_PREFIXES,
-                                             d_arg_internal_to_lower(
-                                                 _unit.data[0]),
-                                             sizeof(SIZE_PREFIXES) - 1u)
-                                       : NULL;
+    const char* const         prefix =
+        (_unit.length > 0u)
+        ? (const char*)memchr(dj_internal_size_prefixes,
+                              d_arg_internal_to_lower(_unit.data[0]),
+                              sizeof(dj_internal_size_prefixes) - 1u)
+        : NULL;
     const struct dj_pack_text after  = (prefix != NULL)
                                      ? d_arg_internal_span(_unit.data + 1,
                                                            _unit.length - 1u)
@@ -1711,7 +1710,7 @@ d_arg_internal_size_factor(
                            : 1000u;
 
     // the prefix's power of the base
-    for (const char* step = SIZE_PREFIXES; step <= prefix; ++step)
+    for (const char* step = dj_internal_size_prefixes; step <= prefix; ++step)
     {
         _factor->u *= base;
     }
@@ -1735,7 +1734,7 @@ d_arg_internal_size_factor(
  */
 D_STATIC
 int
-d_arg_internal_size_validate(
+d_internal_size_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1745,9 +1744,9 @@ d_arg_internal_size_validate(
     struct dj_arg_internal_unit_parts parts  = UNIT_PARTS_NONE;
     struct dj_arg_internal_number     factor = D_INTERNAL_ARG_NUMBER_INIT;
     const int                         status =
-        d_arg_internal_unit_split(_validation,
-                                  D_ARG_UNIT_DEFAULT,
-                                  &parts);
+        d_internal_unit_split(_validation,
+                              D_ARG_UNIT_DEFAULT,
+                              &parts);
 
     // stopped, or a number without a unit
     if ( (status != D_ARG_OK) ||
@@ -1755,28 +1754,28 @@ d_arg_internal_size_validate(
     {
         return (status != D_ARG_OK)
                ? status
-               : d_arg_internal_unit_plain(type,
-                                           _validation,
-                                           parts.number);
+               : d_internal_unit_plain(type,
+                                       _validation,
+                                       parts.number);
     }
 
     // a unit AsSizeValue's map does not hold
-    if (!d_arg_internal_size_factor(parts.unit,
-                                    (_validator->low.integer != 0L),
-                                    &factor))
+    if (!d_internal_size_factor(parts.unit,
+                                (_validator->low.integer != 0L),
+                                &factor))
     {
-        d_arg_internal_unit_unknown(&parts,
-                                    &_validation->message);
+        d_internal_unit_unknown(&parts,
+                                &_validation->message);
         (void)d_arg_buffer_append_cstr(&_validation->message,
-                                       SIZE_UNITS);
+                                       dj_internal_size_units);
 
-        return d_arg_internal_unit_thrown(&_validation->message);
+        return d_internal_unit_thrown(&_validation->message);
     }
 
-    return d_arg_internal_unit_apply(type,
-                                     _validation,
-                                     &parts,
-                                     &factor);
+    return d_internal_unit_apply(type,
+                                 _validation,
+                                 &parts,
+                                 &factor);
 }
 
 /**
@@ -1792,14 +1791,15 @@ d_arg_internal_size_validate(
  */
 D_STATIC
 int
-d_arg_internal_size_describe(
+d_internal_size_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
 {
-    return d_arg_buffer_append_cstr(
-               _out,
-               SIZE_DESCRIPTIONS[(_validator->low.integer != 0L) ? 1 : 0]);
+    const size_t which = (_validator->low.integer != 0L) ? 1u : 0u;
+
+    return d_arg_buffer_append_cstr(_out,
+                                    dj_internal_size_descriptions[which]);
 }
 
 /*
@@ -1814,11 +1814,11 @@ d_arg_validator_as_size_value(
 )
 {
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_arg_internal_size_validate,
+        d_arg_validator_custom(d_internal_size_validate,
                                NULL,
                                NULL);
 
-    validator.describe    = d_arg_internal_size_describe;
+    validator.describe    = d_internal_size_describe;
     validator.parameter   = d_arg_type_builtin(D_ARG_BUILTIN_UINT64);
     validator.low.integer = (_kb_is_1000) ? 1L : 0L;
     validator.flags      |= D_ARG_VALIDATOR_NUMBER;

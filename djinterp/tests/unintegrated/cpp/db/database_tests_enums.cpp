@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -22,7 +22,7 @@ namespace testing
 {
     /*
     tests_database_type_enum
-      Verifies database_type's fixed underlying type, its exact enumerator
+      Verifies DDatabaseType's fixed underlying type, its exact enumerator
       values, and that distinct vendors compare unequal.
       Tests the following:
       - underlying type is re_std::uint16_t
@@ -31,48 +31,48 @@ namespace testing
     */
     bool tests_database_type_enum()
     {
-        D_DB_CHECK((std::is_same<std::underlying_type_t<database_type>,
+        D_DB_CHECK((std::is_same<std::underlying_type_t<DDatabaseType>,
                                  re_std::uint16_t>::value));
 
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::unknown)    == 0x00);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::mariadb)    == 0x01);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::mysql)      == 0x02);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::postgresql) == 0x03);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::sqlite)     == 0x04);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::mongodb)    == 0x05);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::redis)      == 0x06);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::arangodb)   == 0x07);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::oracle)     == 0x08);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::mssql)      == 0x09);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::db2)        == 0x0A);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::firebase)   == 0x0B);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::cassandra)  == 0x0C);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::couchdb)    == 0x0D);
-        D_DB_CHECK(static_cast<re_std::uint16_t>(database_type::neo4j)      == 0x0E);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::unknown)    == 0x00);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::mariadb)    == 0x01);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::mysql)      == 0x02);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::postgresql) == 0x03);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::sqlite)     == 0x04);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::mongodb)    == 0x05);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::redis)      == 0x06);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::arangodb)   == 0x07);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::oracle)     == 0x08);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::mssql)      == 0x09);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::db2)        == 0x0A);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::firebase)   == 0x0B);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::cassandra)  == 0x0C);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::couchdb)    == 0x0D);
+        D_DB_CHECK(static_cast<re_std::uint16_t>(DDatabaseType::neo4j)      == 0x0E);
 
-        D_DB_CHECK(database_type::mysql != database_type::mariadb);
-        D_DB_CHECK(database_type::unknown != database_type::sqlite);
+        D_DB_CHECK(DDatabaseType::mysql != DDatabaseType::mariadb);
+        D_DB_CHECK(DDatabaseType::unknown != DDatabaseType::sqlite);
 
         return true;
     }
 
     /*
     tests_isolation_level_enum
-      Verifies the isolation_level enumerators are present and distinct.
+      Verifies the DIsolationLevel enumerators are present and distinct.
       Tests the following:
       - all five levels are mutually distinct
       - default_level is separable from the four SQL-standard levels
     */
     bool tests_isolation_level_enum()
     {
-        D_DB_CHECK(isolation_level::read_uncommitted != isolation_level::read_committed);
-        D_DB_CHECK(isolation_level::read_committed   != isolation_level::repeatable_read);
-        D_DB_CHECK(isolation_level::repeatable_read  != isolation_level::serializable);
-        D_DB_CHECK(isolation_level::serializable     != isolation_level::default_level);
-        D_DB_CHECK(isolation_level::read_uncommitted != isolation_level::default_level);
+        D_DB_CHECK(DIsolationLevel::read_uncommitted != DIsolationLevel::read_committed);
+        D_DB_CHECK(DIsolationLevel::read_committed   != DIsolationLevel::repeatable_read);
+        D_DB_CHECK(DIsolationLevel::repeatable_read  != DIsolationLevel::serializable);
+        D_DB_CHECK(DIsolationLevel::serializable     != DIsolationLevel::default_level);
+        D_DB_CHECK(DIsolationLevel::read_uncommitted != DIsolationLevel::default_level);
 
-        isolation_level level = isolation_level::serializable;
-        D_DB_CHECK(level == isolation_level::serializable);
+        DIsolationLevel level = DIsolationLevel::serializable;
+        D_DB_CHECK(level == DIsolationLevel::serializable);
 
         return true;
     }
@@ -97,22 +97,22 @@ namespace testing
 
     /*
     tests_field_type_enum
-      Verifies the field_type enumerators are present and distinct.
+      Verifies the DFieldType enumerators are present and distinct.
       Tests the following:
       - the numeric, temporal, and structured field kinds differ
       - null and custom bracket the enumeration and are distinct
     */
     bool tests_field_type_enum()
     {
-        D_DB_CHECK(field_type::null           != field_type::boolean);
-        D_DB_CHECK(field_type::integer        != field_type::big_integer);
-        D_DB_CHECK(field_type::floating_point != field_type::decimal);
-        D_DB_CHECK(field_type::string         != field_type::binary);
-        D_DB_CHECK(field_type::date           != field_type::time);
-        D_DB_CHECK(field_type::datetime       != field_type::timestamp);
-        D_DB_CHECK(field_type::json           != field_type::xml);
-        D_DB_CHECK(field_type::uuid           != field_type::array);
-        D_DB_CHECK(field_type::null           != field_type::custom);
+        D_DB_CHECK(DFieldType::null           != DFieldType::boolean);
+        D_DB_CHECK(DFieldType::integer        != DFieldType::big_integer);
+        D_DB_CHECK(DFieldType::floating_point != DFieldType::decimal);
+        D_DB_CHECK(DFieldType::string         != DFieldType::binary);
+        D_DB_CHECK(DFieldType::date           != DFieldType::time);
+        D_DB_CHECK(DFieldType::datetime       != DFieldType::timestamp);
+        D_DB_CHECK(DFieldType::json           != DFieldType::xml);
+        D_DB_CHECK(DFieldType::uuid           != DFieldType::array);
+        D_DB_CHECK(DFieldType::null           != DFieldType::custom);
 
         return true;
     }
@@ -143,7 +143,7 @@ namespace testing
     */
     bool tests_value_variant()
     {
-        value v;
+        DValue v;
         D_DB_CHECK(v.index() == 0);
         D_DB_CHECK(std::holds_alternative<std::monostate>(v));
 
@@ -183,14 +183,14 @@ namespace testing
 
     /*
     tests_type_aliases
-      Exercises the parameter_map, row, and result_rows aliases.
+      Exercises the DParameterMap, row, and DResultRows aliases.
       Tests the following:
-      - parameter_map and row are string-keyed value maps that insert/lookup
-      - result_rows is a growable vector of rows preserving contents
+      - DParameterMap and row are string-keyed value maps that insert/lookup
+      - DResultRows is a growable vector of rows preserving contents
     */
     bool tests_type_aliases()
     {
-        parameter_map params;
+        DParameterMap params;
         params["id"]   = static_cast<re_std::int32_t>(42);
         params["name"] = std::string("widget");
 
@@ -198,14 +198,14 @@ namespace testing
         D_DB_CHECK(std::get<re_std::int32_t>(params.at("id")) == 42);
         D_DB_CHECK(std::get<std::string>(params.at("name")) == "widget");
 
-        row r;
+        DRow r;
         r["flag"] = true;
         D_DB_CHECK(std::get<bool>(r.at("flag")) == true);
         D_DB_CHECK(r.count("missing") == 0);
 
-        result_rows rows;
+        DResultRows rows;
         rows.push_back(r);
-        rows.push_back(row{});
+        rows.push_back(DRow{});
         D_DB_CHECK(rows.size() == 2);
         D_DB_CHECK(std::get<bool>(rows[0].at("flag")) == true);
         D_DB_CHECK(rows[1].empty());

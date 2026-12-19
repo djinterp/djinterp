@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -91,7 +91,7 @@ TABLE OF CONTENTS
                                      // d_math_tan_dbl
 #include "../elementary.h"           // d_internal_math_sin_cos_of_ldbl,
                                      // *_atan_reduced
-#include "../../core/float_order.h"  // d_internal_math_pow2_ldbl
+#include "../../core/float_order.h"  // d_internal_math_pow2_ldbl, _negative_*
 #include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
 
 
@@ -384,29 +384,6 @@ d_math_atan_f(
 // infinite x +-pi/4, or +-3pi/4 for -inf; a finite y against an infinite x
 // +-0, or +-pi for -inf. NaN in either gives NaN. atan2 is the C library's.
 
-// d_internal_math_negative_f
-//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
-// GCC and Clang read it with copysign, a builtin either evaluates in a
-// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
-// constant expression.
-D_CONSTEXPR_CPP14_INLINE bool
-d_internal_math_negative_f(
-    float _x
-)
-{
-    if (_x != (float)0)
-    {
-        return (_x < (float)0);
-    }
-
-#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
-      defined(D_ENV_COMPILER_CLANG) )
-    return (__builtin_copysignf((float)1, _x) < (float)0);
-#else
-    return (((float)1 / _x) < (float)0);
-#endif
-}
-
 // d_internal_math_turns_f
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
@@ -616,29 +593,6 @@ d_math_atan_dbl(
 // infinite y against a finite x, gives +-pi/2; an infinite y against an
 // infinite x +-pi/4, or +-3pi/4 for -inf; a finite y against an infinite x
 // +-0, or +-pi for -inf. NaN in either gives NaN. atan2 is the C library's.
-
-// d_internal_math_negative_dbl
-//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
-// GCC and Clang read it with copysign, a builtin either evaluates in a
-// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
-// constant expression.
-D_CONSTEXPR_CPP14_INLINE bool
-d_internal_math_negative_dbl(
-    double _x
-)
-{
-    if (_x != (double)0)
-    {
-        return (_x < (double)0);
-    }
-
-#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
-      defined(D_ENV_COMPILER_CLANG) )
-    return (__builtin_copysign((double)1, _x) < (double)0);
-#else
-    return (((double)1 / _x) < (double)0);
-#endif
-}
 
 // d_internal_math_turns_dbl
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
@@ -909,29 +863,6 @@ d_math_atan_ldbl(
 // infinite y against a finite x, gives +-pi/2; an infinite y against an
 // infinite x +-pi/4, or +-3pi/4 for -inf; a finite y against an infinite x
 // +-0, or +-pi for -inf. NaN in either gives NaN. atan2 is the C library's.
-
-// d_internal_math_negative_ldbl
-//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
-// GCC and Clang read it with copysign, a builtin either evaluates in a
-// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
-// constant expression.
-D_CONSTEXPR_CPP14_INLINE bool
-d_internal_math_negative_ldbl(
-    long double _x
-)
-{
-    if (_x != (long double)0)
-    {
-        return (_x < (long double)0);
-    }
-
-#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
-      defined(D_ENV_COMPILER_CLANG) )
-    return (__builtin_copysignl((long double)1, _x) < (long double)0);
-#else
-    return (((long double)1 / _x) < (long double)0);
-#endif
-}
 
 // d_internal_math_turns_ldbl
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once

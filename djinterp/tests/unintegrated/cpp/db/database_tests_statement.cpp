@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_statement.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -31,7 +31,7 @@ namespace testing
     {
         stmt_probe probe;
         stmt_idx mock(&probe);
-        statement<stmt_idx>& st = mock;
+        DStatement<stmt_idx>& st = mock;
 
         D_DB_OK(st.bind_null(0));
         D_DB_CHECK(probe.last_method == "null");
@@ -83,7 +83,7 @@ namespace testing
     {
         stmt_probe probe;
         stmt_name mock(&probe);
-        statement<stmt_name>& st = mock;
+        DStatement<stmt_name>& st = mock;
 
         D_DB_OK(st.bind_null(std::string("n0")));
         D_DB_CHECK(probe.last_method == "null");
@@ -134,9 +134,9 @@ namespace testing
     */
     bool tests_statement_bind_by_name_sfinae()
     {
-        static_assert(stmt_has_name_bind<statement<stmt_name>>::value,
+        static_assert(stmt_has_name_bind<DStatement<stmt_name>>::value,
                       "by-name binds must be enabled for stmt_name");
-        static_assert(!stmt_has_name_bind<statement<stmt_idx>>::value,
+        static_assert(!stmt_has_name_bind<DStatement<stmt_idx>>::value,
                       "by-name binds must be disabled for stmt_idx");
 
         return true;
@@ -154,7 +154,7 @@ namespace testing
     {
         stmt_probe probe;
         stmt_idx mock(&probe);
-        statement<stmt_idx>& st = mock;
+        DStatement<stmt_idx>& st = mock;
 
         D_DB_CHECK(st.execute_query() == k_stmt_query_val);
         D_DB_CHECK(st.execute_update() == k_stmt_update_val);
@@ -178,7 +178,7 @@ namespace testing
     {
         stmt_probe probe;
         stmt_idx mock(&probe);
-        statement<stmt_idx>& st = mock;
+        DStatement<stmt_idx>& st = mock;
 
         D_DB_CHECK(st.parameter_count() == k_stmt_param_count);
 
@@ -203,15 +203,15 @@ namespace testing
     */
     bool tests_statement_move()
     {
-        static_assert(!std::is_copy_constructible<statement<stmt_idx>>::value,
+        static_assert(!std::is_copy_constructible<DStatement<stmt_idx>>::value,
                       "statement must be non-copyable");
-        static_assert(!std::is_copy_assignable<statement<stmt_idx>>::value,
+        static_assert(!std::is_copy_assignable<DStatement<stmt_idx>>::value,
                       "statement must be non-copy-assignable");
 
         stmt_probe probe;
         stmt_idx a(&probe);
         stmt_idx b(std::move(a));
-        statement<stmt_idx>& sb = b;
+        DStatement<stmt_idx>& sb = b;
         D_DB_OK(sb.execute());
         D_DB_CHECK(probe.execute_calls == 1);
 
@@ -220,7 +220,7 @@ namespace testing
         stmt_idx a2(&probe1);
         stmt_idx b2(&probe2);
         b2 = std::move(a2);
-        statement<stmt_idx>& sb2 = b2;
+        DStatement<stmt_idx>& sb2 = b2;
         sb2.reset();
         D_DB_CHECK(probe1.reset_calls == 1);
         D_DB_CHECK(probe2.reset_calls == 0);

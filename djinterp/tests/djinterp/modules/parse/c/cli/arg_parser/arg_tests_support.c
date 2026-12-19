@@ -75,7 +75,7 @@ union dj_tests_arg_variable
  * Turns the parser's suggestions off, so that its messages are CLI11's.
  */
 static void
-d_tests_arg_quiet(
+d_internal_quiet(
     struct dj_arg_parser* _parser
 )
 {
@@ -95,7 +95,7 @@ d_tests_arg_quiet(
  * Nothing to turn off: a build without suggestions has CLI11's messages.
  */
 static void
-d_tests_arg_quiet(
+d_internal_quiet(
     struct dj_arg_parser* _parser
 )
 {
@@ -116,7 +116,7 @@ d_tests_arg_quiet(
  * subcommands it parsed, and its options in the order met.
  */
 static void
-d_tests_arg_report_command(
+d_internal_report_command(
     struct dj_tests_arg_run*                 _run,
     const struct dj_tests_arg_command_watch* _watch
 )
@@ -183,7 +183,7 @@ d_tests_arg_report_command(
  * given, escaped.
  */
 static void
-d_tests_arg_report_option(
+d_internal_report_option(
     struct dj_tests_arg_run*                _run,
     const struct dj_tests_arg_option_watch* _watch
 )
@@ -225,7 +225,7 @@ d_tests_arg_report_option(
  * empty line and a line's trailing spaces can be seen.
  */
 static void
-d_tests_arg_show(
+d_internal_show(
     const char*         _heading,
     struct dj_pack_text _text
 )
@@ -287,7 +287,7 @@ d_tests_arg_begin(
     d_arg_buffer_init(&_run->transcript);
     d_arg_buffer_init(&_run->out);
     d_arg_buffer_init(&_run->err);
-    d_tests_arg_quiet(&_run->parser);
+    d_internal_quiet(&_run->parser);
     d_arg_parser_set_output(&_run->parser,
                             d_arg_buffer_sink(&_run->out),
                             d_arg_buffer_sink(&_run->err));
@@ -732,7 +732,7 @@ d_tests_arg_parse(
  * @return how many words it holds.
  */
 static size_t
-d_tests_arg_word_count(
+d_internal_word_count(
     const char* _words
 )
 {
@@ -753,11 +753,11 @@ d_tests_arg_word_count(
  *
  * @param[out]    _words  receives a pointer to each word.
  * @param[in,out] _text   the text, its spaces overwritten.
- * @param[in]     _count  how many words it holds, as d_tests_arg_word_count
+ * @param[in]     _count  how many words it holds, as d_internal_word_count
  *                        counts them.
  */
 static void
-d_tests_arg_split(
+d_internal_split(
     char** _words,
     char*  _text,
     size_t _count
@@ -803,7 +803,7 @@ d_tests_arg_argv(
     const size_t named   = (_program != NULL) ? 1u : 0u;
     const size_t program = (_program != NULL) ? (strlen(_program) + 1u) : 0u;
     const size_t text    = strlen(_words) + 1u;
-    const size_t count   = named + d_tests_arg_word_count(_words);
+    const size_t count   = named + d_internal_word_count(_words);
     const size_t bytes   = ((count + 1u) * sizeof(char*)) + program + text;
     char** const argv    = (count <= (size_t)D_TESTS_ARG_ARGS_MAX)
                            ? d_tests_arg_keep(_run,
@@ -833,9 +833,9 @@ d_tests_arg_argv(
     memcpy(storage + program,
            _words,
            text);
-    d_tests_arg_split(argv + named,
-                      storage + program,
-                      count - named);
+    d_internal_split(argv + named,
+                     storage + program,
+                     count - named);
     argv[count] = NULL;
     *_argc      = (int)count;
 
@@ -909,15 +909,15 @@ d_tests_arg_report(
     // each command
     for (size_t index = 0u; index < _run->command_count; ++index)
     {
-        d_tests_arg_report_command(_run,
-                                   &_run->commands[index]);
+        d_internal_report_command(_run,
+                                  &_run->commands[index]);
     }
 
     // each option
     for (size_t index = 0u; index < _run->option_count; ++index)
     {
-        d_tests_arg_report_option(_run,
-                                  &_run->options[index]);
+        d_internal_report_option(_run,
+                                 &_run->options[index]);
     }
 
     return;
@@ -988,7 +988,7 @@ d_tests_arg_expect(
  * @return the count, at most D_TESTS_ARG_CASE_ARGS.
  */
 static size_t
-d_tests_arg_case_count(
+d_internal_case_count(
     const struct dj_tests_arg_case* _case
 )
 {
@@ -1013,7 +1013,7 @@ d_tests_arg_case_count(
  * @param[in]     _count  how many arguments it gives.
  */
 static void
-d_tests_arg_case_line(
+d_internal_case_line(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case,
     size_t                          _count
@@ -1047,7 +1047,7 @@ d_tests_arg_case_line(
  * @return whether each was set or removed.
  */
 static bool
-d_tests_arg_case_variables(
+d_internal_case_variables(
     const struct dj_tests_arg_env_var* _variables,
     bool                               _set
 )
@@ -1081,7 +1081,7 @@ d_tests_arg_case_variables(
  *         files.
  */
 static bool
-d_tests_arg_case_files(
+d_internal_case_files(
     struct dj_tests_arg_files*      _scratch,
     const struct dj_tests_arg_file* _files
 )
@@ -1123,17 +1123,17 @@ d_tests_arg_case_files(
  * them.
  */
 static bool
-d_tests_arg_case_run(
+d_internal_case_run(
     struct dj_arg_buffer*           _out,
     const struct dj_tests_arg_case* _case
 )
 {
     struct dj_tests_arg_files    scratch = { 0 };
-    const bool                   made    = d_tests_arg_case_files(&scratch,
-                                                                  _case->files);
+    const bool                   made    = d_internal_case_files(&scratch,
+                                                                 _case->files);
     struct dj_tests_arg_run      run     = { 0 };
     struct dj_arg_command* const app     = d_tests_arg_begin(&run);
-    const size_t                 count   = d_tests_arg_case_count(_case);
+    const size_t                 count   = d_internal_case_count(_case);
 
     // the definitions, on a root that was made
     if (app != NULL)
@@ -1142,19 +1142,19 @@ d_tests_arg_case_run(
                       app);
     }
 
-    d_tests_arg_case_line(_out,
-                          _case,
-                          count);
+    d_internal_case_line(_out,
+                         _case,
+                         count);
 
-    const bool set = d_tests_arg_case_variables(_case->variables,
-                                                true);
+    const bool set = d_internal_case_variables(_case->variables,
+                                               true);
 
     (void)d_tests_arg_parse(&run,
                             _case->args,
                             count);
 
-    const bool unset = d_tests_arg_case_variables(_case->variables,
-                                                  false);
+    const bool unset = d_internal_case_variables(_case->variables,
+                                                 false);
     const bool held  = ( (made)         &&
                          (set)          &&
                          (unset)        &&
@@ -1204,8 +1204,8 @@ d_tests_arg_cases(
     // each case, on a run of its own
     for (size_t index = 0u; index < _count; ++index)
     {
-        ran = ( (d_tests_arg_case_run(&written,
-                                      &_cases[index])) &&
+        ran = ( (d_internal_case_run(&written,
+                                     &_cases[index])) &&
                 (ran) );
     }
 
@@ -1232,7 +1232,7 @@ d_tests_arg_cases(
  *         storage kept.
  */
 static bool
-d_tests_arg_step_run(
+d_internal_step_run(
     struct dj_arg_buffer*  _out,
     dj_tests_arg_define_fn _step,
     size_t                 _index
@@ -1294,9 +1294,9 @@ d_tests_arg_steps(
     // each case, on a run of its own
     for (size_t index = 0u; index < _count; ++index)
     {
-        ran = ( (d_tests_arg_step_run(&written,
-                                      _steps[index],
-                                      index)) &&
+        ran = ( (d_internal_step_run(&written,
+                                     _steps[index],
+                                     index)) &&
                 (ran) );
     }
 
@@ -1413,10 +1413,10 @@ d_tests_arg_same(
     {
         printf("    %s differs\n",
                (_what != NULL) ? _what : "text");
-        d_tests_arg_show("expected:",
-                         d_pack_text_from_cstr(expected));
-        d_tests_arg_show("written:",
-                         _got);
+        d_internal_show("expected:",
+                        d_pack_text_from_cstr(expected));
+        d_internal_show("written:",
+                        _got);
     }
 
     return same;
@@ -1432,7 +1432,7 @@ d_tests_arg_same(
  * @param[in]     _backslash  whether a backslash is doubled.
  */
 static void
-d_tests_arg_write_escaped(
+d_internal_write_escaped(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _backslash
@@ -1488,9 +1488,9 @@ d_tests_arg_render(
     struct dj_pack_text   _text
 )
 {
-    d_tests_arg_write_escaped(_out,
-                              _text,
-                              false);
+    d_internal_write_escaped(_out,
+                             _text,
+                             false);
 
     return;
 }
@@ -1506,9 +1506,9 @@ d_tests_arg_escape(
     struct dj_pack_text   _text
 )
 {
-    d_tests_arg_write_escaped(_out,
-                              _text,
-                              true);
+    d_internal_write_escaped(_out,
+                             _text,
+                             true);
 
     return;
 }
@@ -1530,7 +1530,7 @@ d_tests_arg_escape(
  * wrote before it stopped with an error.
  */
 static void
-d_tests_arg_validation_line(
+d_internal_validation_line(
     const struct dj_arg_validator* _validator,
     const char*                    _input,
     struct dj_arg_buffer*          _out
@@ -1599,9 +1599,9 @@ d_tests_arg_transcribe(
     // a line for each value
     for (size_t index = 0u; index < _count; ++index)
     {
-        d_tests_arg_validation_line(_validator,
-                                    _inputs[index],
-                                    _out);
+        d_internal_validation_line(_validator,
+                                   _inputs[index],
+                                   _out);
     }
 
     return;
@@ -1657,7 +1657,7 @@ d_tests_arg_holds(
  * a root that could not be made - which fails the run.
  */
 static struct dj_arg_option*
-d_tests_arg_define_checked(
+d_internal_define_checked(
     struct dj_tests_arg_run*           _run,
     struct dj_arg_command*             _app,
     const struct dj_tests_arg_checked* _option,
@@ -1723,11 +1723,11 @@ d_tests_arg_validates(
                         0u,
                         &variable,
                         NULL);
-    (void)d_tests_arg_define_checked(&run,
-                                     app,
-                                     _option,
-                                     _validator,
-                                     &variable);
+    (void)d_internal_define_checked(&run,
+                                    app,
+                                    _option,
+                                    _validator,
+                                    &variable);
     (void)d_tests_arg_parse(&run,
                             args,
                             2u);

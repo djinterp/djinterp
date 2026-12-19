@@ -11,16 +11,16 @@
 * matrix literals.
 *   THE TABLE, expr_signature, describes each operator as parse/expression's
 * operator_signature does, through describe: its arity, precedence,
-* associativity, fixity and spelling, by gate G5's table. It is the Signature
-* that parse/expression's parser and renderer read. Its precedences are G5's
-* levels, loosest first, ten apart: or, and, not, the relations, + and -,
-* * / and mod, the unary - and +, ^, and the postfix !; and the postfix ',
-* the transpose, between the unary - and ^ (S252). Logic binds below the
-* relations, so that x > 0 and x < 1 is (x > 0) and (x < 1), as in C, Python
-* and Mathematica, and not x = y is not (x = y), as in Python and Mathematica
-* (S213). The relations are non-associative: the parser layer reads a chain of
-* them, a < b <= c, as the conjunction of its links (parse.hpp). and and or
-* are left-associative, and not is a prefix operator. The arithmetic is
+* associativity, fixity and spelling, by the surface syntax's table. It is the
+* Signature that parse/expression's parser and renderer read. Its precedences
+* are the syntax's levels, loosest first, ten apart: or, and, not, the
+* relations, + and -, * / and mod, the unary - and +, ^, and the postfix !; and
+* the postfix ', the transpose, between the unary - and ^ (S252). Logic binds
+* below the relations, so that x > 0 and x < 1 is (x > 0) and (x < 1), as in C,
+* Python and Mathematica, and not x = y is not (x = y), as in Python and
+* Mathematica (S213). The relations are non-associative: the parser layer reads
+* a chain of them, a < b <= c, as the conjunction of its links (parse.hpp). and
+* and or are left-associative, and not is a prefix operator. The arithmetic is
 * left-associative but ^, which is right-associative, so that 2 ^ 3 ^ 2 is
 * 2 ^ 9, and the unary minus binds below ^, so that -x ^ 2 is -(x ^ 2). The
 * factorial is postfix, tighter than ^, so that 2 ^ 3! is 2 ^ 6 and n!! is
@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/operator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -212,9 +212,10 @@ operator!=(
 //------------------------------------------------------------------------------
 // 1.2.1
 // expr_precedence_*
-//   constants: gate G5's levels, loosest first, as the table's precedences:
-// an operator of a higher one binds tighter. Each is marked with the step
-// whose operators stand on it. Logic stands below the relations (S213).
+//   constants: the surface syntax's levels, loosest first, as the table's
+// precedences: an operator of a higher one binds tighter. Each is marked with
+// the step whose operators stand on it. Logic stands below the relations
+// (S213).
 D_CONSTEXPR_VAR int expr_precedence_or             = 10;  // or (2d)
 D_CONSTEXPR_VAR int expr_precedence_and            = 20;  // and (2d)
 D_CONSTEXPR_VAR int expr_precedence_not            = 30;  // not (2d)
@@ -306,9 +307,9 @@ public:
     }
 
     // standard
-    //   the language's table, built once: gate G5's arithmetic, + - * / mod
-    // ^ and the unary - and +, from step 14 (2b); the factorial, from step
-    // 15 (2c); the relations and logic, from step 16 (2d); the transpose,
+    //   the language's table, built once: the surface syntax's arithmetic, + -
+    // * / mod ^ and the unary - and +, from step 14 (2b); the factorial, from
+    // step 15 (2c); the relations and logic, from step 16 (2d); the transpose,
     // from step 20 (3b).
     static const expr_signature&
     standard()
@@ -320,11 +321,11 @@ public:
 
 private:
     // build_standard
-    //   G5's arithmetic: each binary operator infix and left-associative but
-    // ^, + and * commutative and associative; the unary - and + prefix; the
-    // factorial postfix, above ^, and the transpose postfix, below it,
-    // each left-associative, so that n!! is (n!)! and A'' is (A')'; the
-    // relations infix and non-associative, = and != commutative; and and or
+    //   the surface syntax's arithmetic: each binary operator infix and
+    // left-associative but ^, + and * commutative and associative; the unary -
+    // and + prefix; the factorial postfix, above ^, and the transpose postfix,
+    // below it, each left-associative, so that n!! is (n!)! and A'' is (A')';
+    // the relations infix and non-associative, = and != commutative; and and or
     // infix and left-associative, commutative, associative and idempotent;
     // not prefix.
     static expr_signature

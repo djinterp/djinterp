@@ -251,29 +251,6 @@ d_math_@S@_atan(
 // infinite x +-pi/4, or +-3pi/4 for -inf; a finite y against an infinite x
 // +-0, or +-pi for -inf. NaN in either gives NaN. atan2 is the C library's.
 
-// d_internal_math_@S@_negative
-//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
-// GCC and Clang read it with copysign, a builtin either evaluates in a
-// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
-// constant expression.
-D_CONSTEXPR_CPP14_INLINE bool
-d_internal_math_@S@_negative(
-    @T@ _x
-)
-{
-    if (_x != (@T@)0)
-    {
-        return (_x < (@T@)0);
-    }
-
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
-    return (@COPYSIGN@((@T@)1, _x) < (@T@)0);
-#else
-    return (((@T@)1 / _x) < (@T@)0);
-#endif
-}
-
 // d_internal_math_@S@_turns
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
@@ -419,7 +396,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./circular.h"      // d_math_tan_c_dbl, d_math_tan_dbl
 #include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
-#include "./float_order.h"   // d_internal_math_pow2_ldbl
+#include "./float_order.h"   // d_internal_math_pow2_ldbl, _negative_*
 #include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
 """
 
@@ -468,7 +445,7 @@ def tangent():
         "tangent is circular.h's, which this header includes: correctly rounded",
         "in doubles on its reduction and the sine's table (chunk 78).",
     ]
-    text = banner("tangent.h", lines, "2026.10.09", "2026.12.05")
+    text = banner("tangent.h", lines, "2026.10.09", "2026.12.17")
     text += "\n" + TANGENT_HEAD
     text += TANGENT_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
@@ -477,7 +454,6 @@ def tangent():
         body = body.replace("@CTAN@", {"float": "tanf", "double": "tan", "long double": "tanl"}[ctype])
         body = body.replace("@CATAN2@", {"float": "atan2f", "double": "atan2", "long double": "atan2l"}[ctype])
         body = body.replace("@CATAN@", {"float": "atanf", "double": "atan", "long double": "atanl"}[ctype])
-        body = body.replace("@COPYSIGN@", {"float": "__builtin_copysignf", "double": "__builtin_copysign", "long double": "__builtin_copysignl"}[ctype])
         # the double family's tangent is circular.h's, correctly rounded in
         # doubles on its reduction and the sine's table (chunk 78): its
         # functions give way to a word on where they are

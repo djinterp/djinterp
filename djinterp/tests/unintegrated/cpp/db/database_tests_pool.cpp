@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_pool.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -13,7 +13,7 @@
 
 
 // djinterp
-// tests for db/database.hpp section IX (connection_pool / pooled_connection)
+// tests for db/database.hpp section IX (DConnectionPool / DPooledConnection)
 #include "database_tests.hpp"
 
 NS_DJINTERP
@@ -21,20 +21,20 @@ NS_DB
 namespace testing
 {
     // make_config
-    //   local helper: a pool_config with explicit sizing/validation.
+    //   local helper: a DPoolConfig with explicit sizing/validation.
     static
-    pool_config make_config(
+    DPoolConfig make_config(
         std::size_t _min,
         std::size_t _max,
         bool        _validate_acquire = false,
         bool        _validate_return = false
     )
     {
-        pool_config config;
-        config.min_connections     = _min;
-        config.max_connections     = _max;
-        config.validate_on_acquire = _validate_acquire;
-        config.validate_on_return  = _validate_return;
+        DPoolConfig config;
+        config.m_min_connections     = _min;
+        config.m_max_connections     = _max;
+        config.m_validate_on_acquire = _validate_acquire;
+        config.m_validate_on_return  = _validate_return;
         return config;
     }
 
@@ -50,7 +50,7 @@ namespace testing
     {
         pool_probe probe;
         {
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(3, 10));
 
             D_DB_CHECK(pool.idle_connections() == 3);
@@ -64,7 +64,7 @@ namespace testing
         D_DB_CHECK(probe.live == 0);
 
         pool_probe probe0;
-        connection_pool<mock_pool_conn> empty_pool(make_pool_factory(&probe0),
+        DConnectionPool<mock_pool_conn> empty_pool(make_pool_factory(&probe0),
                                                    make_config(0, 10));
         D_DB_CHECK(empty_pool.idle_connections() == 0);
         D_DB_CHECK(probe0.created == 0);
@@ -84,7 +84,7 @@ namespace testing
     bool tests_pool_acquire_from_idle()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(2, 10));
 
         {
@@ -115,7 +115,7 @@ namespace testing
     bool tests_pool_acquire_create_new()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(0, 5));
 
         {
@@ -143,7 +143,7 @@ namespace testing
     bool tests_pool_acquire_exhausted()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(0, 1));
 
         {
@@ -170,7 +170,7 @@ namespace testing
         {
             pool_probe probe;
             probe.ping_mode = 0;   // ping -> true
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10, true, false));
 
             D_DB_TAKE(pc, pool.acquire());
@@ -184,7 +184,7 @@ namespace testing
         {
             pool_probe probe;
             probe.ping_mode = 1;   // ping -> false
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10, true, false));
 
             D_DB_TAKE(pc, pool.acquire());
@@ -208,7 +208,7 @@ namespace testing
     bool tests_pool_release_basic()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
         D_DB_TAKE(pc, pool.acquire());
@@ -233,7 +233,7 @@ namespace testing
     bool tests_pool_release_null_and_notfound()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(0, 10));
 
         // null -> no-op
@@ -261,7 +261,7 @@ namespace testing
     {
         pool_probe probe;
         probe.ping_mode = 1;   // ping -> false (validation fails)
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(0, 10, false, true));
 
         auto conn = std::make_unique<mock_pool_conn>(&probe);
@@ -284,7 +284,7 @@ namespace testing
     bool tests_pool_release_idle_cap()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(2, 2));   // idle already at max
 
         D_DB_CHECK(pool.idle_connections() == 2);
@@ -309,7 +309,7 @@ namespace testing
     bool tests_pool_clear()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(3, 10));
 
         {
@@ -338,7 +338,7 @@ namespace testing
     bool tests_pool_resize_grow_shrink()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
         D_DB_CHECK(pool.idle_connections() == 1);
 
@@ -348,8 +348,8 @@ namespace testing
 
         D_DB_OK(pool.resize(2, 2));   // shrink
         D_DB_CHECK(pool.idle_connections() == 2);
-        D_DB_CHECK(pool.get_config().min_connections == 2);
-        D_DB_CHECK(pool.get_config().max_connections == 2);
+        D_DB_CHECK(pool.get_config().m_min_connections == 2);
+        D_DB_CHECK(pool.get_config().m_max_connections == 2);
 
         return true;
     }
@@ -366,7 +366,7 @@ namespace testing
     bool tests_pool_counters_and_config()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(2, 10));
 
         D_DB_CHECK(pool.active_connections() == 0);
@@ -382,10 +382,10 @@ namespace testing
             D_DB_CHECK(pool.waiting_requests() == 0);
         }
 
-        D_DB_CHECK(pool.get_config().min_connections == 2);
+        D_DB_CHECK(pool.get_config().m_min_connections == 2);
         pool.set_config(make_config(5, 20));
-        D_DB_CHECK(pool.get_config().min_connections == 5);
-        D_DB_CHECK(pool.get_config().max_connections == 20);
+        D_DB_CHECK(pool.get_config().m_min_connections == 5);
+        D_DB_CHECK(pool.get_config().m_max_connections == 20);
 
         return true;
     }
@@ -400,7 +400,7 @@ namespace testing
     bool tests_pool_create_connection_failure()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(0, 5));
 
         probe.factory_null = true;   // factory now yields nullptr
@@ -459,7 +459,7 @@ namespace testing
 
     /*
     tests_pooled_connection_accessors
-      Verifies the pooled_connection accessors (const and non-const).
+      Verifies the DPooledConnection accessors (const and non-const).
       Tests the following:
       - get/operator->/operator* refer to the same underlying connection
       - the const overloads yield the same connection
@@ -467,7 +467,7 @@ namespace testing
     bool tests_pooled_connection_accessors()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
         D_DB_TAKE(pc, pool.acquire());
@@ -488,7 +488,7 @@ namespace testing
 
     /*
     tests_pooled_connection_move
-      Verifies pooled_connection move construction, move assignment, and the
+      Verifies DPooledConnection move construction, move assignment, and the
       self-move guard.
       Tests the following:
       - move construction transfers ownership; the source is emptied
@@ -497,8 +497,8 @@ namespace testing
     */
     bool tests_pooled_connection_move()
     {
-        auto move_assign = [](pooled_connection<mock_pool_conn>& _dst,
-                              pooled_connection<mock_pool_conn>& _src)
+        auto move_assign = [](DPooledConnection<mock_pool_conn>& _dst,
+                              DPooledConnection<mock_pool_conn>& _src)
         {
             _dst = std::move(_src);
         };
@@ -506,13 +506,13 @@ namespace testing
         // move construction
         {
             pool_probe probe;
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10));
 
             D_DB_TAKE(a, pool.acquire());
             mock_pool_conn* raw = a.get();
 
-            pooled_connection<mock_pool_conn> b(std::move(a));
+            DPooledConnection<mock_pool_conn> b(std::move(a));
             D_DB_CHECK(b.get() == raw);
             D_DB_CHECK(a.get() == nullptr);
         }
@@ -520,7 +520,7 @@ namespace testing
         // move assignment
         {
             pool_probe probe;
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(2, 10));
 
             D_DB_TAKE(a, pool.acquire());
@@ -538,7 +538,7 @@ namespace testing
         // self-move assignment (guarded no-op)
         {
             pool_probe probe;
-            connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+            DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10));
 
             D_DB_TAKE(a, pool.acquire());
@@ -563,7 +563,7 @@ namespace testing
     bool tests_pooled_connection_release_idempotent()
     {
         pool_probe probe;
-        connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
+        DConnectionPool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
         D_DB_TAKE(pc, pool.acquire());

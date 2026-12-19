@@ -43,7 +43,7 @@
  */
 D_STATIC
 int
-d_arg_internal_option_check_link(
+d_internal_option_check_link(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 )
@@ -81,8 +81,8 @@ d_arg_option_needs(
         return D_ARG_OK;
     }
 
-    const int link = d_arg_internal_option_check_link(_option,
-                                                      _other);
+    const int link = d_internal_option_check_link(_option,
+                                                  _other);
 
     // one of another parser is refused
     if (link != D_ARG_OK)
@@ -129,8 +129,8 @@ d_arg_option_excludes(
                    "and option cannot exclude itself");
     }
 
-    const int link = d_arg_internal_option_check_link(_option,
-                                                      _other);
+    const int link = d_internal_option_check_link(_option,
+                                                  _other);
 
     // one of another parser is refused
     if (link != D_ARG_OK)
@@ -184,7 +184,7 @@ d_arg_option_excludes(
  */
 D_STATIC
 struct dj_arg_option*
-d_arg_internal_option_named(
+d_internal_option_named(
     struct dj_arg_option* _option,
     const char*           _name,
     int*                  _status
@@ -222,7 +222,7 @@ d_arg_internal_option_named(
 
 /*
 d_arg_option_needs_name
-  d_arg_internal_option_named reports in `status` why a name found nothing, and
+  d_internal_option_named reports in `status` why a name found nothing, and
 that status comes back.
 */
 int
@@ -239,9 +239,9 @@ d_arg_option_needs_name(
     }
 
     int                         status = D_ARG_OK;
-    struct dj_arg_option* const other  = d_arg_internal_option_named(_option,
-                                                                     _name,
-                                                                     &status);
+    struct dj_arg_option* const other  = d_internal_option_named(_option,
+                                                                 _name,
+                                                                 &status);
 
     return (other != NULL)
            ? d_arg_option_needs(_option,
@@ -251,7 +251,7 @@ d_arg_option_needs_name(
 
 /*
 d_arg_option_excludes_name
-  d_arg_internal_option_named reports in `status` why a name found nothing, and
+  d_internal_option_named reports in `status` why a name found nothing, and
 that status comes back.
 */
 int
@@ -268,9 +268,9 @@ d_arg_option_excludes_name(
     }
 
     int                         status = D_ARG_OK;
-    struct dj_arg_option* const other  = d_arg_internal_option_named(_option,
-                                                                     _name,
-                                                                     &status);
+    struct dj_arg_option* const other  = d_internal_option_named(_option,
+                                                                 _name,
+                                                                 &status);
 
     return (other != NULL)
            ? d_arg_option_excludes(_option,
@@ -323,7 +323,7 @@ d_arg_option_remove_excludes(
  */
 D_STATIC
 int
-d_arg_internal_option_name_validator(
+d_internal_option_name_validator(
     struct dj_arg_option*    _option,
     struct dj_arg_validator* _validator,
     const char*              _name
@@ -371,7 +371,7 @@ d_arg_internal_option_name_validator(
  */
 D_STATIC
 int
-d_arg_internal_option_take_validator(
+d_internal_option_take_validator(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name,
@@ -393,9 +393,9 @@ d_arg_internal_option_take_validator(
         return failed;
     }
 
-    int status = d_arg_internal_option_name_validator(_option,
-                                                      &_validator,
-                                                      _name);
+    int status = d_internal_option_name_validator(_option,
+                                                  &_validator,
+                                                  _name);
 
     // the list releases what it cannot take
     if (status == D_ARG_OK)
@@ -444,10 +444,10 @@ d_arg_option_check(
     d_arg_validator_set_modifying(&_validator,
                                   false);
 
-    return d_arg_internal_option_take_validator(_option,
-                                                _validator,
-                                                _name,
-                                                false);
+    return d_internal_option_take_validator(_option,
+                                            _validator,
+                                            _name,
+                                            false);
 }
 
 /*
@@ -479,10 +479,10 @@ d_arg_option_transform(
                                               _description);
     }
 
-    return d_arg_internal_option_take_validator(_option,
-                                                _validator,
-                                                _name,
-                                                true);
+    return d_internal_option_take_validator(_option,
+                                            _validator,
+                                            _name,
+                                            true);
 }
 
 // dj_arg_internal_option_each_context
@@ -513,7 +513,7 @@ struct dj_arg_internal_option_each_context
  */
 D_STATIC
 int
-d_arg_internal_option_each_validate(
+d_internal_option_each_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -565,7 +565,7 @@ d_arg_internal_option_each_validate(
  */
 D_STATIC
 void
-d_arg_internal_option_each_release(
+d_internal_option_each_release(
     void* _context
 )
 {
@@ -594,7 +594,7 @@ d_arg_internal_option_each_release(
  * @brief Copies an each() record whose context is borrowed.
  *
  * @param[in] _context  the record.
- * @return the copy, which d_arg_internal_option_each_release frees; NULL for a
+ * @return the copy, which d_internal_option_each_release frees; NULL for a
  *         record that owns its context, or when the copy could not be
  *         allocated.
  *
@@ -603,7 +603,7 @@ d_arg_internal_option_each_release(
  */
 D_STATIC
 void*
-d_arg_internal_option_each_copy(
+d_internal_option_each_copy(
     const void* _context
 )
 {
@@ -640,7 +640,7 @@ d_arg_internal_option_each_copy(
  */
 D_STATIC
 void
-d_arg_internal_option_each_free(
+d_internal_option_each_free(
     void*             _context,
     dj_arg_release_fn _release
 )
@@ -669,7 +669,7 @@ d_arg_internal_option_each_free(
  */
 D_STATIC
 struct dj_arg_validator
-d_arg_internal_option_each_make(
+d_internal_option_each_make(
     dj_arg_each_fn    _each,
     void*             _context,
     dj_arg_release_fn _release
@@ -681,8 +681,8 @@ d_arg_internal_option_each_make(
     // check if memory allocation was successful
     if (!each)
     {
-        d_arg_internal_option_each_free(_context,
-                                        _release);
+        d_internal_option_each_free(_context,
+                                    _release);
 
         return d_arg_validator_custom(NULL,
                                       NULL,
@@ -694,13 +694,13 @@ d_arg_internal_option_each_make(
     each->release = _release;
 
     struct dj_arg_validator validator =
-        d_arg_validator_custom(d_arg_internal_option_each_validate,
+        d_arg_validator_custom(d_internal_option_each_validate,
                                each,
                                NULL);
 
     d_arg_validator_own_context(&validator,
-                                d_arg_internal_option_each_copy,
-                                d_arg_internal_option_each_release);
+                                d_internal_option_each_copy,
+                                d_internal_option_each_release);
 
     return validator;
 }
@@ -722,16 +722,15 @@ d_arg_option_each(
     if ( (!_option) ||
          (!_each) )
     {
-        d_arg_internal_option_each_free(_context,
-                                        _release);
+        d_internal_option_each_free(_context,
+                                    _release);
 
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    struct dj_arg_validator validator =
-        d_arg_internal_option_each_make(_each,
-                                        _context,
-                                        _release);
+    struct dj_arg_validator validator = d_internal_option_each_make(_each,
+                                                                    _context,
+                                                                    _release);
 
     // a record that could not be made is a refused allocation
     if (validator.data == NULL)
@@ -744,10 +743,10 @@ d_arg_option_each(
                                               NULL);
     }
 
-    return d_arg_internal_option_take_validator(_option,
-                                                validator,
-                                                NULL,
-                                                false);
+    return d_internal_option_take_validator(_option,
+                                            validator,
+                                            NULL,
+                                            false);
 }
 
 /*
@@ -855,7 +854,7 @@ d_arg_option_set_callback(
  */
 D_STATIC
 int
-d_arg_internal_option_write_target(
+d_internal_option_write_target(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -895,7 +894,7 @@ d_arg_internal_option_attach(
         _option->target = NULL;
 
         // the variable is no longer the default function
-        if (_option->default_fn == d_arg_internal_option_write_target)
+        if (_option->default_fn == d_internal_option_write_target)
         {
             d_arg_option_set_default_fn(_option,
                                         NULL,
@@ -919,7 +918,7 @@ d_arg_internal_option_attach(
     _option->type   = _type;
     _option->target = _target;
     d_arg_option_set_default_fn(_option,
-                                d_arg_internal_option_write_target,
+                                d_internal_option_write_target,
                                 NULL,
                                 NULL);
 

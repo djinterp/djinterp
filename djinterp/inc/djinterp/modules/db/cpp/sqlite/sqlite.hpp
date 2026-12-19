@@ -2,12 +2,12 @@
 * djinterp [db]                                                       sqlite.hpp
 *
 * djinterp SQLite connection module:
-*   The SQLite connection, sqlite_connection, over the SQLite layer's C++
+*   The SQLite connection, DSqliteConnection, over the SQLite layer's C++
 * face (modules/db/cpp/sqlite/sqlite_face.hpp), whose connection it holds: every
 * operation is the layer's, and core/db adds failures as values, result sets
 * that outlive their query, and prepared statements that close with the
 * connection. With it, the data types SQLite has and how they map to
-* field_type: the five storage classes, the declared types and their
+* DFieldType: the five storage classes, the declared types and their
 * affinities, the open flags (SQLite's SQLITE_OPEN_*), the journal and
 * transaction modes, and what the SQLite header and build env_sqlite.h found
 * have, at compile time: the client's capabilities. What the library loaded
@@ -15,10 +15,10 @@
 *   SQLite is not a client and a server: the connection opens a file, or a
 * database in memory; a column has an affinity, not a type, unless its table
 * is STRICT (3.37); what SQLite can do is its version's and its build's.
-*     sqlite_connection (this file)
-*       -> database_connection<sqlite_connection, database_type::sqlite>
-*         -> connection_template<sqlite_connection, database_type::sqlite>
-*           -> connection<sqlite_connection>
+*     DSqliteConnection (this file)
+*       -> DDatabaseConnection<DSqliteConnection, DDatabaseType::sqlite>
+*         -> DConnectionTemplate<DSqliteConnection, DDatabaseType::sqlite>
+*           -> connection<DSqliteConnection>
 *   The hooks are defined in sqlite.cpp. The header needs C++17 and includes
 * no client header: env_sqlite.h includes sqlite3.h only where a program asks
 * for env's detection (D_CFG_ENV_USING_SQLITE), which the client's
@@ -29,7 +29,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite.hpp"
 *     using namespace djinterp::db;
-*     sqlite::sqlite_connection db("app.db");
+*     sqlite::DSqliteConnection db("app.db");
 *     db.connect();
 *     db.enable_wal();
 *     if (!db.has_table("t"))
@@ -42,7 +42,7 @@
 *
 * OPTIONS
 * -------
-*   sqlite_connect_config: the file, its open flags, the journal mode, the
+*   DSqliteConnectConfig: the file, its open flags, the journal mode, the
 * default transaction mode, the busy timeout, foreign keys, WAL, the VFS and any
 * pragma; begin_deferred, begin_immediate and begin_exclusive choose a
 * transaction's locking.
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -67,11 +67,11 @@ TABLE OF CONTENTS
 1.  TYPE AFFINITY
     -------------
     1.  Storage classes and declared types
-         1.  sqlite_affinity
-         2.  sqlite_declared_type
+         1.  DSqliteAffinity
+         2.  DSqliteDeclaredType
 2.  TYPE MAPPING
     ------------
-    1.  To and from field_type
+    1.  To and from DFieldType
          1.  sqlite_affinity_to_field_type
          2.  sqlite_declared_type_to_field_type
          3.  field_type_to_sqlite_sql
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 3.  OPEN FLAGS
     ----------
     1.  The flags
-         1.  sqlite_open_flag
+         1.  DSqliteOpenFlag
     2.  Operators
          1.  operator|
          2.  operator&
@@ -87,8 +87,8 @@ TABLE OF CONTENTS
 4.  JOURNAL AND TRANSACTION MODES
     -----------------------------
     1.  Modes
-         1.  sqlite_journal_mode
-         2.  sqlite_transaction_mode
+         1.  DSqliteJournalMode
+         2.  DSqliteTransactionMode
 5.  CLIENT CAPABILITIES
     -------------------
     1.  Compile-time capabilities
@@ -97,19 +97,19 @@ TABLE OF CONTENTS
 6.  VERSION INFORMATION
     -------------------
     1.  The version
-         1.  sqlite_version_info
+         1.  DSqliteVersionInfo
 7.  CONNECTION CONFIGURATION
     ------------------------
     1.  The configuration
-         1.  sqlite_connect_config
+         1.  DSqliteConnectConfig
 8.  SQLITE CONNECTION
     -----------------
     1.  The layer
-         1.  sqlite_layer
-         2.  prepared_statement<sqlite_layer>
-         3.  streaming_result_set<sqlite_layer>
+         1.  DSqliteLayer
+         2.  DPreparedStatement<DSqliteLayer>
+         3.  DStreamingResultSet<DSqliteLayer>
     2.  The class
-         1.  sqlite_connection
+         1.  DSqliteConnection
 9.  EXPRESSION DETECTORS
     --------------------
     1.  File-based connection
@@ -168,14 +168,14 @@ TABLE OF CONTENTS
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "sqlite_face.hpp"                        // face::sqlite, the layer
+#include "sqlite_face.hpp"                        // face::DSqlite, the layer
 #include "./sqlite_codes.hpp"                     // its enums' values
 #include "../../env/sqlite/env_sqlite.h"          // D_ENV_SQLITE_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
 #include "../db_failure.hpp"                      // DFailure, DResult
-#include "../database_connection.hpp"             // database_connection
-#include "../database_statement.hpp"              // prepared_statement,
-                                                  // failure_kind
+#include "../database_connection.hpp"             // DDatabaseConnection
+#include "../database_statement.hpp"              // DPreparedStatement,
+                                                  // DFailureKind
 
 
 NS_DJINTERP
@@ -194,9 +194,9 @@ namespace sqlite {
 // 1.1    Storage classes and declared types
 //------------------------------------------------------------------------------
 // 1.1.1
-// sqlite_affinity
+// DSqliteAffinity
 //   enumeration: the five SQLite storage classes / type affinities.
-enum class sqlite_affinity : re_std::uint8_t
+enum class DSqliteAffinity : re_std::uint8_t
 {
     type_integer   = 1,     // 64-bit signed integer
     type_real      = 2,     // 64-bit IEEE 754 float
@@ -205,13 +205,16 @@ enum class sqlite_affinity : re_std::uint8_t
     type_null      = 5      // NULL
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_affinity = DSqliteAffinity;
+
 // 1.1.2
-// sqlite_declared_type
+// DSqliteDeclaredType
 //   enumeration: common declared column types and how they map to
 // SQLite affinities. These are the conventional type names used in
 // CREATE TABLE statements; SQLite determines affinity from substring
 // matching on the declared type.
-enum class sqlite_declared_type : re_std::uint8_t
+enum class DSqliteDeclaredType : re_std::uint8_t
 {
     // INTEGER affinity
     dt_int          = 0x10,
@@ -254,142 +257,145 @@ enum class sqlite_declared_type : re_std::uint8_t
     dt_unknown      = 0x00
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_declared_type = DSqliteDeclaredType;
+
 
 //==============================================================================
 // 2.  TYPE MAPPING
 //==============================================================================
 
-// 2.1    To and from field_type
+// 2.1    To and from DFieldType
 //------------------------------------------------------------------------------
 // 2.1.1
 // sqlite_affinity_to_field_type
-//   function: maps a sqlite_affinity to the generic djinterp
-// field_type.
+//   function: maps a DSqliteAffinity to the generic djinterp
+// DFieldType.
 inline
-field_type sqlite_affinity_to_field_type(
-    sqlite_affinity _affinity
+DFieldType sqlite_affinity_to_field_type(
+    DSqliteAffinity _affinity
 ) noexcept
 {
     switch (_affinity)
     {
-        case sqlite_affinity::type_integer:
-            return field_type::big_integer;
+        case DSqliteAffinity::type_integer:
+            return DFieldType::big_integer;
 
-        case sqlite_affinity::type_real:
-            return field_type::floating_point;
+        case DSqliteAffinity::type_real:
+            return DFieldType::floating_point;
 
-        case sqlite_affinity::type_text:
-            return field_type::string;
+        case DSqliteAffinity::type_text:
+            return DFieldType::string;
 
-        case sqlite_affinity::type_blob:
-            return field_type::binary;
+        case DSqliteAffinity::type_blob:
+            return DFieldType::binary;
 
-        case sqlite_affinity::type_null:
-            return field_type::null;
+        case DSqliteAffinity::type_null:
+            return DFieldType::null;
 
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // 2.1.2
 // sqlite_declared_type_to_field_type
-//   function: maps a sqlite_declared_type to the generic djinterp
-// field_type. This provides richer mapping than pure affinity by
+//   function: maps a DSqliteDeclaredType to the generic djinterp
+// DFieldType. This provides richer mapping than pure affinity by
 // interpreting conventional type names (e.g. BOOLEAN -> boolean,
 // DATETIME -> datetime, DECIMAL -> decimal).
 inline
-field_type sqlite_declared_type_to_field_type(
-    sqlite_declared_type _declared
+DFieldType sqlite_declared_type_to_field_type(
+    DSqliteDeclaredType _declared
 ) noexcept
 {
     switch (_declared)
     {
         // integer family
-        case sqlite_declared_type::dt_int:
-        case sqlite_declared_type::dt_integer:
-        case sqlite_declared_type::dt_tinyint:
-        case sqlite_declared_type::dt_smallint:
-        case sqlite_declared_type::dt_mediumint:
-        case sqlite_declared_type::dt_int2:
-            return field_type::integer;
+        case DSqliteDeclaredType::dt_int:
+        case DSqliteDeclaredType::dt_integer:
+        case DSqliteDeclaredType::dt_tinyint:
+        case DSqliteDeclaredType::dt_smallint:
+        case DSqliteDeclaredType::dt_mediumint:
+        case DSqliteDeclaredType::dt_int2:
+            return DFieldType::integer;
 
-        case sqlite_declared_type::dt_bigint:
-        case sqlite_declared_type::dt_int8:
-            return field_type::big_integer;
+        case DSqliteDeclaredType::dt_bigint:
+        case DSqliteDeclaredType::dt_int8:
+            return DFieldType::big_integer;
 
-        case sqlite_declared_type::dt_boolean:
-            return field_type::boolean;
+        case DSqliteDeclaredType::dt_boolean:
+            return DFieldType::boolean;
 
         // text family
-        case sqlite_declared_type::dt_text:
-        case sqlite_declared_type::dt_varchar:
-        case sqlite_declared_type::dt_character:
-        case sqlite_declared_type::dt_clob:
-        case sqlite_declared_type::dt_nchar:
-        case sqlite_declared_type::dt_nvarchar:
-            return field_type::string;
+        case DSqliteDeclaredType::dt_text:
+        case DSqliteDeclaredType::dt_varchar:
+        case DSqliteDeclaredType::dt_character:
+        case DSqliteDeclaredType::dt_clob:
+        case DSqliteDeclaredType::dt_nchar:
+        case DSqliteDeclaredType::dt_nvarchar:
+            return DFieldType::string;
 
         // real family
-        case sqlite_declared_type::dt_real:
-        case sqlite_declared_type::dt_double:
-        case sqlite_declared_type::dt_float:
-            return field_type::floating_point;
+        case DSqliteDeclaredType::dt_real:
+        case DSqliteDeclaredType::dt_double:
+        case DSqliteDeclaredType::dt_float:
+            return DFieldType::floating_point;
 
         // numeric family
-        case sqlite_declared_type::dt_numeric:
-        case sqlite_declared_type::dt_decimal:
-            return field_type::decimal;
+        case DSqliteDeclaredType::dt_numeric:
+        case DSqliteDeclaredType::dt_decimal:
+            return DFieldType::decimal;
 
-        case sqlite_declared_type::dt_date:
-            return field_type::date;
+        case DSqliteDeclaredType::dt_date:
+            return DFieldType::date;
 
-        case sqlite_declared_type::dt_datetime:
-            return field_type::datetime;
+        case DSqliteDeclaredType::dt_datetime:
+            return DFieldType::datetime;
 
-        case sqlite_declared_type::dt_timestamp:
-            return field_type::timestamp;
+        case DSqliteDeclaredType::dt_timestamp:
+            return DFieldType::timestamp;
 
         // blob
-        case sqlite_declared_type::dt_blob:
-            return field_type::binary;
+        case DSqliteDeclaredType::dt_blob:
+            return DFieldType::binary;
 
         // any / unknown
-        case sqlite_declared_type::dt_any:
-        case sqlite_declared_type::dt_unknown:
+        case DSqliteDeclaredType::dt_any:
+        case DSqliteDeclaredType::dt_unknown:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // 2.1.3
 // field_type_to_sqlite_sql
-//   function: returns the SQL type name string for a given field_type
+//   function: returns the SQL type name string for a given DFieldType
 // as it would be used in SQLite CREATE TABLE statements.
 inline
 const char* field_type_to_sqlite_sql(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "NULL";
-        case field_type::boolean:        return "BOOLEAN";
-        case field_type::integer:        return "INTEGER";
-        case field_type::big_integer:    return "BIGINT";
-        case field_type::floating_point: return "REAL";
-        case field_type::decimal:        return "NUMERIC";
-        case field_type::string:         return "TEXT";
-        case field_type::binary:         return "BLOB";
-        case field_type::date:           return "DATE";
-        case field_type::time:           return "TEXT";
-        case field_type::datetime:       return "DATETIME";
-        case field_type::timestamp:      return "TIMESTAMP";
-        case field_type::json:           return "TEXT";
-        case field_type::xml:            return "TEXT";
-        case field_type::uuid:           return "TEXT";
-        case field_type::array:          return "TEXT";
-        case field_type::custom:
+        case DFieldType::null:           return "NULL";
+        case DFieldType::boolean:        return "BOOLEAN";
+        case DFieldType::integer:        return "INTEGER";
+        case DFieldType::big_integer:    return "BIGINT";
+        case DFieldType::floating_point: return "REAL";
+        case DFieldType::decimal:        return "NUMERIC";
+        case DFieldType::string:         return "TEXT";
+        case DFieldType::binary:         return "BLOB";
+        case DFieldType::date:           return "DATE";
+        case DFieldType::time:           return "TEXT";
+        case DFieldType::datetime:       return "DATETIME";
+        case DFieldType::timestamp:      return "TIMESTAMP";
+        case DFieldType::json:           return "TEXT";
+        case DFieldType::xml:            return "TEXT";
+        case DFieldType::uuid:           return "TEXT";
+        case DFieldType::array:          return "TEXT";
+        case DFieldType::custom:
         default:                         return "BLOB";
     }
 }
@@ -398,20 +404,20 @@ const char* field_type_to_sqlite_sql(
 // sqlite_column_type_to_affinity
 //   function: maps the integer return value of sqlite3_column_type()
 // (SQLITE_INTEGER=1, SQLITE_FLOAT=2, SQLITE_TEXT=3, SQLITE_BLOB=4,
-// SQLITE_NULL=5) to the sqlite_affinity enum.
+// SQLITE_NULL=5) to the DSqliteAffinity enum.
 inline
-sqlite_affinity sqlite_column_type_to_affinity(
+DSqliteAffinity sqlite_column_type_to_affinity(
     int _sqlite_type
 ) noexcept
 {
     switch (_sqlite_type)
     {
-        case 1:  return sqlite_affinity::type_integer;
-        case 2:  return sqlite_affinity::type_real;
-        case 3:  return sqlite_affinity::type_text;
-        case 4:  return sqlite_affinity::type_blob;
-        case 5:  return sqlite_affinity::type_null;
-        default: return sqlite_affinity::type_null;
+        case 1:  return DSqliteAffinity::type_integer;
+        case 2:  return DSqliteAffinity::type_real;
+        case 3:  return DSqliteAffinity::type_text;
+        case 4:  return DSqliteAffinity::type_blob;
+        case 5:  return DSqliteAffinity::type_null;
+        default: return DSqliteAffinity::type_null;
     }
 }
 
@@ -425,9 +431,9 @@ sqlite_affinity sqlite_column_type_to_affinity(
 // 3.1    The flags
 //------------------------------------------------------------------------------
 // 3.1.1
-// sqlite_open_flag
+// DSqliteOpenFlag
 //   enumeration: flags for sqlite3_open_v2(). Values: sqlite_codes.hpp, 1.
-enum class sqlite_open_flag : int
+enum class DSqliteOpenFlag : int
 {
     readonly      = D_SQLITE_OPEN_FLAG_READONLY_V,
     readwrite     = D_SQLITE_OPEN_FLAG_READWRITE_V,
@@ -443,41 +449,44 @@ enum class sqlite_open_flag : int
     read_write    = D_SQLITE_OPEN_FLAG_READ_WRITE_V
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_open_flag = DSqliteOpenFlag;
+
 // 3.2    Operators
 //------------------------------------------------------------------------------
 // 3.2.1
 // operator|
-//   function: bitwise OR for combining sqlite_open_flag values.
+//   function: bitwise OR for combining DSqliteOpenFlag values.
 inline constexpr
-sqlite_open_flag operator|(
-    sqlite_open_flag _a,
-    sqlite_open_flag _b
+DSqliteOpenFlag operator|(
+    DSqliteOpenFlag _a,
+    DSqliteOpenFlag _b
 )
 {
-    return static_cast<sqlite_open_flag>(
+    return static_cast<DSqliteOpenFlag>(
         static_cast<int>(_a) | static_cast<int>(_b));
 }
 
 // 3.2.2
 // operator&
-//   function: bitwise AND for testing sqlite_open_flag values.
+//   function: bitwise AND for testing DSqliteOpenFlag values.
 inline constexpr
-sqlite_open_flag operator&(
-    sqlite_open_flag _a,
-    sqlite_open_flag _b
+DSqliteOpenFlag operator&(
+    DSqliteOpenFlag _a,
+    DSqliteOpenFlag _b
 )
 {
-    return static_cast<sqlite_open_flag>(
+    return static_cast<DSqliteOpenFlag>(
         static_cast<int>(_a) & static_cast<int>(_b));
 }
 
 // 3.2.3
 // operator|=
-//   function: bitwise OR assignment for sqlite_open_flag.
+//   function: bitwise OR assignment for DSqliteOpenFlag.
 inline constexpr
-sqlite_open_flag& operator|=(
-    sqlite_open_flag& _a,
-    sqlite_open_flag  _b
+DSqliteOpenFlag& operator|=(
+    DSqliteOpenFlag& _a,
+    DSqliteOpenFlag  _b
 )
 {
     _a = _a | _b;
@@ -493,9 +502,9 @@ sqlite_open_flag& operator|=(
 // 4.1    Modes
 //------------------------------------------------------------------------------
 // 4.1.1
-// sqlite_journal_mode
+// DSqliteJournalMode
 //   enumeration: SQLite journal modes (PRAGMA journal_mode).
-enum class sqlite_journal_mode : re_std::uint8_t
+enum class DSqliteJournalMode : re_std::uint8_t
 {
     mode_delete    = 0,     // default; rollback journal deleted after txn
     mode_truncate  = 1,     // journal truncated instead of deleted
@@ -505,15 +514,21 @@ enum class sqlite_journal_mode : re_std::uint8_t
     mode_off       = 5      // journaling disabled (unsafe)
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_journal_mode = DSqliteJournalMode;
+
 // 4.1.2
-// sqlite_transaction_mode
+// DSqliteTransactionMode
 //   enumeration: SQLite BEGIN TRANSACTION modes.
-enum class sqlite_transaction_mode : re_std::uint8_t
+enum class DSqliteTransactionMode : re_std::uint8_t
 {
     deferred       = 0,     // acquire locks lazily (default)
     immediate      = 1,     // acquire RESERVED lock immediately
     exclusive      = 2      // acquire EXCLUSIVE lock immediately
 };
+
+// old name, until 0.9.0-rc.1
+using sqlite_transaction_mode = DSqliteTransactionMode;
 
 
 //==============================================================================
@@ -523,7 +538,7 @@ enum class sqlite_transaction_mode : re_std::uint8_t
 // compile time - the client's capabilities, which the library loaded at run
 // time may lack, or exceed: every flag is false unless a program asks for
 // env's detection (D_CFG_ENV_USING_SQLITE) or supplies its results. What the
-// library loaded can do, sqlite_connection's supports_* members ask it.
+// library loaded can do, DSqliteConnection's supports_* members ask it.
 
 // 5.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -933,12 +948,12 @@ using sqlite_type_support [[deprecated("sqlite_client_capabilities")]] =
 // 6.1    The version
 //------------------------------------------------------------------------------
 // 6.1.1
-// sqlite_version_info
+// DSqliteVersionInfo
 //   struct: compile-time version decomposition of the header env detected;
 // the library loaded's is the connection's to ask (get_server_version).
 // NOTE: SQLite encodes version as MAJOR*1000000 + MINOR*1000 + PATCH,
 // which differs from the MySQL family's MAJOR*10000 + MINOR*100 + PATCH.
-struct sqlite_version_info
+struct DSqliteVersionInfo
 {
 #if D_ENV_SQLITE_DETECTED
     static constexpr bool             detected = true;
@@ -970,6 +985,9 @@ struct sqlite_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_version_info = DSqliteVersionInfo;
+
 
 //==============================================================================
 // 7.  CONNECTION CONFIGURATION
@@ -978,68 +996,68 @@ struct sqlite_version_info
 // 7.1    The configuration
 //------------------------------------------------------------------------------
 // 7.1.1
-// sqlite_connect_config
+// DSqliteConnectConfig
 //   struct: what an SQLite connection opens, and how. SQLite is a file, so
 // the address is a path rather than a host and port: ":memory:" opens a
 // private in-memory database, "" a private temporary one on disk. The
 // settings are applied when the connection opens: the busy timeout and the
 // foreign keys always, the journal mode, cache size and page size where they
-// differ from SQLite's defaults, then each of `pragmas`, in order.
-struct sqlite_connect_config
+// differ from SQLite's defaults, then each of `m_pragmas`, in order.
+struct DSqliteConnectConfig
 {
-    std::string             file_path;
-    sqlite_open_flag        open_flags;      // read_write: read, write, create
-    sqlite_journal_mode     journal_mode;    // mode_delete, SQLite's default
-    sqlite_transaction_mode default_transaction_mode;  // deferred
-    int                     busy_timeout_ms;      // 5000
-    int                     cache_size;           // -2000, SQLite's default
-    int                     page_size;            // 4096, SQLite's default
-    bool                    enable_foreign_keys;  // true
-    bool                    enable_wal;           // false: journal_mode WAL
-    bool                    enable_shared_cache;  // false
-    std::string             vfs_name;             // "": SQLite's default VFS
+    std::string             m_file_path;
+    DSqliteOpenFlag        m_open_flags;      // read_write: read, write, create
+    DSqliteJournalMode     m_journal_mode;    // mode_delete, SQLite's default
+    DSqliteTransactionMode m_default_transaction_mode;  // deferred
+    int                     m_busy_timeout_ms;      // 5000
+    int                     m_cache_size;           // -2000, SQLite's default
+    int                     m_page_size;            // 4096, SQLite's default
+    bool                    m_enable_foreign_keys;  // true
+    bool                    m_enable_wal;           // false: m_journal_mode WAL
+    bool                    m_enable_shared_cache;  // false
+    std::string             m_vfs_name;             // "": SQLite's default VFS
 
-    std::map<std::string, std::string> pragmas;
+    std::map<std::string, std::string> m_pragmas;
 
     // construction - SQLite's defaults, for no file yet or for a path
-    sqlite_connect_config()
-        : open_flags(sqlite_open_flag::read_write),
-          journal_mode(sqlite_journal_mode::mode_delete),
-          default_transaction_mode(sqlite_transaction_mode::deferred),
-          busy_timeout_ms(5000),
-          cache_size(-2000),
-          page_size(4096),
-          enable_foreign_keys(true),
-          enable_wal(false),
-          enable_shared_cache(false)
+    DSqliteConnectConfig()
+        : m_open_flags(DSqliteOpenFlag::read_write),
+          m_journal_mode(DSqliteJournalMode::mode_delete),
+          m_default_transaction_mode(DSqliteTransactionMode::deferred),
+          m_busy_timeout_ms(5000),
+          m_cache_size(-2000),
+          m_page_size(4096),
+          m_enable_foreign_keys(true),
+          m_enable_wal(false),
+          m_enable_shared_cache(false)
     {}
 
-    explicit sqlite_connect_config(
+    explicit DSqliteConnectConfig(
         const std::string& _path
     )
-        : file_path(_path),
-          open_flags(sqlite_open_flag::read_write),
-          journal_mode(sqlite_journal_mode::mode_delete),
-          default_transaction_mode(sqlite_transaction_mode::deferred),
-          busy_timeout_ms(5000),
-          cache_size(-2000),
-          page_size(4096),
-          enable_foreign_keys(true),
-          enable_wal(false),
-          enable_shared_cache(false)
+        : m_file_path(_path),
+          m_open_flags(DSqliteOpenFlag::read_write),
+          m_journal_mode(DSqliteJournalMode::mode_delete),
+          m_default_transaction_mode(DSqliteTransactionMode::deferred),
+          m_busy_timeout_ms(5000),
+          m_cache_size(-2000),
+          m_page_size(4096),
+          m_enable_foreign_keys(true),
+          m_enable_wal(false),
+          m_enable_shared_cache(false)
     {}
 
     // in_memory
     //   function: a private in-memory database.
     static
-    sqlite_connect_config in_memory()
+    DSqliteConnectConfig in_memory()
     {
-        sqlite_connect_config config;
+        DSqliteConnectConfig config;
 
-        config.file_path  = ":memory:";
-        config.open_flags = sqlite_open_flag::readwrite  |
-                            sqlite_open_flag::create     |
-                            sqlite_open_flag::memory;
+        config.m_file_path  = ":memory:";
+        config.m_open_flags = DSqliteOpenFlag::readwrite  |
+                            DSqliteOpenFlag::create     |
+                            DSqliteOpenFlag::memory;
 
         return config;
     }
@@ -1048,13 +1066,13 @@ struct sqlite_connect_config
     //   function: a private temporary database on disk, deleted when it
     // closes.
     static
-    sqlite_connect_config temporary()
+    DSqliteConnectConfig temporary()
     {
-        sqlite_connect_config config;
+        DSqliteConnectConfig config;
 
-        config.file_path  = "";
-        config.open_flags = sqlite_open_flag::readwrite |
-                            sqlite_open_flag::create;
+        config.m_file_path  = "";
+        config.m_open_flags = DSqliteOpenFlag::readwrite |
+                            DSqliteOpenFlag::create;
 
         return config;
     }
@@ -1062,18 +1080,21 @@ struct sqlite_connect_config
     // with_wal
     //   function: a database file in write-ahead-log mode.
     static
-    sqlite_connect_config with_wal(
+    DSqliteConnectConfig with_wal(
         const std::string& _path
     )
     {
-        sqlite_connect_config config(_path);
+        DSqliteConnectConfig config(_path);
 
-        config.enable_wal   = true;
-        config.journal_mode = sqlite_journal_mode::mode_wal;
+        config.m_enable_wal   = true;
+        config.m_journal_mode = DSqliteJournalMode::mode_wal;
 
         return config;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using sqlite_connect_config = DSqliteConnectConfig;
 
 
 //==============================================================================
@@ -1083,15 +1104,15 @@ struct sqlite_connect_config
 // 8.1    The layer
 //------------------------------------------------------------------------------
 // 8.1.1
-// sqlite_layer
+// DSqliteLayer
 //   struct: the SQLite layer, as database_statement.hpp's templates take a
 // layer: its statement, the connection a statement belongs to, and its
 // failures. SQLite is embedded, so no result means a connection was lost;
 // a point in time is bound as its UTC date and time alone, as SQLite's own
 // date functions write one.
-struct sqlite_layer
+struct DSqliteLayer
 {
-    using statement_face = face::sqlite_statement;
+    using statement_face = face::DSqliteStatement;
     using handle_type    = struct ::sqlite3*;
 
     static constexpr const char* utc_offset = "";
@@ -1126,34 +1147,37 @@ struct sqlite_layer
     static
     DFailure fail(
         handle_type  _db,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation,
         int          _result
     );
 };
 
+// old name, until 0.9.0-rc.1
+using sqlite_layer = DSqliteLayer;
+
 }  // namespace sqlite
 
 // 8.1.2
-// prepared_statement<sqlite_layer>
+// DPreparedStatement<DSqliteLayer>
 //   class: SQLite's prepared statements, instantiated once, in sqlite.cpp.
-extern template class prepared_statement<sqlite::sqlite_layer>;
+extern template class DPreparedStatement<sqlite::DSqliteLayer>;
 
 // 8.1.3
-// streaming_result_set<sqlite_layer>
+// DStreamingResultSet<DSqliteLayer>
 //   class: its streams, instantiated with them.
-extern template class streaming_result_set<sqlite::sqlite_layer>;
+extern template class DStreamingResultSet<sqlite::DSqliteLayer>;
 
 namespace sqlite {
 
 // 8.2    The class
 //------------------------------------------------------------------------------
 // 8.2.1
-// sqlite_connection
+// DSqliteConnection
 //   class: a connection to an SQLite database, over the SQLite layer's face,
 // which it holds and which closes the connection when it goes. Opening it
 // opens the file database() names - open(path) names one and opens it -
-// with the open flags, VFS and settings sqlite_connect_config gives.
+// with the open flags, VFS and settings DSqliteConnectConfig gives.
 // Parameters are written as SQLite writes them (`?`, `?NNN`, `:name`,
 // `@name`, `$name`), and a prepared statement binds by name too. Every
 // transaction is serializable, the strongest level, whatever level is asked
@@ -1167,21 +1191,21 @@ namespace sqlite {
 // result or a negative D_DB_* as its code. Not copyable; movable.
 //
 // Usage:
-//   sqlite_connection conn("app.db");
+//   DSqliteConnection conn("app.db");
 //   if (conn.connect())
 //   {
 //       auto rs = conn.execute_query("SELECT id, name FROM users");
 //   }
-class sqlite_connection : public database_connection<sqlite_connection,
-                                                     database_type::sqlite>
+class DSqliteConnection : public DDatabaseConnection<DSqliteConnection,
+                                                     DDatabaseType::sqlite>
 {
 public:
-    using base_type           = database_connection<sqlite_connection,
-                                                    database_type::sqlite>;
-    using layer_type          = sqlite_layer;
-    using statement_type      = prepared_statement<sqlite_layer>;
+    using base_type           = DDatabaseConnection<DSqliteConnection,
+                                                    DDatabaseType::sqlite>;
+    using layer_type          = DSqliteLayer;
+    using statement_type      = DPreparedStatement<DSqliteLayer>;
     using client_capabilities = sqlite_client_capabilities;
-    using version_info        = sqlite_version_info;
+    using version_info        = DSqliteVersionInfo;
 
     // type_support - client_capabilities, by its former name (2026.10.21),
     // for one release
@@ -1191,37 +1215,37 @@ public:
     // construction - with SQLite's defaults; with a generic configuration,
     // whose `database` is the file; with an SQLite one; or with a path.
     // Nothing opens before connect() or open()
-    sqlite_connection();
+    DSqliteConnection();
     explicit
-    sqlite_connection(
-        const connection_config& _config
+    DSqliteConnection(
+        const DConnectionConfig& _config
     );
     explicit
-    sqlite_connection(
-        const sqlite_connect_config& _config
+    DSqliteConnection(
+        const DSqliteConnectConfig& _config
     );
     explicit
-    sqlite_connection(
+    DSqliteConnection(
         const std::string& _file_path
     );
 
     /**
      * @brief Closes the connection, its prepared statements first.
      */
-    ~sqlite_connection();
+    ~DSqliteConnection();
 
-    sqlite_connection(
-        const sqlite_connection&
+    DSqliteConnection(
+        const DSqliteConnection&
     ) = delete;
-    sqlite_connection& operator=(
-        const sqlite_connection&
+    DSqliteConnection& operator=(
+        const DSqliteConnection&
     ) = delete;
 
-    sqlite_connection(
-        sqlite_connection&&
+    DSqliteConnection(
+        DSqliteConnection&&
     ) noexcept = default;
-    sqlite_connection& operator=(
-        sqlite_connection&&
+    DSqliteConnection& operator=(
+        DSqliteConnection&&
     ) noexcept = default;
 
     /**
@@ -1248,7 +1272,7 @@ public:
      */
     D_NODISCARD DResult<void> open(
         const std::string& _file_path,
-        sqlite_open_flag   _flags
+        DSqliteOpenFlag    _flags
     );
 
     // close - disconnect()'s name for a file
@@ -1457,55 +1481,55 @@ public:
     static
     bool supports_wal() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_WAL);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_WAL);
     }
 
     static
     bool supports_json() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_JSON);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_JSON);
     }
 
     static
     bool supports_fts5() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_FTS5);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_FTS5);
     }
 
     static
     bool supports_strict_tables() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_STRICT_TABLES);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_STRICT_TABLES);
     }
 
     static
     bool supports_returning() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_RETURNING);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_RETURNING);
     }
 
     static
     bool supports_upsert() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_UPSERT);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_UPSERT);
     }
 
     static
     bool supports_window_functions() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_WINDOW_FUNCTIONS);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_WINDOW_FUNCTIONS);
     }
 
     static
     bool supports_cte() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_CTE);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_CTE);
     }
 
     static
     bool supports_generated_columns() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_GENERATED_COLUMNS);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_GENERATED_COLUMNS);
     }
 
     static
@@ -1521,13 +1545,13 @@ public:
     static
     bool is_thread_safe() noexcept
     {
-        return (face::sqlite::library_threadsafe() != 0);
+        return (face::DSqlite::library_threadsafe() != 0);
     }
 
     static
     bool supports_encryption() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_ENCRYPTION);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_ENCRYPTION);
     }
 
     // supports_serialization, supports_extension_loading - whether serialize
@@ -1537,35 +1561,35 @@ public:
     static
     bool supports_serialization() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_SERIALIZE);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_SERIALIZE);
     }
 
     static
     bool supports_extension_loading() noexcept
     {
-        return face::sqlite::supports(D_SQLITE_FEATURE_LOAD_EXTENSION);
+        return face::DSqlite::supports(D_SQLITE_FEATURE_LOAD_EXTENSION);
     }
 
-    // type mapping - SQLite's types as field_type, and a field_type as the
+    // type mapping - SQLite's types as DFieldType, and a DFieldType as the
     // type a column is declared with, as section 2 maps them
     static
-    field_type map_affinity(
-        sqlite_affinity _affinity
+    DFieldType map_affinity(
+        DSqliteAffinity _affinity
     ) noexcept
     {
         return sqlite_affinity_to_field_type(_affinity);
     }
 
     static
-    field_type map_declared_type(
-        sqlite_declared_type _declared
+    DFieldType map_declared_type(
+        DSqliteDeclaredType _declared
     ) noexcept
     {
         return sqlite_declared_type_to_field_type(_declared);
     }
 
     static
-    field_type map_column_type(
+    DFieldType map_column_type(
         int _sqlite_type
     ) noexcept
     {
@@ -1575,7 +1599,7 @@ public:
 
     static
     const char* sql_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_sqlite_sql(_type);
@@ -1585,9 +1609,9 @@ public:
     // generic configuration's `database` now names it (connect(config) and
     // open change it); setting them names the file too, and both apply at
     // the next open
-    sqlite_connect_config get_sqlite_config() const;
+    DSqliteConnectConfig get_sqlite_config() const;
     void set_sqlite_config(
-        const sqlite_connect_config& _config
+        const DSqliteConnectConfig& _config
     );
 
     // is_in_memory - whether the connection's database is in memory:
@@ -1601,37 +1625,37 @@ public:
     // get_face - the SQLite layer's face, for the layer's other calls;
     // closing or replacing the connection through it is the connection's to
     // do, not the face's
-    face::sqlite& get_face() noexcept;
-    const face::sqlite& get_face() const noexcept;
+    face::DSqlite& get_face() noexcept;
+    const face::DSqlite& get_face() const noexcept;
 
-    // hooks (sqlite.cpp) - database_connection calls these, programs the
+    // hooks (sqlite.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep; the server's
     // version and the latest id cannot fail, and are returned plainly
     DResult<void> connect_impl();
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    DResult<face::rows> execute_query_impl(
+    DResult<face::DRows> execute_query_impl(
         const std::string& _query
     );
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    DResult<face::sqlite_statement> prepare_impl(
+    DResult<face::DSqliteStatement> prepare_impl(
         const std::string& _query
     );
     std::string get_server_version_impl() const;
     re_std::int64_t get_last_insert_id_impl() const noexcept;
     DResult<void> begin_transaction_impl();
     DResult<void> begin_transaction_impl(
-        isolation_level _isolation
+        DIsolationLevel _isolation
     );
     DResult<void> commit_impl();
     DResult<void> rollback_impl();
     bool in_transaction_impl() const noexcept;
-    DResult<isolation_level> get_isolation_level_impl() const;
+    DResult<DIsolationLevel> get_isolation_level_impl() const;
     DResult<void> set_isolation_level_impl(
-        isolation_level _level
+        DIsolationLevel _level
     );
     DResult<void> create_savepoint_impl(
         const std::string& _name
@@ -1738,17 +1762,17 @@ public:
 
 private:
     /**
-     * @brief Describes a failure of the SQLite layer, as sqlite_layer::fail
+     * @brief Describes a failure of the SQLite layer, as DSqliteLayer::fail
      *        does.
      *
      * @param[in] _result     the call's result.
      * @param[in] _kind       a failure's kind.
      * @param[in] _operation  the operation's name, for the message.
-     * @return nothing for SQLITE_OK; otherwise sqlite_layer::fail's failure.
+     * @return nothing for SQLITE_OK; otherwise DSqliteLayer::fail's failure.
      */
     DResult<void> m_check(
         int          _result,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation
     ) const;
 
@@ -1759,17 +1783,20 @@ private:
         const char*                     _operation
     );
 
-    sqlite_connect_config m_sqlite_config;
-    face::sqlite          m_db;
-    bool                  m_main_deserialized;  // deserialize replaced main
+    DSqliteConnectConfig   m_sqlite_config;
+    face::DSqlite          m_db;
+    bool                   m_main_deserialized;  // deserialize replaced main
 };
+
+// old name, until 0.9.0-rc.1
+using sqlite_connection = DSqliteConnection;
 
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 // Sections 9 to 13, once sqlite_traits.hpp and sqlite_concepts.hpp, detect
-// which of sqlite_connection's members a type has: as traits from C++17 and
+// which of DSqliteConnection's members a type has: as traits from C++17 and
 // as concepts under C++20. A detector is the type of one member's call,
 // which is_detected tests.
 
@@ -1783,12 +1810,12 @@ using sqlite_open_t = decltype(std::declval<T&>().open(
     std::declval<const std::string&>()));
 
 // sqlite_open_with_flags_t
-//   detector: open(const std::string&, sqlite_open_flag) method.
+//   detector: open(const std::string&, DSqliteOpenFlag) method.
 // wraps sqlite3_open_v2() with flags parameter.
 template<typename T>
 using sqlite_open_with_flags_t = decltype(std::declval<T&>().open(
     std::declval<const std::string&>(),
-    std::declval<sqlite_open_flag>()));
+    std::declval<DSqliteOpenFlag>()));
 
 // sqlite_close_t
 //   detector: close() method.
@@ -2296,7 +2323,7 @@ namespace concepts
 
 // 13.1   Connection concepts
 //------------------------------------------------------------------------------
-// sqlite_connection
+// DSqliteConnection
 //   concept: constrains types implementing the SQLite connection interface.
 template<typename Type>
 concept sqlite_connection =

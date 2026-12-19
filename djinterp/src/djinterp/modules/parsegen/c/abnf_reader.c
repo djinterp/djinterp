@@ -48,7 +48,7 @@
  * @return The copies, or NULL when the arena refused.
  */
 static const char**
-d_parsegen_abnf_reader_internal_lower_names(
+d_internal_lower_names(
     const char* const* _names,
     uint32_t           _count,
     struct dj_arena*   _arena
@@ -110,7 +110,7 @@ d_parsegen_abnf_reader_internal_lower_names(
  *         lower.
  */
 static int
-d_parsegen_abnf_reader_internal_tables(
+d_internal_tables(
     const struct dj_parsegen_grammar* _spec,
     struct dj_parsegen_grammar*       _scratch,
     const char* const*                _starts,
@@ -176,7 +176,7 @@ d_parsegen_abnf_reader_internal_tables(
  *         rule is not in the spec.
  */
 static unsigned char*
-d_parsegen_abnf_reader_internal_marks(
+d_internal_marks(
     const struct dj_parsegen_tables* _tables,
     const char* const*               _rules,
     uint32_t                         _rule_count,
@@ -285,14 +285,12 @@ d_parsegen_abnf_reader_build(
            0,
            sizeof(*_reader));
 
-    const char** const starts =
-        d_parsegen_abnf_reader_internal_lower_names(_starts,
-                                                    _start_count,
-                                                    _arena);
-    const char** const rules  =
-        d_parsegen_abnf_reader_internal_lower_names(_rules,
-                                                    _rule_count,
-                                                    _arena);
+    const char** const starts = d_internal_lower_names(_starts,
+                                                       _start_count,
+                                                       _arena);
+    const char** const rules  = d_internal_lower_names(_rules,
+                                                       _rule_count,
+                                                       _arena);
 
     // the lowered names of the starts and of the rules to report
     if ( (!starts) ||
@@ -301,7 +299,7 @@ d_parsegen_abnf_reader_build(
         return -1;
     }
 
-    (void)d_parsegen_abnf_reader_internal_tables(
+    (void)d_internal_tables(
         _spec,
         _scratch,
         (_start_count > 0u) ? starts : NULL,
@@ -329,13 +327,12 @@ d_parsegen_abnf_reader_build(
         return -1;
     }
 
-    unsigned char* const report =
-        d_parsegen_abnf_reader_internal_marks(tables,
-                                              (_rules != NULL) ? rules
-                                                               : NULL,
-                                              _rule_count,
-                                              _arena,
-                                              _diag);
+    unsigned char* const report = d_internal_marks(tables,
+                                                   (_rules != NULL) ? rules
+                                                                    : NULL,
+                                                   _rule_count,
+                                                   _arena,
+                                                   _diag);
 
     if (!report)
     {
@@ -374,10 +371,9 @@ d_parsegen_abnf_conflicts(
 
     const struct dj_parsegen_tables* tables = NULL;
 
-    const char** const starts =
-        d_parsegen_abnf_reader_internal_lower_names(_starts,
-                                                    _start_count,
-                                                    _arena);
+    const char** const starts = d_internal_lower_names(_starts,
+                                                       _start_count,
+                                                       _arena);
 
     // the start names, lowered
     if (!starts)
@@ -385,7 +381,7 @@ d_parsegen_abnf_conflicts(
         return -1;
     }
 
-    (void)d_parsegen_abnf_reader_internal_tables(
+    (void)d_internal_tables(
         _spec,
         _scratch,
         (_start_count > 0u) ? starts : NULL,
@@ -470,7 +466,7 @@ struct dj_parsegen_internal_abnf_walk
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_reader_internal_grow(
+d_internal_grow(
     struct dj_arena* _arena,
     void**           _data,
     uint32_t         _count,
@@ -516,7 +512,7 @@ d_parsegen_abnf_reader_internal_grow(
  * @return The family, or D_INTERNAL_READER_NONE.
  */
 static uint32_t
-d_parsegen_abnf_reader_internal_choose(
+d_internal_choose(
     struct dj_parsegen_internal_abnf_walk* _walk,
     uint32_t                               _node,
     uint32_t                               _rank
@@ -574,7 +570,7 @@ d_parsegen_abnf_reader_internal_choose(
  * @return 0.
  */
 static int
-d_parsegen_abnf_reader_internal_emit(
+d_internal_emit(
     struct dj_parsegen_internal_abnf_walk*  _walk,
     struct dj_parsegen_internal_abnf_frame* _frame,
     uint32_t                                _symbol,
@@ -624,7 +620,7 @@ d_parsegen_abnf_reader_internal_emit(
  * @return 0 on success; -1 when the arena refused or the derivation is broken.
  */
 static int
-d_parsegen_abnf_reader_internal_push(
+d_internal_push(
     struct dj_parsegen_internal_abnf_walk* _walk,
     uint32_t                               _node,
     uint32_t                               _rank,
@@ -643,7 +639,7 @@ d_parsegen_abnf_reader_internal_push(
                                            : n->end;
 
     if ( (_walk->depth == _walk->room)          &&
-         (d_parsegen_abnf_reader_internal_grow(
+         (d_internal_grow(
               _walk->arena,
               (void**)&_walk->frames,
               _walk->depth,
@@ -661,9 +657,9 @@ d_parsegen_abnf_reader_internal_push(
     frame->at     = start;
     frame->match  = _match;
     frame->family = (n->family_count > 0u)
-                    ? d_parsegen_abnf_reader_internal_choose(_walk,
-                                                             _node,
-                                                             _rank)
+                    ? d_internal_choose(_walk,
+                                        _node,
+                                        _rank)
                     : D_INTERNAL_READER_NONE;
 
     // a node with families but none chosen cannot be walked
@@ -689,14 +685,14 @@ d_parsegen_abnf_reader_internal_push(
     {
         // room for one more match, and for its last child
         if ( ( (_walk->count == _walk->capacity)                         &&
-               (d_parsegen_abnf_reader_internal_grow(
+               (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->matches,
                     _walk->count,
                     &_walk->capacity,
                     sizeof(*_walk->matches)) != 0) )                        ||
              ( (_walk->count == _walk->last_capacity)                    &&
-               (d_parsegen_abnf_reader_internal_grow(
+               (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->last,
                     _walk->count,
@@ -706,10 +702,10 @@ d_parsegen_abnf_reader_internal_push(
             return -1;
         }
 
-        return d_parsegen_abnf_reader_internal_emit(_walk,
-                                                    frame,
-                                                    n->symbol,
-                                                    end);
+        return d_internal_emit(_walk,
+                               frame,
+                               n->symbol,
+                               end);
     }
 
     return 0;
@@ -722,18 +718,18 @@ d_parsegen_abnf_reader_internal_push(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_reader_internal_walk(
+d_internal_walk(
     struct dj_parsegen_internal_abnf_walk* _walk
 )
 {
     const struct dj_parsegen_forest* const forest = _walk->forest;
 
     // the walk starts at the top
-    if (d_parsegen_abnf_reader_internal_push(_walk,
-                                             forest->top,
-                                             0u,
-                                             0u,
-                                             D_INTERNAL_READER_NONE) != 0)
+    if (d_internal_push(_walk,
+                        forest->top,
+                        0u,
+                        0u,
+                        D_INTERNAL_READER_NONE) != 0)
     {
         return -1;
     }
@@ -761,7 +757,7 @@ d_parsegen_abnf_reader_internal_walk(
                                          index)
                                    : 0u;
 
-            if (d_parsegen_abnf_reader_internal_push(
+            if (d_internal_push(
                     _walk,
                     child,
                     rank,
@@ -805,7 +801,7 @@ d_parsegen_abnf_reader_internal_walk(
  * @param[in,out] _diag    the sink.
  */
 static void
-d_parsegen_abnf_reader_internal_expected(
+d_internal_expected(
     const struct dj_parsegen_abnf_reader* _reader,
     const struct dj_parsegen_abnf_result* _result,
     const char*                           _bytes,
@@ -878,7 +874,7 @@ d_parsegen_abnf_reader_internal_expected(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_abnf_reader_internal_tree(
+d_internal_tree(
     const struct dj_parsegen_abnf_reader* _reader,
     uint32_t                              _flags,
     struct dj_arena*                      _arena,
@@ -912,7 +908,7 @@ d_parsegen_abnf_reader_internal_tree(
         walk.kbest = &kbest;
     }
 
-    if (d_parsegen_abnf_reader_internal_walk(&walk) != 0)
+    if (d_internal_walk(&walk) != 0)
     {
         return -1;
     }
@@ -1029,18 +1025,18 @@ d_parsegen_abnf_parse(
                                       _result->at,
                                       &_result->line,
                                       &_result->column);
-        d_parsegen_abnf_reader_internal_expected(_reader,
-                                                 _result,
-                                                 bytes,
-                                                 _diag);
+        d_internal_expected(_reader,
+                            _result,
+                            bytes,
+                            _diag);
 
         return 0;
     }
 
-    return d_parsegen_abnf_reader_internal_tree(_reader,
-                                                _flags,
-                                                _arena,
-                                                _result,
-                                                bytes,
-                                                _diag);
+    return d_internal_tree(_reader,
+                           _flags,
+                           _arena,
+                           _result,
+                           bytes,
+                           _diag);
 }

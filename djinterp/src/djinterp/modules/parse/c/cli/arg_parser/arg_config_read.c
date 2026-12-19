@@ -46,10 +46,10 @@
 //   constant: std::string::npos, the position of what is not there.
 static const size_t NPOS = (size_t)-1;
 
-// DEFAULT_SECTION
+// dj_internal_default_section
 //   constant: the name CLI11 gives the top level, which a header naming it,
 // in any case, returns to.
-static const char DEFAULT_SECTION[] = "default";
+static const char dj_internal_default_section[] = "default";
 
 /**
  * @brief Finds a byte at or after a place, as std::string::find_first_of(_c,
@@ -65,7 +65,7 @@ static const char DEFAULT_SECTION[] = "default";
  */
 D_STATIC
 size_t
-d_arg_internal_config_find(
+d_internal_config_find(
     struct dj_pack_text _text,
     char                _c,
     size_t              _from
@@ -96,7 +96,7 @@ d_arg_internal_config_find(
  */
 D_STATIC
 size_t
-d_arg_internal_config_find_any(
+d_internal_config_find_any(
     struct dj_pack_text _text,
     const char*         _set,
     size_t              _from
@@ -130,7 +130,7 @@ d_arg_internal_config_find_any(
  */
 D_STATIC
 size_t
-d_arg_internal_config_skip(
+d_internal_config_skip(
     struct dj_pack_text _text,
     char                _c,
     size_t              _from
@@ -160,7 +160,7 @@ d_arg_internal_config_skip(
  */
 D_STATIC
 size_t
-d_arg_internal_config_unblank(
+d_internal_config_unblank(
     struct dj_pack_text _text
 )
 {
@@ -189,7 +189,7 @@ d_arg_internal_config_unblank(
  */
 D_STATIC
 bool
-d_arg_internal_config_quote(
+d_internal_config_quote(
     char _c
 )
 {
@@ -209,14 +209,14 @@ d_arg_internal_config_quote(
  */
 D_STATIC
 bool
-d_arg_internal_config_has_quote(
+d_internal_config_has_quote(
     struct dj_pack_text _text
 )
 {
     // each byte in turn
     for (size_t at = 0u; at < _text.length; ++at)
     {
-        if (d_arg_internal_config_quote(_text.data[at]))
+        if (d_internal_config_quote(_text.data[at]))
         {
             return true;
         }
@@ -236,7 +236,7 @@ d_arg_internal_config_has_quote(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_config_tail(
+d_internal_config_tail(
     struct dj_pack_text _text,
     size_t              _from
 )
@@ -259,7 +259,7 @@ d_arg_internal_config_tail(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_config_head(
+d_internal_config_head(
     struct dj_pack_text _text,
     size_t              _count
 )
@@ -280,7 +280,7 @@ d_arg_internal_config_head(
  */
 D_STATIC
 struct dj_pack_text
-d_arg_internal_config_ltrim(
+d_internal_config_ltrim(
     struct dj_pack_text _text
 )
 {
@@ -293,8 +293,8 @@ d_arg_internal_config_ltrim(
         at++;
     }
 
-    return d_arg_internal_config_tail(_text,
-                                      at);
+    return d_internal_config_tail(_text,
+                                  at);
 }
 
 /**
@@ -309,7 +309,7 @@ d_arg_internal_config_ltrim(
  */
 D_STATIC
 bool
-d_arg_internal_config_triple(
+d_internal_config_triple(
     struct dj_pack_text _text,
     size_t              _at,
     char                _c
@@ -332,16 +332,16 @@ d_arg_internal_config_triple(
  */
 D_STATIC
 bool
-d_arg_internal_config_ml_opens(
+d_internal_config_ml_opens(
     struct dj_pack_text _text
 )
 {
-    return ( (d_arg_internal_config_triple(_text,
-                                           0u,
-                                           '"')) ||
-             (d_arg_internal_config_triple(_text,
-                                           0u,
-                                           '\'')) );
+    return ( (d_internal_config_triple(_text,
+                                       0u,
+                                       '"')) ||
+             (d_internal_config_triple(_text,
+                                       0u,
+                                       '\'')) );
 }
 
 /**
@@ -355,15 +355,15 @@ d_arg_internal_config_ml_opens(
  */
 D_STATIC
 bool
-d_arg_internal_config_ml_string(
+d_internal_config_ml_string(
     struct dj_pack_text _text,
     char                _check
 )
 {
     return ( (_text.length >= 3u) &&
-             (d_arg_internal_config_triple(_text,
-                                           _text.length - 3u,
-                                           _check)) );
+             (d_internal_config_triple(_text,
+                                       _text.length - 3u,
+                                       _check)) );
 }
 
 /**
@@ -379,7 +379,7 @@ d_arg_internal_config_ml_string(
  */
 D_STATIC
 bool
-d_arg_internal_config_ml_escaped(
+d_internal_config_ml_escaped(
     struct dj_pack_text _text,
     size_t              _at
 )
@@ -413,7 +413,7 @@ d_arg_internal_config_ml_escaped(
  */
 D_STATIC
 size_t
-d_arg_internal_config_ml_close(
+d_internal_config_ml_close(
     struct dj_pack_text _text,
     char                _quote,
     char                _comment
@@ -425,21 +425,21 @@ d_arg_internal_config_ml_close(
     while (pos < _text.length)
     {
         // not three quotes here, or escaped ones
-        if ( (!d_arg_internal_config_triple(_text,
-                                            pos,
-                                            _quote))      ||
+        if ( (!d_internal_config_triple(_text,
+                                        pos,
+                                        _quote))      ||
              ( (_quote == '"') &&
-               (d_arg_internal_config_ml_escaped(_text,
-                                                 pos)) ) )
+               (d_internal_config_ml_escaped(_text,
+                                             pos)) ) )
         {
             pos++;
 
             continue;
         }
 
-        const size_t found = d_arg_internal_config_skip(_text,
-                                                        _quote,
-                                                        pos);
+        const size_t found = d_internal_config_skip(_text,
+                                                    _quote,
+                                                    pos);
         const size_t end   = (found != NPOS) ? found : _text.length;
         size_t       rest  = end;
 
@@ -486,7 +486,7 @@ struct dj_arg_internal_config_lines
  */
 D_STATIC
 bool
-d_arg_internal_config_getline(
+d_internal_config_getline(
     struct dj_arg_internal_config_lines* _lines,
     struct dj_pack_text*                 _line
 )
@@ -497,9 +497,9 @@ d_arg_internal_config_getline(
         return false;
     }
 
-    const size_t end  = d_arg_internal_config_find(_lines->text,
-                                                   '\n',
-                                                   _lines->at);
+    const size_t end  = d_internal_config_find(_lines->text,
+                                               '\n',
+                                               _lines->at);
     const size_t stop = (end != NPOS) ? end : _lines->text.length;
 
     *_line     = d_arg_internal_span(_lines->text.data + _lines->at,
@@ -526,7 +526,7 @@ d_arg_internal_config_getline(
  */
 D_STATIC
 int
-d_arg_internal_config_copy_parents(
+d_internal_config_copy_parents(
     struct dj_arg_config_item*     _item,
     const struct dj_arg_text_list* _parents,
     size_t                         _count
@@ -561,7 +561,7 @@ d_arg_internal_config_copy_parents(
  */
 D_STATIC
 int
-d_arg_internal_config_adopt(
+d_internal_config_adopt(
     struct dj_arg_config_item_list* _items,
     struct dj_arg_config_item*      _item,
     int                             _status
@@ -592,7 +592,7 @@ d_arg_internal_config_adopt(
  */
 D_STATIC
 int
-d_arg_internal_config_marker(
+d_internal_config_marker(
     struct dj_arg_config_item_list* _items,
     const struct dj_arg_text_list*  _parents,
     size_t                          _depth,
@@ -605,14 +605,14 @@ d_arg_internal_config_marker(
                                    d_arg_internal_text_of(_name));
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_copy_parents(&marker,
-                                                  _parents,
-                                                  _depth)
+             ? d_internal_config_copy_parents(&marker,
+                                              _parents,
+                                              _depth)
              : status;
 
-    return d_arg_internal_config_adopt(_items,
-                                       &marker,
-                                       status);
+    return d_internal_config_adopt(_items,
+                                   &marker,
+                                   status);
 }
 
 /**
@@ -628,7 +628,7 @@ d_arg_internal_config_marker(
  */
 D_STATIC
 int
-d_arg_internal_config_repeat_last(
+d_internal_config_repeat_last(
     struct dj_arg_config_item_list* _items
 )
 {
@@ -640,9 +640,9 @@ d_arg_internal_config_repeat_last(
                                    last->name);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_copy_parents(&copy,
-                                                  &last->parents,
-                                                  last->parents.count - 1u)
+             ? d_internal_config_copy_parents(&copy,
+                                              &last->parents,
+                                              last->parents.count - 1u)
              : status;
 
     // the values, as they are
@@ -657,9 +657,9 @@ d_arg_internal_config_repeat_last(
 
     copy.multiline = last->multiline;
 
-    return d_arg_internal_config_adopt(_items,
-                                       &copy,
-                                       status);
+    return d_internal_config_adopt(_items,
+                                   &copy,
+                                   status);
 }
 
 /**
@@ -675,7 +675,7 @@ d_arg_internal_config_repeat_last(
  */
 D_STATIC
 int
-d_arg_internal_config_peel(
+d_internal_config_peel(
     struct dj_arg_config_item_list* _items,
     size_t                          _keep
 )
@@ -686,7 +686,7 @@ d_arg_internal_config_peel(
     while ( (status == D_ARG_OK) &&
             (_items->items[_items->count - 1u].parents.count > _keep) )
     {
-        status = d_arg_internal_config_repeat_last(_items);
+        status = d_internal_config_repeat_last(_items);
     }
 
     return status;
@@ -701,7 +701,7 @@ d_arg_internal_config_peel(
  */
 D_STATIC
 void
-d_arg_internal_config_pop_last(
+d_internal_config_pop_last(
     struct dj_arg_config_item_list* _items
 )
 {
@@ -722,7 +722,7 @@ d_arg_internal_config_pop_last(
  */
 D_STATIC
 void
-d_arg_internal_config_drop_first(
+d_internal_config_drop_first(
     struct dj_arg_config_item* _item
 )
 {
@@ -745,7 +745,7 @@ d_arg_internal_config_drop_first(
  */
 D_STATIC
 bool
-d_arg_internal_config_same_parents(
+d_internal_config_same_parents(
     const struct dj_arg_config_item* _item,
     const struct dj_arg_text_list*   _parents
 )
@@ -783,7 +783,7 @@ d_arg_internal_config_same_parents(
  */
 D_STATIC
 size_t
-d_arg_internal_config_common(
+d_internal_config_common(
     const struct dj_arg_config_item* _item,
     const struct dj_arg_text_list*   _parents,
     size_t                           _count
@@ -818,7 +818,7 @@ d_arg_internal_config_common(
  */
 D_STATIC
 struct dj_arg_config_item*
-d_arg_internal_config_matching(
+d_internal_config_matching(
     struct dj_arg_config_item_list*  _items,
     const struct dj_arg_config_item* _entry,
     bool                             _full_search
@@ -829,8 +829,8 @@ d_arg_internal_config_matching(
     {
         struct dj_arg_config_item* const item = &_items->items[index - 1u];
 
-        if ( (d_arg_internal_config_same_parents(item,
-                                                 &_entry->parents)) &&
+        if ( (d_internal_config_same_parents(item,
+                                             &_entry->parents)) &&
              (d_arg_internal_equal(item->name,
                                    _entry->name)) )
         {
@@ -862,7 +862,7 @@ d_arg_internal_config_matching(
  */
 D_STATIC
 bool
-d_arg_internal_config_separated(
+d_internal_config_separated(
     const struct dj_arg_config_item* _match,
     const struct dj_arg_config_item* _entry
 )
@@ -900,7 +900,7 @@ d_arg_internal_config_separated(
  */
 D_STATIC
 int
-d_arg_internal_config_merge(
+d_internal_config_merge(
     struct dj_arg_config_item*       _match,
     const struct dj_arg_config_item* _entry,
     bool                             _duplicates
@@ -913,8 +913,8 @@ d_arg_internal_config_merge(
     // a separator between the groups
     if ( ( (several) ||
            (_duplicates) )                                  &&
-         (d_arg_internal_config_separated(_match,
-                                          _entry)) )
+         (d_internal_config_separated(_match,
+                                      _entry)) )
     {
         status            =
             d_arg_config_item_add_input(_match,
@@ -975,7 +975,7 @@ static const struct dj_arg_internal_config_quoting NAME_QUOTING =
  */
 D_STATIC
 int
-d_arg_internal_config_secondary(
+d_internal_config_secondary(
     struct dj_arg_buffer* _text
 )
 {
@@ -1035,7 +1035,7 @@ d_arg_internal_config_secondary(
  */
 D_STATIC
 int
-d_arg_internal_config_unescape(
+d_internal_config_unescape(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -1066,7 +1066,7 @@ d_arg_internal_config_unescape(
  */
 D_STATIC
 int
-d_arg_internal_config_string(
+d_internal_config_string(
     struct dj_pack_text   _inner,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -1075,9 +1075,9 @@ d_arg_internal_config_string(
     return (memchr(_inner.data,
                    '\\',
                    _inner.length) != NULL)
-           ? d_arg_internal_config_unescape(_inner,
-                                            _out,
-                                            _error)
+           ? d_internal_config_unescape(_inner,
+                                        _out,
+                                        _error)
            : d_arg_buffer_append_text(_out,
                                       _inner);
 }
@@ -1102,7 +1102,7 @@ d_arg_internal_config_string(
  */
 D_STATIC
 int
-d_arg_internal_config_unquote(
+d_internal_config_unquote(
     struct dj_pack_text                          _text,
     const struct dj_arg_internal_config_quoting* _quoting,
     struct dj_arg_buffer*                        _out,
@@ -1133,9 +1133,9 @@ d_arg_internal_config_unquote(
     else if ( (front == _quoting->string_quote) &&
               (back == _quoting->string_quote) )
     {
-        status = d_arg_internal_config_string(inner,
-                                              _out,
-                                              _error);
+        status = d_internal_config_string(inner,
+                                          _out,
+                                          _error);
     }
     else if ( ( (front == _quoting->literal_quote) ||
                 (front == '`') )                     &&
@@ -1152,7 +1152,7 @@ d_arg_internal_config_unquote(
 
     return ( (status == D_ARG_OK) &&
              (!_quoting->keep_brackets) )
-           ? d_arg_internal_config_secondary(_out)
+           ? d_internal_config_secondary(_out)
            : status;
 }
 
@@ -1209,7 +1209,7 @@ struct dj_arg_internal_config_reader
  */
 D_STATIC
 int
-d_arg_internal_config_parent(
+d_internal_config_parent(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _part,
     struct dj_arg_config_item*            _item
@@ -1258,7 +1258,7 @@ d_arg_internal_config_parent(
  */
 D_STATIC
 int
-d_arg_internal_config_parts(
+d_internal_config_parts(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _path,
     struct dj_arg_config_item*            _item,
@@ -1283,9 +1283,9 @@ d_arg_internal_config_parts(
                                             &part);
         status  = ( (status == D_ARG_OK) &&
                     (held) )
-                  ? d_arg_internal_config_parent(_reader,
-                                                 pending,
-                                                 _item)
+                  ? d_internal_config_parent(_reader,
+                                             pending,
+                                             _item)
                   : status;
         pending = part;
         held    = true;
@@ -1304,9 +1304,9 @@ d_arg_internal_config_parts(
     // or a section of its own
     return ( (status == D_ARG_OK) &&
              (held) )
-           ? d_arg_internal_config_parent(_reader,
-                                          pending,
-                                          _item)
+           ? d_internal_config_parent(_reader,
+                                      pending,
+                                      _item)
            : status;
 }
 
@@ -1327,7 +1327,7 @@ d_arg_internal_config_parts(
  */
 D_STATIC
 int
-d_arg_internal_config_parents(
+d_internal_config_parents(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text*                  _name,
     struct dj_arg_config_item*            _item
@@ -1338,31 +1338,31 @@ d_arg_internal_config_parents(
 
     // the section's parts, but the default's
     if (!d_arg_internal_equal_nocase_cstr(_reader->section,
-                                          DEFAULT_SECTION))
+                                          dj_internal_default_section))
     {
-        status = (d_arg_internal_config_find(_reader->section,
-                                             separator,
-                                             0u) != NPOS)
-                 ? d_arg_internal_config_parts(_reader,
-                                               _reader->section,
-                                               _item,
-                                               NULL)
-                 : d_arg_internal_config_parent(_reader,
-                                                _reader->section,
-                                                _item);
+        status = (d_internal_config_find(_reader->section,
+                                         separator,
+                                         0u) != NPOS)
+                 ? d_internal_config_parts(_reader,
+                                           _reader->section,
+                                           _item,
+                                           NULL)
+                 : d_internal_config_parent(_reader,
+                                            _reader->section,
+                                            _item);
     }
 
     // the name's parts before its last
     if ( (status == D_ARG_OK)  &&
          (_name != NULL)       &&
-         (d_arg_internal_config_find(*_name,
-                                     separator,
-                                     0u) != NPOS) )
+         (d_internal_config_find(*_name,
+                                 separator,
+                                 0u) != NPOS) )
     {
-        status = d_arg_internal_config_parts(_reader,
-                                             *_name,
-                                             _item,
-                                             _name);
+        status = d_internal_config_parts(_reader,
+                                         *_name,
+                                         _item,
+                                         _name);
     }
 
     return status;
@@ -1381,7 +1381,7 @@ d_arg_internal_config_parents(
  */
 D_STATIC
 int
-d_arg_internal_config_openers(
+d_internal_config_openers(
     struct dj_arg_config_item_list* _items,
     const struct dj_arg_text_list*  _parents,
     size_t                          _first
@@ -1395,10 +1395,10 @@ d_arg_internal_config_openers(
            ((depth + 1u) < _parents->count) );
          ++depth)
     {
-        status = d_arg_internal_config_marker(_items,
-                                              _parents,
-                                              depth + 1u,
-                                              "++");
+        status = d_internal_config_marker(_items,
+                                          _parents,
+                                          depth + 1u,
+                                          "++");
     }
 
     return status;
@@ -1419,14 +1419,14 @@ d_arg_internal_config_openers(
  */
 D_STATIC
 int
-d_arg_internal_config_reopen(
+d_internal_config_reopen(
     struct dj_arg_config_item_list* _items,
     const struct dj_arg_text_list*  _parents
 )
 {
     const size_t depth  = (_parents->count > 1u) ? _parents->count : 2u;
-    int          status = d_arg_internal_config_peel(_items,
-                                                     depth - 1u);
+    int          status = d_internal_config_peel(_items,
+                                                 depth - 1u);
 
     // a section at the top opens nothing more
     if ( (status != D_ARG_OK) ||
@@ -1442,25 +1442,25 @@ d_arg_internal_config_reopen(
         ? last->parents.count
         : (_parents->count - 1u);
     const size_t                           common =
-        d_arg_internal_config_common(last,
-                                     _parents,
-                                     pair);
+        d_internal_config_common(last,
+                                 _parents,
+                                 pair);
 
     // the end dropped, or repeated up to the shared sections
     if (common == pair)
     {
-        d_arg_internal_config_pop_last(_items);
+        d_internal_config_pop_last(_items);
     }
     else
     {
-        status = d_arg_internal_config_peel(_items,
-                                            common + 1u);
+        status = d_internal_config_peel(_items,
+                                        common + 1u);
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_config_openers(_items,
-                                           _parents,
-                                           common)
+           ? d_internal_config_openers(_items,
+                                       _parents,
+                                       common)
            : status;
 }
 
@@ -1472,21 +1472,21 @@ d_arg_internal_config_reopen(
  *         D_ARG_ERROR_OUT_OF_MEMORY.
  *
  * CLI11's checkParentSegments: the section under way opened - after the
- * end of the one before, as d_arg_internal_config_reopen has it, or with its
+ * end of the one before, as d_internal_config_reopen has it, or with its
  * enclosing sections opened first - and then its own `++` item.
  */
 D_STATIC
 int
-d_arg_internal_config_open(
+d_internal_config_open(
     struct dj_arg_internal_config_reader* _reader
 )
 {
     struct dj_arg_config_item_list* const items  = _reader->out;
     struct dj_arg_config_item             opened = D_ARG_CONFIG_ITEM_INIT;
     int                                   status =
-        d_arg_internal_config_parents(_reader,
-                                      NULL,
-                                      &opened);
+        d_internal_config_parents(_reader,
+                                  NULL,
+                                  &opened);
 
     // after a section's end, or not
     if (status == D_ARG_OK)
@@ -1495,11 +1495,11 @@ d_arg_internal_config_open(
                    (d_arg_internal_equal_cstr(
                         items->items[items->count - 1u].name,
                         "--")) )
-                 ? d_arg_internal_config_reopen(items,
-                                                &opened.parents)
-                 : d_arg_internal_config_openers(items,
-                                                 &opened.parents,
-                                                 0u);
+                 ? d_internal_config_reopen(items,
+                                            &opened.parents)
+                 : d_internal_config_openers(items,
+                                             &opened.parents,
+                                             0u);
     }
 
     status = (status == D_ARG_OK)
@@ -1508,9 +1508,9 @@ d_arg_internal_config_open(
                                                               2u))
              : status;
 
-    return d_arg_internal_config_adopt(items,
-                                       &opened,
-                                       status);
+    return d_internal_config_adopt(items,
+                                   &opened,
+                                   status);
 }
 
 /**
@@ -1525,14 +1525,14 @@ d_arg_internal_config_open(
  */
 D_STATIC
 int
-d_arg_internal_config_close(
+d_internal_config_close(
     struct dj_arg_internal_config_reader* _reader
 )
 {
     struct dj_arg_config_item closed = D_ARG_CONFIG_ITEM_INIT;
-    int                       status = d_arg_internal_config_parents(_reader,
-                                                                     NULL,
-                                                                     &closed);
+    int                       status = d_internal_config_parents(_reader,
+                                                                 NULL,
+                                                                 &closed);
 
     status = (status == D_ARG_OK)
              ? d_arg_config_item_set_name(&closed,
@@ -1540,9 +1540,9 @@ d_arg_internal_config_close(
                                                               2u))
              : status;
 
-    return d_arg_internal_config_adopt(_reader->out,
-                                       &closed,
-                                       status);
+    return d_internal_config_adopt(_reader->out,
+                                   &closed,
+                                   status);
 }
 
 /**
@@ -1557,7 +1557,7 @@ d_arg_internal_config_close(
  */
 D_STATIC
 void
-d_arg_internal_config_count(
+d_internal_config_count(
     struct dj_arg_internal_config_reader* _reader
 )
 {
@@ -1591,7 +1591,7 @@ d_arg_internal_config_count(
  */
 D_STATIC
 int
-d_arg_internal_config_header(
+d_internal_config_header(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _line
 )
@@ -1600,8 +1600,8 @@ d_arg_internal_config_header(
                                                       _line.length - 2u);
     int                 status  =
         (!d_arg_internal_equal_cstr(_reader->section,
-                                    DEFAULT_SECTION))
-        ? d_arg_internal_config_close(_reader)
+                                    dj_internal_default_section))
+        ? d_internal_config_close(_reader)
         : D_ARG_OK;
 
     // a second pair of brackets, TOML's
@@ -1615,21 +1615,22 @@ d_arg_internal_config_header(
 
     // the default section, or another, opened
     if (d_arg_internal_equal_nocase_cstr(section,
-                                         DEFAULT_SECTION))
+                                         dj_internal_default_section))
     {
-        _reader->section = d_arg_internal_span(DEFAULT_SECTION,
-                                               sizeof DEFAULT_SECTION - 1u);
+        _reader->section =
+            d_arg_internal_span(dj_internal_default_section,
+                                sizeof dj_internal_default_section - 1u);
     }
     else
     {
         _reader->section = section;
         status           = (status == D_ARG_OK)
-                           ? d_arg_internal_config_open(_reader)
+                           ? d_internal_config_open(_reader)
                            : status;
     }
 
     _reader->in_section = false;
-    d_arg_internal_config_count(_reader);
+    d_internal_config_count(_reader);
 
     return status;
 }
@@ -1647,7 +1648,7 @@ d_arg_internal_config_header(
  */
 D_STATIC
 void
-d_arg_internal_config_ml_comment(
+d_internal_config_ml_comment(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _line
 )
@@ -1658,18 +1659,18 @@ d_arg_internal_config_ml_comment(
 
     // closed on its own line
     if ( (_line.length >= 6u) &&
-         (d_arg_internal_config_ml_string(_line,
-                                          quote)) )
+         (d_internal_config_ml_string(_line,
+                                      quote)) )
     {
         return;
     }
 
     // the lines up to the closing one
-    while (d_arg_internal_config_getline(&_reader->lines,
-                                         &next))
+    while (d_internal_config_getline(&_reader->lines,
+                                     &next))
     {
-        if (d_arg_internal_config_ml_string(d_arg_internal_trim(next),
-                                            quote))
+        if (d_internal_config_ml_string(d_arg_internal_trim(next),
+                                        quote))
         {
             break;
         }
@@ -1692,7 +1693,7 @@ d_arg_internal_config_ml_comment(
  */
 D_STATIC
 void
-d_arg_internal_config_header_comment(
+d_internal_config_header_comment(
     const struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text*                        _line
 )
@@ -1702,9 +1703,9 @@ d_arg_internal_config_header_comment(
     // not a header with a comment after it
     if ( (_line->data[0] != '[')                   ||
          (_line->data[_line->length - 1u] == ']')  ||
-         (d_arg_internal_config_find(*_line,
-                                     comment,
-                                     0u) == NPOS) )
+         (d_internal_config_find(*_line,
+                                 comment,
+                                 0u) == NPOS) )
     {
         return;
     }
@@ -1716,7 +1717,7 @@ d_arg_internal_config_header_comment(
     {
         const char c = _line->data[at];
 
-        if (d_arg_internal_config_quote(c))
+        if (d_internal_config_quote(c))
         {
             // a quote's closing never allocates, so it cannot fail
             (void)d_arg_internal_close_sequence(*_line,
@@ -1738,8 +1739,8 @@ d_arg_internal_config_header_comment(
     // a comment found: the line before it
     if (at < _line->length)
     {
-        *_line = d_arg_internal_trim(d_arg_internal_config_head(*_line,
-                                                                at));
+        *_line = d_arg_internal_trim(d_internal_config_head(*_line,
+                                                            at));
     }
 
     return;
@@ -1750,7 +1751,7 @@ d_arg_internal_config_header_comment(
 // 5.  VALUES
 //==============================================================================
 
-// d_arg_internal_config_entry
+// d_internal_config_entry
 //   struct: a name-value line as from_config splits it: the line as read and
 // as trimmed, the name, the values as found - spans of the line, of the
 // reader's value, or "true" - and whether the value was a multiline
@@ -1794,13 +1795,13 @@ struct dj_arg_internal_config_ml
  */
 D_STATIC
 size_t
-d_arg_internal_config_search_start(
+d_internal_config_search_start(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _line
 )
 {
     // nothing to pass over without quotes
-    if (!d_arg_internal_config_has_quote(_line))
+    if (!d_internal_config_has_quote(_line))
     {
         return 0u;
     }
@@ -1815,7 +1816,7 @@ d_arg_internal_config_search_start(
     {
         const char c = _line.data[at];
 
-        if (d_arg_internal_config_quote(c))
+        if (d_internal_config_quote(c))
         {
             // a quote's closing never allocates, so it cannot fail
             (void)d_arg_internal_close_sequence(_line,
@@ -1837,9 +1838,9 @@ d_arg_internal_config_search_start(
         }
         else
         {
-            at = d_arg_internal_config_find_any(_line,
-                                                set,
-                                                at);
+            at = d_internal_config_find_any(_line,
+                                            set,
+                                            at);
         }
     }
 
@@ -1860,7 +1861,7 @@ d_arg_internal_config_search_start(
  */
 D_STATIC
 int
-d_arg_internal_config_uncomment(
+d_internal_config_uncomment(
     char                 _comment,
     struct dj_pack_text* _value
 )
@@ -1896,7 +1897,7 @@ d_arg_internal_config_uncomment(
  */
 D_STATIC
 int
-d_arg_internal_config_split(
+d_internal_config_split(
     struct dj_pack_text      _value,
     char                     _delimiter,
     struct dj_arg_text_list* _raw
@@ -1940,7 +1941,7 @@ d_arg_internal_config_split(
  */
 D_STATIC
 int
-d_arg_internal_config_array(
+d_internal_config_array(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _value,
     struct dj_arg_text_list*              _raw
@@ -1957,8 +1958,8 @@ d_arg_internal_config_array(
     // lines added until it closes
     while ( (!value->failed)                                         &&
             (value->data[value->length - 1u] != _reader->array_end)  &&
-            (d_arg_internal_config_getline(&_reader->lines,
-                                           &next)) )
+            (d_internal_config_getline(&_reader->lines,
+                                       &next)) )
     {
         (void)d_arg_buffer_append_text(value,
                                        d_arg_internal_trim(next));
@@ -1972,14 +1973,14 @@ d_arg_internal_config_array(
 
     const bool closed = (value->data[value->length - 1u] == _reader->array_end);
 
-    return d_arg_internal_config_split(
+    return d_internal_config_split(
                (closed)
                ? d_arg_internal_span(value->data + 1u,
                                      (value->length >= 2u)
                                      ? (value->length - 2u)
                                      : 0u)
-               : d_arg_internal_config_tail(d_arg_buffer_text(value),
-                                            1u),
+               : d_internal_config_tail(d_arg_buffer_text(value),
+                                        1u),
                _reader->array_separator,
                _raw);
 }
@@ -1999,7 +2000,7 @@ d_arg_internal_config_array(
  */
 D_STATIC
 int
-d_arg_internal_config_values(
+d_internal_config_values(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _value,
     struct dj_arg_text_list*              _raw
@@ -2009,9 +2010,9 @@ d_arg_internal_config_values(
     if ( (_value.length > 0u) &&
          (_value.data[0] == _reader->array_start) )
     {
-        return d_arg_internal_config_array(_reader,
-                                           _value,
-                                           _raw);
+        return d_internal_config_array(_reader,
+                                       _value,
+                                       _raw);
     }
 
     const bool lists = ( (_reader->default_array) ||
@@ -2019,24 +2020,24 @@ d_arg_internal_config_values(
 
     // a list, split at the separator
     if ( (lists)                                         &&
-         (d_arg_internal_config_find(_value,
-                                     _reader->array_separator,
-                                     0u) != NPOS) )
+         (d_internal_config_find(_value,
+                                 _reader->array_separator,
+                                 0u) != NPOS) )
     {
-        return d_arg_internal_config_split(_value,
-                                           _reader->array_separator,
-                                           _raw);
+        return d_internal_config_split(_value,
+                                       _reader->array_separator,
+                                       _raw);
     }
 
     // a list, split at whitespace
     if ( (lists)                            &&
-         (d_arg_internal_config_find(_value,
-                                     ' ',
-                                     0u) != NPOS) )
+         (d_internal_config_find(_value,
+                                 ' ',
+                                 0u) != NPOS) )
     {
-        return d_arg_internal_config_split(_value,
-                                           '\0',
-                                           _raw);
+        return d_internal_config_split(_value,
+                                       '\0',
+                                       _raw);
     }
 
     return d_arg_internal_text_push(_raw,
@@ -2054,7 +2055,7 @@ d_arg_internal_config_values(
  */
 D_STATIC
 int
-d_arg_internal_config_replace(
+d_internal_config_replace(
     struct dj_arg_internal_config_reader* _reader
 )
 {
@@ -2077,19 +2078,19 @@ d_arg_internal_config_replace(
  */
 D_STATIC
 int
-d_arg_internal_config_ml_unescape(
+d_internal_config_ml_unescape(
     struct dj_arg_internal_config_reader* _reader
 )
 {
     d_arg_buffer_clear(&_reader->scratch);
 
     const int status =
-        d_arg_internal_config_unescape(d_arg_buffer_text(&_reader->value),
-                                       &_reader->scratch,
-                                       _reader->error);
+        d_internal_config_unescape(d_arg_buffer_text(&_reader->value),
+                                   &_reader->scratch,
+                                   _reader->error);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_config_replace(_reader)
+           ? d_internal_config_replace(_reader)
            : status;
 }
 
@@ -2106,7 +2107,7 @@ d_arg_internal_config_ml_unescape(
  */
 D_STATIC
 int
-d_arg_internal_config_ml_binary(
+d_internal_config_ml_binary(
     struct dj_arg_internal_config_reader* _reader
 )
 {
@@ -2129,7 +2130,7 @@ d_arg_internal_config_ml_binary(
                                       &_reader->scratch);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_config_replace(_reader)
+           ? d_internal_config_replace(_reader)
            : status;
 }
 
@@ -2150,16 +2151,16 @@ d_arg_internal_config_ml_binary(
  */
 D_STATIC
 int
-d_arg_internal_config_ml_first(
+d_internal_config_ml_first(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_ml*     _ml,
     struct dj_pack_text                   _text
 )
 {
     const size_t        close =
-        d_arg_internal_config_ml_close(_text,
-                                       _ml->quote,
-                                       _reader->format->comment);
+        d_internal_config_ml_close(_text,
+                                   _ml->quote,
+                                   _reader->format->comment);
     struct dj_pack_text text  = _text;
 
     d_arg_buffer_clear(&_reader->value);
@@ -2169,11 +2170,11 @@ d_arg_internal_config_ml_first(
     {
         _ml->open = false;
         (void)d_arg_buffer_append_text(&_reader->value,
-                                       d_arg_internal_config_head(_text,
-                                                                  close));
+                                       d_internal_config_head(_text,
+                                                              close));
 
         return (_ml->quote == '"')
-               ? d_arg_internal_config_ml_unescape(_reader)
+               ? d_internal_config_ml_unescape(_reader)
                : D_ARG_OK;
     }
 
@@ -2208,7 +2209,7 @@ d_arg_internal_config_ml_first(
  */
 D_STATIC
 void
-d_arg_internal_config_ml_more(
+d_internal_config_ml_more(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_ml*     _ml,
     struct dj_pack_text                   _line
@@ -2257,13 +2258,13 @@ d_arg_internal_config_ml_more(
  *         D_ARG_ERROR_OUT_OF_MEMORY.
  *
  * The line that closes a multiline value: its content before the closing
- * quotes joined as d_arg_internal_config_ml_more joins a line - but with
+ * quotes joined as d_internal_config_ml_more joins a line - but with
  * only its leading whitespace dropped after a backslash - a newline ending
  * the value dropped, and the value unescaped for `"""`.
  */
 D_STATIC
 int
-d_arg_internal_config_ml_last(
+d_internal_config_ml_last(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_ml*     _ml,
     struct dj_pack_text                   _line,
@@ -2271,13 +2272,13 @@ d_arg_internal_config_ml_last(
 )
 {
     struct dj_arg_buffer* const value = &_reader->value;
-    struct dj_pack_text         text  = d_arg_internal_config_head(_line,
-                                                                   _close);
+    struct dj_pack_text         text  = d_internal_config_head(_line,
+                                                               _close);
 
     // joined to what came before
     if (_ml->extension)
     {
-        text = d_arg_internal_config_ltrim(text);
+        text = d_internal_config_ltrim(text);
     }
     else if ( (!_ml->first) ||
               (value->length > 0u) )
@@ -2300,7 +2301,7 @@ d_arg_internal_config_ml_last(
     }
 
     return (_ml->quote == '"')
-           ? d_arg_internal_config_ml_unescape(_reader)
+           ? d_internal_config_ml_unescape(_reader)
            : D_ARG_OK;
 }
 
@@ -2322,7 +2323,7 @@ d_arg_internal_config_ml_last(
  */
 D_STATIC
 int
-d_arg_internal_config_ml_value(
+d_internal_config_ml_value(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_entry*  _entry,
     size_t                                _delimiter,
@@ -2331,49 +2332,49 @@ d_arg_internal_config_ml_value(
 {
     struct dj_arg_internal_config_ml ml     = { _quote, true, false, true };
     const size_t                     blank  =
-        d_arg_internal_config_unblank(_entry->buffer);
+        d_internal_config_unblank(_entry->buffer);
     const size_t                     offset = (blank != NPOS) ? blank : 0u;
     const struct dj_pack_text        first  =
-        d_arg_internal_config_tail(
-            d_arg_internal_config_ltrim(
-                d_arg_internal_config_tail(_entry->buffer,
-                                           offset + _delimiter + 1u)),
+        d_internal_config_tail(
+            d_internal_config_ltrim(
+                d_internal_config_tail(_entry->buffer,
+                                       offset + _delimiter + 1u)),
             3u);
     struct dj_pack_text              line   = d_arg_internal_span(first.data,
                                                                   0u);
     int                              status =
-        d_arg_internal_config_ml_first(_reader,
-                                       &ml,
-                                       first);
+        d_internal_config_ml_first(_reader,
+                                   &ml,
+                                   first);
 
     // the lines up to the closing one
     while ( (status == D_ARG_OK)  &&
             (ml.open)             &&
-            (d_arg_internal_config_getline(&_reader->lines,
-                                           &line)) )
+            (d_internal_config_getline(&_reader->lines,
+                                       &line)) )
     {
         const size_t close =
-            d_arg_internal_config_ml_close(line,
-                                           _quote,
-                                           _reader->format->comment);
+            d_internal_config_ml_close(line,
+                                       _quote,
+                                       _reader->format->comment);
 
         if (close != NPOS)
         {
-            status = d_arg_internal_config_ml_last(_reader,
-                                                   &ml,
-                                                   line,
-                                                   close);
+            status = d_internal_config_ml_last(_reader,
+                                               &ml,
+                                               line,
+                                               close);
         }
         else
         {
-            d_arg_internal_config_ml_more(_reader,
-                                          &ml,
-                                          line);
+            d_internal_config_ml_more(_reader,
+                                      &ml,
+                                      line);
         }
     }
 
     status          = (status == D_ARG_OK)
-                      ? d_arg_internal_config_ml_binary(_reader)
+                      ? d_internal_config_ml_binary(_reader)
                       : status;
     _entry->mlquote = true;
 
@@ -2399,41 +2400,41 @@ d_arg_internal_config_ml_value(
  */
 D_STATIC
 int
-d_arg_internal_config_name_value(
+d_internal_config_name_value(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_entry*  _entry,
     size_t                                _delimiter,
     size_t                                _comment
 )
 {
-    struct dj_pack_text value  = d_arg_internal_trim(d_arg_internal_config_tail(
+    struct dj_pack_text value  = d_arg_internal_trim(d_internal_config_tail(
                                                          _entry->line,
                                                          _delimiter + 1u));
     int                 status = D_ARG_OK;
 
-    _entry->name = d_arg_internal_trim(d_arg_internal_config_head(_entry->line,
-                                                                  _delimiter));
+    _entry->name = d_arg_internal_trim(d_internal_config_head(_entry->line,
+                                                              _delimiter));
 
     // a multiline string
-    if (d_arg_internal_config_ml_opens(value))
+    if (d_internal_config_ml_opens(value))
     {
-        return d_arg_internal_config_ml_value(_reader,
-                                              _entry,
-                                              _delimiter,
-                                              value.data[0]);
+        return d_internal_config_ml_value(_reader,
+                                          _entry,
+                                          _delimiter,
+                                          value.data[0]);
     }
 
     // a comment cut off
     if (_comment != NPOS)
     {
-        status = d_arg_internal_config_uncomment(_reader->format->comment,
-                                                 &value);
+        status = d_internal_config_uncomment(_reader->format->comment,
+                                             &value);
     }
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_config_values(_reader,
-                                          value,
-                                          _entry->raw)
+           ? d_internal_config_values(_reader,
+                                      value,
+                                      _entry->raw)
            : status;
 }
 
@@ -2451,36 +2452,36 @@ d_arg_internal_config_name_value(
  */
 D_STATIC
 int
-d_arg_internal_config_split_line(
+d_internal_config_split_line(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_internal_config_entry*  _entry
 )
 {
     const struct dj_arg_config_format* const format  = _reader->format;
     const size_t                             start   =
-        d_arg_internal_config_search_start(format,
-                                           _entry->line);
+        d_internal_config_search_start(format,
+                                       _entry->line);
     const size_t                             comment =
-        d_arg_internal_config_find(_entry->line,
-                                   format->comment,
-                                   start);
+        d_internal_config_find(_entry->line,
+                               format->comment,
+                               start);
     const size_t                             found   =
-        d_arg_internal_config_find(_entry->line,
-                                   format->value_delimiter,
-                                   start + 1u);
+        d_internal_config_find(_entry->line,
+                               format->value_delimiter,
+                               start + 1u);
 
     // a name and a value
     if ( (found != NPOS) &&
          (comment >= found) )
     {
-        return d_arg_internal_config_name_value(_reader,
-                                                _entry,
-                                                found,
-                                                comment);
+        return d_internal_config_name_value(_reader,
+                                            _entry,
+                                            found,
+                                            comment);
     }
 
-    _entry->name = d_arg_internal_trim(d_arg_internal_config_head(_entry->line,
-                                                                  comment));
+    _entry->name = d_arg_internal_trim(d_internal_config_head(_entry->line,
+                                                              comment));
 
     return d_arg_internal_text_push(_entry->raw,
                                     d_arg_internal_span("true",
@@ -2507,16 +2508,16 @@ d_arg_internal_config_split_line(
  */
 D_STATIC
 int
-d_arg_internal_config_name(
+d_internal_config_name(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _name,
     struct dj_arg_config_item*            _item
 )
 {
-    const int status = d_arg_internal_config_unquote(_name,
-                                                     &NAME_QUOTING,
-                                                     &_reader->scratch,
-                                                     _reader->error);
+    const int status = d_internal_config_unquote(_name,
+                                                 &NAME_QUOTING,
+                                                 &_reader->scratch,
+                                                 _reader->error);
 
     return (status == D_ARG_OK)
            ? d_arg_config_item_set_name(_item,
@@ -2540,7 +2541,7 @@ d_arg_internal_config_name(
  */
 D_STATIC
 int
-d_arg_internal_config_inputs(
+d_internal_config_inputs(
     struct dj_arg_internal_config_reader*      _reader,
     const struct dj_arg_internal_config_entry* _entry,
     struct dj_arg_config_item*                 _item
@@ -2569,10 +2570,10 @@ d_arg_internal_config_inputs(
             continue;
         }
 
-        status = d_arg_internal_config_unquote(_entry->raw->items[index],
-                                               &quoting,
-                                               &_reader->scratch,
-                                               _reader->error);
+        status = d_internal_config_unquote(_entry->raw->items[index],
+                                           &quoting,
+                                           &_reader->scratch,
+                                           _reader->error);
         status = (status == D_ARG_OK)
                  ? d_arg_config_item_add_input(
                        _item,
@@ -2598,7 +2599,7 @@ d_arg_internal_config_inputs(
  */
 D_STATIC
 bool
-d_arg_internal_config_enter(
+d_internal_config_enter(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_config_item*            _item
 )
@@ -2623,7 +2624,7 @@ d_arg_internal_config_enter(
         return false;
     }
 
-    d_arg_internal_config_drop_first(_item);
+    d_internal_config_drop_first(_item);
     _reader->in_section = true;
 
     return true;
@@ -2643,7 +2644,7 @@ d_arg_internal_config_enter(
  */
 D_STATIC
 int
-d_arg_internal_config_place(
+d_internal_config_place(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_arg_config_item*            _item
 )
@@ -2656,21 +2657,21 @@ d_arg_internal_config_place(
 
     // nested too deeply, or outside the section asked for
     if ( (_item->parents.count > layers)          ||
-         (!d_arg_internal_config_enter(_reader,
-                                       _item)) )
+         (!d_internal_config_enter(_reader,
+                                   _item)) )
     {
         return D_ARG_OK;
     }
 
     struct dj_arg_config_item* const match =
-        d_arg_internal_config_matching(_reader->out,
-                                       _item,
-                                       duplicates);
+        d_internal_config_matching(_reader->out,
+                                   _item,
+                                   duplicates);
 
     return (match != NULL)
-           ? d_arg_internal_config_merge(match,
-                                         _item,
-                                         duplicates)
+           ? d_internal_config_merge(match,
+                                     _item,
+                                     duplicates)
            : d_arg_config_item_list_adopt(_reader->out,
                                           _item);
 }
@@ -2690,7 +2691,7 @@ d_arg_internal_config_place(
  */
 D_STATIC
 int
-d_arg_internal_config_entry(
+d_internal_config_entry(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _buffer,
     struct dj_pack_text                   _line
@@ -2708,27 +2709,27 @@ d_arg_internal_config_entry(
 
     _reader->raw.count = 0u;
 
-    int status = d_arg_internal_config_split_line(_reader,
-                                                  &entry);
+    int status = d_internal_config_split_line(_reader,
+                                              &entry);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_parents(_reader,
-                                             &entry.name,
-                                             &item)
+             ? d_internal_config_parents(_reader,
+                                         &entry.name,
+                                         &item)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_name(_reader,
-                                          entry.name,
-                                          &item)
+             ? d_internal_config_name(_reader,
+                                      entry.name,
+                                      &item)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_inputs(_reader,
-                                            &entry,
-                                            &item)
+             ? d_internal_config_inputs(_reader,
+                                        &entry,
+                                        &item)
              : status;
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_place(_reader,
-                                           &item)
+             ? d_internal_config_place(_reader,
+                                       &item)
              : status;
     d_arg_config_item_release(&item);
 
@@ -2749,7 +2750,7 @@ d_arg_internal_config_entry(
  */
 D_STATIC
 int
-d_arg_internal_config_line(
+d_internal_config_line(
     struct dj_arg_internal_config_reader* _reader,
     struct dj_pack_text                   _buffer
 )
@@ -2764,16 +2765,16 @@ d_arg_internal_config_line(
     }
 
     // a multiline comment
-    if (d_arg_internal_config_ml_opens(line))
+    if (d_internal_config_ml_opens(line))
     {
-        d_arg_internal_config_ml_comment(_reader,
-                                         line);
+        d_internal_config_ml_comment(_reader,
+                                     line);
 
         return D_ARG_OK;
     }
 
-    d_arg_internal_config_header_comment(_reader,
-                                         &line);
+    d_internal_config_header_comment(_reader,
+                                     &line);
 
     // too short once a comment is cut
     if (line.length < 3u)
@@ -2785,8 +2786,8 @@ d_arg_internal_config_line(
     if ( (line.data[0] == '[') &&
          (line.data[line.length - 1u] == ']') )
     {
-        return d_arg_internal_config_header(_reader,
-                                            line);
+        return d_internal_config_header(_reader,
+                                        line);
     }
 
     // a comment line
@@ -2797,9 +2798,9 @@ d_arg_internal_config_line(
         return D_ARG_OK;
     }
 
-    return d_arg_internal_config_entry(_reader,
-                                       _buffer,
-                                       line);
+    return d_internal_config_entry(_reader,
+                                   _buffer,
+                                   line);
 }
 
 /**
@@ -2815,22 +2816,22 @@ d_arg_internal_config_line(
  */
 D_STATIC
 int
-d_arg_internal_config_finish(
+d_internal_config_finish(
     struct dj_arg_internal_config_reader* _reader
 )
 {
     // the default section needs no end
     if (d_arg_internal_equal_cstr(_reader->section,
-                                  DEFAULT_SECTION))
+                                  dj_internal_default_section))
     {
         return D_ARG_OK;
     }
 
-    const int status = d_arg_internal_config_close(_reader);
+    const int status = d_internal_config_close(_reader);
 
     return (status == D_ARG_OK)
-           ? d_arg_internal_config_peel(_reader->out,
-                                        1u)
+           ? d_internal_config_peel(_reader->out,
+                                    1u)
            : status;
 }
 
@@ -2852,7 +2853,7 @@ d_arg_internal_config_finish(
  */
 D_STATIC
 struct dj_arg_internal_config_reader
-d_arg_internal_config_start(
+d_internal_config_start(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
@@ -2864,8 +2865,8 @@ d_arg_internal_config_start(
             (_format->array_start == ' ') )                &&
           (_format->array_start == _format->array_end) );
     const struct dj_pack_text top =
-        d_arg_internal_span(DEFAULT_SECTION,
-                            sizeof DEFAULT_SECTION - 1u);
+        d_arg_internal_span(dj_internal_default_section,
+                            sizeof dj_internal_default_section - 1u);
     struct dj_arg_internal_config_reader reader =
     {
         _format,                                         // format
@@ -2918,28 +2919,28 @@ d_arg_config_from_text_default(
     }
 
     struct dj_arg_internal_config_reader reader =
-        d_arg_internal_config_start(_format,
-                                    (_input.data != NULL)
-                                    ? _input
-                                    : d_arg_internal_span("",
-                                                          0u),
-                                    _out,
-                                    _error);
+        d_internal_config_start(_format,
+                                (_input.data != NULL)
+                                ? _input
+                                : d_arg_internal_span("",
+                                                      0u),
+                                _out,
+                                _error);
     struct dj_pack_text                  line   = d_arg_internal_span("",
                                                                       0u);
     int                                  status = D_ARG_OK;
 
     // each line in turn
     while ( (status == D_ARG_OK)                         &&
-            (d_arg_internal_config_getline(&reader.lines,
-                                           &line)) )
+            (d_internal_config_getline(&reader.lines,
+                                       &line)) )
     {
-        status = d_arg_internal_config_line(&reader,
-                                            line);
+        status = d_internal_config_line(&reader,
+                                        line);
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_config_finish(&reader)
+             ? d_internal_config_finish(&reader)
              : status;
     d_arg_buffer_release(&reader.value);
     d_arg_buffer_release(&reader.scratch);

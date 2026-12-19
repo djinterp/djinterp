@@ -73,7 +73,7 @@ struct dj_parsegen_internal_lower
  * @return 0, always, so a caller can return the report.
  */
 static int
-d_parsegen_lower_internal_fail(
+d_internal_fail(
     struct dj_parsegen_internal_lower* _lower,
     int                                _code,
     int32_t                            _node,
@@ -113,7 +113,7 @@ d_parsegen_lower_internal_fail(
  * @return 1 on success; 0 when the stack could not grow.
  */
 static int
-d_parsegen_lower_internal_push(
+d_internal_push(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _symbol
 )
@@ -127,7 +127,7 @@ d_parsegen_lower_internal_push(
     // a stack that cannot grow fails the pass
     if (!grown)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                    D_PARSEGEN_NO_NODE,
@@ -151,7 +151,7 @@ d_parsegen_lower_internal_push(
  * @return 1 on success; 0 when the stack could not grow.
  */
 static int
-d_parsegen_lower_internal_repeat_range(
+d_internal_repeat_range(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _begin,
     uint32_t                           _end,
@@ -165,8 +165,8 @@ d_parsegen_lower_internal_repeat_range(
         for (uint32_t at = _begin; at < _end; at++)
         {
             // the stack may move as it grows, so read by index each time
-            if (!d_parsegen_lower_internal_push(_lower,
-                                                _lower->syms[at]))
+            if (!d_internal_push(_lower,
+                                 _lower->syms[at]))
             {
                 return 0;
             }
@@ -184,7 +184,7 @@ d_parsegen_lower_internal_repeat_range(
  * @return The node, or D_PARSEGEN_NO_NODE when it could not be built.
  */
 static int32_t
-d_parsegen_lower_internal_symbol_node(
+d_internal_symbol_node(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _symbol
 )
@@ -214,7 +214,7 @@ d_parsegen_lower_internal_symbol_node(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_production(
+d_internal_production(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _begin,
     uint32_t                           _handle,
@@ -245,11 +245,11 @@ d_parsegen_lower_internal_production(
         // each symbol of the production, made in a run
         for (uint32_t at = _begin; at < _lower->sym_count; at++)
         {
-            if (d_parsegen_lower_internal_symbol_node(_lower,
-                                                      _lower->syms[at]) !=
+            if (d_internal_symbol_node(_lower,
+                                       _lower->syms[at]) !=
                 first + (int32_t)(at - _begin))
             {
-                return d_parsegen_lower_internal_fail(
+                return d_internal_fail(
                            _lower,
                            (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                            _origin,
@@ -273,7 +273,7 @@ d_parsegen_lower_internal_production(
             // a stack that cannot grow fails the pass
             if (!room)
             {
-                return d_parsegen_lower_internal_fail(
+                return d_internal_fail(
                            _lower,
                            (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                            _origin,
@@ -307,7 +307,7 @@ d_parsegen_lower_internal_production(
     if ( (production == D_PARSEGEN_NO_NODE) ||
          (!grown)                           )
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                    _origin,
@@ -332,7 +332,7 @@ d_parsegen_lower_internal_production(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_body(
+d_internal_body(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _rule,
     uint32_t                           _begin
@@ -358,7 +358,7 @@ d_parsegen_lower_internal_body(
     // a body that could not be made fails the pass
     if (body == D_PARSEGEN_NO_NODE)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                    D_PARSEGEN_NO_NODE,
@@ -371,13 +371,13 @@ d_parsegen_lower_internal_body(
 }
 
 static int
-d_parsegen_lower_internal_items(
+d_internal_items(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node
 );
 
 static int
-d_parsegen_lower_internal_name_blocks(
+d_internal_name_blocks(
     struct dj_parsegen_internal_lower* _lower,
     const uint16_t*                    _block,
     const uint8_t*                     _used
@@ -398,7 +398,7 @@ d_parsegen_lower_internal_name_blocks(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_alternatives(
+d_internal_alternatives(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node,
     uint32_t                           _handle,
@@ -411,7 +411,7 @@ d_parsegen_lower_internal_alternatives(
     // a node not in the grammar contributes nothing
     if (!node)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_UNSUPPORTED,
                    _node,
@@ -421,10 +421,10 @@ d_parsegen_lower_internal_alternatives(
     // a handle's alternatives carry its handle
     if (node->kind == (uint16_t)D_PARSEGEN_NODE_HANDLE)
     {
-        return d_parsegen_lower_internal_alternatives(_lower,
-                                                      node->child,
-                                                      (uint32_t)node->a,
-                                                      _node);
+        return d_internal_alternatives(_lower,
+                                       node->child,
+                                       (uint32_t)node->a,
+                                       _node);
     }
 
     // an unordered choice's members are its alternatives
@@ -435,10 +435,10 @@ d_parsegen_lower_internal_alternatives(
              cursor != D_PARSEGEN_NO_NODE;
              cursor = _lower->in->nodes[cursor].next)
         {
-            if (!d_parsegen_lower_internal_alternatives(_lower,
-                                                        cursor,
-                                                        _handle,
-                                                        cursor))
+            if (!d_internal_alternatives(_lower,
+                                         cursor,
+                                         _handle,
+                                         cursor))
             {
                 return 0;
             }
@@ -450,16 +450,16 @@ d_parsegen_lower_internal_alternatives(
     const uint32_t begin = _lower->sym_count;
 
     // anything else is one alternative: its items, as a production
-    if (!d_parsegen_lower_internal_items(_lower,
-                                         _node))
+    if (!d_internal_items(_lower,
+                          _node))
     {
         return 0;
     }
 
-    return d_parsegen_lower_internal_production(_lower,
-                                                begin,
-                                                _handle,
-                                                _origin);
+    return d_internal_production(_lower,
+                                 begin,
+                                 _handle,
+                                 _origin);
 }
 
 /**
@@ -473,7 +473,7 @@ d_parsegen_lower_internal_alternatives(
  * @return The digest.
  */
 static uint64_t
-d_parsegen_lower_internal_digest(
+d_internal_digest(
     const struct dj_parsegen_internal_lower* _lower,
     const char*                              _tag,
     int32_t                                  _node,
@@ -506,7 +506,7 @@ d_parsegen_lower_internal_digest(
  * @return The name's pool index in the output grammar, or D_PARSE_POOL_NONE.
  */
 static uint32_t
-d_parsegen_lower_internal_find_helper(
+d_internal_find_helper(
     const struct dj_parsegen_internal_lower* _lower,
     uint64_t                                 _digest
 )
@@ -538,7 +538,7 @@ d_parsegen_lower_internal_find_helper(
  * @return The name's pool index, or D_PARSE_POOL_NONE on failure, reported.
  */
 static uint32_t
-d_parsegen_lower_internal_new_helper(
+d_internal_new_helper(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     uint64_t                           _digest,
@@ -581,7 +581,7 @@ d_parsegen_lower_internal_new_helper(
                               (uint16_t)(D_PARSEGEN_RULE_GENERATED |
                                          _flags)) != 0)  )
     {
-        (void)d_parsegen_lower_internal_fail(
+        (void)d_internal_fail(
             _lower,
             too_many ? (int)D_PARSEGEN_DIAG_PASS_TOO_LARGE
                      : (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
@@ -613,7 +613,7 @@ d_parsegen_lower_internal_new_helper(
     if ( (!hashes) ||
          (!names)  )
     {
-        (void)d_parsegen_lower_internal_fail(
+        (void)d_internal_fail(
             _lower,
             (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
             D_PARSEGEN_NO_NODE,
@@ -638,7 +638,7 @@ d_parsegen_lower_internal_new_helper(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_block_productions(
+d_internal_block_productions(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node
 )
@@ -683,12 +683,12 @@ d_parsegen_lower_internal_block_productions(
         const uint32_t begin = _lower->sym_count;
 
         if ( (!seen[id])                                                   ||
-             ( (d_parsegen_lower_internal_push(_lower,
-                                               id))             &&
-               (d_parsegen_lower_internal_production(_lower,
-                                                     begin,
-                                                     D_PARSEGEN_NO_HANDLE,
-                                                     _node)) )             )
+             ( (d_internal_push(_lower,
+                                id))             &&
+               (d_internal_production(_lower,
+                                      begin,
+                                      D_PARSEGEN_NO_HANDLE,
+                                      _node)) )             )
         {
             continue;
         }
@@ -710,7 +710,7 @@ d_parsegen_lower_internal_block_productions(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_child_range(
+d_internal_child_range(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node,
     uint32_t*                          _begin,
@@ -720,8 +720,8 @@ d_parsegen_lower_internal_child_range(
     *_begin = _lower->sym_count;
 
     // the child's items, as the run to repeat
-    if (!d_parsegen_lower_internal_items(_lower,
-                                         _lower->in->nodes[_node].child))
+    if (!d_internal_items(_lower,
+                          _lower->in->nodes[_node].child))
     {
         return 0;
     }
@@ -744,7 +744,7 @@ d_parsegen_lower_internal_child_range(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_counted(
+d_internal_counted(
     struct dj_parsegen_internal_lower* _lower,
     uint32_t                           _lead,
     uint32_t                           _begin,
@@ -757,24 +757,24 @@ d_parsegen_lower_internal_counted(
 
     // the lead in front, then the run that many times
     if ( ( (_lead != 0u) &&
-           (!d_parsegen_lower_internal_push(_lower,
-                                            _lead)) )      ||
-         (!d_parsegen_lower_internal_repeat_range(_lower,
-                                                  _begin,
-                                                  _end,
-                                                  _count)) )
+           (!d_internal_push(_lower,
+                             _lead)) )      ||
+         (!d_internal_repeat_range(_lower,
+                                   _begin,
+                                   _end,
+                                   _count)) )
     {
         return 0;
     }
 
-    return d_parsegen_lower_internal_production(_lower,
-                                                mark,
-                                                D_PARSEGEN_NO_HANDLE,
-                                                _origin);
+    return d_internal_production(_lower,
+                                 mark,
+                                 D_PARSEGEN_NO_HANDLE,
+                                 _origin);
 }
 
 static uint32_t
-d_parsegen_lower_internal_helper(
+d_internal_helper(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node,
@@ -794,7 +794,7 @@ d_parsegen_lower_internal_helper(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_chain(
+d_internal_chain(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node,
     uint32_t                           _begin,
@@ -810,10 +810,10 @@ d_parsegen_lower_internal_chain(
     // to already made, and none recurses
     for (uint32_t length = 1u; length <= (_maximum - _minimum); length++)
     {
-        tail = d_parsegen_lower_internal_helper(_lower,
-                                                "tail",
-                                                _node,
-                                                length);
+        tail = d_internal_helper(_lower,
+                                 "tail",
+                                 _node,
+                                 length);
 
         if (tail == D_PARSE_POOL_NONE)
         {
@@ -828,16 +828,16 @@ d_parsegen_lower_internal_chain(
 
     const uint32_t symbol = tail | D_INTERNAL_LOWER_NONTERMINAL;
 
-    return ( (d_parsegen_lower_internal_repeat_range(_lower,
-                                                     _begin,
-                                                     _end,
-                                                     _minimum))  &&
-             (d_parsegen_lower_internal_push(_lower,
-                                             symbol))            &&
-             (d_parsegen_lower_internal_production(_lower,
-                                                   mark,
-                                                   D_PARSEGEN_NO_HANDLE,
-                                                   _node))       );
+    return ( (d_internal_repeat_range(_lower,
+                                      _begin,
+                                      _end,
+                                      _minimum))  &&
+             (d_internal_push(_lower,
+                              symbol))            &&
+             (d_internal_production(_lower,
+                                    mark,
+                                    D_PARSEGEN_NO_HANDLE,
+                                    _node))       );
 }
 
 /**
@@ -854,7 +854,7 @@ d_parsegen_lower_internal_chain(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_optional(
+d_internal_optional(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node,
@@ -870,10 +870,10 @@ d_parsegen_lower_internal_optional(
 
     if (longer)
     {
-        rest = d_parsegen_lower_internal_helper(_lower,
-                                                "tail",
-                                                _node,
-                                                _extra - 1u);
+        rest = d_internal_helper(_lower,
+                                 "tail",
+                                 _node,
+                                 _extra - 1u);
     }
 
     if (rest == D_PARSE_POOL_NONE)
@@ -883,23 +883,23 @@ d_parsegen_lower_internal_optional(
 
     const uint32_t symbol = rest | D_INTERNAL_LOWER_NONTERMINAL;
 
-    return ( (d_parsegen_lower_internal_counted(_lower,
-                                                0u,
-                                                _begin,
-                                                _end,
-                                                0u,
-                                                _node))     &&
-             (d_parsegen_lower_internal_repeat_range(_lower,
-                                                     _begin,
-                                                     _end,
-                                                     1u))   &&
+    return ( (d_internal_counted(_lower,
+                                 0u,
+                                 _begin,
+                                 _end,
+                                 0u,
+                                 _node))     &&
+             (d_internal_repeat_range(_lower,
+                                      _begin,
+                                      _end,
+                                      1u))   &&
              ( (rest == 0u) ||
-               (d_parsegen_lower_internal_push(_lower,
-                                               symbol)) )   &&
-             (d_parsegen_lower_internal_production(_lower,
-                                                   _end,
-                                                   D_PARSEGEN_NO_HANDLE,
-                                                   _node))  );
+               (d_internal_push(_lower,
+                                symbol)) )   &&
+             (d_internal_production(_lower,
+                                    _end,
+                                    D_PARSEGEN_NO_HANDLE,
+                                    _node))  );
 }
 
 /**
@@ -917,7 +917,7 @@ d_parsegen_lower_internal_optional(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_repeat_productions(
+d_internal_repeat_productions(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node,
@@ -932,10 +932,10 @@ d_parsegen_lower_internal_repeat_productions(
     int            ok      = 1;
 
     // the child's items: the run each production repeats
-    if (!d_parsegen_lower_internal_child_range(_lower,
-                                               _node,
-                                               &begin,
-                                               &end))
+    if (!d_internal_child_range(_lower,
+                                _node,
+                                &begin,
+                                &end))
     {
         return 0;
     }
@@ -944,18 +944,18 @@ d_parsegen_lower_internal_repeat_productions(
     if (strcmp(_tag,
                "rep") == 0)
     {
-        ok = ( (d_parsegen_lower_internal_counted(_lower,
-                                                  0u,
-                                                  begin,
-                                                  end,
-                                                  minimum,
-                                                  _node))  &&
-               (d_parsegen_lower_internal_counted(_lower,
-                                                  _self,
-                                                  begin,
-                                                  end,
-                                                  1u,
-                                                  _node))  );
+        ok = ( (d_internal_counted(_lower,
+                                   0u,
+                                   begin,
+                                   end,
+                                   minimum,
+                                   _node))  &&
+               (d_internal_counted(_lower,
+                                   _self,
+                                   begin,
+                                   end,
+                                   1u,
+                                   _node))  );
     }
     else if (strcmp(_tag,
                     "rng") == 0)
@@ -966,32 +966,32 @@ d_parsegen_lower_internal_repeat_productions(
              (count <= maximum) );
              count++)
         {
-            ok = d_parsegen_lower_internal_counted(_lower,
-                                                   0u,
-                                                   begin,
-                                                   end,
-                                                   count,
-                                                   _node);
+            ok = d_internal_counted(_lower,
+                                    0u,
+                                    begin,
+                                    end,
+                                    count,
+                                    _node);
         }
     }
     else if (strcmp(_tag,
                     "chn") == 0)
     {
-        ok = d_parsegen_lower_internal_chain(_lower,
-                                             _node,
-                                             begin,
-                                             end,
-                                             minimum,
-                                             maximum);
+        ok = d_internal_chain(_lower,
+                              _node,
+                              begin,
+                              end,
+                              minimum,
+                              maximum);
     }
     else
     {
-        ok = d_parsegen_lower_internal_optional(_lower,
-                                                _tag,
-                                                _node,
-                                                begin,
-                                                end,
-                                                _extra);
+        ok = d_internal_optional(_lower,
+                                 _tag,
+                                 _node,
+                                 begin,
+                                 end,
+                                 _extra);
     }
 
     _lower->sym_count = begin;
@@ -1010,7 +1010,7 @@ d_parsegen_lower_internal_repeat_productions(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_helper_productions(
+d_internal_helper_productions(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node,
@@ -1026,10 +1026,10 @@ d_parsegen_lower_internal_helper_productions(
          (strcmp(_tag,
                  "hnd") == 0) )
     {
-        return d_parsegen_lower_internal_alternatives(_lower,
-                                                      _node,
-                                                      D_PARSEGEN_NO_HANDLE,
-                                                      _node);
+        return d_internal_alternatives(_lower,
+                                       _node,
+                                       D_PARSEGEN_NO_HANDLE,
+                                       _node);
     }
 
     // a class or any byte lowers as one production a block
@@ -1038,8 +1038,8 @@ d_parsegen_lower_internal_helper_productions(
          (strcmp(_tag,
                  "any") == 0) )
     {
-        return d_parsegen_lower_internal_block_productions(_lower,
-                                                           _node);
+        return d_internal_block_productions(_lower,
+                                            _node);
     }
 
     // a capture lowers as one production
@@ -1049,19 +1049,19 @@ d_parsegen_lower_internal_helper_productions(
         const uint32_t begin = _lower->sym_count;
 
         // a capture's one production carries its tag where a handle goes
-        return ( (d_parsegen_lower_internal_items(_lower,
-                                                  node->child))       &&
-                 (d_parsegen_lower_internal_production(_lower,
-                                                       begin,
-                                                       (uint32_t)node->a,
-                                                       _node)) );
+        return ( (d_internal_items(_lower,
+                                   node->child))       &&
+                 (d_internal_production(_lower,
+                                        begin,
+                                        (uint32_t)node->a,
+                                        _node)) );
     }
 
-    return d_parsegen_lower_internal_repeat_productions(_lower,
-                                                        _tag,
-                                                        _node,
-                                                        _self,
-                                                        _extra);
+    return d_internal_repeat_productions(_lower,
+                                         _tag,
+                                         _node,
+                                         _self,
+                                         _extra);
 }
 
 /**
@@ -1076,19 +1076,19 @@ d_parsegen_lower_internal_helper_productions(
  *         D_PARSE_POOL_NONE on failure, reported.
  */
 static uint32_t
-d_parsegen_lower_internal_helper(
+d_internal_helper(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node,
     uint32_t                           _extra
 )
 {
-    const uint64_t digest = d_parsegen_lower_internal_digest(_lower,
-                                                             _tag,
-                                                             _node,
-                                                             _extra);
-    const uint32_t found  = d_parsegen_lower_internal_find_helper(_lower,
-                                                                  digest);
+    const uint64_t digest = d_internal_digest(_lower,
+                                              _tag,
+                                              _node,
+                                              _extra);
+    const uint32_t found  = d_internal_find_helper(_lower,
+                                                   digest);
     uint32_t       rule   = 0u;
 
     // a helper made before is used again
@@ -1098,7 +1098,7 @@ d_parsegen_lower_internal_helper(
     }
 
     const uint32_t name =
-        d_parsegen_lower_internal_new_helper(
+        d_internal_new_helper(
             _lower,
             _tag,
             digest,
@@ -1109,16 +1109,16 @@ d_parsegen_lower_internal_helper(
     const uint32_t mark = _lower->prod_count;
 
     // a helper with no name, or no rule, fails the pass
-    if ( (name == D_PARSE_POOL_NONE)              ||
-         (!d_parsegen_lower_internal_helper_productions(
+    if ( (name == D_PARSE_POOL_NONE)  ||
+         (!d_internal_helper_productions(
                _lower,
                _tag,
                _node,
                name | D_INTERNAL_LOWER_NONTERMINAL,
-               _extra))                           ||
-         (!d_parsegen_lower_internal_body(_lower,
-                                          rule,
-                                          mark))  )
+               _extra))               ||
+         (!d_internal_body(_lower,
+                           rule,
+                           mark))  )
     {
         return D_PARSE_POOL_NONE;
     }
@@ -1135,19 +1135,19 @@ d_parsegen_lower_internal_helper(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_push_helper(
+d_internal_push_helper(
     struct dj_parsegen_internal_lower* _lower,
     const char*                        _tag,
     int32_t                            _node
 )
 {
-    const uint32_t name = d_parsegen_lower_internal_helper(_lower,
-                                                           _tag,
-                                                           _node,
-                                                           0u);
+    const uint32_t name = d_internal_helper(_lower,
+                                            _tag,
+                                            _node,
+                                            0u);
 
     return ( (name != D_PARSE_POOL_NONE)                     &&
-             (d_parsegen_lower_internal_push(
+             (d_internal_push(
                   _lower,
                   name | D_INTERNAL_LOWER_NONTERMINAL))      );
 }
@@ -1161,7 +1161,7 @@ d_parsegen_lower_internal_push_helper(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_repeat(
+d_internal_repeat(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node
 )
@@ -1176,7 +1176,7 @@ d_parsegen_lower_internal_repeat(
          ( (maximum != D_PARSEGEN_UNBOUNDED) &&
            (maximum > _lower->max_count) )                             )
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_TOO_LARGE,
                    _node,
@@ -1192,18 +1192,18 @@ d_parsegen_lower_internal_repeat(
     // an exact count is that many copies, in place
     if (minimum == maximum)
     {
-        if (!d_parsegen_lower_internal_child_range(_lower,
-                                                   _node,
-                                                   &begin,
-                                                   &end))
+        if (!d_internal_child_range(_lower,
+                                    _node,
+                                    &begin,
+                                    &end))
         {
             return 0;
         }
 
-        const int ok = d_parsegen_lower_internal_repeat_range(_lower,
-                                                              begin,
-                                                              end,
-                                                              minimum - 1u);
+        const int ok = d_internal_repeat_range(_lower,
+                                               begin,
+                                               end,
+                                               minimum - 1u);
 
         return ok;
     }
@@ -1212,20 +1212,20 @@ d_parsegen_lower_internal_repeat(
     if ( (minimum == 0u) &&
          (maximum == 1u) )
     {
-        return d_parsegen_lower_internal_push_helper(_lower,
-                                                     "opt",
-                                                     _node);
+        return d_internal_push_helper(_lower,
+                                      "opt",
+                                      _node);
     }
 
     // an unbounded repetition is a `rep` helper
     if (maximum == D_PARSEGEN_UNBOUNDED)
     {
-        return d_parsegen_lower_internal_push_helper(_lower,
-                                                     "rep",
-                                                     _node);
+        return d_internal_push_helper(_lower,
+                                      "rep",
+                                      _node);
     }
 
-    return d_parsegen_lower_internal_push_helper(
+    return d_internal_push_helper(
                _lower,
                ((maximum - minimum) <= _lower->expand) ? "rng" : "chn",
                _node);
@@ -1240,7 +1240,7 @@ d_parsegen_lower_internal_repeat(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_bytes(
+d_internal_bytes(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node
 )
@@ -1248,7 +1248,7 @@ d_parsegen_lower_internal_bytes(
     // a byte terminal has no place in a grammar over tokens
     if (_lower->tokens)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_UNSUPPORTED,
                    _node,
@@ -1266,7 +1266,7 @@ d_parsegen_lower_internal_bytes(
         // each byte's block, as a terminal
         for (const char* at = text; *at != '\0'; at++)
         {
-            if (!d_parsegen_lower_internal_push(
+            if (!d_internal_push(
                      _lower,
                      _lower->map[(unsigned char)*at]))
             {
@@ -1280,9 +1280,9 @@ d_parsegen_lower_internal_bytes(
     // any byte is a helper of every block
     if (node->kind == (uint16_t)D_PARSEGEN_NODE_ANY)
     {
-        return d_parsegen_lower_internal_push_helper(_lower,
-                                                     "any",
-                                                     _node);
+        return d_internal_push_helper(_lower,
+                                      "any",
+                                      _node);
     }
 
     const struct dj_parse_charset* const set   =
@@ -1313,18 +1313,18 @@ d_parsegen_lower_internal_bytes(
     // a class with no byte at all matches nothing
     if (block == D_PARSEGEN_LOWER_NO_TERMINAL)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_UNSUPPORTED,
                    _node,
                    "a class matches no byte at all");
     }
 
-    return wide ? d_parsegen_lower_internal_push_helper(_lower,
-                                                        "cls",
-                                                        _node)
-                : d_parsegen_lower_internal_push(_lower,
-                                                 block);
+    return wide ? d_internal_push_helper(_lower,
+                                         "cls",
+                                         _node)
+                : d_internal_push(_lower,
+                                  block);
 }
 
 /**
@@ -1335,7 +1335,7 @@ d_parsegen_lower_internal_bytes(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_items(
+d_internal_items(
     struct dj_parsegen_internal_lower* _lower,
     int32_t                            _node
 )
@@ -1346,7 +1346,7 @@ d_parsegen_lower_internal_items(
     // a node not in the grammar contributes nothing
     if (!node)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_UNSUPPORTED,
                    _node,
@@ -1360,14 +1360,14 @@ d_parsegen_lower_internal_items(
             return 1;
 
         case D_PARSEGEN_NODE_TOKEN:
-            return d_parsegen_lower_internal_push(_lower,
-                                                  (uint32_t)node->a);
+            return d_internal_push(_lower,
+                                   (uint32_t)node->a);
 
         case D_PARSEGEN_NODE_CLASS:
         case D_PARSEGEN_NODE_LITERAL:
         case D_PARSEGEN_NODE_ANY:
-            return d_parsegen_lower_internal_bytes(_lower,
-                                                   _node);
+            return d_internal_bytes(_lower,
+                                    _node);
 
         case D_PARSEGEN_NODE_REF:
         {
@@ -1377,11 +1377,11 @@ d_parsegen_lower_internal_items(
                                                            name);
 
             return (rule >= 0)
-                   ? d_parsegen_lower_internal_push(
+                   ? d_internal_push(
                          _lower,
                          _lower->out->rules[rule].name |
                          D_INTERNAL_LOWER_NONTERMINAL)
-                   : d_parsegen_lower_internal_fail(
+                   : d_internal_fail(
                          _lower,
                          (int)D_PARSEGEN_DIAG_PASS_UNRESOLVED,
                          _node,
@@ -1394,8 +1394,8 @@ d_parsegen_lower_internal_items(
                  cursor != D_PARSEGEN_NO_NODE;
                  cursor = _lower->in->nodes[cursor].next)
             {
-                if (!d_parsegen_lower_internal_items(_lower,
-                                                     cursor))
+                if (!d_internal_items(_lower,
+                                      cursor))
                 {
                     return 0;
                 }
@@ -1404,26 +1404,26 @@ d_parsegen_lower_internal_items(
             return 1;
 
         case D_PARSEGEN_NODE_UNORDERED_CHOICE:
-            return d_parsegen_lower_internal_push_helper(_lower,
-                                                         "grp",
-                                                         _node);
+            return d_internal_push_helper(_lower,
+                                          "grp",
+                                          _node);
 
         case D_PARSEGEN_NODE_HANDLE:
-            return d_parsegen_lower_internal_push_helper(_lower,
-                                                         "hnd",
-                                                         _node);
+            return d_internal_push_helper(_lower,
+                                          "hnd",
+                                          _node);
 
         case D_PARSEGEN_NODE_CAPTURE:
-            return d_parsegen_lower_internal_push_helper(_lower,
-                                                         "cap",
-                                                         _node);
+            return d_internal_push_helper(_lower,
+                                          "cap",
+                                          _node);
 
         case D_PARSEGEN_NODE_REPEAT:
-            return d_parsegen_lower_internal_repeat(_lower,
-                                                    _node);
+            return d_internal_repeat(_lower,
+                                     _node);
 
         default:
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_UNSUPPORTED,
                        _node,
@@ -1441,7 +1441,7 @@ d_parsegen_lower_internal_items(
  * @param[in]     _in     for each byte, whether it is in the set.
  */
 static void
-d_parsegen_lower_internal_note_set(
+d_internal_note_set(
     uint16_t*      _block,
     uint32_t*      _count,
     const uint8_t* _in
@@ -1486,7 +1486,7 @@ d_parsegen_lower_internal_note_set(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_partition(
+d_internal_partition(
     struct dj_parsegen_internal_lower* _lower
 )
 {
@@ -1536,9 +1536,9 @@ d_parsegen_lower_internal_partition(
                 used[value] |= in[value];
             }
 
-            d_parsegen_lower_internal_note_set(block,
-                                               &count,
-                                               in);
+            d_internal_note_set(block,
+                                &count,
+                                in);
         }
 
         // each character of a literal is a block of its own
@@ -1550,15 +1550,15 @@ d_parsegen_lower_internal_partition(
             in[(unsigned char)*text]   = 1u;
             used[(unsigned char)*text] = 1u;
 
-            d_parsegen_lower_internal_note_set(block,
-                                               &count,
-                                               in);
+            d_internal_note_set(block,
+                                &count,
+                                in);
         }
     }
 
-    return d_parsegen_lower_internal_name_blocks(_lower,
-                                                 block,
-                                                 used);
+    return d_internal_name_blocks(_lower,
+                                  block,
+                                  used);
 }
 
 /**
@@ -1571,7 +1571,7 @@ d_parsegen_lower_internal_partition(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_name_blocks(
+d_internal_name_blocks(
     struct dj_parsegen_internal_lower* _lower,
     const uint16_t*                    _block,
     const uint8_t*                     _used
@@ -1626,7 +1626,7 @@ d_parsegen_lower_internal_name_blocks(
         // a terminal that could not be declared fails the pass
         if (id < 0)
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                        D_PARSEGEN_NO_NODE,
@@ -1650,7 +1650,7 @@ d_parsegen_lower_internal_name_blocks(
 
     return (_lower->out->bytemap != D_PARSE_POOL_NONE)
            ? 1
-           : d_parsegen_lower_internal_fail(
+           : d_internal_fail(
                  _lower,
                  (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                  D_PARSEGEN_NO_NODE,
@@ -1666,7 +1666,7 @@ d_parsegen_lower_internal_name_blocks(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_tables(
+d_internal_tables(
     struct dj_parsegen_internal_lower* _lower
 )
 {
@@ -1682,7 +1682,7 @@ d_parsegen_lower_internal_tables(
                                                                  id)) !=
             (int32_t)id)
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                        D_PARSEGEN_NO_NODE,
@@ -1708,7 +1708,7 @@ d_parsegen_lower_internal_tables(
                 d_parse_pool_string(&in->pool,
                                     record->terminal)) != 0)
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                        D_PARSEGEN_NO_NODE,
@@ -1719,7 +1719,7 @@ d_parsegen_lower_internal_tables(
     // a grammar over bytes declares its terminals from the blocks
     if (!_lower->tokens)
     {
-        return d_parsegen_lower_internal_partition(_lower);
+        return d_internal_partition(_lower);
     }
 
     // a grammar over tokens carries its terminals over
@@ -1730,7 +1730,7 @@ d_parsegen_lower_internal_tables(
                                                                  id)) !=
             (int32_t)id)
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                        D_PARSEGEN_NO_NODE,
@@ -1753,7 +1753,7 @@ d_parsegen_lower_internal_tables(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_rules(
+d_internal_rules(
     struct dj_parsegen_internal_lower* _lower
 )
 {
@@ -1767,7 +1767,7 @@ d_parsegen_lower_internal_rules(
         // a rule only ever extended has no body to lower
         if ((rule->flags & D_PARSEGEN_RULE_PENDING) != 0u)
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_PENDING,
                        rule->body,
@@ -1788,7 +1788,7 @@ d_parsegen_lower_internal_rules(
                                   placeholder,
                                   rule->flags) != 0)                     )
         {
-            return d_parsegen_lower_internal_fail(
+            return d_internal_fail(
                        _lower,
                        (int)D_PARSEGEN_DIAG_PASS_NO_STORAGE,
                        rule->body,
@@ -1804,14 +1804,14 @@ d_parsegen_lower_internal_rules(
     {
         const uint32_t mark = _lower->prod_count;
 
-        if ( (!d_parsegen_lower_internal_alternatives(
+        if ( (!d_internal_alternatives(
                    _lower,
                    in->rules[index].body,
                    D_PARSEGEN_NO_HANDLE,
                    in->rules[index].body))             ||
-             (!d_parsegen_lower_internal_body(_lower,
-                                              index,
-                                              mark))   )
+             (!d_internal_body(_lower,
+                               index,
+                               mark))   )
         {
             return 0;
         }
@@ -1827,7 +1827,7 @@ d_parsegen_lower_internal_rules(
  * @return 1 on success; 0 on failure, reported.
  */
 static int
-d_parsegen_lower_internal_run(
+d_internal_run(
     struct dj_parsegen_internal_lower* _lower
 )
 {
@@ -1847,8 +1847,8 @@ d_parsegen_lower_internal_run(
     }
 
     // the tables, then the rules
-    if ( (!d_parsegen_lower_internal_tables(_lower))  ||
-         (!d_parsegen_lower_internal_rules(_lower))   )
+    if ( (!d_internal_tables(_lower))  ||
+         (!d_internal_rules(_lower))   )
     {
         return 0;
     }
@@ -1860,7 +1860,7 @@ d_parsegen_lower_internal_run(
     if (d_parsegen_grammar_resolve(_lower->out,
                                    _lower->diag) != 0)
     {
-        return d_parsegen_lower_internal_fail(
+        return d_internal_fail(
                    _lower,
                    (int)D_PARSEGEN_DIAG_PASS_UNRESOLVED,
                    D_PARSEGEN_NO_NODE,
@@ -1883,7 +1883,7 @@ d_parsegen_lower_internal_run(
  * @return 0 when the grammar lowered; -1 when the pass failed.
  */
 static int
-d_parsegen_lower_internal_start(
+d_internal_start(
     const struct dj_parsegen_grammar*       _in,
     struct dj_parsegen_grammar*             _out,
     const struct dj_parsegen_lower_options* _options,
@@ -1910,7 +1910,7 @@ d_parsegen_lower_internal_start(
                       : (uint32_t)D_PARSEGEN_LOWER_MAX_COUNT;
     lower.max_rules = (_options != NULL) ? _options->max_rules : 0u;
 
-    const int ok = ( (d_parsegen_lower_internal_run(&lower)) &&
+    const int ok = ( (d_internal_run(&lower)) &&
                      (lower.ok) );
 
     free(lower.syms);
@@ -1934,7 +1934,7 @@ d_parsegen_lower_internal_start(
  * @return -1, D_PARSEGEN_DIAG_PASS_NO_STORAGE reported.
  */
 static int
-d_parsegen_lower_internal_start(
+d_internal_start(
     const struct dj_parsegen_grammar*       _in,
     struct dj_parsegen_grammar*             _out,
     const struct dj_parsegen_lower_options* _options,
@@ -1981,10 +1981,10 @@ d_parsegen_lower(
     }
 
     // lowered, where the build has the heap to lower with
-    return d_parsegen_lower_internal_start(_in,
-                                           _out,
-                                           _options,
-                                           _diag);
+    return d_internal_start(_in,
+                            _out,
+                            _options,
+                            _diag);
 }
 
 /*
@@ -2106,7 +2106,7 @@ struct dj_parsegen_internal_bnf_writer
  * @param[in]     _text    the text.
  */
 static void
-d_parsegen_bnf_internal_put(
+d_internal_put(
     struct dj_parsegen_internal_bnf_writer* _writer,
     const char*                             _text
 )
@@ -2135,7 +2135,7 @@ d_parsegen_bnf_internal_put(
  * @param[in,out] _writer      the writer.
  */
 static void
-d_parsegen_bnf_internal_text(
+d_internal_text(
     const struct dj_parsegen_grammar*       _lowered,
     uint32_t                                _rule,
     int32_t                                 _production,
@@ -2150,17 +2150,17 @@ d_parsegen_bnf_internal_text(
                                                   production->child)
                              : NULL;
 
-    d_parsegen_bnf_internal_put(_writer,
-                                d_parsegen_rule_name(_lowered,
-                                                     _rule));
-    d_parsegen_bnf_internal_put(_writer,
-                                " =");
+    d_internal_put(_writer,
+                   d_parsegen_rule_name(_lowered,
+                                        _rule));
+    d_internal_put(_writer,
+                   " =");
 
     if ( (!body)                                            ||
          (body->kind == (uint16_t)D_PARSEGEN_NODE_EMPTY)    )
     {
-        d_parsegen_bnf_internal_put(_writer,
-                                    " ()");
+        d_internal_put(_writer,
+                       " ()");
 
         return;
     }
@@ -2175,23 +2175,23 @@ d_parsegen_bnf_internal_text(
         const struct dj_parsegen_node* const symbol =
             &_lowered->nodes[cursor];
 
-        d_parsegen_bnf_internal_put(_writer,
-                                    " ");
+        d_internal_put(_writer,
+                       " ");
 
         if (symbol->kind == (uint16_t)D_PARSEGEN_NODE_TOKEN)
         {
-            d_parsegen_bnf_internal_put(_writer,
-                                        "`");
-            d_parsegen_bnf_internal_put(
+            d_internal_put(_writer,
+                           "`");
+            d_internal_put(
                 _writer,
                 d_parsegen_terminal_name(_lowered,
                                          (uint32_t)symbol->a));
-            d_parsegen_bnf_internal_put(_writer,
-                                        "`");
+            d_internal_put(_writer,
+                           "`");
         }
         else
         {
-            d_parsegen_bnf_internal_put(
+            d_internal_put(
                 _writer,
                 d_parse_pool_string(&_lowered->pool,
                                     (uint32_t)symbol->a));
@@ -2233,10 +2233,10 @@ d_parsegen_bnf_production_text(
 
     if (_lowered != NULL)
     {
-        d_parsegen_bnf_internal_text(_lowered,
-                                     _rule,
-                                     _production,
-                                     &writer);
+        d_internal_text(_lowered,
+                        _rule,
+                        _production,
+                        &writer);
     }
 
     return writer.needed;
@@ -2253,7 +2253,7 @@ d_parsegen_bnf_production_text(
  * @param[in,out] _writer      the writer.
  */
 static void
-d_parsegen_bnf_internal_origin(
+d_internal_origin(
     const struct dj_parsegen_grammar*       _lowered,
     const struct dj_parsegen_grammar*       _source,
     uint32_t                                _rule,
@@ -2276,8 +2276,8 @@ d_parsegen_bnf_internal_origin(
                        ? "  #%lu"
                        : "  @%lu",
                        (unsigned long)(uint32_t)node->a);
-        d_parsegen_bnf_internal_put(_writer,
-                                    text);
+        d_internal_put(_writer,
+                       text);
     }
 
     // with the source grammar, the kind of node the production came from
@@ -2298,17 +2298,17 @@ d_parsegen_bnf_internal_origin(
                    (long)node->b,
                    (unsigned long)node->offset,
                    (unsigned long)node->length);
-    d_parsegen_bnf_internal_put(_writer,
-                                text);
+    d_internal_put(_writer,
+                   text);
 
     // a source other than the grammar's own is named
     if (node->source != 0u)
     {
-        d_parsegen_bnf_internal_put(_writer,
-                                    " in ");
-        d_parsegen_bnf_internal_put(_writer,
-                                    d_parsegen_source_name(_lowered,
-                                                           node->source));
+        d_internal_put(_writer,
+                       " in ");
+        d_internal_put(_writer,
+                       d_parsegen_source_name(_lowered,
+                                              node->source));
     }
 
     return;
@@ -2359,19 +2359,19 @@ d_parsegen_bnf_render(
                 break;
             }
 
-            d_parsegen_bnf_internal_text(_lowered,
-                                         rule,
-                                         production,
-                                         &writer);
-            d_parsegen_bnf_internal_put(&writer,
-                                        " ;");
-            d_parsegen_bnf_internal_origin(_lowered,
-                                           _source,
-                                           rule,
-                                           production,
-                                           &writer);
-            d_parsegen_bnf_internal_put(&writer,
-                                        "\n");
+            d_internal_text(_lowered,
+                            rule,
+                            production,
+                            &writer);
+            d_internal_put(&writer,
+                           " ;");
+            d_internal_origin(_lowered,
+                              _source,
+                              rule,
+                              production,
+                              &writer);
+            d_internal_put(&writer,
+                           "\n");
         }
     }
 
@@ -2388,7 +2388,7 @@ d_parsegen_bnf_render(
  * @return What d_parsegen_lower returns.
  */
 static int
-d_parsegen_lower_internal_apply(
+d_internal_apply(
     void*                             _ctx,
     const struct dj_parsegen_grammar* _in,
     struct dj_parsegen_grammar*       _out,
@@ -2406,7 +2406,7 @@ d_parsegen_lower_internal_apply(
 const struct dj_parsegen_pass_ops dj_parsegen_lower_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_pass_ops),
-    d_parsegen_lower_internal_apply
+    d_internal_apply
 };
 
 /*

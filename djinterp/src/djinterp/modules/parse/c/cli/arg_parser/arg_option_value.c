@@ -50,7 +50,7 @@
  */
 D_STATIC
 int
-d_arg_internal_option_push_value(
+d_internal_option_push_value(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -105,7 +105,7 @@ d_arg_internal_option_push_value(
  */
 D_STATIC
 int
-d_arg_internal_option_push_built(
+d_internal_option_push_built(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_arg_buffer*    _built
@@ -162,7 +162,7 @@ d_arg_internal_option_push_built(
  */
 D_STATIC
 bool
-d_arg_internal_option_is_escape(
+d_internal_option_is_escape(
     struct dj_pack_text _value
 )
 {
@@ -205,7 +205,7 @@ d_arg_internal_option_is_escape(
  */
 D_STATIC
 int
-d_arg_internal_option_add_escaped(
+d_internal_option_add_escaped(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -227,9 +227,9 @@ d_arg_internal_option_add_escaped(
     (void)d_arg_buffer_append_char(&literal,
                                    ']');
 
-    const int status = d_arg_internal_option_push_built(_option,
-                                                        _list,
-                                                        &literal);
+    const int status = d_internal_option_push_built(_option,
+                                                    _list,
+                                                    &literal);
 
     // one value, counted
     if (status == D_ARG_OK)
@@ -256,7 +256,7 @@ d_arg_internal_option_add_escaped(
  */
 D_STATIC
 bool
-d_arg_internal_option_is_list(
+d_internal_option_is_list(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value
 )
@@ -285,7 +285,7 @@ d_arg_internal_option_is_list(
  */
 D_STATIC
 int
-d_arg_internal_option_add_split(
+d_internal_option_add_split(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -308,7 +308,7 @@ d_arg_internal_option_add_split(
         // an empty piece is no value
         if (end > start)
         {
-            const int status = d_arg_internal_option_push_value(
+            const int status = d_internal_option_push_value(
                                    _option,
                                    _list,
                                    d_arg_internal_span(_value.data + start,
@@ -345,7 +345,7 @@ d_arg_internal_option_add_split(
  */
 D_STATIC
 int
-d_arg_internal_option_add_one(
+d_internal_option_add_one(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -360,16 +360,16 @@ d_arg_internal_option_add_one(
                  (unsigned char)_option->delimiter,
                  _value.length) != NULL) )
     {
-        return d_arg_internal_option_add_split(_option,
-                                               _list,
-                                               _value,
-                                               _added);
+        return d_internal_option_add_split(_option,
+                                           _list,
+                                           _value,
+                                           _added);
     }
 
-    const int status = d_arg_internal_option_push_value(_option,
-                                                        _list,
-                                                        _value,
-                                                        _stable);
+    const int status = d_internal_option_push_value(_option,
+                                                    _list,
+                                                    _value,
+                                                    _stable);
 
     // one value, counted
     if (status == D_ARG_OK)
@@ -398,7 +398,7 @@ d_arg_internal_option_add_one(
  */
 D_STATIC
 int
-d_arg_internal_option_add_value(
+d_internal_option_add_value(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -407,23 +407,23 @@ d_arg_internal_option_add_value(
 )
 {
     // the escape for a literal bracketed value
-    if (d_arg_internal_option_is_escape(_value))
+    if (d_internal_option_is_escape(_value))
     {
-        return d_arg_internal_option_add_escaped(_option,
-                                                 _list,
-                                                 _value,
-                                                 _added);
+        return d_internal_option_add_escaped(_option,
+                                             _list,
+                                             _value,
+                                             _added);
     }
 
     // anything but a bracketed list
-    if (!d_arg_internal_option_is_list(_option,
-                                       _value))
+    if (!d_internal_option_is_list(_option,
+                                   _value))
     {
-        return d_arg_internal_option_add_one(_option,
-                                             _list,
-                                             _value,
-                                             _stable,
-                                             _added);
+        return d_internal_option_add_one(_option,
+                                         _list,
+                                         _value,
+                                         _stable,
+                                         _added);
     }
 
     struct dj_arg_string_list pieces = D_ARG_LIST_INIT;
@@ -444,11 +444,11 @@ d_arg_internal_option_add_value(
 
         if (piece.length > 0u)
         {
-            status = d_arg_internal_option_add_value(_option,
-                                                     _list,
-                                                     piece,
-                                                     false,
-                                                     _added);
+            status = d_internal_option_add_value(_option,
+                                                 _list,
+                                                 piece,
+                                                 false,
+                                                 _added);
         }
     }
 
@@ -459,7 +459,7 @@ d_arg_internal_option_add_value(
 
 /*
 d_arg_internal_option_add
-  d_arg_internal_option_add_value, counting what it added, with a failure
+  d_internal_option_add_value, counting what it added, with a failure
 recorded.
 */
 int
@@ -472,11 +472,11 @@ d_arg_internal_option_add(
 )
 {
     int       added  = 0;
-    const int status = d_arg_internal_option_add_value(_option,
-                                                       _list,
-                                                       _value,
-                                                       _stable,
-                                                       &added);
+    const int status = d_internal_option_add_value(_option,
+                                                   _list,
+                                                   _value,
+                                                   _stable,
+                                                   &added);
 
     // the count, when asked for
     if (_added != NULL)
@@ -669,7 +669,7 @@ d_arg_option_clear(
  */
 D_STATIC
 int
-d_arg_internal_option_run_all(
+d_internal_option_run_all(
     const struct dj_arg_option* _option,
     int                         _index,
     struct dj_arg_validation*   _validation
@@ -739,9 +739,9 @@ d_arg_internal_option_judge(
     if ( (_value.length > 0u) ||
          (_option->expected_min != 0) )
     {
-        status = d_arg_internal_option_run_all(_option,
-                                               _index,
-                                               &validation);
+        status = d_internal_option_run_all(_option,
+                                           _index,
+                                           &validation);
     }
 
     int written = D_ARG_OK;
@@ -797,7 +797,7 @@ struct dj_arg_internal_option_pass
  */
 D_STATIC
 int
-d_arg_internal_option_first_index(
+d_internal_option_first_index(
     const struct dj_arg_option* _option,
     size_t                      _count
 )
@@ -831,7 +831,7 @@ d_arg_internal_option_first_index(
  */
 D_STATIC
 bool
-d_arg_internal_option_restarts(
+d_internal_option_restarts(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     int                         _index
@@ -856,7 +856,7 @@ d_arg_internal_option_restarts(
  */
 D_STATIC
 int
-d_arg_internal_option_position(
+d_internal_option_position(
     const struct dj_arg_option* _option,
     int                         _index
 )
@@ -880,7 +880,7 @@ d_arg_internal_option_position(
  */
 D_STATIC
 int
-d_arg_internal_option_fail_named(
+d_internal_option_fail_named(
     const struct dj_arg_option* _option,
     int                         _status,
     const char*                 _detail
@@ -916,7 +916,7 @@ d_arg_internal_option_fail_named(
  */
 D_STATIC
 int
-d_arg_internal_option_rewrite(
+d_internal_option_rewrite(
     struct dj_arg_internal_option_pass* _pass,
     size_t                              _at
 )
@@ -967,7 +967,7 @@ d_arg_internal_option_rewrite(
  */
 D_STATIC
 int
-d_arg_internal_option_validate_one(
+d_internal_option_validate_one(
     struct dj_arg_internal_option_pass* _pass,
     size_t                              _at,
     int                                 _position
@@ -995,13 +995,13 @@ d_arg_internal_option_validate_one(
     // a rejection
     if (_pass->message.length > 0u)
     {
-        return d_arg_internal_option_fail_named(_pass->option,
-                                                D_ARG_ERROR_VALIDATION,
-                                                _pass->message.data);
+        return d_internal_option_fail_named(_pass->option,
+                                            D_ARG_ERROR_VALIDATION,
+                                            _pass->message.data);
     }
 
-    return d_arg_internal_option_rewrite(_pass,
-                                         _at);
+    return d_internal_option_rewrite(_pass,
+                                     _at);
 }
 
 /*
@@ -1026,8 +1026,8 @@ d_arg_internal_option_validate(
                                                   D_ARG_BUFFER_INIT,
                                                   D_ARG_BUFFER_INIT };
     int                                index  =
-        d_arg_internal_option_first_index(_option,
-                                          _list->count);
+        d_internal_option_first_index(_option,
+                                      _list->count);
     int                                status = D_ARG_OK;
 
     // each value at its position
@@ -1037,20 +1037,20 @@ d_arg_internal_option_validate(
          ++at)
     {
         // a separator between items of a variable size restarts the count
-        if (d_arg_internal_option_restarts(_option,
-                                           _list->items[at],
-                                           index))
+        if (d_internal_option_restarts(_option,
+                                       _list->items[at],
+                                       index))
         {
             index = 0;
 
             continue;
         }
 
-        status = d_arg_internal_option_validate_one(
+        status = d_internal_option_validate_one(
                      &pass,
                      at,
-                     d_arg_internal_option_position(_option,
-                                                    index));
+                     d_internal_option_position(_option,
+                                                index));
         index++;
     }
 
@@ -1074,7 +1074,7 @@ d_arg_internal_option_validate(
  */
 D_STATIC
 void
-d_arg_internal_option_reverse(
+d_internal_option_reverse(
     struct dj_arg_text_list* _list
 )
 {
@@ -1111,7 +1111,7 @@ d_arg_internal_option_reverse(
  */
 D_STATIC
 int
-d_arg_internal_option_trim_to(
+d_internal_option_trim_to(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1151,7 +1151,7 @@ d_arg_internal_option_trim_to(
     if ( (status == D_ARG_OK) &&
          (policy == (int)D_ARG_MULTI_REVERSE) )
     {
-        d_arg_internal_option_reverse(_out);
+        d_internal_option_reverse(_out);
     }
 
     return status;
@@ -1171,7 +1171,7 @@ d_arg_internal_option_trim_to(
  */
 D_STATIC
 void
-d_arg_internal_option_join(
+d_internal_option_join(
     const struct dj_arg_text_list* _values,
     char                           _delimiter,
     struct dj_arg_buffer*          _out
@@ -1217,7 +1217,7 @@ d_arg_internal_option_join(
  */
 D_STATIC
 int
-d_arg_internal_option_join_into(
+d_internal_option_join_into(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1231,15 +1231,15 @@ d_arg_internal_option_join_into(
 
     struct dj_arg_buffer joined = D_ARG_BUFFER_INIT;
 
-    d_arg_internal_option_join(_original,
-                               (_option->delimiter != '\0')
-                               ? _option->delimiter
-                               : '\n',
-                               &joined);
+    d_internal_option_join(_original,
+                           (_option->delimiter != '\0')
+                           ? _option->delimiter
+                           : '\n',
+                           &joined);
 
-    const int status = d_arg_internal_option_push_built(_option,
-                                                        _out,
-                                                        &joined);
+    const int status = d_internal_option_push_built(_option,
+                                                    _out,
+                                                    &joined);
 
     d_arg_buffer_release(&joined);
 
@@ -1259,7 +1259,7 @@ d_arg_internal_option_join_into(
  */
 D_STATIC
 int
-d_arg_internal_option_sum_into(
+d_internal_option_sum_into(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1274,9 +1274,9 @@ d_arg_internal_option_sum_into(
     // the sum is the one value
     if (status == D_ARG_OK)
     {
-        status = d_arg_internal_option_push_built(_option,
-                                                  _out,
-                                                  &sum);
+        status = d_internal_option_push_built(_option,
+                                              _out,
+                                              &sum);
     }
 
     d_arg_buffer_release(&sum);
@@ -1298,7 +1298,7 @@ d_arg_internal_option_sum_into(
  */
 D_STATIC
 int
-d_arg_internal_option_mismatch(
+d_internal_option_mismatch(
     const struct dj_arg_option* _option,
     const char*                 _bound,
     size_t                      _number,
@@ -1313,7 +1313,7 @@ d_arg_internal_option_mismatch(
                               _number,
                               _count);
 
-    const int status = d_arg_internal_option_fail_named(
+    const int status = d_internal_option_fail_named(
                            _option,
                            D_ARG_ERROR_ARGUMENT_MISMATCH,
                            (detail.data != NULL) ? detail.data : "");
@@ -1339,7 +1339,7 @@ d_arg_internal_option_mismatch(
  */
 D_STATIC
 int
-d_arg_internal_option_check_count(
+d_internal_option_check_count(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1354,10 +1354,10 @@ d_arg_internal_option_check_count(
     // too few
     if (count < least)
     {
-        return d_arg_internal_option_mismatch(_option,
-                                              "At least",
-                                              least,
-                                              count);
+        return d_internal_option_mismatch(_option,
+                                          "At least",
+                                          least,
+                                          count);
     }
 
     // enough, and not too many
@@ -1377,10 +1377,10 @@ d_arg_internal_option_check_count(
                                         _original,
                                         0u,
                                         count)
-           : d_arg_internal_option_mismatch(_option,
-                                            "At most",
-                                            most,
-                                            count);
+           : d_internal_option_mismatch(_option,
+                                        "At most",
+                                        most,
+                                        count);
 }
 
 /**
@@ -1399,7 +1399,7 @@ d_arg_internal_option_check_count(
  */
 D_STATIC
 int
-d_arg_internal_option_mark_empty(
+d_internal_option_mark_empty(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1465,36 +1465,36 @@ d_arg_internal_option_reduce(
         case D_ARG_MULTI_TAKE_LAST:
         case D_ARG_MULTI_TAKE_FIRST:
         case D_ARG_MULTI_REVERSE:
-            status = d_arg_internal_option_trim_to(_option,
-                                                   _out,
-                                                   _original);
+            status = d_internal_option_trim_to(_option,
+                                               _out,
+                                               _original);
             break;
 
         case D_ARG_MULTI_JOIN:
-            status = d_arg_internal_option_join_into(_option,
-                                                     _out,
-                                                     _original);
+            status = d_internal_option_join_into(_option,
+                                                 _out,
+                                                 _original);
             break;
 
         case D_ARG_MULTI_SUM:
-            status = d_arg_internal_option_sum_into(_option,
-                                                    _out,
-                                                    _original);
+            status = d_internal_option_sum_into(_option,
+                                                _out,
+                                                _original);
             break;
 
         default:
-            status = d_arg_internal_option_check_count(_option,
-                                                       _out,
-                                                       _original);
+            status = d_internal_option_check_count(_option,
+                                                   _out,
+                                                   _original);
             break;
     }
 
     // the indicator, once the policy kept what it keeps
     if (status == D_ARG_OK)
     {
-        status = d_arg_internal_option_mark_empty(_option,
-                                                  _out,
-                                                  _original);
+        status = d_internal_option_mark_empty(_option,
+                                              _out,
+                                              _original);
     }
 
     return (status == D_ARG_ERROR_OUT_OF_MEMORY)
@@ -1555,7 +1555,7 @@ d_arg_option_reduce(
 
 /*
 d_arg_internal_option_results_text
-  d_arg_internal_option_join of the values as given, with a comma.
+  d_internal_option_join of the values as given, with a comma.
 */
 int
 d_arg_internal_option_results_text(
@@ -1563,9 +1563,9 @@ d_arg_internal_option_results_text(
     struct dj_arg_buffer*       _out
 )
 {
-    d_arg_internal_option_join(&_option->results,
-                               ',',
-                               _out);
+    d_internal_option_join(&_option->results,
+                           ',',
+                           _out);
 
     return (_out->failed)
            ? D_ARG_ERROR_OUT_OF_MEMORY

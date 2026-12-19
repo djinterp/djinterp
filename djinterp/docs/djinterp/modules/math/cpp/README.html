@@ -676,8 +676,8 @@ four of <code>modules/math/c/core/math_common.h</code>'s own (ruled
 <li><code>D_CONSTEXPR_CPP14_INLINE</code>: pure arithmetic. A
 <code>static inline</code> function in C, and an <code>inline</code> one
 in C++ that is <code>constexpr</code> from C++14.</li>
-<li><code>D_INLINE</code>: calls the C library or writes to a
-buffer, so it is never <code>constexpr</code>.</li>
+<li><code>D_INLINE</code>: calls the C library or writes to a buffer, so
+it is never <code>constexpr</code>.</li>
 <li><code>D_MATH_FN_ENTRY</code>: a function a table points to, as a
 boxed kind's entries are. A header inline the compiler is never told it
 must inline, as it is told the other two's outside testing builds, so a
@@ -706,11 +706,11 @@ keeps a small frame (S489).</li>
 <code>d_internal_math_sqrt_pure_dbl</code>, is pure arithmetic and a
 constant expression from C++14: correctly rounded for sqrt, cbrt, hypot,
 fmod, remainder, the rounding functions and the double exp, exp2, expm1,
-log, log2, log10, log1p, sin, cos and tan, and within an ulp of the C
-library for the other transcendental functions. The library body,
+log, log2, log10, log1p, pow, sin, cos and tan, and within an ulp of the
+C library for the other transcendental functions. The library body,
 <code>d_internal_math_sqrt_lib_dbl</code>, is the function as ruling 12
 left it: ours for the double exp, exp2, expm1, log, log2, log10, log1p,
-sin, cos and tan unless double is evaluated wider, the C library's
+pow, sin, cos and tan unless double is evaluated wider, the C library's
 elsewhere where it has the function (in C, and in C++ from C++11).</li>
 <li>The knob <code>D_CFG_MATH_LIBRARY</code>
 (<code>math_common.h</code>) chooses the body for the whole program:
@@ -2466,6 +2466,67 @@ glibc's instructions; glibc's misrounds about 9 arguments in 100 on (-1,
 1) (S635). <code>t_exponential.c</code> is at the limit of about 4,000
 lines, and the next chunk that adds to it splits it first. Cut over
 chunk 86's tip (S637).</p>
+<p><strong>The double pow correctly rounded.</strong> Chunk 88 (S638 to
+S643), the next in S523's order; the owner's rulings of 2026.12.12 at
+15:25 accepted chunk 87's decisions, each as recommended.
+<code>pow_pure</code> takes log's reduction and phases and exp's: a
+first phase of its own for log x, within 2^-68.27 of it, -rh^2/2 taken
+exactly; w = y log x in pairs; exp's first phase on w, tested against
+2^-63 + |w| 2^-68; the exact powers and midpoints settled exactly, then
+log's and exp's pairs, then their fixed points, within 2^-197.8 of x^y
+for |y| below 2^20 and 2^-155.3 at worst. A script bounds each step in
+exact rationals on log's and exp's proven phases, and each phase's
+values are checked against MPFR (S638, S641). No search has found pow's
+hardest cases; the pairs of doubles expected to lie within the third
+phase's bound of a rounding boundary number 2^-39.3 in all. A call takes
+278.1 to 284.4 instructions where the long double body took 2,177.7 to
+2,338.1, 181.3 to 183.8 built for fused multiply-adds, against glibc's
+141.0 to 147.8. The plain double pow is ours, as ruling 12 has it, 1.92
+to 2.00 times glibc's instructions; glibc's misrounds about 7 pairs in
+10,000 (S640). <code>power.h</code> is split into five parts, as
+<code>exponential.h</code> was (S639), and S20's sign helper moved to
+<code>float_order.h</code>, as the owner ruled (S642). Cut over chunk
+87's tip (S643).</p>
+<p><strong>Chunk 88 cut again.</strong> Chunk 89 (S644 to S646). Chunks
+83 to 87 are in the owner's main of 2026.12.17 (<code>52f365f9a</code>),
+with the constexpr kit, which gives the module's kernels the root's two
+qualifiers for <code>D_MATH_FN</code> and <code>D_MATH_FN_RT</code>, and
+that evening's style pass, which lines up a boolean expression's
+operators and writes every generated header through that rule. Chunk 88
+is cut again over that main: its code in the kit's qualifiers and the
+pass's columns, written by the generator, every function's bits the same
+(S644, S645). Three reports wait for the first window after the freeze:
+MSVC's C4127 in the square root's kernel, the stripped build's two and
+the roadmap gate's code in two headers (S646).</p>
+<p><strong>The freeze's three reports.</strong> Chunk 90 (S647 to S651),
+for the first window after the features freeze of 2026.12.18; the
+owner's rulings of 2026.12.18 at 07:42 accepted chunks 88's and 89's
+decisions, each as recommended. The square root's kernel tests its
+precision against 64 in the preprocessor, so that no family keeps a
+branch it never takes, which MSVC reported as a constant condition,
+C4127; every family's bits the same (S647). <code>math_common.h</code>
+has two levels, <code>D_MATH_CONSTANT_KERNELS</code> from C++14 and
+<code>D_MATH_CONSTANT_EVALUATION</code> from C++20, both off in a
+testing build that strips constexpr, and every C++ name of math's that
+asks <code>std::is_constant_evaluated</code> asks only where they allow:
+stripped, math's headers build with the tests' flags at every level,
+where 70 of 209 failed at C++20 (S648).
+<code>expr_matrix_storage_for</code>'s forms are inline, so that a
+stripped build defines each once (S649), and the roadmap gate's code in
+<code>parse.hpp</code> and <code>operator.hpp</code> names what it
+settles, the surface syntax (S650). Cut over chunk 89's tip (S651).</p>
+<p><strong>Calculus next.</strong> Chunk 91 (S652, S653), a plan, no
+code. The owner's rulings of 2026.12.18 at 11:15 accepted chunk 90's
+decisions, each as recommended, and he asked when Phase 4, calculus in
+expressions, could start. Nothing outside the lane holds it back: Phases
+1 to 3 and 5 are done, the calculus headers compile from C++11 and the
+language's Phase 4 headers wait as stubs, and expression core v2, whose
+parser he ruled for S190 on 2026.11.08, is in his main. S652 proposes it
+next, from chunk 92, ahead of the speed plan's remaining groups and
+steps 56 to 62: 4a in three parts - the language onto core v2's parser,
+declared domains, the symbolic derivative - then 4b and 4c, some 5 to 8
+chunks, 4d later. The features froze at 12:00 that day, so its zips wait
+for the first window after 0.9.0 (2026.12.30).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2527,7 +2588,10 @@ is unordered with everything, as a NaN is.</p>
   real/                real.h (umbrella)
     elementary.h       umbrella of sqrt, asin, acos, sin and cos and the
                        exact helpers, its parts in core/ and trigonometric/
-    power.h            cbrt, pow, hypot
+    power.h            umbrella of cbrt, pow and hypot, its parts the
+                       kernels, the three families and the C++ names
+                       (chunk 88), the double pow correctly rounded
+                       (chunk 88)
     hyperbolic.h       sinh, cosh, tanh, asinh, acosh, atanh
     stumpff.h          the double Stumpff functions c0 to c7, correctly
                        rounded where the bound decides (chunk 77), first
@@ -3185,6 +3249,30 @@ the double log1p on log's phases (S523)</td>
 <td>chunks 85's and 86's decisions as recommended (09:38): 205 to 211;
 chunk 87, the double expm1 on exp's phases (S523)</td>
 </tr>
+<tr class="odd">
+<td>2026.12.17</td>
+<td>chunk 87's decisions as recommended (2026.12.12, 15:25): 212 to 216;
+chunk 88, the double pow on log's and exp's phases (S523),
+<code>power.h</code> split, S20 done</td>
+</tr>
+<tr class="even">
+<td>2026.12.18</td>
+<td>the relays of 2026.12.12 to 2026.12.17 and his main
+<code>52f365f9a</code> (05:33): chunks 83 to 87 in it, the constexpr kit
+and the style pass; chunk 89, chunk 88 cut again over it for the second
+kit</td>
+</tr>
+<tr class="odd">
+<td>2026.12.18</td>
+<td>chunks 88's and 89's decisions as recommended (07:42): 217 to 225;
+chunk 90, the freeze's three reports (S646), for the first window after
+it</td>
+</tr>
+<tr class="even">
+<td>2026.12.18</td>
+<td>chunk 90's decisions as recommended (11:15): 226 to 230; he asks
+when Phase 4 can start; chunk 91, the plan that puts it next (S652)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3265,14 +3353,17 @@ after chunk 84's (S630). Chunks 80 to 82 landed in his main on
 2026.12.11 (<code>17190b32</code>), each as cut, with the tree's passes;
 chunks 83 to 85 are cut again over his main of 2026.12.11,
 <code>e49b0483</code>, each after the one before, and chunk 86's after
-them (S632), and chunk 87's after chunk 86's (S637). From 2026.11.18 the
-lane's notes and deliveries go out once a day. From 2026.11.26 the
-module's documents are HTML pages in
-<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
-file kinds has them; the lane keeps their Markdown with its records and
-writes each page from it by pandoc and the tree's hyphen pass, as his
-conversion did, the pages of his main coming out byte for byte
-(S510).</p>
+them (S632), and chunk 87's after chunk 86's (S637), and chunk 88's
+after chunk 87's (S643). Chunks 83 to 87 are in his main of 2026.12.17,
+<code>52f365f9a</code>; chunk 88 is cut again over it, and chunk 89's
+after chunk 88's (S645), and chunk 90's after chunk 89's (S651), and
+chunk 91's after chunk 90's (S653). From 2026.11.18 the lane's notes and
+deliveries go out once a day. From 2026.11.26 the module's documents are
+HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
+owner's rule on file kinds has them; the lane keeps their Markdown with
+its records and writes each page from it by pandoc and the tree's hyphen
+pass, as his conversion did, the pages of his main coming out byte for
+byte (S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>

@@ -2,7 +2,7 @@
 * djinterp [db]                                                      mongodb.hpp
 *
 * djinterp MongoDB connection module:
-*   The MongoDB connection, mongo_connection, over the MongoDB layer's C++
+*   The MongoDB connection, DMongoConnection, over the MongoDB layer's C++
 * face (modules/db/cpp/mongodb/mongodb_face.hpp), whose handle - the layer's
 * struct dj_mongodb, around the driver's client - it holds: every operation is
 * the layer's, and core/db adds failures as values, result sets that outlive
@@ -11,7 +11,7 @@
 *   MongoDB has no query language: execute_query, execute_update and execute
 * take a command, a document in Extended JSON ({"find": "orders", "filter":
 * {...}}, {"serverStatus": 1}), and a document comes back as a row of one
-* column, "document", of field_type::json. Beside the operations every
+* column, "document", of DFieldType::json. Beside the operations every
 * connection has, it inserts, finds, updates, replaces, deletes, counts and
 * aggregates documents, writes many at once, reads a query a page at a time
 * and watches changes as they happen, keeps files in GridFS, and manages
@@ -22,12 +22,12 @@
 * (supports_transactions); they have no isolation levels and no savepoints,
 * and there are no prepared statements, so the connection has no prepare
 * and no stream_query (B6), and refuses the operations that do not block,
-* since the driver has none (ruling 11.26.6).
-*     mongo_connection (this file)
-*       -> database_connection<mongo_connection, database_type::mongodb>
-*         -> connection_template<mongo_connection, database_type::mongodb>
-*           -> connection<mongo_connection>
-*   With it, BSON's types and how they map to field_type, and what the
+* since the driver has none (the audit's 11.26.6).
+*     DMongoConnection (this file)
+*       -> DDatabaseConnection<DMongoConnection, DDatabaseType::mongodb>
+*         -> DConnectionTemplate<DMongoConnection, DDatabaseType::mongodb>
+*           -> connection<DMongoConnection>
+*   With it, BSON's types and how they map to DFieldType, and what the
 * driver's header and the target server env names have, at compile time
 * from env_mongodb.h: the client's capabilities. What the server connected
 * can do, the connection's supports_* members ask at run time. The members
@@ -40,7 +40,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mongodb/mongodb.hpp"
 *     using namespace djinterp::db;
-*     mongodb::mongo_connection db("mongodb://localhost/shop");
+*     mongodb::DMongoConnection db("mongodb://localhost/shop");
 *     db.connect();
 *     db.insert_one("orders", "{\"n\": 7}");
 *     auto found = db.find("orders", "{\"n\": 7}");
@@ -51,7 +51,7 @@
 *
 * OPTIONS
 * -------
-*   mongo_connect_config: a connection string, the app name, the authentication
+*   DMongoConnectConfig: a connection string, the app name, the authentication
 * source and mechanism, the replica set, the read concern, write concern and
 * read preference, retries, compressors, the stable API, and any other option.
 *
@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 1.  BSON TYPES
     ----------
     1.  The codes
-         1.  bson_type
-    2.  To and from field_type
+         1.  DBsonType
+    2.  To and from DFieldType
          1.  bson_type_to_field_type
          2.  field_type_to_bson_type_name
 2.  CLIENT CAPABILITIES
@@ -88,35 +88,35 @@ TABLE OF CONTENTS
 3.  VERSION INFORMATION
     -------------------
     1.  The versions
-         1.  mongo_version_info
+         1.  DMongoVersionInfo
 4.  SETTINGS
     --------
     1.  Concerns and preferences
-         1.  mongo_read_concern
-         2.  mongo_write_concern
-         3.  mongo_read_preference
+         1.  DMongoReadConcern
+         2.  DMongoWriteConcern
+         3.  DMongoReadPreference
     2.  Documents
-         1.  mongo_document_format
+         1.  DMongoDocumentFormat
     3.  Deployments
-         1.  mongo_topology
+         1.  DMongoTopology
     4.  Authentication
-         1.  mongo_auth_mechanism
+         1.  DMongoAuthMechanism
 5.  CONNECTION CONFIGURATION
     ------------------------
     1.  The configuration
-         1.  mongo_connect_config
+         1.  DMongoConnectConfig
 6.  MONGODB CONNECTION
     ------------------
     1.  Results
-         1.  mongo_write_result
-         2.  mongo_validation
+         1.  DMongoWriteResult
+         2.  DMongoValidation
     2.  The layer
-         1.  mongodb_layer
+         1.  DMongodbLayer
     3.  Cursors and change streams
-         1.  mongo_cursor
-         2.  mongo_change_stream
+         1.  DMongoCursor
+         2.  DMongoChangeStream
     4.  The class
-         1.  mongo_connection
+         1.  DMongoConnection
 7.  EXPRESSION DETECTORS
     --------------------
     1.  Documents
@@ -176,16 +176,16 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "mongodb_face.hpp"                       // face::mongodb, the layer
+#include "mongodb_face.hpp"                       // face::DMongodb, the layer
 #include "./mongodb_codes.hpp"                    // its enums' values
 #include "../../env/mongodb/env_mongodb.h"        // D_ENV_MONGO_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
 #include "../db_failure.hpp"                      // DFailure, DResult
-#include "../database_connection.hpp"             // database_connection;
+#include "../database_connection.hpp"             // DDatabaseConnection;
                                                   // through database.hpp,
                                                   // has_connect, can_connect
-#include "../database_statement.hpp"              // failure_kind,
-                                                  // buffered_result_set,
+#include "../database_statement.hpp"              // DFailureKind,
+                                                  // DBufferedResultSet,
                                                   // internal::session
 
 
@@ -204,9 +204,9 @@ namespace mongodb {
 // 1.1    The codes
 //------------------------------------------------------------------------------
 // 1.1.1
-// bson_type
+// DBsonType
 //   enum: the BSON specification's type codes. Values: mongodb_codes.hpp, 1.
-enum class bson_type : re_std::uint8_t
+enum class DBsonType : re_std::uint8_t
 {
     type_eod        = D_BSON_TYPE_EOD_V,
     type_double     = D_BSON_TYPE_DOUBLE_V,
@@ -232,98 +232,101 @@ enum class bson_type : re_std::uint8_t
     type_minkey     = D_BSON_TYPE_MINKEY_V
 };
 
-// 1.2    To and from field_type
+// old name, until 0.9.0-rc.1
+using bson_type = DBsonType;
+
+// 1.2    To and from DFieldType
 //------------------------------------------------------------------------------
 // 1.2.1
 // bson_type_to_field_type
-//   function: a BSON type as the generic field_type: an ObjectId as uuid, a
-// document as json, a type field_type has no word for as custom.
+//   function: a BSON type as the generic DFieldType: an ObjectId as uuid, a
+// document as json, a type DFieldType has no word for as custom.
 inline
-field_type bson_type_to_field_type(
-    bson_type _bson
+DFieldType bson_type_to_field_type(
+    DBsonType _bson
 ) noexcept
 {
     switch (_bson)
     {
-        case bson_type::type_double:
-            return field_type::floating_point;
+        case DBsonType::type_double:
+            return DFieldType::floating_point;
 
-        case bson_type::type_utf8:
-        case bson_type::type_code:
-        case bson_type::type_symbol:
-        case bson_type::type_regex:
-            return field_type::string;
+        case DBsonType::type_utf8:
+        case DBsonType::type_code:
+        case DBsonType::type_symbol:
+        case DBsonType::type_regex:
+            return DFieldType::string;
 
-        case bson_type::type_document:
-            return field_type::json;
+        case DBsonType::type_document:
+            return DFieldType::json;
 
-        case bson_type::type_array:
-            return field_type::array;
+        case DBsonType::type_array:
+            return DFieldType::array;
 
-        case bson_type::type_binary:
-            return field_type::binary;
+        case DBsonType::type_binary:
+            return DFieldType::binary;
 
-        case bson_type::type_oid:
-            return field_type::uuid;
+        case DBsonType::type_oid:
+            return DFieldType::uuid;
 
-        case bson_type::type_bool:
-            return field_type::boolean;
+        case DBsonType::type_bool:
+            return DFieldType::boolean;
 
-        case bson_type::type_date_time:
-            return field_type::timestamp;
+        case DBsonType::type_date_time:
+            return DFieldType::timestamp;
 
-        case bson_type::type_null:
-            return field_type::null;
+        case DBsonType::type_null:
+            return DFieldType::null;
 
-        case bson_type::type_int32:
-            return field_type::integer;
+        case DBsonType::type_int32:
+            return DFieldType::integer;
 
-        case bson_type::type_int64:
-        case bson_type::type_timestamp:
-            return field_type::big_integer;
+        case DBsonType::type_int64:
+        case DBsonType::type_timestamp:
+            return DFieldType::big_integer;
 
-        case bson_type::type_decimal128:
-            return field_type::decimal;
+        case DBsonType::type_decimal128:
+            return DFieldType::decimal;
 
-        case bson_type::type_eod:
-        case bson_type::type_undefined:
-        case bson_type::type_dbpointer:
-        case bson_type::type_codewscope:
-        case bson_type::type_maxkey:
-        case bson_type::type_minkey:
+        case DBsonType::type_eod:
+        case DBsonType::type_undefined:
+        case DBsonType::type_dbpointer:
+        case DBsonType::type_codewscope:
+        case DBsonType::type_maxkey:
+        case DBsonType::type_minkey:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // 1.2.2
 // field_type_to_bson_type_name
-//   function: the BSON type name a field_type maps to, as $type and
+//   function: the BSON type name a DFieldType maps to, as $type and
 // $jsonSchema's bsonType spell it; "string" for a type with none.
 inline
 const char* field_type_to_bson_type_name(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "null";
-        case field_type::boolean:        return "bool";
-        case field_type::integer:        return "int";
-        case field_type::big_integer:    return "long";
-        case field_type::floating_point: return "double";
-        case field_type::decimal:        return "decimal";
-        case field_type::string:         return "string";
-        case field_type::binary:         return "binData";
-        case field_type::date:
-        case field_type::time:
-        case field_type::datetime:
-        case field_type::timestamp:      return "date";
-        case field_type::json:           return "object";
-        case field_type::uuid:           return "objectId";
-        case field_type::xml:            return "string";
-        case field_type::array:          return "array";
-        case field_type::custom:
+        case DFieldType::null:           return "null";
+        case DFieldType::boolean:        return "bool";
+        case DFieldType::integer:        return "int";
+        case DFieldType::big_integer:    return "long";
+        case DFieldType::floating_point: return "double";
+        case DFieldType::decimal:        return "decimal";
+        case DFieldType::string:         return "string";
+        case DFieldType::binary:         return "binData";
+        case DFieldType::date:
+        case DFieldType::time:
+        case DFieldType::datetime:
+        case DFieldType::timestamp:      return "date";
+        case DFieldType::json:           return "object";
+        case DFieldType::uuid:           return "objectId";
+        case DFieldType::xml:            return "string";
+        case DFieldType::array:          return "array";
+        case DFieldType::custom:
         default:                         return "string";
     }
 }
@@ -339,7 +342,7 @@ const char* field_type_to_bson_type_name(
 // driver's own. Every flag is false unless a program asks for env's
 // detection (D_CFG_ENV_USING_MONGODB) or supplies its results, and a
 // server-gated one too unless a target server is configured. What the server
-// connected has, mongo_connection's supports_* members ask at run time.
+// connected has, DMongoConnection's supports_* members ask at run time.
 
 // 2.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -799,12 +802,12 @@ using mongo_feature_support [[deprecated("mongo_client_capabilities")]] =
 // 3.1    The versions
 //------------------------------------------------------------------------------
 // 3.1.1
-// mongo_version_info
+// DMongoVersionInfo
 //   struct: the two versions env tracks, each MAJOR*10000 + MINOR*100 +
 // PATCH: the driver's, from its header, and the target server's, as
 // configured for env (0 for none); the server connected is the connection's
 // to ask (get_server_version, server_version_number).
-struct mongo_version_info
+struct DMongoVersionInfo
 {
 #if D_ENV_MONGO_DRIVER_DETECTED
     static constexpr bool             driver_detected = true;
@@ -860,6 +863,9 @@ struct mongo_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_version_info = DMongoVersionInfo;
+
 
 //==============================================================================
 // 4.  SETTINGS
@@ -868,10 +874,10 @@ struct mongo_version_info
 // 4.1    Concerns and preferences
 //------------------------------------------------------------------------------
 // 4.1.1
-// mongo_read_concern
+// DMongoReadConcern
 //   enum: the read concern's levels: how current and how durable what a
 // read sees must be.
-enum class mongo_read_concern : re_std::uint8_t
+enum class DMongoReadConcern : re_std::uint8_t
 {
     local        = 0,  // the member's own data
     available    = 1,  // as local, without checking a sharded cluster's
@@ -882,22 +888,28 @@ enum class mongo_read_concern : re_std::uint8_t
     snapshot     = 4   // a point in time, in a transaction or from 5.0
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_read_concern = DMongoReadConcern;
+
 // 4.1.2
-// mongo_write_concern
+// DMongoWriteConcern
 //   enum: the write concerns for a count of members: one, or a majority. A
 // write concern the enum cannot say - journalled, a tag set, a time limit
 // - is set as JSON; one of no acknowledgement, w: 0, the layer refuses,
 // since it reports what every write did.
-enum class mongo_write_concern : re_std::uint8_t
+enum class DMongoWriteConcern : re_std::uint8_t
 {
     acknowledged = 1,  // w: 1, the primary alone
     majority     = 2   // w: "majority"
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_write_concern = DMongoWriteConcern;
+
 // 4.1.3
-// mongo_read_preference
+// DMongoReadPreference
 //   enum: the read preference's modes: which members a read may use.
-enum class mongo_read_preference : re_std::uint8_t
+enum class DMongoReadPreference : re_std::uint8_t
 {
     primary             = 0,
     primary_preferred   = 1,
@@ -906,29 +918,35 @@ enum class mongo_read_preference : re_std::uint8_t
     nearest             = 4
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_read_preference = DMongoReadPreference;
+
 // 4.2    Documents
 //------------------------------------------------------------------------------
 // 4.2.1
-// mongo_document_format
+// DMongoDocumentFormat
 //   enum: how the layer writes the documents it returns
 // (dj_mongodb_document_format): canonical Extended JSON, every value's type
 // written out, which reads back the same; relaxed, numbers as JSON writes
 // them, an int64 that fits 32 bits reading back as an int32; or BSON's
-// bytes, a column of field_type::binary.
-enum class mongo_document_format : re_std::uint8_t
+// bytes, a column of DFieldType::binary.
+enum class DMongoDocumentFormat : re_std::uint8_t
 {
     canonical = 0,
     relaxed   = 1,
     bson      = 2
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_document_format = DMongoDocumentFormat;
+
 // 4.3    Deployments
 //------------------------------------------------------------------------------
 // 4.3.1
-// mongo_topology
+// DMongoTopology
 //   enum: what a connection reached, as the server it selected first
 // described itself (dj_mongodb_topology).
-enum class mongo_topology : re_std::uint8_t
+enum class DMongoTopology : re_std::uint8_t
 {
     unknown       = 0,  // not connected, or a server that did not say
     standalone    = 1,  // one mongod, no replica set
@@ -937,13 +955,16 @@ enum class mongo_topology : re_std::uint8_t
     load_balanced = 4   // a load balancer, in front of mongos
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_topology = DMongoTopology;
+
 // 4.4    Authentication
 //------------------------------------------------------------------------------
 // 4.4.1
-// mongo_auth_mechanism
+// DMongoAuthMechanism
 //   enum: how the connection signs in; none leaves it to the driver, which
 // negotiates SCRAM with the server where a user is given.
-enum class mongo_auth_mechanism : re_std::uint8_t
+enum class DMongoAuthMechanism : re_std::uint8_t
 {
     none          = 0,
     scram_sha_1   = 1,  // SCRAM-SHA-1
@@ -956,6 +977,9 @@ enum class mongo_auth_mechanism : re_std::uint8_t
     aws           = 7   // MONGODB-AWS, AWS's credentials
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_auth_mechanism = DMongoAuthMechanism;
+
 
 //==============================================================================
 // 5.  CONNECTION CONFIGURATION
@@ -964,7 +988,7 @@ enum class mongo_auth_mechanism : re_std::uint8_t
 // 5.1    The configuration
 //------------------------------------------------------------------------------
 // 5.1.1
-// mongo_connect_config
+// DMongoConnectConfig
 //   struct: MongoDB's settings, beside the generic ones in base. A
 // connection string says where - one host or several, mongodb:// or
 // mongodb+srv:// - and then base's host and port are not read; without one,
@@ -977,78 +1001,78 @@ enum class mongo_auth_mechanism : re_std::uint8_t
 // schema, write_timeout and max_packet_size have no meaning for MongoDB, and
 // are not read. Each optional setting left empty is the deployment's, the
 // driver's or the layer's default; base's custom_options, then
-// extra_options, are passed as a connection string's options, by name.
-struct mongo_connect_config
+// m_extra_options, are passed as a connection string's options, by name.
+struct DMongoConnectConfig
 {
-    connection_config                    base;
-    std::string                          connection_uri;
-    std::string                          app_name;        // "": the layer's
-    std::string                          auth_source;     // "": the driver's
+    DConnectionConfig                    m_base;
+    std::string                          m_connection_uri;
+    std::string                          m_app_name;        // "": the layer's
+    std::string                          m_auth_source;     // "": the driver's
                                                           // rule
-    std::string                          replica_set;     // "": none needed
-    mongo_auth_mechanism                 auth_mechanism;  // none
-    std::optional<mongo_read_concern>    read_concern;
-    std::optional<mongo_write_concern>   write_concern;
-    std::optional<mongo_read_preference> read_preference;
-    std::optional<int>                   server_selection_timeout_ms;
-    std::optional<bool>                  retry_reads;     // the driver's: on
-    std::optional<bool>                  retry_writes;    // the driver's: on
-    std::string                          compressors;     // "zstd,snappy"
-    std::string                          stable_api_version;  // "": none;
+    std::string                          m_replica_set;     // "": none needed
+    DMongoAuthMechanism                 m_auth_mechanism;  // none
+    std::optional<DMongoReadConcern>    m_read_concern;
+    std::optional<DMongoWriteConcern>   m_write_concern;
+    std::optional<DMongoReadPreference> m_read_preference;
+    std::optional<int>                   m_server_selection_timeout_ms;
+    std::optional<bool>                  m_retry_reads;     // the driver's: on
+    std::optional<bool>                  m_retry_writes;    // the driver's: on
+    std::string                          m_compressors;     // "zstd,snappy"
+    std::string                          m_stable_api_version;  // "": none;
                                                               // "1" (5.0)
-    bool                                 stable_api_strict;   // false
-    bool                                 direct_connection;   // false
-    bool                                 load_balanced;       // false
+    bool                                 m_stable_api_strict;   // false
+    bool                                 m_direct_connection;   // false
+    bool                                 m_load_balanced;       // false
 
-    std::map<std::string, std::string> extra_options;
+    std::map<std::string, std::string> m_extra_options;
 
     // construction - the defaults (localhost, 27017); a generic
     // configuration; or a connection string alone
-    mongo_connect_config()
-        : auth_mechanism(mongo_auth_mechanism::none),
-          stable_api_strict(false),
-          direct_connection(false),
-          load_balanced(false)
+    DMongoConnectConfig()
+        : m_auth_mechanism(DMongoAuthMechanism::none),
+          m_stable_api_strict(false),
+          m_direct_connection(false),
+          m_load_balanced(false)
     {
-        base.host = "localhost";
-        base.port = 27017;
+        m_base.m_host = "localhost";
+        m_base.m_port = 27017;
     }
 
-    explicit mongo_connect_config(
-        const connection_config& _base
+    explicit DMongoConnectConfig(
+        const DConnectionConfig& _base
     )
-        : base(_base),
-          auth_mechanism(mongo_auth_mechanism::none),
-          stable_api_strict(false),
-          direct_connection(false),
-          load_balanced(false)
+        : m_base(_base),
+          m_auth_mechanism(DMongoAuthMechanism::none),
+          m_stable_api_strict(false),
+          m_direct_connection(false),
+          m_load_balanced(false)
     {}
 
-    explicit mongo_connect_config(
+    explicit DMongoConnectConfig(
         const std::string& _uri
     )
-        : connection_uri(_uri),
-          auth_mechanism(mongo_auth_mechanism::none),
-          stable_api_strict(false),
-          direct_connection(false),
-          load_balanced(false)
+        : m_connection_uri(_uri),
+          m_auth_mechanism(DMongoAuthMechanism::none),
+          m_stable_api_strict(false),
+          m_direct_connection(false),
+          m_load_balanced(false)
     {
         // the string alone says where
-        base.host.clear();
-        base.port = 0;
+        m_base.m_host.clear();
+        m_base.m_port = 0;
     }
 
     // with_replica_set - a replica set's connection string, and the
     // database to use
     static
-    mongo_connect_config with_replica_set(
+    DMongoConnectConfig with_replica_set(
         const std::string& _uri,
         const std::string& _database
     )
     {
-        mongo_connect_config config(_uri);
+        DMongoConnectConfig config(_uri);
 
-        config.base.database = _database;
+        config.m_base.m_database = _database;
 
         return config;
     }
@@ -1056,15 +1080,15 @@ struct mongo_connect_config
     // with_tls - a connection string, TLS insisted on, and the authorities
     // that vouch for the server's certificate
     static
-    mongo_connect_config with_tls(
+    DMongoConnectConfig with_tls(
         const std::string& _uri,
         const std::string& _ca_file
     )
     {
-        mongo_connect_config config(_uri);
+        DMongoConnectConfig config(_uri);
 
-        config.base.enable_ssl = true;
-        config.base.ssl_ca     = _ca_file;
+        config.m_base.m_enable_ssl = true;
+        config.m_base.m_ssl_ca     = _ca_file;
 
         return config;
     }
@@ -1072,19 +1096,22 @@ struct mongo_connect_config
     // with_atlas - an Atlas cluster's mongodb+srv:// string, which implies
     // TLS, and the database to use
     static
-    mongo_connect_config with_atlas(
+    DMongoConnectConfig with_atlas(
         const std::string& _srv_uri,
         const std::string& _database
     )
     {
-        mongo_connect_config config(_srv_uri);
+        DMongoConnectConfig config(_srv_uri);
 
-        config.base.database   = _database;
-        config.base.enable_ssl = true;
+        config.m_base.m_database   = _database;
+        config.m_base.m_enable_ssl = true;
 
         return config;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using mongo_connect_config = DMongoConnectConfig;
 
 
 //==============================================================================
@@ -1094,43 +1121,49 @@ struct mongo_connect_config
 // 6.1    Results
 //------------------------------------------------------------------------------
 // 6.1.1
-// mongo_write_result
+// DMongoWriteResult
 //   struct: what a write did, as the server counted it
 // (dj_mongodb_write_counts): documents inserted; matched by an update's
 // filter; changed by it, one it matched and left as it was not counted;
 // deleted; and inserted by an upsert, none having matched.
-struct mongo_write_result
+struct DMongoWriteResult
 {
-    re_std::int64_t inserted = 0;
-    re_std::int64_t matched  = 0;
-    re_std::int64_t modified = 0;
-    re_std::int64_t deleted  = 0;
-    re_std::int64_t upserted = 0;
+    re_std::int64_t m_inserted = 0;
+    re_std::int64_t m_matched  = 0;
+    re_std::int64_t m_modified = 0;
+    re_std::int64_t m_deleted  = 0;
+    re_std::int64_t m_upserted = 0;
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_write_result = DMongoWriteResult;
+
 // 6.1.2
-// mongo_validation
+// DMongoValidation
 //   struct: what validate found of a collection: whether it is sound, and
 // the server's report, as canonical Extended JSON.
-struct mongo_validation
+struct DMongoValidation
 {
-    bool        valid = false;
-    std::string report;
+    bool        m_valid = false;
+    std::string m_report;
 };
+
+// old name, until 0.9.0-rc.1
+using mongo_validation = DMongoValidation;
 
 // 6.2    The layer
 //------------------------------------------------------------------------------
 // 6.2.1
-// mongodb_layer
-//   struct: the MongoDB layer, as database_connection takes a layer (its
+// DMongodbLayer
+//   struct: the MongoDB layer, as DDatabaseConnection takes a layer (its
 // run_layer and ask_layer). It has no prepared statements, so it names no
-// statement_face, and prepared_statement and streaming_result_set are never
+// statement_face, and DPreparedStatement and DStreamingResultSet are never
 // made of it. A result means the connection was lost when it is the
 // driver's failure to reach the deployment (d_mongodb_result_is_unreachable)
 // - a connection that broke or could not be made, or no server to use in
 // the time the driver waits for one - which leaves the connection in error
 // until reconnect(), though the driver would try again by itself.
-struct mongodb_layer
+struct DMongodbLayer
 {
     using handle_type = struct ::dj_mongodb*;
 
@@ -1145,7 +1178,7 @@ struct mongodb_layer
         int _result
     ) noexcept
     {
-        return face::mongodb::result_is_unreachable(_result);
+        return face::DMongodb::result_is_unreachable(_result);
     }
 
     /**
@@ -1184,7 +1217,7 @@ struct mongodb_layer
      */
     static
     DFailure fail_as(
-        failure_kind _kind,
+        DFailureKind _kind,
         std::string  _message,
         int          _result
     );
@@ -1205,23 +1238,26 @@ struct mongodb_layer
     static
     DFailure fail(
         handle_type  _db,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation,
         int          _result
     );
 };
 
+// old name, until 0.9.0-rc.1
+using mongodb_layer = DMongodbLayer;
+
 // 6.3    Cursors and change streams
 //------------------------------------------------------------------------------
-class mongo_connection;
+class DMongoConnection;
 
 // 6.3.1
-// mongo_cursor
+// DMongoCursor
 //   class: a query's documents, read a page at a time as the server sends
 // them (mongodb_cursor.h): a find's, an aggregation's, or a command's whose
-// reply holds a cursor, as mongo_connection's find_cursor,
+// reply holds a cursor, as DMongoConnection's find_cursor,
 // aggregate_cursor and command_cursor open them. Each page is a
-// buffered_result_set of documents, one column, "document"; a page shorter
+// DBufferedResultSet of documents, one column, "document"; a page shorter
 // than the size asked for, none possibly, says the documents are done. A
 // cursor opened in a transaction belongs to it: once the transaction ends,
 // a read of it fails as a query, D_MONGODB_ERROR_TRANSACTION_CURSOR. It
@@ -1231,25 +1267,25 @@ class mongo_connection;
 // lost connection marking the connection lost. Not copyable or movable: the
 // session knows it by its address, and the connection hands it out as
 // std::unique_ptr.
-class mongo_cursor
+class DMongoCursor
 {
 public:
     /**
      * @brief Closes the cursor, unless the connection closed it already.
      */
-    ~mongo_cursor();
+    ~DMongoCursor();
 
-    mongo_cursor(
-        const mongo_cursor&
+    DMongoCursor(
+        const DMongoCursor&
     ) = delete;
-    mongo_cursor& operator=(
-        const mongo_cursor&
+    DMongoCursor& operator=(
+        const DMongoCursor&
     ) = delete;
-    mongo_cursor(
-        mongo_cursor&&
+    DMongoCursor(
+        DMongoCursor&&
     ) = delete;
-    mongo_cursor& operator=(
-        mongo_cursor&&
+    DMongoCursor& operator=(
+        DMongoCursor&&
     ) = delete;
 
     /**
@@ -1263,7 +1299,7 @@ public:
      *         which ends the cursor; a connection failure where the
      *         deployment cannot be reached.
      */
-    D_NODISCARD DResult<buffered_result_set> fetch(
+    D_NODISCARD DResult<DBufferedResultSet> fetch(
         std::size_t _max
     );
 
@@ -1280,13 +1316,13 @@ public:
     void close() noexcept;
 
 private:
-    friend class mongo_connection;
+    friend class DMongoConnection;
 
     // made by the connection, which has opened the driver's cursor
-    mongo_cursor(
+    DMongoCursor(
         std::shared_ptr<internal::session> _session,
         struct ::dj_mongodb*               _db,
-        face::mongodb_cursor&&             _cursor
+        face::DMongodbCursor&&             _cursor
     );
 
     // m_closed - the session closing the cursor, as the connection closes
@@ -1297,13 +1333,16 @@ private:
 
     std::shared_ptr<internal::session> m_session;
     struct ::dj_mongodb*                m_db;
-    face::mongodb_cursor               m_cursor;
+    face::DMongodbCursor               m_cursor;
 };
 
+// old name, until 0.9.0-rc.1
+using mongo_cursor = DMongoCursor;
+
 // 6.3.2
-// mongo_change_stream
+// DMongoChangeStream
 //   class: the changes made to a collection, a database or a whole
-// deployment, as they happen (mongodb_cursor.h), as mongo_connection's
+// deployment, as they happen (mongodb_cursor.h), as DMongoConnection's
 // watch_collection, watch_database and watch_deployment open them. Each
 // fetch waits for events as long as the options' maxAwaitTimeMS - the
 // server's own wait, a second, without one - and returns those that
@@ -1313,25 +1352,25 @@ private:
 // after ("resumeAfter" or "startAfter" among its options). It belongs to its
 // connection's session as a cursor does, and fails as a cursor does. Not
 // copyable or movable.
-class mongo_change_stream
+class DMongoChangeStream
 {
 public:
     /**
      * @brief Closes the stream, unless the connection closed it already.
      */
-    ~mongo_change_stream();
+    ~DMongoChangeStream();
 
-    mongo_change_stream(
-        const mongo_change_stream&
+    DMongoChangeStream(
+        const DMongoChangeStream&
     ) = delete;
-    mongo_change_stream& operator=(
-        const mongo_change_stream&
+    DMongoChangeStream& operator=(
+        const DMongoChangeStream&
     ) = delete;
-    mongo_change_stream(
-        mongo_change_stream&&
+    DMongoChangeStream(
+        DMongoChangeStream&&
     ) = delete;
-    mongo_change_stream& operator=(
-        mongo_change_stream&&
+    DMongoChangeStream& operator=(
+        DMongoChangeStream&&
     ) = delete;
 
     /**
@@ -1345,7 +1384,7 @@ public:
      *         from, which ends it; a connection failure where the deployment
      *         cannot be reached.
      */
-    D_NODISCARD DResult<buffered_result_set> fetch(
+    D_NODISCARD DResult<DBufferedResultSet> fetch(
         std::size_t _max
     );
 
@@ -1370,13 +1409,13 @@ public:
     void close() noexcept;
 
 private:
-    friend class mongo_connection;
+    friend class DMongoConnection;
 
     // made by the connection, which has opened the driver's stream
-    mongo_change_stream(
+    DMongoChangeStream(
         std::shared_ptr<internal::session> _session,
         struct ::dj_mongodb*               _db,
-        face::mongodb_change_stream&&      _stream
+        face::DMongodbChangeStream&&       _stream
     );
 
     // m_closed - the session closing the stream, as the connection closes
@@ -1387,16 +1426,19 @@ private:
 
     std::shared_ptr<internal::session> m_session;
     struct ::dj_mongodb*                m_db;
-    face::mongodb_change_stream        m_stream;
+    face::DMongodbChangeStream        m_stream;
 };
+
+// old name, until 0.9.0-rc.1
+using mongo_change_stream = DMongoChangeStream;
 
 // 6.4    The class
 //------------------------------------------------------------------------------
 // 6.4.1
-// mongo_connection
+// DMongoConnection
 //   class: a connection to a MongoDB deployment, through the driver, over
 // the MongoDB layer's face, which it holds and which closes the connection
-// when it goes. Connecting gives the layer what mongo_connect_config names,
+// when it goes. Connecting gives the layer what DMongoConnectConfig names,
 // a connection string first, the settings after it, and pings the server;
 // a connection is either open with all of it or not open. execute_query,
 // execute_update and execute run a command on the current database, as the
@@ -1427,22 +1469,22 @@ private:
 // D_DB_INVALID_ARGUMENT. Not copyable; movable.
 //
 // Usage:
-//   mongo_connection conn("mongodb://db.example/shop?replicaSet=rs0");
+//   DMongoConnection conn("mongodb://db.example/shop?replicaSet=rs0");
 //   if (auto opened = conn.connect(); !opened)
 //   {
 //       // opened.error().m_kind, .m_code, .m_message
 //   }
 //   conn.insert_one("orders", R"({"item": "pen", "qty": 3})");
 //   auto found = conn.find("orders", R"({"qty": {"$gt": 1}})");
-class mongo_connection
-    : public database_connection<mongo_connection, database_type::mongodb>
+class DMongoConnection
+    : public DDatabaseConnection<DMongoConnection, DDatabaseType::mongodb>
 {
 public:
-    using base_type           = database_connection<mongo_connection,
-                                                    database_type::mongodb>;
-    using layer_type          = mongodb_layer;
+    using base_type           = DDatabaseConnection<DMongoConnection,
+                                                    DDatabaseType::mongodb>;
+    using layer_type          = DMongodbLayer;
     using client_capabilities = mongo_client_capabilities;
-    using version_info        = mongo_version_info;
+    using version_info        = DMongoVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.28), for one release
@@ -1454,40 +1496,40 @@ public:
     // the base's begin_transaction, beside the one with options below
     using base_type::begin_transaction;
 
-    // construction - with mongo_connect_config's defaults (localhost,
+    // construction - with DMongoConnectConfig's defaults (localhost,
     // 27017); with a generic configuration; with a MongoDB one; or with a
     // connection string alone. Nothing connects before connect()
-    mongo_connection();
+    DMongoConnection();
     explicit
-    mongo_connection(
-        const connection_config& _config
+    DMongoConnection(
+        const DConnectionConfig& _config
     );
     explicit
-    mongo_connection(
-        const mongo_connect_config& _config
+    DMongoConnection(
+        const DMongoConnectConfig& _config
     );
     explicit
-    mongo_connection(
+    DMongoConnection(
         const std::string& _uri
     );
 
     /**
      * @brief Closes the connection, its cursors and change streams first.
      */
-    ~mongo_connection();
+    ~DMongoConnection();
 
-    mongo_connection(
-        const mongo_connection&
+    DMongoConnection(
+        const DMongoConnection&
     ) = delete;
-    mongo_connection& operator=(
-        const mongo_connection&
+    DMongoConnection& operator=(
+        const DMongoConnection&
     ) = delete;
 
-    mongo_connection(
-        mongo_connection&&
+    DMongoConnection(
+        DMongoConnection&&
     ) noexcept = default;
-    mongo_connection& operator=(
-        mongo_connection&&
+    DMongoConnection& operator=(
+        DMongoConnection&&
     ) noexcept = default;
 
     /**
@@ -1571,7 +1613,7 @@ public:
     // a row each; the first in the options' sort, std::nullopt for none; and
     // every one beside its _id, as d_mongodb_find_keyed returns them, both
     // canonical whatever the document format
-    D_NODISCARD DResult<buffered_result_set> find(
+    D_NODISCARD DResult<DBufferedResultSet> find(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
@@ -1581,7 +1623,7 @@ public:
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<buffered_result_set> find_keyed(
+    D_NODISCARD DResult<DBufferedResultSet> find_keyed(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
@@ -1592,19 +1634,19 @@ public:
     // first replaced by a document without operators; the options an
     // update's (upsert, arrayFilters, collation, hint, let, comment). Each
     // returns what it did
-    D_NODISCARD DResult<mongo_write_result> update_one(
+    D_NODISCARD DResult<DMongoWriteResult> update_one(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<mongo_write_result> update_many(
+    D_NODISCARD DResult<DMongoWriteResult> update_many(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<mongo_write_result> replace_one(
+    D_NODISCARD DResult<DMongoWriteResult> replace_one(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _replacement,
@@ -1642,13 +1684,13 @@ public:
     // filter matches, a row each, one column, "value"; and a pipeline's
     // documents, the pipeline a JSON array of stages, on a collection, or
     // on the database for a collection of "" ($currentOp, $documents)
-    D_NODISCARD DResult<buffered_result_set> distinct(
+    D_NODISCARD DResult<DBufferedResultSet> distinct(
         const std::string& _collection,
         const std::string& _field,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<buffered_result_set> aggregate(
+    D_NODISCARD DResult<DBufferedResultSet> aggregate(
         const std::string& _collection,
         const std::string& _pipeline,
         const std::string& _options = ""
@@ -1695,7 +1737,7 @@ public:
      *         the server's whole reply then holds every error
      *         (get_error_reply).
      */
-    D_NODISCARD DResult<mongo_write_result> bulk_write(
+    D_NODISCARD DResult<DMongoWriteResult> bulk_write(
         const std::string& _collection,
         const std::string& _operations,
         bool               _ordered = true,
@@ -1715,7 +1757,7 @@ public:
      *         D_DB_UNSUPPORTED before server 8.0 or driver 1.28
      *         (supports_bulk_write).
      */
-    D_NODISCARD DResult<mongo_write_result> client_bulk_write(
+    D_NODISCARD DResult<DMongoWriteResult> client_bulk_write(
         const std::string& _operations,
         bool               _ordered = true,
         const std::string& _options = ""
@@ -1723,23 +1765,23 @@ public:
 
     // 6.4.1.2  Cursors and change streams
     //   mongodb_cursor.h. Each returns what it opened, which belongs to the
-    //   connection's session (mongo_cursor); a change stream needs a
+    //   connection's session (DMongoCursor); a change stream needs a
     //   replica set or a sharded cluster (supports_change_streams), and
     //   fails as a query, D_DB_UNSUPPORTED, on a standalone server.
 
     // cursors - a find, an aggregation, or any command whose reply holds a
     // cursor, read a page at a time
-    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> find_cursor(
+    D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> find_cursor(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> aggregate_cursor(
+    D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> aggregate_cursor(
         const std::string& _collection,
         const std::string& _pipeline,
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> command_cursor(
+    D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> command_cursor(
         const std::string& _command
     );
 
@@ -1748,16 +1790,16 @@ public:
     // filtering them, and the options a stream's (fullDocument,
     // resumeAfter, startAfter, startAtOperationTime, maxAwaitTimeMS,
     // batchSize)
-    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_collection(
+    D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_collection(
         const std::string& _collection,
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_database(
+    D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_database(
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
-    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_deployment(
+    D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_deployment(
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
@@ -1860,7 +1902,7 @@ public:
     D_NODISCARD DResult<std::vector<std::string>> list_indexes(
         const std::string& _collection
     ) const;
-    D_NODISCARD DResult<buffered_result_set> describe_indexes(
+    D_NODISCARD DResult<DBufferedResultSet> describe_indexes(
         const std::string& _collection
     ) const;
 
@@ -1928,7 +1970,7 @@ public:
         const std::string& _filename,
         const std::string& _bucket = ""
     );
-    D_NODISCARD DResult<buffered_result_set> gridfs_find(
+    D_NODISCARD DResult<DBufferedResultSet> gridfs_find(
         const std::string& _filter = "",
         const std::string& _options = "",
         const std::string& _bucket = ""
@@ -1947,7 +1989,7 @@ public:
     D_NODISCARD DResult<void> compact(
         const std::string& _collection
     );
-    D_NODISCARD DResult<mongo_validation> validate(
+    D_NODISCARD DResult<DMongoValidation> validate(
         const std::string& _collection,
         bool               _full = false
     ) const;
@@ -1967,21 +2009,21 @@ public:
         const std::string& _concern
     );
     D_NODISCARD DResult<void> set_read_concern(
-        mongo_read_concern _level
+        DMongoReadConcern _level
     );
     D_NODISCARD DResult<std::string> get_read_concern() const;
     D_NODISCARD DResult<void> set_write_concern(
         const std::string& _concern
     );
     D_NODISCARD DResult<void> set_write_concern(
-        mongo_write_concern _concern
+        DMongoWriteConcern _concern
     );
     D_NODISCARD DResult<std::string> get_write_concern() const;
     D_NODISCARD DResult<void> set_read_preference(
         const std::string& _preference
     );
     D_NODISCARD DResult<void> set_read_preference(
-        mongo_read_preference _mode
+        DMongoReadPreference _mode
     );
     D_NODISCARD DResult<std::string> get_read_preference() const;
 
@@ -1990,9 +2032,9 @@ public:
     // name none is given, 0 for none, a negative one refused. Read back while
     // the connection is not open, canonical and 0
     D_NODISCARD DResult<void> set_document_format(
-        mongo_document_format _format
+        DMongoDocumentFormat _format
     );
-    mongo_document_format get_document_format() const noexcept;
+    DMongoDocumentFormat get_document_format() const noexcept;
     D_NODISCARD DResult<void> set_max_time_ms(
         re_std::int64_t _milliseconds
     );
@@ -2013,7 +2055,7 @@ public:
         unsigned _patch = 0u
     ) const noexcept;
     int server_wire_version() const noexcept;
-    mongo_topology get_server_topology() const noexcept;
+    DMongoTopology get_server_topology() const noexcept;
     std::string get_replica_set_name() const;
 
     // feature queries - what the server connected, its deployment and the
@@ -2097,13 +2139,13 @@ public:
     void* get_native_client() const noexcept;
 
     // the operations that do not block - refused, D_DB_UNSUPPORTED, since
-    // the driver has none (ruling 11.26.6; database_connection.hpp)
+    // the driver has none (the audit's 11.26.6; database_connection.hpp)
 
-    // type mapping - a BSON type as field_type, and a field_type as the
+    // type mapping - a BSON type as DFieldType, and a DFieldType as the
     // BSON type name $type and $jsonSchema spell, as section 1 maps them
     static
-    field_type map_bson_type(
-        bson_type _bson
+    DFieldType map_bson_type(
+        DBsonType _bson
     ) noexcept
     {
         return bson_type_to_field_type(_bson);
@@ -2111,7 +2153,7 @@ public:
 
     static
     const char* bson_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_bson_type_name(_type);
@@ -2121,24 +2163,24 @@ public:
     // connection's generic configuration now is, which connect(config)
     // replaces; setting them replaces the generic configuration with
     // theirs, for the next connect
-    mongo_connect_config get_mongo_config() const;
+    DMongoConnectConfig get_mongo_config() const;
     void set_mongo_config(
-        const mongo_connect_config& _config
+        const DMongoConnectConfig& _config
     );
 
     // get_face - the MongoDB layer's face, for the layer's other calls -
     // its f forms, a cursor's own options; closing or replacing the handle
     // through it is the connection's to do, not the face's
-    face::mongodb& get_face() noexcept;
-    const face::mongodb& get_face() const noexcept;
+    face::DMongodb& get_face() noexcept;
+    const face::DMongodb& get_face() const noexcept;
 
-    // hooks (mongodb.cpp) - database_connection calls these, programs the
+    // hooks (mongodb.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep
     DResult<void> connect_impl();
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    DResult<face::rows> execute_query_impl(
+    DResult<face::DRows> execute_query_impl(
         const std::string& _command
     );
     DResult<re_std::int64_t> execute_update_impl(
@@ -2153,27 +2195,27 @@ public:
     struct ::dj_mongodb* native_handle_impl() const noexcept;
 
 private:
-    // adoption
+    // DAdoption
     //   struct: a client adopt() hands connect_impl, in place of the
     // configuration's.
-    struct adoption
+    struct DAdoption
     {
-        void* native;
-        bool  owned;
+        void* m_native;
+        bool  m_owned;
     };
 
     /**
-     * @brief Describes a failure of the MongoDB layer, as mongodb_layer::fail
+     * @brief Describes a failure of the MongoDB layer, as DMongodbLayer::fail
      *        does.
      *
      * @param[in] _result     the call's result.
      * @param[in] _kind       a failure's kind, unless it lost the connection.
      * @param[in] _operation  the operation's name, for the message.
-     * @return nothing for 0; otherwise mongodb_layer::fail's failure.
+     * @return nothing for 0; otherwise DMongodbLayer::fail's failure.
      */
     DResult<void> m_check(
         int          _result,
-        failure_kind _kind,
+        DFailureKind _kind,
         const char*  _operation
     ) const;
 
@@ -2191,7 +2233,7 @@ private:
     // std::nullopt for no row
     static
     std::optional<std::string> m_document(
-        const face::rows& _rows
+        const face::DRows& _rows
     );
 
     /**
@@ -2204,36 +2246,39 @@ private:
      *         unless `_result` is 0 or D_DB_NOT_FOUND.
      */
     DResult<std::optional<std::string>> m_modified(
-        int               _result,
-        const face::rows& _found,
-        const char*       _operation
+        int                _result,
+        const face::DRows& _found,
+        const char*        _operation
     );
 
     // m_cursor, m_stream - what a call opened, enrolled in the session
-    std::unique_ptr<mongo_cursor> m_cursor(
-        face::mongodb_cursor&& _opened
+    std::unique_ptr<DMongoCursor> m_cursor(
+        face::DMongodbCursor&& _opened
     );
-    std::unique_ptr<mongo_change_stream> m_stream(
-        face::mongodb_change_stream&& _opened
+    std::unique_ptr<DMongoChangeStream> m_stream(
+        face::DMongodbChangeStream&& _opened
     );
 
     // m_connect - the handle the configuration names, opened into
     // `_opened`; a connection failure where it cannot be
     DResult<void> m_connect(
-        face::mongodb& _opened
+        face::DMongodb& _opened
     );
 
-    mongo_connect_config      m_mongo_config;
-    face::mongodb             m_db;
-    std::optional<adoption>   m_adopting;
+    DMongoConnectConfig        m_mongo_config;
+    face::DMongodb             m_db;
+    std::optional<DAdoption>   m_adopting;
 };
+
+// old name, until 0.9.0-rc.1
+using mongo_connection = DMongoConnection;
 
 
 //==============================================================================
 // 7.  EXPRESSION DETECTORS
 //==============================================================================
 // Sections 7 to 11, once mongo_traits.hpp and mongo_concepts.hpp, detect
-// which of mongo_connection's members a type has: as traits from C++17, and
+// which of DMongoConnection's members a type has: as traits from C++17, and
 // as concepts from C++20, which forward to the traits. Each detector is the
 // member's call, its text arguments a const std::string& each (2026.10.28:
 // MongoDB's transactions are begin_transaction, commit and rollback, its
@@ -2687,14 +2732,14 @@ namespace concepts
 
 // 11.1   Connection concepts
 //------------------------------------------------------------------------------
-// mongo_connection
+// DMongoConnection
 //   concept: constrains types implementing the MongoDB connection interface.
 template<typename Type>
 concept mongo_connection =
     is_mongo_connection<clean_t<Type>>::value;
 
 // mongodb_connection
-//   concept: constrains mongo_connection, by the layer's name for the vendor.
+//   concept: constrains DMongoConnection, by the layer's name for the vendor.
 template<typename Type>
 concept mongodb_connection =
     mongo_connection<Type>;

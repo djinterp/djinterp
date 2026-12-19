@@ -13,7 +13,7 @@
 *     3. separately-licensed EE options (D_ENV_ORA_OPTION_*)
 *   - Oracle-specific connection configuration (service name / SID,
 *     TNS connect descriptor, Easy Connect syntax, wallet, session mode)
-*   - the concrete oracle_connection CRTP leaf class with statement
+*   - the concrete DOracleConnection CRTP leaf class with statement
 *     caching, batch DML, LOB operations, PL/SQL execution, flashback
 *     query, DBMS_OUTPUT capture, edition-based redefinition, SODA,
 *     continuous query notification, and schema introspection
@@ -32,10 +32,10 @@
 *   - multitenant: CDB/PDB architecture mandatory from 21c
 *
 *   LAYER DIAGRAM:
-*     oracle_connection (this file)
-*       -> database_connection<oracle_connection, database_type::oracle>
-*         -> connection_template<oracle_connection, database_type::oracle>
-*           -> connection<oracle_connection>
+*     DOracleConnection (this file)
+*       -> DDatabaseConnection<DOracleConnection, DDatabaseType::oracle>
+*         -> DConnectionTemplate<DOracleConnection, DDatabaseType::oracle>
+*           -> connection<DOracleConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include <oci.h>; the
@@ -51,18 +51,18 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/oracle/oracle.hpp"
 *     using namespace djinterp::db;
-*     field_type t = oracle::oci_sqlt_to_field_type(
-*         D_OCI_SQLT_STR_V);  // oci_sqlt::sqlt_str's value
+*     DFieldType t = oracle::oci_sqlt_to_field_type(
+*         D_OCI_SQLT_STR_V);  // DOciSqlt::sqlt_str's value
 *     static_assert(!oracle::is_oci_connection<int>::value, "");
 *
-*   A preview: oracle_connection and its configuration are declared, and no
+*   A preview: DOracleConnection and its configuration are declared, and no
 * source defines the connection's operations yet, so a program uses the type
 * mapping, the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   ora_connect_config, which a connection will take: the service name, SID, TNS
-* descriptor or alias, the wallet, the session mode (oci_session_mode), the
+*   DOraConnectConfig, which a connection will take: the service name, SID, TNS
+* descriptor or alias, the wallet, the session mode (DOciSessionMode), the
 * edition, NLS_LANG, the statement cache and events.
 *
 * CONFIGURATION
@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ORACLE_HPP
@@ -91,9 +91,9 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 #include "./oracle_codes.hpp"                     // its enums' values
 #include "../../env/oracle/env_oracle.h"          // D_ENV_ORA_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
@@ -114,10 +114,10 @@ namespace oracle {
 //
 // Source: OCI Programmer's Guide and oci.h / ocidfn.h
 
-// oci_sqlt
+// DOciSqlt
 //   enumeration: OCI external data type codes (SQLT_*).
 // Values: oracle_codes.hpp, 1.
-enum class oci_sqlt : re_std::uint16_t
+enum class DOciSqlt : re_std::uint16_t
 {
     sqlt_chr           = D_OCI_SQLT_CHR_V,
     sqlt_str           = D_OCI_SQLT_STR_V,
@@ -156,6 +156,9 @@ enum class oci_sqlt : re_std::uint16_t
     sqlt_xml           = D_OCI_SQLT_XML_V
 };
 
+// old name, until 0.9.0-rc.1
+using oci_sqlt = DOciSqlt;
+
 
 //==============================================================================
 // 2.  SQLT-TO-FIELD_TYPE MAPPING
@@ -163,132 +166,132 @@ enum class oci_sqlt : re_std::uint16_t
 
 // oci_sqlt_to_field_type
 //   function: maps an OCI SQLT_* type code to the generic djinterp
-// field_type.
+// DFieldType.
 inline
-field_type oci_sqlt_to_field_type(
+DFieldType oci_sqlt_to_field_type(
     re_std::uint16_t _sqlt_code
 ) noexcept
 {
-    switch (static_cast<oci_sqlt>(_sqlt_code))
+    switch (static_cast<DOciSqlt>(_sqlt_code))
     {
         // string types
-        case oci_sqlt::sqlt_chr:
-        case oci_sqlt::sqlt_str:
-        case oci_sqlt::sqlt_afc:
-        case oci_sqlt::sqlt_vcs:
-        case oci_sqlt::sqlt_lng:
-            return field_type::string;
+        case DOciSqlt::sqlt_chr:
+        case DOciSqlt::sqlt_str:
+        case DOciSqlt::sqlt_afc:
+        case DOciSqlt::sqlt_vcs:
+        case DOciSqlt::sqlt_lng:
+            return DFieldType::string;
 
         // numeric types
-        case oci_sqlt::sqlt_num:
-        case oci_sqlt::sqlt_vnu:
-        case oci_sqlt::sqlt_pdn:
-            return field_type::decimal;
+        case DOciSqlt::sqlt_num:
+        case DOciSqlt::sqlt_vnu:
+        case DOciSqlt::sqlt_pdn:
+            return DFieldType::decimal;
 
-        case oci_sqlt::sqlt_int:
-            return field_type::big_integer;
+        case DOciSqlt::sqlt_int:
+            return DFieldType::big_integer;
 
-        case oci_sqlt::sqlt_flt:
-        case oci_sqlt::sqlt_bfloat:
-        case oci_sqlt::sqlt_bdouble:
-            return field_type::floating_point;
+        case DOciSqlt::sqlt_flt:
+        case DOciSqlt::sqlt_bfloat:
+        case DOciSqlt::sqlt_bdouble:
+            return DFieldType::floating_point;
 
         // date and time
-        case oci_sqlt::sqlt_dat:
-            return field_type::datetime;
+        case DOciSqlt::sqlt_dat:
+            return DFieldType::datetime;
 
-        case oci_sqlt::sqlt_timestamp:
-        case oci_sqlt::sqlt_timestamp_tz:
-        case oci_sqlt::sqlt_timestamp_ltz:
-            return field_type::timestamp;
+        case DOciSqlt::sqlt_timestamp:
+        case DOciSqlt::sqlt_timestamp_tz:
+        case DOciSqlt::sqlt_timestamp_ltz:
+            return DFieldType::timestamp;
 
-        case oci_sqlt::sqlt_interval_ym:
-        case oci_sqlt::sqlt_interval_ds:
-            return field_type::time;
+        case DOciSqlt::sqlt_interval_ym:
+        case DOciSqlt::sqlt_interval_ds:
+            return DFieldType::time;
 
         // binary / raw
-        case oci_sqlt::sqlt_bin:
-        case oci_sqlt::sqlt_lbi:
-        case oci_sqlt::sqlt_lvb:
-            return field_type::binary;
+        case DOciSqlt::sqlt_bin:
+        case DOciSqlt::sqlt_lbi:
+        case DOciSqlt::sqlt_lvb:
+            return DFieldType::binary;
 
         // LOBs
-        case oci_sqlt::sqlt_clob:
-            return field_type::string;
+        case DOciSqlt::sqlt_clob:
+            return DFieldType::string;
 
-        case oci_sqlt::sqlt_blob:
-        case oci_sqlt::sqlt_bfile:
-            return field_type::binary;
+        case DOciSqlt::sqlt_blob:
+        case DOciSqlt::sqlt_bfile:
+            return DFieldType::binary;
 
         // JSON
-        case oci_sqlt::sqlt_json:
-            return field_type::json;
+        case DOciSqlt::sqlt_json:
+            return DFieldType::json;
 
         // boolean
-        case oci_sqlt::sqlt_bol:
-            return field_type::boolean;
+        case DOciSqlt::sqlt_bol:
+            return DFieldType::boolean;
 
         // ROWID
-        case oci_sqlt::sqlt_rid:
-        case oci_sqlt::sqlt_rdd:
-            return field_type::string;
+        case DOciSqlt::sqlt_rid:
+        case DOciSqlt::sqlt_rdd:
+            return DFieldType::string;
 
         // cursor (REF CURSOR)
-        case oci_sqlt::sqlt_rset:
-            return field_type::custom;
+        case DOciSqlt::sqlt_rset:
+            return DFieldType::custom;
 
         // object, REF
-        case oci_sqlt::sqlt_nty:
-        case oci_sqlt::sqlt_ref:
-            return field_type::custom;
+        case DOciSqlt::sqlt_nty:
+        case DOciSqlt::sqlt_ref:
+            return DFieldType::custom;
 
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // field_type_to_oracle_sql
-//   function: returns the SQL type name string for a given field_type
+//   function: returns the SQL type name string for a given DFieldType
 // as it would be used in Oracle DDL. Version-dependent types fall
 // back to compatible alternatives.
 inline
 const char* field_type_to_oracle_sql(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "NULL";
+        case DFieldType::null:           return "NULL";
 
-        case field_type::boolean:
+        case DFieldType::boolean:
 #if D_ENV_ORA_DETECTED && D_ENV_ORA_HAS_BOOLEAN_TYPE
             return "BOOLEAN";
 #else
             return "NUMBER(1)";
 #endif
 
-        case field_type::integer:        return "NUMBER(10)";
-        case field_type::big_integer:    return "NUMBER(19)";
-        case field_type::floating_point: return "BINARY_DOUBLE";
-        case field_type::decimal:        return "NUMBER";
-        case field_type::string:         return "VARCHAR2(4000)";
-        case field_type::binary:         return "RAW(2000)";
-        case field_type::date:           return "DATE";
-        case field_type::time:           return "INTERVAL DAY TO SECOND";
-        case field_type::datetime:       return "DATE";
-        case field_type::timestamp:      return "TIMESTAMP WITH TIME ZONE";
+        case DFieldType::integer:        return "NUMBER(10)";
+        case DFieldType::big_integer:    return "NUMBER(19)";
+        case DFieldType::floating_point: return "BINARY_DOUBLE";
+        case DFieldType::decimal:        return "NUMBER";
+        case DFieldType::string:         return "VARCHAR2(4000)";
+        case DFieldType::binary:         return "RAW(2000)";
+        case DFieldType::date:           return "DATE";
+        case DFieldType::time:           return "INTERVAL DAY TO SECOND";
+        case DFieldType::datetime:       return "DATE";
+        case DFieldType::timestamp:      return "TIMESTAMP WITH TIME ZONE";
 
-        case field_type::json:
+        case DFieldType::json:
 #if D_ENV_ORA_DETECTED && D_ENV_ORA_HAS_JSON_DATA_TYPE
             return "JSON";
 #else
             return "CLOB";
 #endif
 
-        case field_type::xml:            return "XMLTYPE";
-        case field_type::uuid:           return "RAW(16)";
-        case field_type::array:          return "CLOB";
-        case field_type::custom:
+        case DFieldType::xml:            return "XMLTYPE";
+        case DFieldType::uuid:           return "RAW(16)";
+        case DFieldType::array:          return "CLOB";
+        case DFieldType::custom:
         default:                         return "VARCHAR2(4000)";
     }
 }
@@ -298,10 +301,10 @@ const char* field_type_to_oracle_sql(
 // 3.  SESSION MODE
 //==============================================================================
 
-// oci_session_mode
+// DOciSessionMode
 //   enumeration: OCI session modes for OCISessionBegin / OCILogon2.
 // Values: oracle_codes.hpp, 2.
-enum class oci_session_mode : re_std::uint32_t
+enum class DOciSessionMode : re_std::uint32_t
 {
     default_mode = D_OCI_SESSION_MODE_DEFAULT_MODE_V,
     sysdba       = D_OCI_SESSION_MODE_SYSDBA_V,
@@ -313,6 +316,9 @@ enum class oci_session_mode : re_std::uint32_t
     sysrac       = D_OCI_SESSION_MODE_SYSRAC_V,
     prelim_auth  = D_OCI_SESSION_MODE_PRELIM_AUTH_V
 };
+
+// old name, until 0.9.0-rc.1
+using oci_session_mode = DOciSessionMode;
 
 
 //==============================================================================
@@ -677,12 +683,12 @@ struct ora_feature_support
 // 5.  VERSION INFORMATION
 //==============================================================================
 
-// ora_version_info
+// DOraVersionInfo
 //   struct: compile-time version decomposition.
 // NOTE: Oracle changed its versioning at 18c. Pre-18c uses four-part
 // (12.2.0.1); post-18c uses year-based (19, 21, 23). The encoding
 // is MAJOR*10000 + MINOR*100 + UPDATE.
-struct ora_version_info
+struct DOraVersionInfo
 {
 #if D_ENV_ORA_DETECTED
     static constexpr bool          detected = true;
@@ -726,70 +732,73 @@ struct ora_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using ora_version_info = DOraVersionInfo;
+
 
 //==============================================================================
 // 6.  ORACLE CONNECTION CONFIGURATION
 //==============================================================================
 
-// ora_connect_config
+// DOraConnectConfig
 //   struct: Oracle-specific connection configuration. Oracle supports
 // multiple connection addressing formats: TNS connect descriptor,
 // Easy Connect string, TNS alias, and service name / SID.
-struct ora_connect_config
+struct DOraConnectConfig
 {
-    connection_config       base;
-    std::string             service_name;
-    std::string             sid;
-    std::string             tns_descriptor;
-    std::string             tns_alias;
-    std::string             wallet_location;
-    oci_session_mode        session_mode;
-    std::string             edition;
-    std::string             nls_lang;
-    std::size_t             statement_cache_size;
-    bool                    use_statement_cache;
-    bool                    enable_events;
-    bool                    prelim_auth;
+    DConnectionConfig       m_base;
+    std::string             m_service_name;
+    std::string             m_sid;
+    std::string             m_tns_descriptor;
+    std::string             m_tns_alias;
+    std::string             m_wallet_location;
+    DOciSessionMode        m_session_mode;
+    std::string             m_edition;
+    std::string             m_nls_lang;
+    std::size_t             m_statement_cache_size;
+    bool                    m_use_statement_cache;
+    bool                    m_enable_events;
+    bool                    m_prelim_auth;
 
-    std::map<std::string, std::string> session_attributes;
+    std::map<std::string, std::string> m_session_attributes;
 
-    ora_connect_config()
-        : session_mode(oci_session_mode::default_mode)
-        , nls_lang("AMERICAN_AMERICA.AL32UTF8")
-        , statement_cache_size(20)
-        , use_statement_cache(true)
-        , enable_events(false)
-        , prelim_auth(false)
+    DOraConnectConfig()
+        : m_session_mode(DOciSessionMode::default_mode)
+        , m_nls_lang("AMERICAN_AMERICA.AL32UTF8")
+        , m_statement_cache_size(20)
+        , m_use_statement_cache(true)
+        , m_enable_events(false)
+        , m_prelim_auth(false)
     {
-        base.host = "localhost";
-        base.port = 1521;
+        m_base.m_host = "localhost";
+        m_base.m_port = 1521;
     }
 
-    explicit ora_connect_config(const connection_config& _base)
-        : base(_base)
-        , session_mode(oci_session_mode::default_mode)
-        , nls_lang("AMERICAN_AMERICA.AL32UTF8")
-        , statement_cache_size(20)
-        , use_statement_cache(true)
-        , enable_events(false)
-        , prelim_auth(false)
+    explicit DOraConnectConfig(const DConnectionConfig& _base)
+        : m_base(_base)
+        , m_session_mode(DOciSessionMode::default_mode)
+        , m_nls_lang("AMERICAN_AMERICA.AL32UTF8")
+        , m_statement_cache_size(20)
+        , m_use_statement_cache(true)
+        , m_enable_events(false)
+        , m_prelim_auth(false)
     {}
 
     // easy_connect
     //   function: factory using Easy Connect syntax.
     // Format: //host[:port]/service_name
     static
-    ora_connect_config easy_connect(
+    DOraConnectConfig easy_connect(
         const std::string& _host,
         const std::string& _service_name,
         re_std::uint16_t   _port = 1521
     )
     {
-        ora_connect_config config;
+        DOraConnectConfig config;
 
-        config.base.host    = _host;
-        config.base.port    = _port;
-        config.service_name = _service_name;
+        config.m_base.m_host    = _host;
+        config.m_base.m_port    = _port;
+        config.m_service_name   = _service_name;
 
         return config;
     }
@@ -797,13 +806,13 @@ struct ora_connect_config
     // with_tns_alias
     //   function: factory using a TNS alias (resolved via tnsnames.ora).
     static
-    ora_connect_config with_tns_alias(
+    DOraConnectConfig with_tns_alias(
         const std::string& _alias
     )
     {
-        ora_connect_config config;
+        DOraConnectConfig config;
 
-        config.tns_alias = _alias;
+        config.m_tns_alias = _alias;
 
         return config;
     }
@@ -811,75 +820,78 @@ struct ora_connect_config
     // with_wallet
     //   function: factory for wallet-based authentication.
     static
-    ora_connect_config with_wallet(
+    DOraConnectConfig with_wallet(
         const std::string& _wallet_path,
         const std::string& _service_name
     )
     {
-        ora_connect_config config;
+        DOraConnectConfig config;
 
-        config.wallet_location = _wallet_path;
-        config.service_name    = _service_name;
+        config.m_wallet_location = _wallet_path;
+        config.m_service_name    = _service_name;
 
         return config;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using ora_connect_config = DOraConnectConfig;
 
 
 //==============================================================================
 // 7.  ORACLE CONNECTION
 //==============================================================================
 
-// oracle_connection
+// DOracleConnection
 //   class: concrete Oracle Database connection implementation via OCI.
 // This is the CRTP leaf class; _impl methods are defined in
 // oracle.cpp which includes <oci.h>.
 //
 // Usage:
-//   oracle_connection conn;
-//   conn.connect(ora_connect_config::easy_connect(
+//   DOracleConnection conn;
+//   conn.connect(DOraConnectConfig::easy_connect(
 //       "myhost", "myservice"));
 //   auto rs = conn.execute_query("SELECT 1 FROM dual");
-class oracle_connection
-    : public database_connection<oracle_connection,
-                                 database_type::oracle>
+class DOracleConnection
+    : public DDatabaseConnection<DOracleConnection,
+                                 DDatabaseType::oracle>
 {
 public:
-    using base_type       = database_connection<
-        oracle_connection, database_type::oracle>;
+    using base_type       = DDatabaseConnection<
+        DOracleConnection, DDatabaseType::oracle>;
     using type_support    = ora_type_support;
     using feature_support = ora_feature_support;
-    using version_info    = ora_version_info;
+    using version_info    = DOraVersionInfo;
 
-    oracle_connection()
+    DOracleConnection()
         : base_type()
     {}
 
-    explicit oracle_connection(const connection_config& _config)
+    explicit DOracleConnection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit oracle_connection(const ora_connect_config& _config)
-        : base_type(_config.base)
+    explicit DOracleConnection(const DOraConnectConfig& _config)
+        : base_type(_config.m_base)
         , m_ora_config(_config)
     {}
 
-    ~oracle_connection() = default;
+    ~DOracleConnection() = default;
 
     // disable copying
-    oracle_connection(
-        const oracle_connection&
+    DOracleConnection(
+        const DOracleConnection&
     ) = delete;
-    oracle_connection& operator=(
-        const oracle_connection&
+    DOracleConnection& operator=(
+        const DOracleConnection&
     ) = delete;
 
     // enable moving
-    oracle_connection(
-        oracle_connection&&
+    DOracleConnection(
+        DOracleConnection&&
     ) noexcept = default;
-    oracle_connection& operator=(
-        oracle_connection&&
+    DOracleConnection& operator=(
+        DOracleConnection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -895,8 +907,8 @@ public:
         return this->run_guarded(
             [this, _size]()
             {
-                m_ora_config.statement_cache_size = _size;
-                m_ora_config.use_statement_cache  = true;
+                m_ora_config.m_statement_cache_size = _size;
+                m_ora_config.m_use_statement_cache  = true;
 
                 return self().enable_statement_cache_impl(_size);
             });
@@ -906,7 +918,7 @@ public:
     //   function: returns the current statement cache size.
     std::size_t get_statement_cache_size() const noexcept
     {
-        return m_ora_config.statement_cache_size;
+        return m_ora_config.m_statement_cache_size;
     }
 
     // -----------------------------------------------------------------
@@ -1138,7 +1150,7 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_sqlt(
+    DFieldType map_sqlt(
         re_std::uint16_t _sqlt_code
     ) noexcept
     {
@@ -1147,7 +1159,7 @@ public:
 
     static
     const char* sql_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_oracle_sql(_type);
@@ -1157,17 +1169,17 @@ public:
     // Oracle-specific configuration
     // -----------------------------------------------------------------
 
-    const ora_connect_config& get_ora_config() const noexcept
+    const DOraConnectConfig& get_ora_config() const noexcept
     {
         return m_ora_config;
     }
 
     void set_ora_config(
-        const ora_connect_config& _config
+        const DOraConnectConfig& _config
     )
     {
         m_ora_config   = _config;
-        this->m_config = _config.base;
+        this->m_config = _config.m_base;
     }
 
     // -----------------------------------------------------------------
@@ -1181,7 +1193,7 @@ public:
 
     auto execute_query_impl(
         const std::string& _query
-    ) -> DResult<std::unique_ptr< result_set<struct oracle_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DOracleResultSetImpl>>>;
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
@@ -1191,7 +1203,7 @@ public:
 
     auto prepare_impl(
         const std::string& _query
-    ) -> DResult<std::unique_ptr< statement<struct oracle_statement_impl>>>;
+    ) -> DResult<std::unique_ptr< DStatement<struct DOracleStatementImpl>>>;
 
     std::string get_server_version_impl() const;
     std::string get_last_error_impl() const;
@@ -1255,7 +1267,7 @@ public:
     //   function: retrieves implicit result sets from PL/SQL.
     // Available since Oracle 12.1.
     auto get_implicit_results() -> DResult<std::vector<
-               std::unique_ptr<result_set<struct oracle_result_set_impl>>>>;
+               std::unique_ptr<DResultSet<struct DOracleResultSetImpl>>>>;
     #endif
 
     #if D_ENV_ORA_HAS_OCI_CONTINUOUS_QUERY
@@ -1276,32 +1288,41 @@ public:
 #endif  // D_ENV_ORA_DETECTED
 
 private:
-    ora_connect_config m_ora_config;
+    DOraConnectConfig m_ora_config;
 
-    oracle_connection& self()
+    DOracleConnection& self()
     {
         return *this;
     }
 
-    const oracle_connection& self() const
+    const DOracleConnection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using oracle_connection = DOracleConnection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// oracle_result_set_impl
+// DOracleResultSetImpl
 //   struct: forward declaration of the Oracle result set implementation.
-struct oracle_result_set_impl;
+struct DOracleResultSetImpl;
 
-// oracle_statement_impl
+// old name, until 0.9.0-rc.1
+using oracle_result_set_impl = DOracleResultSetImpl;
+
+// DOracleStatementImpl
 //   struct: forward declaration of the Oracle prepared statement
 // implementation.
-struct oracle_statement_impl;
+struct DOracleStatementImpl;
+
+// old name, until 0.9.0-rc.1
+using oracle_statement_impl = DOracleStatementImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

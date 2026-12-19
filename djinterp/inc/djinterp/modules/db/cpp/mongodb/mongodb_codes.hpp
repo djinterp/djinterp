@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                mongodb_codes.hpp
 *
-* The values of mongodb.hpp's enums, as #defines: bson_type. Each value is
+* The values of mongodb.hpp's enums, as #defines: DBsonType. Each value is
 * defined and commented here and nowhere else: mongodb.hpp's enums take their
 * values from these names. This file includes nothing and defines nothing but
 * these names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  bson_type
+1.  DBsonType
     ---------
     1.  D_BSON_TYPE_EOD_V
     2.  D_BSON_TYPE_DOUBLE_V
@@ -63,9 +63,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  bson_type
+// 1.  DBsonType
 //==============================================================================
-// bson_type's values (mongodb.hpp, 1.1.1). BSON's element types, as the BSON
+// DBsonType's values (mongodb.hpp, 1.1.1). BSON's element types, as the BSON
 // 1.1 specification numbers them; 0x00 is the byte that ends a document.
 
 // 1.1

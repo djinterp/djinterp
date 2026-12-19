@@ -141,7 +141,7 @@ static const char LONG_TEXT[] =
  * A sink's write function that takes nothing, as a full disk would.
  */
 static size_t
-d_tests_arg_common_refuse(
+d_internal_common_refuse(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -165,7 +165,7 @@ d_tests_arg_common_refuse(
  * Whether a buffer holds exactly `_expected`, with a NUL after it.
  */
 static bool
-d_tests_arg_common_terminated(
+d_internal_common_terminated(
     const struct dj_arg_buffer* _buffer,
     const char*                 _expected
 )
@@ -432,8 +432,8 @@ d_tests_arg_common_buffer_append(void)
                                NULL,
                                0u) == D_ARG_OK) );
 
-    const bool short_text = d_tests_arg_common_terminated(&buffer,
-                                                          "abcdefg");
+    const bool short_text = d_internal_common_terminated(&buffer,
+                                                         "abcdefg");
 
     d_arg_buffer_clear(&buffer);
 
@@ -449,8 +449,8 @@ d_tests_arg_common_buffer_append(void)
                    == D_ARG_OK) );
     }
 
-    const bool long_text = d_tests_arg_common_terminated(&buffer,
-                                                         LONG_TEXT);
+    const bool long_text = d_internal_common_terminated(&buffer,
+                                                        LONG_TEXT);
 
     d_arg_buffer_release(&buffer);
 
@@ -485,8 +485,8 @@ d_tests_arg_common_buffer_append_refused(void)
                                     'x') == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_buffer_printf(&buffer,
                                NULL) == D_ARG_ERROR_BAD_ARGUMENT) );
-    const bool kept    = d_tests_arg_common_terminated(&buffer,
-                                                       "kept");
+    const bool kept    = d_internal_common_terminated(&buffer,
+                                                      "kept");
 
     d_arg_buffer_release(&buffer);
 
@@ -517,16 +517,16 @@ d_tests_arg_common_buffer_printf(void)
                              (d_arg_buffer_printf(&buffer,
                                                   "%s",
                                                   "") == D_ARG_OK) );
-    const bool short_text = d_tests_arg_common_terminated(&buffer,
-                                                          "n=42, two");
+    const bool short_text = d_internal_common_terminated(&buffer,
+                                                         "n=42, two");
 
     d_arg_buffer_clear(&buffer);
 
     const bool long_text = ( (d_arg_buffer_printf(&buffer,
                                                   "%s",
                                                   LONG_TEXT) == D_ARG_OK) &&
-                             (d_tests_arg_common_terminated(&buffer,
-                                                            LONG_TEXT)) );
+                             (d_internal_common_terminated(&buffer,
+                                                           LONG_TEXT)) );
 
     d_arg_buffer_release(&buffer);
 
@@ -553,28 +553,28 @@ d_tests_arg_common_buffer_truncate_clear(void)
     d_arg_buffer_truncate(&buffer,
                           3u);
 
-    const bool cut = d_tests_arg_common_terminated(&buffer,
-                                                   "abc");
+    const bool cut = d_internal_common_terminated(&buffer,
+                                                  "abc");
 
     d_arg_buffer_truncate(&buffer,
                           10u);
 
-    const bool   longer   = d_tests_arg_common_terminated(&buffer,
-                                                          "abc");
+    const bool   longer   = d_internal_common_terminated(&buffer,
+                                                         "abc");
     const size_t capacity = buffer.capacity;
 
     d_arg_buffer_clear(&buffer);
 
-    const bool cleared = ( (d_tests_arg_common_terminated(&buffer,
-                                                          ""))  &&
-                           (buffer.capacity == capacity)        &&
+    const bool cleared = ( (d_internal_common_terminated(&buffer,
+                                                         ""))  &&
+                           (buffer.capacity == capacity)       &&
                            (capacity > 0u) );
 
     (void)d_arg_buffer_append_cstr(&buffer,
                                    "xyz");
 
-    const bool reused = d_tests_arg_common_terminated(&buffer,
-                                                      "xyz");
+    const bool reused = d_internal_common_terminated(&buffer,
+                                                     "xyz");
 
     d_arg_buffer_release(&buffer);
     d_arg_buffer_truncate(NULL,
@@ -613,8 +613,8 @@ d_tests_arg_common_buffer_detach(void)
     (void)d_arg_buffer_append_cstr(&buffer,
                                    "again");
 
-    const bool reused = d_tests_arg_common_terminated(&buffer,
-                                                      "again");
+    const bool reused = d_internal_common_terminated(&buffer,
+                                                     "again");
 
     d_arg_buffer_release(&buffer);
 
@@ -648,8 +648,8 @@ d_tests_arg_common_buffer_sink(void)
                                               "%c%d",
                                               'e',
                                               5) == D_ARG_OK) );
-    const bool content = d_tests_arg_common_terminated(&buffer,
-                                                       "abcde5");
+    const bool content = d_internal_common_terminated(&buffer,
+                                                      "abcde5");
 
     d_arg_buffer_release(&buffer);
 
@@ -676,7 +676,7 @@ d_tests_arg_common_sink_no_stream(void)
     const struct dj_pack_sink none   = d_arg_sink_file(NULL);
     struct dj_pack_sink       refuse = none;
 
-    refuse.write   = d_tests_arg_common_refuse;
+    refuse.write   = d_internal_common_refuse;
     refuse.context = NULL;
 
     return ( (d_arg_sink_write(none,
@@ -755,14 +755,14 @@ d_tests_arg_common_sink_printf(void)
     const struct dj_pack_sink sink   = d_arg_buffer_sink(&buffer);
     struct dj_pack_sink       refuse = sink;
 
-    refuse.write = d_tests_arg_common_refuse;
+    refuse.write = d_internal_common_refuse;
 
     const bool printed = ( (d_arg_sink_printf(sink,
                                               "[%s|%u]",
                                               "x",
                                               7u) == D_ARG_OK)          &&
-                           (d_tests_arg_common_terminated(&buffer,
-                                                          "[x|7]")) );
+                           (d_internal_common_terminated(&buffer,
+                                                         "[x|7]")) );
     const bool refused = ( (d_arg_sink_printf(refuse,
                                               "%s",
                                               "y") == D_ARG_ERROR_FILE) &&

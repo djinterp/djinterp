@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/core/exact_arithmetic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -769,9 +769,8 @@ d_internal_math_sqrt_unit_f(
     float _m
 )
 {
-    float root  = (float)0.6 + ((float)0.4 * _m);
-    int i     = 0;
-    int tries = 0;
+    float root = (float)0.6 + ((float)0.4 * _m);
+    int i    = 0;
 
     // Newton's iteration
     for (i = 0; i < 6; ++i)
@@ -787,38 +786,43 @@ d_internal_math_sqrt_unit_f(
 
     // in digits where they do not, for a precision below 64: Dekker's
     // product, below, might be evaluated wider than the family - on the
-    // x87, by clang even where long double is a double
-    if (FLT_MANT_DIG < 64)
+    // x87, by clang even where long double is a double. The precision is
+    // tested by the preprocessor, so that no family keeps a branch it never
+    // takes, which MSVC reports as a constant condition (C4127).
+#if (FLT_MANT_DIG < 64)
+    return d_internal_math_sqrt_settle_digits_f(_m, root);
+#else
     {
-        return d_internal_math_sqrt_settle_digits_f(_m, root);
-    }
+        int tries = 0;
 
-    // the last bit: up past the upper midpoint, down past the lower one
-    for (tries = 0; tries < 3; ++tries)
-    {
-        const struct dj_internal_math_pair_f square =
-            d_internal_math_square_exact_f(root);
-        const float residual = (_m - square.high) - square.low;
-        const struct dj_internal_math_binade_f b =
-            d_internal_math_binade_of_f(root);
-        const float above = b.power * FLT_EPSILON;
-        const float below = (root == b.power) ? (above / (float)2) : above;
+        // the last bit: up past the upper midpoint, down past the lower one
+        for (tries = 0; tries < 3; ++tries)
+        {
+            const struct dj_internal_math_pair_f square =
+                d_internal_math_square_exact_f(root);
+            const float residual = (_m - square.high) - square.low;
+            const struct dj_internal_math_binade_f b =
+                d_internal_math_binade_of_f(root);
+            const float above = b.power * FLT_EPSILON;
+            const float below = (root == b.power) ? (above / (float)2) : above;
 
-        if ((residual - (root * above)) > ((above * above) / (float)4))
-        {
-            root = d_math_next_up_f(root);
-        }
-        else if ((residual + (root * below)) < ((below * below) / (float)4))
-        {
-            root = d_math_next_down_f(root);
-        }
-        else
-        {
-            break;
+            if ((residual - (root * above)) > ((above * above) / (float)4))
+            {
+                root = d_math_next_up_f(root);
+            }
+            else if ((residual + (root * below)) < ((below * below) / (float)4))
+            {
+                root = d_math_next_down_f(root);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
     return root;
+#endif  // FLT_MANT_DIG < 64
 }
 
 
@@ -1424,9 +1428,8 @@ d_internal_math_sqrt_unit_dbl(
     double _m
 )
 {
-    double root  = (double)0.6 + ((double)0.4 * _m);
-    int i     = 0;
-    int tries = 0;
+    double root = (double)0.6 + ((double)0.4 * _m);
+    int i    = 0;
 
     // Newton's iteration
     for (i = 0; i < 6; ++i)
@@ -1442,38 +1445,45 @@ d_internal_math_sqrt_unit_dbl(
 
     // in digits where they do not, for a precision below 64: Dekker's
     // product, below, might be evaluated wider than the family - on the
-    // x87, by clang even where long double is a double
-    if (DBL_MANT_DIG < 64)
+    // x87, by clang even where long double is a double. The precision is
+    // tested by the preprocessor, so that no family keeps a branch it never
+    // takes, which MSVC reports as a constant condition (C4127).
+#if (DBL_MANT_DIG < 64)
+    return d_internal_math_sqrt_settle_digits_dbl(_m, root);
+#else
     {
-        return d_internal_math_sqrt_settle_digits_dbl(_m, root);
-    }
+        int tries = 0;
 
-    // the last bit: up past the upper midpoint, down past the lower one
-    for (tries = 0; tries < 3; ++tries)
-    {
-        const struct dj_internal_math_pair_dbl square =
-            d_internal_math_square_exact_dbl(root);
-        const double residual = (_m - square.high) - square.low;
-        const struct dj_internal_math_binade_dbl b =
-            d_internal_math_binade_of_dbl(root);
-        const double above = b.power * DBL_EPSILON;
-        const double below = (root == b.power) ? (above / (double)2) : above;
+        // the last bit: up past the upper midpoint, down past the lower one
+        for (tries = 0; tries < 3; ++tries)
+        {
+            const struct dj_internal_math_pair_dbl square =
+                d_internal_math_square_exact_dbl(root);
+            const double residual = (_m - square.high) - square.low;
+            const struct dj_internal_math_binade_dbl b =
+                d_internal_math_binade_of_dbl(root);
+            const double above = b.power * DBL_EPSILON;
+            const double below = (root == b.power) ?
+                                 (above / (double)2) : above;
 
-        if ((residual - (root * above)) > ((above * above) / (double)4))
-        {
-            root = d_math_next_up_dbl(root);
-        }
-        else if ((residual + (root * below)) < ((below * below) / (double)4))
-        {
-            root = d_math_next_down_dbl(root);
-        }
-        else
-        {
-            break;
+            if ((residual - (root * above)) > ((above * above) / (double)4))
+            {
+                root = d_math_next_up_dbl(root);
+            }
+            else if ((residual + (root * below)) <
+                     ((below * below) / (double)4))
+            {
+                root = d_math_next_down_dbl(root);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
     return root;
+#endif  // DBL_MANT_DIG < 64
 }
 
 
@@ -2052,9 +2062,8 @@ d_internal_math_sqrt_unit_ldbl(
     long double _m
 )
 {
-    long double root  = (long double)0.6 + ((long double)0.4 * _m);
-    int i     = 0;
-    int tries = 0;
+    long double root = (long double)0.6 + ((long double)0.4 * _m);
+    int i    = 0;
 
     // Newton's iteration
     for (i = 0; i < 6; ++i)
@@ -2070,40 +2079,46 @@ d_internal_math_sqrt_unit_ldbl(
 
     // in digits where they do not, for a precision below 64: Dekker's
     // product, below, might be evaluated wider than the family - on the
-    // x87, by clang even where long double is a double
-    if (LDBL_MANT_DIG < 64)
+    // x87, by clang even where long double is a double. The precision is
+    // tested by the preprocessor, so that no family keeps a branch it never
+    // takes, which MSVC reports as a constant condition (C4127).
+#if (LDBL_MANT_DIG < 64)
+    return d_internal_math_sqrt_settle_digits_ldbl(_m, root);
+#else
     {
-        return d_internal_math_sqrt_settle_digits_ldbl(_m, root);
-    }
+        int tries = 0;
 
-    // the last bit: up past the upper midpoint, down past the lower one
-    for (tries = 0; tries < 3; ++tries)
-    {
-        const struct dj_internal_math_pair_ldbl square =
-            d_internal_math_square_exact_ldbl(root);
-        const long double residual = (_m - square.high) - square.low;
-        const struct dj_internal_math_binade_ldbl b =
-            d_internal_math_binade_of_ldbl(root);
-        const long double above = b.power * LDBL_EPSILON;
-        const long double below = (root == b.power) ?
-                                  (above / (long double)2) : above;
+        // the last bit: up past the upper midpoint, down past the lower one
+        for (tries = 0; tries < 3; ++tries)
+        {
+            const struct dj_internal_math_pair_ldbl square =
+                d_internal_math_square_exact_ldbl(root);
+            const long double residual = (_m - square.high) - square.low;
+            const struct dj_internal_math_binade_ldbl b =
+                d_internal_math_binade_of_ldbl(root);
+            const long double above = b.power * LDBL_EPSILON;
+            const long double below = (root == b.power) ?
+                                      (above / (long double)2) : above;
 
-        if ((residual - (root * above)) > ((above * above) / (long double)4))
-        {
-            root = d_math_next_up_ldbl(root);
-        }
-        else if ((residual + (root * below)) <
-                 ((below * below) / (long double)4))
-        {
-            root = d_math_next_down_ldbl(root);
-        }
-        else
-        {
-            break;
+            if ((residual - (root * above)) >
+                ((above * above) / (long double)4))
+            {
+                root = d_math_next_up_ldbl(root);
+            }
+            else if ((residual + (root * below)) <
+                     ((below * below) / (long double)4))
+            {
+                root = d_math_next_down_ldbl(root);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
     return root;
+#endif  // LDBL_MANT_DIG < 64
 }
 
 // the including file's own fusing again

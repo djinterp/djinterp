@@ -168,7 +168,7 @@ d_tests_expr_core_table(void)
  * @return true when it gives both, false otherwise.
  */
 static bool
-d_tests_expr_writes(
+d_internal_writes(
     const char*                      _pattern,
     const struct dj_parse_diag_fact* _facts,
     uint32_t                         _count,
@@ -239,30 +239,30 @@ d_tests_expr_diag_write(void)
                                       0u);
 
     bool ok =
-        d_tests_expr_expect(( (d_tests_expr_writes("a {t} b",
-                                                   facts,
-                                                   8u,
-                                                   128u,
-                                                   "a hi b",
-                                                   6u))   &&
-                              (d_tests_expr_writes("{n} {u} {s}",
-                                                   facts,
-                                                   8u,
-                                                   128u,
-                                                   "0 4294967295 -5",
-                                                   15u))  &&
-                              (d_tests_expr_writes("{yes}/{no}",
-                                                   facts,
-                                                   8u,
-                                                   128u,
-                                                   "true/false",
-                                                   10u))  &&
-                              (d_tests_expr_writes("[{none}{empty}{missing}]",
-                                                   facts,
-                                                   8u,
-                                                   128u,
-                                                   "[]",
-                                                   2u)) ),
+        d_tests_expr_expect(( (d_internal_writes("a {t} b",
+                                                 facts,
+                                                 8u,
+                                                 128u,
+                                                 "a hi b",
+                                                 6u))   &&
+                              (d_internal_writes("{n} {u} {s}",
+                                                 facts,
+                                                 8u,
+                                                 128u,
+                                                 "0 4294967295 -5",
+                                                 15u))  &&
+                              (d_internal_writes("{yes}/{no}",
+                                                 facts,
+                                                 8u,
+                                                 128u,
+                                                 "true/false",
+                                                 10u))  &&
+                              (d_internal_writes("[{none}{empty}{missing}]",
+                                                 facts,
+                                                 8u,
+                                                 128u,
+                                                 "[]",
+                                                 2u)) ),
                             "fields write their values, and nothing for none",
                             __LINE__);
 
@@ -271,24 +271,24 @@ d_tests_expr_diag_write(void)
     big.kind = (uint8_t)D_PARSE_DIAG_FACT_INTEGER;
     big.high = 1u;
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_writes("{b}",
-                                                    &big,
-                                                    1u,
-                                                    128u,
-                                                    "4294967296",
-                                                    10u)) ),
+                               (d_internal_writes("{b}",
+                                                  &big,
+                                                  1u,
+                                                  128u,
+                                                  "4294967296",
+                                                  10u)) ),
                              "2^32 in decimal",
                              __LINE__);
 
     big.high = 0xFFFFFFFFu;
     big.low  = 0xFFFFFFFFu;
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_writes("{b}",
-                                                    &big,
-                                                    1u,
-                                                    128u,
-                                                    "18446744073709551615",
-                                                    20u)) ),
+                               (d_internal_writes("{b}",
+                                                  &big,
+                                                  1u,
+                                                  128u,
+                                                  "18446744073709551615",
+                                                  20u)) ),
                              "2^64 - 1 in decimal",
                              __LINE__);
 
@@ -296,79 +296,79 @@ d_tests_expr_diag_write(void)
     big.high     = 0x80000000u;
     big.low      = 0u;
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_writes("{b}",
-                                                    &big,
-                                                    1u,
-                                                    128u,
-                                                    "-9223372036854775808",
-                                                    20u)) ),
+                               (d_internal_writes("{b}",
+                                                  &big,
+                                                  1u,
+                                                  128u,
+                                                  "-9223372036854775808",
+                                                  20u)) ),
                              "-2^63 in decimal",
                              __LINE__);
 
     ok = d_tests_expr_expect(
-             ( (ok)                       &&
-               (d_tests_expr_writes("{?t}y{:}n{/}{?empty}y{:}n{/}{?none}y{/}",
-                                    facts,
-                                    8u,
-                                    128u,
-                                    "yn",
-                                    2u))  &&
-               (d_tests_expr_writes("{?u}y{/}{?n}y{:}n{/}{?yes}y{/}{?no}y{/}",
-                                    facts,
-                                    8u,
-                                    128u,
-                                    "yny",
-                                    3u))  &&
-               (d_tests_expr_writes("{^no}not{/no}{^yes}x{:}so{/yes}",
-                                    facts,
-                                    8u,
-                                    128u,
-                                    "notso",
-                                    5u))  &&
-               (d_tests_expr_writes("{?yes}A{?no}B{:}C{?t}{t}{/}{/}D{:}E{/}!",
-                                    facts,
-                                    8u,
-                                    128u,
-                                    "AChiD!",
-                                    6u))  &&
-               (d_tests_expr_writes("{?no}A{?yes}B{/}C{:}D{/}",
-                                    facts,
-                                    8u,
-                                    128u,
-                                    "D",
-                                    1u)) ),
+             ( (ok)                     &&
+               (d_internal_writes("{?t}y{:}n{/}{?empty}y{:}n{/}{?none}y{/}",
+                                  facts,
+                                  8u,
+                                  128u,
+                                  "yn",
+                                  2u))  &&
+               (d_internal_writes("{?u}y{/}{?n}y{:}n{/}{?yes}y{/}{?no}y{/}",
+                                  facts,
+                                  8u,
+                                  128u,
+                                  "yny",
+                                  3u))  &&
+               (d_internal_writes("{^no}not{/no}{^yes}x{:}so{/yes}",
+                                  facts,
+                                  8u,
+                                  128u,
+                                  "notso",
+                                  5u))  &&
+               (d_internal_writes("{?yes}A{?no}B{:}C{?t}{t}{/}{/}D{:}E{/}!",
+                                  facts,
+                                  8u,
+                                  128u,
+                                  "AChiD!",
+                                  6u))  &&
+               (d_internal_writes("{?no}A{?yes}B{/}C{:}D{/}",
+                                  facts,
+                                  8u,
+                                  128u,
+                                  "D",
+                                  1u)) ),
              "blocks shown as their facts hold, nested",
              __LINE__);
 
-    ok = d_tests_expr_expect(( (ok)                       &&
-                               (d_tests_expr_writes("{{t}} {t",
-                                                    facts,
-                                                    8u,
-                                                    128u,
-                                                    "{t} {t",
-                                                    6u))  &&
-                               (d_tests_expr_writes("<{t:>5}>",
-                                                    facts,
-                                                    8u,
-                                                    128u,
-                                                    "<hi>",
-                                                    4u)) ),
+    ok = d_tests_expr_expect(( (ok)                     &&
+                               (d_internal_writes("{{t}} {t",
+                                                  facts,
+                                                  8u,
+                                                  128u,
+                                                  "{t} {t",
+                                                  6u))  &&
+                               (d_internal_writes("<{t:>5}>",
+                                                  facts,
+                                                  8u,
+                                                  128u,
+                                                  "<hi>",
+                                                  4u)) ),
                              "braces, an unclosed brace, a specification",
                              __LINE__);
 
     ok = d_tests_expr_expect(( (ok)                            &&
-                               (d_tests_expr_writes("abcdef",
-                                                    NULL,
-                                                    0u,
-                                                    4u,
-                                                    "abc",
-                                                    6u))       &&
-                               (d_tests_expr_writes("a {t} b",
-                                                    facts,
-                                                    8u,
-                                                    4u,
-                                                    "a h",
-                                                    6u))       &&
+                               (d_internal_writes("abcdef",
+                                                  NULL,
+                                                  0u,
+                                                  4u,
+                                                  "abc",
+                                                  6u))         &&
+                               (d_internal_writes("a {t} b",
+                                                  facts,
+                                                  8u,
+                                                  4u,
+                                                  "a h",
+                                                  6u))         &&
                                (d_parse_diag_write("a {t} b",
                                                    facts,
                                                    8u,
@@ -483,7 +483,7 @@ d_tests_expr_diag_check(void)
  * @return what d_parse_diag_report returns: 0 when the sink took it.
  */
 static int
-d_tests_expr_report_one(
+d_internal_report_one(
     struct dj_parse_diag_sink* _sink
 )
 {
@@ -549,11 +549,11 @@ d_tests_expr_diag_facts(void)
                                   D_PARSE_DIAG_CARRY_TEXT |
                                   D_PARSE_DIAG_CARRY_FACTS);
 
-    bool ok = d_tests_expr_expect(( (d_tests_expr_report_one(&sink) == 0)  &&
-                                    (sink.count == 1u)                     &&
-                                    (items[0].fact_count == 4u)            &&
-                                    (items[0].facts == 0u)                 &&
-                                    (sink.facts_used > 4u * 16u)           &&
+    bool ok = d_tests_expr_expect(( (d_internal_report_one(&sink) == 0)  &&
+                                    (sink.count == 1u)                   &&
+                                    (items[0].fact_count == 4u)          &&
+                                    (items[0].facts == 0u)               &&
+                                    (sink.facts_used > 4u * 16u)         &&
                                     (!d_parse_diag_truncated(&sink)) ),
                                   "a record's four facts are stored with it",
                                   __LINE__);
@@ -636,7 +636,7 @@ d_tests_expr_diag_facts(void)
     d_parse_diag_sink_reset(&sink);
     ok = d_tests_expr_expect(
              ( (ok)                                       &&
-               (d_tests_expr_report_one(&sink) == 0)      &&
+               (d_internal_report_one(&sink) == 0)        &&
                (items[0].fact_count == 0u)                &&
                (items[0].facts == D_PARSE_DIAG_NO_FACTS)  &&
                (!d_parse_diag_truncated(&sink)) ),
@@ -650,7 +650,7 @@ d_tests_expr_diag_facts(void)
     d_parse_diag_sink_reset(&sink);
     ok = d_tests_expr_expect(
              ( (ok)                                                &&
-               (d_tests_expr_report_one(&sink) == 0)               &&
+               (d_internal_report_one(&sink) == 0)                 &&
                (sink.count == 1u)                                  &&
                (items[0].fact_count == 0u)                         &&
                (items[0].facts == D_PARSE_DIAG_NO_FACTS)           &&
@@ -667,7 +667,7 @@ d_tests_expr_diag_facts(void)
     d_parse_diag_sink_facts(&sink,
                             room,
                             (uint32_t)sizeof(room));
-    (void)d_tests_expr_report_one(&sink);
+    (void)d_internal_report_one(&sink);
     d_parse_diag_sink_reset(&sink);
     ok = d_tests_expr_expect(( (ok)                     &&
                                (sink.facts_used == 0u)  &&
@@ -726,7 +726,7 @@ struct dj_tests_expr_seen
  * @param[in]     _diag  unused.
  */
 static void
-d_tests_expr_seen_record(
+d_internal_seen_record(
     void*                             _ctx,
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diagnostic* _diag
@@ -750,7 +750,7 @@ d_tests_expr_seen_record(
  * @param[in]     _event  the event.
  */
 static void
-d_tests_expr_seen_event(
+d_internal_seen_event(
     void*                             _ctx,
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diag_event* _event
@@ -819,7 +819,7 @@ d_tests_expr_seen_event(
  * @return what d_parse_diag_report returns: 0 when the sink took it.
  */
 static int
-d_tests_expr_report_noted(
+d_internal_report_noted(
     struct dj_parse_diag_sink* _sink,
     uint32_t                   _notes
 )
@@ -903,17 +903,17 @@ d_tests_expr_diag_stream(void)
     (void)d_parse_diag_sink_carry(&sink,
                                   built);
     d_parse_diag_sink_hook(&sink,
-                           d_tests_expr_seen_record,
+                           d_internal_seen_record,
                            &seen);
     uint8_t given = d_parse_diag_sink_stream(&sink,
-                                             d_tests_expr_seen_event,
+                                             d_internal_seen_event,
                                              &seen,
                                              D_PARSE_DIAG_STREAM_FACTS);
 
     bool ok = d_tests_expr_expect(
                   ( (given == (built & D_PARSE_DIAG_STREAM_FACTS))       &&
-                    (d_tests_expr_report_noted(&sink,
-                                               1u) == 0)                 &&
+                    (d_internal_report_noted(&sink,
+                                             1u) == 0)                   &&
                     (seen.events == 1u)                                  &&
                     (seen.records == 2u)                                 &&
                     (seen.records_at_event == 2u)                        &&
@@ -937,12 +937,12 @@ d_tests_expr_diag_stream(void)
 
     // text too: the stored text
     given = d_parse_diag_sink_stream(&sink,
-                                     d_tests_expr_seen_event,
+                                     d_internal_seen_event,
                                      &seen,
                                      D_PARSE_DIAG_STREAM_TEXT |
                                      D_PARSE_DIAG_STREAM_FACTS);
-    (void)d_tests_expr_report_noted(&sink,
-                                    0u);
+    (void)d_internal_report_noted(&sink,
+                                  0u);
     ok = d_tests_expr_expect(( (ok)                           &&
                                (given == built)               &&
                                (seen.events == 2u)            &&
@@ -963,11 +963,11 @@ d_tests_expr_diag_stream(void)
     (void)d_parse_diag_sink_carry(&sink,
                                   built);
     (void)d_parse_diag_sink_stream(&sink,
-                                   d_tests_expr_seen_event,
+                                   d_internal_seen_event,
                                    &seen,
                                    D_PARSE_DIAG_STREAM_TEXT);
-    (void)d_tests_expr_report_noted(&sink,
-                                    1u);
+    (void)d_internal_report_noted(&sink,
+                                  1u);
     ok = d_tests_expr_expect(
              ( (ok)                                      &&
                (seen.events == 3u)                       &&
@@ -983,12 +983,12 @@ d_tests_expr_diag_stream(void)
     (void)d_parse_diag_sink_carry(&sink,
                                   0u);
     given = d_parse_diag_sink_stream(&sink,
-                                     d_tests_expr_seen_event,
+                                     d_internal_seen_event,
                                      &seen,
                                      D_PARSE_DIAG_STREAM_TEXT |
                                      D_PARSE_DIAG_STREAM_FACTS);
-    (void)d_tests_expr_report_noted(&sink,
-                                    1u);
+    (void)d_internal_report_noted(&sink,
+                                  1u);
     ok = d_tests_expr_expect(( (ok)                     &&
                                (given == 0u)            &&
                                (seen.events == 4u)      &&
@@ -1005,13 +1005,13 @@ d_tests_expr_diag_stream(void)
                            NULL,
                            0u);
     (void)d_parse_diag_sink_stream(&sink,
-                                   d_tests_expr_seen_event,
+                                   d_internal_seen_event,
                                    &seen,
                                    0u);
     ok = d_tests_expr_expect(
              ( (ok)                                         &&
-               (d_tests_expr_report_noted(&sink,
-                                          10u) == 0)        &&
+               (d_internal_report_noted(&sink,
+                                        10u) == 0)          &&
                (seen.events == 5u)                          &&
                (seen.note_count == D_PARSE_DIAG_NOTES_MAX)  &&
                (sink.count == 11u)                          &&
@@ -1026,7 +1026,7 @@ d_tests_expr_diag_stream(void)
                            NULL,
                            0u);
     (void)d_parse_diag_sink_stream(&sink,
-                                   d_tests_expr_seen_event,
+                                   d_internal_seen_event,
                                    &seen,
                                    0u);
     {
@@ -1072,7 +1072,7 @@ static struct dj_parse_diag_settings d_tests_expr_switches;
  * @param[out] _settings  receives the switches set for the test.
  */
 static void
-d_tests_expr_read_switches(
+d_internal_read_switches(
     struct dj_parse_diag_settings* _settings
 )
 {
@@ -1183,7 +1183,7 @@ d_tests_expr_diag_carry(void)
     d_tests_expr_switches.text  = 0u;
     d_tests_expr_switches.facts = 1u;
     d_tests_expr_switches.log   = 1u;
-    d_parse_diag_settings_from(d_tests_expr_read_switches);
+    d_parse_diag_settings_from(d_internal_read_switches);
     d_parse_diag_settings(&settings);
     d_parse_diag_sink_init(&sink,
                            items,
@@ -1236,7 +1236,7 @@ d_tests_expr_diag_carry(void)
  * @return the template, or NULL when the table has no row for the code.
  */
 static const char*
-d_tests_expr_pattern_of(
+d_internal_pattern_of(
     uint16_t _code
 )
 {
@@ -1259,7 +1259,7 @@ d_tests_expr_pattern_of(
  * @return true when every error is, false otherwise.
  */
 static bool
-d_tests_expr_from_facts(
+d_internal_from_facts(
     const struct dj_tests_expr_run* _run,
     const char*                     _text
 )
@@ -1291,7 +1291,7 @@ d_tests_expr_from_facts(
             ++n;
         }
 
-        (void)d_parse_diag_write(d_tests_expr_pattern_of(d->code),
+        (void)d_parse_diag_write(d_internal_pattern_of(d->code),
                                  facts,
                                  n,
                                  out,
@@ -1360,8 +1360,8 @@ d_tests_expr_one_source(void)
                                  &math,
                                  MATH[i],
                                  0u);
-        ok = d_tests_expr_from_facts(&run,
-                                     MATH[i]);
+        ok = d_internal_from_facts(&run,
+                                   MATH[i]);
         d_parse_expr_term_release(&run.term);
     }
 
@@ -1376,8 +1376,8 @@ d_tests_expr_one_source(void)
                                  &cli,
                                  CLI[i],
                                  0u);
-        ok = d_tests_expr_from_facts(&run,
-                                     CLI[i]);
+        ok = d_internal_from_facts(&run,
+                                   CLI[i]);
         d_parse_expr_term_release(&run.term);
     }
 
