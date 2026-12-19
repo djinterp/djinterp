@@ -170,6 +170,11 @@ particle rarely function
 particle only function
 particle thank function
 particle thanks function
+particle hello function
+particle hi function
+particle goodbye function
+particle farewell function
+particle non function
 particle most function
 particle less function
 particle least function
@@ -305,6 +310,7 @@ noun copy gloss="a thing made the same as another"
 noun cost gloss="what one must give or spend to have or do something"
 noun day gloss="twenty-four hours; the time of light between two nights"
 noun decision gloss="a choice made"
+noun depth gloss="how deep something is; how many layers"
 noun detail gloss="a small part or fact"
 noun difference gloss="how things are not the same"
 noun direction gloss="the way something goes or points"
@@ -322,6 +328,7 @@ noun goal gloss="what one wants to reach"
 noun group gloss="things or people together"
 noun half plural=halves gloss="one of two equal parts"
 noun hand gloss="the part of the body one holds things with"
+noun height gloss="how tall or high something is"
 noun help mass gloss="what makes something easier"
 noun history gloss="what happened before"
 noun hour gloss="sixty minutes"
@@ -563,6 +570,7 @@ adj common gloss="found or done often; had by more than one"
 adj complete gloss="having all its parts"
 adj correct gloss="true; without mistakes"
 adj current gloss="of now; in use now"
+adj deep gloss="going far down; of many layers"
 adj different gloss="not the same"
 adj difficult gloss="not easy"
 adj direct gloss="with no turn on the way; without a step between"
@@ -615,6 +623,7 @@ adj slow gloss="taking much time"
 adj special gloss="not usual; for one purpose"
 adj strong gloss="having power"
 adj sure gloss="certain"
+adj tall gloss="of more than usual height"
 adj unknown ungraded gloss="not known"
 adj useful gloss="of use"
 adj usual gloss="normal; as it often is"

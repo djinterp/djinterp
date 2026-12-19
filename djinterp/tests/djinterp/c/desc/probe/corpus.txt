@@ -109,6 +109,7 @@ push 5
 pop
 push 3, 8 and 13 => push 3, 8, and 13
 pop 2 numbers => pop two numbers
+pop two elements
 clear the stack
 open the file
 open the file now
@@ -138,6 +139,10 @@ could you please push 5 => push 5
 please push 5 => push 5
 thank you
 thanks => thank you
+hello
+hi => hello
+goodbye
+farewell => goodbye
 
 ## questions: yes or no
 is the stack empty?
@@ -145,12 +150,15 @@ is the stack not empty?
 was the stack empty?
 is 5 on the stack?
 is 5 not on the stack?
+is 5 in the stack?
+is the stack non-empty?
 was 5 on the stack?
 can the stack be empty?
 is there a number on the stack?
 are there numbers on the stack?
 were there numbers on the stack?
 does the stack hold 5?
+does the stack contain 5?
 do you read files?
 does the program run?
 does the program not run?
@@ -181,10 +189,20 @@ what does the stack hold?
 what will you save?
 which number is on top?
 which numbers are on the stack?
+what number is on top?
+what is in the stack?
+what size is the stack?
+what is the size of the stack?
 which file did you open?
 what file is open?
 how many numbers are on the stack?
 how many numbers are there?
+how many numbers are in the stack?
+how many numbers does the stack hold?
+how many are on the stack?
+how many are there?
+how many numbers? => how many numbers are there?
+how many? => how many are there?
 how many files did you open?
 how many tests failed?
 
@@ -194,6 +212,9 @@ where are the files?
 when was the file saved?
 why is the stack empty?
 how is the server?
+how big is the stack?
+how large is the stack?
+how tall is the stack?
 where did you save the file?
 when does the test run?
 why did the test fail?

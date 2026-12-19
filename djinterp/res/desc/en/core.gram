@@ -71,6 +71,12 @@ S cmd.while         : {IMPS} while {CL}          => (command (while $2 $1))
 S cmd.could.please read : {could|would|can|will} you please {IMP} => (command $1)
 S thanks            : thank you                  => (thanks)
 S thanks.short read : thanks                     => (thanks)
+# a greeting and a farewell, as thanks (DS88 A): written "hello" and
+# "goodbye", "hi" and "farewell" read as them
+S greeting          : hello                      => (greeting)
+S greeting.hi read  : hi                         => (greeting)
+S farewell          : goodbye                    => (farewell)
+S farewell.word read : farewell                  => (farewell)
 
 # what a command says: a clause, or several to do one after the other, in
 # order (L28 A): "push 3 and pop", "push 1, push 2, and pop", "push 3; pop",
@@ -181,6 +187,13 @@ Q q.whnp.verb.intr  : {WHNP} {verb@1} {many ARG}           => (question (clause 
 Q q.whnp.past.intr  : {WHNP} {verb.past} {many ARG}        => (question (clause $2 (subj $1) (tense past) $3...))
 Q q.whnp.obj        : {WHNP} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
 Q q.whnp.obj.past   : {WHNP} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
+
+# a thing of a kind asked alone, as "are there" asks it (DS89 A): "how many
+# numbers?", "how many?"
+Q q.whnp.alone read : {WHNP}                                       => (question (clause exist (subj $1)))
+
+# how big a thing is (DS90 A): "how" before an adjective, its degree asked
+Q q.how.adj         : how {adj.base} {=be.pres@2} {SUBJ}         => (question (clause be (subj $2) (comp (adj $1 how))))
 
 # questions asking where, when, why or how
 Q q.wha.be          : {WHA} {=be.pres@2} {SUBJ}                         => (question (clause be (subj $2) $1))
@@ -340,6 +353,9 @@ WHNP whnp.which.pl  : which {many PRE} {noun.new.pl} {many POSTP}  => (np $2 (de
 WHNP whnp.what      : what {many PRE} {noun.new.sg} {many POSTS}   => (np $2 (det what) $1... $3...)
 WHNP whnp.what.pl   : what {many PRE} {noun.new.pl} {many POSTP}   => (np $2 (det what) (plural) $1... $3...)
 WHNP whnp.how-many  : how many {many PRE} {noun.new.pl} {many POSTP} => (np $2 (det how-many) (plural) $1... $3...)
+# "how many" with its noun left out (DS89 A): what is counted is what the
+# sentence is about, as the hearer takes it
+WHNP whnp.how-many.alone : how many                                => (np (det how-many) (plural))
 
 # ---- coordination and items. An adjective is an item of a complement only
 # ("the stack is empty and full"), never of a subject or an object, so "it
@@ -359,6 +375,7 @@ ITEM i.text         : {text}             => $1
 CITEM ci            : {ITEM}             => $1
 CITEM ci.adj        : {adj.base}         => (adj $1)
 CITEM ci.adj.very   : very {adj.base}    => (adj $1 very)
+CITEM ci.adj.non    : non - {adj.base}   => (adj $1 non)
 
 # an adjective's degree (DS62 A): its comparative with "than", by its -er
 # form (bigger than 5) or "more" (more careful than 5), and with "less"; its
@@ -447,6 +464,7 @@ POSS poss.our       : our         => (poss we)
 POSS poss.their     : their       => (poss they)
 PRE  pre.adj        : {adj.base}  => (adj $1)
 PRE  pre.adj.very   : very {adj.base} => (adj $1 very)
+PRE  pre.adj.non    : non - {adj.base} => (adj $1 non)
 PRE  pre.adj.sup    : {adj.sup}   => (adj $1 (most))
 PRE  pre.adj.most   : most {adj.base} => (adj $1 (most))
 POST post cost=1    : {prep} {COORD}        => ($1 $2)
@@ -526,12 +544,12 @@ adjunct passive cost=0 by
 
 # "that" begins a clause said under a verb ("I know that it is ready"), and
 # may be left out; it is a determiner, too
-expect [that] d.that on most very {adj.base}
+expect [that] d.that on most very non {adj.base}
     {adj.sup} # a determiner, or a clause
 expect [that] shift on a all another any both each either every her his its many
     much my neither no other our several some that the their these this those
     your {noun.sg} {number} {text} # left out: a clause, or an object
-expect [that] {many PRE} on most very {adj.base} {adj.sup}
+expect [that] {many PRE} on most very non {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 
 # after an item, a comma, "and" or "or" goes on with a list, or ends the
@@ -546,12 +564,12 @@ expect ds.the shift on most {adj.sup} # the same
 
 # a determiner before one noun (d.*), or before a noun and a list after a
 # colon (ds.*: "these colors: red and green"); a number likewise
-expect d.any ds.any on most very {adj.base}
+expect d.any ds.any on most very non {adj.base}
     {adj.sup} # one noun, or a list after a colon
-expect d.no ds.no on most very {adj.base} {adj.sup} # the same
-expect d.poss ds.poss on most very {adj.base} {adj.sup} # the same
-expect d.the ds.the on most very {adj.base} {adj.sup} # the same
-expect i.number {many PRE} on most very {adj.base}
+expect d.no ds.no on most very non {adj.base} {adj.sup} # the same
+expect d.poss ds.poss on most very non {adj.base} {adj.sup} # the same
+expect d.the ds.the on most very non {adj.base} {adj.sup} # the same
+expect i.number {many PRE} on most very non {adj.base}
     {adj.sup} # a number alone, or before a noun
 
 # a phrase or a clause after a noun goes with that noun or with what is
@@ -573,22 +591,22 @@ expect np.pl.of shift on that which who {prep} # with the noun, or before it
 expect relp.past.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect relp.past.intr {many PRE} on most very {adj.base} {adj.sup}
+expect relp.past.intr {many PRE} on most very non {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect relp.verb.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect relp.verb.intr {many PRE} on most very {adj.base} {adj.sup}
+expect relp.verb.intr {many PRE} on most very non {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.past.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect rels.past.intr {many PRE} on most very {adj.base} {adj.sup}
+expect rels.past.intr {many PRE} on most very non {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.verb.intr shift on a all another any both each either every her his
     its many much my neither no other our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
-expect rels.verb.intr {many PRE} on most very {adj.base} {adj.sup}
+expect rels.verb.intr {many PRE} on most very non {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 
 # a phrase after a relative clause's verb goes with that verb, as its frames
@@ -610,4 +628,4 @@ expect relp.obj.args shift on {prep} # inner verb's, or outer
 expect relp.obj.past.args shift on {prep} # inner verb's, or outer
 
 # "very" and adjectives: before a noun, or the complement ("be very good")
-expect {many PRE} shift on very {adj.base} # before a noun, or a complement
+expect {many PRE} shift on very non {adj.base} # before a noun, or a complement

@@ -220,7 +220,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
     { "is the big stack empty?",  D_TESTS_DESC_CAN_SAY },
     { "is my stack empty?",       D_TESTS_DESC_CAN_SAY },
     { "is the stack very empty?", D_TESTS_DESC_CAN_SAY },
-    { "does the stack hold 5?",   D_TESTS_DESC_CAN_SAY },
+    { "does the stack hold the file?",
+                                  D_TESTS_DESC_CAN_SAY },
     { "where is the stack?",      D_TESTS_DESC_CAN_SAY },
     { "the stack is always empty",
                                   "Tell me what to do with the stack, or ask "
@@ -287,6 +288,62 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
                                   "Yes, the top is less than -2.49." },
     { "is the top at least minus 2.5?",
                                   "Yes, the top is at least -2.5." },
+    { NULL, NULL }
+};
+
+// how many, how big, what is on top and whether it holds a number, asked
+// the ways English asks them (DS88 A, DS89 A, DS90 A): how many alone, an
+// element as an item, the stack's size as how many it holds, "in" as "on",
+// non-empty as not empty, and hold, have and contain; what is not the stack
+// refused; a greeting and a farewell, as thanks, not the stack's, for a
+// receiver of the program's to answer
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
+{
+    { "hello",                    "Nothing here is for the stack." },
+    { "how many?",                "There are no numbers on the stack." },
+    { "how big is the stack?",    "There are no numbers on the stack." },
+    { "is the stack non-empty?",  "No, the stack is empty." },
+    { "what number is on top?",   "The stack is empty." },
+    { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
+    { "how many?",                "There are three numbers on the stack." },
+    { "how many are on the stack?",
+                                  "There are three numbers on the stack." },
+    { "how many elements are in the stack?",
+                                  "There are three numbers on the stack." },
+    { "how many numbers does the stack hold?",
+                                  "There are three numbers on the stack." },
+    { "how many does it have?",   "There are three numbers on the stack." },
+    { "what size is the stack?",  "There are three numbers on the stack." },
+    { "what is the size of the stack?",
+                                  "There are three numbers on the stack." },
+    { "what is the depth of the stack?",
+                                  "There are three numbers on the stack." },
+    { "what is its length?",      "There are three numbers on the stack." },
+    { "how large is the stack?",  "There are three numbers on the stack." },
+    { "how tall is it?",          "There are three numbers on the stack." },
+    { "what number is on top of the stack?",
+                                  "13 is on top." },
+    { "which number is on top?",  "13 is on top." },
+    { "what is the top of the stack?",
+                                  "13 is on top." },
+    { "what is in the stack?",    "The stack holds three numbers: 13, 8, and "
+                                  "3; 13 is on top." },
+    { "is 8 in the stack?",       "Yes, 8 is in the stack." },
+    { "is 9 in the stack?",       "No, 9 is not in the stack." },
+    { "is the stack non-empty?",  "Yes, the stack is non-empty." },
+    { "is it not non-empty?",     "No, the stack is non-empty." },
+    { "does the stack hold 8?",   "Yes, the stack holds 8." },
+    { "does it contain 9?",       "No, it does not contain 9." },
+    { "does the stack have 5 plus 3?",
+                                  "Yes, the stack has 5 plus 3." },
+    { "how many are on top?",     D_TESTS_DESC_CAN_SAY },
+    { "how big is the top?",      D_TESTS_DESC_CAN_SAY },
+    { "is 8 in the top?",         D_TESTS_DESC_CAN_SAY },
+    { "what size is the file?",   D_TESTS_DESC_CAN_SAY },
+    { "does the file hold 8?",    D_TESTS_DESC_CAN_SAY },
+    { "how full is the stack?",   D_TESTS_DESC_CAN_SAY },
+    { "pop two elements",         "I popped 13 and 8; 3 is on top." },
+    { "goodbye",                  "Nothing here is for the stack." },
     { NULL, NULL }
 };
 
@@ -697,6 +754,8 @@ d_tests_desc_min_stack
   - sums pushed as their values, refused where they have none it holds, asked
     about and counted
   - the top compared with a number or a sum, yes or no (DS64 A)
+  - how many, how big, what is on top and whether it holds a number, asked
+    the ways English asks them (DS88 A, DS89 A, DS90 A)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -737,6 +796,15 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_compared,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "how many, how big, what is on top and "
+                            "whether it holds a number, asked the ways "
+                            "English asks them (DS88 A, DS89 A, DS90 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_asked,
                           0);
 
     (void)d_test_suite_test(_suite,

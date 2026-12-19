@@ -107,6 +107,14 @@ namespace en {
     static const DConstruction<lang::english> thanks = { "thanks", "S" };
     // S thanks.short read : thanks => (thanks)
     static const DConstruction<lang::english> thanks_short = { "thanks.short", "S" };
+    // S greeting : hello => (greeting)
+    static const DConstruction<lang::english> greeting = { "greeting", "S" };
+    // S greeting.hi read : hi => (greeting)
+    static const DConstruction<lang::english> greeting_hi = { "greeting.hi", "S" };
+    // S farewell : goodbye => (farewell)
+    static const DConstruction<lang::english> farewell = { "farewell", "S" };
+    // S farewell.word read : farewell => (farewell)
+    static const DConstruction<lang::english> farewell_word = { "farewell.word", "S" };
     // IMPS imps : {IMP} => $1
     static const DConstruction<lang::english> imps = { "imps", "IMPS" };
     // IMPS imps.and : {list IMP and} => (and $1...)
@@ -293,6 +301,10 @@ namespace en {
     static const DConstruction<lang::english> q_whnp_obj = { "q.whnp.obj", "Q" };
     // Q q.whnp.obj.past : {WHNP} did {SUBJ} {verb.base} {many ARG} => (questi...
     static const DConstruction<lang::english> q_whnp_obj_past = { "q.whnp.obj.past", "Q" };
+    // Q q.whnp.alone read : {WHNP} => (question (clause exist (subj $1)))
+    static const DConstruction<lang::english> q_whnp_alone = { "q.whnp.alone", "Q" };
+    // Q q.how.adj : how {adj.base} {=be.pres@2} {SUBJ} => (question (clause b...
+    static const DConstruction<lang::english> q_how_adj = { "q.how.adj", "Q" };
     // Q q.wha.be : {WHA} {=be.pres@2} {SUBJ} => (question (clause be (subj $2...
     static const DConstruction<lang::english> q_wha_be = { "q.wha.be", "Q" };
     // Q q.wha.be.comp : {WHA} {=be.pres@2} {SUBJ} {COMP} => (question (clause...
@@ -527,6 +539,8 @@ namespace en {
     static const DConstruction<lang::english> whnp_what_pl = { "whnp.what.pl", "WHNP" };
     // WHNP whnp.how-many : how many {many PRE} {noun.new.pl} {many POSTP} => ...
     static const DConstruction<lang::english> whnp_how_many = { "whnp.how-many", "WHNP" };
+    // WHNP whnp.how-many.alone : how many => (np (det how-many) (plural))
+    static const DConstruction<lang::english> whnp_how_many_alone = { "whnp.how-many.alone", "WHNP" };
     // COORD c : {ITEM} => $1
     static const DConstruction<lang::english> c = { "c", "COORD" };
     // COORD c.and : {list ITEM and} => (and $1...)
@@ -555,6 +569,8 @@ namespace en {
     static const DConstruction<lang::english> ci_adj = { "ci.adj", "CITEM" };
     // CITEM ci.adj.very : very {adj.base} => (adj $1 very)
     static const DConstruction<lang::english> ci_adj_very = { "ci.adj.very", "CITEM" };
+    // CITEM ci.adj.non : non - {adj.base} => (adj $1 non)
+    static const DConstruction<lang::english> ci_adj_non = { "ci.adj.non", "CITEM" };
     // CITEM ci.adj.cmp : {adj.cmp} than {ITEM} => (adj $1 (more) (than $2))
     static const DConstruction<lang::english> ci_adj_cmp = { "ci.adj.cmp", "CITEM" };
     // CITEM ci.adj.more : more {adj.base} than {ITEM} => (adj $1 (more) (than...
@@ -683,6 +699,8 @@ namespace en {
     static const DConstruction<lang::english> pre_adj = { "pre.adj", "PRE" };
     // PRE pre.adj.very : very {adj.base} => (adj $1 very)
     static const DConstruction<lang::english> pre_adj_very = { "pre.adj.very", "PRE" };
+    // PRE pre.adj.non : non - {adj.base} => (adj $1 non)
+    static const DConstruction<lang::english> pre_adj_non = { "pre.adj.non", "PRE" };
     // PRE pre.adj.sup : {adj.sup} => (adj $1 (most))
     static const DConstruction<lang::english> pre_adj_sup = { "pre.adj.sup", "PRE" };
     // PRE pre.adj.most : most {adj.base} => (adj $1 (most))

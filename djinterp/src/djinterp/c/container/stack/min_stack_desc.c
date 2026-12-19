@@ -2679,14 +2679,60 @@ d_internal_min_stack_how_many(
 }
 
 /**
- * @brief Is 4 on the stack? Is 4 on top? "Yes, 4 is on the stack.", "No, 9 is
- *        not on the stack."
+ * @brief Whether a number, or a sum's exact value, is on the stack, or on its
+ *        top; a sum with none is on no stack.
+ *
+ * @param[in,out] _s     the stack in words.
+ * @param[in]     _what  the number or sum.
+ * @param[in]     _top   nonzero for its top only, else anywhere on it.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_found(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _what,
+    int                        _top
+)
+{
+    const struct dj_desc_term* asked = NULL;
+    struct dj_desc_number      value = { 0 };
+    int                        found = 0;
+
+    // a number, or a sum's value; a sum with none is on no stack
+    if (d_desc_calc_value(_s->session,
+                          _what,
+                          &value) == D_DESC_CALC_EXACT)
+    {
+        asked = d_desc_term_number(_s->session,
+                                   &value);
+    }
+
+    // the values from the top, for the one asked about: the top's alone,
+    // when the top is asked about
+    for (const struct dj_linked_node* node = _s->stack->top;
+         (asked != NULL)  &&
+         (node != NULL)   &&
+         !found;
+         node = _top ? NULL : node->next)
+    {
+        found = d_desc_term_equal(d_internal_min_stack_value(_s,
+                                                             node),
+                                  asked);
+    }
+
+    return found;
+}
+
+/**
+ * @brief Is 4 on the stack? Is 4 in it? Is 4 on top? "Yes, 4 is on the
+ *        stack.", "No, 9 is not in the stack."
  *
  * @note The subject may be a sum: its exact value is looked for; a sum with
  *       none is on no stack.
  *
  * @param[in,out] _s       the stack in words.
- * @param[in]     _clause  the question's clause, for where it asks.
+ * @param[in]     _clause  the question's clause, for where it asks: on, or in
+ *                         (DS90 A).
  * @param[in]     _subj    the number or sum asked about.
  * @param[in]     _on      where it asks.
  * @return the statement, or `NULL` when where it asks is not the stack or its
@@ -2702,42 +2748,21 @@ d_internal_min_stack_is_on(
 {
     struct dj_desc*               session = _s->session;
     const struct dj_desc_term*    said[5] = { 0 };
-    const struct dj_desc_term*    asked = NULL;
-    struct dj_desc_number         value = { 0 };
     int                           found = 0;
-
-    // a number, or a sum's value; a sum with none is on no stack
-    if (d_desc_calc_value(session,
-                          _subj,
-                          &value) == D_DESC_CALC_EXACT)
-    {
-        asked = d_desc_term_number(session,
-                                   &value);
-    }
 
     if (d_internal_min_stack_is_top(session,
                                     _on))
     {
-        found = (asked != NULL)           &&
-                (_s->stack->top != NULL)  &&
-                d_desc_term_equal(d_internal_min_stack_value(_s,
-                                                             _s->stack->top),
-                                  asked);
+        found = d_internal_min_stack_found(_s,
+                                           _subj,
+                                           1);
     }
     else if (d_internal_min_stack_is_it(session,
                                         _on))
     {
-        // the values from the top, for the one asked about
-        for (const struct dj_linked_node* node = _s->stack->top;
-             (asked != NULL)  &&
-             (node != NULL)   &&
-             !found;
-             node = node->next)
-        {
-            found = d_desc_term_equal(d_internal_min_stack_value(_s,
-                                                                 node),
-                                      asked);
-        }
+        found = d_internal_min_stack_found(_s,
+                                           _subj,
+                                           0);
     }
     else
     {
@@ -2756,6 +2781,15 @@ d_internal_min_stack_is_on(
     said[3] = d_desc_term_part(session,
                                _clause,
                                "on");
+
+    // where it was asked, said as it was asked: on, or in
+    if (said[3] == NULL)
+    {
+        said[3] = d_desc_term_part(session,
+                                   _clause,
+                                   "in");
+    }
+
     said[4] = d_internal_min_stack_read(session,
                                         "(not)");
 
@@ -2771,8 +2805,86 @@ d_internal_min_stack_is_on(
 }
 
 /**
- * @brief M2 for a question: what it asks about is now, with be or exist, and
- *        says nothing but its subject, where (on), what (comp), "not" and
+ * @brief Does the stack hold 4? Does it contain 2 plus 2? "Yes, the stack
+ *        holds 4.", "No, it does not contain 9." (DS90 A)
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the question's clause: its verb and subject are
+ *                         said again as they were asked.
+ * @param[in]     _obj     the number or sum asked about.
+ * @return the statement.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_holds_it(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _obj
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* said[5] = { 0 };
+    const int                  found = d_internal_min_stack_found(_s,
+                                                                  _obj,
+                                                                  0);
+
+    said[0] = d_desc_term_symbol(session,
+                                 "clause");
+    said[1] = d_desc_term_item(_clause,
+                               1);
+    said[2] = d_desc_term_part(session,
+                               _clause,
+                               "subj");
+    said[3] = d_internal_min_stack_make(session,
+                                        "obj",
+                                        _obj,
+                                        NULL,
+                                        NULL);
+    said[4] = d_internal_min_stack_read(session,
+                                        "(not)");
+
+    return d_internal_min_stack_make(session,
+                                     "statement",
+                                     d_desc_term_list(session,
+                                                      said,
+                                                      found ? 4u : 5u),
+                                     d_internal_min_stack_read(
+                                         session,
+                                         found ? "(yes)" : "(no)"),
+                                     NULL);
+}
+
+/**
+ * @brief Whether a clause's verb is one that says what the stack holds:
+ *        hold, have or contain (DS90 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _clause   the clause.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_holding(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _clause
+)
+{
+    const struct dj_desc_term* verb = d_desc_term_item(_clause,
+                                                       1);
+
+    return ( d_internal_min_stack_symbol(_session,
+                                         verb,
+                                         "hold")  ||
+             d_internal_min_stack_symbol(_session,
+                                         verb,
+                                         "have")  ||
+             d_internal_min_stack_symbol(_session,
+                                         verb,
+                                         "contain") ) ? 1 : 0;
+}
+
+/**
+ * @brief M2 for a question: what it asks about is now, with be or exist, or
+ *        hold, have or contain (DS90 A), and says nothing but its subject, what
+ *        is held (obj), where (on, or in: DS90 A), what (comp), "not" and
  *        "now", which the question handler answers or refuses
  *        (d_internal_min_stack_question).
  *
@@ -2791,8 +2903,8 @@ d_internal_min_stack_asked(
     struct dj_desc_reply*      _reply
 )
 {
-    static const char* const     parts[] = { "subj", "on", "comp", "adv",
-                                             "not", NULL };
+    static const char* const     parts[] = { "subj", "obj", "on", "in",
+                                             "comp", "adv", "not", NULL };
     static const char* const     now[]   = { "now", NULL };
     static const char* const     times[] = { "tense", "modal", "aspect",
                                              "voice", "freq", NULL };
@@ -2800,13 +2912,16 @@ d_internal_min_stack_asked(
                                                        1);
     const struct dj_desc_term* other = NULL;
 
-    // only "be" and "exist" ask about the stack
+    // only "be" and "exist", and hold, have and contain (DS90 A), ask about
+    // the stack
     if ( !d_internal_min_stack_symbol(_s->session,
                                       verb,
-                                      "be") &&
+                                      "be")     &&
          !d_internal_min_stack_symbol(_s->session,
                                       verb,
-                                      "exist") )
+                                      "exist")  &&
+         !d_internal_min_stack_holding(_s->session,
+                                       _clause) )
     {
         (void)d_internal_min_stack_no(_s,
                                       _reply,
@@ -2845,8 +2960,9 @@ d_internal_min_stack_asked(
 }
 
 /**
- * @brief Whether a question asks whether the stack is empty: (comp (adj
- *        empty)) of the stack, and nothing more said of it.
+ * @brief Whether a question asks whether the stack is empty, or non-empty:
+ *        (comp (adj empty)) or (comp (adj empty non)) of the stack, and
+ *        nothing more said of it.
  *
  * @param[in] _session  the session.
  * @param[in] _subj     the clause's subject, or `NULL`.
@@ -2861,11 +2977,16 @@ d_internal_min_stack_asks_empty(
 )
 {
     return d_internal_min_stack_is_it(_session,
-                                      _subj)  &&
+                                      _subj)           &&
            d_desc_term_is(_session,
                           _comp,
-                          "adj")              &&
-           (_comp->count == 2u)               &&
+                          "adj")                       &&
+           ( (_comp->count == 2u) ||
+             ( (_comp->count == 3u) &&
+               d_internal_min_stack_symbol(_session,
+                                           d_desc_term_item(_comp,
+                                                            2),
+                                           "non") ) )  &&
            d_internal_min_stack_symbol(_session,
                                        d_desc_term_item(_comp,
                                                         1),
@@ -2873,15 +2994,293 @@ d_internal_min_stack_asks_empty(
 }
 
 /**
- * @brief The answer to a question that is not whether the stack is empty,
- *        asked without "not": how many numbers are on it (or there), what is
- *        on it or on top, and whether a number or a sum's value is on it or
- *        on top.
+ * @brief Whether a noun phrase asks how many: how many numbers (or items,
+ *        or elements: DS88 A), or how many alone (DS89 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the noun phrase, or `NULL`.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_asks_count(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term
+)
+{
+    static const char* const   counted[] = { "det", "plural", NULL };
+    static const char* const   how[]     = { "how-many", NULL };
+    const struct dj_desc_term* head = d_desc_term_item(_term,
+                                                       1);
+
+    // (np number (det how-many) (plural)), or (np (det how-many) (plural))
+    // with no noun
+    const size_t from = ( (head != NULL) &&
+                          (head->kind == D_DESC_TERM_SYMBOL) ) ? 2u : 1u;
+
+    return d_desc_term_is(_session,
+                          _term,
+                          "np")                 &&
+           ( (from == 1u) ||
+             d_internal_min_stack_np(_session,
+                                     _term,
+                                     "number",
+                                     "item") )  &&
+           d_internal_min_stack_symbol(
+               _session,
+               d_desc_term_item(d_desc_term_part(_session,
+                                                 _term,
+                                                 "det"),
+                                1),
+               "how-many")                      &&
+           (d_internal_min_stack_other(_session,
+                                       _term,
+                                       from,
+                                       counted,
+                                       how) == NULL);
+}
+
+/**
+ * @brief Whether a noun phrase's noun is one of several, and it says nothing
+ *        more than _parts, each determiner one of _dets.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the noun phrase, or `NULL`.
+ * @param[in] _nouns    the nouns, `NULL` after the last.
+ * @param[in] _parts    the parts it may say, `NULL` after the last.
+ * @param[in] _dets     the determiners it may take, `NULL` after the last.
+ * @return 1 when it is such a noun phrase, else 0.
+ */
+static int
+d_internal_min_stack_np_of(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _nouns,
+    const char* const*         _parts,
+    const char* const*         _dets
+)
+{
+    const struct dj_desc_term* head = d_desc_term_item(_term,
+                                                       1);
+
+    return d_desc_term_is(_session,
+                          _term,
+                          "np")                &&
+           (head != NULL)                      &&
+           (head->kind == D_DESC_TERM_SYMBOL)  &&
+           d_internal_min_stack_one_of(
+               d_desc_symbol_text(_session,
+                                  head->symbol),
+               _nouns)                         &&
+           (d_internal_min_stack_other(_session,
+                                       _term,
+                                       2,
+                                       _parts,
+                                       _dets) == NULL);
+}
+
+/**
+ * @brief Whether a question asks the stack's size, which is how many numbers
+ *        it holds (DS90 A): what size is the stack? what is the size (the
+ *        length, the depth, the height) of the stack, or its size? how big
+ *        (large, long, short, small, high, tall, deep) is the stack?
+ *
+ * @param[in] _session  the session.
+ * @param[in] _subj     the clause's subject, or `NULL`.
+ * @param[in] _comp     its complement, or `NULL`.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_asks_size(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _comp
+)
+{
+    static const char* const   sizes[]  = { "size", "length", "depth",
+                                            "height", NULL };
+    static const char* const   hows[]   = { "big", "large", "long", "short",
+                                            "small", "high", "tall", "deep",
+                                            NULL };
+    static const char* const   dets[]   = { "det", NULL };
+    static const char* const   whats[]  = { "what", NULL };
+    static const char* const   ofs[]    = { "det", "of", NULL };
+    static const char* const   thes[]   = { "the", "poss", NULL };
+    const struct dj_desc_term* of = d_desc_term_part(_session,
+                                                     _subj,
+                                                     "of");
+    const struct dj_desc_term* det = d_desc_term_item(
+        d_desc_term_part(_session,
+                         _subj,
+                         "det"),
+        1);
+    const struct dj_desc_term* word = d_desc_term_item(_comp,
+                                                       1);
+
+    // what size is the stack? (subj (np size (det what))) (comp THE-STACK)
+    if ( d_internal_min_stack_np_of(_session,
+                                    _subj,
+                                    sizes,
+                                    dets,
+                                    whats)  &&
+         (d_desc_term_part(_session,
+                           _subj,
+                           "det") != NULL)  &&
+         d_internal_min_stack_is_it(_session,
+                                    _comp) )
+    {
+        return 1;
+    }
+
+    // what is the size of the stack? what is its size? (subj (np size (det
+    // the) (of THE-STACK))), or (subj (np size (det (poss it)))), and (comp
+    // (wh what))
+    if ( d_internal_min_stack_np_of(_session,
+                                    _subj,
+                                    sizes,
+                                    ofs,
+                                    thes)  &&
+         ( ( d_internal_min_stack_symbol(_session,
+                                         det,
+                                         "the")  &&
+             (of != NULL)                        &&
+             d_internal_min_stack_is_it(_session,
+                                        d_desc_term_item(of,
+                                                         1)) )  ||
+           ( d_desc_term_is(_session,
+                            det,
+                            "poss")             &&
+             d_internal_min_stack_symbol(_session,
+                                         d_desc_term_item(det,
+                                                          1),
+                                         "it")  &&
+             (of == NULL) ) )              &&
+         d_desc_term_is(_session,
+                        _comp,
+                        "wh")              &&
+         (_comp->count == 2u)              &&
+         d_internal_min_stack_symbol(_session,
+                                     word,
+                                     "what") )
+    {
+        return 1;
+    }
+
+    // how big is the stack? (subj THE-STACK) (comp (adj big how))
+    return d_internal_min_stack_is_it(_session,
+                                      _subj)   &&
+           d_desc_term_is(_session,
+                          _comp,
+                          "adj")               &&
+           (_comp->count == 3u)                &&
+           (word != NULL)                      &&
+           (word->kind == D_DESC_TERM_SYMBOL)  &&
+           d_internal_min_stack_one_of(
+               d_desc_symbol_text(_session,
+                                  word->symbol),
+               hows)                           &&
+           d_internal_min_stack_symbol(_session,
+                                       d_desc_term_item(_comp,
+                                                        2),
+                                       "how");
+}
+
+/**
+ * @brief Whether a subject asks what: (wh what), as "what is on top?" asks;
+ *        or what or which number or item, as "what number is on top?" and
+ *        "which numbers are on the stack?" ask (DS90 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _subj     the subject, or `NULL`.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_asks_what(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _subj
+)
+{
+    static const char* const numbers[] = { "number", "item", NULL };
+    static const char* const which[]   = { "det", "plural", NULL };
+    static const char* const whats[]   = { "what", "which", NULL };
+
+    return ( d_desc_term_is(_session,
+                            _subj,
+                            "wh")  &&
+             (_subj->count == 2u)  &&
+             d_internal_min_stack_symbol(_session,
+                                         d_desc_term_item(_subj,
+                                                          1),
+                                         "what") )  ||
+           ( d_internal_min_stack_np_of(_session,
+                                        _subj,
+                                        numbers,
+                                        which,
+                                        whats)    &&
+             (d_desc_term_part(_session,
+                               _subj,
+                               "det") != NULL) );
+}
+
+/**
+ * @brief The answer to a question with hold, have or contain (DS90 A): how
+ *        many numbers the stack holds, and whether it holds a number or a
+ *        sum's value.
  *
  * @param[in,out] _s       the stack in words.
  * @param[in]     _clause  the clause.
  * @param[in]     _subj    its subject, or `NULL`.
- * @param[in]     _on      what it asks about being on, or `NULL`.
+ * @param[in]     _on      what it asks about being on or in, or `NULL`.
+ * @param[in]     _comp    its complement, or `NULL`.
+ * @return the answer, or `NULL` for a question the stack does not answer.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_answer_held(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _on,
+    const struct dj_desc_term* _comp
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* obj = d_internal_min_stack_role(session,
+                                                               _clause,
+                                                               "obj");
+
+    // the stack holds, and is held nowhere and is nothing
+    if ( !d_internal_min_stack_is_it(session,
+                                     _subj)  ||
+         (_on != NULL)                       ||
+         (_comp != NULL) )
+    {
+        return NULL;
+    }
+
+    return d_internal_min_stack_asks_count(session,
+                                           obj)
+               ? d_internal_min_stack_how_many(_s)
+           : ( (obj != NULL) &&
+               ( (obj->kind == D_DESC_TERM_NUMBER) ||
+                 d_desc_calc_is(session,
+                                obj) ) )
+               ? d_internal_min_stack_holds_it(_s,
+                                               _clause,
+                                               obj)
+               : NULL;
+}
+
+/**
+ * @brief The answer to a question that is not whether the stack is empty,
+ *        asked without "not": how many numbers are on it (or in it, or
+ *        there), or it holds; how big it is; what is on it or on top; and
+ *        whether a number or a sum's value is on it, in it, on top or held
+ *        by it.
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the clause.
+ * @param[in]     _subj    its subject, or `NULL`.
+ * @param[in]     _on      what it asks about being on or in, or `NULL`.
+ * @param[in]     _comp    its complement, or `NULL`.
  * @return the answer, or `NULL` for a question the stack does not answer.
  */
 static const struct dj_desc_term*
@@ -2889,29 +3288,28 @@ d_internal_min_stack_answer(
     struct dj_min_stack_desc*  _s,
     const struct dj_desc_term* _clause,
     const struct dj_desc_term* _subj,
-    const struct dj_desc_term* _on
+    const struct dj_desc_term* _on,
+    const struct dj_desc_term* _comp
 )
 {
-    static const char* const   counted[] = { "det", "plural", NULL };
-    static const char* const   how[]     = { "how-many", NULL };
-    struct dj_desc*            session   = _s->session;
+    struct dj_desc* session = _s->session;
 
-    // how many numbers are on the stack? how many numbers are there?
-    if ( d_internal_min_stack_np(session,
-                                 _subj,
-                                 "number",
-                                 "item")            &&
-         d_internal_min_stack_symbol(session,
-                                     d_desc_term_item(d_desc_term_part(session,
-                                                                       _subj,
-                                                                       "det"),
-                                                      1),
-                                     "how-many")    &&
-         (d_internal_min_stack_other(session,
-                                     _subj,
-                                     2,
-                                     counted,
-                                     how) == NULL)  &&
+    // how many numbers does the stack hold? does it contain 4? (DS90 A)
+    if (d_internal_min_stack_holding(session,
+                                     _clause))
+    {
+        return d_internal_min_stack_answer_held(_s,
+                                                _clause,
+                                                _subj,
+                                                _on,
+                                                _comp);
+    }
+
+    // how many numbers are on the stack? how many are there? how many
+    // numbers? how many? (DS89 A)
+    if ( d_internal_min_stack_asks_count(session,
+                                         _subj)  &&
+         (_comp == NULL)                         &&
          ( (_on == NULL) ||
            d_internal_min_stack_is_it(session,
                                       _on) ) )
@@ -2919,15 +3317,41 @@ d_internal_min_stack_answer(
         return d_internal_min_stack_how_many(_s);
     }
 
-    // what is on top? what is on the stack? (subj (wh what))
-    if ( d_desc_term_is(session,
-                        _subj,
-                        "wh")                 &&
-         (_subj->count == 2u)                 &&
+    // how big is the stack? what size is the stack? what is its length?
+    // (DS90 A)
+    if ( (_on == NULL)  &&
+         d_internal_min_stack_asks_size(session,
+                                        _subj,
+                                        _comp) )
+    {
+        return d_internal_min_stack_how_many(_s);
+    }
+
+    // what is the top? what is the top of the stack? (DS90 A)
+    if ( (_on == NULL)                       &&
+         d_internal_min_stack_is_top(session,
+                                     _subj)  &&
+         d_desc_term_is(session,
+                        _comp,
+                        "wh")                &&
+         (_comp->count == 2u)                &&
          d_internal_min_stack_symbol(session,
-                                     d_desc_term_item(_subj,
+                                     d_desc_term_item(_comp,
                                                       1),
-                                     "what")  &&
+                                     "what") )
+    {
+        return d_internal_min_stack_make(session,
+                                         "statement",
+                                         d_internal_min_stack_top(_s),
+                                         NULL,
+                                         NULL);
+    }
+
+    // what is on top? what is on the stack? what number is on top? which
+    // numbers are on the stack?
+    if ( d_internal_min_stack_asks_what(session,
+                                        _subj)  &&
+         (_comp == NULL)                        &&
          (_on != NULL) )
     {
         return d_internal_min_stack_is_top(session,
@@ -2943,7 +3367,7 @@ d_internal_min_stack_answer(
                    : NULL;
     }
 
-    // is 4 on the stack? is 4 on top? is 2 plus 2 on top?
+    // is 4 on the stack? is 4 in it? is 4 on top? is 2 plus 2 on top?
     if ( (_subj != NULL)            &&
          ( (_subj->kind == D_DESC_TERM_NUMBER) ||
            d_desc_calc_is(session,
@@ -3277,6 +3701,44 @@ d_internal_min_stack_relation(
 }
 
 /**
+ * @brief Is the stack empty? Is it not empty? "No, the stack is empty."
+ *        answers the second (L47 B). Is it non-empty? asks the second, and
+ *        "Yes, the stack is non-empty." answers it (DS90 A).
+ *
+ * @param[in,out] _s        the stack in words.
+ * @param[in]     _comp     the complement asked: (adj empty), or (adj empty
+ *                          non).
+ * @param[in]     _negated  nonzero for a question with "not".
+ * @return the statement.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_emptiness(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _comp,
+    int                        _negated
+)
+{
+    const int empty = (_s->count == 0u);
+    const int non   = (_comp->count == 3u);
+
+    return d_internal_min_stack_make(
+        _s->session,
+        "statement",
+        d_internal_min_stack_read(_s->session,
+                                  empty ? "(clause be (subj (np stack (det "
+                                          "the))) (comp (adj empty)))"
+                                  : non ? "(clause be (subj (np stack (det "
+                                          "the))) (comp (adj empty non)))"
+                                        : "(clause be (subj (np stack (det "
+                                          "the))) (comp (adj empty)) "
+                                          "(not))"),
+        d_internal_min_stack_read(_s->session,
+                                  (empty != (_negated != non)) ? "(yes)"
+                                                               : "(no)"),
+        NULL);
+}
+
+/**
  * @brief A question's clause answered: is the stack empty (or not); else, as
  *        d_internal_min_stack_answer answers it.
  *
@@ -3314,36 +3776,36 @@ d_internal_min_stack_question(
     const struct dj_desc_term* on = d_internal_min_stack_role(session,
                                                               _clause,
                                                               "on");
+    const struct dj_desc_term* in = d_internal_min_stack_role(session,
+                                                              _clause,
+                                                              "in");
     const struct dj_desc_term* comp = d_internal_min_stack_role(session,
                                                                 _clause,
                                                                 "comp");
     const int negated = (d_desc_term_part(session,
                                           _clause,
                                           "not") != NULL);
-    const int empty = (_s->count == 0u);
 
-    // is the stack empty? is it not empty? "No, the stack is empty."
-    // answers the second (L47 B)
+    // where it asks: on, or in the stack and nothing else; in anything else,
+    // or both, is refused below, as can-say (DS90 A)
+    const struct dj_desc_term* where = (on != NULL) ? on : in;
+    const int placed = !( (in != NULL) &&
+                          ( (on != NULL) ||
+                            !d_internal_min_stack_is_it(session,
+                                                        in) ) );
+
+    // is the stack empty? is it not empty? is it non-empty?
     if (d_internal_min_stack_asks_empty(session,
                                         subj,
                                         comp))
     {
-        answer = d_internal_min_stack_make(
-            session,
-            "statement",
-            d_internal_min_stack_read(session,
-                                      empty ? "(clause be (subj (np stack (det "
-                                              "the))) (comp (adj empty)))"
-                                            : "(clause be (subj (np stack (det "
-                                              "the))) (comp (adj empty)) "
-                                              "(not))"),
-            d_internal_min_stack_read(session,
-                                      (empty != negated) ? "(yes)" : "(no)"),
-            NULL);
+        answer = d_internal_min_stack_emptiness(_s,
+                                                comp,
+                                                negated);
     }
     // is the top greater than 5? between 1 and 9? (DS64 A)
-    else if ( !negated      &&
-              (on == NULL)  &&
+    else if ( !negated         &&
+              (where == NULL)  &&
               d_internal_min_stack_asks_relation(session,
                                                  subj,
                                                  comp) )
@@ -3355,12 +3817,14 @@ d_internal_min_stack_question(
                                              _reply);
     }
     // the rest asks nothing with "not": refused below, as can-say
-    else if (!negated)
+    else if ( !negated  &&
+              placed )
     {
         answer = d_internal_min_stack_answer(_s,
                                              _clause,
                                              subj,
-                                             on);
+                                             where,
+                                             comp);
     }
 
     if (answer == NULL)

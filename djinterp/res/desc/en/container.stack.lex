@@ -5,12 +5,13 @@
 # onto the stack, "on" and "to" read as "onto" (L59 B); pop one from or off
 # it; clear, describe and show it; what it holds; call or name it something.
 # Where the receiver asks back for what is left out ("push what?"), the frame
-# lets it be left out (obj?).
+# lets it be left out (obj?). An element is an item here (DS88 A).
 @domain container.stack
 
 noun stack
 noun number
 noun item
+noun element sense=item
 noun top
 verb push frame="obj? onto>onto on>onto to>onto"
 verb pop frame="obj? from>from off>off"
