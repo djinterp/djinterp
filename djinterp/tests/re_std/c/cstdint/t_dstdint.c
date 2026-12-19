@@ -48,7 +48,7 @@
 * path:      /tests/re_std/c/cstdint/t_dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 // std
 #include <limits.h>  // CHAR_BIT
@@ -96,35 +96,35 @@
 
 #ifndef T_DSTDINT_FREESTANDING
 
-static int fails  = 0;
-static int checks = 0;
+static int dj_internal_tests_fails  = 0;
+static int dj_internal_tests_checks = 0;
 
 #ifdef T_DSTDINT_DTEST
-    // t_suite
+    // dj_internal_tests_suite
     //   the suite the checks are recorded in, when built as one.
-    static struct dj_test_suite* t_suite = NULL;
+    static struct dj_test_suite* dj_internal_tests_suite = NULL;
 #endif  // T_DSTDINT_DTEST
 
 /*
-t_check
+d_internal_tests_check
   Counts one check, and reports it by `_what` if `_ok` is 0. Built as a
 suite, the check is the suite's, and the report says it.
 */
 static void
-t_check(
+d_internal_tests_check(
     const char* _what,
     int         _ok
 )
 {
-    ++checks;
+    ++dj_internal_tests_checks;
 
     if (!_ok)
     {
-        ++fails;
+        ++dj_internal_tests_fails;
     }
 
 #ifdef T_DSTDINT_DTEST
-    (void)d_test_suite_check_msg(t_suite,
+    (void)d_test_suite_check_msg(dj_internal_tests_suite,
                                  (_ok != 0),
                                  _what,
                                  _what,
@@ -141,12 +141,12 @@ t_check(
 }
 
 /*
-t_check_text
+d_internal_tests_check_text
   Counts one check, and reports it by `_what` if the text `_got` is not the
 text `_want`.
 */
 static void
-t_check_text(
+d_internal_tests_check_text(
     const char* _what,
     const char* _got,
     const char* _want
@@ -154,15 +154,15 @@ t_check_text(
 {
     const int ok = (strcmp(_got, _want) == 0);
 
-    ++checks;
+    ++dj_internal_tests_checks;
 
     if (!ok)
     {
-        ++fails;
+        ++dj_internal_tests_fails;
     }
 
 #ifdef T_DSTDINT_DTEST
-    (void)d_test_suite_check_msg(t_suite,
+    (void)d_test_suite_check_msg(dj_internal_tests_suite,
                                  (ok != 0),
                                  _what,
                                  _what,
@@ -172,7 +172,7 @@ t_check_text(
     // what a failed comparison read, beside it
     if (!ok)
     {
-        (void)d_test_suite_note(t_suite,
+        (void)d_test_suite_note(dj_internal_tests_suite,
                                 "%s: got \"%s\", want \"%s\"",
                                 _what,
                                 _got,
@@ -189,12 +189,12 @@ t_check_text(
 }
 
 /*
-t_digits
+dj_internal_tests_digits
   The limits of a family of one width, as its formats must print them: the
 signed minimum and maximum in decimal, and the unsigned maximum in decimal,
 octal and both cases of hexadecimal.
 */
-typedef struct t_digits
+typedef struct dj_internal_tests_digits
 {
     const char* smin;
     const char* smax;
@@ -202,18 +202,18 @@ typedef struct t_digits
     const char* omax;
     const char* xmax;
     const char* xmax_upper;
-} t_digits;
+} dj_internal_tests_digits;
 
 /*
-t_digits_for
+d_internal_tests_digits_for
   The digits for a family `_bits` wide, or NULL for a width with no entry.
 */
-static const t_digits*
-t_digits_for(
+static const dj_internal_tests_digits*
+d_internal_tests_digits_for(
     size_t _bits
 )
 {
-    static const t_digits digits_8 =
+    static const dj_internal_tests_digits digits_8 =
     {
         "-128",
         "127",
@@ -222,7 +222,7 @@ t_digits_for(
         "ff",
         "FF"
     };
-    static const t_digits digits_16 =
+    static const dj_internal_tests_digits digits_16 =
     {
         "-32768",
         "32767",
@@ -231,7 +231,7 @@ t_digits_for(
         "ffff",
         "FFFF"
     };
-    static const t_digits digits_32 =
+    static const dj_internal_tests_digits digits_32 =
     {
         "-2147483648",
         "2147483647",
@@ -240,7 +240,7 @@ t_digits_for(
         "ffffffff",
         "FFFFFFFF"
     };
-    static const t_digits digits_64 =
+    static const dj_internal_tests_digits digits_64 =
     {
         "-9223372036854775808",
         "9223372036854775807",
@@ -300,28 +300,36 @@ formats, and compares each result with the digits for the family's width.
 #define T_PRINTF(_sfx, _s, _u, _smin, _smax, _umax)                           \
     do                                                                        \
     {                                                                         \
-        const t_digits* digits = t_digits_for(sizeof(_s) * CHAR_BIT);         \
-        char            text[64];                                             \
+        const dj_internal_tests_digits* digits =                              \
+            d_internal_tests_digits_for(sizeof(_s) * CHAR_BIT);               \
+        char                            text[64];                             \
                                                                               \
-        t_check("PRI*" #_sfx ": digits for the width", digits != NULL);       \
+        d_internal_tests_check("PRI*" #_sfx ": digits for the width",         \
+                               digits != NULL);                               \
                                                                               \
         if (digits != NULL)                                                   \
         {                                                                     \
             T_SPRINTF(text, "%" PRId##_sfx, (_s)(_smin));                     \
-            t_check_text("PRId" #_sfx " " #_smin, text, digits->smin);        \
+            d_internal_tests_check_text("PRId" #_sfx " " #_smin, text,        \
+                                        digits->smin);                        \
             T_SPRINTF(text, "%" PRId##_sfx, (_s)(_smax));                     \
-            t_check_text("PRId" #_sfx " " #_smax, text, digits->smax);        \
+            d_internal_tests_check_text("PRId" #_sfx " " #_smax, text,        \
+                                        digits->smax);                        \
             T_SPRINTF(text, "%" PRIi##_sfx, (_s)(_smin));                     \
-            t_check_text("PRIi" #_sfx " " #_smin, text, digits->smin);        \
+            d_internal_tests_check_text("PRIi" #_sfx " " #_smin, text,        \
+                                        digits->smin);                        \
             T_SPRINTF(text, "%" PRIu##_sfx, (_u)(_umax));                     \
-            t_check_text("PRIu" #_sfx " " #_umax, text, digits->umax);        \
+            d_internal_tests_check_text("PRIu" #_sfx " " #_umax, text,        \
+                                        digits->umax);                        \
             T_SPRINTF(text, "%" PRIo##_sfx, (_u)(_umax));                     \
-            t_check_text("PRIo" #_sfx " " #_umax, text, digits->omax);        \
+            d_internal_tests_check_text("PRIo" #_sfx " " #_umax, text,        \
+                                        digits->omax);                        \
             T_SPRINTF(text, "%" PRIx##_sfx, (_u)(_umax));                     \
-            t_check_text("PRIx" #_sfx " " #_umax, text, digits->xmax);        \
+            d_internal_tests_check_text("PRIx" #_sfx " " #_umax, text,        \
+                                        digits->xmax);                        \
             T_SPRINTF(text, "%" PRIX##_sfx, (_u)(_umax));                     \
-            t_check_text("PRIX" #_sfx " " #_umax, text,                       \
-                         digits->xmax_upper);                                 \
+            d_internal_tests_check_text("PRIX" #_sfx " " #_umax, text,        \
+                                        digits->xmax_upper);                  \
         }                                                                     \
     } while (0)
 
@@ -334,27 +342,33 @@ the digits spell.
 #define T_SCANF(_sfx, _s, _u, _smin, _smax, _umax)                            \
     do                                                                        \
     {                                                                         \
-        const t_digits* digits = t_digits_for(sizeof(_s) * CHAR_BIT);         \
-        _s              value  = 0;                                           \
-        _u              uvalue = 0;                                           \
+        const dj_internal_tests_digits* digits =                              \
+            d_internal_tests_digits_for(sizeof(_s) * CHAR_BIT);               \
+        _s                              value  = 0;                           \
+        _u                              uvalue = 0;                           \
                                                                               \
         if (digits != NULL)                                                   \
         {                                                                     \
-            t_check("SCNd" #_sfx " " #_smin,                                  \
-                    (T_SSCANF(digits->smin, "%" SCNd##_sfx, &value) == 1) &&  \
-                    (value == (_s)(_smin)));                                  \
-            t_check("SCNi" #_sfx " " #_smax,                                  \
-                    (T_SSCANF(digits->smax, "%" SCNi##_sfx, &value) == 1) &&  \
-                    (value == (_s)(_smax)));                                  \
-            t_check("SCNu" #_sfx " " #_umax,                                  \
-                    (T_SSCANF(digits->umax, "%" SCNu##_sfx, &uvalue) == 1) && \
-                    (uvalue == (_u)(_umax)));                                 \
-            t_check("SCNo" #_sfx " " #_umax,                                  \
-                    (T_SSCANF(digits->omax, "%" SCNo##_sfx, &uvalue) == 1) && \
-                    (uvalue == (_u)(_umax)));                                 \
-            t_check("SCNx" #_sfx " " #_umax,                                  \
-                    (T_SSCANF(digits->xmax, "%" SCNx##_sfx, &uvalue) == 1) && \
-                    (uvalue == (_u)(_umax)));                                 \
+            d_internal_tests_check(                                           \
+                "SCNd" #_sfx " " #_smin,                                      \
+                (T_SSCANF(digits->smin, "%" SCNd##_sfx, &value) == 1) &&      \
+                (value == (_s)(_smin)));                                      \
+            d_internal_tests_check(                                           \
+                "SCNi" #_sfx " " #_smax,                                      \
+                (T_SSCANF(digits->smax, "%" SCNi##_sfx, &value) == 1) &&      \
+                (value == (_s)(_smax)));                                      \
+            d_internal_tests_check(                                           \
+                "SCNu" #_sfx " " #_umax,                                      \
+                (T_SSCANF(digits->umax, "%" SCNu##_sfx, &uvalue) == 1) &&     \
+                (uvalue == (_u)(_umax)));                                     \
+            d_internal_tests_check(                                           \
+                "SCNo" #_sfx " " #_umax,                                      \
+                (T_SSCANF(digits->omax, "%" SCNo##_sfx, &uvalue) == 1) &&     \
+                (uvalue == (_u)(_umax)));                                     \
+            d_internal_tests_check(                                           \
+                "SCNx" #_sfx " " #_umax,                                      \
+                (T_SSCANF(digits->xmax, "%" SCNx##_sfx, &uvalue) == 1) &&     \
+                (uvalue == (_u)(_umax)));                                     \
         }                                                                     \
     } while (0)
 
@@ -405,11 +419,11 @@ cannot read and the header rightly did not define, and there it is absent.
 #endif
 
 /*
-t_families
+dj_internal_tests_families
   The present families, named in a string the preprocessor builds from their
 limit macros.
 */
-static const char t_families[] =
+static const char dj_internal_tests_families[] =
 #ifdef INT8_MAX
     " int8"
 #endif
@@ -475,11 +489,11 @@ static const char t_families[] =
     "";
 
 /*
-t_exact
+d_internal_tests_exact
   The exact-width families.
 */
 static void
-t_exact(void)
+d_internal_tests_exact(void)
 {
 #ifdef INT8_MAX
     T_PRINTF(8, int8_t, uint8_t, INT8_MIN, INT8_MAX, UINT8_MAX);
@@ -509,11 +523,11 @@ t_exact(void)
 }
 
 /*
-t_least
+d_internal_tests_least
   The minimum-width families.
 */
 static void
-t_least(void)
+d_internal_tests_least(void)
 {
 #ifdef INT_LEAST8_MAX
     T_PRINTF(LEAST8, int_least8_t, uint_least8_t,
@@ -551,12 +565,12 @@ t_least(void)
 }
 
 /*
-t_pointer_and_max
+d_internal_tests_pointer_and_max
   The pointer-holding and greatest-width families, and a pointer's round trip
 through each pointer-holding type.
 */
 static void
-t_pointer_and_max(void)
+d_internal_tests_pointer_and_max(void)
 {
 #ifdef INTPTR_MAX
     int   object  = 0;
@@ -565,10 +579,10 @@ t_pointer_and_max(void)
     T_PRINTF(PTR, intptr_t, uintptr_t, INTPTR_MIN, INTPTR_MAX, UINTPTR_MAX);
     T_SCANF(PTR, intptr_t, uintptr_t, INTPTR_MIN, INTPTR_MAX, UINTPTR_MAX);
 
-    t_check("void* -> intptr_t -> void*",
-            (void*)(intptr_t)pointer == pointer);
-    t_check("void* -> uintptr_t -> void*",
-            (void*)(uintptr_t)pointer == pointer);
+    d_internal_tests_check("void* -> intptr_t -> void*",
+                           (void*)(intptr_t)pointer == pointer);
+    d_internal_tests_check("void* -> uintptr_t -> void*",
+                           (void*)(uintptr_t)pointer == pointer);
 #endif  // INTPTR_MAX
 
 #ifdef INTMAX_MAX
@@ -580,11 +594,11 @@ t_pointer_and_max(void)
 }
 
 /*
-t_fast
+d_internal_tests_fast
   The fastest minimum-width families, which only the platform declares.
 */
 static void
-t_fast(void)
+d_internal_tests_fast(void)
 {
 #ifdef INT_FAST8_MAX
     T_PRINTF(FAST8, int_fast8_t, uint_fast8_t,
@@ -648,55 +662,55 @@ main(
         return (rc > 0) ? D_TEST_SUITE_EXIT_PASSED : D_TEST_SUITE_EXIT_ERROR;
     }
 
-    t_suite = d_test_suite_new();
+    dj_internal_tests_suite = d_test_suite_new();
 
     // nowhere to record
-    if (!t_suite)
+    if (!dj_internal_tests_suite)
     {
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(t_suite,
+    d_test_suite_set_options(dj_internal_tests_suite,
                              &options);
-    (void)d_test_suite_module(t_suite,
+    (void)d_test_suite_module(dj_internal_tests_suite,
                               "dstdint");
-    (void)d_test_suite_describe(t_suite,
+    (void)d_test_suite_describe(dj_internal_tests_suite,
                                 "re_std/c/cstdint/dstdint.h: the formats of "
                                 "the fixed-width integers");
 #if (D_ENV_LANG_USING_CPP == 1)
-    (void)d_test_suite_note(t_suite,
+    (void)d_test_suite_note(dj_internal_tests_suite,
                             "language=C++ %ld",
                             (long)__cplusplus);
 #else
-    (void)d_test_suite_note(t_suite,
+    (void)d_test_suite_note(dj_internal_tests_suite,
                             "language=C %ld",
                             (long)D_ENV_LANG_C_STANDARD);
 #endif
-    (void)d_test_suite_note(t_suite,
+    (void)d_test_suite_note(dj_internal_tests_suite,
                             "iso_strict=%d\nbackend=%s\npresent=%s",
                             (int)(RE_STD_CFG_ISO_STRICT != 0),
                             RE_STD_STDINT_BACKEND_NAME,
-                            t_families);
+                            dj_internal_tests_families);
 
-    (void)d_test_suite_block(t_suite,
+    (void)d_test_suite_block(dj_internal_tests_suite,
                              "formats");
-    (void)d_test_suite_test(t_suite,
+    (void)d_test_suite_test(dj_internal_tests_suite,
                             "exact-width families");
-    t_exact();
-    (void)d_test_suite_test(t_suite,
+    d_internal_tests_exact();
+    (void)d_test_suite_test(dj_internal_tests_suite,
                             "least-width families");
-    t_least();
-    (void)d_test_suite_test(t_suite,
+    d_internal_tests_least();
+    (void)d_test_suite_test(dj_internal_tests_suite,
                             "intptr_t, uintptr_t and intmax_t");
-    t_pointer_and_max();
-    (void)d_test_suite_test(t_suite,
+    d_internal_tests_pointer_and_max();
+    (void)d_test_suite_test(dj_internal_tests_suite,
                             "fast families");
-    t_fast();
+    d_internal_tests_fast();
 
-    rc = d_test_suite_run(t_suite,
+    rc = d_test_suite_run(dj_internal_tests_suite,
                           NULL);
-    d_test_suite_free(t_suite);
-    t_suite = NULL;
+    d_test_suite_free(dj_internal_tests_suite);
+    dj_internal_tests_suite = NULL;
 
     return rc;
 }
@@ -717,16 +731,17 @@ main(void)
 #endif
 
     printf("%s backend\n", RE_STD_STDINT_BACKEND_NAME);
-    printf("  present:%s\n", t_families);
+    printf("  present:%s\n", dj_internal_tests_families);
 
-    t_exact();
-    t_least();
-    t_pointer_and_max();
-    t_fast();
+    d_internal_tests_exact();
+    d_internal_tests_least();
+    d_internal_tests_pointer_and_max();
+    d_internal_tests_fast();
 
-    printf("  %d checks, %d failed\n", checks, fails);
+    printf("  %d checks, %d failed\n", dj_internal_tests_checks,
+           dj_internal_tests_fails);
 
-    return (fails == 0) ? 0 : 1;
+    return (dj_internal_tests_fails == 0) ? 0 : 1;
 }
 
 #endif  // T_DSTDINT_DTEST
@@ -797,12 +812,16 @@ C++11, where they have no scanf formats.
                         uvalue, uvalue, uvalue, uvalue);                      \
     } while (0)
 
-void t_formats(void);
-
+// forward declarations
 /*
 t_formats
-  Every format of every present family, once.
+  Every format of every present family, once. It is not file-local: nothing
+here calls it, and the build only compiles it, so a static one would be
+unused (-Wunused-function, an error under -Werror).
 */
+void
+t_formats(void);
+
 void
 t_formats(void)
 {
