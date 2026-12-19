@@ -168,7 +168,7 @@ d_parse_op_set_init_heap(
  * opcode reading as a hole rather than as whatever the allocator returned.
  */
 static int
-d_parse_op_set_internal_grow(
+d_internal_grow(
     struct dj_parse_op_set* _set,
     uint32_t                _required
 )
@@ -202,7 +202,7 @@ d_parse_op_set_internal_grow(
  * @return -1.
  */
 static int
-d_parse_op_set_internal_grow(
+d_internal_grow(
     struct dj_parse_op_set* _set,
     uint32_t                _required
 )
@@ -274,8 +274,8 @@ d_parse_op_set_def(
     if (slot >= _set->capacity)
     {
         // a build without the registry's heap refuses here
-        if (d_parse_op_set_internal_grow(_set,
-                                         slot + 1u) != 0)
+        if (d_internal_grow(_set,
+                            slot + 1u) != 0)
         {
             return -1;
         }

@@ -154,7 +154,7 @@ d_tests_syntax_release(
  * @return true when it is, false otherwise.
  */
 static bool
-d_tests_syntax_spelled(
+d_internal_spelled(
     const struct dj_tests_syntax_run* _run,
     uint32_t                          _at,
     const char*                       _spelling
@@ -183,7 +183,7 @@ d_tests_syntax_spelled(
  * @return the count.
  */
 static int
-d_tests_syntax_params(
+d_internal_params(
     const struct dj_tests_syntax_run* _run,
     const struct dj_syntax_item*      _item
 )
@@ -216,7 +216,7 @@ d_tests_syntax_params(
  * @return true when the item matches it, false otherwise.
  */
 static bool
-d_tests_syntax_check(
+d_internal_check(
     const struct dj_tests_syntax_run*    _run,
     const struct dj_tests_syntax_expect* _expect
 )
@@ -239,18 +239,18 @@ d_tests_syntax_check(
     }
 
     // the item's kind, statement, name and parameters, as expected
-    if ( (item)                                                &&
-         (item->kind == _expect->kind)                         &&
-         (item->statement == _expect->statement)               &&
-         (d_tests_syntax_spelled(_run,
-                                 item->name,
-                                 _expect->name))               &&
+    if ( (item)                                            &&
+         (item->kind == _expect->kind)                     &&
+         (item->statement == _expect->statement)           &&
+         (d_internal_spelled(_run,
+                             item->name,
+                             _expect->name))               &&
          ( (_expect->params == D_TESTS_SYNTAX_ANY) ||
-           (d_tests_syntax_params(_run,
-                                  item) == _expect->params) )  &&
-         ((item->flags & _expect->set) == _expect->set)        &&
-         ((item->flags & _expect->clear) == 0u)                &&
-         (item->level == _expect->level)                       &&
+           (d_internal_params(_run,
+                              item) == _expect->params) )  &&
+         ((item->flags & _expect->set) == _expect->set)    &&
+         ((item->flags & _expect->clear) == 0u)            &&
+         (item->level == _expect->level)                   &&
          ( (!_expect->reaches) ||
            (item->last >= (uint32_t)d_tests_syntax_find(_run,
                                                         _expect->reaches,
@@ -274,8 +274,8 @@ d_tests_syntax_check(
                     (unsigned long)_expect->nth,
                     d_syntax_item_kind_name(item->kind),
                     d_syntax_statement_name(item->statement),
-                    d_tests_syntax_params(_run,
-                                          item),
+                    d_internal_params(_run,
+                                      item),
                     (unsigned)item->flags,
                     (unsigned)item->level);
     }
@@ -311,8 +311,8 @@ d_tests_syntax_text(
                           (i < _expected) ); ++i)
     {
         // one that fails fails the text
-        if (!d_tests_syntax_check(&run,
-                                  &_expect[i]))
+        if (!d_internal_check(&run,
+                              &_expect[i]))
         {
             ok = false;
         }

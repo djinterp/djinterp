@@ -145,7 +145,7 @@ d_parse_pool_init_heap(
  * the incoming ones; the entry table must hold one more entry.
  */
 static int
-d_parse_pool_internal_reserve(
+d_internal_reserve(
     struct dj_parse_pool* _pool,
     uint32_t              _length
 )
@@ -201,7 +201,7 @@ d_parse_pool_internal_reserve(
  *         than overrun the caller's storage.
  */
 static int
-d_parse_pool_internal_reserve(
+d_internal_reserve(
     struct dj_parse_pool* _pool,
     uint32_t              _length
 )
@@ -353,8 +353,8 @@ d_parse_pool_intern(
     }
 
     // room for the blob and its entry, grown where the pool has a heap
-    if (d_parse_pool_internal_reserve(_pool,
-                                      _length) != 0)
+    if (d_internal_reserve(_pool,
+                           _length) != 0)
     {
         return D_PARSE_POOL_NONE;
     }
@@ -405,7 +405,7 @@ d_parse_pool_intern_string(
  * @return the digest with the value folded in.
  */
 static uint64_t
-d_parse_pool_internal_fold(
+d_internal_fold(
     uint64_t _digest,
     uint64_t _value
 )
@@ -442,14 +442,14 @@ d_parse_pool_hash(
         const uint32_t    length = _pool->entries[index].length;
         const char* const data   = _pool->bytes + _pool->entries[index].offset;
 
-        digest = d_parse_pool_internal_fold(digest,
-                                            length);
+        digest = d_internal_fold(digest,
+                                 length);
 
         // then each byte of the blob
         for (uint32_t byte = 0u; byte < length; byte++)
         {
-            digest = d_parse_pool_internal_fold(digest,
-                                                (unsigned char)data[byte]);
+            digest = d_internal_fold(digest,
+                                     (unsigned char)data[byte]);
         }
     }
 

@@ -29,7 +29,7 @@
  * @return how many tokens it received.
  */
 static size_t
-d_tests_syntax_lex_kinds(
+d_internal_lex_kinds(
     const char*      _text,
     unsigned         _level,
     struct dj_token* _out
@@ -125,26 +125,26 @@ d_tests_syntax_lex_scope(void)
 {
     struct dj_token tokens[D_TESTS_SYNTAX_LEX_MOST] = {0};
 
-    size_t n = d_tests_syntax_lex_kinds("[[gnu::unused]] int a;",
-                                        D_LEX_C23,
-                                        tokens);
+    size_t n = d_internal_lex_kinds("[[gnu::unused]] int a;",
+                                    D_LEX_C23,
+                                    tokens);
     D_TEST_REQUIRE( (n == 10u)                         &&
                     (tokens[3].kind == D_TOKEN_SCOPE)  &&
                     (tokens[3].span.offset == 5u)      &&
                     (tokens[3].span.length == 2u)      &&
                     (tokens[4].kind == D_TOKEN_IDENTIFIER) );
 
-    n = d_tests_syntax_lex_kinds("[[gnu::unused]] int a;",
-                                 D_LEX_C17,
-                                 tokens);
+    n = d_internal_lex_kinds("[[gnu::unused]] int a;",
+                             D_LEX_C17,
+                             tokens);
     D_TEST_REQUIRE( (n == 11u)                         &&
                     (tokens[3].kind == D_TOKEN_COLON)  &&
                     (tokens[4].kind == D_TOKEN_COLON)  &&
                     (tokens[4].span.offset == 6u) );
 
-    n = d_tests_syntax_lex_kinds("a<::b",
-                                 D_LEX_C23,
-                                 tokens);
+    n = d_internal_lex_kinds("a<::b",
+                             D_LEX_C23,
+                             tokens);
     D_TEST_REQUIRE( (n == 4u)                                 &&
                     (tokens[1].kind == D_TOKEN_BRACKET_OPEN)  &&
                     (tokens[2].kind == D_TOKEN_COLON) );
@@ -166,9 +166,9 @@ d_tests_syntax_lex_splice(void)
 {
     struct dj_token tokens[D_TESTS_SYNTAX_LEX_MOST] = {0};
 
-    size_t n = d_tests_syntax_lex_kinds("int a;\n  \\\n/* c */ int b;",
-                                        0u,
-                                        tokens);
+    size_t n = d_internal_lex_kinds("int a;\n  \\\n/* c */ int b;",
+                                    0u,
+                                    tokens);
     D_TEST_REQUIRE( (n == 7u)                                         &&
                     (tokens[3].kind == D_TOKEN_COMMENT)               &&
                     (tokens[3].span.offset == 9u)                     &&
@@ -179,9 +179,9 @@ d_tests_syntax_lex_splice(void)
                     (tokens[4].span.offset == 19u)                    &&
                     ((tokens[4].flags & D_TOKEN_FLAG_SPLICED) == 0u) );
 
-    n = d_tests_syntax_lex_kinds("/* x \\\ny */ /* z */ \\\n// w\n",
-                                 0u,
-                                 tokens);
+    n = d_internal_lex_kinds("/* x \\\ny */ /* z */ \\\n// w\n",
+                             0u,
+                             tokens);
     D_TEST_REQUIRE( (n == 3u)                                         &&
                     ((tokens[0].flags & D_TOKEN_FLAG_SPLICED) != 0u)  &&
                     ((tokens[1].flags & D_TOKEN_FLAG_SPLICED) == 0u)  &&

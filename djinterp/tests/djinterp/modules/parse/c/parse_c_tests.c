@@ -81,7 +81,7 @@ struct dj_tests_parse_c_toy
  * @param[in,out] _ctx      the count, an int.
  */
 static void
-d_tests_parse_c_op_count(
+d_internal_c_op_count(
     struct dj_parse_machine* _machine,
     void*                    _ctx
 )
@@ -100,7 +100,7 @@ d_tests_parse_c_op_count(
  * @param[in,out] _ctx      unused.
  */
 static void
-d_tests_parse_c_op_stop(
+d_internal_c_op_stop(
     struct dj_parse_machine* _machine,
     void*                    _ctx
 )
@@ -121,7 +121,7 @@ d_tests_parse_c_op_stop(
  * @param[in,out] _ctx      unused.
  */
 static void
-d_tests_parse_c_op_nop(
+d_internal_c_op_nop(
     struct dj_parse_machine* _machine,
     void*                    _ctx
 )
@@ -142,7 +142,7 @@ d_tests_parse_c_op_nop(
  * The jump is emitted with a placeholder and patched once its target is known.
  */
 static bool
-d_tests_parse_c_toy_build(
+d_internal_c_toy_build(
     struct dj_tests_parse_c_toy* _toy
 )
 {
@@ -169,7 +169,7 @@ d_tests_parse_c_toy_build(
         if (d_parse_op_set_def(&_toy->ops,
                                code,
                                TOY_NAMES[code],
-                               d_tests_parse_c_op_nop,
+                               d_internal_c_op_nop,
                                NULL) != 0)
         {
             return false;
@@ -209,7 +209,7 @@ d_tests_parse_c_toy_build(
 }
 
 /*
-d_tests_parse_c_diagnostics_tally
+d_internal_c_diagnostics_tally
   What a sink over caller storage counts.
   Tests the following:
   - a warning alone is not a failure
@@ -217,7 +217,7 @@ d_tests_parse_c_diagnostics_tally
   - release is safe on caller storage
 */
 static bool
-d_tests_parse_c_diagnostics_tally(void)
+d_internal_c_diagnostics_tally(void)
 {
     struct dj_parse_diagnostic items[4]  = { 0 };
     char                       text[128] = { 0 };
@@ -258,7 +258,7 @@ d_tests_parse_c_diagnostics_tally(void)
 }
 
 /*
-d_tests_parse_c_diagnostics_identity
+d_internal_c_diagnostics_identity
   A diagnostic is identified by its domain and its code together.
   Tests the following:
   - the pair finds a stored condition, and says where it is
@@ -266,7 +266,7 @@ d_tests_parse_c_diagnostics_identity
   - message text comes back out of the arena by offset
 */
 static bool
-d_tests_parse_c_diagnostics_identity(void)
+d_internal_c_diagnostics_identity(void)
 {
     struct dj_parse_diagnostic items[4]  = { 0 };
     char                       text[128] = { 0 };
@@ -307,7 +307,7 @@ d_tests_parse_c_diagnostics_identity(void)
 }
 
 /*
-d_tests_parse_c_machine_dispatch
+d_internal_c_machine_dispatch
   The substrate, driven from C.
   Tests the following:
   - a C function and a context pointer are the whole of a C operator
@@ -315,7 +315,7 @@ d_tests_parse_c_machine_dispatch
   - the run halts successfully where an operator halts it
 */
 static bool
-d_tests_parse_c_machine_dispatch(void)
+d_internal_c_machine_dispatch(void)
 {
     struct dj_parse_op      table[2]  = { 0 };
     struct dj_parse_op_set  ops       = { 0 };
@@ -334,12 +334,12 @@ d_tests_parse_c_machine_dispatch(void)
     if ( (d_parse_op_set_def(&ops,
                              0,
                              "COUNT",
-                             d_tests_parse_c_op_count,
+                             d_internal_c_op_count,
                              &count) != 0)          ||
          (d_parse_op_set_def(&ops,
                              1,
                              "STOP",
-                             d_tests_parse_c_op_stop,
+                             d_internal_c_op_stop,
                              NULL) != 0)            )
     {
         return false;
@@ -363,7 +363,7 @@ d_tests_parse_c_machine_dispatch(void)
 }
 
 /*
-d_tests_parse_c_machine_faults
+d_internal_c_machine_faults
   What stops a run that cannot go on.
   Tests the following:
   - an opcode with no operator halts the run and is reported, never a silent
@@ -371,7 +371,7 @@ d_tests_parse_c_machine_faults
   - the step budget stops a program that never halts, and that is reported
 */
 static bool
-d_tests_parse_c_machine_faults(void)
+d_internal_c_machine_faults(void)
 {
     struct dj_parse_op         table[2]  = { 0 };
     struct dj_parse_op_set     ops       = { 0 };
@@ -397,7 +397,7 @@ d_tests_parse_c_machine_faults(void)
     if ( (d_parse_op_set_def(&ops,
                              0,
                              "COUNT",
-                             d_tests_parse_c_op_count,
+                             d_internal_c_op_count,
                              &count) != 0)  ||
          (d_parse_op_set_dispatch(&machine,
                                   &ops,
@@ -430,7 +430,7 @@ d_tests_parse_c_machine_faults(void)
 }
 
 /*
-d_tests_parse_c_program_verify
+d_internal_c_program_verify
   The instruction stream, built and checked from C.
   Tests the following:
   - a forward branch is emitted with a placeholder and patched later
@@ -438,12 +438,12 @@ d_tests_parse_c_program_verify
   - it marks the branch's landing site, and no other instruction
 */
 static bool
-d_tests_parse_c_program_verify(void)
+d_internal_c_program_verify(void)
 {
     struct dj_tests_parse_c_toy toy = { 0 };
 
     // the toy built, and its program verified
-    if ( (!d_tests_parse_c_toy_build(&toy))                              ||
+    if ( (!d_internal_c_toy_build(&toy))                              ||
          (d_parse_program_verify(&toy.program,
                                  &toy.ops,
                                  TOY_SHAPES,
@@ -462,20 +462,20 @@ d_tests_parse_c_program_verify(void)
 }
 
 /*
-d_tests_parse_c_program_identity
+d_internal_c_program_identity
   What makes two operands, and two programs, the same.
   Tests the following:
   - interning is canonical: another spelling of a class is the same entry
   - the digest is stable across verification, which only sets annotations
 */
 static bool
-d_tests_parse_c_program_identity(void)
+d_internal_c_program_identity(void)
 {
     struct dj_tests_parse_c_toy toy     = { 0 };
     struct dj_parse_charset     spelled = { 0 };
 
     // the toy built, and the class interned
-    if ( (!d_tests_parse_c_toy_build(&toy))          ||
+    if ( (!d_internal_c_toy_build(&toy))             ||
          (d_parse_charset_parse(&spelled,
                                 "0123456789") != 0)  ||
          (d_parse_program_intern_charset(&toy.program,
@@ -496,20 +496,20 @@ d_tests_parse_c_program_identity(void)
 
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
 /*
-d_tests_parse_c_program_measure
+d_internal_c_program_measure
   The transport format, measured.
   Tests the following:
   - a write with no buffer at all reports how many bytes a write needs
   - a write into a buffer of that size writes exactly that many
 */
 static bool
-d_tests_parse_c_program_measure(void)
+d_internal_c_program_measure(void)
 {
     struct dj_tests_parse_c_toy toy         = { 0 };
     unsigned char               buffer[512] = { 0 };
 
     // the toy built
-    if (!d_tests_parse_c_toy_build(&toy))
+    if (!d_internal_c_toy_build(&toy))
     {
         return false;
     }
@@ -531,15 +531,15 @@ d_tests_parse_c_program_measure(void)
 // machine that reports into it, and the machine before the program it runs.
 const struct dj_tests_section d_tests_parse_c[] =
 {
-    { "parse_c_diagnostics_tally",    d_tests_parse_c_diagnostics_tally    },
-    { "parse_c_diagnostics_identity", d_tests_parse_c_diagnostics_identity },
-    { "parse_c_machine_dispatch",     d_tests_parse_c_machine_dispatch     },
-    { "parse_c_machine_faults",       d_tests_parse_c_machine_faults       },
-    { "parse_c_program_verify",       d_tests_parse_c_program_verify       },
+    { "parse_c_diagnostics_tally",    d_internal_c_diagnostics_tally    },
+    { "parse_c_diagnostics_identity", d_internal_c_diagnostics_identity },
+    { "parse_c_machine_dispatch",     d_internal_c_machine_dispatch     },
+    { "parse_c_machine_faults",       d_internal_c_machine_faults       },
+    { "parse_c_program_verify",       d_internal_c_program_verify       },
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
-    { "parse_c_program_measure",      d_tests_parse_c_program_measure      },
+    { "parse_c_program_measure",      d_internal_c_program_measure      },
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
-    { "parse_c_program_identity",     d_tests_parse_c_program_identity     }
+    { "parse_c_program_identity",     d_internal_c_program_identity     }
 };
 
 // d_tests_parse_c_count

@@ -29,7 +29,7 @@
 
 
 //==============================================================================
-// 1.  THE SCHEMA
+// 1.  THE dj_internal_schema
 //==============================================================================
 
 // D_INTERNAL_PARSE_SETTINGS_BINDINGS
@@ -56,9 +56,9 @@ static const struct dj_option_env_name dj_internal_expr_orders[] =
     { "structure_first", (int64_t)D_PARSE_EXPR_ORDER_STRUCTURE_FIRST }
 };
 
-// SCHEMA
+// dj_internal_schema
 //   constant: the rows, in enum dj_parse_setting's order.
-static const struct dj_option_env_var SCHEMA[D_PARSE_SETTINGS] =
+static const struct dj_option_env_var dj_internal_schema[D_PARSE_SETTINGS] =
 {
     D_OPTION_ENV_INT_RANGE_KNOB_NAMED("expr_max_depth",
                                       D_CFG_PARSE_EXPR_MAX_DEPTH,
@@ -136,8 +136,8 @@ d_internal_parse_base(void)
 {
     const struct dj_option_result r =
         d_option_env_find(&dj_internal_parse_djin.frame,
-                          SCHEMA[0].name,
-                          strlen(SCHEMA[0].name));
+                          dj_internal_schema[0].name,
+                          strlen(dj_internal_schema[0].name));
 
     return (r.is_ok) ? r.payload.value : D_OPTION_ENV_NONE;
 }
@@ -174,7 +174,7 @@ d_internal_parse_make(void)
     if (r.is_ok)
     {
         r = d_option_env_declare_all(&d->frame,
-                                     SCHEMA,
+                                     dj_internal_schema,
                                      (uint32_t)D_PARSE_SETTINGS);
     }
 

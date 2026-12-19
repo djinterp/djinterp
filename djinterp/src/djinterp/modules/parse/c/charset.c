@@ -492,7 +492,7 @@ d_parse_charset_parse(
  *         it.
  */
 static size_t
-d_parse_charset_internal_escape(
+d_internal_escape(
     unsigned char _value,
     char*         _out,
     size_t        _size
@@ -609,9 +609,9 @@ d_internal_charset_put_value(
 {
     char piece[16] = {0};
 
-    (void)d_parse_charset_internal_escape((unsigned char)_value,
-                                          piece,
-                                          sizeof(piece));
+    (void)d_internal_escape((unsigned char)_value,
+                            piece,
+                            sizeof(piece));
     d_internal_charset_put(_w,
                            piece);
 

@@ -48,7 +48,7 @@ struct dj_tests_expr_named_source
  * @return what the inner source returns.
  */
 static int
-d_tests_expr_named_next(
+d_internal_named_next(
     void*                       _ctx,
     uint8_t                     _position,
     uint32_t                    _mode,
@@ -82,7 +82,7 @@ d_tests_expr_named_next(
  * @return true when every definition held, false otherwise.
  */
 static bool
-d_tests_expr_scan_signature(
+d_internal_scan_signature(
     struct dj_parse_expr_signature* _s,
     struct dj_parse_expr_mixfix*    _group
 )
@@ -181,7 +181,7 @@ d_tests_expr_scan_signature(
  * @return true when every token held, false otherwise.
  */
 static bool
-d_tests_expr_scan_holds(
+d_internal_scan_holds(
     struct dj_parse_expr_source*        _source,
     const struct dj_tests_expr_scanned* _want,
     size_t                              _count,
@@ -222,7 +222,7 @@ d_tests_expr_scan_holds(
  * @return true when every token held, false otherwise.
  */
 static bool
-d_tests_expr_scan_tokens(void)
+d_internal_scan_tokens(void)
 {
     static const char TEXT[] =
         "a<=b and android 1.5e3 2e (x, 'q\\'s') -\n getline \"open #";
@@ -266,8 +266,8 @@ d_tests_expr_scan_tokens(void)
     config.stray_class   = C_QUOTE;
     config.words         = MORE;
     config.word_count    = 3u;
-    bool ok = ( (d_tests_expr_scan_signature(&s,
-                                             &group)) &&
+    bool ok = ( (d_internal_scan_signature(&s,
+                                           &group)) &&
                 (d_parse_expr_scan(&source,
                                    &scanner,
                                    &s,
@@ -275,11 +275,11 @@ d_tests_expr_scan_tokens(void)
                                    TEXT,
                                    sizeof(TEXT) - 1u)) );
     ok = ( (ok) &&
-           (d_tests_expr_scan_holds(&source,
-                                    WANT,
-                                    sizeof(WANT) / sizeof(WANT[0]),
-                                    "a token as the scanner must read it",
-                                    __LINE__)) );
+           (d_internal_scan_holds(&source,
+                                  WANT,
+                                  sizeof(WANT) / sizeof(WANT[0]),
+                                  "a token as the scanner must read it",
+                                  __LINE__)) );
 
     // a caller's longer spelling before the signature's shorter one, and a
     // point no digit follows
@@ -293,11 +293,11 @@ d_tests_expr_scan_tokens(void)
                              "a scan of a second text",
                              __LINE__);
     ok = ( (ok) &&
-           (d_tests_expr_scan_holds(&source,
-                                    SHORT,
-                                    sizeof(SHORT) / sizeof(SHORT[0]),
-                                    "a token of the second text",
-                                    __LINE__)) );
+           (d_internal_scan_holds(&source,
+                                  SHORT,
+                                  sizeof(SHORT) / sizeof(SHORT[0]),
+                                  "a token of the second text",
+                                  __LINE__)) );
 
     // with no class for a stray, a stray fails the source
     config.stray_class = 0u;
@@ -362,7 +362,7 @@ d_tests_expr_scan(void)
     };
     struct dj_parse_expr_signature   s      = {0};
     struct dj_parse_expr_scan_config config = {0};
-    const bool                       tokens = d_tests_expr_scan_tokens();
+    const bool                       tokens = d_internal_scan_tokens();
     bool                             ok     = d_tests_expr_dawk(&s);
 
     memset(&config,
@@ -393,7 +393,7 @@ d_tests_expr_scan(void)
                                (uint32_t)sizeof(run.text));
         d_parse_expr_term_init_heap(&run.term);
         named.text  = text;
-        source.next = d_tests_expr_named_next;
+        source.next = d_internal_named_next;
         source.ctx  = &named;
 
         run.options.text        = text;
@@ -453,7 +453,7 @@ d_tests_expr_scan(void)
  * @return the parse's status.
  */
 static int
-d_tests_expr_waits(
+d_internal_waits(
     const struct dj_parse_expr_signature* _s,
     const char*                           _text,
     uint8_t                               _flags,
@@ -561,18 +561,18 @@ d_tests_expr_incomplete(void)
     uint32_t                       waiting = 0u;
     uint32_t                       other   = 0u;
 
-    bool ok = d_tests_expr_scan_signature(&s,
-                                          &group);
+    bool ok = d_internal_scan_signature(&s,
+                                        &group);
 
     // each text that waits for more
     for (size_t i = 0u; i < sizeof(WAIT) / sizeof(WAIT[0]); ++i)
     {
         const bool held =
-            ( (d_tests_expr_waits(&s,
-                                  WAIT[i],
-                                  0u,
-                                  &waiting,
-                                  &other) ==
+            ( (d_internal_waits(&s,
+                                WAIT[i],
+                                0u,
+                                &waiting,
+                                &other) ==
                D_PARSE_EXPR_ERROR)  &&
               (waiting > 0u)        &&
               (other == 0u) );
@@ -587,11 +587,11 @@ d_tests_expr_incomplete(void)
     for (size_t i = 0u; i < sizeof(NOT) / sizeof(NOT[0]); ++i)
     {
         const bool held =
-            ( (d_tests_expr_waits(&s,
-                                  NOT[i],
-                                  0u,
-                                  &waiting,
-                                  &other) ==
+            ( (d_internal_waits(&s,
+                                NOT[i],
+                                0u,
+                                &waiting,
+                                &other) ==
                D_PARSE_EXPR_ERROR)  &&
               (waiting == 0u)       &&
               (other > 0u) );
@@ -609,11 +609,11 @@ d_tests_expr_incomplete(void)
                WHOLE,
                i);
         text[i] = '\0';
-        const int status = d_tests_expr_waits(&s,
-                                              text,
-                                              0u,
-                                              &waiting,
-                                              &other);
+        const int status = d_internal_waits(&s,
+                                            text,
+                                            0u,
+                                            &waiting,
+                                            &other);
         ok      = d_tests_expr_expect(( (ok) &&
                                         ( ( (status == D_PARSE_EXPR_OK) &&
                                             (waiting == 0u) ) ||
@@ -625,22 +625,22 @@ d_tests_expr_incomplete(void)
     }
 
     ok = d_tests_expr_expect(( (ok) &&
-                               (d_tests_expr_waits(&s,
-                                                   WHOLE,
-                                                   0u,
-                                                   &waiting,
-                                                   &other) ==
+                               (d_internal_waits(&s,
+                                                 WHOLE,
+                                                 0u,
+                                                 &waiting,
+                                                 &other) ==
                                 D_PARSE_EXPR_OK) ),
                              "the whole text is read",
                              __LINE__);
 
     // a stray, then a bracket the end leaves open: one of each
     ok = d_tests_expr_expect(( (ok)                  &&
-                               (d_tests_expr_waits(&s,
-                                                   "a < # (b",
-                                                   0u,
-                                                   &waiting,
-                                                   &other) ==
+                               (d_internal_waits(&s,
+                                                 "a < # (b",
+                                                 0u,
+                                                 &waiting,
+                                                 &other) ==
                                 D_PARSE_EXPR_ERROR)  &&
                                (waiting == 1u)       &&
                                (other == 1u) ),
@@ -649,13 +649,13 @@ d_tests_expr_incomplete(void)
 
     // a stopping token inside an open bracket: unclosed, and not waiting
     ok = d_tests_expr_expect(
-             ( (ok)                                                &&
-               (d_tests_expr_waits(&s,
-                                   "(a < b #",
-                                   D_PARSE_EXPR_OPTION_STOP,
-                                   &waiting,
-                                   &other) == D_PARSE_EXPR_ERROR)  &&
-               (waiting == 0u)                                     &&
+             ( (ok)                                              &&
+               (d_internal_waits(&s,
+                                 "(a < b #",
+                                 D_PARSE_EXPR_OPTION_STOP,
+                                 &waiting,
+                                 &other) == D_PARSE_EXPR_ERROR)  &&
+               (waiting == 0u)                                   &&
                (other > 0u) ),
              "a bracket a stopping token leaves open",
              __LINE__);

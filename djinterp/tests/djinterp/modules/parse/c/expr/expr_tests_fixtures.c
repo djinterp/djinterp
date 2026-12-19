@@ -151,7 +151,7 @@ d_tests_expr_atom_value(
  * @return the spelling's length, or 0 where none begins there.
  */
 static size_t
-d_tests_expr_lex_symbol(
+d_internal_lex_symbol(
     const char*                          _t,
     size_t                               _i,
     size_t                               _n,
@@ -194,7 +194,7 @@ d_tests_expr_lex_symbol(
  * @return its length, 0 for a byte nothing begins with.
  */
 static size_t
-d_tests_expr_lex_one(
+d_internal_lex_one(
     const char*                 _t,
     size_t                      _i,
     size_t                      _n,
@@ -270,25 +270,25 @@ d_tests_expr_lex_one(
         // dawk's symbols first, where the lexer reads dawk
         if ((_lexer & D_TESTS_EXPR_LEX_DAWK) != 0u)
         {
-            j = _i + d_tests_expr_lex_symbol(_t,
-                                             _i,
-                                             _n,
-                                             DAWK_SYMBOLS,
-                                             sizeof(DAWK_SYMBOLS) /
-                                             sizeof(DAWK_SYMBOLS[0]),
-                                             _k);
+            j = _i + d_internal_lex_symbol(_t,
+                                           _i,
+                                           _n,
+                                           DAWK_SYMBOLS,
+                                           sizeof(DAWK_SYMBOLS) /
+                                           sizeof(DAWK_SYMBOLS[0]),
+                                           _k);
         }
 
         // then the common ones
         if (j == _i)
         {
-            j = _i + d_tests_expr_lex_symbol(_t,
-                                             _i,
-                                             _n,
-                                             SYMBOLS,
-                                             sizeof(SYMBOLS) /
-                                             sizeof(SYMBOLS[0]),
-                                             _k);
+            j = _i + d_internal_lex_symbol(_t,
+                                           _i,
+                                           _n,
+                                           SYMBOLS,
+                                           sizeof(SYMBOLS) /
+                                           sizeof(SYMBOLS[0]),
+                                           _k);
         }
     }
 
@@ -342,11 +342,11 @@ d_tests_expr_lex(
         k.offset = (uint32_t)i;
         k.flags  = (space) ? D_PARSE_EXPR_TOKEN_SPACE_BEFORE : 0u;
 
-        const size_t length = d_tests_expr_lex_one(_text,
-                                                   i,
-                                                   n,
-                                                   _lexer,
-                                                   &k);
+        const size_t length = d_internal_lex_one(_text,
+                                                 i,
+                                                 n,
+                                                 _lexer,
+                                                 &k);
 
         // a character no table knows is a fault of the test
         if (length == 0u)
@@ -370,7 +370,7 @@ d_tests_expr_lex(
  * @param[in]     _s  the text, terminated.
  */
 static void
-d_tests_expr_put(
+d_internal_put(
     struct dj_tests_expr_text* _b,
     const char*                _s
 )
@@ -403,7 +403,7 @@ d_tests_expr_put(
  * @return D_PARSE_EXPR_WALK_CONTINUE.
  */
 static int
-d_tests_expr_sexpr_enter(
+d_internal_sexpr_enter(
     void*                            _ctx,
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node,
@@ -417,30 +417,30 @@ d_tests_expr_sexpr_enter(
     if ( (_parent != D_PARSE_EXPR_NO_NODE) &&
          (_term->args[_term->nodes[_parent].first] != _node) )
     {
-        d_tests_expr_put(b,
-                         ", ");
+        d_internal_put(b,
+                       ", ");
     }
 
     // a leaf as its atom's name, an application as its operator's
     if (node->kind == D_PARSE_EXPR_NODE_LEAF)
     {
-        d_tests_expr_put(b,
-                         (node->first < ATOM_COUNT)
-                         ? ATOM_NAMES[node->first]
-                         : "#");
+        d_internal_put(b,
+                       (node->first < ATOM_COUNT)
+                       ? ATOM_NAMES[node->first]
+                       : "#");
     }
     else if (node->kind == D_PARSE_EXPR_NODE_HOLE)
     {
-        d_tests_expr_put(b,
-                         "_");
+        d_internal_put(b,
+                       "_");
     }
     else
     {
-        d_tests_expr_put(b,
-                         (node->op < O_COUNT) ? OP_NAMES[node->op] : "?");
-        d_tests_expr_put(b,
-                         ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
-                         ? "*(" : "(");
+        d_internal_put(b,
+                       (node->op < O_COUNT) ? OP_NAMES[node->op] : "?");
+        d_internal_put(b,
+                       ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
+                       ? "*(" : "(");
     }
 
     return D_PARSE_EXPR_WALK_CONTINUE;
@@ -456,7 +456,7 @@ d_tests_expr_sexpr_enter(
  * @return D_PARSE_EXPR_WALK_CONTINUE.
  */
 static int
-d_tests_expr_sexpr_leave(
+d_internal_sexpr_leave(
     void*                            _ctx,
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node,
@@ -468,8 +468,8 @@ d_tests_expr_sexpr_leave(
     // an application's list closes
     if (_term->nodes[_node].kind == D_PARSE_EXPR_NODE_APPLY)
     {
-        d_tests_expr_put((struct dj_tests_expr_text*)_ctx,
-                         ")");
+        d_internal_put((struct dj_tests_expr_text*)_ctx,
+                       ")");
     }
 
     return D_PARSE_EXPR_WALK_CONTINUE;
@@ -477,8 +477,8 @@ d_tests_expr_sexpr_leave(
 
 /*
 d_tests_expr_sexpr
-  d_parse_expr_walk drives it: d_tests_expr_sexpr_enter writes each node, with a
-comma before each sibling after the first, and d_tests_expr_sexpr_leave closes
+  d_parse_expr_walk drives it: d_internal_sexpr_enter writes each node, with a
+comma before each sibling after the first, and d_internal_sexpr_leave closes
 each application.
 */
 const char*
@@ -499,8 +499,8 @@ d_tests_expr_sexpr(
 
     (void)d_parse_expr_walk(_term,
                             _root,
-                            d_tests_expr_sexpr_enter,
-                            d_tests_expr_sexpr_leave,
+                            d_internal_sexpr_enter,
+                            d_internal_sexpr_leave,
                             _b);
 
     return _b->out;
@@ -616,7 +616,7 @@ d_tests_expr_list_of(
  * @return true where juxtaposition may join them, false otherwise.
  */
 static bool
-d_tests_expr_two_numbers(
+d_internal_two_numbers(
     void*                             _ctx,
     const struct dj_parse_expr_term*  _term,
     uint32_t                          _left,
@@ -638,7 +638,7 @@ d_tests_expr_two_numbers(
  * @return true when every definition held, false otherwise.
  */
 static bool
-d_tests_expr_math_ops(
+d_internal_math_ops(
     struct dj_parse_expr_signature* _s
 )
 {
@@ -886,7 +886,7 @@ d_tests_expr_math(
 
     d_parse_expr_signature_init_heap(_s);
 
-    return ( (d_tests_expr_math_ops(_s))                            &&
+    return ( (d_internal_math_ops(_s))                              &&
              (d_parse_expr_define_mixfix(_s,
                                          O_GROUP,
                                          0,
@@ -959,7 +959,7 @@ d_tests_expr_math(
              ( (!_implied) ||
                (d_parse_expr_juxtapose(_s,
                                        O_MUL,
-                                       d_tests_expr_two_numbers,
+                                       d_internal_two_numbers,
                                        NULL)) )                     &&
              (d_parse_expr_signature_seal(_s,
                                           NULL)) );
@@ -977,7 +977,7 @@ d_tests_expr_math(
  * @return 1 with the node, or -1 on a failure it reported.
  */
 static int
-d_tests_expr_command(
+d_internal_command(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -1058,7 +1058,7 @@ d_tests_expr_cli(
     cmd.cls      = C_NAME;
     cmd.position = D_PARSE_EXPR_OPERAND;
     cmd.kind     = D_PARSE_EXPR_ROLE_CUSTOM;
-    cmd.custom   = d_tests_expr_command;
+    cmd.custom   = d_internal_command;
 
     d_parse_expr_signature_init_heap(_s);
 
@@ -1177,7 +1177,7 @@ d_tests_expr_cli(
  * @return true when every definition held, false otherwise.
  */
 static bool
-d_tests_expr_awk_mixfix(
+d_internal_awk_mixfix(
     struct dj_parse_expr_signature* _s
 )
 {
@@ -1329,7 +1329,7 @@ d_tests_expr_awk(
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      0u,
                                      "++"))                          &&
-             (d_tests_expr_awk_mixfix(_s))                           &&
+             (d_internal_awk_mixfix(_s))                             &&
              (d_parse_expr_define_role(_s,
                                        &gt))                         &&
              (d_parse_expr_define_token(_s,
@@ -1369,7 +1369,7 @@ d_tests_expr_awk(
  * @return true when it can, false otherwise.
  */
 static bool
-d_tests_expr_lvalue(
+d_internal_lvalue(
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node
 )
@@ -1404,7 +1404,7 @@ d_tests_expr_lvalue(
  * of 11-05, point 1: `1 ++i`).
  */
 static int
-d_tests_expr_dawk_step(
+d_internal_dawk_step(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -1417,8 +1417,8 @@ d_tests_expr_dawk_step(
     (void)_ctx;
 
     // only an lvalue can be stepped
-    if (!d_tests_expr_lvalue(term,
-                             _left))
+    if (!d_internal_lvalue(term,
+                           _left))
     {
         return 0;
     }
@@ -1446,7 +1446,7 @@ d_tests_expr_dawk_step(
  * @return the name's leaf, or D_PARSE_EXPR_NO_NODE where none follows.
  */
 static uint32_t
-d_tests_expr_dawk_target(
+d_internal_dawk_target(
     struct dj_parse_expr_parser* _parser,
     uint32_t*                    _end
 )
@@ -1492,7 +1492,7 @@ d_tests_expr_dawk_target(
  * As the review of 11-05 asks in its points 3 and 4.
  */
 static int
-d_tests_expr_dawk_pipe(
+d_internal_dawk_pipe(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -1524,8 +1524,8 @@ d_tests_expr_dawk_pipe(
                             &next);
 
     uint32_t       end    = next.offset + next.length;
-    const uint32_t target = d_tests_expr_dawk_target(_parser,
-                                                     &end);
+    const uint32_t target = d_internal_dawk_target(_parser,
+                                                   &end);
     const uint32_t start  = term->nodes[_left].offset;
 
     kids[count++] = _left;
@@ -1561,7 +1561,7 @@ d_tests_expr_dawk_pipe(
  * `gt(getfile(f), 0)`.
  */
 static int
-d_tests_expr_dawk_getline(
+d_internal_dawk_getline(
     void*                             _ctx,
     struct dj_parse_expr_parser*      _parser,
     const struct dj_parse_expr_token* _token,
@@ -1578,8 +1578,8 @@ d_tests_expr_dawk_getline(
     (void)_ctx;
     (void)_left;
 
-    kids[0] = d_tests_expr_dawk_target(_parser,
-                                       &end);
+    kids[0] = d_internal_dawk_target(_parser,
+                                     &end);
     uint32_t count = (kids[0] != D_PARSE_EXPR_NO_NODE) ? 1u : 0u;
 
     // `< file`: the file is one expression at concatenation's floor
@@ -1771,7 +1771,7 @@ d_tests_expr_dawk_custom(
  * @return true when every definition held, false otherwise.
  */
 static bool
-d_tests_expr_dawk_brackets(
+d_internal_dawk_brackets(
     struct dj_parse_expr_signature* _s
 )
 {
@@ -1871,7 +1871,7 @@ d_tests_expr_dawk_brackets(
  * its list (the review of 11-05, point 5).
  */
 static bool
-d_tests_expr_dawk_ladder(
+d_internal_dawk_ladder(
     struct dj_parse_expr_signature*     _s,
     const struct dj_tests_expr_dawk_op* _r
 )
@@ -1920,8 +1920,8 @@ d_tests_expr_dawk(
     for (size_t i = 0u; i < sizeof(DAWK_OPS) / sizeof(DAWK_OPS[0]); ++i)
     {
         ok = ( (ok) &&
-               (d_tests_expr_dawk_ladder(_s,
-                                         &DAWK_OPS[i])) );
+               (d_internal_dawk_ladder(_s,
+                                       &DAWK_OPS[i])) );
     }
 
     return ( (ok)                                                    &&
@@ -1959,31 +1959,31 @@ d_tests_expr_dawk(
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      0u,
                                      "--"))                          &&
-             (d_tests_expr_dawk_brackets(_s))                        &&
+             (d_internal_dawk_brackets(_s))                          &&
              (d_tests_expr_dawk_custom(_s,
                                        C_INC,
                                        D_PARSE_EXPR_OPERATOR,
                                        0u,
                                        O_POSTINC,
-                                       d_tests_expr_dawk_step))      &&
+                                       d_internal_dawk_step))        &&
              (d_tests_expr_dawk_custom(_s,
                                        C_DEC,
                                        D_PARSE_EXPR_OPERATOR,
                                        0u,
                                        O_POSTDEC,
-                                       d_tests_expr_dawk_step))      &&
+                                       d_internal_dawk_step))        &&
              (d_tests_expr_dawk_custom(_s,
                                        C_BAR,
                                        D_PARSE_EXPR_OPERATOR,
                                        0u,
                                        O_PIPEGET,
-                                       d_tests_expr_dawk_pipe))      &&
+                                       d_internal_dawk_pipe))        &&
              (d_tests_expr_dawk_custom(_s,
                                        C_GETLINE,
                                        D_PARSE_EXPR_OPERAND,
                                        D_PARSE_EXPR_ROLE_NO_JUXTAPOSE,
                                        0u,
-                                       d_tests_expr_dawk_getline))   &&
+                                       d_internal_dawk_getline))     &&
              (d_parse_expr_juxtapose(_s,
                                      O_CONCAT,
                                      NULL,
@@ -2168,7 +2168,7 @@ d_tests_expr_random(
  * @return the leaf's index.
  */
 static uint32_t
-d_tests_expr_gen_leaf(
+d_internal_gen_leaf(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     bool                       _name
@@ -2198,7 +2198,7 @@ d_tests_expr_gen_leaf(
  * @return the list's node.
  */
 static uint32_t
-d_tests_expr_gen_list(
+d_internal_gen_list(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth,
@@ -2215,9 +2215,9 @@ d_tests_expr_gen_list(
     // a call's callee is a name; an index's operand anything
     if (lead)
     {
-        c[0] = (_kind == 0u) ? d_tests_expr_gen_leaf(_t,
-                                                     _rng,
-                                                     true)
+        c[0] = (_kind == 0u) ? d_internal_gen_leaf(_t,
+                                                   _rng,
+                                                   true)
                              : d_tests_expr_gen(_t,
                                                 _rng,
                                                 _depth);
@@ -2292,7 +2292,7 @@ d_tests_expr_gen_list(
  * @return the chain's node.
  */
 static uint32_t
-d_tests_expr_gen_chain(
+d_internal_gen_chain(
     struct dj_parse_expr_term* _t,
     uint32_t*                  _rng,
     uint32_t                   _depth
@@ -2364,9 +2364,9 @@ d_tests_expr_gen(
          (d_tests_expr_random(_rng,
                               4u) == 0u) )
     {
-        return d_tests_expr_gen_leaf(_t,
-                                     _rng,
-                                     false);
+        return d_internal_gen_leaf(_t,
+                                   _rng,
+                                   false);
     }
 
     static const uint32_t BINARY[8] = { O_ADD, O_SUB, O_MUL, O_DIV, O_POW,
@@ -2418,13 +2418,13 @@ d_tests_expr_gen(
     // a list
     if (form <= 7u)
     {
-        return d_tests_expr_gen_list(_t,
-                                     _rng,
-                                     _depth - 1u,
-                                     form - 4u);
+        return d_internal_gen_list(_t,
+                                   _rng,
+                                   _depth - 1u,
+                                   form - 4u);
     }
 
-    return d_tests_expr_gen_chain(_t,
-                                  _rng,
-                                  _depth - 1u);
+    return d_internal_gen_chain(_t,
+                                _rng,
+                                _depth - 1u);
 }

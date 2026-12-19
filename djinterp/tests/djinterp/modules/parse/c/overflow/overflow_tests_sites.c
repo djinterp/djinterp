@@ -131,7 +131,7 @@ d_tests_overflow_arg_grow(void)
  * @return true when it is wider, false otherwise.
  */
 static bool
-d_tests_overflow_wide(void)
+d_internal_wide(void)
 {
     return (sizeof(size_t) > 4u);
 }
@@ -156,7 +156,7 @@ d_tests_overflow_heap_refused(void)
     const uint32_t most = 0xFFFFFFFFu;
 
     // a 64-bit size_t holds any 32-bit count's product
-    if (d_tests_overflow_wide())
+    if (d_internal_wide())
     {
         D_TEST_SKIP("a 32-bit count cannot overflow a 64-bit size_t: the "
                     "refusals run on 32-bit targets");

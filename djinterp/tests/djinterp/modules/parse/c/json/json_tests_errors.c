@@ -25,7 +25,7 @@
  * @return true when the text is refused so, false otherwise.
  */
 static bool
-d_tests_json_refused_at(
+d_internal_refused_at(
     struct dj_tests_json_run* _run,
     const char*               _text,
     uint16_t                  _code,
@@ -60,84 +60,84 @@ d_tests_json_errors_structure(void)
 {
     struct dj_tests_json_run run = {0};
 
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "",
-                                             D_PARSE_JSON_DIAG_EMPTY,
-                                             1u,
-                                             1u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "",
+                                           D_PARSE_JSON_DIAG_EMPTY,
+                                           1u,
+                                           1u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text holds no value")) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "  \n ",
-                                            D_PARSE_JSON_DIAG_EMPTY,
-                                            2u,
-                                            2u) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[1,",
-                                             D_PARSE_JSON_DIAG_TRUNCATED,
-                                             1u,
-                                             4u)) &&
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "  \n ",
+                                          D_PARSE_JSON_DIAG_EMPTY,
+                                          2u,
+                                          2u) );
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[1,",
+                                           D_PARSE_JSON_DIAG_TRUNCATED,
+                                           1u,
+                                           4u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside an "
                                              "array")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "{\"a\":",
-                                             D_PARSE_JSON_DIAG_TRUNCATED,
-                                             1u,
-                                             6u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "{\"a\":",
+                                           D_PARSE_JSON_DIAG_TRUNCATED,
+                                           1u,
+                                           6u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside an "
                                              "object")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\"abc",
-                                             D_PARSE_JSON_DIAG_TRUNCATED,
-                                             1u,
-                                             1u))     &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\"abc",
+                                           D_PARSE_JSON_DIAG_TRUNCATED,
+                                           1u,
+                                           1u))       &&
                     (run.items[0].span.length == 4u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside a "
                                              "string")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[1 2]",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             4u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[1 2]",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           4u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'2' stands where ',' or ']' "
                                              "must")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "{\"a\" 1}",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             6u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "{\"a\" 1}",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           6u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'1' stands where ':' must")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "{1:2}",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "{1:2}",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           2u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'1' stands where a name or '}' "
                                              "must")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\xEF\xBB\xBF]",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             1u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\xEF\xBB\xBF]",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           1u)) &&
                     (run.items[0].span.offset == 3u) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "1\n 2",
-                                             D_PARSE_JSON_DIAG_TRAILING,
-                                             2u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "1\n 2",
+                                           D_PARSE_JSON_DIAG_TRAILING,
+                                           2u,
+                                           2u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "more text follows the value, and "
@@ -159,50 +159,50 @@ d_tests_json_errors_slips(void)
 {
     struct dj_tests_json_run run = {0};
 
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[1,]",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             4u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[1,]",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           4u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "']' stands where a value must: "
                                              "JSON allows no comma before a "
                                              "closing bracket")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "{\"a\":1,}",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             8u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "{\"a\":1,}",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           8u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'}' stands where a name must: "
                                              "JSON allows no comma before a "
                                              "closing brace")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "// c\n1",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             1u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "// c\n1",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           1u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'/' stands where a value must: "
                                              "JSON has no comments")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "['a']",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "['a']",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           2u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "a single quote stands where a "
                                              "value must: JSON quotes a string "
                                              "with '\"'")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\xC2\xA0" "1",
-                                             D_PARSE_JSON_DIAG_UNEXPECTED,
-                                             1u,
-                                             1u))     &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\xC2\xA0" "1",
+                                           D_PARSE_JSON_DIAG_UNEXPECTED,
+                                           1u,
+                                           1u))       &&
                     (run.items[0].span.length == 2u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
@@ -210,27 +210,27 @@ d_tests_json_errors_slips(void)
                                              "must: JSON's space is space, "
                                              "tab, line feed and carriage "
                                              "return")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[True]",
-                                             D_PARSE_JSON_DIAG_LITERAL,
-                                             1u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[True]",
+                                           D_PARSE_JSON_DIAG_LITERAL,
+                                           1u,
+                                           2u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "'True' is no JSON value: the "
                                              "words are true, false and "
                                              "null")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[true1]",
-                                             D_PARSE_JSON_DIAG_LITERAL,
-                                             1u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[true1]",
+                                           D_PARSE_JSON_DIAG_LITERAL,
+                                           1u,
+                                           2u)) &&
                     (run.items[0].span.length == 5u) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "nulls",
-                                            D_PARSE_JSON_DIAG_LITERAL,
-                                            1u,
-                                            1u) );
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "nulls",
+                                          D_PARSE_JSON_DIAG_LITERAL,
+                                          1u,
+                                          1u) );
 
     return true;
 }
@@ -250,59 +250,59 @@ d_tests_json_errors_strings(void)
 {
     struct dj_tests_json_run run = {0};
 
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\"a\\x\"",
-                                             D_PARSE_JSON_DIAG_ESCAPE,
-                                             1u,
-                                             3u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\"a\\x\"",
+                                           D_PARSE_JSON_DIAG_ESCAPE,
+                                           1u,
+                                           3u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "\\x is no escape JSON has")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\"\\u12G4\"",
-                                             D_PARSE_JSON_DIAG_ESCAPE,
-                                             1u,
-                                             2u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\"\\u12G4\"",
+                                           D_PARSE_JSON_DIAG_ESCAPE,
+                                           1u,
+                                           2u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "\\u12G is no escape JSON has")) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "\"\\u12",
-                                            D_PARSE_JSON_DIAG_TRUNCATED,
-                                            1u,
-                                            1u) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\"a\tb\"",
-                                             D_PARSE_JSON_DIAG_CONTROL,
-                                             1u,
-                                             3u)) &&
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "\"\\u12",
+                                          D_PARSE_JSON_DIAG_TRUNCATED,
+                                          1u,
+                                          1u) );
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\"a\tb\"",
+                                           D_PARSE_JSON_DIAG_CONTROL,
+                                           1u,
+                                           3u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "a string holds the control "
                                              "character U+0009 unescaped")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "\"a\x80\"",
-                                             D_PARSE_JSON_DIAG_UTF8,
-                                             1u,
-                                             3u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "\"a\x80\"",
+                                           D_PARSE_JSON_DIAG_UTF8,
+                                           1u,
+                                           3u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the bytes here are not UTF-8")) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "\"\xC0\xAF\"",
-                                            D_PARSE_JSON_DIAG_UTF8,
-                                            1u,
-                                            2u) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "\"\xED\xA0\x80\"",
-                                            D_PARSE_JSON_DIAG_UTF8,
-                                            1u,
-                                            2u) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run,
-                                            "[\xFF]",
-                                            D_PARSE_JSON_DIAG_UTF8,
-                                            1u,
-                                            2u) );
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "\"\xC0\xAF\"",
+                                          D_PARSE_JSON_DIAG_UTF8,
+                                          1u,
+                                          2u) );
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "\"\xED\xA0\x80\"",
+                                          D_PARSE_JSON_DIAG_UTF8,
+                                          1u,
+                                          2u) );
+    D_TEST_REQUIRE( d_internal_refused_at(&run,
+                                          "[\xFF]",
+                                          D_PARSE_JSON_DIAG_UTF8,
+                                          1u,
+                                          2u) );
 
     return true;
 }
@@ -315,7 +315,7 @@ d_tests_json_errors_strings(void)
  * @return the last event's kind.
  */
 static int
-d_tests_json_outcome(
+d_internal_outcome(
     struct dj_tests_json_run* _run,
     const char*               _text
 )
@@ -363,8 +363,8 @@ d_tests_json_errors_depth(void)
     }
 
     text[2u * deepest] = '\0';
-    D_TEST_REQUIRE( (d_tests_json_outcome(&run,
-                                          text) ==
+    D_TEST_REQUIRE( (d_internal_outcome(&run,
+                                        text) ==
                      (int)D_PARSE_JSON_EVENT_END) &&
                     (run.sink.count == 0u) );
 
@@ -375,8 +375,8 @@ d_tests_json_errors_depth(void)
     text[0]                 = '[';
     text[2u * deepest + 1u] = ']';
     text[2u * deepest + 2u] = '\0';
-    D_TEST_REQUIRE( (d_tests_json_outcome(&run,
-                                          text) ==
+    D_TEST_REQUIRE( (d_internal_outcome(&run,
+                                        text) ==
                      (int)D_PARSE_JSON_EVENT_ERROR)  &&
                     (run.sink.count == 1u)           &&
                     (d_tests_json_diag_is(&run,
@@ -424,13 +424,13 @@ d_tests_json_errors_depth(void)
  * @return true when it is, false otherwise.
  */
 static bool
-d_tests_json_incomplete(
+d_internal_incomplete(
     struct dj_tests_json_run* _run,
     const char*               _text
 )
 {
-    return ( (d_tests_json_outcome(_run,
-                                   _text) ==
+    return ( (d_internal_outcome(_run,
+                                 _text) ==
               (int)D_PARSE_JSON_EVENT_ERROR)  &&
              (_run->sink.count == 1u)         &&
              ((_run->items[0].flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u) );
@@ -473,24 +473,24 @@ d_tests_json_errors_incomplete(void)
     // each text cut short
     for (i = 0u; i < sizeof(cut) / sizeof(cut[0]); ++i)
     {
-        D_TEST_REQUIRE( d_tests_json_incomplete(&run,
-                                                cut[i]) );
+        D_TEST_REQUIRE( d_internal_incomplete(&run,
+                                              cut[i]) );
     }
 
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "nul",
-                                             D_PARSE_JSON_DIAG_TRUNCATED,
-                                             1u,
-                                             1u)) &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "nul",
+                                           D_PARSE_JSON_DIAG_TRUNCATED,
+                                           1u,
+                                           1u)) &&
                     (d_tests_json_message_is(&run,
                                              0u,
                                              "the text ends inside the word "
                                              "null")) );
-    D_TEST_REQUIRE( (d_tests_json_refused_at(&run,
-                                             "[\"a\xE2\x82",
-                                             D_PARSE_JSON_DIAG_TRUNCATED,
-                                             1u,
-                                             2u))     &&
+    D_TEST_REQUIRE( (d_internal_refused_at(&run,
+                                           "[\"a\xE2\x82",
+                                           D_PARSE_JSON_DIAG_TRUNCATED,
+                                           1u,
+                                           2u))       &&
                     (run.items[0].span.length == 4u)  &&
                     (d_tests_json_message_is(&run,
                                              0u,
@@ -504,12 +504,12 @@ d_tests_json_errors_incomplete(void)
                sample,
                i);
         text[i] = '\0';
-        D_TEST_REQUIRE( d_tests_json_incomplete(&run,
-                                                text) );
+        D_TEST_REQUIRE( d_internal_incomplete(&run,
+                                              text) );
     }
 
-    D_TEST_REQUIRE( d_tests_json_outcome(&run,
-                                         sample) ==
+    D_TEST_REQUIRE( d_internal_outcome(&run,
+                                       sample) ==
                     (int)D_PARSE_JSON_EVENT_END );
 
     // every prefix of the number: cut short, or a number already whole
@@ -519,10 +519,10 @@ d_tests_json_errors_incomplete(void)
                number,
                i);
         text[i] = '\0';
-        D_TEST_REQUIRE( (d_tests_json_incomplete(&run,
-                                                 text)) ||
-                        ( (d_tests_json_outcome(&run,
-                                                text) ==
+        D_TEST_REQUIRE( (d_internal_incomplete(&run,
+                                               text)) ||
+                        ( (d_internal_outcome(&run,
+                                              text) ==
                            (int)D_PARSE_JSON_EVENT_END) &&
                           (strchr(".e+",
                                   text[i - 1u]) == NULL) ) );
@@ -531,8 +531,8 @@ d_tests_json_errors_incomplete(void)
     // each whole text, refused once and not as cut short
     for (i = 0u; i < sizeof(whole) / sizeof(whole[0]); ++i)
     {
-        D_TEST_REQUIRE( (d_tests_json_outcome(&run,
-                                              whole[i]) ==
+        D_TEST_REQUIRE( (d_internal_outcome(&run,
+                                            whole[i]) ==
                          (int)D_PARSE_JSON_EVENT_ERROR)  &&
                         (run.sink.count == 1u)           &&
                         ((run.items[0].flags &
