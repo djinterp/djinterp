@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -550,18 +550,18 @@ d_internal_desc_gen_is_space(
 )
 {
     return ( ( (_code >= 0x09u) &&
-               (_code <= 0x0Du) ) ||
+               (_code <= 0x0Du) )    ||
              ( (_code >= 0x1Cu) &&
-               (_code <= 0x20u) ) ||
-             (_code == 0x85u) ||
-             (_code == 0xA0u) ||
-             (_code == 0x1680u) ||
+               (_code <= 0x20u) )    ||
+             (_code == 0x85u)        ||
+             (_code == 0xA0u)        ||
+             (_code == 0x1680u)      ||
              ( (_code >= 0x2000u) &&
-               (_code <= 0x200Au) ) ||
-             (_code == 0x2028u) ||
-             (_code == 0x2029u) ||
-             (_code == 0x202Fu) ||
-             (_code == 0x205Fu) ||
+               (_code <= 0x200Au) )  ||
+             (_code == 0x2028u)      ||
+             (_code == 0x2029u)      ||
+             (_code == 0x202Fu)      ||
+             (_code == 0x205Fu)      ||
              (_code == 0x3000u) ) ? 1 : 0;
 }
 
@@ -671,8 +671,8 @@ d_desc_gen_strip(
     size_t       step  = 0u;
 
     // past the white space at its start
-    while ( (_left != 0) &&
-            (start < end) &&
+    while ( (_left != 0)   &&
+            (start < end)  &&
             ( (step = d_desc_gen_space(_text,
                                        size,
                                        start)) > 0u) )
@@ -681,8 +681,8 @@ d_desc_gen_strip(
     }
 
     // back over the white space at its end
-    while ( (_right != 0) &&
-            (end > start) &&
+    while ( (_right != 0)  &&
+            (end > start)  &&
             ( (step = d_desc_gen_space_before(_text,
                                               end)) > 0u) )
     {
@@ -881,9 +881,9 @@ d_internal_desc_gen_utf8(
         }
 
         // overlong, a surrogate, or past U+10FFFF: a fault
-        if ( (code < low) ||
+        if ( (code < low)           ||
              ( (code >= 0xD800u) &&
-               (code <= 0xDFFFu) ) ||
+               (code <= 0xDFFFu) )  ||
              (code > 0x10FFFFu) )
         {
             return i;
@@ -1075,8 +1075,8 @@ d_internal_desc_gen_uncomment(
         {
             quoted = !quoted;
         }
-        else if ( (c == '#') &&
-                  (quoted == 0) &&
+        else if ( (c == '#')     &&
+                  (quoted == 0)  &&
                   ( (i == 0u) ||
                     (d_desc_gen_space_before(_line,
                                              i) > 0u) ) )
@@ -1146,10 +1146,10 @@ d_desc_gen_logical(
         }
 
         // a continuation: joined to the line before it
-        if ( (line[0] != '\0') &&
+        if ( (line[0] != '\0')            &&
              (d_desc_gen_space(line,
                                strlen(line),
-                               0u) > 0u) &&
+                               0u) > 0u)  &&
              (_lines->count > 0u) )
         {
             struct dj_desc_gen_text joined = { NULL, 0u, 0u, 0u };
@@ -1297,8 +1297,8 @@ d_internal_desc_gen_quoted(
                                                   0u);
 
     // each character to the closing quote
-    while ( (held == 0) &&
-            (j < _size) &&
+    while ( (held == 0)  &&
+            (j < _size)  &&
             (_line[j] != '"') )
     {
         size_t step = 0u;

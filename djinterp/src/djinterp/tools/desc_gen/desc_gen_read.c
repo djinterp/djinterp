@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -270,18 +270,18 @@ d_internal_desc_gen_run(
         const char c = _text[*_at];
 
         // a small letter, a capital, a digit, or one named
-        if ( ( (c >= 'a') &&
-               (c <= 'z') &&
+        if ( ( (c >= 'a')  &&
+               (c <= 'z')  &&
                (strchr(_kinds,
-                       'a') != NULL) ) ||
-             ( (c >= 'A') &&
-               (c <= 'Z') &&
+                       'a') != NULL) )  ||
+             ( (c >= 'A')  &&
+               (c <= 'Z')  &&
                (strchr(_kinds,
-                       'A') != NULL) ) ||
-             ( (c >= '0') &&
-               (c <= '9') &&
+                       'A') != NULL) )  ||
+             ( (c >= '0')  &&
+               (c <= '9')  &&
                (strchr(_kinds,
-                       '0') != NULL) ) ||
+                       '0') != NULL) )  ||
              ( (c != '\0') &&
                (strchr(_class,
                        c) != NULL) ) )
@@ -330,8 +330,8 @@ d_internal_desc_gen_number(
                                   "0");
 
     // a character outside ASCII after the digits: refused
-    if ( (end < _size) &&
-         ((unsigned char)_text[end] >= 0x80u) &&
+    if ( (end < _size)                         &&
+         ((unsigned char)_text[end] >= 0x80u)  &&
          (d_desc_gen_space(_text,
                            _size,
                            end) == 0u) )
@@ -773,20 +773,20 @@ d_internal_desc_gen_dim_line(
     // a colon
     if ( (d_internal_desc_gen_word(_line,
                                    &at,
-                                   "dimension") != 0) &&
+                                   "dimension") != 0)  &&
          (d_internal_desc_gen_spaces(_line,
                                      size,
-                                     &at) > 0u) &&
+                                     &at) > 0u)        &&
          ( (name = at,
             d_internal_desc_gen_run(_line,
                                     size,
                                     &at,
                                     "",
-                                    "a")) > 0u) &&
+                                    "a")) > 0u)        &&
          ( (end = at,
             d_internal_desc_gen_spaces(_line,
                                        size,
-                                       &at)) > 0u) &&
+                                       &at)) > 0u)     &&
          (d_internal_desc_gen_word(_line,
                                    &at,
                                    "rank=") != 0) )
@@ -1300,8 +1300,8 @@ d_internal_desc_gen_has_upper(
                 &dj_internal_desc_gen_lower[r];
 
             // in it, on its step
-            if ( (code >= range->first) &&
-                 (code <= range->last) &&
+            if ( (code >= range->first)  &&
+                 (code <= range->last)   &&
                  ( (code - range->first) % range->step == 0u) )
             {
                 return 1;
@@ -1348,8 +1348,8 @@ d_internal_desc_gen_is_run(
     joined = d_internal_desc_gen_join(_gen,
                                       &words,
                                       0u);
-    *_run  = ( (joined != NULL) &&
-               (words.count > 0u) &&
+    *_run  = ( (joined != NULL)    &&
+               (words.count > 0u)  &&
                (strcmp(joined,
                        _text) == 0) ) ? 1 : 0;
 
@@ -1483,9 +1483,9 @@ d_internal_desc_gen_contraction(
                                                            1u))->text;
 
     // not one word in small letters: said
-    if ( (d_internal_desc_gen_has_upper(form) != 0) ||
+    if ( (d_internal_desc_gen_has_upper(form) != 0)  ||
          (strchr(form,
-                 ' ') != NULL) ||
+                 ' ') != NULL)                       ||
          (form[0] == '\0') )
     {
         return d_desc_gen_fail(_gen,
@@ -1620,9 +1620,9 @@ d_internal_desc_gen_is_c_name(
     size_t       at   = 0u;
 
     // a letter or _ first, then letters, digits and _
-    return ( (size > 0u) &&
+    return ( (size > 0u)           &&
              ( (_text[0] < '0') ||
-               (_text[0] > '9') ) &&
+               (_text[0] > '9') )  &&
              (d_internal_desc_gen_run(_text,
                                       size,
                                       &at,
@@ -2103,11 +2103,11 @@ d_desc_gen_read_lists(
                               sizeof(struct dj_desc_gen_token));
         d_desc_gen_array_init(&texts,
                               sizeof(const char*));
-        held = ( (where != NULL) &&
+        held = ( (where != NULL)                    &&
                  (d_desc_gen_tokens(_gen,
                                     line->text,
                                     where,
-                                    &tokens) == 0) &&
+                                    &tokens) == 0)  &&
                  (d_internal_desc_gen_texts(_gen,
                                             &tokens,
                                             &texts) == 0) ) ? 0 : -1;
@@ -2538,8 +2538,8 @@ d_internal_desc_gen_gram_uncomment(
         if (quoted != 0)
         {
             // a backslash in the meaning: the next byte passed
-            if ( (c == '\\') &&
-                 (meaning != 0) &&
+            if ( (c == '\\')     &&
+                 (meaning != 0)  &&
                  (i + 1u < size) )
             {
                 ++i;
@@ -2558,8 +2558,8 @@ d_internal_desc_gen_gram_uncomment(
         {
             meaning = 1;
         }
-        else if ( (c == '#') &&
-                  (i > 0u) &&
+        else if ( (c == '#')  &&
+                  (i > 0u)    &&
                   ( (_line[i - 1u] == ' ') ||
                     (_line[i - 1u] == '\t') ) )
         {
@@ -2595,11 +2595,11 @@ d_internal_desc_gen_is_word(
 )
 {
     return ( ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= '0') &&
-               (_c <= '9') ) ||
+               (_c <= '9') )  ||
              (_c == '_') ) ? 1 : 0;
 }
 
@@ -2647,8 +2647,8 @@ d_internal_desc_gen_gram_line(
     // no white space, or no small letter after it: not one
     if ( (d_internal_desc_gen_spaces(_line,
                                      size,
-                                     &at) == 0u) ||
-         (_line[at] < 'a') ||
+                                     &at) == 0u)  ||
+         (_line[at] < 'a')                        ||
          (_line[at] > 'z') )
     {
         return 1;
@@ -2706,8 +2706,8 @@ d_internal_desc_gen_gram_line(
                                                                1)
                                             : NULL;
 
-    return ( (_gram->category != NULL) &&
-             (_gram->name != NULL) &&
+    return ( (_gram->category != NULL)  &&
+             (_gram->name != NULL)      &&
              (_gram->line != NULL) ) ? 0 : -1;
 }
 

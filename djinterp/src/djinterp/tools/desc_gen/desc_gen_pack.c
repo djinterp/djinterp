@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -806,9 +806,9 @@ d_internal_desc_gen_tests(
 
         // a flag's: its names' constants
         for (k = 0u;
-             ( (held == 0) &&
+             ( (held == 0)            &&
                (strcmp(test->kind,
-                       "FLAG") == 0) &&
+                       "FLAG") == 0)  &&
                (k < test->texts.count) );
              ++k)
         {
@@ -903,8 +903,8 @@ d_internal_desc_gen_run_end(
 
         // another category, form or direction: its end
         if ( (strcmp(next->category,
-                     _rule->category) != 0) ||
-             (next->form != _rule->form) ||
+                     _rule->category) != 0)  ||
+             (next->form != _rule->form)     ||
              (next->reverse != _rule->reverse) )
         {
             break;
@@ -1201,8 +1201,8 @@ d_internal_desc_gen_feature_names(
 
         // each value of the dimension, where the language has it
         for (v = 0u;
-             ( (held == 0) &&
-               (lang->has[d] != 0u) &&
+             ( (held == 0)           &&
+               (lang->has[d] != 0u)  &&
                (v < dim->values.count) );
              ++v)
         {

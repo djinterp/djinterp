@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -187,8 +187,8 @@ d_internal_desc_gen_fill_line(
                                  0u);
 
     // each chunk that fits
-    while ( (held == 0) &&
-            (_chunks->next < _chunks->total) &&
+    while ( (held == 0)                       &&
+            (_chunks->next < _chunks->total)  &&
             (used + d_internal_desc_gen_chunk_chars(_chunks,
                                                     _chunks->next) <=
              _width) )
@@ -212,8 +212,8 @@ d_internal_desc_gen_fill_line(
     }
 
     // a chunk longer than the width: as much as the room left
-    if ( (held == 0) &&
-         (_chunks->next < _chunks->total) &&
+    if ( (held == 0)                       &&
+         (_chunks->next < _chunks->total)  &&
          (d_internal_desc_gen_chunk_chars(_chunks,
                                           _chunks->next) > _width) )
     {
@@ -475,9 +475,9 @@ d_desc_gen_c_string(
         // a hex digit after an escape: a new literal
         if ( (after_hex != 0) &&
              ( ( (c >= '0') &&
-                 (c <= '9') ) ||
+                 (c <= '9') )  ||
                ( (c >= 'a') &&
-                 (c <= 'f') ) ||
+                 (c <= 'f') )  ||
                ( (c >= 'A') &&
                  (c <= 'F') ) ) )
         {
@@ -548,8 +548,8 @@ d_desc_gen_c_strings(
         held = (lit != NULL) ? 0 : -1;
 
         // past 79 on a line that holds one: the line put, a new one
-        if ( (held == 0) &&
-             (line.size + size + 1u > 79u) &&
+        if ( (held == 0)                    &&
+             (line.size + size + 1u > 79u)  &&
              (line.size > 4u) )
         {
             line.data[--line.size] = '\0';
@@ -982,12 +982,12 @@ d_internal_desc_gen_word(
 )
 {
     return ( ( (_byte >= 'a') &&
-               (_byte <= 'z') ) ||
+               (_byte <= 'z') )  ||
              ( (_byte >= 'A') &&
-               (_byte <= 'Z') ) ||
+               (_byte <= 'Z') )  ||
              ( (_byte >= '0') &&
-               (_byte <= '9') ) ||
-             (_byte == '_') ||
+               (_byte <= '9') )  ||
+             (_byte == '_')      ||
              (_byte >= 0x80u) ) ? 1 : 0;
 }
 
@@ -1044,10 +1044,10 @@ d_internal_desc_gen_directive(
                                        : 0u;
 
         // the name, and no letter, digit, '_' or other script after it
-        if ( (at + n <= _row->n) &&
+        if ( (at + n <= _row->n)  &&
              (strncmp(_row->at + at,
                       _names[k],
-                      n) == 0) &&
+                      n) == 0)    &&
              (d_internal_desc_gen_word(next) == 0) )
         {
             return 1;
@@ -1125,10 +1125,10 @@ d_internal_desc_gen_raw_open(
         }
 
         // its delimiter, to its "(", 16 characters at most
-        while ( (d < _row->n) &&
-                (chars < 16u) &&
+        while ( (d < _row->n)                  &&
+                (chars < 16u)                  &&
                 (strchr("()\\",
-                        _row->at[d]) == NULL) &&
+                        _row->at[d]) == NULL)  &&
                 (d_desc_gen_space(_row->at,
                                   _row->n,
                                   d) == 0u) )
@@ -1392,11 +1392,11 @@ d_internal_desc_gen_include_end(
         }
         // a comment heading more of them: on; anything else: its end
         else if ( (d_internal_desc_gen_directive(row,
-                                                 other) != 0) ||
-                  (end < first + 2u) ||
+                                                 other) != 0)  ||
+                  (end < first + 2u)                           ||
                   (strncmp(row->at + first,
                            "//",
-                           2u) != 0) ||
+                           2u) != 0)                           ||
                   (d_internal_desc_gen_heads(_rows,
                                              i) == 0) )
         {
@@ -1438,8 +1438,8 @@ d_internal_desc_gen_want(
     }
     // before a section's opening delimiter, or after the includes: two
     else if ( ( (d_internal_desc_gen_section(d_desc_gen_at(_rows,
-                                                           _to)) != 0) &&
-                (_to + 2u < _rows->count) &&
+                                                           _to)) != 0)  &&
+                (_to + 2u < _rows->count)                               &&
                 (d_internal_desc_gen_section(d_desc_gen_at(_rows,
                                                            _to + 2u)) != 0) ) ||
               ( (_inc != D_INTERNAL_DESC_GEN_NONE) &&
@@ -1583,9 +1583,9 @@ d_internal_desc_gen_empty_lines(
                                                                   i);
 
         // the banner's empty "*" lines: two before its path: line, else one
-        if ( (close != D_INTERNAL_DESC_GEN_NONE) &&
-             (i > 0u) &&
-             (i < close) &&
+        if ( (close != D_INTERNAL_DESC_GEN_NONE)  &&
+             (i > 0u)                             &&
+             (i < close)                          &&
              (d_internal_desc_gen_star(row) != 0) )
         {
             j    = d_internal_desc_gen_run_to(&rows,
@@ -1632,15 +1632,15 @@ d_internal_desc_gen_empty_lines(
     }
 
     // its last '\n' where the file had one, and no other
-    if ( (held == 0) &&
-         (final == 0) &&
+    if ( (held == 0)   &&
+         (final == 0)  &&
          (_out->size > 0u) )
     {
         _out->size             -= 1u;
         _out->data[_out->size]  = '\0';
     }
-    else if ( (held == 0) &&
-              (final != 0) &&
+    else if ( (held == 0)   &&
+              (final != 0)  &&
               (_out->size == 0u) )
     {
         held = d_desc_gen_put(_gen,

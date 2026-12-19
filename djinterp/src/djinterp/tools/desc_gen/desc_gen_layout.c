@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -368,10 +368,10 @@ d_internal_desc_gen_before(
         for (e = 0u; e < _data->dims.count; ++e)
         {
             // the same languages, some
-            if ( (_data->places[e].users.count > 0u) &&
+            if ( (_data->places[e].users.count > 0u)  &&
                  (d_internal_desc_gen_users(&_data->places[e],
                                             &_data->places[d],
-                                            1) != 0) &&
+                                            1) != 0)  &&
                  (d_desc_gen_dim(_data,
                                  e)->rank < rank[which]) )
             {
@@ -957,9 +957,9 @@ d_internal_desc_gen_compare_words(
         w = &_data->words[k];
 
         // not as made by hand: said
-        if ( (w->fields != want->fields) ||
-             (w->hi != want->hi) ||
-             (w->lo != want->lo) ||
+        if ( (w->fields != want->fields)  ||
+             (w->hi != want->hi)          ||
+             (w->lo != want->lo)          ||
              (w->octets != want->octets) )
         {
             printf("selftest: %s is 0x%llX/0x%llX/0x%llX/%u\n",

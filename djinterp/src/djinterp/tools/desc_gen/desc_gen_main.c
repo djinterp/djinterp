@@ -35,7 +35,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -209,11 +209,11 @@ d_internal_desc_gen_lists(
         struct dj_desc_gen_lists* lists = NULL;
 
         // not a lists file
-        if ( (size < 4u) ||
+        if ( (size < 4u)                    ||
              (strcmp(name + size - 4u,
-                     ".def") != 0) ||
+                     ".def") != 0)          ||
              (strcmp(name,
-                     "language.def") == 0) ||
+                     "language.def") == 0)  ||
              (strcmp(name,
                      "elicit.def") == 0) )
         {
@@ -597,12 +597,12 @@ d_internal_desc_gen_same(
     memcpy(why,
            _gen->why,
            sizeof(why));
-    same = ( (d_file_is_regular(_path) != 0) &&
+    same = ( (d_file_is_regular(_path) != 0)  &&
              (d_desc_gen_read(_gen,
                               _path,
                               &text,
-                              &size) == 0) &&
-             (size == _file->size) &&
+                              &size) == 0)    &&
+             (size == _file->size)            &&
              (memcmp(text,
                      _file->text,
                      size) == 0) );

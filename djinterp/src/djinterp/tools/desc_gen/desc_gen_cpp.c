@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -305,8 +305,8 @@ d_internal_desc_gen_used(
 
     // each value of the language's: its code's bit
     for (v = 0u;
-         ( (held == 0) &&
-           (_lang->has[_d] != 0u) &&
+         ( (held == 0)             &&
+           (_lang->has[_d] != 0u)  &&
            (v < _dim->values.count) );
          ++v)
     {

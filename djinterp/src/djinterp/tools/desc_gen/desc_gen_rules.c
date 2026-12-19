@@ -9,7 +9,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -112,8 +112,8 @@ d_internal_desc_gen_slot(
 
         // the category's form of that name
         if ( (strcmp(form->category,
-                     _category) == 0) &&
-             (strlen(name) == _size) &&
+                     _category) == 0)  &&
+             (strlen(name) == _size)   &&
              (strncmp(name,
                       _name,
                       _size) == 0) )
@@ -655,9 +655,9 @@ d_internal_desc_gen_step(
 
     // keep, none, +@
     if ( (strcmp(_word,
-                 "keep") == 0) ||
+                 "keep") == 0)  ||
          (strcmp(_word,
-                 "none") == 0) ||
+                 "none") == 0)  ||
          (strcmp(_word,
                  "+@") == 0) )
     {
@@ -702,16 +702,16 @@ d_internal_desc_gen_step(
     at   = 0u;
 
     // each a small letter, one at least
-    while ( (form != NULL) &&
-            (form[at] >= 'a') &&
+    while ( (form != NULL)     &&
+            (form[at] >= 'a')  &&
             (form[at] <= 'z') )
     {
         ++at;
     }
 
     // not an action: said
-    if ( (form == NULL) ||
-         (at == 0u) ||
+    if ( (form == NULL)  ||
+         (at == 0u)      ||
          (form[at] != '\0') )
     {
         return d_desc_gen_fail(_gen,
@@ -989,9 +989,9 @@ d_internal_desc_gen_head_value(
     // "before", white space, a quote
     if ( (strncmp(_line + *_at,
                   "before",
-                  6u) != 0) ||
+                  6u) != 0)                     ||
          (d_internal_desc_gen_skip(_line,
-                                   &at) == 0u) ||
+                                   &at) == 0u)  ||
          (_line[at] != '"') )
     {
         return 1;
@@ -1317,8 +1317,8 @@ d_internal_desc_gen_rule_parts(
                                  1,
                                  0);
 
-    return ( (_parts[0] != NULL) &&
-             (_parts[1] != NULL) &&
+    return ( (_parts[0] != NULL)  &&
+             (_parts[1] != NULL)  &&
              (_parts[2] != NULL) ) ? 0 : -1;
 }
 

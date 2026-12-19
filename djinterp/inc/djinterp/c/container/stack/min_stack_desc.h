@@ -33,7 +33,8 @@
 *
 * OPTIONS
 * -------
-*   None; the session's style says how the replies are written.
+*   None: nothing in this header is chosen at run time. The session's style
+* says how the replies are written.
 *
 * CONFIGURATION
 * -------------
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 
 /*

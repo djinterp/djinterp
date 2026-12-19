@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_module.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -279,8 +279,8 @@ d_internal_desc_gen_part_lines(
                                               _lines);
 
     // the empty text after the last break left out
-    if ( (held == 0) &&
-         (_lines->count > first) &&
+    if ( (held == 0)              &&
+         (_lines->count > first)  &&
          (d_desc_gen_str(_lines,
                          _lines->count - 1u)[0] == '\0') )
     {
@@ -355,10 +355,10 @@ d_internal_desc_gen_part(
 
     // its small letters, digits, dots and hyphens
     while ( ( (_line[at] >= 'a') &&
-              (_line[at] <= 'z') ) ||
+              (_line[at] <= 'z') )  ||
             ( (_line[at] >= '0') &&
-              (_line[at] <= '9') ) ||
-            (_line[at] == '.') ||
+              (_line[at] <= '9') )  ||
+            (_line[at] == '.')      ||
             (_line[at] == '-') )
     {
         ++at;
@@ -1047,8 +1047,8 @@ d_internal_desc_gen_spec(
                                                   1);
 
         held = (bare != NULL) ? 0 : -1;
-        last = ( (held == 0) &&
-                 (line[0] != ';') &&
+        last = ( (held == 0)       &&
+                 (line[0] != ';')  &&
                  (bare[0] != '\0') ) ? (i + 1u) : last;
     }
 

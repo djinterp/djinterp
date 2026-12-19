@@ -18,19 +18,19 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. C++98 or later; it moves from C++11 and copies at no
-* level. Link min_stack_desc.c, min_stack.c and linked_node.c with desc's C
-* units.
+*   None: no knob of its own changes it. C++98 or later; it moves from
+* C++11 and copies at no level. Link min_stack_desc.c, min_stack.c and
+* linked_node.c with desc's C units.
 *
 *
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 
 /*

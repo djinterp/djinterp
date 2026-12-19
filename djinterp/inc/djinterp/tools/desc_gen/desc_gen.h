@@ -22,7 +22,7 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/tools/desc_gen/desc_gen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DESC_GEN_H
