@@ -2,7 +2,7 @@
 * djinterp [db]                                           database_statement.cpp
 *
 * Definitions for database_statement.hpp: the session a connection shares
-* with its statements, and buffered_result_set.
+* with its statements, and DBufferedResultSet.
 *   A result set reads values as db_common.h types them, and converts them
 * with db_common.h's conversions, so that a value reads the same through
 * core/db as through a face or the C layer; numbers it writes as text go
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/cpp/database_statement.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // corresponding header
 
@@ -55,7 +55,7 @@ namespace
  * @return the field type, member for member; custom for D_DB_TYPE_NONE, a
  *         type the vendor gives none of, or one that maps to none.
  */
-field_type
+DFieldType
 to_field_type(
     enum dj_db_type _type
 ) noexcept
@@ -63,23 +63,23 @@ to_field_type(
     // the vocabulary the two share, member for member
     switch (_type)
     {
-        case D_DB_TYPE_BOOLEAN:        return field_type::boolean;
-        case D_DB_TYPE_INTEGER:        return field_type::integer;
-        case D_DB_TYPE_BIG_INTEGER:    return field_type::big_integer;
-        case D_DB_TYPE_FLOATING_POINT: return field_type::floating_point;
-        case D_DB_TYPE_DECIMAL:        return field_type::decimal;
-        case D_DB_TYPE_STRING:         return field_type::string;
-        case D_DB_TYPE_BINARY:         return field_type::binary;
-        case D_DB_TYPE_DATE:           return field_type::date;
-        case D_DB_TYPE_TIME:           return field_type::time;
-        case D_DB_TYPE_DATETIME:       return field_type::datetime;
-        case D_DB_TYPE_TIMESTAMP:      return field_type::timestamp;
-        case D_DB_TYPE_JSON:           return field_type::json;
-        case D_DB_TYPE_XML:            return field_type::xml;
-        case D_DB_TYPE_UUID:           return field_type::uuid;
+        case D_DB_TYPE_BOOLEAN:        return DFieldType::boolean;
+        case D_DB_TYPE_INTEGER:        return DFieldType::integer;
+        case D_DB_TYPE_BIG_INTEGER:    return DFieldType::big_integer;
+        case D_DB_TYPE_FLOATING_POINT: return DFieldType::floating_point;
+        case D_DB_TYPE_DECIMAL:        return DFieldType::decimal;
+        case D_DB_TYPE_STRING:         return DFieldType::string;
+        case D_DB_TYPE_BINARY:         return DFieldType::binary;
+        case D_DB_TYPE_DATE:           return DFieldType::date;
+        case D_DB_TYPE_TIME:           return DFieldType::time;
+        case D_DB_TYPE_DATETIME:       return DFieldType::datetime;
+        case D_DB_TYPE_TIMESTAMP:      return DFieldType::timestamp;
+        case D_DB_TYPE_JSON:           return DFieldType::json;
+        case D_DB_TYPE_XML:            return DFieldType::xml;
+        case D_DB_TYPE_UUID:           return DFieldType::uuid;
         case D_DB_TYPE_NONE:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
@@ -124,9 +124,9 @@ refuse_conversion(
     const char*               _type
 )
 {
-    return internal::fail(failure_kind::conversion,
+    return internal::fail(DFailureKind::conversion,
                           D_DB_MISMATCH,
-                          std::string("buffered_result_set::") + _caller +
+                          std::string("DBufferedResultSet::") + _caller +
                               ": column " + std::to_string(_index) +
                               " holds " + storage_name(_value) +
                               ", which is not exactly " + _type);
@@ -168,7 +168,7 @@ NS_INTERNAL
         // the one entry for the statement, when it is still enrolled
         for (std::size_t i = 0u; i < m_entries.size(); ++i)
         {
-            if (m_entries[i].statement == _statement)
+            if (m_entries[i].m_statement == _statement)
             {
                 m_entries.erase(m_entries.begin() +
                                 static_cast<std::ptrdiff_t>(i));
@@ -195,7 +195,7 @@ NS_INTERNAL
         // each statement finalizes itself
         for (const entry& closed : closing)
         {
-            closed.close(closed.statement);
+            closed.m_close(closed.m_statement);
         }
 
         return;
@@ -279,38 +279,38 @@ NS_END  // internal
 
 // 3.1    Buffered result sets
 //------------------------------------------------------------------------------
-buffered_result_set::buffered_result_set() noexcept
-    : result_set<buffered_result_set>(),
+DBufferedResultSet::DBufferedResultSet() noexcept
+    : DResultSet<DBufferedResultSet>(),
       m_rows(),
       m_cursor(-1)
 {}
 
-buffered_result_set::buffered_result_set(
-    face::rows&& _rows
+DBufferedResultSet::DBufferedResultSet(
+    face::DRows&& _rows
 ) noexcept
-    : result_set<buffered_result_set>(),
+    : DResultSet<DBufferedResultSet>(),
       m_rows(std::move(_rows)),
       m_cursor(-1)
 {}
 
 /*
-buffered_result_set::buffered_result_set (move)
+DBufferedResultSet::DBufferedResultSet (move)
   The cursor moves with the rows, and the object moved from is left empty,
 its cursor before the first row, as a new one is.
 */
-buffered_result_set::buffered_result_set(
-    buffered_result_set&& _other
+DBufferedResultSet::DBufferedResultSet(
+    DBufferedResultSet&& _other
 ) noexcept
-    : result_set<buffered_result_set>(std::move(_other)),
+    : DResultSet<DBufferedResultSet>(std::move(_other)),
       m_rows(std::move(_other.m_rows)),
       m_cursor(_other.m_cursor)
 {
     _other.m_cursor = -1;
 }
 
-buffered_result_set&
-buffered_result_set::operator=(
-    buffered_result_set&& _other
+DBufferedResultSet&
+DBufferedResultSet::operator=(
+    DBufferedResultSet&& _other
 ) noexcept
 {
     // a result set assigned to itself keeps its rows
@@ -325,11 +325,11 @@ buffered_result_set::operator=(
 }
 
 /*
-buffered_result_set::next
+DBufferedResultSet::next
   The cursor stops after the last row, so that previous() from there lands on
 the last row again.
 */
-bool buffered_result_set::next() noexcept
+bool DBufferedResultSet::next() noexcept
 {
     const re_std::int64_t count = row_count();
 
@@ -342,7 +342,7 @@ bool buffered_result_set::next() noexcept
     return (m_cursor < count);
 }
 
-bool buffered_result_set::previous() noexcept
+bool DBufferedResultSet::previous() noexcept
 {
     // one row back, but never before the place before the first
     if (m_cursor >= 0)
@@ -353,7 +353,7 @@ bool buffered_result_set::previous() noexcept
     return (m_cursor >= 0);
 }
 
-bool buffered_result_set::first() noexcept
+bool DBufferedResultSet::first() noexcept
 {
     m_cursor = (row_count() > 0) ? 0
                                  : -1;
@@ -361,7 +361,7 @@ bool buffered_result_set::first() noexcept
     return (m_cursor == 0);
 }
 
-bool buffered_result_set::last() noexcept
+bool DBufferedResultSet::last() noexcept
 {
     m_cursor = row_count() - 1;
 
@@ -369,11 +369,11 @@ bool buffered_result_set::last() noexcept
 }
 
 /*
-buffered_result_set::absolute
+DBufferedResultSet::absolute
   A row past either end leaves the cursor at that end's place - before the
 first, after the last - as next and previous would.
 */
-bool buffered_result_set::absolute(
+bool DBufferedResultSet::absolute(
     re_std::int64_t _row
 ) noexcept
 {
@@ -399,12 +399,12 @@ bool buffered_result_set::absolute(
              (m_cursor < count) );
 }
 
-std::size_t buffered_result_set::column_count() const noexcept
+std::size_t DBufferedResultSet::column_count() const noexcept
 {
     return m_rows.column_count();
 }
 
-std::string buffered_result_set::column_name(
+std::string DBufferedResultSet::column_name(
     std::size_t _index
 ) const
 {
@@ -412,8 +412,8 @@ std::string buffered_result_set::column_name(
     if (_index >= m_rows.column_count())
     {
         internal::broken_precondition(
-            precondition::out_of_range,
-            "buffered_result_set::column_name: column " +
+            DPrecondition::out_of_range,
+            "DBufferedResultSet::column_name: column " +
             std::to_string(_index) + " is past the last");
     }
 
@@ -423,7 +423,7 @@ std::string buffered_result_set::column_name(
                   : "";
 }
 
-field_type buffered_result_set::column_type(
+DFieldType DBufferedResultSet::column_type(
     std::size_t _index
 ) const
 {
@@ -431,15 +431,15 @@ field_type buffered_result_set::column_type(
     if (_index >= m_rows.column_count())
     {
         internal::broken_precondition(
-            precondition::out_of_range,
-            "buffered_result_set::column_type: column " +
+            DPrecondition::out_of_range,
+            "DBufferedResultSet::column_type: column " +
             std::to_string(_index) + " is past the last");
     }
 
     return to_field_type(m_rows.column(_index).type);
 }
 
-DResult<std::size_t> buffered_result_set::column_index(
+DResult<std::size_t> DBufferedResultSet::column_index(
     const std::string& _name
 ) const
 {
@@ -448,32 +448,32 @@ DResult<std::size_t> buffered_result_set::column_index(
     // the column by its name, or none
     if (m_rows.column_index(_name, index) != 0)
     {
-        return internal::fail(failure_kind::query,
+        return internal::fail(DFailureKind::query,
                               D_DB_NOT_FOUND,
-                              "buffered_result_set::column_index: no column "
+                              "DBufferedResultSet::column_index: no column "
                               "is named " + _name);
     }
 
     return index;
 }
 
-re_std::int64_t buffered_result_set::row_count() const noexcept
+re_std::int64_t DBufferedResultSet::row_count() const noexcept
 {
     return static_cast<re_std::int64_t>(m_rows.row_count());
 }
 
-re_std::int64_t buffered_result_set::current_row() const noexcept
+re_std::int64_t DBufferedResultSet::current_row() const noexcept
 {
     return m_cursor;
 }
 
 /*
-buffered_result_set::get_value
+DBufferedResultSet::get_value
   An integer is the one storage type whose value's type depends on the
 column: SQL's booleans arrive as 0 and 1, and a 32-bit column's values are
-given as the 32-bit alternative where they fit, as field_type names them.
+given as the 32-bit alternative where they fit, as DFieldType names them.
 */
-value buffered_result_set::get_value(
+DValue DBufferedResultSet::get_value(
     std::size_t _index
 ) const
 {
@@ -484,14 +484,14 @@ value buffered_result_set::get_value(
     {
         case D_DB_VALUE_INTEGER:
         {
-            const field_type type = to_field_type(m_rows.column(_index).type);
+            const DFieldType type = to_field_type(m_rows.column(_index).type);
 
-            if (type == field_type::boolean)
+            if (type == DFieldType::boolean)
             {
                 return (held.as.integer != 0);
             }
 
-            if ( (type == field_type::integer)                      &&
+            if ( (type == DFieldType::integer)                      &&
                  (held.as.integer >=
                       std::numeric_limits<re_std::int32_t>::min())  &&
                  (held.as.integer <=
@@ -523,7 +523,7 @@ value buffered_result_set::get_value(
     }
 }
 
-bool buffered_result_set::is_null(
+bool DBufferedResultSet::is_null(
     std::size_t _index
 ) const
 {
@@ -531,7 +531,7 @@ bool buffered_result_set::is_null(
 }
 
 DResult<std::optional<bool>>
-buffered_result_set::get_bool(
+DBufferedResultSet::get_bool(
     std::size_t _index
 ) const
 {
@@ -553,7 +553,7 @@ buffered_result_set::get_bool(
 }
 
 DResult<std::optional<re_std::int32_t>>
-buffered_result_set::get_int(
+DBufferedResultSet::get_int(
     std::size_t _index
 ) const
 {
@@ -577,7 +577,7 @@ buffered_result_set::get_int(
 }
 
 DResult<std::optional<re_std::int64_t>>
-buffered_result_set::get_long(
+DBufferedResultSet::get_long(
     std::size_t _index
 ) const
 {
@@ -599,7 +599,7 @@ buffered_result_set::get_long(
 }
 
 DResult<std::optional<double>>
-buffered_result_set::get_double(
+DBufferedResultSet::get_double(
     std::size_t _index
 ) const
 {
@@ -621,12 +621,12 @@ buffered_result_set::get_double(
 }
 
 /*
-buffered_result_set::get_string
+DBufferedResultSet::get_string
   Bytes read as a string of those bytes: std::string holds any, and a column
 of a binary character set arrives as bytes on some vendors.
 */
 DResult<std::optional<std::string>>
-buffered_result_set::get_string(
+DBufferedResultSet::get_string(
     std::size_t _index
 ) const
 {
@@ -639,7 +639,7 @@ buffered_result_set::get_string(
             return std::to_string(static_cast<long long>(held.as.integer));
 
         case D_DB_VALUE_REAL:
-            return value_to_string(value(held.as.real));
+            return value_to_string(DValue(held.as.real));
 
         case D_DB_VALUE_TEXT:
             return std::string(held.as.text, held.size);
@@ -655,7 +655,7 @@ buffered_result_set::get_string(
 }
 
 DResult<std::optional<std::vector<re_std::uint8_t>>>
-buffered_result_set::get_binary(
+DBufferedResultSet::get_binary(
     std::size_t _index
 ) const
 {
@@ -690,14 +690,14 @@ buffered_result_set::get_binary(
     }
 }
 
-value buffered_result_set::get_value(
+DValue DBufferedResultSet::get_value(
     const std::string& _name
 ) const
 {
     return get_value(m_index(_name, "get_value"));
 }
 
-bool buffered_result_set::is_null(
+bool DBufferedResultSet::is_null(
     const std::string& _name
 ) const
 {
@@ -705,7 +705,7 @@ bool buffered_result_set::is_null(
 }
 
 DResult<std::optional<bool>>
-buffered_result_set::get_bool(
+DBufferedResultSet::get_bool(
     const std::string& _name
 ) const
 {
@@ -713,7 +713,7 @@ buffered_result_set::get_bool(
 }
 
 DResult<std::optional<re_std::int32_t>>
-buffered_result_set::get_int(
+DBufferedResultSet::get_int(
     const std::string& _name
 ) const
 {
@@ -721,7 +721,7 @@ buffered_result_set::get_int(
 }
 
 DResult<std::optional<re_std::int64_t>>
-buffered_result_set::get_long(
+DBufferedResultSet::get_long(
     const std::string& _name
 ) const
 {
@@ -729,7 +729,7 @@ buffered_result_set::get_long(
 }
 
 DResult<std::optional<double>>
-buffered_result_set::get_double(
+DBufferedResultSet::get_double(
     const std::string& _name
 ) const
 {
@@ -737,7 +737,7 @@ buffered_result_set::get_double(
 }
 
 DResult<std::optional<std::string>>
-buffered_result_set::get_string(
+DBufferedResultSet::get_string(
     const std::string& _name
 ) const
 {
@@ -745,16 +745,16 @@ buffered_result_set::get_string(
 }
 
 DResult<std::optional<std::vector<re_std::uint8_t>>>
-buffered_result_set::get_binary(
+DBufferedResultSet::get_binary(
     const std::string& _name
 ) const
 {
     return get_binary(m_index(_name, "get_binary"));
 }
 
-row buffered_result_set::get_current_row() const
+DRow DBufferedResultSet::get_current_row() const
 {
-    row current;
+    DRow current;
 
     m_require_row("get_current_row");
 
@@ -767,9 +767,9 @@ row buffered_result_set::get_current_row() const
     return current;
 }
 
-DResult<result_rows> buffered_result_set::get_all_rows()
+DResult<DResultRows> DBufferedResultSet::get_all_rows()
 {
-    result_rows all;
+    DResultRows all;
 
     // each row after the cursor, the cursor ending after the last
     while (next())
@@ -780,7 +780,7 @@ DResult<result_rows> buffered_result_set::get_all_rows()
     return all;
 }
 
-void buffered_result_set::close() noexcept
+void DBufferedResultSet::close() noexcept
 {
     m_rows.clear();
     m_cursor = -1;
@@ -788,12 +788,12 @@ void buffered_result_set::close() noexcept
     return;
 }
 
-const face::rows& buffered_result_set::rows() const noexcept
+const face::DRows& DBufferedResultSet::rows() const noexcept
 {
     return m_rows;
 }
 
-void buffered_result_set::m_require_row(
+void DBufferedResultSet::m_require_row(
     const char* _caller
 ) const
 {
@@ -802,15 +802,15 @@ void buffered_result_set::m_require_row(
          (m_cursor >= row_count()) )
     {
         internal::broken_precondition(
-            precondition::out_of_range,
-            std::string("buffered_result_set::") + _caller +
+            DPrecondition::out_of_range,
+            std::string("DBufferedResultSet::") + _caller +
             ": the cursor is on no row");
     }
 
     return;
 }
 
-const struct dj_db_value& buffered_result_set::m_value(
+const struct dj_db_value& DBufferedResultSet::m_value(
     std::size_t _index,
     const char* _caller
 ) const
@@ -821,15 +821,15 @@ const struct dj_db_value& buffered_result_set::m_value(
     if (_index >= m_rows.column_count())
     {
         internal::broken_precondition(
-            precondition::out_of_range,
-            std::string("buffered_result_set::") + _caller + ": column " +
+            DPrecondition::out_of_range,
+            std::string("DBufferedResultSet::") + _caller + ": column " +
             std::to_string(_index) + " is past the last");
     }
 
     return *m_rows.value(static_cast<std::size_t>(m_cursor), _index);
 }
 
-std::size_t buffered_result_set::m_index(
+std::size_t DBufferedResultSet::m_index(
     const std::string& _name,
     const char*        _caller
 ) const
@@ -840,8 +840,8 @@ std::size_t buffered_result_set::m_index(
     if (m_rows.column_index(_name, index) != 0)
     {
         internal::broken_precondition(
-            precondition::out_of_range,
-            std::string("buffered_result_set::") + _caller +
+            DPrecondition::out_of_range,
+            std::string("DBufferedResultSet::") + _caller +
             ": no column is named " + _name);
     }
 

@@ -2,8 +2,8 @@
 * djinterp [db]                                                    db2_table.hpp
 *
 * djinterp IBM Db2 table module:
-*   Db2-specific database_table subclass adding vendor features on top of
-* the generic relational database_table base, including:
+*   Db2-specific DDatabaseTable subclass adding vendor features on top of
+* the generic relational DDatabaseTable base, including:
 *   - schema-qualified, SQL-standard double-quoted table naming
 *   - RUNSTATS statistics maintenance (via SYSPROC.ADMIN_CMD)
 *   - REORG table / index reorganization (via SYSPROC.ADMIN_CMD)
@@ -13,26 +13,26 @@
 *     server feature availability
 *
 *   Db2 is a full relational SQL database, so — unlike the recent
-* non-relational additions (redis_table / dynamodb_table /
-* cassandra_table, which are standalone) — this wrapper is a genuine
-* subclass of the shared relational database_table template, exactly as
-* postgres_table and mariadb_table are.
+* non-relational additions (DRedisTable / DDynamodbTable /
+* DCassandraTable, which are standalone) — this wrapper is a genuine
+* subclass of the shared relational DDatabaseTable template, exactly as
+* DPostgresTable and DMariadbTable are.
 *
 *   LAYER DIAGRAM:
-*     db2_table<Config>
-*       -> database_table<db2_connection, value, Config>
+*     DDb2Table<Config>
+*       -> DDatabaseTable<DDb2Connection, value, Config>
 *
 *   DESIGN NOTE — NO VIRTUAL OVERRIDES:
-*   The current database_table base is a CONCRETE, non-polymorphic
+*   The current DDatabaseTable base is a CONCRETE, non-polymorphic
 * template: it declares no `virtual` members and exposes no override
 * hooks ("templates everywhere, virtual nowhere"). Vendor variation
-* flows through (a) the db2_connection template argument, which carries
+* flows through (a) the DDb2Connection template argument, which carries
 * the dialect via get_database_type(), and (b) the dialect-aware free
 * helpers (quote_identifier, dialect_format_limit_offset) that switch on
-* database_type. This subclass therefore ADDS new, concrete Db2-specific
+* DDatabaseType. This subclass therefore ADDS new, concrete Db2-specific
 * methods rather than overriding base behaviour, and its destructor is
 * non-virtual to match the base. Db2 SQL-type name mapping lives on
-* db2_connection (field_type_to_db2_native), not as a table override.
+* DDb2Connection (field_type_to_db2_native), not as a table override.
 *
 *   PORTABILITY:
 *   Requires C++17 or later.
@@ -41,14 +41,14 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/db2/db2_table.hpp"
 *     using namespace djinterp::db;
-*     db2::db2_table<> people(connection, "people");
+*     db2::DDb2Table<> people(connection, "people");
 *
-*   A preview: the class compiles over db2_connection, a preview whose
+*   A preview: the class compiles over DDb2Connection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
 * -------
-*   database_table's own; RUNSTATS, REORG and SET INTEGRITY go through
+*   DDatabaseTable's own; RUNSTATS, REORG and SET INTEGRITY go through
 * SYSPROC.ADMIN_CMD.
 *
 * CONFIGURATION
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DB2_TABLE_HPP
@@ -76,9 +76,9 @@
 #include <string>  // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "./db2.hpp"                     // db2_connection, db2_type_support
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
+#include "./db2.hpp"                     // DDb2Connection, db2_type_support
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
 
 
 NS_DJINTERP
@@ -89,19 +89,19 @@ namespace db2 {
     // I.   DB2 TABLE
     // =========================================================================
 
-    // db2_table
+    // DDb2Table
     //   class: IBM Db2-specific database table. Extends the generic
-    // database_table with schema qualification, RUNSTATS / REORG
+    // DDatabaseTable with schema qualification, RUNSTATS / REORG
     // maintenance, SET INTEGRITY, MERGE upsert, and temporal querying.
     template<typename Config = void>
-    class db2_table
-        : public database_table<db2_connection,
-                                value,
+    class DDb2Table
+        : public DDatabaseTable<DDb2Connection,
+                                DValue,
                                 Config>
     {
     private:
-        using base_type = database_table<db2_connection,
-                                         value,
+        using base_type = DDatabaseTable<DDb2Connection,
+                                         DValue,
                                          Config>;
 
     public:
@@ -110,53 +110,53 @@ namespace db2 {
         using typename base_type::row_type;
         using typename base_type::connection_type;
         using typename base_type::schema_type;
-        using self_type = db2_table<Config>;
+        using self_type = DDb2Table<Config>;
 
         using type_support    = db2_type_support;
         using feature_support = db2_feature_support;
-        using version_info    = db2_version_info;
+        using version_info    = DDb2VersionInfo;
 
         // =================================================================
         //  constructors
         // =================================================================
 
-        // db2_table()
+        // DDb2Table()
         //   constructor: default - empty, disconnected table.
-        db2_table()
+        DDb2Table()
             : base_type()
         {}
 
-        // db2_table(connection, name)
+        // DDb2Table(connection, name)
         //   constructor: binds to a Db2 connection and table name.
-        explicit db2_table(
-                db2_connection& _conn,
+        explicit DDb2Table(
+                DDb2Connection& _conn,
                 std::string     _table_name,
-                table_kind      _kind = table_kind::base_table
+                DTableKind      _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_table_name),
                             _kind)
         {}
 
-        // db2_table(connection, schema)
+        // DDb2Table(connection, schema)
         //   constructor: binds with an explicit schema.
-        explicit db2_table(
-                db2_connection& _conn,
-                table_schema    _schema,
-                table_kind      _kind = table_kind::base_table
+        explicit DDb2Table(
+                DDb2Connection& _conn,
+                DTableSchema    _schema,
+                DTableKind      _kind = DTableKind::base_table
             )
                 : base_type(_conn,
                             std::move(_schema),
                             _kind)
         {}
 
-        // db2_table(connection, schema, kind, sync)
+        // DDb2Table(connection, schema, kind, sync)
         //   constructor: binds with schema and sync policy.
-        explicit db2_table(
-                db2_connection&    _conn,
-                table_schema       _schema,
-                table_kind         _kind,
-                const sync_config& _sync
+        explicit DDb2Table(
+                DDb2Connection&    _conn,
+                DTableSchema       _schema,
+                DTableKind         _kind,
+                const DSyncConfig& _sync
             )
                 : base_type(_conn,
                             std::move(_schema),
@@ -164,18 +164,18 @@ namespace db2 {
                             _sync)
         {}
 
-        // ~db2_table()
+        // ~DDb2Table()
         //   destructor: non-virtual to match the concrete base (the base
         // is not a polymorphic type).
-        ~db2_table() = default;
+        ~DDb2Table() = default;
 
         // disable copying
-        db2_table(const db2_table&)            = delete;
-        db2_table& operator=(const db2_table&) = delete;
+        DDb2Table(const DDb2Table&)            = delete;
+        DDb2Table& operator=(const DDb2Table&) = delete;
 
         // enable moving
-        db2_table(db2_table&&) noexcept            = default;
-        db2_table& operator=(db2_table&&) noexcept = default;
+        DDb2Table(DDb2Table&&) noexcept            = default;
+        DDb2Table& operator=(DDb2Table&&) noexcept = default;
 
         // =================================================================
         //  schema qualification
@@ -208,7 +208,7 @@ namespace db2 {
         {
             DResult<std::string> table =
                 quote_identifier(this->m_schema.table_name,
-                                 database_type::db2);
+                                 DDatabaseType::db2);
 
             if ( (!table) ||
                  (m_schema_name.empty()) )
@@ -217,7 +217,7 @@ namespace db2 {
             }
 
             DResult<std::string> schema =
-                quote_identifier(m_schema_name, database_type::db2);
+                quote_identifier(m_schema_name, DDatabaseType::db2);
 
             if (!schema)
             {
@@ -235,7 +235,7 @@ namespace db2 {
         //   function: updates table and index statistics for the query
         // optimizer. Routed through SYSPROC.ADMIN_CMD, the supported way
         // to invoke RUNSTATS over an SQL connection. Each maintenance
-        // operation fails as database_table's members do.
+        // operation fails as DDatabaseTable's members do.
         D_NODISCARD DResult<void> runstats()
         {
             return m_admin_cmd("runstats",
@@ -347,22 +347,22 @@ namespace db2 {
 
         static constexpr bool supports_merge() noexcept
         {
-            return db2_connection::supports_merge();
+            return DDb2Connection::supports_merge();
         }
 
         static constexpr bool supports_temporal_tables() noexcept
         {
-            return db2_connection::supports_temporal_tables();
+            return DDb2Connection::supports_temporal_tables();
         }
 
         static constexpr bool supports_column_organized() noexcept
         {
-            return db2_connection::supports_column_organized();
+            return DDb2Connection::supports_column_organized();
         }
 
         static constexpr bool supports_purexml() noexcept
         {
-            return db2_connection::supports_purexml();
+            return DDb2Connection::supports_purexml();
         }
 
     protected:
@@ -437,6 +437,10 @@ namespace db2 {
 
         std::string m_schema_name;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using db2_table = DDb2Table<Config>;
 
 }  // namespace db2
 NS_END  // db

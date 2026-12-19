@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
@@ -189,7 +189,7 @@ refuse_string(
     const std::string& _why
 )
 {
-    return internal::fail(failure_kind::connection,
+    return internal::fail(DFailureKind::connection,
                           D_DB_INVALID_ARGUMENT,
                           "parse_connection_string: " + _why);
 }
@@ -212,7 +212,7 @@ refuse_value(
                                   ? _text.substr(0u, 64u) + "..."
                                   : _text;
 
-    return internal::fail(failure_kind::conversion,
+    return internal::fail(DFailureKind::conversion,
                           D_DB_MISMATCH,
                           "string_to_value: '" + shown + "' is not " + _type);
 }
@@ -970,7 +970,7 @@ DResult<re_std::uint16_t> read_port(
  *         that is not a mode.
  */
 DResult<void> apply_sslmode(
-    connection_config& _config,
+    DConnectionConfig& _config,
     const std::string& _value
 )
 {
@@ -981,18 +981,18 @@ DResult<void> apply_sslmode(
          (mode == "allow")    ||
          (mode == "prefer") )
     {
-        _config.enable_ssl = false;
+        _config.m_enable_ssl = false;
     }
     else if (mode == "require")
     {
-        _config.enable_ssl = true;
-        _config.verify_ssl = false;
+        _config.m_enable_ssl = true;
+        _config.m_verify_ssl = false;
     }
     else if ( (mode == "verify-ca") ||
               (mode == "verify-full") )
     {
-        _config.enable_ssl = true;
-        _config.verify_ssl = true;
+        _config.m_enable_ssl = true;
+        _config.m_verify_ssl = true;
     }
     else
     {
@@ -1040,7 +1040,7 @@ DResult<std::chrono::seconds> read_connect_timeout(
  *         its key cannot take: a port, an sslmode, a timeout.
  */
 DResult<void> apply_keyword(
-    connection_config& _config,
+    DConnectionConfig& _config,
     const std::string& _key,
     const std::string& _value
 )
@@ -1054,7 +1054,7 @@ DResult<void> apply_keyword(
          (key == "data source")  ||
          (key == "address") )
     {
-        _config.host = _value;
+        _config.m_host = _value;
     }
     else if (key == "port")
     {
@@ -1065,35 +1065,35 @@ DResult<void> apply_keyword(
             return internal::fail(std::move(port.error()));
         }
 
-        _config.port = *port;
+        _config.m_port = *port;
     }
     else if ( (key == "dbname")    ||
               (key == "database")  ||
               (key == "initial catalog") )
     {
-        _config.database = _value;
+        _config.m_database = _value;
     }
     else if ( (key == "user")      ||
               (key == "username")  ||
               (key == "uid")       ||
               (key == "user id") )
     {
-        _config.username = _value;
+        _config.m_username = _value;
     }
     else if ( (key == "password") ||
               (key == "pwd") )
     {
-        _config.password = _value;
+        _config.m_password = _value;
     }
     else if ( (key == "charset") ||
               (key == "client_encoding") )
     {
-        _config.charset = _value;
+        _config.m_charset = _value;
     }
     else if ( (key == "schema") ||
               (key == "search_path") )
     {
-        _config.schema = _value;
+        _config.m_schema = _value;
     }
     else if (key == "sslmode")
     {
@@ -1101,16 +1101,16 @@ DResult<void> apply_keyword(
     }
     else if (key == "sslcert")
     {
-        _config.ssl_cert = _value;
+        _config.m_ssl_cert = _value;
     }
     else if (key == "sslkey")
     {
-        _config.ssl_key = _value;
+        _config.m_ssl_key = _value;
     }
     else if ( (key == "sslrootcert") ||
               (key == "sslca") )
     {
-        _config.ssl_ca = _value;
+        _config.m_ssl_ca = _value;
     }
     else if (key == "connect_timeout")
     {
@@ -1121,11 +1121,11 @@ DResult<void> apply_keyword(
             return internal::fail(std::move(timeout.error()));
         }
 
-        _config.connect_timeout = *timeout;
+        _config.m_connect_timeout = *timeout;
     }
     else
     {
-        _config.custom_options[ascii_trim(_key)] = _value;
+        _config.m_custom_options[ascii_trim(_key)] = _value;
     }
 
     return DResult<void>();
@@ -1247,7 +1247,7 @@ DResult<std::string> read_libpq_value(
  */
 DResult<void> read_libpq_keywords(
     const std::string& _text,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     std::size_t at = 0u;
@@ -1370,7 +1370,7 @@ DResult<std::size_t> read_odbc_braced(
  */
 DResult<void> read_odbc_keywords(
     const std::string& _text,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     std::size_t at = 0u;
@@ -1473,7 +1473,7 @@ DResult<void> read_odbc_keywords(
 DResult<void> read_uri_host(
     const std::string& _authority,
     const std::string& _text,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     std::string port;
@@ -1489,7 +1489,7 @@ DResult<void> read_uri_host(
                                  "']'");
         }
 
-        _config.host = _authority.substr(1u, close - 1u);
+        _config.m_host = _authority.substr(1u, close - 1u);
 
         if (close + 1u < _authority.size())
         {
@@ -1517,7 +1517,7 @@ DResult<void> read_uri_host(
             return internal::fail(std::move(host.error()));
         }
 
-        _config.host = std::move(*host);
+        _config.m_host = std::move(*host);
 
         if (colon != std::string::npos)
         {
@@ -1535,7 +1535,7 @@ DResult<void> read_uri_host(
             return internal::fail(std::move(number.error()));
         }
 
-        _config.port = *number;
+        _config.m_port = *number;
     }
 
     return DResult<void>();
@@ -1552,7 +1552,7 @@ DResult<void> read_uri_host(
  */
 DResult<void> read_uri_query(
     const std::string& _query,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     std::size_t at = 0u;
@@ -1616,7 +1616,7 @@ DResult<void> read_uri_query(
  */
 DResult<void> read_uri_userinfo(
     const std::string& _userinfo,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     const std::size_t    colon = _userinfo.find(':');
@@ -1627,7 +1627,7 @@ DResult<void> read_uri_userinfo(
         return internal::fail(std::move(user.error()));
     }
 
-    _config.username = std::move(*user);
+    _config.m_username = std::move(*user);
 
     // a password, where a `:` gives one
     if (colon != std::string::npos)
@@ -1640,7 +1640,7 @@ DResult<void> read_uri_userinfo(
             return internal::fail(std::move(password.error()));
         }
 
-        _config.password = std::move(*password);
+        _config.m_password = std::move(*password);
     }
 
     return DResult<void>();
@@ -1658,14 +1658,14 @@ DResult<void> read_uri_userinfo(
 DResult<void> read_uri(
     const std::string& _text,
     std::size_t        _colon,
-    connection_config& _config
+    DConnectionConfig& _config
 )
 {
     const std::string scheme = ascii_lower(_text.substr(0u, _colon));
     std::string       rest   = _text.substr(_colon + 1u);
     std::string       query;
 
-    _config.custom_options["scheme"] = scheme;
+    _config.m_custom_options["scheme"] = scheme;
 
     // the fragment means nothing to a connection, the query is read last
     rest = rest.substr(0u, rest.find('#'));
@@ -1688,7 +1688,7 @@ DResult<void> read_uri(
             return internal::fail(std::move(file.error()));
         }
 
-        _config.database = std::move(*file);
+        _config.m_database = std::move(*file);
     }
     else
     {
@@ -1715,7 +1715,7 @@ DResult<void> read_uri(
                 return internal::fail(std::move(database.error()));
             }
 
-            _config.database = std::move(*database);
+            _config.m_database = std::move(*database);
         }
 
         // user and password, before the last `@`
@@ -1823,7 +1823,7 @@ void append_keyword(
     if (_key.empty())
     {
         internal::broken_precondition(
-            precondition::invalid_argument,
+            DPrecondition::invalid_argument,
             "build_connection_string: an option has an empty key");
     }
 
@@ -1836,7 +1836,7 @@ void append_keyword(
              (c == '\\') )
         {
             internal::broken_precondition(
-                precondition::invalid_argument,
+                DPrecondition::invalid_argument,
                 "build_connection_string: the key '" + _key +
                 "' cannot be written in the keyword form");
         }
@@ -1896,30 +1896,30 @@ void append_keyword(
  */
 bool
 to_layer_type(
-    field_type      _type,
+    DFieldType      _type,
     enum dj_db_type& _out
 ) noexcept
 {
-    // the vocabulary the C layers share with field_type, member for member
+    // the vocabulary the C layers share with DFieldType, member for member
     switch (_type)
     {
-        case field_type::boolean:        _out = D_DB_TYPE_BOOLEAN;        break;
-        case field_type::integer:        _out = D_DB_TYPE_INTEGER;        break;
-        case field_type::big_integer:    _out = D_DB_TYPE_BIG_INTEGER;    break;
-        case field_type::floating_point: _out = D_DB_TYPE_FLOATING_POINT; break;
-        case field_type::decimal:        _out = D_DB_TYPE_DECIMAL;        break;
-        case field_type::string:         _out = D_DB_TYPE_STRING;         break;
-        case field_type::binary:         _out = D_DB_TYPE_BINARY;         break;
-        case field_type::date:           _out = D_DB_TYPE_DATE;           break;
-        case field_type::time:           _out = D_DB_TYPE_TIME;           break;
-        case field_type::datetime:       _out = D_DB_TYPE_DATETIME;       break;
-        case field_type::timestamp:      _out = D_DB_TYPE_TIMESTAMP;      break;
-        case field_type::json:           _out = D_DB_TYPE_JSON;           break;
-        case field_type::xml:            _out = D_DB_TYPE_XML;            break;
-        case field_type::uuid:           _out = D_DB_TYPE_UUID;           break;
-        case field_type::null:
-        case field_type::array:
-        case field_type::custom:
+        case DFieldType::boolean:        _out = D_DB_TYPE_BOOLEAN;        break;
+        case DFieldType::integer:        _out = D_DB_TYPE_INTEGER;        break;
+        case DFieldType::big_integer:    _out = D_DB_TYPE_BIG_INTEGER;    break;
+        case DFieldType::floating_point: _out = D_DB_TYPE_FLOATING_POINT; break;
+        case DFieldType::decimal:        _out = D_DB_TYPE_DECIMAL;        break;
+        case DFieldType::string:         _out = D_DB_TYPE_STRING;         break;
+        case DFieldType::binary:         _out = D_DB_TYPE_BINARY;         break;
+        case DFieldType::date:           _out = D_DB_TYPE_DATE;           break;
+        case DFieldType::time:           _out = D_DB_TYPE_TIME;           break;
+        case DFieldType::datetime:       _out = D_DB_TYPE_DATETIME;       break;
+        case DFieldType::timestamp:      _out = D_DB_TYPE_TIMESTAMP;      break;
+        case DFieldType::json:           _out = D_DB_TYPE_JSON;           break;
+        case DFieldType::xml:            _out = D_DB_TYPE_XML;            break;
+        case DFieldType::uuid:           _out = D_DB_TYPE_UUID;           break;
+        case DFieldType::null:
+        case DFieldType::array:
+        case DFieldType::custom:
         default:
             return false;
     }
@@ -1973,17 +1973,17 @@ internal::broken_precondition
   The standard exception the kind names, made from the words given.
 */
 D_NORETURN void internal::broken_precondition(
-    precondition       _kind,
-    const std::string& _what
+    DPrecondition       _kind,
+    const std::string&  _what
 )
 {
     // the exception the kind names; a call out of its order otherwise
-    if (_kind == precondition::out_of_range)
+    if (_kind == DPrecondition::out_of_range)
     {
         throw std::out_of_range(_what);
     }
 
-    if (_kind == precondition::invalid_argument)
+    if (_kind == DPrecondition::invalid_argument)
     {
         throw std::invalid_argument(_what);
     }
@@ -1996,8 +1996,8 @@ internal::broken_precondition
   Nothing can be thrown, and the call cannot return: the program ends.
 */
 D_NORETURN void internal::broken_precondition(
-    precondition       /*_kind*/,
-    const std::string& /*_what*/
+    DPrecondition       /*_kind*/,
+    const std::string&  /*_what*/
 )
 {
     std::abort();
@@ -2011,27 +2011,27 @@ D_NORETURN void internal::broken_precondition(
 
 // 3.1    Connections
 //------------------------------------------------------------------------------
-connection_config::connection_config()
-    : host("localhost"),
-      port(0),
-      connect_timeout(std::chrono::seconds(30)),
-      read_timeout(0),
-      write_timeout(0),
-      auto_reconnect(false),
-      enable_ssl(false),
-      verify_ssl(true),
-      max_packet_size(16u * 1024u * 1024u)
+DConnectionConfig::DConnectionConfig()
+    : m_host("localhost"),
+      m_port(0),
+      m_connect_timeout(std::chrono::seconds(30)),
+      m_read_timeout(0),
+      m_write_timeout(0),
+      m_auto_reconnect(false),
+      m_enable_ssl(false),
+      m_verify_ssl(true),
+      m_max_packet_size(16u * 1024u * 1024u)
 {}
 
-pool_config::pool_config()
-    : min_connections(1),
-      max_connections(10),
-      connection_queue_size(100),
-      connection_timeout(std::chrono::seconds(30)),
-      idle_timeout(std::chrono::minutes(10)),
-      max_lifetime(std::chrono::hours(1)),
-      validate_on_acquire(false),
-      validate_on_return(false)
+DPoolConfig::DPoolConfig()
+    : m_min_connections(1),
+      m_max_connections(10),
+      m_connection_queue_size(100),
+      m_connection_timeout(std::chrono::seconds(30)),
+      m_idle_timeout(std::chrono::minutes(10)),
+      m_max_lifetime(std::chrono::hours(1)),
+      m_validate_on_acquire(false),
+      m_validate_on_return(false)
 {}
 
 
@@ -2048,12 +2048,12 @@ scheme) is a URI; otherwise a `;` outside quotes is ODBC's keyword form, and
 anything else libpq's. Every field the string names is applied in order, so a
 key named twice keeps its last value, as libpq keeps it.
 */
-DResult<connection_config> parse_connection_string(
+DResult<DConnectionConfig> parse_connection_string(
     const std::string& _connection_string
 )
 {
     const std::string text   = ascii_trim(_connection_string);
-    connection_config config;
+    DConnectionConfig config;
     std::size_t       colon  = 0u;
     DResult<void>     read;
 
@@ -2082,83 +2082,83 @@ DResult<connection_config> parse_connection_string(
 
 /*
 build_connection_string
-  Each field is written only where it differs from connection_config()'s
+  Each field is written only where it differs from DConnectionConfig()'s
 default, except the ones a connection always needs, so that the string
 says what was set; parse_connection_string reads back the same connection.
 */
 std::string build_connection_string(
-    const connection_config& _config
+    const DConnectionConfig& _config
 )
 {
-    const connection_config defaults;
+    const DConnectionConfig defaults;
     std::string             text;
 
     // where and as whom
-    if (!_config.host.empty())
+    if (!_config.m_host.empty())
     {
-        append_keyword(text, "host", _config.host);
+        append_keyword(text, "host", _config.m_host);
     }
 
-    if (_config.port != 0u)
+    if (_config.m_port != 0u)
     {
-        append_keyword(text, "port", std::to_string(_config.port));
+        append_keyword(text, "port", std::to_string(_config.m_port));
     }
 
-    if (!_config.database.empty())
+    if (!_config.m_database.empty())
     {
-        append_keyword(text, "dbname", _config.database);
+        append_keyword(text, "dbname", _config.m_database);
     }
 
-    if (!_config.username.empty())
+    if (!_config.m_username.empty())
     {
-        append_keyword(text, "user", _config.username);
+        append_keyword(text, "user", _config.m_username);
     }
 
-    if (!_config.password.empty())
+    if (!_config.m_password.empty())
     {
-        append_keyword(text, "password", _config.password);
+        append_keyword(text, "password", _config.m_password);
     }
 
     // the session's settings, the character set by libpq's name for it
-    if (_config.charset)
+    if (_config.m_charset)
     {
-        append_keyword(text, "client_encoding", *_config.charset);
+        append_keyword(text, "client_encoding", *_config.m_charset);
     }
 
-    if (_config.schema)
+    if (_config.m_schema)
     {
-        append_keyword(text, "schema", *_config.schema);
+        append_keyword(text, "schema", *_config.m_schema);
     }
 
     // TLS: a mode only when it is asked for, then the files
-    if (_config.enable_ssl)
+    if (_config.m_enable_ssl)
     {
         append_keyword(text,
                        "sslmode",
-                       (_config.verify_ssl) ? "verify-full"
+                       (_config.m_verify_ssl) ? "verify-full"
                                             : "require");
     }
 
-    if (_config.ssl_cert)
+    if (_config.m_ssl_cert)
     {
-        append_keyword(text, "sslcert", *_config.ssl_cert);
+        append_keyword(text, "sslcert", *_config.m_ssl_cert);
     }
 
-    if (_config.ssl_key)
+    if (_config.m_ssl_key)
     {
-        append_keyword(text, "sslkey", *_config.ssl_key);
+        append_keyword(text, "sslkey", *_config.m_ssl_key);
     }
 
-    if (_config.ssl_ca)
+    if (_config.m_ssl_ca)
     {
-        append_keyword(text, "sslrootcert", *_config.ssl_ca);
+        append_keyword(text, "sslrootcert", *_config.m_ssl_ca);
     }
 
     // a timeout of its own, in whole seconds, rounded up
-    if (_config.connect_timeout != defaults.connect_timeout)
+    if (_config.m_connect_timeout != defaults.m_connect_timeout)
     {
         const std::chrono::seconds seconds =
-            std::chrono::ceil<std::chrono::seconds>(_config.connect_timeout);
+            std::chrono::ceil<std::chrono::seconds>(_config.m_connect_timeout);
 
         append_keyword(text,
                        "connect_timeout",
@@ -2168,7 +2168,7 @@ std::string build_connection_string(
 
     // everything else, as given
     for (const std::pair<const std::string, std::string>& option :
-         _config.custom_options)
+         _config.m_custom_options)
     {
         append_keyword(text, option.first, option.second);
     }
@@ -2214,7 +2214,7 @@ double quote for double quotes, and `]` - not `[` - for brackets.
 */
 DResult<std::string> quote_identifier(
     const std::string& _identifier,
-    database_type      _database_type
+    DDatabaseType      _database_type
 )
 {
     char          opening = '"';
@@ -2232,15 +2232,15 @@ DResult<std::string> quote_identifier(
     // each vendor's quote; double quotes, the standard's, for the rest
     switch (_database_type)
     {
-        case database_type::mariadb:
-        case database_type::mysql:
-        case database_type::arangodb:
-        case database_type::neo4j:
+        case DDatabaseType::mariadb:
+        case DDatabaseType::mysql:
+        case DDatabaseType::arangodb:
+        case DDatabaseType::neo4j:
             opening = '`';
             closing = '`';
             break;
 
-        case database_type::mssql:
+        case DDatabaseType::mssql:
             opening = '[';
             closing = ']';
             break;
@@ -2273,7 +2273,7 @@ DResult<std::string> quote_identifier(
 // 6.3    Values as text
 //------------------------------------------------------------------------------
 std::string value_to_string(
-    const value& _value
+    const DValue& _value
 )
 {
     return std::visit(
@@ -2330,18 +2330,18 @@ std::string value_to_string(
         _value);
 }
 
-DResult<value> string_to_value(
+DResult<DValue> string_to_value(
     const std::string& _str,
-    field_type         _type
+    DFieldType         _type
 )
 {
     // each type read as its documentation says
     switch (_type)
     {
-        case field_type::null:
+        case DFieldType::null:
             return std::monostate();
 
-        case field_type::boolean:
+        case DFieldType::boolean:
         {
             const struct dj_db_value described = text_value(_str);
             bool                    read      = false;
@@ -2355,7 +2355,7 @@ DResult<value> string_to_value(
             return read;
         }
 
-        case field_type::integer:
+        case DFieldType::integer:
         {
             re_std::int64_t read = 0;
 
@@ -2369,7 +2369,7 @@ DResult<value> string_to_value(
             return static_cast<re_std::int32_t>(read);
         }
 
-        case field_type::big_integer:
+        case DFieldType::big_integer:
         {
             re_std::int64_t read = 0;
 
@@ -2381,7 +2381,7 @@ DResult<value> string_to_value(
             return read;
         }
 
-        case field_type::floating_point:
+        case DFieldType::floating_point:
         {
             DResult<double> read = read_floating(_str);
 
@@ -2393,7 +2393,7 @@ DResult<value> string_to_value(
             return *read;
         }
 
-        case field_type::binary:
+        case DFieldType::binary:
         {
             std::vector<re_std::uint8_t> bytes;
 
@@ -2405,9 +2405,9 @@ DResult<value> string_to_value(
             return bytes;
         }
 
-        case field_type::date:
-        case field_type::datetime:
-        case field_type::timestamp:
+        case DFieldType::date:
+        case DFieldType::datetime:
+        case DFieldType::timestamp:
         {
             std::chrono::system_clock::time_point point;
 
@@ -2419,14 +2419,14 @@ DResult<value> string_to_value(
             return point;
         }
 
-        case field_type::decimal:
-        case field_type::string:
-        case field_type::time:
-        case field_type::json:
-        case field_type::xml:
-        case field_type::uuid:
-        case field_type::array:
-        case field_type::custom:
+        case DFieldType::decimal:
+        case DFieldType::string:
+        case DFieldType::time:
+        case DFieldType::json:
+        case DFieldType::xml:
+        case DFieldType::uuid:
+        case DFieldType::array:
+        case DFieldType::custom:
         default:
             return _str;
     }
@@ -2435,35 +2435,35 @@ DResult<value> string_to_value(
 // 6.4    Names
 //------------------------------------------------------------------------------
 std::string get_type_name(
-    database_type _type
+    DDatabaseType _type
 )
 {
     // the names vendor_traits gives, and the reserved vendors'
     switch (_type)
     {
-        case database_type::mariadb:    return "MariaDB";
-        case database_type::mysql:      return "MySQL";
-        case database_type::postgresql: return "PostgreSQL";
-        case database_type::sqlite:     return "SQLite";
-        case database_type::mongodb:    return "MongoDB";
-        case database_type::redis:      return "Redis";
-        case database_type::arangodb:   return "ArangoDB";
-        case database_type::oracle:     return "Oracle Database";
-        case database_type::mssql:      return "Microsoft SQL Server";
-        case database_type::db2:        return "Db2";
-        case database_type::firebase:   return "Firebase";
-        case database_type::cassandra:  return "Cassandra";
-        case database_type::couchdb:    return "CouchDB";
-        case database_type::neo4j:      return "Neo4j";
-        case database_type::dynamodb:   return "DynamoDB";
-        case database_type::unknown:
+        case DDatabaseType::mariadb:    return "MariaDB";
+        case DDatabaseType::mysql:      return "MySQL";
+        case DDatabaseType::postgresql: return "PostgreSQL";
+        case DDatabaseType::sqlite:     return "SQLite";
+        case DDatabaseType::mongodb:    return "MongoDB";
+        case DDatabaseType::redis:      return "Redis";
+        case DDatabaseType::arangodb:   return "ArangoDB";
+        case DDatabaseType::oracle:     return "Oracle Database";
+        case DDatabaseType::mssql:      return "Microsoft SQL Server";
+        case DDatabaseType::db2:        return "Db2";
+        case DDatabaseType::firebase:   return "Firebase";
+        case DDatabaseType::cassandra:  return "Cassandra";
+        case DDatabaseType::couchdb:    return "CouchDB";
+        case DDatabaseType::neo4j:      return "Neo4j";
+        case DDatabaseType::dynamodb:   return "DynamoDB";
+        case DDatabaseType::unknown:
         default:
             return "unknown";
     }
 }
 
 std::string get_field_type_name(
-    field_type _type
+    DFieldType _type
 )
 {
     enum dj_db_type shared = D_DB_TYPE_NONE;
@@ -2474,12 +2474,12 @@ std::string get_field_type_name(
         return d_db_type_name(shared);
     }
 
-    // and field_type alone has these
+    // and DFieldType alone has these
     switch (_type)
     {
-        case field_type::null:   return "null";
-        case field_type::array:  return "array";
-        case field_type::custom: return "custom";
+        case DFieldType::null:   return "null";
+        case DFieldType::array:  return "array";
+        case DFieldType::custom: return "custom";
         default:                 return "unknown";
     }
 }

@@ -281,7 +281,7 @@ check_misuse() {
     fi
     misuse_case "$1" "$2" 3 2011 "execf"
     misuse_case "$1" "$2" 4 2017 "nodiscard" -Werror
-    misuse_case "$1" "$2" 6 2020 "face::savepoint guards a face"
+    misuse_case "$1" "$2" 6 2020 "face::DSavepoint guards a face"
 }
 
 # suite_counts <log>

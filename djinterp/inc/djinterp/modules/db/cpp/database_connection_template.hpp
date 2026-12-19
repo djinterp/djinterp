@@ -3,12 +3,12 @@
 *
 * Each vendor's compile-time identity, and the connection base that carries
 * it.
-*   vendor_traits<database_type::X> names a vendor's native handle type,
-* default port, names and defaults; connection_template<Derived, X> is the
+*   vendor_traits<DDatabaseType::X> names a vendor's native handle type,
+* default port, names and defaults; DConnectionTemplate<Derived, X> is the
 * CRTP base that gives a connection those traits: the vendor's metadata,
 * resolved at compile time, its default configuration, and its native handle,
 * which the vendor's connection lends with get_native_handle(). A vendor's
-* connection derives from it through database_connection.
+* connection derives from it through DDatabaseConnection.
 *   The handles are the C layers' own - an SQLite connection is SQLite's
 * struct sqlite3, a MariaDB or MySQL one the layer's struct dj_mariadb, whose
 * MYSQL* d_mariadb_native lends, a PostgreSQL one libpq's struct pg_conn, a
@@ -19,12 +19,12 @@
 *
 * HOW TO USE
 * ----------
-*     using traits = vendor_traits<database_type::postgresql>;
+*     using traits = vendor_traits<DDatabaseType::postgresql>;
 *     static_assert(traits::default_port == 5432, "");
 *     struct pg_conn* handle = db.get_native_handle();
 *
-*   A vendor's connection derives from connection_template through
-* database_connection; a program reads the traits and borrows the handle.
+*   A vendor's connection derives from DConnectionTemplate through
+* DDatabaseConnection; a program reads the traits and borrows the handle.
 *
 * OPTIONS
 * -------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -51,19 +51,19 @@ TABLE OF CONTENTS
     1.  Shared
          1.  internal::vendor_traits_info
     2.  Vendors
-         1.  vendor_traits<database_type::mariadb>
-         2.  vendor_traits<database_type::mysql>
-         3.  vendor_traits<database_type::postgresql>
-         4.  vendor_traits<database_type::sqlite>
-         5.  vendor_traits<database_type::mongodb>
-         6.  vendor_traits<database_type::arangodb>
-         7.  vendor_traits<database_type::oracle>
-         8.  vendor_traits<database_type::redis>
-         9.  vendor_traits<database_type::mssql>
+         1.  vendor_traits<DDatabaseType::mariadb>
+         2.  vendor_traits<DDatabaseType::mysql>
+         3.  vendor_traits<DDatabaseType::postgresql>
+         4.  vendor_traits<DDatabaseType::sqlite>
+         5.  vendor_traits<DDatabaseType::mongodb>
+         6.  vendor_traits<DDatabaseType::arangodb>
+         7.  vendor_traits<DDatabaseType::oracle>
+         8.  vendor_traits<DDatabaseType::redis>
+         9.  vendor_traits<DDatabaseType::mssql>
 2.  CONNECTION TEMPLATE
     -------------------
     1.  The template
-         1.  connection_template
+         1.  DConnectionTemplate
 */
 
 #ifndef DJINTERP_DB_DATABASE_CONNECTION_TEMPLATE_HPP
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "./database.hpp"             // vendor_traits, connection,
-                                      // connection_config
+                                      // DConnectionConfig
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 
@@ -97,7 +97,7 @@ NS_DB
 // 1.  VENDOR TRAITS
 //==============================================================================
 // The primary template, in database.hpp, describes an unknown vendor; each
-// specialization here describes one, for connection_template to carry.
+// specialization here describes one, for DConnectionTemplate to carry.
 
 // 1.1    Shared
 //------------------------------------------------------------------------------
@@ -111,17 +111,17 @@ NS_INTERNAL
     struct vendor_traits_info
     {
         static
-        vendor_info get_info()
+        DVendorInfo get_info()
         {
-            vendor_info info;
+            DVendorInfo info;
 
-            info.type          = Traits::db_type;
-            info.name          = Traits::name;
-            info.display_name  = Traits::display_name;
-            info.default_port  = Traits::default_port;
-            info.is_relational = Traits::is_relational;
-            info.is_embedded   = Traits::is_embedded;
-            info.supports_ssl  = Traits::supports_ssl;
+            info.m_type          = Traits::db_type;
+            info.m_name          = Traits::name;
+            info.m_display_name  = Traits::display_name;
+            info.m_default_port  = Traits::default_port;
+            info.m_is_relational = Traits::is_relational;
+            info.m_is_embedded   = Traits::is_embedded;
+            info.m_supports_ssl  = Traits::supports_ssl;
 
             return info;
         }
@@ -132,15 +132,15 @@ NS_END  // internal
 // 1.2    Vendors
 //------------------------------------------------------------------------------
 // 1.2.1
-// vendor_traits<database_type::mariadb>
+// vendor_traits<DDatabaseType::mariadb>
 //   trait: MariaDB, through the MariaDB layer's connection.
 template<>
-struct vendor_traits<database_type::mariadb>
-    : internal::vendor_traits_info<vendor_traits<database_type::mariadb>>
+struct vendor_traits<DDatabaseType::mariadb>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::mariadb>>
 {
     using native_handle_type = struct ::dj_mariadb*;
 
-    static constexpr database_type    db_type       = database_type::mariadb;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::mariadb;
     static constexpr re_std::uint16_t default_port  = 3306;
     static constexpr const char*      name          = "mariadb";
     static constexpr const char*      display_name  = "MariaDB";
@@ -149,29 +149,29 @@ struct vendor_traits<database_type::mariadb>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host    = "localhost";
-        config.port    = default_port;
-        config.charset = "utf8mb4";
+        config.m_host    = "localhost";
+        config.m_port    = default_port;
+        config.m_charset = "utf8mb4";
 
         return config;
     }
 };
 
 // 1.2.2
-// vendor_traits<database_type::mysql>
+// vendor_traits<DDatabaseType::mysql>
 //   trait: Oracle's MySQL, through the MariaDB layer's connection, which
 // serves both servers.
 template<>
-struct vendor_traits<database_type::mysql>
-    : internal::vendor_traits_info<vendor_traits<database_type::mysql>>
+struct vendor_traits<DDatabaseType::mysql>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::mysql>>
 {
     using native_handle_type = struct ::dj_mariadb*;
 
-    static constexpr database_type    db_type       = database_type::mysql;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::mysql;
     static constexpr re_std::uint16_t default_port  = 3306;
     static constexpr const char*      name          = "mysql";
     static constexpr const char*      display_name  = "MySQL";
@@ -180,28 +180,28 @@ struct vendor_traits<database_type::mysql>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host    = "localhost";
-        config.port    = default_port;
-        config.charset = "utf8mb4";
+        config.m_host    = "localhost";
+        config.m_port    = default_port;
+        config.m_charset = "utf8mb4";
 
         return config;
     }
 };
 
 // 1.2.3
-// vendor_traits<database_type::postgresql>
+// vendor_traits<DDatabaseType::postgresql>
 //   trait: PostgreSQL, through libpq's own connection.
 template<>
-struct vendor_traits<database_type::postgresql>
-    : internal::vendor_traits_info<vendor_traits<database_type::postgresql>>
+struct vendor_traits<DDatabaseType::postgresql>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::postgresql>>
 {
     using native_handle_type = struct ::pg_conn*;
 
-    static constexpr database_type    db_type       = database_type::postgresql;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::postgresql;
     static constexpr re_std::uint16_t default_port  = 5432;
     static constexpr const char*      name          = "postgresql";
     static constexpr const char*      display_name  = "PostgreSQL";
@@ -210,29 +210,29 @@ struct vendor_traits<database_type::postgresql>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host   = "localhost";
-        config.port   = default_port;
-        config.schema = "public";
+        config.m_host   = "localhost";
+        config.m_port   = default_port;
+        config.m_schema = "public";
 
         return config;
     }
 };
 
 // 1.2.4
-// vendor_traits<database_type::sqlite>
+// vendor_traits<DDatabaseType::sqlite>
 //   trait: SQLite, through SQLite's own connection; the configuration's
 // `database` is the file.
 template<>
-struct vendor_traits<database_type::sqlite>
-    : internal::vendor_traits_info<vendor_traits<database_type::sqlite>>
+struct vendor_traits<DDatabaseType::sqlite>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::sqlite>>
 {
     using native_handle_type = struct ::sqlite3*;
 
-    static constexpr database_type    db_type       = database_type::sqlite;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::sqlite;
     static constexpr re_std::uint16_t default_port  = 0;
     static constexpr const char*      name          = "sqlite";
     static constexpr const char*      display_name  = "SQLite";
@@ -241,27 +241,27 @@ struct vendor_traits<database_type::sqlite>
     static constexpr bool             supports_ssl  = false;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host = "";
-        config.port = 0;
+        config.m_host = "";
+        config.m_port = 0;
 
         return config;
     }
 };
 
 // 1.2.5
-// vendor_traits<database_type::mongodb>
+// vendor_traits<DDatabaseType::mongodb>
 //   trait: MongoDB, through the layer's handle around the driver's client.
 template<>
-struct vendor_traits<database_type::mongodb>
-    : internal::vendor_traits_info<vendor_traits<database_type::mongodb>>
+struct vendor_traits<DDatabaseType::mongodb>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::mongodb>>
 {
     using native_handle_type = struct ::dj_mongodb*;
 
-    static constexpr database_type    db_type       = database_type::mongodb;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::mongodb;
     static constexpr re_std::uint16_t default_port  = 27017;
     static constexpr const char*      name          = "mongodb";
     static constexpr const char*      display_name  = "MongoDB";
@@ -270,27 +270,27 @@ struct vendor_traits<database_type::mongodb>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host = "localhost";
-        config.port = default_port;
+        config.m_host = "localhost";
+        config.m_port = default_port;
 
         return config;
     }
 };
 
 // 1.2.6
-// vendor_traits<database_type::arangodb>
+// vendor_traits<DDatabaseType::arangodb>
 //   trait: ArangoDB; no layer stands behind it yet.
 template<>
-struct vendor_traits<database_type::arangodb>
-    : internal::vendor_traits_info<vendor_traits<database_type::arangodb>>
+struct vendor_traits<DDatabaseType::arangodb>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::arangodb>>
 {
     using native_handle_type = void*;
 
-    static constexpr database_type    db_type       = database_type::arangodb;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::arangodb;
     static constexpr re_std::uint16_t default_port  = 8529;
     static constexpr const char*      name          = "arangodb";
     static constexpr const char*      display_name  = "ArangoDB";
@@ -299,28 +299,28 @@ struct vendor_traits<database_type::arangodb>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host     = "localhost";
-        config.port     = default_port;
-        config.database = "_system";
+        config.m_host     = "localhost";
+        config.m_port     = default_port;
+        config.m_database = "_system";
 
         return config;
     }
 };
 
 // 1.2.7
-// vendor_traits<database_type::oracle>
+// vendor_traits<DDatabaseType::oracle>
 //   trait: Oracle Database; no layer stands behind it yet.
 template<>
-struct vendor_traits<database_type::oracle>
-    : internal::vendor_traits_info<vendor_traits<database_type::oracle>>
+struct vendor_traits<DDatabaseType::oracle>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::oracle>>
 {
     using native_handle_type = void*;
 
-    static constexpr database_type    db_type       = database_type::oracle;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::oracle;
     static constexpr re_std::uint16_t default_port  = 1521;
     static constexpr const char*      name          = "oracle";
     static constexpr const char*      display_name  = "Oracle Database";
@@ -329,27 +329,27 @@ struct vendor_traits<database_type::oracle>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host = "localhost";
-        config.port = default_port;
+        config.m_host = "localhost";
+        config.m_port = default_port;
 
         return config;
     }
 };
 
 // 1.2.8
-// vendor_traits<database_type::redis>
+// vendor_traits<DDatabaseType::redis>
 //   trait: Redis; no layer stands behind it yet.
 template<>
-struct vendor_traits<database_type::redis>
-    : internal::vendor_traits_info<vendor_traits<database_type::redis>>
+struct vendor_traits<DDatabaseType::redis>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::redis>>
 {
     using native_handle_type = void*;
 
-    static constexpr database_type    db_type       = database_type::redis;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::redis;
     static constexpr re_std::uint16_t default_port  = 6379;
     static constexpr const char*      name          = "redis";
     static constexpr const char*      display_name  = "Redis";
@@ -358,28 +358,28 @@ struct vendor_traits<database_type::redis>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host     = "localhost";
-        config.port     = default_port;
-        config.database = "0";
+        config.m_host     = "localhost";
+        config.m_port     = default_port;
+        config.m_database = "0";
 
         return config;
     }
 };
 
 // 1.2.9
-// vendor_traits<database_type::mssql>
-//   trait: Microsoft SQL Server; reserved, as database_type says.
+// vendor_traits<DDatabaseType::mssql>
+//   trait: Microsoft SQL Server; reserved, as DDatabaseType says.
 template<>
-struct vendor_traits<database_type::mssql>
-    : internal::vendor_traits_info<vendor_traits<database_type::mssql>>
+struct vendor_traits<DDatabaseType::mssql>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::mssql>>
 {
     using native_handle_type = void*;
 
-    static constexpr database_type    db_type       = database_type::mssql;
+    static constexpr DDatabaseType    db_type       = DDatabaseType::mssql;
     static constexpr re_std::uint16_t default_port  = 1433;
     static constexpr const char*      name          = "mssql";
     static constexpr const char*      display_name  = "Microsoft SQL Server";
@@ -388,13 +388,13 @@ struct vendor_traits<database_type::mssql>
     static constexpr bool             supports_ssl  = true;
 
     static
-    connection_config make_default_config()
+    DConnectionConfig make_default_config()
     {
-        connection_config config;
+        DConnectionConfig config;
 
-        config.host   = "localhost";
-        config.port   = default_port;
-        config.schema = "dbo";
+        config.m_host   = "localhost";
+        config.m_port   = default_port;
+        config.m_schema = "dbo";
 
         return config;
     }
@@ -408,7 +408,7 @@ struct vendor_traits<database_type::mssql>
 // 2.1    The template
 //------------------------------------------------------------------------------
 // 2.1.1
-// connection_template
+// DConnectionTemplate
 //   class template: connection<Derived> with a vendor's traits: its
 // metadata at compile time, its default configuration, and its native
 // handle. Derived lends the handle through native_handle_impl(), which
@@ -417,20 +417,20 @@ struct vendor_traits<database_type::mssql>
 // defaults; made with one, the vendor's port where it names none. Not
 // copyable; movable.
 template<typename      Derived,
-         database_type DbType>
-class connection_template : public connection<Derived>
+         DDatabaseType DbType>
+class DConnectionTemplate : public DConnection<Derived>
 {
 public:
     using traits_type        = vendor_traits<DbType>;
     using native_handle_type = typename traits_type::native_handle_type;
-    using base_type          = connection<Derived>;
+    using base_type          = DConnection<Derived>;
 
     // db_type
     //   constant: the vendor this connection serves.
-    static constexpr database_type db_type = DbType;
+    static constexpr DDatabaseType db_type = DbType;
 
     // vendor metadata - resolved at compile time
-    database_type get_database_type() const noexcept
+    DDatabaseType get_database_type() const noexcept
     {
         return db_type;
     }
@@ -445,7 +445,7 @@ public:
         return traits_type::display_name;
     }
 
-    vendor_info get_vendor_info() const
+    DVendorInfo get_vendor_info() const
     {
         return traits_type::get_info();
     }
@@ -487,42 +487,46 @@ public:
     }
 
 protected:
-    connection_template()
+    DConnectionTemplate()
         : base_type()
     {
         this->m_config = traits_type::make_default_config();
     }
 
-    explicit connection_template(
-        const connection_config& _config
+    explicit DConnectionTemplate(
+        const DConnectionConfig& _config
     )
         : base_type()
     {
         this->m_config = _config;
 
         // the vendor's port where the configuration names none
-        if (this->m_config.port == 0)
+        if (this->m_config.m_port == 0)
         {
-            this->m_config.port = traits_type::default_port;
+            this->m_config.m_port = traits_type::default_port;
         }
     }
 
-    ~connection_template() = default;
+    ~DConnectionTemplate() = default;
 
-    connection_template(
-        const connection_template&
+    DConnectionTemplate(
+        const DConnectionTemplate&
     ) = delete;
-    connection_template& operator=(
-        const connection_template&
+    DConnectionTemplate& operator=(
+        const DConnectionTemplate&
     ) = delete;
 
-    connection_template(
-        connection_template&&
+    DConnectionTemplate(
+        DConnectionTemplate&&
     ) noexcept = default;
-    connection_template& operator=(
-        connection_template&&
+    DConnectionTemplate& operator=(
+        DConnectionTemplate&&
     ) noexcept = default;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Derived, DDatabaseType DbType>
+using connection_template = DConnectionTemplate<Derived, DbType>;
 
 NS_END  // db
 NS_END  // djinterp

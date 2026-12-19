@@ -2,8 +2,8 @@
 * djinterp [db]                                                        mysql.hpp
 *
 * djinterp Oracle MySQL connection module:
-*   The MySQL connection, mysql_connection, over the MariaDB layer's C++ face
-* through mysql_common_connection, which holds the face and implements what
+*   The MySQL connection, DMysqlConnection, over the MariaDB layer's C++ face
+* through DMysqlCommonConnection, which holds the face and implements what
 * MySQL and MariaDB share; this leaf adds MySQL's configuration - its TLS
 * modes and versions, connect attributes, its authentication, and session
 * tracking - query attributes, and what the server connected has, asked
@@ -14,17 +14,17 @@
 * Replication and InnoDB Cluster where MariaDB has Galera, HeatWave,
 * caching_sha2_password by default (8.0.4), its _nonblocking calls (8.0.16)
 * where MariaDB's client has _start and _cont, and its data dictionary (8.0).
-*     mysql_connection (this file)
-*       -> mysql_common_connection<mysql_connection, database_type::mysql>
-*         -> database_connection<mysql_connection, database_type::mysql>
-*           -> connection_template<mysql_connection, database_type::mysql>
-*             -> connection<mysql_connection>
+*     DMysqlConnection (this file)
+*       -> DMysqlCommonConnection<DMysqlConnection, DDatabaseType::mysql>
+*         -> DDatabaseConnection<DMysqlConnection, DDatabaseType::mysql>
+*           -> DConnectionTemplate<DMysqlConnection, DDatabaseType::mysql>
+*             -> connection<DMysqlConnection>
 *   The leaf's hooks are defined in mysql.cpp, which instantiates the
 * family's members for it. The header needs C++17 and includes no client
 * header: env includes mysql.h only where a program asks for env's
 * detection (D_CFG_ENV_USING_MYSQL), which the client's capabilities read.
 * Such a program, under `using namespace djinterp::db::mysql`, names the
-* enum mysql::mysql_ssl_mode, since libmysqlclient declares one of that name.
+* enum mysql::DMysqlSslMode, since libmysqlclient declares one of that name.
 * Its trailing sections carry MySQL's capability-detection traits and C++20
 * concepts.
 *
@@ -32,7 +32,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mysql/mysql.hpp"
 *     using namespace djinterp::db;
-*     mysql::mysql_connection db(config);
+*     mysql::DMysqlConnection db(config);
 *     db.connect();
 *     if (db.supports_query_attributes())
 *         db.set_query_attribute("trace", "42");
@@ -43,8 +43,8 @@
 *
 * OPTIONS
 * -------
-*   oracle_mysql_connect_config: mysql_common.hpp's, with the TLS mode
-* (mysql_ssl_mode), version and cipher suites, the authentication plugin and
+*   DOracleMysqlConnectConfig: mysql_common.hpp's, with the TLS mode
+* (DMysqlSslMode), version and cipher suites, the authentication plugin and
 * server public key, session tracking and connect attributes.
 *
 * CONFIGURATION
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -72,18 +72,18 @@ TABLE OF CONTENTS
 2.  VERSION INFORMATION
     -------------------
     1.  The version
-         1.  mysql_version_info
+         1.  DMysqlVersionInfo
 3.  CONNECTION CONFIGURATION
     ------------------------
     1.  TLS modes
-         1.  mysql_ssl_mode
+         1.  DMysqlSslMode
     2.  The configuration
-         1.  oracle_mysql_connect_config
+         1.  DOracleMysqlConnectConfig
 4.  MYSQL CONNECTION
     ----------------
     1.  The class
-         1.  mysql_connection
-         2.  mysql_common_connection<mysql_connection, ...>
+         1.  DMysqlConnection
+         2.  DMysqlCommonConnection<DMysqlConnection, ...>
 5.  EXPRESSION DETECTORS
     --------------------
     1.  Connection reset
@@ -132,10 +132,10 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../mariadb/mariadb_face.hpp"            // face::mariadb
+#include "../mariadb/mariadb_face.hpp"            // face::DMariadb
 #include "../../env/mysql/env_mysql.h"            // D_ENV_MYSQL_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
-#include "./mysql_common.hpp"                     // mysql_common_connection
+#include "./mysql_common.hpp"                     // DMysqlCommonConnection
 
 
 NS_DJINTERP
@@ -151,8 +151,8 @@ namespace mysql {
 // a server of the header's release has, which the server connected may lack,
 // or exceed. Every flag is false unless a program asks for env's detection
 // (D_CFG_ENV_USING_MYSQL) or supplies its results. What the server connected
-// has, mysql_connection's supports_* members ask at run time. The wire
-// protocol's MYSQL_TYPE_* codes, as mysql_field_type, and
+// has, DMysqlConnection's supports_* members ask at run time. The wire
+// protocol's MYSQL_TYPE_* codes, as DMysqlFieldType, and
 // mysql_type_to_field_type() are mariadb.hpp's, for the whole family.
 
 // 1.1    Compile-time capabilities
@@ -521,13 +521,13 @@ using mysql_feature_support [[deprecated("mysql_client_capabilities")]] =
 // 2.1    The version
 //------------------------------------------------------------------------------
 // 2.1.1
-// mysql_version_info
+// DMysqlVersionInfo
 //   struct: compile-time version decomposition of the client header env
 // detected, for Oracle MySQL; the server's is the connection's to ask
 // (get_server_version).
 // uses MAJOR*10000 + MINOR*100 + PATCH encoding (same as the
 // MYSQL_VERSION_ID macro from mysql_version.h).
-struct mysql_version_info
+struct DMysqlVersionInfo
 {
 #if D_ENV_MYSQL_DETECTED
     static constexpr bool             detected = true;
@@ -559,6 +559,9 @@ struct mysql_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using mysql_version_info = DMysqlVersionInfo;
+
 
 //==============================================================================
 // 3.  CONNECTION CONFIGURATION
@@ -567,9 +570,9 @@ struct mysql_version_info
 // 3.1    TLS modes
 //------------------------------------------------------------------------------
 // 3.1.1
-// mysql_ssl_mode
-//   enum: MySQL SSL connection modes (mysql_ssl_mode from mysql.h).
-enum class mysql_ssl_mode : re_std::uint8_t
+// DMysqlSslMode
+//   enum: MySQL SSL connection modes (DMysqlSslMode from mysql.h).
+enum class DMysqlSslMode : re_std::uint8_t
 {
     disabled        = 1,    // SSL_MODE_DISABLED
     preferred       = 2,    // SSL_MODE_PREFERRED
@@ -578,77 +581,83 @@ enum class mysql_ssl_mode : re_std::uint8_t
     verify_identity = 5     // SSL_MODE_VERIFY_IDENTITY
 };
 
+// old name, until 0.9.0-rc.1
+using mysql_ssl_mode = DMysqlSslMode;
+
 // 3.2    The configuration
 //------------------------------------------------------------------------------
 // 3.2.1
-// oracle_mysql_connect_config
-//   struct: what a MySQL connection needs beyond the family's. ssl_mode,
-// where not `preferred`, replaces enable_ssl's mode; connect_attributes join
-// the family's. tls_version ("TLSv1.2,TLSv1.3") and tls_ciphersuites (TLS
-// 1.3's), auth_plugin (the plugin the client answers with first, before the
-// server names its own) and enable_cleartext_plugin (a password sent in clear
-// text, when the server's authentication asks for it) go to the client's
+// DOracleMysqlConnectConfig
+//   struct: what a MySQL connection needs beyond the family's. m_ssl_mode,
+// where not `preferred`, replaces m_enable_ssl's mode; m_connect_attributes
+// join the family's. m_tls_version ("TLSv1.2,TLSv1.3") and m_tls_ciphersuites
+// (TLS 1.3's), m_auth_plugin (the plugin the client answers with first, before
+// the server names its own) and m_enable_cleartext_plugin (a password sent in
+// clear text, when the server's authentication asks for it) go to the client's
 // own options, where it has them, and connect refuses them, with
-// D_DB_UNSUPPORTED, where it has not: tls_ciphersuites needs libmysqlclient
+// D_DB_UNSUPPORTED, where it has not: m_tls_ciphersuites needs libmysqlclient
 // from 8.0.16; Connector/C reads a TLS version it does not know as none
 // asked for, and sends a clear-text password unasked, whatever
-// enable_cleartext_plugin says. server_public_key names a file holding the
+// m_enable_cleartext_plugin says. m_server_public_key names a file holding the
 // server's RSA public key, with which caching_sha2_password and
 // sha256_password encrypt the password where the connection has no TLS;
-// get_server_public_key lets the client ask the server for it instead -
+// m_get_server_public_key lets the client ask the server for it instead -
 // libmysqlclient from 8.0.3, which otherwise does not, and Connector/C,
-// which always does. enable_session_tracking has the server
+// which always does. m_enable_session_tracking has the server
 // report every kind of session state it tracks (get_session_track_info):
 // the schema, state changes, every system variable, the transaction's
 // characteristics and the session's own GTIDs, which a server before 5.7.8
-// refuses. use_x_protocol and statement_cache_size neither client has:
+// refuses. m_use_x_protocol and m_statement_cache_size neither client has:
 // connect refuses them unless they are left as they are made.
-struct oracle_mysql_connect_config
+struct DOracleMysqlConnectConfig
 {
-    mysql_connect_config common;
-    mysql_ssl_mode       ssl_mode;                 // preferred
-    std::string          auth_plugin;              // "": the client's own
-    std::string          tls_version;              // "": the client's own
-    std::string          tls_ciphersuites;         // "": the client's own
-    re_std::uint16_t     x_protocol_port;          // 33060
-    bool                 use_x_protocol;           // refused unless false
-    bool                 enable_session_tracking;  // false: the server's own
-    bool                 enable_cleartext_plugin;  // false
-    std::string          server_public_key;        // "": none
-    bool                 get_server_public_key;    // false: the client's own
-    std::size_t          statement_cache_size;     // refused unless 0
+    DMysqlConnectConfig m_common;
+    DMysqlSslMode       m_ssl_mode;                 // preferred
+    std::string          m_auth_plugin;              // "": the client's own
+    std::string          m_tls_version;              // "": the client's own
+    std::string          m_tls_ciphersuites;         // "": the client's own
+    re_std::uint16_t     m_x_protocol_port;          // 33060
+    bool                 m_use_x_protocol;           // refused unless false
+    bool                 m_enable_session_tracking;  // false: the server's own
+    bool                 m_enable_cleartext_plugin;  // false
+    std::string          m_server_public_key;        // "": none
+    bool                 m_get_server_public_key;    // false: the client's own
+    std::size_t          m_statement_cache_size;     // refused unless 0
 
-    std::map<std::string, std::string> connect_attributes;
+    std::map<std::string, std::string> m_connect_attributes;
 
     // construction - MySQL's defaults (localhost, 3306), over a generic
     // configuration's
-    oracle_mysql_connect_config()
-        : ssl_mode(mysql_ssl_mode::preferred),
-          x_protocol_port(33060),
-          use_x_protocol(false),
-          enable_session_tracking(false),
-          enable_cleartext_plugin(false),
-          get_server_public_key(false),
-          statement_cache_size(0)
+    DOracleMysqlConnectConfig()
+        : m_ssl_mode(DMysqlSslMode::preferred),
+          m_x_protocol_port(33060),
+          m_use_x_protocol(false),
+          m_enable_session_tracking(false),
+          m_enable_cleartext_plugin(false),
+          m_get_server_public_key(false),
+          m_statement_cache_size(0)
     {
-        common.base.host = "localhost";
-        common.base.port = 3306;
+        m_common.m_base.m_host = "localhost";
+        m_common.m_base.m_port = 3306;
     }
 
-    explicit oracle_mysql_connect_config(
-        const connection_config& _base
+    explicit DOracleMysqlConnectConfig(
+        const DConnectionConfig& _base
     )
-        : ssl_mode(mysql_ssl_mode::preferred),
-          x_protocol_port(33060),
-          use_x_protocol(false),
-          enable_session_tracking(false),
-          enable_cleartext_plugin(false),
-          get_server_public_key(false),
-          statement_cache_size(0)
+        : m_ssl_mode(DMysqlSslMode::preferred),
+          m_x_protocol_port(33060),
+          m_use_x_protocol(false),
+          m_enable_session_tracking(false),
+          m_enable_cleartext_plugin(false),
+          m_get_server_public_key(false),
+          m_statement_cache_size(0)
     {
-        common.base = _base;
+        m_common.m_base = _base;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using oracle_mysql_connect_config = DOracleMysqlConnectConfig;
 
 
 //==============================================================================
@@ -658,22 +667,22 @@ struct oracle_mysql_connect_config
 // 4.1    The class
 //------------------------------------------------------------------------------
 // 4.1.1
-// mysql_connection
+// DMysqlConnection
 //   class: a connection to Oracle's MySQL, through either client, over the
-// MariaDB layer's face (mysql_common_connection, which holds it). Beside the
+// MariaDB layer's face (DMysqlCommonConnection, which holds it). Beside the
 // family's operations it says what the server connected has (supports_*),
-// sets query attributes, and applies oracle_mysql_connect_config's TLS mode
+// sets query attributes, and applies DOracleMysqlConnectConfig's TLS mode
 // and connect attributes when it connects. Its members fail as the
 // family's do. Not copyable; movable.
-class mysql_connection : public mysql_common_connection<mysql_connection,
-                                                       database_type::mysql>
+class DMysqlConnection : public DMysqlCommonConnection<DMysqlConnection,
+                                                       DDatabaseType::mysql>
 {
 public:
-    using base_type = mysql_common_connection<mysql_connection,
-                                              database_type::mysql>;
+    using base_type = DMysqlCommonConnection<DMysqlConnection,
+                                              DDatabaseType::mysql>;
 
     using client_capabilities = mysql_client_capabilities;
-    using version_info        = mysql_version_info;
+    using version_info        = DMysqlVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.21), for one release
@@ -684,34 +693,34 @@ public:
 
     // construction - with MySQL's defaults, or a generic, a family or a
     // MySQL configuration, whose `common` the family keeps
-    mysql_connection();
+    DMysqlConnection();
     explicit
-    mysql_connection(
-        const connection_config& _config
+    DMysqlConnection(
+        const DConnectionConfig& _config
     );
     explicit
-    mysql_connection(
-        const mysql_connect_config& _config
+    DMysqlConnection(
+        const DMysqlConnectConfig& _config
     );
     explicit
-    mysql_connection(
-        const oracle_mysql_connect_config& _config
+    DMysqlConnection(
+        const DOracleMysqlConnectConfig& _config
     );
 
-    ~mysql_connection() = default;
+    ~DMysqlConnection() = default;
 
-    mysql_connection(
-        const mysql_connection&
+    DMysqlConnection(
+        const DMysqlConnection&
     ) = delete;
-    mysql_connection& operator=(
-        const mysql_connection&
+    DMysqlConnection& operator=(
+        const DMysqlConnection&
     ) = delete;
 
-    mysql_connection(
-        mysql_connection&&
+    DMysqlConnection(
+        DMysqlConnection&&
     ) noexcept = default;
-    mysql_connection& operator=(
-        mysql_connection&&
+    DMysqlConnection& operator=(
+        DMysqlConnection&&
     ) noexcept = default;
 
     // feature queries - what the server connected has, by its flavor and
@@ -811,31 +820,34 @@ public:
     // configuration - MySQL's settings; setting them replaces the
     // family's and the generic configuration with theirs, for the next
     // connect
-    oracle_mysql_connect_config get_oracle_config() const;
+    DOracleMysqlConnectConfig get_oracle_config() const;
     void set_oracle_config(
-        const oracle_mysql_connect_config& _config
+        const DOracleMysqlConnectConfig& _config
     );
 
-    // hooks (mysql.cpp), for mysql_common_connection's connect: MySQL's
-    // settings (oracle_mysql_connect_config), and the refusal of those no
+    // hooks (mysql.cpp), for DMysqlCommonConnection's connect: MySQL's
+    // settings (DOracleMysqlConnectConfig), and the refusal of those no
     // client can apply, a connection failure with D_DB_UNSUPPORTED; nothing
     // to set once connected
     DResult<void> add_settings_impl(
         internal::mariadb_settings& _settings
     ) const;
     DResult<void> on_connected_impl(
-        face::mariadb& _db
+        face::DMariadb& _db
     );
 
 private:
-    oracle_mysql_connect_config m_oracle_config;
+    DOracleMysqlConnectConfig m_oracle_config;
 };
 
+// old name, until 0.9.0-rc.1
+using mysql_connection = DMysqlConnection;
+
 // 4.1.2
-// mysql_common_connection<mysql_connection, ...>
+// DMysqlCommonConnection<DMysqlConnection, ...>
 //   class: the family's members for MySQL, instantiated once, in mysql.cpp.
-extern template class mysql_common_connection<mysql_connection,
-                                              database_type::mysql>;
+extern template class DMysqlCommonConnection<DMysqlConnection,
+                                              DDatabaseType::mysql>;
 
 
 //==============================================================================
@@ -862,12 +874,12 @@ using mysql_ora_reset_connection_t =
 // 5.2    Session tracking
 //------------------------------------------------------------------------------
 // mysql_ora_get_session_track_info_t
-//   detector: get_session_track_info(mysql_session_track) const method.
+//   detector: get_session_track_info(DMysqlSessionTrack) const method.
 // wraps mysql_session_track_get_first/next() introduced in 5.7.4.
 template<typename Type>
 using mysql_ora_get_session_track_info_t =
     decltype(std::declval<const Type&>().get_session_track_info(
-        std::declval<mysql_session_track>()));
+        std::declval<DMysqlSessionTrack>()));
 
 // 5.3    Query attributes
 //------------------------------------------------------------------------------

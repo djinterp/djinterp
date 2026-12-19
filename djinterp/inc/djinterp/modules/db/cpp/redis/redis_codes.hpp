@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                  redis_codes.hpp
 *
-* The values of redis.hpp's enums, as #defines: redis_resp_version. Each value
+* The values of redis.hpp's enums, as #defines: DRedisRespVersion. Each value
 * is defined and commented here and nowhere else: redis.hpp's enums take their
 * values from these names. This file includes nothing and defines nothing but
 * these names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  redis_resp_version
+1.  DRedisRespVersion
     ------------------
     1.  D_REDIS_RESP_VERSION_AUTO_NEGOTIATE_V
     2.  D_REDIS_RESP_VERSION_RESP2_V
@@ -44,9 +44,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  redis_resp_version
+// 1.  DRedisRespVersion
 //==============================================================================
-// redis_resp_version's values (redis.hpp). The versions of RESP, Redis's
+// DRedisRespVersion's values (redis.hpp). The versions of RESP, Redis's
 // protocol, as HELLO's protover takes them; 0 is the layer's own.
 
 // 1.1

@@ -5,9 +5,9 @@
 *   A hash-backed "logical table" abstraction over Redis. Redis is a
 * key-value store with no native table concept (see the note in
 * `database_table.hpp` explicitly placing Redis out of scope for the
-* SQL-based `database_table<>` hierarchy), so this header models
+* SQL-based `DDatabaseTable<>` hierarchy), so this header models
 * tabular data using Redis's native primitives instead of inheriting
-* from `database_table<>`:
+* from `DDatabaseTable<>`:
 *   - each "row" is stored as a Redis hash under a derived key
 *     (`<prefix><separator><row_id>` by default)
 *   - each "column" is a field within that hash
@@ -17,19 +17,19 @@
 *   - per-row, per-namespace, and bulk operations map directly to
 *     hiredis-level Redis commands
 *
-*   This makes `redis_table` a STANDALONE class. It does NOT extend
-* `database_table<>` because that template's contract (SQL queries,
+*   This makes `DRedisTable` a STANDALONE class. It does NOT extend
+* `DDatabaseTable<>` because that template's contract (SQL queries,
 * schema introspection via INFORMATION_SCHEMA, identifier quoting) does
 * not apply to Redis. It does however expose a similar API surface
 * (`refresh`, `commit`, `set_row`, `get_row`, `row_count`, ...) so that
 * code generic over storage back-ends can constrain on the
-* `database_table` concept where applicable and on more Redis-specific
+* `DDatabaseTable` concept where applicable and on more Redis-specific
 * concepts where finer-grained behaviour is needed.
 *
 *   LAYER DIAGRAM:
-*     redis_table<Config>
+*     DRedisTable<Config>
 *       — STANDALONE; no SQL inheritance —
-*       wraps redis_connection
+*       wraps DRedisConnection
 *
 *   PORTABILITY:
 *   Requires C++17 or later.
@@ -38,9 +38,9 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/redis/redis_table.hpp"
 *     using namespace djinterp::db;
-*     redis::redis_table<> people(connection, "people");
+*     redis::DRedisTable<> people(connection, "people");
 *
-*   A preview: the class compiles over redis_connection, a preview whose
+*   A preview: the class compiles over DRedisConnection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_REDIS_TABLE_HPP
@@ -78,8 +78,8 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../db_failure.hpp"             // DFailure, DResult
-#include "../database.hpp"               // value
-#include "./redis.hpp"                   // redis_connection
+#include "../database.hpp"               // DValue
+#include "./redis.hpp"                   // DRedisConnection
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -130,7 +130,7 @@ namespace redis {
     // II.  REDIS TABLE
     // =========================================================================
 
-    // redis_table
+    // DRedisTable
     //   class: hash-backed "logical table" over Redis. Each row is a
     // Redis hash; the hash's key is composed from this table's
     // key prefix and the row's identifier. Optionally maintains an
@@ -144,39 +144,39 @@ namespace redis {
     //   Config: optional compile-time configuration tag (defaults to
     //            `void`); reserved for downstream specialisations.
     template<typename Config = void>
-    class redis_table
+    class DRedisTable
     {
     private:
         using config_type = Config;
 
     public:
         using size_type       = std::size_t;
-        using value_type      = value;
+        using value_type      = DValue;
         using row_type        = std::map<std::string, std::string>;
-        using connection_type = redis_connection;
-        using self_type       = redis_table<Config>;
+        using connection_type = DRedisConnection;
+        using self_type       = DRedisTable<Config>;
 
         using type_support    = redis_type_support;
         using feature_support = redis_feature_support;
-        using version_info    = redis_version_info;
+        using version_info    = DRedisVersionInfo;
 
         // =================================================================
         //  constructors
         // =================================================================
 
-        // redis_table()
+        // DRedisTable()
         //   constructor: default - empty, disconnected table.
-        redis_table()
+        DRedisTable()
             : m_connection(nullptr)
             , m_separator(redis_default_separator)
             , m_default_ttl(std::chrono::seconds::zero())
             , m_use_index_set(true)
         {}
 
-        // redis_table(connection, key_prefix)
+        // DRedisTable(connection, key_prefix)
         //   constructor: binds to a Redis connection and key prefix.
-        explicit redis_table(
-                redis_connection& _conn,
+        explicit DRedisTable(
+                DRedisConnection& _conn,
                 std::string       _key_prefix
             )
                 : m_connection(&_conn)
@@ -186,11 +186,11 @@ namespace redis {
                 , m_use_index_set(true)
         {}
 
-        // redis_table(connection, key_prefix, ttl)
+        // DRedisTable(connection, key_prefix, ttl)
         //   constructor: binds with a default TTL applied to row hashes
         // on commit.
-        explicit redis_table(
-                redis_connection&    _conn,
+        explicit DRedisTable(
+                DRedisConnection&    _conn,
                 std::string          _key_prefix,
                 std::chrono::seconds _default_ttl
             )
@@ -201,15 +201,15 @@ namespace redis {
                 , m_use_index_set(true)
         {}
 
-        ~redis_table() = default;
+        ~DRedisTable() = default;
 
         // disable copying
-        redis_table(const redis_table&)            = delete;
-        redis_table& operator=(const redis_table&) = delete;
+        DRedisTable(const DRedisTable&)            = delete;
+        DRedisTable& operator=(const DRedisTable&) = delete;
 
         // enable moving
-        redis_table(redis_table&&) noexcept            = default;
-        redis_table& operator=(redis_table&&) noexcept = default;
+        DRedisTable(DRedisTable&&) noexcept            = default;
+        DRedisTable& operator=(DRedisTable&&) noexcept = default;
 
         // =================================================================
         //  connection access
@@ -218,21 +218,21 @@ namespace redis {
         // get_connection
         //   function: returns a pointer to the bound Redis connection,
         // or nullptr if disconnected.
-        redis_connection* get_connection() noexcept
+        DRedisConnection* get_connection() noexcept
         {
             return m_connection;
         }
 
         // get_connection (const)
         //   function: const overload of get_connection.
-        const redis_connection* get_connection() const noexcept
+        const DRedisConnection* get_connection() const noexcept
         {
             return m_connection;
         }
 
         // set_connection
         //   function: rebinds the table to a different Redis connection.
-        void set_connection(redis_connection& _conn) noexcept
+        void set_connection(DRedisConnection& _conn) noexcept
         {
             m_connection = &_conn;
 
@@ -760,23 +760,23 @@ namespace redis {
         // validate_connected
         //   function: a connection failure if no connection is bound or
         // the bound connection is not live. Naming and behaviour mirror
-        // the database_table convention so call sites read consistently.
+        // the DDatabaseTable convention so call sites read consistently.
         DResult<void> validate_connected(const char* _op) const
         {
             if (m_connection == nullptr)
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string("redis_table::")
+                                      std::string("DRedisTable::")
                                       + _op
                                       + ": no connection bound.");
             }
 
             if (!m_connection->is_connected())
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string("redis_table::")
+                                      std::string("DRedisTable::")
                                       + _op
                                       + ": connection is not live.");
             }
@@ -847,13 +847,17 @@ namespace redis {
         //  protected members
         // =================================================================
 
-        redis_connection*               m_connection;
+        DRedisConnection*               m_connection;
         std::string                     m_key_prefix;
         char                            m_separator;
         std::chrono::seconds            m_default_ttl;
         bool                            m_use_index_set;
         std::map<std::string, row_type> m_cache;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using redis_table = DRedisTable<Config>;
 
 }  // namespace redis
 NS_END  // db

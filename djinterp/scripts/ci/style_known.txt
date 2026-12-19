@@ -792,7 +792,7 @@ tests/unintegrated/cpp/db/database_tests.hpp	B	1
 tests/unintegrated/cpp/db/database_tests_config.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_connection.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_enums.cpp	B	1
-tests/unintegrated/cpp/db/database_tests_exceptions.cpp	B	1
+tests/unintegrated/cpp/db/database_tests_failures.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_pool.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_result_set.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_statement.cpp	B	1

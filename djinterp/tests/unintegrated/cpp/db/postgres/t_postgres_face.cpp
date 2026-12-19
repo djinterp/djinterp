@@ -29,7 +29,7 @@
 * path:      /tests/unintegrated/cpp/db/postgres/t_postgres_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -88,7 +88,7 @@ int g_failures = 0;
 // g_unopened
 //   a face at namespace scope, constant-initialized: no constructor runs at
 // start-up, since an empty face is made at compile time.
-constinit face::postgres g_unopened;
+constinit face::DPostgres g_unopened;
 #endif  // C++20 constinit
 
 /*
@@ -243,46 +243,46 @@ void d_tests_postgres_face_static(
     bool _stubs
 )
 {
-    face::text quoted;
-    char       spelled[6] = "?";
+    face::DText quoted;
+    char        spelled[6] = "?";
 
     std::printf("static members\n");
 
     D_TESTS_POSTGRES_FACE_CHECK(
-        (face::postgres::client_version_number() == 0) == _stubs);
+        (face::DPostgres::client_version_number() == 0) == _stubs);
     D_TESTS_POSTGRES_FACE_CHECK(
-        face::postgres::result_sqlstate(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE) ==
+        face::DPostgres::result_sqlstate(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE) ==
         "42P01");
-    D_TESTS_POSTGRES_FACE_CHECK(face::postgres::result_sqlstate(0) ==
+    D_TESTS_POSTGRES_FACE_CHECK(face::DPostgres::result_sqlstate(0) ==
                                 "00000");
     D_TESTS_POSTGRES_FACE_CHECK(
-        face::postgres::result_sqlstate(D_DB_NOT_FOUND).empty());
+        face::DPostgres::result_sqlstate(D_DB_NOT_FOUND).empty());
     D_TESTS_POSTGRES_FACE_CHECK(
-        face::postgres::result_from_sqlstate(std::string("23505")) ==
+        face::DPostgres::result_from_sqlstate(std::string("23505")) ==
         D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
     D_TESTS_POSTGRES_FACE_CHECK(
-        face::postgres::result_message(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE) !=
+        face::DPostgres::result_message(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE) !=
         D_NULLPTR);
     D_TESTS_POSTGRES_FACE_CHECK(
-        face::postgres::quote_identifier("a\"b") ==
+        face::DPostgres::quote_identifier("a\"b") ==
         std::string((_stubs) ? "" : "\"a\"\"b\""));
 
     // the exact forms: the SQLSTATE into the caller's buffer, and the
     // layer's text owned by the caller's text, null where the layer gave
     // none
     D_TESTS_POSTGRES_FACE_CHECK(
-        (face::postgres::result_sqlstate(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE,
-                                         spelled)) &&
+        (face::DPostgres::result_sqlstate(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE,
+                                          spelled)) &&
         (d_tests_postgres_face_same(spelled, "42P01")));
     D_TESTS_POSTGRES_FACE_CHECK(
-        (!face::postgres::result_sqlstate(D_DB_NOT_FOUND, spelled)) &&
+        (!face::DPostgres::result_sqlstate(D_DB_NOT_FOUND, spelled)) &&
         (d_tests_postgres_face_same(spelled, "")));
-    face::postgres::quote_identifier("a\"b", quoted);
+    face::DPostgres::quote_identifier("a\"b", quoted);
     D_TESTS_POSTGRES_FACE_CHECK(
         (_stubs) ? (quoted.is_null())
                  : (d_tests_postgres_face_same(quoted.c_str(),
                                                "\"a\"\"b\"")));
-    face::postgres::quote_identifier(0, quoted);
+    face::DPostgres::quote_identifier(0, quoted);
     D_TESTS_POSTGRES_FACE_CHECK(quoted.is_null());
 
     return;
@@ -299,9 +299,9 @@ void d_tests_postgres_face_ownership(
 )
 {
     struct dj_postgres_options nowhere = _where;
-    face::postgres            db;
-    face::postgres            other;
-    face::text                why;
+    face::DPostgres            db;
+    face::DPostgres            other;
+    face::DText                why;
 
     std::printf("ownership\n");
 
@@ -342,9 +342,9 @@ void d_tests_postgres_face_ownership(
                                           "password", "dbname" };
         const char* const values[5]   = { _where.host, port, _where.user,
                                           _where.password, _where.database };
-        const char* const unknown[1]  = { "no_such_option" };
-        const char* const nothing[1]  = { "x" };
-        face::postgres    keyed;
+        const char* const  unknown[1]  = { "no_such_option" };
+        const char* const  nothing[1]  = { "x" };
+        face::DPostgres    keyed;
 
         D_TESTS_POSTGRES_FACE_CHECK(keyed.connect_with(0, keywords, values) ==
                                     0);
@@ -393,18 +393,18 @@ void d_tests_postgres_face_ownership(
 
     D_TESTS_POSTGRES_FACE_CHECK( (raw == first) && (!db.is_open()) );
 
-    face::postgres adopted(raw);
+    face::DPostgres adopted(raw);
 
     D_TESTS_POSTGRES_FACE_CHECK(adopted.exec("SELECT 1") == 0);
     D_TESTS_POSTGRES_FACE_CHECK(adopted.backend_pid() > 0);
 
 #if D_MOVE_ENABLED
-    face::postgres moved(static_cast<face::postgres&&>(adopted));
+    face::DPostgres moved(static_cast<face::DPostgres&&>(adopted));
 
     D_TESTS_POSTGRES_FACE_CHECK( (!adopted.is_open()) &&
                                  (moved.handle() == raw) );
     D_TESTS_POSTGRES_FACE_CHECK(static_cast<bool>(moved));
-    adopted = static_cast<face::postgres&&>(moved);
+    adopted = static_cast<face::DPostgres&&>(moved);
     D_TESTS_POSTGRES_FACE_CHECK(adopted.handle() == raw);
 #endif  // D_MOVE_ENABLED
 
@@ -481,8 +481,8 @@ void d_tests_postgres_face_nonblocking(
 )
 {
     struct dj_postgres_options wrong = _where;
-    face::postgres            db;
-    face::text                why;
+    face::DPostgres            db;
+    face::DText                why;
     dj_db_pending              pending;
     int                       result = 0;
 
@@ -551,11 +551,11 @@ void d_tests_postgres_face_nonblocking(
     D_TESTS_POSTGRES_FACE_CHECK( (db.cancel(why) == 0) && (why.is_null()) );
     result = db.cancel_start(request, pending, why);
 
-    if (face::postgres::client_supports(D_POSTGRES_CLIENT_ASYNC_CANCEL))
+    if (face::DPostgres::client_supports(D_POSTGRES_CLIENT_ASYNC_CANCEL))
     {
         for (int i = 0; (result == D_DB_WAIT) && (i < 10000); ++i)
         {
-            result = face::postgres::cancel_continue(
+            result = face::DPostgres::cancel_continue(
                          request,
                          d_tests_postgres_face_wait(pending),
                          pending,
@@ -570,11 +570,11 @@ void d_tests_postgres_face_nonblocking(
                                      (request == D_NULLPTR) );
     }
 
-    D_TESTS_POSTGRES_FACE_CHECK(face::postgres::cancel_finish(D_NULLPTR) == 0);
+    D_TESTS_POSTGRES_FACE_CHECK(face::DPostgres::cancel_finish(D_NULLPTR) == 0);
     D_TESTS_POSTGRES_FACE_CHECK(db.exec("SELECT 1") == 0);
 
     // SQL sent, and its results read, without blocking
-    face::rows      found;
+    face::DRows      found;
     re_std::int64_t changes = 0;
 
     result = db.send_query_start("SELECT 6 AS six", pending);
@@ -610,7 +610,7 @@ void d_tests_postgres_face_nonblocking(
     D_TESTS_POSTGRES_FACE_CHECK(result == D_DB_NOT_FOUND);
 
     // a statement prepared, run, and read a page at a time
-    face::postgres_statement series;
+    face::DPostgresStatement series;
 
     result = db.prepare_start(series,
                               "SELECT g FROM generate_series(1, $1::int) g",
@@ -665,13 +665,13 @@ void d_tests_postgres_face_nonblocking(
 
 /*
 d_tests_postgres_face_conversions
-  string_arg from a C string, a std::string and NULL; a column array; a
+  DStringArg from a C string, a std::string and NULL; a column array; a
 name list and a vector; a column list; text, null and not, and a
 std::string; the numbers and booleans a member writes.
 */
 void d_tests_postgres_face_conversions(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
     static const struct dj_db_column people[] =
@@ -682,10 +682,10 @@ void d_tests_postgres_face_conversions(
         { "name", D_DB_TYPE_STRING, D_DB_COLUMN_NOT_NULL,
           "'?'", 40u, 0u, 0, 0u }
     };
-    face::name_list          names;
+    face::DNameList          names;
     std::vector<std::string> copied;
-    face::column_list        columns;
-    face::text               value;
+    face::DColumnList        columns;
+    face::DText               value;
     std::string              plain("unchanged");
     re_std::int64_t          count  = -1;
     bool                     exists = false;
@@ -745,8 +745,8 @@ and for a failure; and guards that deduce their face. Over the notes
 d_tests_postgres_face_conversions made: 1 NULL, 2 'x'.
 */
 void d_tests_postgres_face_cpp17(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
     std::printf("C++17 forms\n");
@@ -777,12 +777,12 @@ void d_tests_postgres_face_cpp17(
 
 #if D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES
     {
-        face::transaction work(_db);
+        face::DTransaction work(_db);
 
         D_TESTS_POSTGRES_FACE_CHECK(work.is_active());
 
         {
-            face::savepoint step(_db, "step");
+            face::DSavepoint step(_db, "step");
 
             D_TESTS_POSTGRES_FACE_CHECK( (step.is_active()) &&
                                          (step.release() == 0) );
@@ -811,7 +811,7 @@ bool d_tests_postgres_face_generic(
     Database& _db
 )
 {
-    face::transaction work(_db);
+    face::DTransaction work(_db);
 
     return ( (work.is_active())      &&
              (_db.in_transaction())  &&
@@ -830,8 +830,8 @@ std::span, or anything that makes one; UTF-8 strings; and a format read at
 compile time.
 */
 void d_tests_postgres_face_cpp20(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
     static const struct dj_db_column columns[] =
@@ -844,8 +844,8 @@ void d_tests_postgres_face_cpp20(
     std::printf("C++20 forms\n");
 
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(face::connection<face::postgres>,
-                  "face::postgres is a face::connection");
+    static_assert(face::connection<face::DPostgres>,
+                  "face::DPostgres is a face::connection");
     D_TESTS_POSTGRES_FACE_CHECK(d_tests_postgres_face_generic(_db));
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
@@ -872,7 +872,7 @@ void d_tests_postgres_face_cpp20(
 
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
     // a format checked at compile time is a pointer to the literal
-    constexpr face::postgres::format<const char*, const char*> both(
+    constexpr face::DPostgres::format<const char*, const char*> both(
         "SELECT count(*) FROM %T");
 
     static_assert(sizeof(both) == sizeof(const char*),
@@ -910,8 +910,8 @@ as a std::expected that holds the value or the layer's result. Over the
 notes and people d_tests_postgres_face_conversions made.
 */
 void d_tests_postgres_face_cpp23(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
     std::printf("C++23 forms\n");
@@ -928,7 +928,7 @@ void d_tests_postgres_face_cpp23(
     const auto people    = _db.list_columns(0, "people");
     const auto exists    = _db.has_table_s(0, "people");
     const auto schema    = _db.current_schema();
-    const auto nothing   = face::postgres().query_int64("SELECT 1");
+    const auto nothing   = face::DPostgres().query_int64("SELECT 1");
 
     D_TESTS_POSTGRES_FACE_CHECK( (count.has_value()) && (*count == 2) );
     D_TESTS_POSTGRES_FACE_CHECK( (!missing.has_value()) &&
@@ -965,17 +965,17 @@ it empty; from C++11 one moved and swapped, and the f form; from C++23 the
 statement, the rows, a column's place and a conversion returned.
 */
 void d_tests_postgres_face_statements(
-    face::postgres& _db
+    face::DPostgres& _db
 )
 {
-    face::postgres_statement insert;
-    face::postgres_statement select;
-    face::rows               found;
-    re_std::int64_t          changes = -1;
-    re_std::int64_t          number  = 0;
-    double                   real    = 0.0;
-    bool                     truth   = false;
-    std::size_t              index   = 99u;
+    face::DPostgresStatement  insert;
+    face::DPostgresStatement  select;
+    face::DRows               found;
+    re_std::int64_t           changes = -1;
+    re_std::int64_t           number  = 0;
+    double                    real    = 0.0;
+    bool                      truth   = false;
+    std::size_t               index   = 99u;
 
     std::printf("statements and rows\n");
 
@@ -1078,14 +1078,14 @@ void d_tests_postgres_face_statements(
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     {
-        face::postgres_statement moved(
-            static_cast<face::postgres_statement&&>(insert));
+        face::DPostgresStatement moved(
+            static_cast<face::DPostgresStatement&&>(insert));
 
         D_TESTS_POSTGRES_FACE_CHECK( (moved) && (!insert) );
-        insert = static_cast<face::postgres_statement&&>(moved);
+        insert = static_cast<face::DPostgresStatement&&>(moved);
         D_TESTS_POSTGRES_FACE_CHECK( (insert) && (!moved) );
 
-        face::rows taken(static_cast<face::rows&&>(found));
+        face::DRows taken(static_cast<face::DRows&&>(found));
 
         D_TESTS_POSTGRES_FACE_CHECK( (taken.row_count() == 1u) &&
                                      (found.row_count() == 0u) );
@@ -1155,11 +1155,11 @@ for, and a short one ending the run; the connection the run's until then, and a
 fetch after the end refused; a run closed part-way; from C++23 a page returned.
 */
 void d_tests_postgres_face_cursors(
-    face::postgres& _db
+    face::DPostgres& _db
 )
 {
-    face::postgres_statement select;
-    face::rows               page;
+    face::DPostgresStatement  select;
+    face::DRows               page;
 
     std::printf("rows a few at a time\n");
 
@@ -1213,14 +1213,14 @@ d_tests_postgres_face_modules
 errors, databases and schemas, schema objects, settings and maintenance.
 */
 void d_tests_postgres_face_modules(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
-    face::text      current;
-    std::string     path;
-    unsigned        milliseconds = 0u;
-    re_std::int64_t number       = 0;
+    face::DText      current;
+    std::string      path;
+    unsigned         milliseconds = 0u;
+    re_std::int64_t  number       = 0;
 
     std::printf("modules\n");
 
@@ -1260,8 +1260,8 @@ void d_tests_postgres_face_modules(
 
     // values apart from the SQL
     {
-        const char* const values[] = { "20", "22" };
-        face::rows        sum;
+        const char* const  values[] = { "20", "22" };
+        face::DRows        sum;
 
         D_TESTS_POSTGRES_FACE_CHECK(
             _db.query_rows_params(sum, "SELECT $1::int + $2::int", values,
@@ -1273,11 +1273,11 @@ void d_tests_postgres_face_modules(
 
     // COPY in, a notification to itself, and a statement sent
     {
-        const std::string row("7\tcopied\n");
-        std::string       channel;
-        std::string       payload;
-        int               pid = 0;
-        face::rows        sent;
+        const std::string  row("7\tcopied\n");
+        std::string        channel;
+        std::string        payload;
+        int                pid = 0;
+        face::DRows        sent;
 
         D_TESTS_POSTGRES_FACE_CHECK(
             _db.copy_in_start("COPY notes (id, body) FROM STDIN") == 0);
@@ -1313,12 +1313,12 @@ void d_tests_postgres_face_modules(
 
     // a pipeline, where libpq has them
     {
-        face::rows sent;
+        face::DRows sent;
 
         D_TESTS_POSTGRES_FACE_CHECK(_db.pipeline_status() ==
                                     D_POSTGRES_PIPELINE_OFF);
 
-        if (face::postgres::client_supports(D_POSTGRES_CLIENT_PIPELINE))
+        if (face::DPostgres::client_supports(D_POSTGRES_CLIENT_PIPELINE))
         {
             D_TESTS_POSTGRES_FACE_CHECK(_db.enter_pipeline() == 0);
             D_TESTS_POSTGRES_FACE_CHECK(_db.send_query("SELECT 8") == 0);
@@ -1360,7 +1360,7 @@ hand, and rolled back when its scope ends, named by a literal or by a
 string that outlives it.
 */
 void d_tests_postgres_face_guards(
-    face::postgres& _db
+    face::DPostgres& _db
 )
 {
     const std::string dropped_name("dropped");
@@ -1371,7 +1371,7 @@ void d_tests_postgres_face_guards(
     D_TESTS_POSTGRES_FACE_CHECK(_db.exec("CREATE TABLE g (v integer)") == 0);
 
     {
-        face::transaction<face::postgres> work(_db);
+        face::DTransaction<face::DPostgres> work(_db);
 
         D_TESTS_POSTGRES_FACE_CHECK( (work.result() == 0) &&
                                      (_db.in_transaction()) );
@@ -1382,7 +1382,7 @@ void d_tests_postgres_face_guards(
     }
 
     {
-        face::transaction<face::postgres> work(
+        face::DTransaction<face::DPostgres> work(
             _db, D_POSTGRES_TRANSACTION_SERIALIZABLE);
 
         D_TESTS_POSTGRES_FACE_CHECK(_db.exec("INSERT INTO g VALUES (2)") ==
@@ -1392,7 +1392,7 @@ void d_tests_postgres_face_guards(
     D_TESTS_POSTGRES_FACE_CHECK(!_db.in_transaction());
 
     {
-        face::transaction<face::postgres> work(_db);
+        face::DTransaction<face::DPostgres> work(_db);
 
         D_TESTS_POSTGRES_FACE_CHECK(_db.exec("SELECT 1 / 0") != 0);
         D_TESTS_POSTGRES_FACE_CHECK(_db.in_failed_transaction());
@@ -1405,10 +1405,10 @@ void d_tests_postgres_face_guards(
     }
 
     {
-        face::transaction<face::postgres> work(_db);
+        face::DTransaction<face::DPostgres> work(_db);
 
         {
-            face::savepoint<face::postgres> kept(_db, "kept");
+            face::DSavepoint<face::DPostgres> kept(_db, "kept");
 
             D_TESTS_POSTGRES_FACE_CHECK(
                 _db.exec("INSERT INTO g VALUES (4)") == 0);
@@ -1416,14 +1416,14 @@ void d_tests_postgres_face_guards(
         }
 
         {
-            face::savepoint<face::postgres> dropped(_db, dropped_name);
+            face::DSavepoint<face::DPostgres> dropped(_db, dropped_name);
 
             D_TESTS_POSTGRES_FACE_CHECK(
                 _db.exec("INSERT INTO g VALUES (8)") == 0);
         }
 
         {
-            face::savepoint<face::postgres> undone(_db, "undone");
+            face::DSavepoint<face::DPostgres> undone(_db, "undone");
 
             D_TESTS_POSTGRES_FACE_CHECK(_db.exec("SELECT 1 / 0") != 0);
             D_TESTS_POSTGRES_FACE_CHECK(undone.rollback() == 0);
@@ -1449,15 +1449,15 @@ SQL, and read back through each kind of result; and a format built at run
 time, through face::runtime_format.
 */
 void d_tests_postgres_face_variadic(
-    face::postgres&    _db,
-    const std::string& _schema
+    face::DPostgres&    _db,
+    const std::string&  _schema
 )
 {
-    const std::string built("SELECT count(*) FROM f");
-    re_std::int64_t   count   = 0;
-    re_std::int64_t   changed = 0;
-    face::text        value;
-    std::string       plain;
+    const std::string  built("SELECT count(*) FROM f");
+    re_std::int64_t    count   = 0;
+    re_std::int64_t    changed = 0;
+    face::DText        value;
+    std::string        plain;
 
     std::printf("f forms\n");
 
@@ -1506,7 +1506,7 @@ void d_tests_postgres_face_variadic(
     #elif (D_TESTS_POSTGRES_FACE_MISUSE == 3)
         D_TESTS_POSTGRES_FACE_CHECK(_db.execf(built) == 0);
     #elif (D_TESTS_POSTGRES_FACE_MISUSE == 4)
-        face::transaction<face::postgres>{_db};
+        face::DTransaction<face::DPostgres>{_db};
     #endif
 #endif  // defined(D_TESTS_POSTGRES_FACE_MISUSE)
 
@@ -1524,7 +1524,7 @@ void d_tests_postgres_face_session(
     const struct dj_postgres_options& _where
 )
 {
-    face::postgres db;
+    face::DPostgres db;
 
     D_TESTS_POSTGRES_FACE_CHECK(db.connect(&_where) == 0);
 
@@ -1567,11 +1567,11 @@ void d_tests_postgres_face_stubs(
     const struct dj_postgres_options& _where
 )
 {
-    face::postgres           db;
-    std::vector<std::string> names(3u, "kept?");
-    face::text               value;
-    face::postgres_statement statement;
-    face::rows               found;
+    face::DPostgres           db;
+    std::vector<std::string>  names(3u, "kept?");
+    face::DText               value;
+    face::DPostgresStatement  statement;
+    face::DRows               found;
 
     std::printf("over the stubs\n");
 
@@ -1641,7 +1641,7 @@ void d_tests_postgres_face_stubs(
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
     {
-        face::transaction<face::postgres> work(db);
+        face::DTransaction<face::DPostgres> work(db);
 
         D_TESTS_POSTGRES_FACE_CHECK( (work.result() == D_DB_UNSUPPORTED) &&
                                      (!work.is_active()) );
@@ -1661,7 +1661,7 @@ or, over the stubs - whose libpq version is 0 - what the stubs report.
 */
 int main(void)
 {
-    const bool stubs    = (face::postgres::client_version_number() == 0);
+    const bool stubs    = (face::DPostgres::client_version_number() == 0);
     const bool required = (std::strcmp(
         d_tests_postgres_face_setting("DJINTERP_TEST_POSTGRES_REQUIRED", "0"),
         "1") == 0);
@@ -1691,7 +1691,7 @@ int main(void)
     }
     else
     {
-        face::postgres probe;
+        face::DPostgres probe;
 
         // a server to reach, or the static checks alone
         if (probe.connect(&where) == 0)
@@ -1712,7 +1712,7 @@ int main(void)
                 g_checks,
                 g_failures,
                 (stubs) ? "built without libpq:" : "libpq",
-                face::postgres::client_version_number(),
+                face::DPostgres::client_version_number(),
                 static_cast<long>(__cplusplus),
                 (sizeof(D_TESTS_POSTGRES_FACE_FORMS) > 1u)
                     ? D_TESTS_POSTGRES_FACE_FORMS

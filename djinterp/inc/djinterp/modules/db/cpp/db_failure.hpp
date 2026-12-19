@@ -33,7 +33,7 @@
 *   A DResult compares to a value as std::expected does: equal where it holds
 * a value, and that value is equal (changed == 1).
 *   A member returns internal::fail(kind, code, message) where it fails, and
-* calls internal::broken_precondition(precondition::out_of_range, "what")
+* calls internal::broken_precondition(DPrecondition::out_of_range, "what")
 * where its caller broke a precondition; the latter does not return.
 *
 * OPTIONS
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 1.  FAILURES
     --------
     1.  Kinds
-         1.  failure_kind
+         1.  DFailureKind
     2.  The value
          1.  DFailure
          2.  operator==, operator!=
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 2.  BROKEN PRECONDITIONS
     --------------------
     1.  The kinds
-         1.  precondition
+         1.  DPrecondition
     2.  The guard
          1.  internal::broken_precondition
 */
@@ -106,16 +106,19 @@ NS_DB
 // 1.1    Kinds
 //------------------------------------------------------------------------------
 // 1.1.1
-// failure_kind
+// DFailureKind
 //   enum: what failed. A failed call names its own kind, unless its result
 // means the database dropped the connection, which is always `connection`.
-enum class failure_kind
+enum class DFailureKind
 {
     connection,   // opening, closing, settings, a connection dropped
     query,        // preparing, binding, running, reading
     transaction,  // transactions and savepoints
     conversion    // a value read as a type it neither is nor converts to
 };
+
+// old name, until 0.9.0-rc.1
+using failure_kind = DFailureKind;
 
 // 1.2    The value
 //------------------------------------------------------------------------------
@@ -125,7 +128,7 @@ enum class failure_kind
 // none) and a message that says what failed, and why.
 struct DFailure
 {
-    failure_kind m_kind;
+    DFailureKind m_kind;
     int          m_code;
     std::string  m_message;
 };
@@ -171,7 +174,7 @@ NS_INTERNAL
     // from.
     inline re_std::unexpected<DFailure>
     fail(
-        failure_kind _kind,
+        DFailureKind _kind,
         int          _code,
         std::string  _message
     )
@@ -198,15 +201,18 @@ NS_END  // internal
 // 2.1    The kinds
 //------------------------------------------------------------------------------
 // 2.1.1
-// precondition
+// DPrecondition
 //   enum: what a broken precondition is, and so the standard exception it is
 // where exceptions are on.
-enum class precondition
+enum class DPrecondition
 {
     out_of_range,     // std::out_of_range: past the rows, the columns, a set
     logic_error,      // std::logic_error: a call out of its order
     invalid_argument  // std::invalid_argument: an argument no call can take
 };
+
+// old name, until 0.9.0-rc.1
+using precondition = DPrecondition;
 
 // 2.2    The guard
 //------------------------------------------------------------------------------
@@ -220,8 +226,8 @@ NS_INTERNAL
     // D_ENV_CPP98_HAS_EXCEPTION, so that no header throws.
     D_NORETURN void
     broken_precondition(
-        precondition       _kind,
-        const std::string& _what
+        DPrecondition       _kind,
+        const std::string&  _what
     );
 
 NS_END  // internal

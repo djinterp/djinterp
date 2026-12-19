@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                mariadb_codes.hpp
 *
-* The values of mariadb.hpp's enums, as #defines: mysql_field_type. Each value
+* The values of mariadb.hpp's enums, as #defines: DMysqlFieldType. Each value
 * is defined and commented here and nowhere else: mariadb.hpp's enums take their
 * values from these names. This file includes nothing and defines nothing but
 * these names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  mysql_field_type
+1.  DMysqlFieldType
     ----------------
     1.  D_MYSQL_FIELD_TYPE_TINY_V
     2.  D_MYSQL_FIELD_TYPE_SHORT_V
@@ -71,9 +71,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  mysql_field_type
+// 1.  DMysqlFieldType
 //==============================================================================
-// mysql_field_type's values (mariadb.hpp, 1.1.1). The column types of MySQL's
+// DMysqlFieldType's values (mariadb.hpp, 1.1.1). The column types of MySQL's
 // client/server protocol (MYSQL_TYPE_*), as a column definition carries them;
 // MariaDB keeps them.
 

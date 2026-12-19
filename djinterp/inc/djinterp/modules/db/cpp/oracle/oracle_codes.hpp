@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                 oracle_codes.hpp
 *
-* The values of oracle.hpp's enums, as #defines: oci_sqlt, oci_session_mode.
+* The values of oracle.hpp's enums, as #defines: DOciSqlt, DOciSessionMode.
 * Each value is defined and commented here and nowhere else: oracle.hpp's enums
 * take their values from these names. This file includes nothing and defines
 * nothing but these names, each ending in _V, so a program can take every value
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  oci_sqlt
+1.  DOciSqlt
     --------
     1.  D_OCI_SQLT_CHR_V
     2.  D_OCI_SQLT_STR_V
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
     33. D_OCI_SQLT_JSON_V
     34. D_OCI_SQLT_BOL_V
     35. D_OCI_SQLT_XML_V
-2.  oci_session_mode
+2.  DOciSessionMode
     ----------------
     1.  D_OCI_SESSION_MODE_DEFAULT_MODE_V
     2.  D_OCI_SESSION_MODE_SYSDBA_V
@@ -87,9 +87,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  oci_sqlt
+// 1.  DOciSqlt
 //==============================================================================
-// oci_sqlt's values (oracle.hpp). Oracle's external data types, as OCI numbers
+// DOciSqlt's values (oracle.hpp). Oracle's external data types, as OCI numbers
 // them (SQLT_*, ocidfn.h). A national-character type shares its value with its
 // character type and differs by its character set form.
 
@@ -270,9 +270,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 2.  oci_session_mode
+// 2.  DOciSessionMode
 //==============================================================================
-// oci_session_mode's values (oracle.hpp). OCISessionBegin's mode bits, as OCI
+// DOciSessionMode's values (oracle.hpp). OCISessionBegin's mode bits, as OCI
 // numbers them (OCI_*, oci.h).
 
 // 2.1

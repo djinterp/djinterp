@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [db]                                                  mysql_table.hpp
 *
-* A table of an Oracle MySQL database held in memory: mysql_common_table
-* over a mysql_connection, with what MySQL adds.
-*   mysql_table is mysql_common_table<mysql_connection> - database_table's
+* A table of an Oracle MySQL database held in memory: DMysqlCommonTable
+* over a DMysqlConnection, with what MySQL adds.
+*   DMysqlTable is DMysqlCommonTable<DMysqlConnection> - DDatabaseTable's
 * cache, refresh, commit and table operations, the engine, MODIFY COLUMN and
 * SHOW CREATE TABLE - and adds: JSON columns told apart, MySQL storing JSON
 * as a type of its own; an optimizer hint written into refresh()'s query;
@@ -14,7 +14,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mysql/mysql_table.hpp"
 *     using namespace djinterp::db;
-*     mysql::mysql_table<> events(db, "events");
+*     mysql::DMysqlTable<> events(db, "events");
 *     events.set_optimizer_hint("MAX_EXECUTION_TIME(1000)");
 *     events.refresh();
 *     bool doc = events.is_json_column(2);
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 1.  MYSQL TABLE
     -----------
     1.  The class
-         1.  mysql_table
+         1.  DMysqlTable
 */
 
 #ifndef DJINTERP_DB_MYSQL_TABLE_HPP
@@ -58,8 +58,8 @@ TABLE OF CONTENTS
 #include <utility>      // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "./mysql_common_table.hpp"      // mysql_common_table
-#include "./mysql.hpp"                   // mysql_connection
+#include "./mysql_common_table.hpp"      // DMysqlCommonTable
+#include "./mysql.hpp"                   // DMysqlConnection
 
 
 NS_DJINTERP
@@ -74,23 +74,23 @@ namespace mysql {
 // 1.1    The class
 //------------------------------------------------------------------------------
 // 1.1.1
-// mysql_table
+// DMysqlTable
 //   class template: a table of an Oracle MySQL database, as the banner
-// describes. Each member fails as database_table's do. Not copyable;
+// describes. Each member fails as DDatabaseTable's do. Not copyable;
 // movable.
 //
 // Usage:
-//     mysql_table<> orders(db, "orders");
+//     DMysqlTable<> orders(db, "orders");
 //
 //     orders.fetch_schema();
 //     orders.set_optimizer_hint("MAX_EXECUTION_TIME(1000)");
 //     orders.refresh();                  // SELECT /*+ ... */ ...
 template<typename Config = void>
-class mysql_table
-    : public mysql_common_table<mysql_connection, value, Config>
+class DMysqlTable
+    : public DMysqlCommonTable<DMysqlConnection, DValue, Config>
 {
 private:
-    using base_type = mysql_common_table<mysql_connection, value, Config>;
+    using base_type = DMysqlCommonTable<DMysqlConnection, DValue, Config>;
 
 public:
     using typename base_type::size_type;
@@ -98,48 +98,48 @@ public:
     using typename base_type::row_type;
     using typename base_type::connection_type;
     using typename base_type::schema_type;
-    using self_type = mysql_table<Config>;
+    using self_type = DMysqlTable<Config>;
 
-    // construction - as database_table's
-    mysql_table()
+    // construction - as DDatabaseTable's
+    DMysqlTable()
         : base_type()
     {}
 
-    explicit mysql_table(
-        mysql_connection& _conn,
+    explicit DMysqlTable(
+        DMysqlConnection& _conn,
         std::string       _table_name,
-        table_kind        _kind = table_kind::base_table
+        DTableKind        _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_table_name), _kind)
     {}
 
-    explicit mysql_table(
-        mysql_connection& _conn,
-        table_schema      _schema,
-        table_kind        _kind = table_kind::base_table
+    explicit DMysqlTable(
+        DMysqlConnection& _conn,
+        DTableSchema      _schema,
+        DTableKind        _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_schema), _kind)
     {}
 
-    explicit mysql_table(
-        mysql_connection&  _conn,
-        table_schema       _schema,
-        table_kind         _kind,
-        const sync_config& _sync
+    explicit DMysqlTable(
+        DMysqlConnection&  _conn,
+        DTableSchema       _schema,
+        DTableKind         _kind,
+        const DSyncConfig& _sync
     )
         : base_type(_conn, std::move(_schema), _kind, _sync)
     {}
 
-    ~mysql_table() = default;
+    ~DMysqlTable() = default;
 
-    mysql_table(const mysql_table&)            = delete;
-    mysql_table& operator=(const mysql_table&) = delete;
+    DMysqlTable(const DMysqlTable&)            = delete;
+    DMysqlTable& operator=(const DMysqlTable&) = delete;
 
-    mysql_table(mysql_table&&) noexcept            = default;
-    mysql_table& operator=(mysql_table&&) noexcept = default;
+    DMysqlTable(DMysqlTable&&) noexcept            = default;
+    DMysqlTable& operator=(DMysqlTable&&) noexcept = default;
 
     // JSON - whether a column holds JSON, by index or by name: a column the
-    // schema types field_type::json, as a query describes MySQL's JSON
+    // schema types DFieldType::json, as a query describes MySQL's JSON
     // columns; false for a column the table lacks. MySQL stores JSON as a
     // type of its own, where MariaDB's JSON is text.
     bool
@@ -148,7 +148,8 @@ public:
     ) const noexcept
     {
         return ( (_col < this->cols()) &&
-                 (this->get_schema().columns[_col].type == field_type::json) );
+                 (this->get_schema().m_columns[_col].m_type ==
+                      DFieldType::json) );
     }
 
     bool
@@ -189,9 +190,9 @@ public:
         // a hint that would close its comment
         if (_hint.find("*/") != std::string::npos)
         {
-            return db::internal::fail(failure_kind::query,
+            return db::internal::fail(DFailureKind::query,
                                       D_DB_INVALID_ARGUMENT,
-                                      "mysql_table::set_optimizer_hint: the "
+                                      "DMysqlTable::set_optimizer_hint: the "
                                       "hint holds */, which ends its "
                                       "comment");
         }
@@ -223,7 +224,7 @@ public:
 
     // upkeep - through the layer: ANALYZE TABLE, for the optimizer's key
     // distribution; OPTIMIZE TABLE, which rebuilds the table; CHECK TABLE,
-    // which says whether it is sound. Each fails as database_table's
+    // which says whether it is sound. Each fails as DDatabaseTable's
     // members do, D_DB_NOT_FOUND for a table not there.
     D_NODISCARD DResult<void>
     analyze_table()
@@ -238,10 +239,10 @@ public:
 
         return this->m_connection->run_layer(
             "analyze_table",
-            [this](face::mariadb& _db) -> int
+            [this](face::DMariadb& _db) -> int
             {
                 return _db.analyze_table(this->layer_scope(),
-                                         face::string_arg(this->table_name()));
+                                         face::DStringArg(this->table_name()));
             });
     }
 
@@ -258,11 +259,11 @@ public:
 
         return this->m_connection->run_layer(
             "optimize_table",
-            [this](face::mariadb& _db) -> int
+            [this](face::DMariadb& _db) -> int
             {
                 return _db.optimize_table(
                     this->layer_scope(),
-                    face::string_arg(this->table_name()));
+                    face::DStringArg(this->table_name()));
             });
     }
 
@@ -281,10 +282,10 @@ public:
 
         ready = this->m_connection->ask_layer(
             "check_table",
-            [this, &sound](const face::mariadb& _db) -> int
+            [this, &sound](const face::DMariadb& _db) -> int
             {
                 return _db.check_table(this->layer_scope(),
-                                       face::string_arg(this->table_name()),
+                                       face::DStringArg(this->table_name()),
                                        sound);
             });
 
@@ -299,6 +300,10 @@ public:
 protected:
     std::string m_optimizer_hint;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Config = void>
+using mysql_table = DMysqlTable<Config>;
 
 }  // namespace mysql
 NS_END  // db

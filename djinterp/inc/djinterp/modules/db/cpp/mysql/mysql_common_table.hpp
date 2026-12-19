@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [db]                                           mysql_common_table.hpp
 *
-* What a table of a MariaDB or a MySQL database adds to database_table, for
-* both servers: the base of mariadb_table and mysql_table.
-*   mysql_common_table<Connection> is database_table<Connection> - the
+* What a table of a MariaDB or a MySQL database adds to DDatabaseTable, for
+* both servers: the base of DMariadbTable and DMysqlTable.
+*   DMysqlCommonTable<Connection> is DDatabaseTable<Connection> - the
 * cache, refresh, commit and the table's operations, through the MariaDB
 * layer, which serves both servers through either client - and adds the
 * storage engine a create_table uses, MODIFY COLUMN, and SHOW CREATE TABLE.
@@ -15,7 +15,7 @@
 *
 * HOW TO USE
 * ----------
-*     mariadb::mariadb_table<> people(db, "people");  // or mysql_table
+*     mariadb::DMariadbTable<> people(db, "people");  // or DMysqlTable
 *     people.set_engine("InnoDB");
 *     people.create_table();
 *     people.alter_modify_column(column);
@@ -25,8 +25,8 @@
 *
 * OPTIONS
 * -------
-*   set_engine names the storage engine create_table uses. database_table's own:
-* its schema, filter, order, limit and sync_config.
+*   set_engine names the storage engine create_table uses. DDatabaseTable's own:
+* its schema, filter, order, limit and DSyncConfig.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 2.  MYSQL-FAMILY TABLE
     ------------------
     1.  The class
-         1.  mysql_common_table
+         1.  DMysqlCommonTable
 */
 
 #ifndef DJINTERP_DB_MYSQL_COMMON_TABLE_HPP
@@ -67,10 +67,10 @@ TABLE OF CONTENTS
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
-#include "./mysql_common.hpp"            // mysql_common_connection,
-                                         // face::mariadb
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
+#include "./mysql_common.hpp"            // DMysqlCommonConnection,
+                                         // face::DMariadb
 
 
 NS_DJINTERP
@@ -121,20 +121,20 @@ std::string backtick_quote(
 // 2.1    The class
 //------------------------------------------------------------------------------
 // 2.1.1
-// mysql_common_table
+// DMysqlCommonTable
 //   class template: a table of a MariaDB or a MySQL database, as the banner
-// describes, over Connection, mariadb_connection or mysql_connection. The
+// describes, over Connection, DMariadbConnection or DMysqlConnection. The
 // engine is the server's default until set_engine names one, which
 // create_table then uses for the one statement, the session's own default
-// put back after. Each member fails as database_table's do. Not copyable;
+// put back after. Each member fails as DDatabaseTable's do. Not copyable;
 // movable.
 template<typename Connection,
-         typename ValueType = value,
+         typename ValueType = DValue,
          typename Config    = void>
-class mysql_common_table : public database_table<Connection, ValueType, Config>
+class DMysqlCommonTable : public DDatabaseTable<Connection, ValueType, Config>
 {
 private:
-    using base_type = database_table<Connection, ValueType, Config>;
+    using base_type = DDatabaseTable<Connection, ValueType, Config>;
 
 public:
     using typename base_type::size_type;
@@ -142,49 +142,49 @@ public:
     using typename base_type::row_type;
     using typename base_type::connection_type;
     using typename base_type::schema_type;
-    using self_type = mysql_common_table<Connection, ValueType, Config>;
+    using self_type = DMysqlCommonTable<Connection, ValueType, Config>;
 
-    // construction - as database_table's
-    mysql_common_table()
+    // construction - as DDatabaseTable's
+    DMysqlCommonTable()
         : base_type(),
           m_engine()
     {}
 
-    explicit mysql_common_table(
+    explicit DMysqlCommonTable(
         Connection& _conn,
         std::string _table_name,
-        table_kind  _kind = table_kind::base_table
+        DTableKind  _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_table_name), _kind),
           m_engine()
     {}
 
-    explicit mysql_common_table(
+    explicit DMysqlCommonTable(
         Connection&  _conn,
-        table_schema _schema,
-        table_kind   _kind = table_kind::base_table
+        DTableSchema _schema,
+        DTableKind   _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_schema), _kind),
           m_engine()
     {}
 
-    explicit mysql_common_table(
+    explicit DMysqlCommonTable(
         Connection&        _conn,
-        table_schema       _schema,
-        table_kind         _kind,
-        const sync_config& _sync
+        DTableSchema       _schema,
+        DTableKind         _kind,
+        const DSyncConfig& _sync
     )
         : base_type(_conn, std::move(_schema), _kind, _sync),
           m_engine()
     {}
 
-    ~mysql_common_table() = default;
+    ~DMysqlCommonTable() = default;
 
-    mysql_common_table(const mysql_common_table&)            = delete;
-    mysql_common_table& operator=(const mysql_common_table&) = delete;
+    DMysqlCommonTable(const DMysqlCommonTable&)            = delete;
+    DMysqlCommonTable& operator=(const DMysqlCommonTable&) = delete;
 
-    mysql_common_table(mysql_common_table&&) noexcept            = default;
-    mysql_common_table& operator=(mysql_common_table&&) noexcept = default;
+    DMysqlCommonTable(DMysqlCommonTable&&) noexcept            = default;
+    DMysqlCommonTable& operator=(DMysqlCommonTable&&) noexcept = default;
 
     // engine - the storage engine create_table uses, "" for the server's
     // default
@@ -205,11 +205,11 @@ public:
     }
 
     /**
-     * @brief Creates the table the schema describes, as database_table's
+     * @brief Creates the table the schema describes, as DDatabaseTable's
      *        create_table does, with the engine set_engine named.
      *
      * @param[in] _if_not_exists  whether a table already there is a success.
-     * @return nothing; a failure as database_table's create_table; a query
+     * @return nothing; a failure as DDatabaseTable's create_table; a query
      *         failure with the server's error number for an engine it does
      *         not have, and D_DB_INVALID_ARGUMENT for one holding a NUL.
      * @post The session's default engine is what it was, whether the table
@@ -227,7 +227,7 @@ public:
         // ways out; the first failure is the one reported.
         struct restorer
         {
-            mysql_common_table& m_table;
+            DMysqlCommonTable&  m_table;
             const std::string&  m_previous;
 
             ~restorer()
@@ -250,7 +250,7 @@ public:
         if (ready)
         {
             ready = db::internal::refuse_nul(m_engine,
-                                             "mysql_common_table::create_table",
+                                             "DMysqlCommonTable::create_table",
                                              "the engine");
         }
 
@@ -296,13 +296,13 @@ public:
      *       keys and indexes it is part of.
      *
      * @param[in] _column  the column's new description, by its name.
-     * @return nothing; a failure as database_table's alter_add_column. A
+     * @return nothing; a failure as DDatabaseTable's alter_add_column. A
      *         column the schema lacks breaks a precondition,
      *         std::out_of_range.
      */
     D_NODISCARD DResult<void>
     alter_modify_column(
-        const column_info& _column
+        const DColumnInfo& _column
     )
     {
         DResult<void> ready = this->m_changeable("alter_modify_column");
@@ -320,7 +320,7 @@ public:
         }
 
         const size_type                 col    =
-            this->resolve_column(_column.name, "alter_modify_column");
+            this->resolve_column(_column.m_name, "alter_modify_column");
         DResult<std::vector<size_type>> listed = this->key_columns();
 
         if (!listed)
@@ -333,7 +333,7 @@ public:
         DResult<dj_db_column> described =
             db::internal::to_layer_column(_column,
                                           key,
-                                          "mysql_common_table::"
+                                          "DMysqlCommonTable::"
                                           "alter_modify_column");
 
         if (!described)
@@ -347,7 +347,7 @@ public:
             {
                 return _db.modify_column(
                     this->layer_scope(),
-                    face::string_arg(this->table_name()),
+                    face::DStringArg(this->table_name()),
                     *described);
             });
 
@@ -357,8 +357,8 @@ public:
         }
 
         // the description, the key as it was
-        this->m_schema.columns[col]                = _column;
-        this->m_schema.columns[col].is_primary_key = key;
+        this->m_schema.m_columns[col]                = _column;
+        this->m_schema.m_columns[col].m_is_primary_key = key;
 
         // what the new definition made of the values
         if (this->m_loaded)
@@ -373,7 +373,7 @@ public:
      * @brief The statement that would create the table as it is, as SHOW
      *        CREATE TABLE writes it.
      *
-     * @return the statement; a failure as database_table's members'.
+     * @return the statement; a failure as DDatabaseTable's members'.
      */
     D_NODISCARD DResult<std::string>
     show_create_table() const
@@ -386,7 +386,7 @@ public:
             return name;
         }
 
-        DResult<buffered_result_set> shown =
+        DResult<DBufferedResultSet> shown =
             this->m_connection->execute_query("SHOW CREATE TABLE " + *name);
 
         if (!shown)
@@ -438,6 +438,12 @@ private:
             });
     }
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Connection,
+         typename ValueType = DValue,
+         typename Config    = void>
+using mysql_common_table = DMysqlCommonTable<Connection, ValueType, Config>;
 
 }  // namespace mysql
 NS_END  // db

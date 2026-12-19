@@ -2,26 +2,26 @@
 * djinterp [db]                                                      mariadb.hpp
 *
 * djinterp MariaDB connection module:
-*   The MariaDB connection, mariadb_connection, over the MariaDB layer's C++
-* face through mysql_common_connection, which holds the face and implements
+*   The MariaDB connection, DMariadbConnection, over the MariaDB layer's C++
+* face through DMysqlCommonConnection, which holds the face and implements
 * what MariaDB and MySQL share; this leaf adds MariaDB's configuration -
 * Galera's causal reads, the default storage engine - the wire protocol's
-* field types (MYSQL_TYPE_*, as mysql_field_type, without the client's
+* field types (MYSQL_TYPE_*, as DMysqlFieldType, without the client's
 * header), MariaDB's own (INET6, UUID, the JSON alias), how each maps to
-* field_type, and what the server connected has, asked at run time, beside
+* DFieldType, and what the server connected has, asked at run time, beside
 * what the client's header has, at compile time from env_mariadb.h: the
 * client's capabilities.
-*     mariadb_connection (this file)
-*       -> mysql_common_connection<mariadb_connection, database_type::mariadb>
-*         -> database_connection<mariadb_connection, database_type::mariadb>
-*           -> connection_template<mariadb_connection, ...>
-*             -> connection<mariadb_connection>
+*     DMariadbConnection (this file)
+*       -> DMysqlCommonConnection<DMariadbConnection, DDatabaseType::mariadb>
+*         -> DDatabaseConnection<DMariadbConnection, DDatabaseType::mariadb>
+*           -> DConnectionTemplate<DMariadbConnection, ...>
+*             -> connection<DMariadbConnection>
 *   The leaf's hooks are defined in mariadb.cpp, which instantiates the
 * family's members for it. The header needs C++17 and includes no client
 * header: env includes mysql.h only where a program asks for env's
 * detection (D_CFG_ENV_USING_MARIADB), which the client's capabilities read.
 * Such a program, under `using namespace djinterp::db::mariadb`, names the
-* class mariadb::mariadb_connection, since Connector/C declares a function
+* class mariadb::DMariadbConnection, since Connector/C declares a function
 * of that name. Its trailing sections carry MariaDB's capability-detection
 * traits and C++20 concepts.
 *
@@ -29,7 +29,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mariadb/mariadb.hpp"
 *     using namespace djinterp::db;
-*     mariadb::mariadb_connection db(config);
+*     mariadb::DMariadbConnection db(config);
 *     db.connect();
 *     if (db.supports_returning())
 *         db.execute_query("DELETE FROM t WHERE x < 0 RETURNING id");
@@ -39,7 +39,7 @@
 *
 * OPTIONS
 * -------
-*   mariadb_connect_config: mysql_common.hpp's, with Galera's causal reads and
+*   DMariadbConnectConfig: mysql_common.hpp's, with Galera's causal reads and
 * sync wait, and the default storage engine.
 *
 * CONFIGURATION
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -61,11 +61,11 @@ TABLE OF CONTENTS
 1.  MYSQL-FAMILY NATIVE FIELD TYPES
     -------------------------------
     1.  Wire protocol types
-         1.  mysql_field_type
+         1.  DMysqlFieldType
 2.  MARIADB EXTENDED FIELD TYPES
     ----------------------------
     1.  MariaDB's own types
-         1.  mariadb_field_type
+         1.  DMariadbFieldType
 3.  CLIENT CAPABILITIES
     -------------------
     1.  Compile-time capabilities
@@ -74,23 +74,23 @@ TABLE OF CONTENTS
          3.  mariadb_feature_support
 4.  DATA TYPE MAPPING
     -----------------
-    1.  To and from field_type
+    1.  To and from DFieldType
          1.  mysql_type_to_field_type
          2.  mariadb_extended_type_to_field_type
          3.  field_type_to_mariadb_sql
 5.  VERSION INFORMATION
     -------------------
     1.  The version
-         1.  mariadb_version_info
+         1.  DMariadbVersionInfo
 6.  CONNECTION CONFIGURATION
     ------------------------
     1.  The configuration
-         1.  mariadb_connect_config
+         1.  DMariadbConnectConfig
 7.  MARIADB CONNECTION
     ------------------
     1.  The class
-         1.  mariadb_connection
-         2.  mysql::mysql_common_connection<mariadb_connection, ...>
+         1.  DMariadbConnection
+         2.  mysql::DMysqlCommonConnection<DMariadbConnection, ...>
 8.  EXPRESSION DETECTORS
     --------------------
     1.  Connection reset
@@ -131,12 +131,12 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "mariadb_face.hpp"                       // face::mariadb
+#include "mariadb_face.hpp"                       // face::DMariadb
 #include "./mariadb_codes.hpp"                    // its enums' values
 #include "../../env/mariadb/env_mariadb.h"        // D_ENV_MARIADB_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
 #include "../database.hpp"                        // the vocabulary
-#include "../mysql/mysql_common.hpp"              // mysql_common_connection
+#include "../mysql/mysql_common.hpp"              // DMysqlCommonConnection
 
 
 NS_DJINTERP
@@ -157,11 +157,11 @@ namespace mariadb {
 // 1.1    Wire protocol types
 //------------------------------------------------------------------------------
 // 1.1.1
-// mysql_field_type
+// DMysqlFieldType
 //   enumeration: native MySQL/MariaDB wire protocol field type constants.
 // values correspond 1:1 with the MYSQL_TYPE_* macros from mysql_com.h.
 // Values: mariadb_codes.hpp, 1.
-enum class mysql_field_type : re_std::uint16_t
+enum class DMysqlFieldType : re_std::uint16_t
 {
     type_tiny        = D_MYSQL_FIELD_TYPE_TINY_V,
     type_short       = D_MYSQL_FIELD_TYPE_SHORT_V,
@@ -195,6 +195,9 @@ enum class mysql_field_type : re_std::uint16_t
     type_geometry    = D_MYSQL_FIELD_TYPE_GEOMETRY_V
 };
 
+// old name, until 0.9.0-rc.1
+using mysql_field_type = DMysqlFieldType;
+
 
 //==============================================================================
 // 2.  MARIADB EXTENDED FIELD TYPES
@@ -207,10 +210,10 @@ enum class mysql_field_type : re_std::uint16_t
 // 2.1    MariaDB's own types
 //------------------------------------------------------------------------------
 // 2.1.1
-// mariadb_field_type
+// DMariadbFieldType
 //   enumeration: MariaDB-specific data type extensions that do not
 // exist in the Oracle MySQL type system.
-enum class mariadb_field_type : re_std::uint16_t
+enum class DMariadbFieldType : re_std::uint16_t
 {
     // INET6: native IPv6 address type (16 bytes, binary).
     // sent over the wire as MYSQL_TYPE_STRING with a length of 16
@@ -229,6 +232,9 @@ enum class mariadb_field_type : re_std::uint16_t
     json_alias     = 0x0102
 };
 
+// old name, until 0.9.0-rc.1
+using mariadb_field_type = DMariadbFieldType;
+
 
 //==============================================================================
 // 3.  CLIENT CAPABILITIES
@@ -239,7 +245,7 @@ enum class mariadb_field_type : re_std::uint16_t
 // may lack, or exceed. Every MariaDB flag is false unless a program asks for
 // env's detection (D_CFG_ENV_USING_MARIADB) or supplies its results; the
 // family's types, which every release has, are always true. What the server
-// connected has, mariadb_connection's supports_* members ask at run time.
+// connected has, DMariadbConnection's supports_* members ask at run time.
 
 // 3.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -686,18 +692,18 @@ using mariadb_feature_support [[deprecated("mariadb_client_capabilities")]] =
 // 4.  DATA TYPE MAPPING
 //==============================================================================
 // Conversion between MySQL/MariaDB wire protocol types and the generic
-// field_type enumeration (database.hpp).
+// DFieldType enumeration (database.hpp).
 
-// 4.1    To and from field_type
+// 4.1    To and from DFieldType
 //------------------------------------------------------------------------------
 // 4.1.1
 // mysql_type_to_field_type
-//   function: maps a mysql_field_type wire protocol value to the
-// generic djinterp field_type. Handles the MariaDB JSON alias
+//   function: maps a DMysqlFieldType wire protocol value to the
+// generic djinterp DFieldType. Handles the MariaDB JSON alias
 // (LONGBLOB appearing as JSON) when _is_json_column is true.
 inline
-field_type mysql_type_to_field_type(
-    mysql_field_type _native_type,
+DFieldType mysql_type_to_field_type(
+    DMysqlFieldType  _native_type,
     bool             _is_json_column = false
 ) noexcept
 {
@@ -705,140 +711,140 @@ field_type mysql_type_to_field_type(
     // LONGBLOB/LONGTEXT over the wire, but the column metadata
     // indicates JSON via the CHECK constraint or charset
     if ( (_is_json_column) &&
-         (_native_type == mysql_field_type::type_long_blob) )
+         (_native_type == DMysqlFieldType::type_long_blob) )
     {
-        return field_type::json;
+        return DFieldType::json;
     }
 
     switch (_native_type)
     {
         // null
-        case mysql_field_type::type_null:
-            return field_type::null;
+        case DMysqlFieldType::type_null:
+            return DFieldType::null;
 
         // boolean (TINYINT(1) is the conventional boolean)
-        case mysql_field_type::type_tiny:
-            return field_type::boolean;
+        case DMysqlFieldType::type_tiny:
+            return DFieldType::boolean;
 
         // integer family
-        case mysql_field_type::type_short:
-        case mysql_field_type::type_int24:
-        case mysql_field_type::type_long:
-        case mysql_field_type::type_year:
-            return field_type::integer;
+        case DMysqlFieldType::type_short:
+        case DMysqlFieldType::type_int24:
+        case DMysqlFieldType::type_long:
+        case DMysqlFieldType::type_year:
+            return DFieldType::integer;
 
-        case mysql_field_type::type_longlong:
-            return field_type::big_integer;
+        case DMysqlFieldType::type_longlong:
+            return DFieldType::big_integer;
 
         // floating point
-        case mysql_field_type::type_float:
-        case mysql_field_type::type_double:
-            return field_type::floating_point;
+        case DMysqlFieldType::type_float:
+        case DMysqlFieldType::type_double:
+            return DFieldType::floating_point;
 
         // decimal
-        case mysql_field_type::type_newdecimal:
-            return field_type::decimal;
+        case DMysqlFieldType::type_newdecimal:
+            return DFieldType::decimal;
 
         // string / varchar / char / enum / set
-        case mysql_field_type::type_varchar:
-        case mysql_field_type::type_var_string:
-        case mysql_field_type::type_string:
-        case mysql_field_type::type_enum:
-        case mysql_field_type::type_set:
-            return field_type::string;
+        case DMysqlFieldType::type_varchar:
+        case DMysqlFieldType::type_var_string:
+        case DMysqlFieldType::type_string:
+        case DMysqlFieldType::type_enum:
+        case DMysqlFieldType::type_set:
+            return DFieldType::string;
 
         // binary / blob family
-        case mysql_field_type::type_tiny_blob:
-        case mysql_field_type::type_medium_blob:
-        case mysql_field_type::type_long_blob:
-        case mysql_field_type::type_blob:
-        case mysql_field_type::type_bit:
-            return field_type::binary;
+        case DMysqlFieldType::type_tiny_blob:
+        case DMysqlFieldType::type_medium_blob:
+        case DMysqlFieldType::type_long_blob:
+        case DMysqlFieldType::type_blob:
+        case DMysqlFieldType::type_bit:
+            return DFieldType::binary;
 
         // date
-        case mysql_field_type::type_date:
-        case mysql_field_type::type_newdate:
-            return field_type::date;
+        case DMysqlFieldType::type_date:
+        case DMysqlFieldType::type_newdate:
+            return DFieldType::date;
 
         // time
-        case mysql_field_type::type_time:
-        case mysql_field_type::type_time2:
-            return field_type::time;
+        case DMysqlFieldType::type_time:
+        case DMysqlFieldType::type_time2:
+            return DFieldType::time;
 
         // datetime
-        case mysql_field_type::type_datetime:
-        case mysql_field_type::type_datetime2:
-            return field_type::datetime;
+        case DMysqlFieldType::type_datetime:
+        case DMysqlFieldType::type_datetime2:
+            return DFieldType::datetime;
 
         // timestamp
-        case mysql_field_type::type_timestamp:
-        case mysql_field_type::type_timestamp2:
-            return field_type::timestamp;
+        case DMysqlFieldType::type_timestamp:
+        case DMysqlFieldType::type_timestamp2:
+            return DFieldType::timestamp;
 
         // JSON (native MySQL binary JSON; MariaDB does not use this)
-        case mysql_field_type::type_json:
-            return field_type::json;
+        case DMysqlFieldType::type_json:
+            return DFieldType::json;
 
         // geometry / spatial
-        case mysql_field_type::type_geometry:
-            return field_type::custom;
+        case DMysqlFieldType::type_geometry:
+            return DFieldType::custom;
 
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // 4.1.2
 // mariadb_extended_type_to_field_type
-//   function: maps a mariadb_field_type to the generic djinterp
-// field_type.
+//   function: maps a DMariadbFieldType to the generic djinterp
+// DFieldType.
 inline
-field_type mariadb_extended_type_to_field_type(
-    mariadb_field_type _mariadb_type
+DFieldType mariadb_extended_type_to_field_type(
+    DMariadbFieldType _mariadb_type
 ) noexcept
 {
     switch (_mariadb_type)
     {
-        case mariadb_field_type::inet6:
-            return field_type::string;
+        case DMariadbFieldType::inet6:
+            return DFieldType::string;
 
-        case mariadb_field_type::uuid:
-            return field_type::uuid;
+        case DMariadbFieldType::uuid:
+            return DFieldType::uuid;
 
-        case mariadb_field_type::json_alias:
-            return field_type::json;
+        case DMariadbFieldType::json_alias:
+            return DFieldType::json;
 
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // 4.1.3
 // field_type_to_mariadb_sql
-//   function: returns the SQL type name string for a given field_type
+//   function: returns the SQL type name string for a given DFieldType
 // as it would be used in MariaDB DDL. Version-dependent types fall
 // back to compatible alternatives.
 inline
 const char* field_type_to_mariadb_sql(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "NULL";
-        case field_type::boolean:        return "TINYINT(1)";
-        case field_type::integer:        return "INT";
-        case field_type::big_integer:    return "BIGINT";
-        case field_type::floating_point: return "DOUBLE";
-        case field_type::decimal:        return "DECIMAL";
-        case field_type::string:         return "VARCHAR(255)";
-        case field_type::binary:         return "BLOB";
-        case field_type::date:           return "DATE";
-        case field_type::time:           return "TIME";
-        case field_type::datetime:       return "DATETIME";
-        case field_type::timestamp:      return "TIMESTAMP";
+        case DFieldType::null:           return "NULL";
+        case DFieldType::boolean:        return "TINYINT(1)";
+        case DFieldType::integer:        return "INT";
+        case DFieldType::big_integer:    return "BIGINT";
+        case DFieldType::floating_point: return "DOUBLE";
+        case DFieldType::decimal:        return "DECIMAL";
+        case DFieldType::string:         return "VARCHAR(255)";
+        case DFieldType::binary:         return "BLOB";
+        case DFieldType::date:           return "DATE";
+        case DFieldType::time:           return "TIME";
+        case DFieldType::datetime:       return "DATETIME";
+        case DFieldType::timestamp:      return "TIMESTAMP";
 
-        case field_type::json:
+        case DFieldType::json:
             // MariaDB JSON is always LONGTEXT with a constraint
             if constexpr (mariadb_client_capabilities::has_json_type)
             {
@@ -849,10 +855,10 @@ const char* field_type_to_mariadb_sql(
                 return "LONGTEXT";
             }
 
-        case field_type::xml:
+        case DFieldType::xml:
             return "LONGTEXT";
 
-        case field_type::uuid:
+        case DFieldType::uuid:
             if constexpr (mariadb_client_capabilities::has_uuid_type)
             {
                 return "UUID";
@@ -862,10 +868,10 @@ const char* field_type_to_mariadb_sql(
                 return "CHAR(36)";
             }
 
-        case field_type::array:
+        case DFieldType::array:
             return "JSON";
 
-        case field_type::custom:
+        case DFieldType::custom:
         default:
             return "BLOB";
     }
@@ -879,10 +885,10 @@ const char* field_type_to_mariadb_sql(
 // 5.1    The version
 //------------------------------------------------------------------------------
 // 5.1.1
-// mariadb_version_info
+// DMariadbVersionInfo
 //   struct: compile-time version decomposition of the client header env
 // detected; the server's is the connection's to ask (get_server_version).
-struct mariadb_version_info
+struct DMariadbVersionInfo
 {
 #if D_ENV_MARIADB_DETECTED
     static constexpr bool             detected = true;
@@ -914,6 +920,9 @@ struct mariadb_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using mariadb_version_info = DMariadbVersionInfo;
+
 
 //==============================================================================
 // 6.  CONNECTION CONFIGURATION
@@ -922,7 +931,7 @@ struct mariadb_version_info
 // 6.1    The configuration
 //------------------------------------------------------------------------------
 // 6.1.1
-// mariadb_connect_config
+// DMariadbConnectConfig
 //   struct: what a MariaDB connection needs beyond the family's: Galera's
 // causal reads, and the session's default storage engine. With either Galera
 // switch on, the session sets wsrep_sync_wait to 1, so that each read waits
@@ -930,37 +939,40 @@ struct mariadb_version_info
 // where named - an engine's name, an identifier - is set for the session.
 // Both are init commands, which the client runs within the connect and a
 // reset runs again.
-struct mariadb_connect_config
+struct DMariadbConnectConfig
 {
-    mysql::mysql_connect_config mysql_config;
+    mysql::DMysqlConnectConfig m_mysql_config;
 
     // Galera-aware options
-    bool galera_wsrep_sync_wait;     // false
-    bool galera_wsrep_causal_reads;  // false; the same, by its old name
+    bool m_galera_wsrep_sync_wait;     // false
+    bool m_galera_wsrep_causal_reads;  // false; the same, by its old name
 
     // MariaDB-specific init
-    std::string default_storage_engine;  // "": the server's
+    std::string m_default_storage_engine;  // "": the server's
 
     // construction - MariaDB's defaults (localhost, 3306, utf8mb4), over a
     // generic configuration's
-    mariadb_connect_config()
-        : galera_wsrep_sync_wait(false),
-          galera_wsrep_causal_reads(false)
+    DMariadbConnectConfig()
+        : m_galera_wsrep_sync_wait(false),
+          m_galera_wsrep_causal_reads(false)
     {
         // MariaDB defaults
-        mysql_config.base.port       = 3306;
-        mysql_config.base.host       = "localhost";
-        mysql_config.default_charset = "utf8mb4";
+        m_mysql_config.m_base.m_port       = 3306;
+        m_mysql_config.m_base.m_host       = "localhost";
+        m_mysql_config.m_default_charset = "utf8mb4";
     }
 
-    explicit mariadb_connect_config(
-        const connection_config& _base
+    explicit DMariadbConnectConfig(
+        const DConnectionConfig& _base
     )
-        : mysql_config(_base),
-          galera_wsrep_sync_wait(false),
-          galera_wsrep_causal_reads(false)
+        : m_mysql_config(_base),
+          m_galera_wsrep_sync_wait(false),
+          m_galera_wsrep_causal_reads(false)
     {}
 };
+
+// old name, until 0.9.0-rc.1
+using mariadb_connect_config = DMariadbConnectConfig;
 
 
 //==============================================================================
@@ -970,28 +982,28 @@ struct mariadb_connect_config
 // 7.1    The class
 //------------------------------------------------------------------------------
 // 7.1.1
-// mariadb_connection
+// DMariadbConnection
 //   class: a connection to a MariaDB server, through either client, over the
-// MariaDB layer's face (mysql_common_connection, which holds it). Beside the
+// MariaDB layer's face (DMysqlCommonConnection, which holds it). Beside the
 // family's operations it says what the server connected has (supports_*),
-// maps types, and applies mariadb_connect_config's Galera and storage-engine
+// maps types, and applies DMariadbConnectConfig's Galera and storage-engine
 // settings when it connects. Its members fail as the family's do. Not
 // copyable; movable.
 //
 // Usage:
-//   mariadb_connection conn(config);
+//   DMariadbConnection conn(config);
 //   conn.connect();
 //   auto rs = conn.execute_query("SELECT 1");
-class mariadb_connection
-    : public mysql::mysql_common_connection<mariadb_connection,
-                                     database_type::mariadb>
+class DMariadbConnection
+    : public mysql::DMysqlCommonConnection<DMariadbConnection,
+                                     DDatabaseType::mariadb>
 {
 public:
-    using base_type = mysql::mysql_common_connection<mariadb_connection,
-                                              database_type::mariadb>;
+    using base_type = mysql::DMysqlCommonConnection<DMariadbConnection,
+                                              DDatabaseType::mariadb>;
 
     using client_capabilities = mariadb_client_capabilities;
-    using version_info        = mariadb_version_info;
+    using version_info        = DMariadbVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.21), for one release
@@ -1002,34 +1014,34 @@ public:
 
     // construction - with MariaDB's defaults, or a generic, family or
     // MariaDB configuration
-    mariadb_connection();
+    DMariadbConnection();
     explicit
-    mariadb_connection(
-        const connection_config& _config
+    DMariadbConnection(
+        const DConnectionConfig& _config
     );
     explicit
-    mariadb_connection(
-        const mysql::mysql_connect_config& _config
+    DMariadbConnection(
+        const mysql::DMysqlConnectConfig& _config
     );
     explicit
-    mariadb_connection(
-        const mariadb_connect_config& _config
+    DMariadbConnection(
+        const DMariadbConnectConfig& _config
     );
 
-    ~mariadb_connection() = default;
+    ~DMariadbConnection() = default;
 
-    mariadb_connection(
-        const mariadb_connection&
+    DMariadbConnection(
+        const DMariadbConnection&
     ) = delete;
-    mariadb_connection& operator=(
-        const mariadb_connection&
+    DMariadbConnection& operator=(
+        const DMariadbConnection&
     ) = delete;
 
-    mariadb_connection(
-        mariadb_connection&&
+    DMariadbConnection(
+        DMariadbConnection&&
     ) noexcept = default;
-    mariadb_connection& operator=(
-        mariadb_connection&&
+    DMariadbConnection& operator=(
+        DMariadbConnection&&
     ) noexcept = default;
 
     // feature queries - what the server connected has, by its flavor and
@@ -1092,10 +1104,10 @@ public:
 
     // map_native_type
     //   function: maps a native wire protocol type to djinterp
-    // field_type, with awareness of MariaDB's JSON alias behavior.
+    // DFieldType, with awareness of MariaDB's JSON alias behavior.
     static
-    field_type map_native_type(
-        mysql_field_type _native_type,
+    DFieldType map_native_type(
+        DMysqlFieldType  _native_type,
         bool             _is_json_column = false
     ) noexcept
     {
@@ -1105,10 +1117,10 @@ public:
 
     // map_extended_type
     //   function: maps a MariaDB-specific extended type to djinterp
-    // field_type.
+    // DFieldType.
     static
-    field_type map_extended_type(
-        mariadb_field_type _mariadb_type
+    DFieldType map_extended_type(
+        DMariadbFieldType _mariadb_type
     ) noexcept
     {
         return mariadb_extended_type_to_field_type(_mariadb_type);
@@ -1116,10 +1128,10 @@ public:
 
     // sql_type_name
     //   function: returns the MariaDB SQL type name for a given
-    // field_type.
+    // DFieldType.
     static
     const char* sql_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_mariadb_sql(_type);
@@ -1128,12 +1140,12 @@ public:
     // configuration - MariaDB's settings; setting them replaces the
     // family's and the generic configuration with theirs, for the next
     // connect
-    mariadb_connect_config get_mariadb_config() const;
+    DMariadbConnectConfig get_mariadb_config() const;
     void set_mariadb_config(
-        const mariadb_connect_config& _config
+        const DMariadbConnectConfig& _config
     );
 
-    // hooks (mariadb.cpp), for mysql_common_connection's connect: MariaDB
+    // hooks (mariadb.cpp), for DMysqlCommonConnection's connect: MariaDB
     // adds wsrep_sync_wait and the default storage engine, where configured,
     // as init commands - a connect the server refuses either of fails with
     // a connection failure, as does an engine's name that is no identifier -
@@ -1142,21 +1154,24 @@ public:
         mysql::internal::mariadb_settings& _settings
     ) const;
     DResult<void> on_connected_impl(
-        face::mariadb& _db
+        face::DMariadb& _db
     );
 
 private:
-    mariadb_connect_config m_mariadb_config;
+    DMariadbConnectConfig m_mariadb_config;
 };
+
+// old name, until 0.9.0-rc.1
+using mariadb_connection = DMariadbConnection;
 
 }  // namespace mariadb
 
 // 7.1.2
-// mysql_common_connection<mariadb_connection, ...>
+// DMysqlCommonConnection<DMariadbConnection, ...>
 //   class: the family's members for MariaDB, instantiated once, in
 // mariadb.cpp.
-extern template class mysql::mysql_common_connection<
-    mariadb::mariadb_connection, database_type::mariadb>;
+extern template class mysql::DMysqlCommonConnection<
+    mariadb::DMariadbConnection, DDatabaseType::mariadb>;
 
 namespace mariadb {
 
@@ -1242,7 +1257,7 @@ struct has_mariadb_schema_query : djinterp::conjunction<
 // is_mariadb_connection
 //   trait: compound trait verifying type Type implements a MariaDB
 // connection interface: is_mysql_connection (mysql_common.hpp), the
-// family's, with schema queries, which every mariadb_connection has.
+// family's, with schema queries, which every DMariadbConnection has.
 template<typename Type>
 struct is_mariadb_connection : djinterp::conjunction<
     mysql::is_mysql_connection<clean_t<Type>>,
@@ -1352,7 +1367,7 @@ namespace concepts
 
 // 12.1   Connection concepts
 //------------------------------------------------------------------------------
-// mariadb_connection
+// DMariadbConnection
 //   concept: constrains types implementing the MariaDB connection
 // interface.
 template<typename Type>

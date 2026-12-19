@@ -9,14 +9,14 @@
 *   The suite is split, one translation unit per semantic section of the
 * module, mirroring the header's own section layout:
 *     - database_tests_enums.cpp        (enumerations + type aliases)
-*     - database_tests_exceptions.cpp   (failures, db_failure.hpp)
-*     - database_tests_config.cpp       (connection_config / pool_config)
-*     - database_tests_vendor.cpp       (vendor_info / vendor_traits)
-*     - database_tests_result_set.cpp   (result_set CRTP base)
+*     - database_tests_failures.cpp   (failures, db_failure.hpp)
+*     - database_tests_config.cpp       (DConnectionConfig / DPoolConfig)
+*     - database_tests_vendor.cpp       (DVendorInfo / vendor_traits)
+*     - database_tests_result_set.cpp   (DResultSet CRTP base)
 *     - database_tests_statement.cpp    (statement CRTP base)
 *     - database_tests_transaction.cpp  (transaction RAII template)
 *     - database_tests_connection.cpp   (connection CRTP base)
-*     - database_tests_pool.cpp         (connection_pool / pooled_connection)
+*     - database_tests_pool.cpp         (DConnectionPool / DPooledConnection)
 *
 *   Every test function is `bool tests_<entity>()`, declared flat in
 * `djinterp::db::testing`, returning true on success. The runner
@@ -24,14 +24,14 @@
 *
 *   TESTING STRATEGY FOR THE CRTP BASES
 *   ===================================
-*   result_set, statement, and connection are CRTP bases whose public
+*   DResultSet, statement, and connection are CRTP bases whose public
 * methods forward to the derived class, a "helper" here. A helper that names
 * its member identically hides the base method, so tests always invoke the
 * forwarding path THROUGH A BASE REFERENCE, e.g.
 *
 *     mock_result_set m(&probe);
-*     result_set<mock_result_set>& rs = m;
-*     rs.next();                       // exercises result_set::next()
+*     DResultSet<mock_result_set>& rs = m;
+*     rs.next();                       // exercises DResultSet::next()
 *
 *   Each helper records its calls/arguments into an external probe and
 * returns distinct sentinel values, so a test can assert both that the
@@ -42,12 +42,12 @@
 *   ====================
 *   Several base methods are enabled only where the helper can do what they
 * need (chunk 4.2's contract, database.hpp 4.1.1):
-*     - result_set's absolute and statement's bind_value and by-name binds,
+*     - DResultSet's absolute and statement's bind_value and by-name binds,
 *       where the helper declares the member itself, overloaded or not; a
 *       helper that declares no member of the name leaves it off.
 *     - connection's savepoints, isolation accessors, begin_transaction(
-*       isolation_level) and set_auto_commit, where the helper has the hook
-*       database_connection implements them over, named after the operation
+*       DIsolationLevel) and set_auto_commit, where the helper has the hook
+*       DDatabaseConnection implements them over, named after the operation
 *       with the suffix `_impl`. mock_conn has both: the operation, which
 *       the base forwards to, and the hook, which its gate asks for.
 *   Every other connection method forwards to the helper's member of the
@@ -63,7 +63,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DATABASE_TESTS_
@@ -133,7 +133,7 @@ namespace testing
                                                                            \
             if ( (dj_failed_.has_value())               ||                 \
                  (dj_failed_.error().m_kind !=                             \
-                  ::djinterp::db::failure_kind::_kind)  ||                 \
+                  ::djinterp::db::DFailureKind::_kind)  ||                 \
                  (dj_failed_.error().m_code != (_code)) )                  \
             {                                                              \
                 std::printf("      [check] expected a %s failure, %s, "    \
@@ -208,9 +208,9 @@ namespace testing
     // sentinels (distinct return values used to prove forwarding)
     // =======================================================================
 
-    // result_set sentinels
+    // DResultSet sentinels
     inline constexpr std::size_t  k_rs_column_count = 7u;
-    inline constexpr field_type   k_rs_column_type  = field_type::json;
+    inline constexpr DFieldType   k_rs_column_type  = DFieldType::json;
     inline constexpr re_std::int64_t k_rs_row_count    = 123;
     inline constexpr re_std::int64_t k_rs_current_row  = 45;
     inline constexpr re_std::int32_t k_rs_int_by_index = 3200;
@@ -231,11 +231,11 @@ namespace testing
     inline constexpr int          k_conn_error_code  = -55;
 
     // =======================================================================
-    // result_set fixtures
+    // DResultSet fixtures
     // =======================================================================
 
     // rs_probe
-    //   struct: instrumentation for the result_set mock helpers.
+    //   struct: instrumentation for the DResultSet mock helpers.
     struct rs_probe
     {
         std::size_t  last_index            = 0;
@@ -252,9 +252,9 @@ namespace testing
     };
 
     // mock_result_set
-    //   class: a result_set helper implementing every impl method, plus the
+    //   class: a DResultSet helper implementing every impl method, plus the
     // SFINAE-gated absolute(). Records into an external rs_probe.
-    class mock_result_set : public result_set<mock_result_set>
+    class mock_result_set : public DResultSet<mock_result_set>
     {
     public:
         explicit mock_result_set(rs_probe* _probe)
@@ -279,7 +279,7 @@ namespace testing
             return std::to_string(_i);
         }
 
-        field_type column_type(
+        DFieldType column_type(
             std::size_t _i
         ) const
         {
@@ -299,12 +299,12 @@ namespace testing
         re_std::int64_t current_row() const { return k_rs_current_row; }
 
         // data access by index
-        value get_value(
+        DValue get_value(
             std::size_t _i
         ) const
         {
             m_probe->last_index = _i;
-            return value{ static_cast<re_std::int64_t>(_i) };
+            return DValue{ static_cast<re_std::int64_t>(_i) };
         }
 
         bool is_null(
@@ -365,12 +365,12 @@ namespace testing
         }
 
         // data access by name (distinct sentinels derived from the name)
-        value get_value(
+        DValue get_value(
             const std::string& _n
         ) const
         {
             m_probe->last_name = _n;
-            return value{ _n };
+            return DValue{ _n };
         }
 
         bool is_null(
@@ -434,18 +434,18 @@ namespace testing
         }
 
         // convenience
-        row get_current_row() const
+        DRow get_current_row() const
         {
             ++m_probe->get_current_row_calls;
-            row r;
-            r["k"] = value{ k_rs_int_by_index };
+            DRow r;
+            r["k"] = DValue{ k_rs_int_by_index };
             return r;
         }
 
-        result_rows get_all_rows()
+        DResultRows get_all_rows()
         {
             ++m_probe->get_all_rows_calls;
-            return result_rows(2);
+            return DResultRows(2);
         }
 
         void close() { m_probe->closed = true; }
@@ -455,9 +455,9 @@ namespace testing
     };
 
     // rs_no_absolute
-    //   class: a result_set helper WITHOUT absolute(), used to verify the
+    //   class: a DResultSet helper WITHOUT absolute(), used to verify the
     // absolute() gate is disabled.
-    class rs_no_absolute : public result_set<rs_no_absolute>
+    class rs_no_absolute : public DResultSet<rs_no_absolute>
     {
     public:
         bool next() { return true; }
@@ -503,7 +503,7 @@ namespace testing
     // stmt_idx
     //   class: a statement helper with by-INDEX binds (the by-name gate is
     // consequently disabled). Also carries the execution/metadata impls.
-    class stmt_idx : public statement<stmt_idx>
+    class stmt_idx : public DStatement<stmt_idx>
     {
     public:
         explicit stmt_idx(stmt_probe* _probe)
@@ -630,7 +630,7 @@ namespace testing
     // stmt_name
     //   class: a statement helper with by-NAME binds only (single string
     // overloads), which enables the by-name gate.
-    class stmt_name : public statement<stmt_name>
+    class stmt_name : public DStatement<stmt_name>
     {
     public:
         explicit stmt_name(stmt_probe* _probe)
@@ -752,7 +752,7 @@ namespace testing
         int             savepoint_calls   = 0;
         int             rollback_sp_calls = 0;
         int             release_sp_calls  = 0;
-        isolation_level last_iso          = isolation_level::read_uncommitted;
+        DIsolationLevel last_iso          = DIsolationLevel::read_uncommitted;
         std::string     last_savepoint;
         bool            rollback_fails    = false;
     };
@@ -776,7 +776,7 @@ namespace testing
         }
 
         DResult<void> begin_transaction(
-            isolation_level _i
+            DIsolationLevel _i
         )
         {
             ++m_probe->begin_iso_calls;
@@ -801,7 +801,7 @@ namespace testing
 
             if (m_probe->rollback_fails)
             {
-                return internal::fail(failure_kind::transaction,
+                return internal::fail(DFailureKind::transaction,
                                       0,
                                       "mock rollback failed");
             }
@@ -866,7 +866,7 @@ namespace testing
             return DResult<void>();
         }
 
-        DResult<void> begin_transaction(isolation_level)
+        DResult<void> begin_transaction(DIsolationLevel)
         {
             ++m_probe->begin_iso_calls;
 
@@ -933,7 +933,7 @@ namespace testing
         int             set_autocommit_calls = 0;
         std::string     last_query;
         std::string     last_savepoint;
-        isolation_level last_set_iso         = isolation_level::read_uncommitted;
+        DIsolationLevel last_set_iso         = DIsolationLevel::read_uncommitted;
         bool            last_autocommit      = true;
         bool            is_connected_ret     = true;
         bool            ping_ret             = true;
@@ -943,7 +943,7 @@ namespace testing
     //   class: a full connection helper implementing every impl method
     // (including all SFINAE-gated ones). begin_transaction uses a default
     // argument so it serves both the no-arg and isolation base paths.
-    class mock_conn : public connection<mock_conn>
+    class mock_conn : public DConnection<mock_conn>
     {
     public:
         explicit mock_conn(conn_probe* _probe)
@@ -1016,10 +1016,10 @@ namespace testing
         // transactions (default arg serves no-arg + isolation base paths);
         // the base asks the helper whether one is open
         DResult<void> begin_transaction(
-            isolation_level _i = isolation_level::default_level
+            DIsolationLevel _i = DIsolationLevel::default_level
         )
         {
-            if (_i == isolation_level::default_level)
+            if (_i == DIsolationLevel::default_level)
             {
                 ++m_probe->begin_calls;
             }
@@ -1052,14 +1052,14 @@ namespace testing
 
         bool in_transaction() const noexcept { return m_in_transaction; }
 
-        isolation_level get_isolation_level() const
+        DIsolationLevel get_isolation_level() const
         {
             ++m_probe->get_iso_calls;
-            return isolation_level::repeatable_read;
+            return DIsolationLevel::repeatable_read;
         }
 
         DResult<void> set_isolation_level(
-            isolation_level _l
+            DIsolationLevel _l
         )
         {
             ++m_probe->set_iso_calls;
@@ -1105,7 +1105,7 @@ namespace testing
             return DConnectionState::disconnected;
         }
 
-        database_type get_database_type()   const { return database_type::sqlite; }
+        DDatabaseType get_database_type()   const { return DDatabaseType::sqlite; }
         std::string   get_database_name()   const { return "mockdb";              }
         std::string   get_server_version()  const { return "9.9.9";               }
         re_std::int64_t  get_last_insert_id()  const { return k_conn_insert_id;      }
@@ -1129,10 +1129,10 @@ namespace testing
         int         get_last_error_code() const { return k_conn_error_code; }
 
         // the hooks the base's gated operations ask for, which
-        // database_connection implements its operations over: each does
+        // DDatabaseConnection implements its operations over: each does
         // what the operation of its name does here
         DResult<void> begin_transaction_impl(
-            isolation_level _i
+            DIsolationLevel _i
         )
         {
             begin_transaction(_i);
@@ -1140,13 +1140,13 @@ namespace testing
             return DResult<void>();
         }
 
-        isolation_level get_isolation_level_impl() const
+        DIsolationLevel get_isolation_level_impl() const
         {
             return get_isolation_level();
         }
 
         DResult<void> set_isolation_level_impl(
-            isolation_level _l
+            DIsolationLevel _l
         )
         {
             set_isolation_level(_l);
@@ -1199,7 +1199,7 @@ namespace testing
     //   class: a connection helper WITHOUT the optional members, used to
     // verify the isolation, savepoint, and begin_transaction(isolation)
     // gates are disabled.
-    class mock_conn_minimal : public connection<mock_conn_minimal>
+    class mock_conn_minimal : public DConnection<mock_conn_minimal>
     {
     public:
         DResult<void> begin_transaction()
@@ -1217,7 +1217,7 @@ namespace testing
     };
 
     // conn_has_begin_iso
-    //   trait: true if `.begin_transaction(isolation_level)` is callable.
+    //   trait: true if `.begin_transaction(DIsolationLevel)` is callable.
     template<typename _Type, typename = void>
     struct conn_has_begin_iso : std::false_type
     {};
@@ -1225,7 +1225,7 @@ namespace testing
     template<typename _Type>
     struct conn_has_begin_iso<_Type, std::void_t<decltype(
         std::declval<_Type&>().begin_transaction(
-            std::declval<isolation_level>()))>>
+            std::declval<DIsolationLevel>()))>>
         : std::true_type
     {};
 
@@ -1242,7 +1242,7 @@ namespace testing
     {};
 
     // conn_has_set_iso
-    //   trait: true if `.set_isolation_level(isolation_level)` is callable.
+    //   trait: true if `.set_isolation_level(DIsolationLevel)` is callable.
     template<typename _Type, typename = void>
     struct conn_has_set_iso : std::false_type
     {};
@@ -1250,7 +1250,7 @@ namespace testing
     template<typename _Type>
     struct conn_has_set_iso<_Type, std::void_t<decltype(
         std::declval<_Type&>().set_isolation_level(
-            std::declval<isolation_level>()))>>
+            std::declval<DIsolationLevel>()))>>
         : std::true_type
     {};
 
@@ -1268,7 +1268,7 @@ namespace testing
     {};
 
     // =======================================================================
-    // connection_pool / pooled_connection fixtures
+    // DConnectionPool / DPooledConnection fixtures
     // =======================================================================
 
     // pool_probe
@@ -1285,7 +1285,7 @@ namespace testing
     };
 
     // mock_pool_conn
-    //   class: a minimal connection stand-in for connection_pool tests. Only
+    //   class: a minimal connection stand-in for DConnectionPool tests. Only
     // connect() and ping() are exercised by the pool.
     class mock_pool_conn
     {
@@ -1368,16 +1368,16 @@ namespace testing
     }
 
     // testable_pool
-    //   class: connection_pool subclass exposing the protected helpers so
+    //   class: DConnectionPool subclass exposing the protected helpers so
     // their branches can be exercised directly.
     template<typename _Conn>
-    class testable_pool : public connection_pool<_Conn>
+    class testable_pool : public DConnectionPool<_Conn>
     {
     public:
-        using connection_pool<_Conn>::connection_pool;
-        using connection_pool<_Conn>::create_connection;
-        using connection_pool<_Conn>::validate_connection;
-        using connection_pool<_Conn>::cleanup_idle_connections;
+        using DConnectionPool<_Conn>::DConnectionPool;
+        using DConnectionPool<_Conn>::create_connection;
+        using DConnectionPool<_Conn>::validate_connection;
+        using DConnectionPool<_Conn>::cleanup_idle_connections;
     };
 
     // =======================================================================
@@ -1393,7 +1393,7 @@ namespace testing
     bool tests_value_variant();
     bool tests_type_aliases();
 
-    // failures (database_tests_exceptions.cpp)
+    // failures (database_tests_failures.cpp)
     bool tests_failure_kinds();
     bool tests_failure_fields();
     bool tests_failure_equality();
@@ -1413,7 +1413,7 @@ namespace testing
     bool tests_vendor_traits_get_info();
     bool tests_vendor_traits_make_default_config();
 
-    // result_set (database_tests_result_set.cpp)
+    // DResultSet (database_tests_result_set.cpp)
     bool tests_result_set_navigation();
     bool tests_result_set_absolute_sfinae();
     bool tests_result_set_metadata();
@@ -1456,7 +1456,7 @@ namespace testing
     bool tests_connection_move();
     bool tests_connection_absent_sfinae();
 
-    // connection_pool / pooled_connection (database_tests_pool.cpp)
+    // DConnectionPool / DPooledConnection (database_tests_pool.cpp)
     bool tests_pool_construction_preallocate();
     bool tests_pool_acquire_from_idle();
     bool tests_pool_acquire_create_new();

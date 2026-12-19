@@ -3,13 +3,13 @@
 *
 * djinterp Apache Cassandra typed table wrapper:
 *   This header provides a thin, typed wrapper over a single Cassandra
-* keyspace.table. It is the Cassandra companion to redis_table /
-* dynamodb_table — standalone, NOT inheriting from database_table<>.
+* keyspace.table. It is the Cassandra companion to DRedisTable /
+* DDynamodbTable — standalone, NOT inheriting from DDatabaseTable<>.
 *
 * RATIONALE — WHY STANDALONE (a borderline case):
 *   Cassandra IS table-based and exposes a SQL-like query language (CQL),
 * so on the surface it is the closest of the recent non-relational
-* additions to the relational database_table<> charter (which targets
+* additions to the relational DDatabaseTable<> charter (which targets
 * MySQL, MariaDB, PostgreSQL, SQLite, and Oracle). However:
 *
 *     - CQL has no JOIN — every query is single-table.
@@ -23,22 +23,22 @@
 *     - the primary key model is split — partition columns determine
 *       physical placement and clustering columns determine in-
 *       partition row ordering, which has no analogue in the
-*       database_table<> contract.
+*       DDatabaseTable<> contract.
 *     - ALLOW FILTERING vs key-driven access is a fundamental
 *       efficiency/safety distinction not present in the SQL family.
 *
 *   Given the gap on JOIN / OFFSET / INFORMATION_SCHEMA and the split
 * partition/clustering key model, this wrapper is provided as a
-* standalone class rather than a database_table<> leaf — consistent
-* with the recent redis_table and dynamodb_table additions. If a
-* future refactor pushes the database_table<> contract to admit
+* standalone class rather than a DDatabaseTable<> leaf — consistent
+* with the recent DRedisTable and DDynamodbTable additions. If a
+* future refactor pushes the DDatabaseTable<> contract to admit
 * table-based-but-not-relational vendors, this class is the strongest
 * candidate to migrate first; the public method names already mirror
-* the database_table<> surface (set_row / get_row / delete_row /
+* the DDatabaseTable<> surface (set_row / get_row / delete_row /
 * has_row / refresh / commit / clear_table).
 *
 * CAPABILITIES:
-*   - holds a cassandra_connection*, target keyspace, table name, and
+*   - holds a DCassandraConnection*, target keyspace, table name, and
 *     full primary-key schema (partition columns + optional clustering
 *     columns)
 *   - per-table default consistency level
@@ -56,11 +56,11 @@
 *     vector search) reflecting the underlying server's capabilities
 *
 * USAGE:
-*   cassandra_connection conn;
-*   conn.connect(cassandra_connect_config{ ... });
+*   DCassandraConnection conn;
+*   conn.connect(DCassandraConnectConfig{ ... });
 *
 *   // partition key only (single-column partition)
-*   cassandra_table<> users{ &conn, "app", "users", {"id"}, {} };
+*   DCassandraTable<> users{ &conn, "app", "users", {"id"}, {} };
 *
 *   row r = { {"id", value{re_std::int64_t{1}}},
 *             {"name", value{std::string{"teer"}}} };
@@ -68,7 +68,7 @@
 *   auto loaded = users.get_row({ {"id", value{re_std::int64_t{1}}} });
 *
 *   // partition + clustering (event log)
-*   cassandra_table<> events{
+*   DCassandraTable<> events{
 *       &conn,
 *       "app",
 *       "events",
@@ -80,9 +80,9 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/cassandra/cassandra_table.hpp"
 *     using namespace djinterp::db;
-*     cassandra::cassandra_table<> people(connection, "people");
+*     cassandra::DCassandraTable<> people(connection, "people");
 *
-*   A preview: the class compiles over cassandra_connection, a preview whose
+*   A preview: the class compiles over DCassandraConnection, a preview whose
 * operations no source defines yet, so a program cannot run it.
 *
 * OPTIONS
@@ -98,7 +98,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_CASSANDRA_TABLE_HPP
@@ -124,8 +124,8 @@
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../db_failure.hpp"             // DFailure, DResult,
                                          // broken_precondition
-#include "./cassandra.hpp"               // cassandra_connection; through it,
-                                         // row, value
+#include "./cassandra.hpp"               // DCassandraConnection; through it,
+                                         // DRow, DValue
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                           // int64_t, uint8_t
@@ -145,7 +145,7 @@ namespace cassandra {
     // only — it never touches CQL bind variables or the wire format.
     inline
     std::string cassandra_value_to_key_string(
-        const value& _v
+        const DValue& _v
     )
     {
         // value_to_key
@@ -153,53 +153,53 @@ namespace cassandra {
         // alternative, in the variant's order.
         struct value_to_key
         {
-            std::ostringstream& oss;
+            std::ostringstream& m_oss;
 
             void operator()(std::monostate) const
             {
-                oss << "<null>";
+                m_oss << "<null>";
 
                 return;
             }
 
             void operator()(bool _b) const
             {
-                oss << (_b ? "true" : "false");
+                m_oss << (_b ? "true" : "false");
 
                 return;
             }
 
             void operator()(re_std::int32_t _i) const
             {
-                oss << _i;
+                m_oss << _i;
 
                 return;
             }
 
             void operator()(re_std::int64_t _i) const
             {
-                oss << _i;
+                m_oss << _i;
 
                 return;
             }
 
             void operator()(double _d) const
             {
-                oss << _d;
+                m_oss << _d;
 
                 return;
             }
 
             void operator()(const std::string& _s) const
             {
-                oss << _s;
+                m_oss << _s;
 
                 return;
             }
 
             void operator()(const std::vector<re_std::uint8_t>& _blob) const
             {
-                oss << "<blob:" << _blob.size() << ">";
+                m_oss << "<blob:" << _blob.size() << ">";
 
                 return;
             }
@@ -208,7 +208,7 @@ namespace cassandra {
                 const std::chrono::system_clock::time_point& _time) const
             {
                 // milliseconds since the epoch, as cql_literal_for writes it
-                oss << std::chrono::duration_cast<std::chrono::milliseconds>(
+                m_oss << std::chrono::duration_cast<std::chrono::milliseconds>(
                            _time.time_since_epoch()).count();
 
                 return;
@@ -226,35 +226,35 @@ namespace cassandra {
     // II.  CASSANDRA TABLE
     // =========================================================================
 
-    // cassandra_table
+    // DCassandraTable
     //   class: typed wrapper over one Cassandra keyspace.table. The
     // Config template parameter is reserved for future ABI-stable
     // customization (e.g. row cache policy, alternative key encoders)
     // and is unused by the default instantiation.
     template<typename Config = void>
-    class cassandra_table
+    class DCassandraTable
     {
     public:
-        using connection_type = cassandra_connection;
-        using paged_result    = cassandra_connection::paged_result;
-        using cache_type      = std::map<std::string, row>;
+        using connection_type = DCassandraConnection;
+        using paged_result    = DCassandraConnection::paged_result;
+        using cache_type      = std::map<std::string, DRow>;
 
         // -------------------------------------------------------------
         // constructors
         // -------------------------------------------------------------
 
-        cassandra_table()
+        DCassandraTable()
             : m_connection(nullptr)
             , m_keyspace()
             , m_table_name()
             , m_partition_keys()
             , m_clustering_keys()
             , m_separator("#")
-            , m_consistency(cassandra_consistency_level::local_quorum)
+            , m_consistency(DCassandraConsistencyLevel::local_quorum)
             , m_cache()
         {}
 
-        cassandra_table(
+        DCassandraTable(
                 connection_type*   _connection,
                 const std::string& _keyspace,
                 const std::string& _table_name
@@ -265,11 +265,11 @@ namespace cassandra {
             , m_partition_keys()
             , m_clustering_keys()
             , m_separator("#")
-            , m_consistency(cassandra_consistency_level::local_quorum)
+            , m_consistency(DCassandraConsistencyLevel::local_quorum)
             , m_cache()
         {}
 
-        cassandra_table(
+        DCassandraTable(
                 connection_type*                _connection,
                 const std::string&              _keyspace,
                 const std::string&              _table_name,
@@ -282,16 +282,16 @@ namespace cassandra {
             , m_partition_keys(_partition_keys)
             , m_clustering_keys(_clustering_keys)
             , m_separator("#")
-            , m_consistency(cassandra_consistency_level::local_quorum)
+            , m_consistency(DCassandraConsistencyLevel::local_quorum)
             , m_cache()
         {}
 
-        ~cassandra_table() = default;
+        ~DCassandraTable() = default;
 
-        cassandra_table(const cassandra_table&)            = default;
-        cassandra_table& operator=(const cassandra_table&) = default;
-        cassandra_table(cassandra_table&&) noexcept            = default;
-        cassandra_table& operator=(cassandra_table&&) noexcept = default;
+        DCassandraTable(const DCassandraTable&)            = default;
+        DCassandraTable& operator=(const DCassandraTable&) = default;
+        DCassandraTable(DCassandraTable&&) noexcept            = default;
+        DCassandraTable& operator=(DCassandraTable&&) noexcept = default;
 
         // -------------------------------------------------------------
         // connection accessors
@@ -399,12 +399,12 @@ namespace cassandra {
         // consistency level
         // -------------------------------------------------------------
 
-        cassandra_consistency_level consistency() const noexcept
+        DCassandraConsistencyLevel consistency() const noexcept
         {
             return m_consistency;
         }
 
-        void set_consistency(cassandra_consistency_level _level) noexcept
+        void set_consistency(DCassandraConsistencyLevel _level) noexcept
         {
             m_consistency = _level;
         }
@@ -418,7 +418,7 @@ namespace cassandra {
         // (partition + clustering) values matching the table's key
         // schema. A value count other than the key schema's width breaks
         // a precondition, std::invalid_argument.
-        row build_key(const std::vector<value>& _key_values) const
+        DRow build_key(const std::vector<DValue>& _key_values) const
         {
             const std::size_t expected =
                 m_partition_keys.size() + m_clustering_keys.size();
@@ -426,12 +426,12 @@ namespace cassandra {
             if (_key_values.size() != expected)
             {
                 internal::broken_precondition(
-                    precondition::invalid_argument,
-                    "cassandra_table::build_key: value count does "
+                    DPrecondition::invalid_argument,
+                    "DCassandraTable::build_key: value count does "
                     "not match the table's key schema width");
             }
 
-            row out;
+            DRow out;
 
             std::size_t index = 0;
 
@@ -456,18 +456,18 @@ namespace cassandra {
         //   function: composes a row containing only the partition-key
         // columns from a vector of partition values; another count breaks
         // a precondition, std::invalid_argument.
-        row build_partition_key(
-            const std::vector<value>& _partition_values) const
+        DRow build_partition_key(
+            const std::vector<DValue>& _partition_values) const
         {
             if (_partition_values.size() != m_partition_keys.size())
             {
                 internal::broken_precondition(
-                    precondition::invalid_argument,
-                    "cassandra_table::build_partition_key: value "
+                    DPrecondition::invalid_argument,
+                    "DCassandraTable::build_partition_key: value "
                     "count does not match the partition-key width");
             }
 
-            row out;
+            DRow out;
 
             for (std::size_t i = 0; i < m_partition_keys.size(); ++i)
             {
@@ -480,9 +480,9 @@ namespace cassandra {
         // key_from_row
         //   function: extracts the key columns (partition +
         // clustering) from a full row.
-        row key_from_row(const row& _row) const
+        DRow key_from_row(const DRow& _row) const
         {
-            row out;
+            DRow out;
 
             for (const auto& col : m_partition_keys)
             {
@@ -515,7 +515,7 @@ namespace cassandra {
         // set_row
         //   function: INSERT (or UPSERT, since Cassandra INSERT is
         // upsert by default) the row.
-        D_NODISCARD DResult<bool> set_row(const row& _row)
+        D_NODISCARD DResult<bool> set_row(const DRow& _row)
         {
             DResult<void> ready = validate_connected("set_row");
 
@@ -540,7 +540,7 @@ namespace cassandra {
         //   function: SELECT one row by its full primary key.
         // _key must contain values for every partition-key column and
         // every clustering-key column.
-        D_NODISCARD DResult<std::optional<row>> get_row(const row& _key) const
+        D_NODISCARD DResult<std::optional<DRow>> get_row(const DRow& _key) const
         {
             DResult<void> ready = validate_connected("get_row");
 
@@ -553,7 +553,7 @@ namespace cassandra {
                 "SELECT * FROM " + qualified_name() +
                 " WHERE " + build_where_clause(_key);
 
-            DResult<result_rows> rows = m_connection->select_rows(cql);
+            DResult<DResultRows> rows = m_connection->select_rows(cql);
 
             if (!rows)
             {
@@ -562,16 +562,16 @@ namespace cassandra {
 
             if (rows->empty())
             {
-                return std::optional<row>();
+                return std::optional<DRow>();
             }
 
-            return std::optional<row>(std::move(rows->front()));
+            return std::optional<DRow>(std::move(rows->front()));
         }
 
         // update_row
         //   function: UPDATE _updates WHERE _key.
-        D_NODISCARD DResult<bool> update_row(const row& _key,
-                                             const row& _updates)
+        D_NODISCARD DResult<bool> update_row(const DRow& _key,
+                                             const DRow& _updates)
         {
             DResult<void> ready = validate_connected("update_row");
 
@@ -606,7 +606,7 @@ namespace cassandra {
 
         // delete_row
         //   function: DELETE WHERE _key.
-        D_NODISCARD DResult<bool> delete_row(const row& _key)
+        D_NODISCARD DResult<bool> delete_row(const DRow& _key)
         {
             DResult<void> ready = validate_connected("delete_row");
 
@@ -630,7 +630,7 @@ namespace cassandra {
 
         // has_row
         //   function: SELECT-based existence check WHERE _key.
-        D_NODISCARD DResult<bool> has_row(const row& _key) const
+        D_NODISCARD DResult<bool> has_row(const DRow& _key) const
         {
             DResult<void> ready = validate_connected("has_row");
 
@@ -651,11 +651,11 @@ namespace cassandra {
         // get_field
         //   function: returns one column of the row matching _key.
         // Returns std::nullopt if the row or the field is absent.
-        D_NODISCARD DResult<std::optional<value>> get_field(
-            const row&         _key,
-            const std::string& _field) const
+        D_NODISCARD DResult<std::optional<DValue>> get_field(
+            const DRow&         _key,
+            const std::string&  _field) const
         {
-            DResult<std::optional<row>> r = get_row(_key);
+            DResult<std::optional<DRow>> r = get_row(_key);
 
             if (!r)
             {
@@ -664,26 +664,26 @@ namespace cassandra {
 
             if ( ! r->has_value() )
             {
-                return std::optional<value>();
+                return std::optional<DValue>();
             }
 
             auto it = (*r)->find(_field);
 
             if (it == (*r)->end())
             {
-                return std::optional<value>();
+                return std::optional<DValue>();
             }
 
-            return std::optional<value>(it->second);
+            return std::optional<DValue>(it->second);
         }
 
         // set_field
         //   function: UPDATE one column of the row matching _key.
-        D_NODISCARD DResult<bool> set_field(const row&         _key,
-                                            const std::string& _field,
-                                            const value&       _value)
+        D_NODISCARD DResult<bool> set_field(const DRow&         _key,
+                                            const std::string&  _field,
+                                            const DValue&       _value)
         {
-            row updates;
+            DRow updates;
             updates.emplace(_field, _value);
 
             return update_row(_key, updates);
@@ -696,7 +696,7 @@ namespace cassandra {
         // set_row_if_not_exists
         //   function: INSERT ... IF NOT EXISTS - false if a row with
         // the same primary key already exists.
-        D_NODISCARD DResult<bool> set_row_if_not_exists(const row& _row)
+        D_NODISCARD DResult<bool> set_row_if_not_exists(const DRow& _row)
         {
             DResult<void> ready = validate_connected("set_row_if_not_exists");
 
@@ -722,9 +722,9 @@ namespace cassandra {
         //   function: UPDATE ... IF <condition> - Paxos-coordinated
         // conditional update.
         D_NODISCARD DResult<bool> update_row_if(
-            const row&         _key,
-            const row&         _updates,
-            const std::string& _condition)
+            const DRow&         _key,
+            const DRow&         _updates,
+            const std::string&  _condition)
         {
             DResult<void> ready = validate_connected("update_row_if");
 
@@ -744,8 +744,8 @@ namespace cassandra {
         //   function: DELETE ... IF <condition> - Paxos-coordinated
         // conditional delete.
         D_NODISCARD DResult<bool> delete_row_if(
-            const row&         _key,
-            const std::string& _condition)
+            const DRow&         _key,
+            const std::string&  _condition)
         {
             DResult<void> ready = validate_connected("delete_row_if");
 
@@ -770,7 +770,7 @@ namespace cassandra {
         // / fetch_next_page until the paging-state is empty. _limit
         // applies a CQL LIMIT to the underlying query (0 = unbounded
         // - use with caution on large partitions).
-        D_NODISCARD DResult<result_rows> select_all(
+        D_NODISCARD DResult<DResultRows> select_all(
                 int _page_size = 5000,
                 int _limit     = 0
             ) const
@@ -790,7 +790,7 @@ namespace cassandra {
                 cql += " LIMIT " + std::to_string(_limit);
             }
 
-            result_rows accum;
+            DResultRows accum;
 
             DResult<paged_result> page =
                 m_connection->execute_paged(cql, _page_size);
@@ -818,8 +818,8 @@ namespace cassandra {
         // select_by_partition
         //   function: SELECT all rows under a given partition key
         // (efficient: hits one replica set).
-        D_NODISCARD DResult<result_rows> select_by_partition(
-            const row& _partition_key) const
+        D_NODISCARD DResult<DResultRows> select_by_partition(
+            const DRow& _partition_key) const
         {
             DResult<void> ready = validate_connected("select_by_partition");
 
@@ -845,7 +845,7 @@ namespace cassandra {
         // of rows cached; on failure the cache is as it was.
         D_NODISCARD DResult<std::size_t> refresh(int _page_size = 5000)
         {
-            DResult<result_rows> rows = select_all(_page_size, 0);
+            DResult<DResultRows> rows = select_all(_page_size, 0);
 
             if (!rows)
             {
@@ -870,8 +870,8 @@ namespace cassandra {
         // batches cross partitions atomically but at a substantial
         // throughput cost.
         D_NODISCARD DResult<std::size_t> commit(
-            cassandra_batch_type _batch_type =
-                cassandra_batch_type::unlogged)
+            DCassandraBatchType _batch_type =
+                DCassandraBatchType::unlogged)
         {
             DResult<void> ready = validate_connected("commit");
 
@@ -907,7 +907,7 @@ namespace cassandra {
                 return internal::fail(std::move(ready.error()));
             }
 
-            DResult<result_rows> executed = m_connection->batch_execute();
+            DResult<DResultRows> executed = m_connection->batch_execute();
 
             if (!executed)
             {
@@ -934,7 +934,7 @@ namespace cassandra {
             const std::string cql =
                 "TRUNCATE TABLE " + qualified_name();
 
-            DResult<result_rows> truncated = m_connection->execute_cql(cql);
+            DResult<DResultRows> truncated = m_connection->execute_cql(cql);
 
             if (!truncated)
             {
@@ -971,22 +971,22 @@ namespace cassandra {
 
         static constexpr bool supports_lwt() noexcept
         {
-            return cassandra_connection::supports_lwt();
+            return DCassandraConnection::supports_lwt();
         }
 
         static constexpr bool supports_materialized_views() noexcept
         {
-            return cassandra_connection::supports_materialized_views();
+            return DCassandraConnection::supports_materialized_views();
         }
 
         static constexpr bool supports_udf() noexcept
         {
-            return cassandra_connection::supports_udf();
+            return DCassandraConnection::supports_udf();
         }
 
         static constexpr bool supports_vector_search() noexcept
         {
-            return cassandra_connection::supports_vector_search();
+            return DCassandraConnection::supports_vector_search();
         }
 
     protected:
@@ -1002,17 +1002,17 @@ namespace cassandra {
         {
             if (m_connection == nullptr)
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string{"cassandra_table::"} +
+                                      std::string{"DCassandraTable::"} +
                                           _op + ": no connection bound");
             }
 
             if ( ! m_connection->is_connected() )
             {
-                return internal::fail(failure_kind::connection,
+                return internal::fail(DFailureKind::connection,
                                       0,
-                                      std::string{"cassandra_table::"} +
+                                      std::string{"DCassandraTable::"} +
                                           _op + ": connection is not open");
             }
 
@@ -1023,7 +1023,7 @@ namespace cassandra {
         //   function: composes the in-memory cache key string for a
         // row by concatenating partition-column values, then
         // clustering-column values, separated by m_separator.
-        std::string cache_key_for(const row& _row) const
+        std::string cache_key_for(const DRow& _row) const
         {
             std::string out;
 
@@ -1075,7 +1075,7 @@ namespace cassandra {
         // each value via cql_literal_for. This is a fallback used by
         // get_row / select_by_partition; production paths should
         // prefer prepared statements at the connection layer.
-        std::string build_where_clause(const row& _key) const
+        std::string build_where_clause(const DRow& _key) const
         {
             std::ostringstream oss;
 
@@ -1101,7 +1101,7 @@ namespace cassandra {
         // build_insert_statement
         //   function: builds a CQL INSERT INTO statement for the row
         // suitable for use inside a batch.
-        std::string build_insert_statement(const row& _row) const
+        std::string build_insert_statement(const DRow& _row) const
         {
             std::ostringstream cols;
             std::ostringstream vals;
@@ -1135,68 +1135,68 @@ namespace cassandra {
         // Strings/UUIDs/dates are single-quoted (with internal single
         // quotes doubled); blobs are emitted as 0x-prefixed hex; nulls
         // map to the CQL `NULL` keyword.
-        std::string cql_literal_for(const value& _v) const
+        std::string cql_literal_for(const DValue& _v) const
         {
             // value_to_cql
             //   functor: writes one alternative of value as a CQL literal;
             // one overload per alternative, in the variant's order.
             struct value_to_cql
             {
-                std::ostringstream& oss;
+                std::ostringstream& m_oss;
 
                 void operator()(std::monostate) const
                 {
-                    oss << "NULL";
+                    m_oss << "NULL";
 
                     return;
                 }
 
                 void operator()(bool _b) const
                 {
-                    oss << (_b ? "true" : "false");
+                    m_oss << (_b ? "true" : "false");
 
                     return;
                 }
 
                 void operator()(re_std::int32_t _i) const
                 {
-                    oss << _i;
+                    m_oss << _i;
 
                     return;
                 }
 
                 void operator()(re_std::int64_t _i) const
                 {
-                    oss << _i;
+                    m_oss << _i;
 
                     return;
                 }
 
                 void operator()(double _d) const
                 {
-                    oss << _d;
+                    m_oss << _d;
 
                     return;
                 }
 
                 void operator()(const std::string& _s) const
                 {
-                    oss << '\'';
+                    m_oss << '\'';
 
                     // a quote inside a CQL string is written twice
                     for (char c : _s)
                     {
                         if (c == '\'')
                         {
-                            oss << "''";
+                            m_oss << "''";
                         }
                         else
                         {
-                            oss << c;
+                            m_oss << c;
                         }
                     }
 
-                    oss << '\'';
+                    m_oss << '\'';
 
                     return;
                 }
@@ -1205,12 +1205,12 @@ namespace cassandra {
                 {
                     static const char digits[] = "0123456789abcdef";
 
-                    oss << "0x";
+                    m_oss << "0x";
 
                     // a CQL blob literal: two hex digits per byte
                     for (re_std::uint8_t byte : _blob)
                     {
-                        oss << digits[byte >> 4] << digits[byte & 0x0F];
+                        m_oss << digits[byte >> 4] << digits[byte & 0x0F];
                     }
 
                     return;
@@ -1220,7 +1220,7 @@ namespace cassandra {
                     const std::chrono::system_clock::time_point& _time) const
                 {
                     // CQL takes a timestamp as milliseconds since the epoch
-                    oss << std::chrono::duration_cast<
+                    m_oss << std::chrono::duration_cast<
                                std::chrono::milliseconds>(
                                _time.time_since_epoch()).count();
 
@@ -1243,9 +1243,13 @@ namespace cassandra {
         std::vector<std::string>        m_partition_keys;
         std::vector<std::string>        m_clustering_keys;
         std::string                     m_separator;
-        cassandra_consistency_level     m_consistency;
+        DCassandraConsistencyLevel      m_consistency;
         cache_type                      m_cache;
     };
+
+    // old name, until 0.9.0-rc.1
+    template<typename Config = void>
+    using cassandra_table = DCassandraTable<Config>;
 
 }  // namespace cassandra
 NS_END  // db

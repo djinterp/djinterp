@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [db]                                                 sqlite_table.hpp
 *
-* A table of an SQLite database held in memory: database_table over an
-* sqlite_connection, with what SQLite adds.
-*   sqlite_table is database_table<sqlite_connection> - the cache, refresh,
+* A table of an SQLite database held in memory: DDatabaseTable over an
+* DSqliteConnection, with what SQLite adds.
+*   DSqliteTable is DDatabaseTable<DSqliteConnection> - the cache, refresh,
 * commit and the table's operations, through the SQLite layer - and adds:
 * the attached database the table lives in, under the name ATTACH gave it;
 * STRICT tables (SQLite 3.37.0) and WITHOUT ROWID tables (3.8.2), which
@@ -17,18 +17,18 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite_table.hpp"
 *     using namespace djinterp::db;
-*     sqlite::sqlite_table<> people(db, "people");
+*     sqlite::DSqliteTable<> people(db, "people");
 *     people.set_strict(true);
 *     people.refresh();
-*     people.update_cell(0, 1, value(std::string("Ada")));
+*     people.update_cell(0, 1, DValue(std::string("Ada")));
 *     people.commit();
 *     people.analyze_table();
 *
 * OPTIONS
 * -------
 *   set_attach_alias names the attached database the table lives in; set_strict
-* and set_without_rowid shape the table create_table makes. database_table's
-* own: its filter, order, limit and sync_config.
+* and set_without_rowid shape the table create_table makes. DDatabaseTable's
+* own: its filter, order, limit and DSyncConfig.
 *
 * CONFIGURATION
 * -------------
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 2.  SQLITE TABLE
     ------------
     1.  The class
-         1.  sqlite_table
+         1.  DSqliteTable
 */
 
 #ifndef DJINTERP_DB_SQLITE_TABLE_HPP
@@ -66,9 +66,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../database_table.hpp"         // database_table, table_schema,
-                                         // sync_config
-#include "./sqlite.hpp"                  // sqlite_connection, D_SQLITE_STRICT,
+#include "../database_table.hpp"         // DDatabaseTable, DTableSchema,
+                                         // DSyncConfig
+#include "./sqlite.hpp"                  // DSqliteConnection, D_SQLITE_STRICT,
                                          // D_SQLITE_WITHOUT_ROWID
 
 
@@ -86,7 +86,7 @@ namespace sqlite {
 // sqlite_quote
 //   function: an identifier quoted as SQLite and the standard quote one, in
 // double quotes, each double quote inside doubled; as quote_identifier(name,
-// database_type::sqlite) quotes it, but for a NUL, which this keeps.
+// DDatabaseType::sqlite) quotes it, but for a NUL, which this keeps.
 inline
 std::string sqlite_quote(
     const std::string& _id
@@ -121,24 +121,24 @@ std::string sqlite_quote(
 // 2.1    The class
 //------------------------------------------------------------------------------
 // 2.1.1
-// sqlite_table
+// DSqliteTable
 //   class template: a table of an SQLite database, as the banner describes.
 // The attached database is the table's schema (set_schema_name), "main" or
 // "" for the database the connection opened, "temp" for its temporary one.
 // STRICT and WITHOUT ROWID apply to the next create_table; a library older
 // than either refuses it, with D_DB_UNSUPPORTED. Each member fails as
-// database_table's do. Not copyable; movable.
+// DDatabaseTable's do. Not copyable; movable.
 //
 // Usage:
-//     sqlite_table<> notes(db, schema);  // a table_schema with a key
+//     DSqliteTable<> notes(db, schema);  // a DTableSchema with a key
 //
 //     notes.set_strict(true);
 //     notes.create_table();             // CREATE TABLE ... STRICT
 template<typename Config = void>
-class sqlite_table : public database_table<sqlite_connection, value, Config>
+class DSqliteTable : public DDatabaseTable<DSqliteConnection, DValue, Config>
 {
 private:
-    using base_type = database_table<sqlite_connection, value, Config>;
+    using base_type = DDatabaseTable<DSqliteConnection, DValue, Config>;
 
 public:
     using typename base_type::size_type;
@@ -146,61 +146,61 @@ public:
     using typename base_type::row_type;
     using typename base_type::connection_type;
     using typename base_type::schema_type;
-    using self_type = sqlite_table<Config>;
+    using self_type = DSqliteTable<Config>;
 
     using client_capabilities = sqlite_client_capabilities;
-    using version_info        = sqlite_version_info;
+    using version_info        = DSqliteVersionInfo;
 
     // type_support - client_capabilities, by its former name (2026.10.21),
     // for one release
     using type_support [[deprecated("client_capabilities")]] =
         sqlite_client_capabilities;
 
-    // construction - as database_table's
-    sqlite_table()
+    // construction - as DDatabaseTable's
+    DSqliteTable()
         : base_type(),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    explicit sqlite_table(
-        sqlite_connection& _conn,
+    explicit DSqliteTable(
+        DSqliteConnection& _conn,
         std::string        _table_name,
-        table_kind         _kind = table_kind::base_table
+        DTableKind         _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_table_name), _kind),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    explicit sqlite_table(
-        sqlite_connection& _conn,
-        table_schema       _schema,
-        table_kind         _kind = table_kind::base_table
+    explicit DSqliteTable(
+        DSqliteConnection& _conn,
+        DTableSchema       _schema,
+        DTableKind         _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_schema), _kind),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    explicit sqlite_table(
-        sqlite_connection& _conn,
-        table_schema       _schema,
-        table_kind         _kind,
-        const sync_config& _sync
+    explicit DSqliteTable(
+        DSqliteConnection& _conn,
+        DTableSchema       _schema,
+        DTableKind         _kind,
+        const DSyncConfig& _sync
     )
         : base_type(_conn, std::move(_schema), _kind, _sync),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    ~sqlite_table() = default;
+    ~DSqliteTable() = default;
 
-    sqlite_table(const sqlite_table&)            = delete;
-    sqlite_table& operator=(const sqlite_table&) = delete;
+    DSqliteTable(const DSqliteTable&)            = delete;
+    DSqliteTable& operator=(const DSqliteTable&) = delete;
 
-    sqlite_table(sqlite_table&&) noexcept            = default;
-    sqlite_table& operator=(sqlite_table&&) noexcept = default;
+    DSqliteTable(DSqliteTable&&) noexcept            = default;
+    DSqliteTable& operator=(DSqliteTable&&) noexcept = default;
 
     // attached database - the name ATTACH gave the database the table lives
     // in, "" for the one the connection opened: the table's schema
@@ -263,11 +263,11 @@ public:
     }
 
     /**
-     * @brief Creates the table the schema describes, as database_table's
+     * @brief Creates the table the schema describes, as DDatabaseTable's
      *        create_table does, STRICT and WITHOUT ROWID as set.
      *
      * @param[in] _if_not_exists  whether a table already there is a success.
-     * @return nothing; a failure as database_table's create_table, and a
+     * @return nothing; a failure as DDatabaseTable's create_table, and a
      *         query failure, D_DB_UNSUPPORTED, for an option the library is
      *         too old for.
      */
@@ -286,7 +286,7 @@ public:
     // VACUUM of the database it lives in, which rebuilds the file and cannot
     // run inside a transaction (the layer refuses a schema's VACUUM before
     // SQLite 3.15.0, D_DB_UNSUPPORTED); REINDEX of the table's indexes. Each
-    // fails as database_table's members do.
+    // fails as DDatabaseTable's members do.
     D_NODISCARD DResult<void>
     analyze_table()
     {
@@ -314,7 +314,7 @@ public:
 
         return this->m_connection->run_layer(
             "vacuum",
-            [this](face::sqlite& _db) -> int
+            [this](face::DSqlite& _db) -> int
             {
                 return _db.vacuum(this->layer_scope());
             });
@@ -338,6 +338,10 @@ protected:
     bool m_without_rowid;
     bool m_strict;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Config = void>
+using sqlite_table = DSqliteTable<Config>;
 
 }  // namespace sqlite
 NS_END  // db

@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [db]                                                mariadb_table.hpp
 *
-* A table of a MariaDB database held in memory: mysql_common_table over a
-* mariadb_connection, with what MariaDB adds.
-*   mariadb_table is mysql_common_table<mariadb_connection> - database_
+* A table of a MariaDB database held in memory: DMysqlCommonTable over a
+* DMariadbConnection, with what MariaDB adds.
+*   DMariadbTable is DMysqlCommonTable<DMariadbConnection> - database_
 * table's cache, refresh, commit and table operations, the engine, MODIFY
 * COLUMN and SHOW CREATE TABLE - and adds: system-versioned tables (MariaDB
 * 10.3.4), read as they stood at a point in time, between two, or in every
@@ -17,7 +17,7 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/mariadb/mariadb_table.hpp"
 *     using namespace djinterp::db;
-*     mariadb::mariadb_table<> prices(db, "prices");
+*     mariadb::DMariadbTable<> prices(db, "prices");
 *     prices.refresh_as_of(std::chrono::system_clock::now() -
 *                          std::chrono::hours(24));
 *     prices.set_galera_sync_on_commit(true);
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 1.  MARIADB TABLE
     -------------
     1.  The class
-         1.  mariadb_table
+         1.  DMariadbTable
 */
 
 #ifndef DJINTERP_DB_MARIADB_TABLE_HPP
@@ -66,8 +66,8 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"     // framework root
-#include "../mysql/mysql_common_table.hpp"  // mysql_common_table
-#include "./mariadb.hpp"                    // mariadb_connection
+#include "../mysql/mysql_common_table.hpp"  // DMysqlCommonTable
+#include "./mariadb.hpp"                    // DMariadbConnection
 
 
 NS_DJINTERP
@@ -82,25 +82,25 @@ namespace mariadb {
 // 1.1    The class
 //------------------------------------------------------------------------------
 // 1.1.1
-// mariadb_table
+// DMariadbTable
 //   class template: a table of a MariaDB database, as the banner describes.
 // A refresh from the table's history reads rows that are not the table's
 // own, so a commit refuses them until a plain refresh() reads the table
-// again. Each member fails as database_table's do; one the server is too
+// again. Each member fails as DDatabaseTable's do; one the server is too
 // old for, a query failure, D_DB_UNSUPPORTED. Not copyable; movable.
 //
 // Usage:
-//     mariadb_table<> prices(db, "prices");
+//     DMariadbTable<> prices(db, "prices");
 //
 //     prices.fetch_schema();             // and whether it is versioned
 //     prices.refresh_as_of(yesterday);   // the rows as they stood then
 template<typename Config = void>
-class mariadb_table
-    : public mysql::mysql_common_table<mariadb_connection, value, Config>
+class DMariadbTable
+    : public mysql::DMysqlCommonTable<DMariadbConnection, DValue, Config>
 {
 private:
     using base_type =
-        mysql::mysql_common_table<mariadb_connection, value, Config>;
+        mysql::DMysqlCommonTable<DMariadbConnection, DValue, Config>;
 
 public:
     using typename base_type::size_type;
@@ -108,10 +108,10 @@ public:
     using typename base_type::row_type;
     using typename base_type::connection_type;
     using typename base_type::schema_type;
-    using self_type = mariadb_table<Config>;
+    using self_type = DMariadbTable<Config>;
 
     using client_capabilities = mariadb_client_capabilities;
-    using version_info        = mariadb_version_info;
+    using version_info        = DMariadbVersionInfo;
 
     // type_support, feature_support - client_capabilities, by their former
     // names (2026.10.21), for one release
@@ -120,57 +120,57 @@ public:
     using feature_support [[deprecated("client_capabilities")]] =
         mariadb_client_capabilities;
 
-    // construction - as database_table's
-    mariadb_table()
+    // construction - as DDatabaseTable's
+    DMariadbTable()
         : base_type(),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    explicit mariadb_table(
-        mariadb_connection& _conn,
+    explicit DMariadbTable(
+        DMariadbConnection& _conn,
         std::string         _table_name,
-        table_kind          _kind = table_kind::base_table
+        DTableKind          _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_table_name), _kind),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    explicit mariadb_table(
-        mariadb_connection& _conn,
-        table_schema        _schema,
-        table_kind          _kind = table_kind::base_table
+    explicit DMariadbTable(
+        DMariadbConnection& _conn,
+        DTableSchema        _schema,
+        DTableKind          _kind = DTableKind::base_table
     )
         : base_type(_conn, std::move(_schema), _kind),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    explicit mariadb_table(
-        mariadb_connection& _conn,
-        table_schema        _schema,
-        table_kind          _kind,
-        const sync_config&  _sync
+    explicit DMariadbTable(
+        DMariadbConnection& _conn,
+        DTableSchema        _schema,
+        DTableKind          _kind,
+        const DSyncConfig&  _sync
     )
         : base_type(_conn, std::move(_schema), _kind, _sync),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    ~mariadb_table() = default;
+    ~DMariadbTable() = default;
 
-    mariadb_table(const mariadb_table&)            = delete;
-    mariadb_table& operator=(const mariadb_table&) = delete;
+    DMariadbTable(const DMariadbTable&)            = delete;
+    DMariadbTable& operator=(const DMariadbTable&) = delete;
 
-    mariadb_table(mariadb_table&&) noexcept            = default;
-    mariadb_table& operator=(mariadb_table&&) noexcept = default;
+    DMariadbTable(DMariadbTable&&) noexcept            = default;
+    DMariadbTable& operator=(DMariadbTable&&) noexcept = default;
 
     /**
-     * @brief Describes the table's columns, as database_table's
+     * @brief Describes the table's columns, as DDatabaseTable's
      *        fetch_schema does, and finds out whether it is system-versioned.
      *
-     * @return nothing; a failure as database_table's fetch_schema.
+     * @return nothing; a failure as DDatabaseTable's fetch_schema.
      */
     D_NODISCARD DResult<void>
     fetch_schema()
@@ -367,7 +367,7 @@ public:
             return db::internal::fail(std::move(ready.error()));
         }
 
-        DResult<buffered_result_set> returned =
+        DResult<DBufferedResultSet> returned =
             (*statement)->execute_query();
         row_type                     result;
 
@@ -463,7 +463,7 @@ public:
             return db::internal::fail(std::move(name.error()));
         }
 
-        DResult<buffered_result_set> returned =
+        DResult<DBufferedResultSet> returned =
             this->m_connection->execute_query("DELETE FROM " + *name +
                                               " WHERE " + _where +
                                               " RETURNING " +
@@ -526,11 +526,11 @@ public:
     }
 
     /**
-     * @brief Writes the cache's changes to the table, as database_table's
+     * @brief Writes the cache's changes to the table, as DDatabaseTable's
      *        commit does, then, where Galera's causal reads are asked for,
      *        turns them on for the session.
      *
-     * @return nothing; a failure as database_table's commit; and the
+     * @return nothing; a failure as DDatabaseTable's commit; and the
      *         failure of setting wsrep_sync_wait, but for its absence (1193).
      */
     D_NODISCARD DResult<void>
@@ -545,7 +545,7 @@ public:
         {
             committed = this->m_connection->run_layer(
                 "commit",
-                [](face::mariadb& _db) -> int
+                [](face::DMariadb& _db) -> int
                 {
                     const int result = _db.set_variable("wsrep_sync_wait", "1");
 
@@ -615,9 +615,9 @@ private:
     {
         if (!has_returning_support())
         {
-            return db::internal::fail(failure_kind::query,
+            return db::internal::fail(DFailureKind::query,
                                       D_DB_UNSUPPORTED,
-                                      std::string("mariadb_table::") +
+                                      std::string("DMariadbTable::") +
                                           _caller + ": RETURNING needs "
                                           "MariaDB 10.5.0 or later");
         }
@@ -639,14 +639,14 @@ private:
             return db::internal::fail(std::move(name.error()));
         }
 
-        DResult<buffered_result_set> asked =
+        DResult<DBufferedResultSet> asked =
             this->m_connection->execute_query("SELECT 1 FROM " + *name +
                                               " FOR SYSTEM_TIME ALL "
                                               "WHERE 1=0");
 
         // the query's refusal is the answer
         if ( (!asked) &&
-             (asked.error().m_kind != failure_kind::query) )
+             (asked.error().m_kind != DFailureKind::query) )
         {
             return db::internal::fail(std::move(asked.error()));
         }
@@ -695,9 +695,9 @@ private:
 
         if (!m_system_versioned.value_or(false))
         {
-            return db::internal::fail(failure_kind::query,
+            return db::internal::fail(DFailureKind::query,
                                       D_DB_UNSUPPORTED,
-                                      std::string("mariadb_table::") +
+                                      std::string("DMariadbTable::") +
                                           _caller + ": the table is not "
                                           "system-versioned");
         }
@@ -744,7 +744,7 @@ private:
         {
             columns += (c > 0) ? ", " : "";
             columns +=
-                mysql::backtick_quote(this->get_schema().columns[c].name);
+                mysql::backtick_quote(this->get_schema().m_columns[c].m_name);
         }
 
         return columns;
@@ -820,6 +820,10 @@ private:
         return;
     }
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Config = void>
+using mariadb_table = DMariadbTable<Config>;
 
 }  // namespace mariadb
 NS_END  // db

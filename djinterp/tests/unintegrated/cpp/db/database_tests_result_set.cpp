@@ -5,7 +5,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests_result_set.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -13,7 +13,7 @@
 
 
 // djinterp
-// tests for db/database.hpp section V (result_set CRTP base)
+// tests for db/database.hpp section V (DResultSet CRTP base)
 #include "database_tests.hpp"
 
 NS_DJINTERP
@@ -32,7 +32,7 @@ namespace testing
     {
         rs_probe probe;
         mock_result_set mock(&probe);
-        result_set<mock_result_set>& rs = mock;
+        DResultSet<mock_result_set>& rs = mock;
 
         D_DB_CHECK(rs.next()     == true);
         D_DB_CHECK(rs.previous() == false);
@@ -57,14 +57,14 @@ namespace testing
     */
     bool tests_result_set_absolute_sfinae()
     {
-        static_assert(rs_has_absolute<result_set<mock_result_set>>::value,
+        static_assert(rs_has_absolute<DResultSet<mock_result_set>>::value,
                       "absolute() must be enabled for mock_result_set");
-        static_assert(!rs_has_absolute<result_set<rs_no_absolute>>::value,
+        static_assert(!rs_has_absolute<DResultSet<rs_no_absolute>>::value,
                       "absolute() must be disabled for rs_no_absolute");
 
         rs_probe probe;
         mock_result_set mock(&probe);
-        result_set<mock_result_set>& rs = mock;
+        DResultSet<mock_result_set>& rs = mock;
 
         D_DB_CHECK(rs.absolute(7) == true);
         D_DB_CHECK(probe.absolute_calls == 1);
@@ -86,7 +86,7 @@ namespace testing
     {
         rs_probe probe;
         mock_result_set mock(&probe);
-        const result_set<mock_result_set>& rs = mock;
+        const DResultSet<mock_result_set>& rs = mock;
 
         D_DB_CHECK(rs.column_count() == k_rs_column_count);
 
@@ -117,9 +117,9 @@ namespace testing
     {
         rs_probe probe;
         mock_result_set mock(&probe);
-        const result_set<mock_result_set>& rs = mock;
+        const DResultSet<mock_result_set>& rs = mock;
 
-        value v = rs.get_value(std::size_t{5});
+        DValue v = rs.get_value(std::size_t{5});
         D_DB_CHECK(std::holds_alternative<re_std::int64_t>(v));
         D_DB_CHECK(std::get<re_std::int64_t>(v) == 5);
         D_DB_CHECK(probe.last_index == 5);
@@ -162,9 +162,9 @@ namespace testing
     {
         rs_probe probe;
         mock_result_set mock(&probe);
-        const result_set<mock_result_set>& rs = mock;
+        const DResultSet<mock_result_set>& rs = mock;
 
-        value v = rs.get_value(std::string("col"));
+        DValue v = rs.get_value(std::string("col"));
         D_DB_CHECK(std::holds_alternative<std::string>(v));
         D_DB_CHECK(std::get<std::string>(v) == "col");
         D_DB_CHECK(probe.last_name == "col");
@@ -207,9 +207,9 @@ namespace testing
     {
         rs_probe probe;
         mock_result_set mock(&probe);
-        result_set<mock_result_set>& rs = mock;
+        DResultSet<mock_result_set>& rs = mock;
 
-        row current = rs.get_current_row();
+        DRow current = rs.get_current_row();
         D_DB_CHECK(probe.get_current_row_calls == 1);
         D_DB_CHECK(current.count("k") == 1);
         D_DB_CHECK(std::get<re_std::int32_t>(current.at("k")) == k_rs_int_by_index);
@@ -228,26 +228,26 @@ namespace testing
     /*
     tests_result_set_move
       Verifies the base's (defaulted) move operations leave a usable object
-      that still forwards. result_set is non-copyable and move-only.
+      that still forwards. DResultSet is non-copyable and move-only.
       Tests the following:
-      - result_set is not copy-constructible or copy-assignable
+      - DResultSet is not copy-constructible or copy-assignable
       - a move-constructed helper still forwards through the base
       - a move-assigned helper still forwards through the base
     */
     bool tests_result_set_move()
     {
         static_assert(!std::is_copy_constructible<
-                          result_set<mock_result_set>>::value,
-                      "result_set must be non-copyable");
+                          DResultSet<mock_result_set>>::value,
+                      "DResultSet must be non-copyable");
         static_assert(!std::is_copy_assignable<
-                          result_set<mock_result_set>>::value,
-                      "result_set must be non-copy-assignable");
+                          DResultSet<mock_result_set>>::value,
+                      "DResultSet must be non-copy-assignable");
 
         // move construction
         rs_probe probe;
         mock_result_set a(&probe);
         mock_result_set b(std::move(a));
-        result_set<mock_result_set>& rb = b;
+        DResultSet<mock_result_set>& rb = b;
         D_DB_CHECK(rb.next() == true);
         D_DB_CHECK(probe.next_calls == 1);
 
@@ -257,7 +257,7 @@ namespace testing
         mock_result_set a2(&probe1);
         mock_result_set b2(&probe2);
         b2 = std::move(a2);
-        result_set<mock_result_set>& rb2 = b2;
+        DResultSet<mock_result_set>& rb2 = b2;
         D_DB_CHECK(rb2.first() == true);
         D_DB_CHECK(probe1.first_calls == 1);
         D_DB_CHECK(probe2.first_calls == 0);

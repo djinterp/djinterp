@@ -13,10 +13,10 @@
 * adds is what C cannot say:
 *   - ownership: the connection, a prepared statement or a cursor, and the
 *     lists, rows and text a layer allocates, are released by destructors
-*     (name_list, column_list, rows, text, each layer's objects), so no
+*     (DNameList, DColumnList, rows, text, each layer's objects), so no
 *     path out of a scope leaks them;
 *   - std::string and std::vector: a string argument is a C string or a
-*     std::string (string_arg); a list fills a name_list or a
+*     std::string (DStringArg); a list fills a DNameList or a
 *     std::vector<std::string>; a text result fills a text, which keeps SQL
 *     NULL apart from '', or a std::string, which cannot;
 *   - scope: transaction and savepoint guards, which roll back what was not
@@ -36,7 +36,7 @@
 *     and each layer's printf-like `f` forms as variadic templates, whose
 *     arguments are checked to be what C's `...` can carry;
 *   - C++17: [[nodiscard]] on what only answers, std::optional forms of text
-*     results, and guards that deduce their face (face::transaction work(db))
+*     results, and guards that deduce their face (face::DTransaction work(db))
 *     and are warned of when made and dropped in one expression;
 *   - C++20: literal formats checked against their arguments at compile time
 *     (cfg_db_face.h), concepts for generic code (face::transactional,
@@ -55,7 +55,7 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"
-*     djinterp::db::face::sqlite db;
+*     djinterp::db::face::DSqlite db;
 *     if (db.open("app.db") == 0 && !db.has_table("main", "t"))
 *         db.execf("CREATE TABLE %w (x INTEGER)", "t");
 *
@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.29
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -94,12 +94,12 @@ TABLE OF CONTENTS
 2.  ARGUMENTS
     ---------
     1.  Strings
-         1.  string_arg
+         1.  DStringArg
     2.  Variadic forms
          1.  internal::vararg_safe
          2.  internal::check_varargs
     3.  Formats
-         1.  runtime_format_text
+         1.  DRuntimeFormatText
          2.  runtime_format
          3.  internal::shared_dialect
          4.  internal::sqlite_dialect
@@ -111,32 +111,32 @@ TABLE OF CONTENTS
          4.  internal::names_shared
          5.  internal::check_shared
          6.  internal::check_mprintf
-         7.  checked_format
+         7.  DCheckedFormat
     5.  Format parameters
-         1.  unchecked_format
-         2.  format_arg
+         1.  DUncheckedFormat
+         2.  DFormatArg
 3.  RESULTS
     -------
     1.  Text
-         1.  text
+         1.  DText
     2.  Lists
-         1.  name_list
-         2.  column_list
+         1.  DNameList
+         2.  DColumnList
     3.  Rows
-         1.  rows
+         1.  DRows
          2.  Conversions
     4.  Descriptions
 4.  CONCEPTS
     --------
     1.  Faces
          1.  transactional
-         2.  connection
+         2.  DConnection
 5.  SCOPES
     ------
     1.  Transactions
-         1.  transaction
+         1.  DTransaction
     2.  Savepoints
-         1.  savepoint
+         1.  DSavepoint
     3.  Deduction
 6.  COST
     ----
@@ -247,7 +247,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_DB_FACE_NODISCARD_GUARD
 //   attribute: [[nodiscard]] from C++17, on the guards' classes and their
 // constructors, so that a guard made and dropped in one expression -
-// face::transaction<F>{db};, which begins and ends at once - is warned of
+// face::DTransaction<F>{db};, which begins and ends at once - is warned of
 // (C++20 gives a constructor the attribute, and the compilers give it from
 // C++17, as a defect report; GCC reads it on the constructor, Clang on
 // either); empty below C++17, whose spellings of it fit neither.
@@ -293,28 +293,28 @@ namespace face
 // 2.1    Strings
 //------------------------------------------------------------------------------
 // 2.1.1
-// string_arg
+// DStringArg
 //   class: a string argument, given as a C string or as a std::string, which
 // the face hands to the layer as a C string; from C++20 a UTF-8 literal or a
 // std::u8string too, which are the same bytes. A NULL C string stays NULL
 // - the current schema, where a layer reads it so - and a default-made
-// string_arg is NULL. It borrows: a std::string it was made from must
+// DStringArg is NULL. It borrows: a std::string it was made from must
 // outlive it, which a temporary does for the call it is an argument to. It
 // takes no std::string_view, whose text has no terminator for the layer.
-class string_arg
+class DStringArg
 {
 public:
-    D_CONSTEXPR string_arg() D_NOEXCEPT
+    D_CONSTEXPR DStringArg() D_NOEXCEPT
         : m_text(D_NULLPTR)
     {}
 
-    D_CONSTEXPR string_arg(
+    D_CONSTEXPR DStringArg(
         const char* _text
     ) D_NOEXCEPT
         : m_text(_text)
     {}
 
-    string_arg(
+    DStringArg(
         const std::string& _text
     ) D_NOEXCEPT
         : m_text(_text.c_str())
@@ -325,13 +325,13 @@ public:
     // pointer constant still means the C string, as below C++20
     template<typename Char,
              typename = std::enable_if_t<std::is_same_v<Char, char8_t>>>
-    string_arg(
+    DStringArg(
         const Char* _text
     ) noexcept
         : m_text(reinterpret_cast<const char*>(_text))
     {}
 
-    string_arg(
+    DStringArg(
         const std::u8string& _text
     ) noexcept
         : m_text(reinterpret_cast<const char*>(_text.c_str()))
@@ -348,6 +348,9 @@ public:
 private:
     const char* m_text;
 };
+
+// old name, until 0.9.0-rc.1
+typedef DStringArg string_arg;
 
 // 2.2    Variadic forms
 //------------------------------------------------------------------------------
@@ -428,18 +431,21 @@ namespace internal
 // every format it builds compiles at every level.
 
 // 2.3.1
-// runtime_format_text
+// DRuntimeFormatText
 //   class: a format the face takes unchecked, because it was built at run
-// time; made by runtime_format. A string_arg, and no more.
-class runtime_format_text : public string_arg
+// time; made by runtime_format. A DStringArg, and no more.
+class DRuntimeFormatText : public DStringArg
 {
 public:
-    explicit runtime_format_text(
-        string_arg _format
+    explicit DRuntimeFormatText(
+        DStringArg _format
     ) noexcept
-        : string_arg(_format)
+        : DStringArg(_format)
     {}
 };
+
+// old name, until 0.9.0-rc.1
+using runtime_format_text = DRuntimeFormatText;
 
 // 2.3.2
 // runtime_format
@@ -447,15 +453,15 @@ public:
  * @brief Marks a format built at run time, which an `f` form then takes
  *        without the compile-time check a literal gets from C++20.
  *
- * @param[in] _format  the format; borrowed, as by string_arg.
+ * @param[in] _format  the format; borrowed, as by DStringArg.
  * @return the format, marked.
  */
 inline
-runtime_format_text runtime_format(
-    string_arg _format
+DRuntimeFormatText runtime_format(
+    DStringArg _format
 ) noexcept
 {
-    return runtime_format_text(_format);
+    return DRuntimeFormatText(_format);
 }
 
 namespace internal
@@ -487,7 +493,7 @@ namespace internal
 
 // 2.4    Format checking
 //------------------------------------------------------------------------------
-// From C++20 an `f` form's format parameter is a checked_format, whose
+// From C++20 an `f` form's format parameter is a DCheckedFormat, whose
 // constructor runs at compile time: it reads the format as the layer will,
 // and matches each conversion against the argument it takes, as C's `...`
 // passes it - an int for %d, a long long for %lld, a double for %g, a
@@ -1256,22 +1262,22 @@ namespace internal
 }  // namespace internal
 
 // 2.4.7
-// checked_format
+// DCheckedFormat
 //   class template: an `f` form's format, read at compile time when it is a
 // literal, and taken as it is when runtime_format marked it. A pointer, and
 // no more.
 template<typename    Dialect,
          typename... Args>
-class checked_format
+class DCheckedFormat
 {
 public:
-    // checked_format
+    // DCheckedFormat
     //   constructor: the compile-time check, of anything a C string can be
     // made from; one made at run time stops the compile, since its text is
     // not a constant: it goes through runtime_format
     template<typename Text>
         requires std::convertible_to<const Text&, const char*>
-    consteval checked_format(
+    consteval DCheckedFormat(
         const Text& _format
     ) noexcept
         : m_text(_format)
@@ -1285,10 +1291,10 @@ public:
         Dialect::template check<Args...>(m_text);
     }
 
-    // checked_format
+    // DCheckedFormat
     //   constructor: a format runtime_format marked, unchecked
-    checked_format(
-        const runtime_format_text& _format
+    DCheckedFormat(
+        const DRuntimeFormatText& _format
     ) noexcept
         : m_text(_format.c_str())
     {}
@@ -1304,6 +1310,10 @@ private:
     const char* m_text;
 };
 
+// old name, until 0.9.0-rc.1
+template<typename Dialect, typename... Args>
+using checked_format = DCheckedFormat<Dialect, Args...>;
+
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
 
 // 2.5    Format parameters
@@ -1311,24 +1321,24 @@ private:
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // 2.5.1
-// unchecked_format
+// DUncheckedFormat
 //   class: an `f` form's format where nothing checks it - below C++20, or
 // with the check off: a C string, or a format runtime_format marked. Never a
 // std::string, at any level: that goes through runtime_format, as it must
 // where formats are checked, and a format parameter that took one could be
 // taken for the std::string a text result is written to. A pointer, and no
 // more.
-class unchecked_format
+class DUncheckedFormat
 {
 public:
-    D_CONSTEXPR unchecked_format(
+    D_CONSTEXPR DUncheckedFormat(
         const char* _format
     ) D_NOEXCEPT
         : m_text(_format)
     {}
 
-    unchecked_format(
-        const runtime_format_text& _format
+    DUncheckedFormat(
+        const DRuntimeFormatText& _format
     ) D_NOEXCEPT
         : m_text(_format.c_str())
     {}
@@ -1344,20 +1354,31 @@ private:
     const char* m_text;
 };
 
+// old name, until 0.9.0-rc.1
+using unchecked_format = DUncheckedFormat;
+
 // 2.5.2
-// format_arg
+// DFormatArg
 //   type: an `f` form's format parameter, for a dialect and the arguments
-// that follow it: from C++20 a checked_format, which reads a literal at
-// compile time; below, or with the check off, an unchecked_format. The
+// that follow it: from C++20 a DCheckedFormat, which reads a literal at
+// compile time; below, or with the check off, an DUncheckedFormat. The
 // arguments are not deduced from it, only from themselves.
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
 template<typename    Dialect,
          typename... Args>
-using format_arg = checked_format<Dialect, std::type_identity_t<Args>...>;
+using DFormatArg = DCheckedFormat<Dialect, std::type_identity_t<Args>...>;
+
+// old name, until 0.9.0-rc.1
+template<typename Dialect, typename... Args>
+using format_arg = DFormatArg<Dialect, Args...>;
 #else
 template<typename    Dialect,
          typename... Args>
-using format_arg = unchecked_format;
+using DFormatArg = DUncheckedFormat;
+
+// old name, until 0.9.0-rc.1
+template<typename Dialect, typename... Args>
+using format_arg = DFormatArg<Dialect, Args...>;
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1370,15 +1391,15 @@ using format_arg = unchecked_format;
 // 3.1    Text
 //------------------------------------------------------------------------------
 // 3.1.1
-// text
+// DText
 //   class: text a layer allocated - a query's text value, a setting - which
 // it releases with d_db_free when it goes. Null for SQL NULL, for a failure,
 // and when made empty; std::string has no null, which is why text exists.
 // Not copyable; movable from C++11.
-class text
+class DText
 {
 public:
-    D_CONSTEXPR text() D_NOEXCEPT
+    D_CONSTEXPR DText() D_NOEXCEPT
         : m_text(D_NULLPTR)
     {}
 
@@ -1389,13 +1410,13 @@ public:
      * @post The text releases `_owned` with d_db_free; the caller no longer
      *       does.
      */
-    explicit D_CONSTEXPR text(
+    explicit D_CONSTEXPR DText(
         char* _owned
     ) D_NOEXCEPT
         : m_text(_owned)
     {}
 
-    ~text()
+    ~DText()
     {
         // text, when there is some; nothing calls for none
         if (m_text)
@@ -1407,15 +1428,15 @@ public:
 #if D_MOVE_ENABLED
     // moving - the text passes to the object moved to, which releases what
     // it held; the object moved from is null
-    text(
-        text&& _other
+    DText(
+        DText&& _other
     ) D_NOEXCEPT
         : m_text(_other.release())
     {}
 
-    text&
+    DText&
     operator=(
-        text&& _other
+        DText&& _other
     ) D_NOEXCEPT
     {
         reset(_other.release());
@@ -1502,7 +1523,7 @@ public:
 
     // swap - the two objects trade texts
     void swap(
-        text& _other
+        DText& _other
     ) D_NOEXCEPT
     {
         std::swap(m_text, _other.m_text);
@@ -1519,31 +1540,34 @@ public:
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 private:
-    D_DELETED_FN_MSG(text(const text&),
+    D_DELETED_FN_MSG(DText(const DText&),
                      "a text owns what a layer allocated; move it")
-    D_DELETED_FN_MSG(text& operator=(const text&),
+    D_DELETED_FN_MSG(DText& operator=(const DText&),
                      "a text owns what a layer allocated; move it")
 
     char* m_text;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DText text;
+
 // 3.2    Lists
 //------------------------------------------------------------------------------
 // 3.2.1
-// name_list
+// DNameList
 //   class: the names a layer listed, in its order, released when the object
 // goes. Holds the C list, dj_db_name_list, and restates nothing of it. Not
 // copyable; movable from C++11.
-class name_list
+class DNameList
 {
 public:
     typedef const char* const* const_iterator;
 
-    D_CONSTEXPR name_list() D_NOEXCEPT
+    D_CONSTEXPR DNameList() D_NOEXCEPT
         : m_list()
     {}
 
-    ~name_list()
+    ~DNameList()
     {
         // names, when there are some
         if (m_list.names)
@@ -1555,20 +1579,20 @@ public:
 #if D_MOVE_ENABLED
     // moving - the names pass to the list moved to, which releases what it
     // held; the list moved from is empty
-    name_list(
-        name_list&& _other
+    DNameList(
+        DNameList&& _other
     ) D_NOEXCEPT
         : m_list()
     {
         swap(_other);
     }
 
-    name_list&
+    DNameList&
     operator=(
-        name_list&& _other
+        DNameList&& _other
     ) D_NOEXCEPT
     {
-        name_list taken(static_cast<name_list&&>(_other));
+        DNameList taken(static_cast<DNameList&&>(_other));
 
         swap(taken);
 
@@ -1607,7 +1631,7 @@ public:
     // contains - whether a name is in the list, byte for byte; NULL is in
     // none
     D_NODISCARD bool contains(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         // nothing is NULL, so NULL is in no list
@@ -1682,7 +1706,7 @@ public:
 
     // swap - the two lists trade names
     void swap(
-        name_list& _other
+        DNameList& _other
     ) D_NOEXCEPT
     {
         std::swap(m_list.count, _other.m_list.count);
@@ -1692,30 +1716,33 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(name_list(const name_list&),
-                     "a name_list owns what a layer allocated; move it")
-    D_DELETED_FN_MSG(name_list& operator=(const name_list&),
-                     "a name_list owns what a layer allocated; move it")
+    D_DELETED_FN_MSG(DNameList(const DNameList&),
+                     "a DNameList owns what a layer allocated; move it")
+    D_DELETED_FN_MSG(DNameList& operator=(const DNameList&),
+                     "a DNameList owns what a layer allocated; move it")
 
     struct dj_db_name_list m_list;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DNameList name_list;
+
 // 3.2.2
-// column_list
+// DColumnList
 //   class: the columns of a table, as a layer described them, released when
 // the object goes. Holds the C list, dj_db_column_list; each column is the
 // C struct dj_db_column_info, its strings valid while the list holds it. Not
 // copyable; movable from C++11.
-class column_list
+class DColumnList
 {
 public:
     typedef const struct dj_db_column_info* const_iterator;
 
-    D_CONSTEXPR column_list() D_NOEXCEPT
+    D_CONSTEXPR DColumnList() D_NOEXCEPT
         : m_list()
     {}
 
-    ~column_list()
+    ~DColumnList()
     {
         // columns, when there are some
         if (m_list.columns)
@@ -1725,21 +1752,21 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving - as name_list's
-    column_list(
-        column_list&& _other
+    // moving - as DNameList's
+    DColumnList(
+        DColumnList&& _other
     ) D_NOEXCEPT
         : m_list()
     {
         swap(_other);
     }
 
-    column_list&
+    DColumnList&
     operator=(
-        column_list&& _other
+        DColumnList&& _other
     ) D_NOEXCEPT
     {
-        column_list taken(static_cast<column_list&&>(_other));
+        DColumnList taken(static_cast<DColumnList&&>(_other));
 
         swap(taken);
 
@@ -1779,7 +1806,7 @@ public:
     // find - the column of a name, byte for byte; NULL for none, and for a
     // NULL name
     D_NODISCARD const struct dj_db_column_info* find(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         // nothing is NULL, so NULL names no column
@@ -1840,7 +1867,7 @@ public:
 
     // swap - the two lists trade columns
     void swap(
-        column_list& _other
+        DColumnList& _other
     ) D_NOEXCEPT
     {
         std::swap(m_list.count, _other.m_list.count);
@@ -1850,31 +1877,34 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(column_list(const column_list&),
-                     "a column_list owns what a layer allocated; move it")
-    D_DELETED_FN_MSG(column_list& operator=(const column_list&),
-                     "a column_list owns what a layer allocated; move it")
+    D_DELETED_FN_MSG(DColumnList(const DColumnList&),
+                     "a DColumnList owns what a layer allocated; move it")
+    D_DELETED_FN_MSG(DColumnList& operator=(const DColumnList&),
+                     "a DColumnList owns what a layer allocated; move it")
 
     struct dj_db_column_list m_list;
 };
 
+// old name, until 0.9.0-rc.1
+typedef DColumnList column_list;
+
 // 3.3    Rows
 //------------------------------------------------------------------------------
 // 3.3.1
-// rows
+// DRows
 //   class: the rows a query or a statement returned, as a layer read them,
 // released when the object goes. Holds the C rows, dj_db_rows, and restates
 // nothing of them: each column is the C struct dj_db_field, each value the C
 // struct dj_db_value, their strings valid while the rows hold them. Not
 // copyable; movable from C++11.
-class rows
+class DRows
 {
 public:
-    D_CONSTEXPR rows() D_NOEXCEPT
+    D_CONSTEXPR DRows() D_NOEXCEPT
         : m_rows()
     {}
 
-    ~rows()
+    ~DRows()
     {
         // columns, and with them every value, when there are some
         if (m_rows.columns)
@@ -1884,21 +1914,21 @@ public:
     }
 
 #if D_MOVE_ENABLED
-    // moving - as name_list's
-    rows(
-        rows&& _other
+    // moving - as DNameList's
+    DRows(
+        DRows&& _other
     ) D_NOEXCEPT
         : m_rows()
     {
         swap(_other);
     }
 
-    rows&
+    DRows&
     operator=(
-        rows&& _other
+        DRows&& _other
     ) D_NOEXCEPT
     {
-        rows taken(static_cast<rows&&>(_other));
+        DRows taken(static_cast<DRows&&>(_other));
 
         swap(taken);
 
@@ -1907,7 +1937,7 @@ public:
 #endif  // D_MOVE_ENABLED
 
     // access - how many columns and rows; whether there are no rows; a
-    // column's description, unchecked, as name_list's operator[] is; and
+    // column's description, unchecked, as DNameList's operator[] is; and
     // the value at a row and a column, as d_db_rows_value finds it: NULL
     // past the last row or column
     D_NODISCARD std::size_t column_count() const D_NOEXCEPT
@@ -1943,7 +1973,7 @@ public:
     // column_index - a column by its name, as d_db_rows_column_index finds
     // it: exactly, or failing that without ASCII case; its result
     int column_index(
-        string_arg   _name,
+        DStringArg   _name,
         std::size_t& _index
     ) const D_NOEXCEPT
     {
@@ -1952,7 +1982,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     D_NODISCARD std::expected<std::size_t, int> column_index(
-        string_arg _name
+        DStringArg _name
     ) const D_NOEXCEPT
     {
         std::size_t index  = 0u;
@@ -2009,7 +2039,7 @@ public:
 
     // swap - the two objects trade rows
     void swap(
-        rows& _other
+        DRows& _other
     ) D_NOEXCEPT
     {
         const struct dj_db_rows held = m_rows;
@@ -2021,13 +2051,16 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(rows(const rows&),
+    D_DELETED_FN_MSG(DRows(const DRows&),
                      "rows own what a layer allocated; move them")
-    D_DELETED_FN_MSG(rows& operator=(const rows&),
+    D_DELETED_FN_MSG(DRows& operator=(const DRows&),
                      "rows own what a layer allocated; move them")
 
     struct dj_db_rows m_rows;
 };
+
+// old name, until 0.9.0-rc.1
+typedef DRows rows;
 
 // 3.3.2
 // Conversions
@@ -2142,7 +2175,7 @@ type_name(
 
 // 4.1.1
 // transactional
-//   concept: a face, as face::transaction and code written for every face
+//   concept: a face, as face::DTransaction and code written for every face
 // use one: whether it is open, a transaction mode with a default, and the
 // transaction calls. Each layer's face is one.
 template<typename Database>
@@ -2161,15 +2194,15 @@ concept transactional =
     };
 
 // 4.1.2
-// connection
-//   concept: a transactional face with savepoints, as face::savepoint uses
+// DConnection
+//   concept: a transactional face with savepoints, as face::DSavepoint uses
 // one. Each SQL layer's face is one; MongoDB's, whose server has no
 // savepoints, is not.
 template<typename Database>
 concept connection =
     transactional<Database> &&
     requires(Database&  _db,
-             string_arg _name)
+             DStringArg _name)
     {
         { _db.create_savepoint(_name) }      -> std::convertible_to<int>;
         { _db.release_savepoint(_name) }     -> std::convertible_to<int>;
@@ -2186,12 +2219,12 @@ concept connection =
 // every path out of its scope; ending it early, by hand, stops it doing so.
 // Each works with any face whose class has the members it calls, which from
 // C++20 face::transactional and face::connection check; from C++17 the guard
-// deduces the face it is given: face::transaction work(db).
+// deduces the face it is given: face::DTransaction work(db).
 
 // 5.1    Transactions
 //------------------------------------------------------------------------------
 // 5.1.1
-// transaction
+// DTransaction
 //   class template: begins a transaction on a face when made, and rolls it
 // back when it goes unless commit or rollback ended it first. result() is
 // what beginning returned; a guard whose beginning failed is not active and
@@ -2200,11 +2233,11 @@ concept connection =
 // default_transaction_mode() function. Not copyable or movable: it belongs
 // to its scope.
 template<typename Database>
-class D_INTERNAL_DB_FACE_NODISCARD_GUARD transaction
+class D_INTERNAL_DB_FACE_NODISCARD_GUARD DTransaction
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
     static_assert(transactional<Database>,
-                  "face::transaction guards a face: a class with the "
+                  "face::DTransaction guards a face: a class with the "
                   "members face::transactional names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
@@ -2216,7 +2249,7 @@ public:
      * @post result() is what beginning returned; the guard is active when it
      *       is 0.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD explicit transaction(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD explicit DTransaction(
         Database& _db
     )
         : m_db(&_db),
@@ -2232,7 +2265,7 @@ public:
      * @param[in]     _mode  how the transaction begins.
      * @post As for the constructor above.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD transaction(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD DTransaction(
         Database&                           _db,
         typename Database::transaction_mode _mode
     )
@@ -2241,7 +2274,7 @@ public:
           m_active(m_result == 0)
     {}
 
-    ~transaction()
+    ~DTransaction()
     {
         // what was neither committed nor rolled back goes back
         if (m_active)
@@ -2289,9 +2322,9 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(transaction(const transaction&),
+    D_DELETED_FN_MSG(DTransaction(const DTransaction&),
                      "a transaction guard belongs to its scope")
-    D_DELETED_FN_MSG(transaction& operator=(const transaction&),
+    D_DELETED_FN_MSG(DTransaction& operator=(const DTransaction&),
                      "a transaction guard belongs to its scope")
 
     // m_end - commits or rolls back; the guard stays active only while the
@@ -2321,10 +2354,16 @@ private:
     bool      m_active;
 };
 
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+// old name, until 0.9.0-rc.1
+template<typename Database>
+using transaction = DTransaction<Database>;
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 // 5.2    Savepoints
 //------------------------------------------------------------------------------
 // 5.2.1
-// savepoint
+// DSavepoint
 //   class template: sets a savepoint on a face when made, and when it goes
 // rolls back to it and releases it, unless release or rollback ended it
 // first. result() is what setting it returned. The name is borrowed, as a
@@ -2333,11 +2372,11 @@ private:
 // face class, with create_savepoint, release_savepoint and
 // rollback_to_savepoint. Not copyable or movable.
 template<typename Database>
-class D_INTERNAL_DB_FACE_NODISCARD_GUARD savepoint
+class D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
     static_assert(connection<Database>,
-                  "face::savepoint guards a face: a class with the "
+                  "face::DSavepoint guards a face: a class with the "
                   "members face::connection names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
@@ -2352,7 +2391,7 @@ public:
      * @post result() is what setting it returned; the guard is active when
      *       it is 0.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD savepoint(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint(
         Database&   _db,
         const char* _name
     )
@@ -2371,9 +2410,9 @@ public:
      *                       the guard.
      * @post As for the constructor above.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD savepoint(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint(
         Database&  _db,
-        string_arg _name
+        DStringArg _name
     )
         : m_db(&_db),
           m_name(_name.c_str()),
@@ -2381,7 +2420,7 @@ public:
           m_active(m_result == 0)
     {}
 
-    ~savepoint()
+    ~DSavepoint()
     {
         // what was not released goes back, and the savepoint with it
         if (m_active)
@@ -2457,12 +2496,12 @@ public:
     }
 
 private:
-    D_DELETED_FN_MSG(savepoint(const savepoint&),
+    D_DELETED_FN_MSG(DSavepoint(const DSavepoint&),
                      "a savepoint guard belongs to its scope")
-    D_DELETED_FN_MSG(savepoint& operator=(const savepoint&),
+    D_DELETED_FN_MSG(DSavepoint& operator=(const DSavepoint&),
                      "a savepoint guard belongs to its scope")
 #if D_MOVE_ENABLED
-    D_DELETED_FN_MSG(savepoint(Database& _db, std::string&& _name),
+    D_DELETED_FN_MSG(DSavepoint(Database& _db, std::string&& _name),
                      "a savepoint borrows its name, which a temporary "
                      "string would not outlive")
 #endif  // D_MOVE_ENABLED
@@ -2473,25 +2512,31 @@ private:
     bool        m_active;
 };
 
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+// old name, until 0.9.0-rc.1
+template<typename Database>
+using savepoint = DSavepoint<Database>;
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 // 5.3    Deduction
 //------------------------------------------------------------------------------
 // From C++17 a guard deduces its face from the face it is given, one guide
-// for each of its constructors: face::transaction work(db);.
+// for each of its constructors: face::DTransaction work(db);.
 #if ( (D_ENV_LANG_IS_CPP17_OR_HIGHER) &&                                      \
       (D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES) )
 
 template<typename Database>
-transaction(Database&) -> transaction<Database>;
+DTransaction(Database&) -> DTransaction<Database>;
 
 template<typename Database>
-transaction(Database&,
-            typename Database::transaction_mode) -> transaction<Database>;
+DTransaction(Database&,
+             typename Database::transaction_mode) -> DTransaction<Database>;
 
 template<typename Database>
-savepoint(Database&, const char*) -> savepoint<Database>;
+DSavepoint(Database&, const char*) -> DSavepoint<Database>;
 
 template<typename Database>
-savepoint(Database&, string_arg) -> savepoint<Database>;
+DSavepoint(Database&, DStringArg) -> DSavepoint<Database>;
 
 #endif  // C++17 deduction guides
 
@@ -2506,25 +2551,25 @@ savepoint(Database&, string_arg) -> savepoint<Database>;
 
 // 6.1    Sizes
 //------------------------------------------------------------------------------
-D_STATIC_ASSERT(sizeof(string_arg) == sizeof(const char*),
-                "a string_arg is its pointer, and no more");
-D_STATIC_ASSERT(sizeof(text) == sizeof(char*),
+D_STATIC_ASSERT(sizeof(DStringArg) == sizeof(const char*),
+                "a DStringArg is its pointer, and no more");
+D_STATIC_ASSERT(sizeof(DText) == sizeof(char*),
                 "a text is its pointer, and no more");
-D_STATIC_ASSERT(sizeof(name_list) == sizeof(struct dj_db_name_list),
-                "a name_list is its C list, and no more");
-D_STATIC_ASSERT(sizeof(column_list) == sizeof(struct dj_db_column_list),
-                "a column_list is its C list, and no more");
-D_STATIC_ASSERT(sizeof(rows) == sizeof(struct dj_db_rows),
+D_STATIC_ASSERT(sizeof(DNameList) == sizeof(struct dj_db_name_list),
+                "a DNameList is its C list, and no more");
+D_STATIC_ASSERT(sizeof(DColumnList) == sizeof(struct dj_db_column_list),
+                "a DColumnList is its C list, and no more");
+D_STATIC_ASSERT(sizeof(DRows) == sizeof(struct dj_db_rows),
                 "rows are their C rows, and no more");
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-D_STATIC_ASSERT(sizeof(runtime_format_text) == sizeof(const char*),
+D_STATIC_ASSERT(sizeof(DRuntimeFormatText) == sizeof(const char*),
                 "a runtime format is its pointer, and no more");
-D_STATIC_ASSERT(sizeof(unchecked_format) == sizeof(const char*),
+D_STATIC_ASSERT(sizeof(DUncheckedFormat) == sizeof(const char*),
                 "an unchecked format is its pointer, and no more");
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
 D_STATIC_ASSERT(
-    sizeof(checked_format<internal::shared_dialect, int>) ==
+    sizeof(DCheckedFormat<internal::shared_dialect, int>) ==
         sizeof(const char*),
     "a checked format is its pointer, and no more");
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
@@ -2532,18 +2577,18 @@ D_STATIC_ASSERT(
 // 6.2    Moves
 //------------------------------------------------------------------------------
 #if D_MOVE_ENABLED
-D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<text>::value) &&
-                   (std::is_nothrow_move_assignable<text>::value) ),
+D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DText>::value) &&
+                   (std::is_nothrow_move_assignable<DText>::value) ),
                  "a text moves without throwing");
-D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<name_list>::value) &&
-                   (std::is_nothrow_move_assignable<name_list>::value) ),
-                 "a name_list moves without throwing");
+D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DNameList>::value) &&
+                   (std::is_nothrow_move_assignable<DNameList>::value) ),
+                 "a DNameList moves without throwing");
 D_STATIC_ASSERT(
-    ( (std::is_nothrow_move_constructible<column_list>::value) &&
-      (std::is_nothrow_move_assignable<column_list>::value) ),
-    "a column_list moves without throwing");
-D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<rows>::value) &&
-                   (std::is_nothrow_move_assignable<rows>::value) ),
+    ( (std::is_nothrow_move_constructible<DColumnList>::value) &&
+      (std::is_nothrow_move_assignable<DColumnList>::value) ),
+    "a DColumnList moves without throwing");
+D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DRows>::value) &&
+                   (std::is_nothrow_move_assignable<DRows>::value) ),
                  "rows move without throwing");
 #endif  // D_MOVE_ENABLED
 

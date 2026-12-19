@@ -9,7 +9,7 @@
 *     DECIMAL/NUMERIC, DECFLOAT, REAL, DOUBLE, CHAR, VARCHAR, CLOB,
 *     GRAPHIC, VARGRAPHIC, DBCLOB, BINARY, VARBINARY, BLOB, DATE, TIME,
 *     TIMESTAMP, XML, BOOLEAN, ROWID)
-*   - db2_type-to-field_type mapping
+*   - DDb2Type-to-field_type mapping
 *   - compile-time type and feature availability via D_ENV_DB2_* macros
 *     covering pureXML, MERGE, compound SQL, temporal tables, MQTs,
 *     LOB streaming, row/column organization, SSL, Kerberos, and the
@@ -17,24 +17,24 @@
 *   - Db2-specific connection configuration (database alias, current
 *     schema, isolation level, security mechanism, SSL, code page,
 *     connection-string passthrough)
-*   - the concrete db2_connection CRTP leaf class with parameterized
+*   - the concrete DDb2Connection CRTP leaf class with parameterized
 *     execution, server-side named statements, compound SQL, catalog
 *     introspection, escaping, diagnostics (SQLCODE / SQLSTATE), LOB
 *     streaming, row-set array insert, native XML, and MERGE upsert
 *
 *   Db2 is a full relational SQL database in the same family as MySQL,
 * MariaDB, PostgreSQL, SQLite, and Oracle. It is therefore intended to
-* be used with the generic database_table<db2_connection, value> — the
+* be used with the generic DDatabaseTable<DDb2Connection, value> — the
 * shared relational table template — rather than a bespoke standalone
 * wrapper. Identifier quoting follows the SQL standard (double quotes);
 * pagination uses OFFSET <m> ROWS FETCH FIRST <n> ROWS ONLY; schema
 * introspection lives under SYSCAT.* and SYSIBM.*.
 *
 *   LAYER DIAGRAM:
-*     db2_connection (this file)
-*       -> database_connection<db2_connection, database_type::db2>
-*         -> connection_template<db2_connection, database_type::db2>
-*           -> connection<db2_connection>
+*     DDb2Connection (this file)
+*       -> DDatabaseConnection<DDb2Connection, DDatabaseType::db2>
+*         -> DConnectionTemplate<DDb2Connection, DDatabaseType::db2>
+*           -> connection<DDb2Connection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include the Db2 CLI
@@ -51,17 +51,17 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/db2/db2.hpp"
 *     using namespace djinterp::db;
-*     field_type t = db2::db2_type_to_field_type(
-*         db2::db2_type::bigint);
+*     DFieldType t = db2::db2_type_to_field_type(
+*         db2::DDb2Type::bigint);
 *     static_assert(!db2::is_db2_connection<int>::value, "");
 *
-*   A preview: db2_connection and its configuration are declared, and no source
+*   A preview: DDb2Connection and its configuration are declared, and no source
 * defines the connection's operations yet, so a program uses the type mapping,
 * the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   db2_connect_config, which a connection will take: the database alias, the
+*   DDb2ConnectConfig, which a connection will take: the database alias, the
 * current schema and path, TLS and its keystore, the application name, the code
 * page, the query timeout and a connection string.
 *
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DB2_HPP
@@ -96,9 +96,9 @@
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/db2/env_db2.h"                // D_ENV_DB2_*
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                           // uint32_t, uint8_t,
@@ -119,9 +119,9 @@ namespace db2 {
 // abstraction layer. Reserved-word collisions (char / double / int) take
 // a trailing underscore.
 
-// db2_type
+// DDb2Type
 //   enumeration: native Db2 SQL data types.
-enum class db2_type : re_std::uint16_t
+enum class DDb2Type : re_std::uint16_t
 {
     // -----------------------------------------------------------------
     // none / missing
@@ -176,6 +176,9 @@ enum class db2_type : re_std::uint16_t
     unknown      = 0xFF
 };
 
+// old name, until 0.9.0-rc.1
+using db2_type = DDb2Type;
+
 
 //==============================================================================
 // 2.  DB2-TYPE-TO-FIELD_TYPE MAPPING
@@ -183,169 +186,172 @@ enum class db2_type : re_std::uint16_t
 
 // db2_type_to_field_type
 //   function: maps a Db2 native SQL type to the generic djinterp
-// field_type.
+// DFieldType.
 inline
-field_type db2_type_to_field_type(
-    db2_type _type
+DFieldType db2_type_to_field_type(
+    DDb2Type _type
 ) noexcept
 {
     switch (_type)
     {
-        case db2_type::none:
-            return field_type::null;
+        case DDb2Type::none:
+            return DFieldType::null;
 
-        case db2_type::smallint:
-        case db2_type::integer:
-            return field_type::integer;
+        case DDb2Type::smallint:
+        case DDb2Type::integer:
+            return DFieldType::integer;
 
-        case db2_type::bigint:
-            return field_type::big_integer;
+        case DDb2Type::bigint:
+            return DFieldType::big_integer;
 
-        case db2_type::real:
-        case db2_type::double_:
-            return field_type::floating_point;
+        case DDb2Type::real:
+        case DDb2Type::double_:
+            return DFieldType::floating_point;
 
-        case db2_type::decimal:
-        case db2_type::decfloat:
+        case DDb2Type::decimal:
+        case DDb2Type::decfloat:
             // DECIMAL / DECFLOAT carry exact precision; map to decimal
             // rather than floating_point to preserve it.
-            return field_type::decimal;
+            return DFieldType::decimal;
 
-        case db2_type::char_:
-        case db2_type::varchar:
-        case db2_type::clob:
-        case db2_type::graphic:
-        case db2_type::vargraphic:
-        case db2_type::dbclob:
-            return field_type::string;
+        case DDb2Type::char_:
+        case DDb2Type::varchar:
+        case DDb2Type::clob:
+        case DDb2Type::graphic:
+        case DDb2Type::vargraphic:
+        case DDb2Type::dbclob:
+            return DFieldType::string;
 
-        case db2_type::binary:
-        case db2_type::varbinary:
-        case db2_type::blob:
-            return field_type::binary;
+        case DDb2Type::binary:
+        case DDb2Type::varbinary:
+        case DDb2Type::blob:
+            return DFieldType::binary;
 
-        case db2_type::date:
-            return field_type::date;
+        case DDb2Type::date:
+            return DFieldType::date;
 
-        case db2_type::time:
-            return field_type::time;
+        case DDb2Type::time:
+            return DFieldType::time;
 
-        case db2_type::timestamp:
-            return field_type::timestamp;
+        case DDb2Type::timestamp:
+            return DFieldType::timestamp;
 
-        case db2_type::xml:
-            return field_type::xml;
+        case DDb2Type::xml:
+            return DFieldType::xml;
 
-        case db2_type::boolean:
-            return field_type::boolean;
+        case DDb2Type::boolean:
+            return DFieldType::boolean;
 
-        case db2_type::rowid:
+        case DDb2Type::rowid:
             // ROWID is an opaque binary token.
-            return field_type::binary;
+            return DFieldType::binary;
 
-        case db2_type::unknown:
+        case DDb2Type::unknown:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
-// db2_type_name
+// DDb2TypeName
 //   struct: a name db2_type_from_name reads, and the
-// db2_type it names.
-struct db2_type_name
+// DDb2Type it names.
+struct DDb2TypeName
 {
-    const char* name;  // the name
-    db2_type    type;  // what it names
+    const char* m_name;  // the name
+    DDb2Type    m_type;  // what it names
 };
+
+// old name, until 0.9.0-rc.1
+using db2_type_name = DDb2TypeName;
 
 // db2_type_names
 //   constant: the names db2_type_from_name matches whole.
-inline constexpr db2_type_name db2_type_names[] =
+inline constexpr DDb2TypeName db2_type_names[] =
 {
-    { "SMALLINT",    db2_type::smallint },
-    { "INTEGER",     db2_type::integer },
-    { "INT",         db2_type::integer },
-    { "BIGINT",      db2_type::bigint },
-    { "DECIMAL",     db2_type::decimal },
-    { "NUMERIC",     db2_type::decimal },
-    { "DEC",         db2_type::decimal },
-    { "DECFLOAT",    db2_type::decfloat },
-    { "REAL",        db2_type::real },
-    { "DOUBLE",      db2_type::double_ },
-    { "FLOAT",       db2_type::double_ },
-    { "CHAR",        db2_type::char_ },
-    { "CHARACTER",   db2_type::char_ },
-    { "VARCHAR",     db2_type::varchar },
-    { "CLOB",        db2_type::clob },
-    { "GRAPHIC",     db2_type::graphic },
-    { "VARGRAPHIC",  db2_type::vargraphic },
-    { "DBCLOB",      db2_type::dbclob },
-    { "BINARY",      db2_type::binary },
-    { "VARBINARY",   db2_type::varbinary },
-    { "BLOB",        db2_type::blob },
-    { "DATE",        db2_type::date },
-    { "TIME",        db2_type::time },
-    { "TIMESTAMP",   db2_type::timestamp },
-    { "XML",         db2_type::xml },
-    { "BOOLEAN",     db2_type::boolean },
-    { "ROWID",       db2_type::rowid }
+    { "SMALLINT",    DDb2Type::smallint },
+    { "INTEGER",     DDb2Type::integer },
+    { "INT",         DDb2Type::integer },
+    { "BIGINT",      DDb2Type::bigint },
+    { "DECIMAL",     DDb2Type::decimal },
+    { "NUMERIC",     DDb2Type::decimal },
+    { "DEC",         DDb2Type::decimal },
+    { "DECFLOAT",    DDb2Type::decfloat },
+    { "REAL",        DDb2Type::real },
+    { "DOUBLE",      DDb2Type::double_ },
+    { "FLOAT",       DDb2Type::double_ },
+    { "CHAR",        DDb2Type::char_ },
+    { "CHARACTER",   DDb2Type::char_ },
+    { "VARCHAR",     DDb2Type::varchar },
+    { "CLOB",        DDb2Type::clob },
+    { "GRAPHIC",     DDb2Type::graphic },
+    { "VARGRAPHIC",  DDb2Type::vargraphic },
+    { "DBCLOB",      DDb2Type::dbclob },
+    { "BINARY",      DDb2Type::binary },
+    { "VARBINARY",   DDb2Type::varbinary },
+    { "BLOB",        DDb2Type::blob },
+    { "DATE",        DDb2Type::date },
+    { "TIME",        DDb2Type::time },
+    { "TIMESTAMP",   DDb2Type::timestamp },
+    { "XML",         DDb2Type::xml },
+    { "BOOLEAN",     DDb2Type::boolean },
+    { "ROWID",       DDb2Type::rowid }
 };
 
 // db2_type_from_name
-//   function: maps a Db2 SQL type name to db2_type. Length / precision
+//   function: maps a Db2 SQL type name to DDb2Type. Length / precision
 // qualifiers are ignored; only the leading keyword is matched.
 inline
-db2_type db2_type_from_name(
+DDb2Type db2_type_from_name(
     const std::string& _name
 ) noexcept
 {
-    for (const db2_type_name& entry : db2_type_names)
+    for (const DDb2TypeName& entry : db2_type_names)
     {
-        if (_name == entry.name)
+        if (_name == entry.m_name)
         {
-            return entry.type;
+            return entry.m_type;
         }
     }
 
-    return db2_type::unknown;
+    return DDb2Type::unknown;
 }
 
 // field_type_to_db2_native
 //   function: returns the closest Db2 native SQL type name for a given
-// field_type. Used when generating DDL for the db2 dialect (the shared
-// database_table emits column types through the dialect helpers; this
+// DFieldType. Used when generating DDL for the db2 dialect (the shared
+// DDatabaseTable emits column types through the dialect helpers; this
 // is the Db2-specific source of truth for those helpers).
 inline
 const char* field_type_to_db2_native(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "VARCHAR";
-        case field_type::boolean:        return "BOOLEAN";
-        case field_type::integer:        return "INTEGER";
-        case field_type::big_integer:    return "BIGINT";
-        case field_type::floating_point: return "DOUBLE";
-        case field_type::decimal:        return "DECIMAL";
-        case field_type::string:         return "VARCHAR";
-        case field_type::binary:         return "BLOB";
-        case field_type::date:           return "DATE";
-        case field_type::time:           return "TIME";
-        case field_type::datetime:       return "TIMESTAMP";
-        case field_type::timestamp:      return "TIMESTAMP";
-        case field_type::json:
+        case DFieldType::null:           return "VARCHAR";
+        case DFieldType::boolean:        return "BOOLEAN";
+        case DFieldType::integer:        return "INTEGER";
+        case DFieldType::big_integer:    return "BIGINT";
+        case DFieldType::floating_point: return "DOUBLE";
+        case DFieldType::decimal:        return "DECIMAL";
+        case DFieldType::string:         return "VARCHAR";
+        case DFieldType::binary:         return "BLOB";
+        case DFieldType::date:           return "DATE";
+        case DFieldType::time:           return "TIME";
+        case DFieldType::datetime:       return "TIMESTAMP";
+        case DFieldType::timestamp:      return "TIMESTAMP";
+        case DFieldType::json:
             // Db2 stores JSON in CLOB / VARCHAR with SYSTOOLS JSON
             // functions, or BSON in BLOB; default to CLOB.
             return "CLOB";
-        case field_type::xml:            return "XML";
-        case field_type::uuid:
+        case DFieldType::xml:            return "XML";
+        case DFieldType::uuid:
             // no native UUID; store canonical text form.
             return "CHAR(36)";
-        case field_type::array:
+        case DFieldType::array:
             // no native array column; caller models as a child table.
             return "VARCHAR";
-        case field_type::custom:
+        case DFieldType::custom:
         default:                         return "VARCHAR";
     }
 }
@@ -552,9 +558,9 @@ struct db2_feature_support
 // 4.  DB2 VERSION INFORMATION
 //==============================================================================
 
-// db2_version_info
+// DDb2VersionInfo
 //   struct: compile-time version decomposition.
-struct db2_version_info
+struct DDb2VersionInfo
 {
 #if D_ENV_DB2_DETECTED
     static constexpr bool          detected = true;
@@ -586,14 +592,17 @@ struct db2_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using db2_version_info = DDb2VersionInfo;
+
 
 //==============================================================================
 // 5.  DB2 SECURITY / ISOLATION ENUMERATIONS
 //==============================================================================
 
-// db2_isolation_level
+// DDb2IsolationLevel
 //   enumeration: Db2 transaction isolation levels.
-enum class db2_isolation_level : re_std::uint8_t
+enum class DDb2IsolationLevel : re_std::uint8_t
 {
     uncommitted_read = 0,   // UR — dirty reads permitted
     cursor_stability = 1,   // CS — default
@@ -601,9 +610,12 @@ enum class db2_isolation_level : re_std::uint8_t
     repeatable_read  = 3    // RR — serializable
 };
 
-// db2_security_mechanism
+// old name, until 0.9.0-rc.1
+using db2_isolation_level = DDb2IsolationLevel;
+
+// DDb2SecurityMechanism
 //   enumeration: Db2 client authentication mechanism.
-enum class db2_security_mechanism : re_std::uint8_t
+enum class DDb2SecurityMechanism : re_std::uint8_t
 {
     server         = 0,     // SERVER — userid/password at server
     server_encrypt = 1,     // SERVER_ENCRYPT — encrypted password
@@ -612,153 +624,159 @@ enum class db2_security_mechanism : re_std::uint8_t
     data_encrypt   = 4      // DATA_ENCRYPT — encrypted userid + data
 };
 
+// old name, until 0.9.0-rc.1
+using db2_security_mechanism = DDb2SecurityMechanism;
+
 
 //==============================================================================
 // 6.  DB2 CONNECTION CONFIGURATION
 //==============================================================================
 
-// db2_connect_config
+// DDb2ConnectConfig
 //   struct: Db2-specific connection configuration extending the generic
-// connection_config with the database alias, current schema, isolation
+// DConnectionConfig with the database alias, current schema, isolation
 // level, security mechanism, SSL, code page, and connection-string
 // passthrough.
-struct db2_connect_config
+struct DDb2ConnectConfig
 {
-    connection_config        base;
+    DConnectionConfig        m_base;
 
     // catalogued database alias (or DSN) — Db2 connects by alias rather
     // than by raw database name when one is catalogued locally.
-    std::string              database_alias;
+    std::string              m_database_alias;
 
     // CURRENT SCHEMA to set after connect (SET SCHEMA).
-    std::string              current_schema;
+    std::string              m_current_schema;
 
     // CURRENT PATH for unqualified routine / type resolution.
-    std::string              current_path;
+    std::string              m_current_path;
 
     // default transaction isolation level.
-    db2_isolation_level      isolation;
+    DDb2IsolationLevel      m_isolation;
 
     // client authentication mechanism.
-    db2_security_mechanism   security;
+    DDb2SecurityMechanism   m_security;
 
     // SSL / TLS.
-    bool                     enable_ssl;
-    std::string              ssl_keystore;
-    std::string              ssl_keystash;
+    bool                     m_enable_ssl;
+    std::string              m_ssl_keystore;
+    std::string              m_ssl_keystash;
 
     // application identification (SET CLIENT / monitoring).
-    std::string              application_name;
+    std::string              m_application_name;
 
     // code page (e.g. 1208 for UTF-8).
-    int                      code_page;
+    int                      m_code_page;
 
     // statement timeout (CLI_ATTR query timeout), in seconds.
-    int                      query_timeout_seconds;
+    int                      m_query_timeout_seconds;
 
     // raw CLI / ODBC connection string passthrough (when set, takes
     // precedence over the field-by-field configuration).
-    std::string              connection_string;
+    std::string              m_connection_string;
 
-    std::map<std::string, std::string> extra_params;
+    std::map<std::string, std::string> m_extra_params;
 
-    db2_connect_config()
-        : isolation(db2_isolation_level::cursor_stability)
-        , security(db2_security_mechanism::server)
-        , enable_ssl(false)
-        , code_page(1208)
-        , query_timeout_seconds(0)
+    DDb2ConnectConfig()
+        : m_isolation(DDb2IsolationLevel::cursor_stability)
+        , m_security(DDb2SecurityMechanism::server)
+        , m_enable_ssl(false)
+        , m_code_page(1208)
+        , m_query_timeout_seconds(0)
     {
-        base.host = "localhost";
-        base.port = 50000;
+        m_base.m_host = "localhost";
+        m_base.m_port = 50000;
     }
 
-    explicit db2_connect_config(const connection_config& _base)
-        : base(_base)
-        , isolation(db2_isolation_level::cursor_stability)
-        , security(db2_security_mechanism::server)
-        , enable_ssl(false)
-        , code_page(1208)
-        , query_timeout_seconds(0)
+    explicit DDb2ConnectConfig(const DConnectionConfig& _base)
+        : m_base(_base)
+        , m_isolation(DDb2IsolationLevel::cursor_stability)
+        , m_security(DDb2SecurityMechanism::server)
+        , m_enable_ssl(false)
+        , m_code_page(1208)
+        , m_query_timeout_seconds(0)
     {
-        if (base.port == 0)
+        if (m_base.m_port == 0)
         {
-            base.port = 50000;
+            m_base.m_port = 50000;
         }
     }
 
-    explicit db2_connect_config(const std::string& _conn_string)
-        : isolation(db2_isolation_level::cursor_stability)
-        , security(db2_security_mechanism::server)
-        , enable_ssl(false)
-        , code_page(1208)
-        , query_timeout_seconds(0)
-        , connection_string(_conn_string)
+    explicit DDb2ConnectConfig(const std::string& _conn_string)
+        : m_isolation(DDb2IsolationLevel::cursor_stability)
+        , m_security(DDb2SecurityMechanism::server)
+        , m_enable_ssl(false)
+        , m_code_page(1208)
+        , m_query_timeout_seconds(0)
+        , m_connection_string(_conn_string)
     {}
 };
+
+// old name, until 0.9.0-rc.1
+using db2_connect_config = DDb2ConnectConfig;
 
 
 //==============================================================================
 // 7.  DB2 CONNECTION
 //==============================================================================
 
-// db2_connection
+// DDb2Connection
 //   class: concrete IBM Db2 connection implementation via the Db2 CLI
 // (db2cli / ODBC). This is the CRTP leaf class; _impl methods are
 // defined in db2.cpp which includes <sqlcli1.h>.
 //
 // Usage:
-//   db2_connection conn;
-//   conn.connect(db2_connect_config{ ... });
+//   DDb2Connection conn;
+//   conn.connect(DDb2ConnectConfig{ ... });
 //   auto rs = conn.execute_query("SELECT * FROM employees");
 //
 //   // intended primary use — the shared relational table template:
-//   //   database_table<db2_connection, value> t{conn, "employees"};
-class db2_connection
-    : public database_connection<db2_connection,
-                                 database_type::db2>
+//   //   DDatabaseTable<DDb2Connection, value> t{conn, "employees"};
+class DDb2Connection
+    : public DDatabaseConnection<DDb2Connection,
+                                 DDatabaseType::db2>
 {
 public:
-    using base_type       = database_connection<
-        db2_connection, database_type::db2>;
+    using base_type       = DDatabaseConnection<
+        DDb2Connection, DDatabaseType::db2>;
     using type_support    = db2_type_support;
     using feature_support = db2_feature_support;
-    using version_info    = db2_version_info;
+    using version_info    = DDb2VersionInfo;
 
-    db2_connection()
+    DDb2Connection()
         : base_type()
     {}
 
-    explicit db2_connection(const connection_config& _config)
+    explicit DDb2Connection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit db2_connection(const db2_connect_config& _config)
-        : base_type(_config.base)
+    explicit DDb2Connection(const DDb2ConnectConfig& _config)
+        : base_type(_config.m_base)
         , m_db2_config(_config)
     {}
 
-    explicit db2_connection(const std::string& _conn_string)
+    explicit DDb2Connection(const std::string& _conn_string)
         : base_type()
         , m_db2_config(_conn_string)
     {}
 
-    ~db2_connection() = default;
+    ~DDb2Connection() = default;
 
     // disable copying
-    db2_connection(
-        const db2_connection&
+    DDb2Connection(
+        const DDb2Connection&
     ) = delete;
-    db2_connection& operator=(
-        const db2_connection&
+    DDb2Connection& operator=(
+        const DDb2Connection&
     ) = delete;
 
     // enable moving
-    db2_connection(
-        db2_connection&&
+    DDb2Connection(
+        DDb2Connection&&
     ) noexcept = default;
-    db2_connection& operator=(
-        db2_connection&&
+    DDb2Connection& operator=(
+        DDb2Connection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -771,7 +789,7 @@ public:
     auto exec_params(
         const std::string&              _query,
         const std::vector<std::string>& _params
-    ) -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
+    ) -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
         return this->run_guarded(
             [this, &_query, &_params]()
@@ -805,7 +823,7 @@ public:
     auto execute_named(
         const std::string&              _name,
         const std::vector<std::string>& _params
-    ) -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
+    ) -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
         return this->run_guarded(
             [this, &_name, &_params]()
@@ -1033,7 +1051,7 @@ public:
     // result set.
     auto xquery(
         const std::string& _xquery
-    ) const -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
+    ) const -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
         return this->ask_guarded(
             [this, &_xquery]()
@@ -1123,15 +1141,15 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_type(
-        db2_type _type
+    DFieldType map_type(
+        DDb2Type _type
     ) noexcept
     {
         return db2_type_to_field_type(_type);
     }
 
     static
-    db2_type type_from_name(
+    DDb2Type type_from_name(
         const std::string& _name
     ) noexcept
     {
@@ -1140,7 +1158,7 @@ public:
 
     static
     const char* native_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_db2_native(_type);
@@ -1152,7 +1170,7 @@ public:
 
     // get_db2_config
     //   function: returns the Db2-specific configuration.
-    const db2_connect_config& get_db2_config() const noexcept
+    const DDb2ConnectConfig& get_db2_config() const noexcept
     {
         return m_db2_config;
     }
@@ -1161,11 +1179,11 @@ public:
     //   function: replaces the Db2-specific configuration. Must be
     // called before connect().
     void set_db2_config(
-        const db2_connect_config& _config
+        const DDb2ConnectConfig& _config
     )
     {
         m_db2_config   = _config;
-        this->m_config = _config.base;
+        this->m_config = _config.m_base;
     }
 
     // -----------------------------------------------------------------
@@ -1179,7 +1197,7 @@ public:
 
     auto execute_query_impl(
         const std::string& _query
-    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
@@ -1189,7 +1207,7 @@ public:
 
     auto prepare_impl(
         const std::string& _query
-    ) -> DResult<std::unique_ptr< statement<struct db2_statement_impl>>>;
+    ) -> DResult<std::unique_ptr< DStatement<struct DDb2StatementImpl>>>;
 
     std::string get_server_version_impl() const;
     std::string get_last_error_impl() const;
@@ -1201,7 +1219,7 @@ public:
     auto exec_params_impl(
         const std::string&              _query,
         const std::vector<std::string>& _params
-    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
     DResult<void> prepare_named_impl(
         const std::string& _name,
         const std::string& _sql
@@ -1209,7 +1227,7 @@ public:
     auto execute_named_impl(
         const std::string&              _name,
         const std::vector<std::string>& _params
-    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
     DResult<void> begin_compound_impl(
         bool _atomic
     );
@@ -1251,7 +1269,7 @@ public:
     auto xquery_impl(
         const std::string& _xquery
     ) const
-        -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>;
+        -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>;
     DResult<re_std::int64_t> merge_impl(
         const std::string& _merge_sql
     );
@@ -1278,7 +1296,7 @@ public:
     auto query_as_of(
         const std::string& _table,
         const std::string& _timestamp
-    ) const -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>;
+    ) const -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>;
     #endif
 
     #if D_ENV_DB2_HAS_COLUMN_ORGANIZED
@@ -1294,33 +1312,42 @@ public:
 #endif  // D_ENV_DB2_DETECTED
 
 private:
-    db2_connect_config m_db2_config;
+    DDb2ConnectConfig m_db2_config;
 
-    db2_connection& self()
+    DDb2Connection& self()
     {
         return *this;
     }
 
-    const db2_connection& self() const
+    const DDb2Connection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using db2_connection = DDb2Connection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// db2_result_set_impl
+// DDb2ResultSetImpl
 //   struct: forward declaration of the Db2 result set implementation
 // (wraps the CLI statement handle and bound column buffers).
-struct db2_result_set_impl;
+struct DDb2ResultSetImpl;
 
-// db2_statement_impl
+// old name, until 0.9.0-rc.1
+using db2_result_set_impl = DDb2ResultSetImpl;
+
+// DDb2StatementImpl
 //   struct: forward declaration of the Db2 prepared statement
 // implementation (wraps an SQLHSTMT handle).
-struct db2_statement_impl;
+struct DDb2StatementImpl;
+
+// old name, until 0.9.0-rc.1
+using db2_statement_impl = DDb2StatementImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -1930,7 +1957,7 @@ using enable_if_has_db2_merge =
 // Db2_connection
 //   concept: constrains types implementing the IBM Db2 connection
 // interface. Suffixed with `_c` to avoid clashing with the
-// db2_connection class type.
+// DDb2Connection class type.
 template<typename Type>
 concept Db2_connection =
     is_db2_connection<clean_t<Type>>::value;

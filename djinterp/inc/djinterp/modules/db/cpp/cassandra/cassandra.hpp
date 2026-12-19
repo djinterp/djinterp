@@ -9,7 +9,7 @@
 *     boolean, counter, date, decimal, double, duration, float, inet,
 *     int, smallint, text/varchar, time, timestamp, timeuuid, tinyint,
 *     uuid, varint, list, set, map, tuple, frozen, UDT, vector)
-*   - cassandra_type-to-field_type mapping (one rung above the CQL
+*   - DCassandraType-to-field_type mapping (one rung above the CQL
 *     wire format)
 *   - compile-time type and feature availability via D_ENV_CASSANDRA_*
 *     macros covering protocol versions, LWT, UDTs, materialized views,
@@ -19,7 +19,7 @@
 *     local data centre, default consistency, authentication
 *     credentials, protocol version, compression, SSL/TLS, token-aware
 *     routing, speculative execution)
-*   - the concrete cassandra_connection CRTP leaf class with CQL
+*   - the concrete DCassandraConnection CRTP leaf class with CQL
 *     execution, asynchronous execution, batch operations, keyspace
 *     and table management, data operations, lightweight transactions,
 *     UDTs, materialized views, secondary indexes, consistency level
@@ -38,12 +38,12 @@
 * rather than any relational SQL connection idiom.
 *
 *   LAYER DIAGRAM:
-*     cassandra_connection (this file)
-*       -> database_connection<cassandra_connection,
-*                              database_type::cassandra>
-*         -> connection_template<cassandra_connection,
-*                                database_type::cassandra>
-*           -> connection<cassandra_connection>
+*     DCassandraConnection (this file)
+*       -> DDatabaseConnection<DCassandraConnection,
+*                              DDatabaseType::cassandra>
+*         -> DConnectionTemplate<DCassandraConnection,
+*                                DDatabaseType::cassandra>
+*           -> connection<DCassandraConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include the DataStax
@@ -60,17 +60,17 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/cassandra/cassandra.hpp"
 *     using namespace djinterp::db;
-*     field_type t = cassandra::cassandra_type_to_field_type(
-*         cassandra::cassandra_type::bigint);
+*     DFieldType t = cassandra::cassandra_type_to_field_type(
+*         cassandra::DCassandraType::bigint);
 *     static_assert(!cassandra::is_cassandra_connection<int>::value, "");
 *
-*   A preview: cassandra_connection and its configuration are declared, and no
+*   A preview: DCassandraConnection and its configuration are declared, and no
 * source defines the connection's operations yet, so a program uses the type
 * mapping, the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   cassandra_connect_config, which a connection will take: the contact points,
+*   DCassandraConnectConfig, which a connection will take: the contact points,
 * the local data center, the default keyspace, the consistency levels, the
 * protocol version, compression, TLS, routing, speculative execution and the
 * page size.
@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_CASSANDRA_HPP
@@ -105,9 +105,9 @@
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/cassandra/env_cassandra.h"    // D_ENV_CASSANDRA_*
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 #include "./cassandra_codes.hpp"                  // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
@@ -127,9 +127,9 @@ namespace cassandra {
 // also recorded under system_schema.columns. The enumerators below mirror
 // those wire types at the djinterp abstraction layer.
 
-// cassandra_type
+// DCassandraType
 //   enumeration: native CQL data types.
-enum class cassandra_type : re_std::uint16_t
+enum class DCassandraType : re_std::uint16_t
 {
     // -----------------------------------------------------------------
     // none / missing
@@ -181,6 +181,9 @@ enum class cassandra_type : re_std::uint16_t
     unknown      = 0xFF
 };
 
+// old name, until 0.9.0-rc.1
+using cassandra_type = DCassandraType;
+
 
 //==============================================================================
 // 2.  CASSANDRA-TYPE-TO-FIELD_TYPE MAPPING
@@ -188,191 +191,194 @@ enum class cassandra_type : re_std::uint16_t
 
 // cassandra_type_to_field_type
 //   function: maps a Cassandra native type to the generic djinterp
-// field_type. Composite types (list, set, map, tuple, udt, vector)
+// DFieldType. Composite types (list, set, map, tuple, udt, vector)
 // have no single field-level mapping at this layer and resolve to
-// field_type::array or field_type::custom.
+// DFieldType::array or DFieldType::custom.
 inline
-field_type cassandra_type_to_field_type(
-    cassandra_type _type
+DFieldType cassandra_type_to_field_type(
+    DCassandraType _type
 ) noexcept
 {
     switch (_type)
     {
-        case cassandra_type::none:
-            return field_type::null;
+        case DCassandraType::none:
+            return DFieldType::null;
 
-        case cassandra_type::ascii:
-        case cassandra_type::text:
-            return field_type::string;
+        case DCassandraType::ascii:
+        case DCassandraType::text:
+            return DFieldType::string;
 
-        case cassandra_type::tinyint:
-        case cassandra_type::smallint:
-        case cassandra_type::int_:
-            return field_type::integer;
+        case DCassandraType::tinyint:
+        case DCassandraType::smallint:
+        case DCassandraType::int_:
+            return DFieldType::integer;
 
-        case cassandra_type::bigint:
-        case cassandra_type::counter:
-        case cassandra_type::varint:
-            return field_type::big_integer;
+        case DCassandraType::bigint:
+        case DCassandraType::counter:
+        case DCassandraType::varint:
+            return DFieldType::big_integer;
 
-        case cassandra_type::float_:
-        case cassandra_type::double_:
-            return field_type::floating_point;
+        case DCassandraType::float_:
+        case DCassandraType::double_:
+            return DFieldType::floating_point;
 
-        case cassandra_type::decimal:
-            return field_type::decimal;
+        case DCassandraType::decimal:
+            return DFieldType::decimal;
 
-        case cassandra_type::boolean:
-            return field_type::boolean;
+        case DCassandraType::boolean:
+            return DFieldType::boolean;
 
-        case cassandra_type::blob:
-            return field_type::binary;
+        case DCassandraType::blob:
+            return DFieldType::binary;
 
-        case cassandra_type::date:
-            return field_type::date;
+        case DCassandraType::date:
+            return DFieldType::date;
 
-        case cassandra_type::time:
-            return field_type::time;
+        case DCassandraType::time:
+            return DFieldType::time;
 
-        case cassandra_type::timestamp:
-            return field_type::timestamp;
+        case DCassandraType::timestamp:
+            return DFieldType::timestamp;
 
-        case cassandra_type::uuid:
-        case cassandra_type::timeuuid:
-            return field_type::uuid;
+        case DCassandraType::uuid:
+        case DCassandraType::timeuuid:
+            return DFieldType::uuid;
 
-        case cassandra_type::inet:
+        case DCassandraType::inet:
             // IPv4 / IPv6 addresses arrive textually after the driver
             // formats them; expose as string.
-            return field_type::string;
+            return DFieldType::string;
 
-        case cassandra_type::duration:
+        case DCassandraType::duration:
             // duration is a (months, days, nanos) triplet without a
             // single field-level analogue.
-            return field_type::custom;
+            return DFieldType::custom;
 
-        case cassandra_type::list:
-        case cassandra_type::set:
-        case cassandra_type::vector:
-            return field_type::array;
+        case DCassandraType::list:
+        case DCassandraType::set:
+        case DCassandraType::vector:
+            return DFieldType::array;
 
-        case cassandra_type::map:
-        case cassandra_type::tuple:
-        case cassandra_type::frozen:
-        case cassandra_type::udt:
-            return field_type::custom;
+        case DCassandraType::map:
+        case DCassandraType::tuple:
+        case DCassandraType::frozen:
+        case DCassandraType::udt:
+            return DFieldType::custom;
 
-        case cassandra_type::unknown:
+        case DCassandraType::unknown:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
-// cassandra_type_name
+// DCassandraTypeName
 //   struct: a name cassandra_type_from_name reads, and the
-// cassandra_type it names.
-struct cassandra_type_name
+// DCassandraType it names.
+struct DCassandraTypeName
 {
-    const char*    name;  // the name
-    cassandra_type type;  // what it names
+    const char*    m_name;  // the name
+    DCassandraType m_type;  // what it names
 };
+
+// old name, until 0.9.0-rc.1
+using cassandra_type_name = DCassandraTypeName;
 
 // cassandra_type_names
 //   constant: the names cassandra_type_from_name matches whole.
-inline constexpr cassandra_type_name cassandra_type_names[] =
+inline constexpr DCassandraTypeName cassandra_type_names[] =
 {
-    { "ascii",      cassandra_type::ascii },
-    { "bigint",     cassandra_type::bigint },
-    { "blob",       cassandra_type::blob },
-    { "boolean",    cassandra_type::boolean },
-    { "counter",    cassandra_type::counter },
-    { "date",       cassandra_type::date },
-    { "decimal",    cassandra_type::decimal },
-    { "double",     cassandra_type::double_ },
-    { "duration",   cassandra_type::duration },
-    { "float",      cassandra_type::float_ },
-    { "inet",       cassandra_type::inet },
-    { "int",        cassandra_type::int_ },
-    { "smallint",   cassandra_type::smallint },
-    { "text",       cassandra_type::text },
-    { "varchar",    cassandra_type::text },
-    { "time",       cassandra_type::time },
-    { "timestamp",  cassandra_type::timestamp },
-    { "timeuuid",   cassandra_type::timeuuid },
-    { "tinyint",    cassandra_type::tinyint },
-    { "uuid",       cassandra_type::uuid },
-    { "varint",     cassandra_type::varint }
+    { "ascii",      DCassandraType::ascii },
+    { "bigint",     DCassandraType::bigint },
+    { "blob",       DCassandraType::blob },
+    { "boolean",    DCassandraType::boolean },
+    { "counter",    DCassandraType::counter },
+    { "date",       DCassandraType::date },
+    { "decimal",    DCassandraType::decimal },
+    { "double",     DCassandraType::double_ },
+    { "duration",   DCassandraType::duration },
+    { "float",      DCassandraType::float_ },
+    { "inet",       DCassandraType::inet },
+    { "int",        DCassandraType::int_ },
+    { "smallint",   DCassandraType::smallint },
+    { "text",       DCassandraType::text },
+    { "varchar",    DCassandraType::text },
+    { "time",       DCassandraType::time },
+    { "timestamp",  DCassandraType::timestamp },
+    { "timeuuid",   DCassandraType::timeuuid },
+    { "tinyint",    DCassandraType::tinyint },
+    { "uuid",       DCassandraType::uuid },
+    { "varint",     DCassandraType::varint }
 };
 
 // cassandra_type_prefixes
 //   constant: the keywords cassandra_type_from_name matches at the start of a
 // name, once no whole name has matched.
-inline constexpr cassandra_type_name cassandra_type_prefixes[] =
+inline constexpr DCassandraTypeName cassandra_type_prefixes[] =
 {
-    { "list",       cassandra_type::list },
-    { "set",        cassandra_type::set },
-    { "map",        cassandra_type::map },
-    { "tuple",      cassandra_type::tuple },
-    { "frozen",     cassandra_type::frozen },
-    { "vector",     cassandra_type::vector }
+    { "list",       DCassandraType::list },
+    { "set",        DCassandraType::set },
+    { "map",        DCassandraType::map },
+    { "tuple",      DCassandraType::tuple },
+    { "frozen",     DCassandraType::frozen },
+    { "vector",     DCassandraType::vector }
 };
 
 // cassandra_type_from_name
 //   function: maps the CQL type name ("ascii", "bigint", ...) to
-// cassandra_type. Collection types are recognised by their outer
+// DCassandraType. Collection types are recognised by their outer
 // keyword only; the element types are not parsed here.
 inline
-cassandra_type cassandra_type_from_name(
+DCassandraType cassandra_type_from_name(
     const std::string& _name
 ) noexcept
 {
-    for (const cassandra_type_name& entry : cassandra_type_names)
+    for (const DCassandraTypeName& entry : cassandra_type_names)
     {
-        if (_name == entry.name)
+        if (_name == entry.m_name)
         {
-            return entry.type;
+            return entry.m_type;
         }
     }
 
-    for (const cassandra_type_name& entry : cassandra_type_prefixes)
+    for (const DCassandraTypeName& entry : cassandra_type_prefixes)
     {
-        if (_name.rfind(entry.name, 0) == 0)
+        if (_name.rfind(entry.m_name, 0) == 0)
         {
-            return entry.type;
+            return entry.m_type;
         }
     }
 
-    return cassandra_type::unknown;
+    return DCassandraType::unknown;
 }
 
 // field_type_to_cassandra_native
 //   function: returns the closest Cassandra native CQL type name for a
-// given field_type. Used by the table layer when generating column
+// given DFieldType. Used by the table layer when generating column
 // definitions.
 inline
 const char* field_type_to_cassandra_native(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "text";
-        case field_type::boolean:        return "boolean";
-        case field_type::integer:        return "int";
-        case field_type::big_integer:    return "bigint";
-        case field_type::floating_point: return "double";
-        case field_type::decimal:        return "decimal";
-        case field_type::string:         return "text";
-        case field_type::binary:         return "blob";
-        case field_type::date:           return "date";
-        case field_type::time:           return "time";
-        case field_type::datetime:       return "timestamp";
-        case field_type::timestamp:      return "timestamp";
-        case field_type::json:           return "text";
-        case field_type::xml:            return "text";
-        case field_type::uuid:           return "uuid";
-        case field_type::array:          return "list<text>";
-        case field_type::custom:
+        case DFieldType::null:           return "text";
+        case DFieldType::boolean:        return "boolean";
+        case DFieldType::integer:        return "int";
+        case DFieldType::big_integer:    return "bigint";
+        case DFieldType::floating_point: return "double";
+        case DFieldType::decimal:        return "decimal";
+        case DFieldType::string:         return "text";
+        case DFieldType::binary:         return "blob";
+        case DFieldType::date:           return "date";
+        case DFieldType::time:           return "time";
+        case DFieldType::datetime:       return "timestamp";
+        case DFieldType::timestamp:      return "timestamp";
+        case DFieldType::json:           return "text";
+        case DFieldType::xml:            return "text";
+        case DFieldType::uuid:           return "uuid";
+        case DFieldType::array:          return "list<text>";
+        case DFieldType::custom:
         default:                         return "text";
     }
 }
@@ -674,9 +680,9 @@ struct cassandra_feature_support
 // 4.  CASSANDRA VERSION INFORMATION
 //==============================================================================
 
-// cassandra_version_info
+// DCassandraVersionInfo
 //   struct: compile-time version decomposition.
-struct cassandra_version_info
+struct DCassandraVersionInfo
 {
 #if D_ENV_CASSANDRA_DETECTED
     static constexpr bool          detected = true;
@@ -708,14 +714,17 @@ struct cassandra_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using cassandra_version_info = DCassandraVersionInfo;
+
 
 //==============================================================================
 // 5.  CASSANDRA MODE / CONSISTENCY ENUMERATIONS
 //==============================================================================
 
-// cassandra_consistency_level
+// DCassandraConsistencyLevel
 //   enumeration: CQL request consistency levels.
-enum class cassandra_consistency_level : re_std::uint8_t
+enum class DCassandraConsistencyLevel : re_std::uint8_t
 {
     any           = 0x00,
     one           = 0x01,
@@ -730,19 +739,25 @@ enum class cassandra_consistency_level : re_std::uint8_t
     local_one     = 0x0A
 };
 
-// cassandra_batch_type
+// old name, until 0.9.0-rc.1
+using cassandra_consistency_level = DCassandraConsistencyLevel;
+
+// DCassandraBatchType
 //   enumeration: CQL batch dispatch type.
-enum class cassandra_batch_type : re_std::uint8_t
+enum class DCassandraBatchType : re_std::uint8_t
 {
     logged   = 0,       // atomic group
     unlogged = 1,       // best-effort group
     counter  = 2        // counter-only batch
 };
 
-// cassandra_protocol_version
+// old name, until 0.9.0-rc.1
+using cassandra_batch_type = DCassandraBatchType;
+
+// DCassandraProtocolVersion
 //   enumeration: native protocol version negotiated with the
 // coordinator. Values: cassandra_codes.hpp, 1.
-enum class cassandra_protocol_version : re_std::uint8_t
+enum class DCassandraProtocolVersion : re_std::uint8_t
 {
     auto_negotiate = D_CASSANDRA_PROTOCOL_VERSION_AUTO_NEGOTIATE_V,
     v3             = D_CASSANDRA_PROTOCOL_VERSION_V3_V,
@@ -750,186 +765,195 @@ enum class cassandra_protocol_version : re_std::uint8_t
     v5             = D_CASSANDRA_PROTOCOL_VERSION_V5_V
 };
 
-// cassandra_compression
+// old name, until 0.9.0-rc.1
+using cassandra_protocol_version = DCassandraProtocolVersion;
+
+// DCassandraCompression
 //   enumeration: wire-level compression algorithm.
-enum class cassandra_compression : re_std::uint8_t
+enum class DCassandraCompression : re_std::uint8_t
 {
     none   = 0,
     lz4    = 1,
     snappy = 2
 };
 
+// old name, until 0.9.0-rc.1
+using cassandra_compression = DCassandraCompression;
+
 
 //==============================================================================
 // 6.  CASSANDRA CONNECTION CONFIGURATION
 //==============================================================================
 
-// cassandra_connect_config
+// DCassandraConnectConfig
 //   struct: Cassandra-specific connection configuration extending the
-// generic connection_config with contact points, local data centre,
+// generic DConnectionConfig with contact points, local data centre,
 // default consistency, authentication, protocol version, compression,
 // SSL/TLS, token-aware routing, and speculative execution.
-struct cassandra_connect_config
+struct DCassandraConnectConfig
 {
-    connection_config             base;
+    DConnectionConfig             m_base;
 
     // contact points — seed nodes the driver bootstraps against.
-    std::vector<std::string>      contact_points;
+    std::vector<std::string>      m_contact_points;
 
     // local data centre (for DC-aware load balancing).
-    std::string                   local_dc;
+    std::string                   m_local_dc;
 
     // default keyspace to USE on session start.
-    std::string                   default_keyspace;
+    std::string                   m_default_keyspace;
 
     // default request consistency.
-    cassandra_consistency_level   default_consistency;
+    DCassandraConsistencyLevel   m_default_consistency;
 
     // default serial consistency for LWT.
-    cassandra_consistency_level   default_serial_consistency;
+    DCassandraConsistencyLevel   m_default_serial_consistency;
 
     // native protocol version preference.
-    cassandra_protocol_version    protocol_version;
+    DCassandraProtocolVersion    m_protocol_version;
 
     // wire compression.
-    cassandra_compression         compression;
+    DCassandraCompression         m_compression;
 
     // SSL/TLS — when enabled the driver verifies the peer using
-    // base.ssl_ca / base.ssl_cert / base.ssl_key.
-    bool                          enable_tls;
+    // base.m_ssl_ca / base.m_ssl_cert / base.m_ssl_key.
+    bool                          m_enable_tls;
 
     // load balancing
-    bool                          enable_token_aware_routing;
-    bool                          enable_latency_aware_routing;
+    bool                          m_enable_token_aware_routing;
+    bool                          m_enable_latency_aware_routing;
 
     // speculative execution (issues an extra request when the first is
     // slow).
-    bool                          enable_speculative_execution;
-    int                           speculative_max_executions;
-    std::chrono::milliseconds     speculative_delay;
+    bool                          m_enable_speculative_execution;
+    int                           m_speculative_max_executions;
+    std::chrono::milliseconds     m_speculative_delay;
 
     // request paging default page size.
-    int                           default_page_size;
+    int                           m_default_page_size;
 
     // request timeout (separate from connect_timeout in base).
-    std::chrono::milliseconds     request_timeout;
+    std::chrono::milliseconds     m_request_timeout;
 
     // connection pool tuning
-    int                           core_connections_per_host;
-    int                           max_connections_per_host;
+    int                           m_core_connections_per_host;
+    int                           m_max_connections_per_host;
 
-    cassandra_connect_config()
-        : default_consistency(cassandra_consistency_level::local_quorum)
-        , default_serial_consistency(
-              cassandra_consistency_level::local_serial)
-        , protocol_version(cassandra_protocol_version::auto_negotiate)
-        , compression(cassandra_compression::lz4)
-        , enable_tls(false)
-        , enable_token_aware_routing(true)
-        , enable_latency_aware_routing(false)
-        , enable_speculative_execution(false)
-        , speculative_max_executions(2)
-        , speculative_delay(std::chrono::milliseconds(500))
-        , default_page_size(5000)
-        , request_timeout(std::chrono::milliseconds(12000))
-        , core_connections_per_host(1)
-        , max_connections_per_host(2)
+    DCassandraConnectConfig()
+        : m_default_consistency(DCassandraConsistencyLevel::local_quorum)
+        , m_default_serial_consistency(
+              DCassandraConsistencyLevel::local_serial)
+        , m_protocol_version(DCassandraProtocolVersion::auto_negotiate)
+        , m_compression(DCassandraCompression::lz4)
+        , m_enable_tls(false)
+        , m_enable_token_aware_routing(true)
+        , m_enable_latency_aware_routing(false)
+        , m_enable_speculative_execution(false)
+        , m_speculative_max_executions(2)
+        , m_speculative_delay(std::chrono::milliseconds(500))
+        , m_default_page_size(5000)
+        , m_request_timeout(std::chrono::milliseconds(12000))
+        , m_core_connections_per_host(1)
+        , m_max_connections_per_host(2)
     {
-        base.host = "localhost";
-        base.port = 9042;
+        m_base.m_host = "localhost";
+        m_base.m_port = 9042;
     }
 
-    explicit cassandra_connect_config(const connection_config& _base)
-        : base(_base)
-        , default_consistency(cassandra_consistency_level::local_quorum)
-        , default_serial_consistency(
-              cassandra_consistency_level::local_serial)
-        , protocol_version(cassandra_protocol_version::auto_negotiate)
-        , compression(cassandra_compression::lz4)
-        , enable_tls(false)
-        , enable_token_aware_routing(true)
-        , enable_latency_aware_routing(false)
-        , enable_speculative_execution(false)
-        , speculative_max_executions(2)
-        , speculative_delay(std::chrono::milliseconds(500))
-        , default_page_size(5000)
-        , request_timeout(std::chrono::milliseconds(12000))
-        , core_connections_per_host(1)
-        , max_connections_per_host(2)
+    explicit DCassandraConnectConfig(const DConnectionConfig& _base)
+        : m_base(_base)
+        , m_default_consistency(DCassandraConsistencyLevel::local_quorum)
+        , m_default_serial_consistency(
+              DCassandraConsistencyLevel::local_serial)
+        , m_protocol_version(DCassandraProtocolVersion::auto_negotiate)
+        , m_compression(DCassandraCompression::lz4)
+        , m_enable_tls(false)
+        , m_enable_token_aware_routing(true)
+        , m_enable_latency_aware_routing(false)
+        , m_enable_speculative_execution(false)
+        , m_speculative_max_executions(2)
+        , m_speculative_delay(std::chrono::milliseconds(500))
+        , m_default_page_size(5000)
+        , m_request_timeout(std::chrono::milliseconds(12000))
+        , m_core_connections_per_host(1)
+        , m_max_connections_per_host(2)
     {
-        if (base.port == 0)
+        if (m_base.m_port == 0)
         {
-            base.port = 9042;
+            m_base.m_port = 9042;
         }
     }
 };
+
+// old name, until 0.9.0-rc.1
+using cassandra_connect_config = DCassandraConnectConfig;
 
 
 //==============================================================================
 // 7.  CASSANDRA CONNECTION
 //==============================================================================
 
-// cassandra_connection
+// DCassandraConnection
 //   class: concrete Cassandra connection implementation via the DataStax
 // C driver (or equivalent). This is the CRTP leaf class; _impl methods
 // are defined in cassandra.cpp which includes <cassandra.h>.
 //
 // Usage:
-//   cassandra_connection conn;
-//   conn.connect(cassandra_connect_config{...});
+//   DCassandraConnection conn;
+//   conn.connect(DCassandraConnectConfig{...});
 //   conn.use_keyspace("app");
 //   row r = { {"id", value{re_std::int64_t{1}}},
 //             {"name", value{std::string{"teer"}}} };
 //   conn.insert_row("app", "users", r);
 //   auto rows = conn.select_rows("SELECT * FROM users WHERE id=1");
-class cassandra_connection
-    : public database_connection<cassandra_connection,
-                                 database_type::cassandra>
+class DCassandraConnection
+    : public DDatabaseConnection<DCassandraConnection,
+                                 DDatabaseType::cassandra>
 {
 public:
-    using base_type       = database_connection<
-        cassandra_connection, database_type::cassandra>;
+    using base_type       = DDatabaseConnection<
+        DCassandraConnection, DDatabaseType::cassandra>;
     using type_support    = cassandra_type_support;
     using feature_support = cassandra_feature_support;
-    using version_info    = cassandra_version_info;
+    using version_info    = DCassandraVersionInfo;
 
     // paged_result
     //   type: one page of rows plus an opaque paging state cursor
     // (empty optional indicates the final page).
-    using paged_result    = std::pair<result_rows,
+    using paged_result    = std::pair<DResultRows,
                                       std::optional<std::string>>;
 
-    cassandra_connection()
+    DCassandraConnection()
         : base_type()
     {}
 
-    explicit cassandra_connection(const connection_config& _config)
+    explicit DCassandraConnection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit cassandra_connection(
-            const cassandra_connect_config& _config
+    explicit DCassandraConnection(
+            const DCassandraConnectConfig& _config
         )
-        : base_type(_config.base),
+        : base_type(_config.m_base),
           m_cassandra_config(_config)
     {}
 
-    ~cassandra_connection() = default;
+    ~DCassandraConnection() = default;
 
     // disable copying
-    cassandra_connection(
-        const cassandra_connection&
+    DCassandraConnection(
+        const DCassandraConnection&
     ) = delete;
-    cassandra_connection& operator=(
-        const cassandra_connection&
+    DCassandraConnection& operator=(
+        const DCassandraConnection&
     ) = delete;
 
     // enable moving
-    cassandra_connection(
-        cassandra_connection&&
+    DCassandraConnection(
+        DCassandraConnection&&
     ) noexcept = default;
-    cassandra_connection& operator=(
-        cassandra_connection&&
+    DCassandraConnection& operator=(
+        DCassandraConnection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -939,7 +963,7 @@ public:
     // execute_cql
     //   function: executes a single CQL statement (DDL or DML) and
     // returns the result rows (empty for statements that produce none).
-    D_NODISCARD DResult<result_rows> execute_cql(
+    D_NODISCARD DResult<DResultRows> execute_cql(
         const std::string& _cql
     )
     {
@@ -967,9 +991,9 @@ public:
     // execute_prepared
     //   function: executes a previously prepared statement with named
     // bind parameters.
-    D_NODISCARD DResult<result_rows> execute_prepared(
+    D_NODISCARD DResult<DResultRows> execute_prepared(
         const std::string&   _query_id,
-        const parameter_map& _params
+        const DParameterMap& _params
     )
     {
         return this->run_guarded(
@@ -1025,7 +1049,7 @@ public:
 
     // batch_start
     //   function: begins a batch of the given type. _type is one of
-    // cassandra_batch_type values cast to int.
+    // DCassandraBatchType values cast to int.
     D_NODISCARD DResult<void> batch_start(
         int _type
     )
@@ -1052,7 +1076,7 @@ public:
 
     // batch_execute
     //   function: dispatches the pending batch.
-    D_NODISCARD DResult<result_rows> batch_execute()
+    D_NODISCARD DResult<DResultRows> batch_execute()
     {
         return this->run_guarded(
             [this]()
@@ -1214,9 +1238,9 @@ public:
     // insert_row
     //   function: builds and executes an INSERT INTO from a row map.
     D_NODISCARD DResult<bool> insert_row(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _row
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _row
     )
     {
         return this->run_guarded(
@@ -1228,7 +1252,7 @@ public:
 
     // select_rows
     //   function: executes a SELECT and returns the result rows.
-    D_NODISCARD DResult<result_rows> select_rows(
+    D_NODISCARD DResult<DResultRows> select_rows(
         const std::string& _cql
     ) const
     {
@@ -1244,10 +1268,10 @@ public:
     // primary key columns; _updates carries the non-key columns to
     // mutate.
     D_NODISCARD DResult<bool> update_row(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const row&         _updates
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const DRow&         _updates
     )
     {
         return this->run_guarded(
@@ -1263,9 +1287,9 @@ public:
     // delete_row
     //   function: builds and executes a DELETE.
     D_NODISCARD DResult<bool> delete_row(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key
     )
     {
         return this->run_guarded(
@@ -1278,9 +1302,9 @@ public:
     // has_row
     //   function: returns true if a row matching the given key exists.
     D_NODISCARD DResult<bool> has_row(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key
     ) const
     {
         return this->ask_guarded(
@@ -1298,9 +1322,9 @@ public:
     //   function: INSERT ... IF NOT EXISTS. Returns false when an
     // existing row blocks the insert.
     D_NODISCARD DResult<bool> insert_if_not_exists(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _row
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _row
     )
     {
         return this->run_guarded(
@@ -1316,11 +1340,11 @@ public:
     //   function: UPDATE ... IF <condition>. Returns false when the
     // condition fails.
     D_NODISCARD DResult<bool> update_if(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const row&         _updates,
-        const std::string& _condition
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const DRow&         _updates,
+        const std::string&  _condition
     )
     {
         return this->run_guarded(
@@ -1338,10 +1362,10 @@ public:
     //   function: DELETE ... IF <condition>. Returns false when the
     // condition fails.
     D_NODISCARD DResult<bool> delete_if(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const std::string& _condition
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const std::string&  _condition
     )
     {
         return this->run_guarded(
@@ -1483,7 +1507,7 @@ public:
 
     // set_consistency
     //   function: sets the request consistency level for subsequent
-    // statements. _level is one of cassandra_consistency_level values
+    // statements. _level is one of DCassandraConsistencyLevel values
     // cast to int.
     D_NODISCARD DResult<void> set_consistency(
         int _level
@@ -1549,14 +1573,14 @@ public:
 
     // local_node
     //   function: returns the coordinator node row from system.local.
-    row local_node() const
+    DRow local_node() const
     {
         return self().local_node_impl();
     }
 
     // peers
     //   function: returns the peer rows from system.peers.
-    result_rows peers() const
+    DResultRows peers() const
     {
         return self().peers_impl();
     }
@@ -1736,15 +1760,15 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_type(
-        cassandra_type _type
+    DFieldType map_type(
+        DCassandraType _type
     ) noexcept
     {
         return cassandra_type_to_field_type(_type);
     }
 
     static
-    cassandra_type type_from_name(
+    DCassandraType type_from_name(
         const std::string& _name
     ) noexcept
     {
@@ -1753,7 +1777,7 @@ public:
 
     static
     const char* native_type_name(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_cassandra_native(_type);
@@ -1765,7 +1789,7 @@ public:
 
     // get_cassandra_config
     //   function: returns the Cassandra-specific configuration.
-    const cassandra_connect_config& get_cassandra_config() const noexcept
+    const DCassandraConnectConfig& get_cassandra_config() const noexcept
     {
         return m_cassandra_config;
     }
@@ -1774,11 +1798,11 @@ public:
     //   function: replaces the Cassandra-specific configuration. Must
     // be called before connect().
     void set_cassandra_config(
-        const cassandra_connect_config& _config
+        const DCassandraConnectConfig& _config
     )
     {
         m_cassandra_config = _config;
-        this->m_config     = _config.base;
+        this->m_config     = _config.m_base;
     }
 
     // -----------------------------------------------------------------
@@ -1794,15 +1818,15 @@ public:
     int get_last_error_code_impl() const;
 
     // CQL execution
-    DResult<result_rows> execute_cql_impl(
+    DResult<DResultRows> execute_cql_impl(
         const std::string& _cql
     );
     DResult<std::string> prepare_cql_impl(
         const std::string& _cql
     );
-    DResult<result_rows> execute_prepared_impl(
+    DResult<DResultRows> execute_prepared_impl(
         const std::string&   _query_id,
-        const parameter_map& _params
+        const DParameterMap& _params
     );
 
     // async
@@ -1820,7 +1844,7 @@ public:
     DResult<void> batch_add_impl(
         const std::string& _cql
     );
-    DResult<result_rows> batch_execute_impl();
+    DResult<DResultRows> batch_execute_impl();
     DResult<void> batch_discard_impl();
 
     // keyspace
@@ -1861,48 +1885,48 @@ public:
 
     // CRUD
     DResult<bool> insert_row_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _row
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _row
     );
-    DResult<result_rows> select_rows_impl(
+    DResult<DResultRows> select_rows_impl(
         const std::string& _cql
     ) const;
     DResult<bool> update_row_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const row&         _updates
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const DRow&         _updates
     );
     DResult<bool> delete_row_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key
     );
     DResult<bool> has_row_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key
     ) const;
 
     // LWT
     DResult<bool> insert_if_not_exists_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _row
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _row
     );
     DResult<bool> update_if_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const row&         _updates,
-        const std::string& _condition
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const DRow&         _updates,
+        const std::string&  _condition
     );
     DResult<bool> delete_if_impl(
-        const std::string& _keyspace,
-        const std::string& _table,
-        const row&         _key,
-        const std::string& _condition
+        const std::string&  _keyspace,
+        const std::string&  _table,
+        const DRow&         _key,
+        const std::string&  _condition
     );
 
     // UDT
@@ -1957,8 +1981,8 @@ public:
     // topology
     std::string cluster_name_impl() const;
     std::string partitioner_impl() const;
-    row local_node_impl() const;
-    result_rows peers_impl() const;
+    DRow local_node_impl() const;
+    DResultRows peers_impl() const;
 
     // UDF / UDA
     DResult<bool> create_function_impl(
@@ -2006,7 +2030,7 @@ public:
     // query_virtual_table
     //   function: queries a virtual table from system_views /
     // system_virtual_schema. Available since Cassandra 4.0.
-    D_NODISCARD DResult<result_rows> query_virtual_table(
+    D_NODISCARD DResult<DResultRows> query_virtual_table(
         const std::string& _virtual_keyspace,
         const std::string& _virtual_table
     ) const;
@@ -2017,7 +2041,7 @@ public:
     //   function: vector approximate-nearest-neighbour search via the
     // ORDER BY <vector_col> ANN OF ... clause. Available since
     // Cassandra 5.0.
-    D_NODISCARD DResult<result_rows> ann_search(
+    D_NODISCARD DResult<DResultRows> ann_search(
         const std::string&        _keyspace,
         const std::string&        _table,
         const std::string&        _column,
@@ -2038,29 +2062,35 @@ public:
 #endif  // D_ENV_CASSANDRA_DETECTED
 
 private:
-    cassandra_connect_config m_cassandra_config;
+    DCassandraConnectConfig m_cassandra_config;
 
-    cassandra_connection& self()
+    DCassandraConnection& self()
     {
         return *this;
     }
 
-    const cassandra_connection& self() const
+    const DCassandraConnection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using cassandra_connection = DCassandraConnection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// cassandra_result_set_impl
+// DCassandraResultSetImpl
 //   struct: forward declaration of the Cassandra result set
 // implementation (wraps CassResult / CassIterator from the DataStax
 // driver).
-struct cassandra_result_set_impl;
+struct DCassandraResultSetImpl;
+
+// old name, until 0.9.0-rc.1
+using cassandra_result_set_impl = DCassandraResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -2100,7 +2130,7 @@ template<typename Type>
 using cassandra_execute_prepared_t =
     decltype(std::declval<Type&>().execute_prepared(
         std::declval<const std::string&>(),
-        std::declval<const parameter_map&>()));
+        std::declval<const DParameterMap&>()));
 
 // cassandra_ping_t
 //   detector: ping() const method.
@@ -2252,7 +2282,7 @@ template<typename Type>
 using cassandra_insert_row_t = decltype(std::declval<Type&>().insert_row(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>(),
-                                   std::declval<const row&>()));
+                                   std::declval<const DRow&>()));
 
 // cassandra_select_rows_t
 //   detector: select_rows(cql) const method.
@@ -2269,8 +2299,8 @@ template<typename Type>
 using cassandra_update_row_t = decltype(std::declval<Type&>().update_row(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>(),
-                                   std::declval<const row&>(),
-                                   std::declval<const row&>()));
+                                   std::declval<const DRow&>(),
+                                   std::declval<const DRow&>()));
 
 // cassandra_delete_row_t
 //   detector: delete_row(keyspace, table, key) method.
@@ -2279,7 +2309,7 @@ template<typename Type>
 using cassandra_delete_row_t = decltype(std::declval<Type&>().delete_row(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>(),
-                                   std::declval<const row&>()));
+                                   std::declval<const DRow&>()));
 
 // cassandra_has_row_t
 //   detector: has_row(keyspace, table, key) const method.
@@ -2288,7 +2318,7 @@ template<typename Type>
 using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
                                 std::declval<const std::string&>(),
                                 std::declval<const std::string&>(),
-                                std::declval<const row&>()));
+                                std::declval<const DRow&>()));
 
 // -------------------------------------------------------------------------
 // G.  lightweight transactions (LWT / Paxos)
@@ -2302,7 +2332,7 @@ using cassandra_insert_if_not_exists_t =
     decltype(std::declval<Type&>().insert_if_not_exists(
         std::declval<const std::string&>(),
         std::declval<const std::string&>(),
-        std::declval<const row&>()));
+        std::declval<const DRow&>()));
 
 // cassandra_update_if_t
 //   detector: update_if(keyspace, table, key, updates, condition) method.
@@ -2311,8 +2341,8 @@ template<typename Type>
 using cassandra_update_if_t = decltype(std::declval<Type&>().update_if(
                                   std::declval<const std::string&>(),
                                   std::declval<const std::string&>(),
-                                  std::declval<const row&>(),
-                                  std::declval<const row&>(),
+                                  std::declval<const DRow&>(),
+                                  std::declval<const DRow&>(),
                                   std::declval<const std::string&>()));
 
 // cassandra_delete_if_t
@@ -2322,7 +2352,7 @@ template<typename Type>
 using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
                                   std::declval<const std::string&>(),
                                   std::declval<const std::string&>(),
-                                  std::declval<const row&>(),
+                                  std::declval<const DRow&>(),
                                   std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
@@ -3262,7 +3292,7 @@ using enable_if_has_cassandra_materialized_views =
 // Cassandra_connection
 //   concept: constrains types implementing the Cassandra connection
 // interface. Suffixed with `_c` to avoid clashing with the
-// `cassandra_connection` class type.
+// `DCassandraConnection` class type.
 template<typename Type>
 concept Cassandra_connection =
     is_cassandra_connection<clean_t<Type>>::value;

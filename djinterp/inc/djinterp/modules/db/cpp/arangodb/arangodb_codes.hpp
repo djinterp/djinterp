@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                               arangodb_codes.hpp
 *
-* The values of arangodb.hpp's enums, as #defines: vpack_type. Each value is
+* The values of arangodb.hpp's enums, as #defines: DVpackType. Each value is
 * defined and commented here and nowhere else: arangodb.hpp's enums take their
 * values from these names. This file includes nothing and defines nothing but
 * these names, each ending in _V, so a program can take every value without the
@@ -26,13 +26,13 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  vpack_type
+1.  DVpackType
     ----------
     1.  D_VPACK_TYPE_NONE_V
     2.  D_VPACK_TYPE_NULL_V
@@ -60,9 +60,9 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  vpack_type
+// 1.  DVpackType
 //==============================================================================
-// vpack_type's values (arangodb.hpp). VelocyPack's head bytes, as its
+// DVpackType's values (arangodb.hpp). VelocyPack's head bytes, as its
 // specification numbers them. Where a type's head bytes run over a range, the
 // value is the first of it.
 

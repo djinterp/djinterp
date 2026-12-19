@@ -15,7 +15,7 @@
 *   - DynamoDB-specific connection configuration (AWS region, endpoint
 *     override, credential profile, DAX cluster endpoint, default read
 *     consistency, retry policy, capacity mode)
-*   - the concrete dynamodb_connection CRTP leaf class with item
+*   - the concrete DDynamodbConnection CRTP leaf class with item
 *     operations, batch operations, query/scan, transactions, PartiQL,
 *     conditional writes, table management, secondary indexes, Streams,
 *     TTL management, backup / PITR, diagnostics, global tables, and
@@ -33,15 +33,15 @@
 * SQL connection idiom.
 *
 *   LAYER DIAGRAM:
-*     dynamodb_connection (this file)
-*       -> database_connection<dynamodb_connection, database_type::dynamodb>
-*         -> connection_template<dynamodb_connection,
-*                                database_type::dynamodb>
-*           -> connection<dynamodb_connection>
+*     DDynamodbConnection (this file)
+*       -> DDatabaseConnection<DDynamodbConnection, DDatabaseType::dynamodb>
+*         -> DConnectionTemplate<DDynamodbConnection,
+*                                DDatabaseType::dynamodb>
+*           -> connection<DDynamodbConnection>
 *
-*   NOTE: database_type::dynamodb must be present in the database_type
+*   NOTE: DDatabaseType::dynamodb must be present in the DDatabaseType
 * enumeration in database.hpp (e.g. dynamodb = 0x0F). The corresponding
-* db_traits<database_type::dynamodb> specialization supplies the default
+* db_traits<DDatabaseType::dynamodb> specialization supplies the default
 * endpoint/port metadata.
 *
 *   PORTABILITY:
@@ -59,17 +59,17 @@
 * ----------
 *     #include "djinterp/modules/db/cpp/dynamodb/dynamodb.hpp"
 *     using namespace djinterp::db;
-*     field_type t = dynamodb::dynamodb_attribute_type_to_field_type(
-*         dynamodb::dynamodb_attribute_type::number);
+*     DFieldType t = dynamodb::dynamodb_attribute_type_to_field_type(
+*         dynamodb::DDynamodbAttributeType::number);
 *     static_assert(!dynamodb::is_dynamodb_connection<int>::value, "");
 *
-*   A preview: dynamodb_connection and its configuration are declared, and no
+*   A preview: DDynamodbConnection and its configuration are declared, and no
 * source defines the connection's operations yet, so a program uses the type
 * mapping, the traits and the C++20 concepts.
 *
 * OPTIONS
 * -------
-*   dynamodb_connect_config, which a connection will take: the region, an
+*   DDynamodbConnectConfig, which a connection will take: the region, an
 * endpoint override, a DAX endpoint, the profile and session token, the read
 * consistency, the capacity mode, retries, the request timeout and tags.
 *
@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DYNAMODB_HPP
@@ -105,9 +105,9 @@
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/dynamodb/env_dynamodb.h"      // D_ENV_DYNAMODB_*
-#include "../database_connection.hpp"             // database_connection,
-                                                  // connection_config,
-                                                  // database_type
+#include "../database_connection.hpp"             // DDatabaseConnection,
+                                                  // DConnectionConfig,
+                                                  // DDatabaseType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                           // uint32_t, uint8_t
@@ -127,9 +127,9 @@ namespace dynamodb {
 // descriptors. The concrete connection's marshalling code in dynamodb.cpp
 // translates between this enum and the AWS SDK's AttributeValue type.
 
-// dynamodb_attribute_type
+// DDynamodbAttributeType
 //   enumeration: DynamoDB attribute value descriptors.
-enum class dynamodb_attribute_type : re_std::uint16_t
+enum class DDynamodbAttributeType : re_std::uint16_t
 {
     // -----------------------------------------------------------------
     // none / missing
@@ -164,6 +164,9 @@ enum class dynamodb_attribute_type : re_std::uint16_t
     unknown     = 0xFF
 };
 
+// old name, until 0.9.0-rc.1
+using dynamodb_attribute_type = DDynamodbAttributeType;
+
 
 //==============================================================================
 // 2.  ATTRIBUTE-TYPE-TO-FIELD_TYPE MAPPING
@@ -171,139 +174,139 @@ enum class dynamodb_attribute_type : re_std::uint16_t
 
 // dynamodb_attribute_type_to_field_type
 //   function: maps a DynamoDB attribute type to the generic djinterp
-// field_type. Aggregate types (map, list, sets) have no single field-
-// level mapping and resolve to field_type::custom.
+// DFieldType. Aggregate types (map, list, sets) have no single field-
+// level mapping and resolve to DFieldType::custom.
 inline
-field_type dynamodb_attribute_type_to_field_type(
-    dynamodb_attribute_type _type
+DFieldType dynamodb_attribute_type_to_field_type(
+    DDynamodbAttributeType _type
 ) noexcept
 {
     switch (_type)
     {
-        case dynamodb_attribute_type::none:
-        case dynamodb_attribute_type::null_value:
-            return field_type::null;
+        case DDynamodbAttributeType::none:
+        case DDynamodbAttributeType::null_value:
+            return DFieldType::null;
 
-        case dynamodb_attribute_type::string:
-            return field_type::string;
+        case DDynamodbAttributeType::string:
+            return DFieldType::string;
 
-        case dynamodb_attribute_type::number:
+        case DDynamodbAttributeType::number:
             // DynamoDB numbers carry up to 38 digits of precision and
             // are transmitted as strings; expose as decimal so callers
             // do not silently lose precision to a binary double.
-            return field_type::decimal;
+            return DFieldType::decimal;
 
-        case dynamodb_attribute_type::binary:
-        case dynamodb_attribute_type::binary_set:
-            return field_type::binary;
+        case DDynamodbAttributeType::binary:
+        case DDynamodbAttributeType::binary_set:
+            return DFieldType::binary;
 
-        case dynamodb_attribute_type::boolean:
-            return field_type::boolean;
+        case DDynamodbAttributeType::boolean:
+            return DFieldType::boolean;
 
-        case dynamodb_attribute_type::map:
+        case DDynamodbAttributeType::map:
             // maps are JSON-like documents.
-            return field_type::json;
+            return DFieldType::json;
 
-        case dynamodb_attribute_type::list:
-        case dynamodb_attribute_type::string_set:
-        case dynamodb_attribute_type::number_set:
-            return field_type::array;
+        case DDynamodbAttributeType::list:
+        case DDynamodbAttributeType::string_set:
+        case DDynamodbAttributeType::number_set:
+            return DFieldType::array;
 
-        case dynamodb_attribute_type::unknown:
+        case DDynamodbAttributeType::unknown:
         default:
-            return field_type::custom;
+            return DFieldType::custom;
     }
 }
 
 // dynamodb_attribute_type_from_descriptor
 //   function: maps the wire descriptor ("S", "N", "B", "BOOL",
-// "NULL", "M", "L", "SS", "NS", "BS") to dynamodb_attribute_type.
+// "NULL", "M", "L", "SS", "NS", "BS") to DDynamodbAttributeType.
 inline
-dynamodb_attribute_type dynamodb_attribute_type_from_descriptor(
+DDynamodbAttributeType dynamodb_attribute_type_from_descriptor(
     const std::string& _descriptor
 ) noexcept
 {
     if (_descriptor == "S")
     {
-        return dynamodb_attribute_type::string;
+        return DDynamodbAttributeType::string;
     }
 
     if (_descriptor == "N")
     {
-        return dynamodb_attribute_type::number;
+        return DDynamodbAttributeType::number;
     }
 
     if (_descriptor == "B")
     {
-        return dynamodb_attribute_type::binary;
+        return DDynamodbAttributeType::binary;
     }
 
     if (_descriptor == "BOOL")
     {
-        return dynamodb_attribute_type::boolean;
+        return DDynamodbAttributeType::boolean;
     }
 
     if (_descriptor == "NULL")
     {
-        return dynamodb_attribute_type::null_value;
+        return DDynamodbAttributeType::null_value;
     }
 
     if (_descriptor == "M")
     {
-        return dynamodb_attribute_type::map;
+        return DDynamodbAttributeType::map;
     }
 
     if (_descriptor == "L")
     {
-        return dynamodb_attribute_type::list;
+        return DDynamodbAttributeType::list;
     }
 
     if (_descriptor == "SS")
     {
-        return dynamodb_attribute_type::string_set;
+        return DDynamodbAttributeType::string_set;
     }
 
     if (_descriptor == "NS")
     {
-        return dynamodb_attribute_type::number_set;
+        return DDynamodbAttributeType::number_set;
     }
 
     if (_descriptor == "BS")
     {
-        return dynamodb_attribute_type::binary_set;
+        return DDynamodbAttributeType::binary_set;
     }
 
-    return dynamodb_attribute_type::unknown;
+    return DDynamodbAttributeType::unknown;
 }
 
 // field_type_to_dynamodb_descriptor
 //   function: returns the closest DynamoDB attribute descriptor for a
-// given field_type. Used by the table layer when laying out item
+// given DFieldType. Used by the table layer when laying out item
 // attributes.
 inline
 const char* field_type_to_dynamodb_descriptor(
-    field_type _type
+    DFieldType _type
 ) noexcept
 {
     switch (_type)
     {
-        case field_type::null:           return "NULL";
-        case field_type::boolean:        return "BOOL";
-        case field_type::integer:        return "N";
-        case field_type::big_integer:    return "N";
-        case field_type::floating_point: return "N";
-        case field_type::decimal:        return "N";
-        case field_type::string:         return "S";
-        case field_type::binary:         return "B";
-        case field_type::date:           return "S";
-        case field_type::time:           return "S";
-        case field_type::datetime:       return "S";
-        case field_type::timestamp:      return "N";
-        case field_type::json:           return "M";
-        case field_type::xml:            return "S";
-        case field_type::uuid:           return "S";
-        case field_type::array:          return "L";
-        case field_type::custom:
+        case DFieldType::null:           return "NULL";
+        case DFieldType::boolean:        return "BOOL";
+        case DFieldType::integer:        return "N";
+        case DFieldType::big_integer:    return "N";
+        case DFieldType::floating_point: return "N";
+        case DFieldType::decimal:        return "N";
+        case DFieldType::string:         return "S";
+        case DFieldType::binary:         return "B";
+        case DFieldType::date:           return "S";
+        case DFieldType::time:           return "S";
+        case DFieldType::datetime:       return "S";
+        case DFieldType::timestamp:      return "N";
+        case DFieldType::json:           return "M";
+        case DFieldType::xml:            return "S";
+        case DFieldType::uuid:           return "S";
+        case DFieldType::array:          return "L";
+        case DFieldType::custom:
         default:                         return "S";
     }
 }
@@ -508,9 +511,9 @@ struct dynamodb_feature_support
 // "2012-08-10") and the AWS SDK build in use. This struct exposes that
 // metadata in the same shape as the other vendors' version_info structs.
 
-// dynamodb_version_info
+// DDynamodbVersionInfo
 //   struct: compile-time API / SDK version metadata.
-struct dynamodb_version_info
+struct DDynamodbVersionInfo
 {
 #if D_ENV_DYNAMODB_DETECTED
     static constexpr bool             detected    = true;
@@ -549,39 +552,51 @@ struct dynamodb_version_info
     }
 };
 
+// old name, until 0.9.0-rc.1
+using dynamodb_version_info = DDynamodbVersionInfo;
+
 
 //==============================================================================
 // 5.  DYNAMODB MODE / CONSISTENCY ENUMERATIONS
 //==============================================================================
 
-// dynamodb_capacity_mode
+// DDynamodbCapacityMode
 //   enumeration: table throughput billing mode.
-enum class dynamodb_capacity_mode : re_std::uint8_t
+enum class DDynamodbCapacityMode : re_std::uint8_t
 {
     provisioned = 0,    // fixed RCU / WCU
     on_demand   = 1     // pay-per-request
 };
 
-// dynamodb_read_consistency
+// old name, until 0.9.0-rc.1
+using dynamodb_capacity_mode = DDynamodbCapacityMode;
+
+// DDynamodbReadConsistency
 //   enumeration: read consistency model for reads that support it.
-enum class dynamodb_read_consistency : re_std::uint8_t
+enum class DDynamodbReadConsistency : re_std::uint8_t
 {
     eventual = 0,       // eventually consistent (default, cheaper)
     strong   = 1        // strongly consistent
 };
 
-// dynamodb_endpoint_mode
+// old name, until 0.9.0-rc.1
+using dynamodb_read_consistency = DDynamodbReadConsistency;
+
+// DDynamodbEndpointMode
 //   enumeration: which endpoint the connection targets.
-enum class dynamodb_endpoint_mode : re_std::uint8_t
+enum class DDynamodbEndpointMode : re_std::uint8_t
 {
     standard = 0,       // regional DynamoDB endpoint
     dax      = 1,       // DynamoDB Accelerator (DAX) cluster
     local    = 2        // DynamoDB Local (dev/test)
 };
 
-// dynamodb_return_values
+// old name, until 0.9.0-rc.1
+using dynamodb_endpoint_mode = DDynamodbEndpointMode;
+
+// DDynamodbReturnValues
 //   enumeration: ReturnValues option controlling what a write returns.
-enum class dynamodb_return_values : re_std::uint8_t
+enum class DDynamodbReturnValues : re_std::uint8_t
 {
     none        = 0,    // NONE
     all_old     = 1,    // ALL_OLD
@@ -590,166 +605,178 @@ enum class dynamodb_return_values : re_std::uint8_t
     updated_new = 4     // UPDATED_NEW
 };
 
+// old name, until 0.9.0-rc.1
+using dynamodb_return_values = DDynamodbReturnValues;
+
 
 //==============================================================================
 // 6.  DYNAMODB CONNECTION CONFIGURATION
 //==============================================================================
 
-// dynamodb_connect_config
+// DDynamodbConnectConfig
 //   struct: DynamoDB-specific connection configuration extending the
-// generic connection_config with AWS region, endpoint override,
+// generic DConnectionConfig with AWS region, endpoint override,
 // credential profile, DAX endpoint, retry policy, capacity mode, and
 // default read consistency.
-struct dynamodb_connect_config
+struct DDynamodbConnectConfig
 {
-    connection_config           base;
+    DConnectionConfig           m_base;
 
     // AWS region (e.g. "us-east-1"). Required for the standard endpoint.
-    std::string                 region;
+    std::string                 m_region;
 
     // optional explicit endpoint override (DynamoDB Local, VPC endpoint,
     // FIPS endpoint, etc.); when empty the SDK derives it from region.
-    std::string                 endpoint_override;
+    std::string                 m_endpoint_override;
 
     // endpoint topology
-    dynamodb_endpoint_mode      endpoint_mode;
+    DDynamodbEndpointMode      m_endpoint_mode;
 
-    // DAX cluster endpoint (used when endpoint_mode == dax).
-    std::string                 dax_endpoint;
+    // DAX cluster endpoint (used when m_endpoint_mode == dax).
+    std::string                 m_dax_endpoint;
 
-    // credentials — when use_profile is true, profile_name selects a
+    // credentials — when m_use_profile is true, m_profile_name selects a
     // named profile from the shared credentials file; otherwise the
-    // base.username / base.password fields carry the access key id and
+    // base.m_username / base.m_password fields carry the access key id and
     // secret access key respectively.
-    bool                        use_profile;
-    std::string                 profile_name;
-    std::string                 session_token;
+    bool                        m_use_profile;
+    std::string                 m_profile_name;
+    std::string                 m_session_token;
 
     // default read consistency for reads that accept it.
-    dynamodb_read_consistency   default_consistency;
+    DDynamodbReadConsistency   m_default_consistency;
 
     // default capacity mode for tables created through this connection.
-    dynamodb_capacity_mode      default_capacity_mode;
+    DDynamodbCapacityMode      m_default_capacity_mode;
 
     // retry policy
-    int                         max_retries;
-    std::chrono::milliseconds   request_timeout;
+    int                         m_max_retries;
+    std::chrono::milliseconds   m_request_timeout;
 
     // optional tagging applied to created resources.
-    std::map<std::string, std::string> default_tags;
+    std::map<std::string, std::string> m_default_tags;
 
-    dynamodb_connect_config()
-        : region("us-east-1")
-        , endpoint_mode(dynamodb_endpoint_mode::standard)
-        , use_profile(false)
-        , default_consistency(dynamodb_read_consistency::eventual)
-        , default_capacity_mode(dynamodb_capacity_mode::on_demand)
-        , max_retries(3)
-        , request_timeout(std::chrono::milliseconds(10000))
+    DDynamodbConnectConfig()
+        : m_region("us-east-1")
+        , m_endpoint_mode(DDynamodbEndpointMode::standard)
+        , m_use_profile(false)
+        , m_default_consistency(DDynamodbReadConsistency::eventual)
+        , m_default_capacity_mode(DDynamodbCapacityMode::on_demand)
+        , m_max_retries(3)
+        , m_request_timeout(std::chrono::milliseconds(10000))
     {
         // DynamoDB is reached over HTTPS; host/port in the generic
         // config are informational and overridden by region/endpoint.
-        base.host        = "dynamodb.us-east-1.amazonaws.com";
-        base.port        = 443;
-        base.enable_ssl  = true;
+        m_base.m_host        = "dynamodb.us-east-1.amazonaws.com";
+        m_base.m_port        = 443;
+        m_base.m_enable_ssl  = true;
     }
 
-    explicit dynamodb_connect_config(const connection_config& _base)
-        : base(_base)
-        , region("us-east-1")
-        , endpoint_mode(dynamodb_endpoint_mode::standard)
-        , use_profile(false)
-        , default_consistency(dynamodb_read_consistency::eventual)
-        , default_capacity_mode(dynamodb_capacity_mode::on_demand)
-        , max_retries(3)
-        , request_timeout(std::chrono::milliseconds(10000))
+    explicit DDynamodbConnectConfig(const DConnectionConfig& _base)
+        : m_base(_base)
+        , m_region("us-east-1")
+        , m_endpoint_mode(DDynamodbEndpointMode::standard)
+        , m_use_profile(false)
+        , m_default_consistency(DDynamodbReadConsistency::eventual)
+        , m_default_capacity_mode(DDynamodbCapacityMode::on_demand)
+        , m_max_retries(3)
+        , m_request_timeout(std::chrono::milliseconds(10000))
     {
-        if (base.port == 0)
+        if (m_base.m_port == 0)
         {
-            base.port = 443;
+            m_base.m_port = 443;
         }
     }
 };
+
+// old name, until 0.9.0-rc.1
+using dynamodb_connect_config = DDynamodbConnectConfig;
 
 
 //==============================================================================
 // 7.  DYNAMODB CONNECTION
 //==============================================================================
 
-// dynamodb_connection
+// DDynamodbConnection
 //   class: concrete DynamoDB connection implementation via the AWS SDK
 // for C++ (or equivalent). This is the CRTP leaf class; _impl methods
 // are defined in dynamodb.cpp which includes the AWS SDK headers.
 //
 // Usage:
-//   dynamodb_connection conn;
-//   conn.connect(dynamodb_connect_config{...});
-//   dynamodb_item item = { {"id", value{std::string{"42"}}},
+//   DDynamodbConnection conn;
+//   conn.connect(DDynamodbConnectConfig{...});
+//   DDynamodbItem item = { {"id", value{std::string{"42"}}},
 //                          {"name", value{std::string{"teer"}}} };
 //   conn.put_item("users", item);
 //   auto got = conn.get_item("users", {{"id", value{std::string{"42"}}}});
-// dynamodb_item
+// DDynamodbItem
 //   type: one DynamoDB item, its attributes by name - the row of the
 // key-value model, as the usage above builds it.
-using dynamodb_item = row;
+using DDynamodbItem = DRow;
 
-// dynamodb_key
+// old name, until 0.9.0-rc.1
+using dynamodb_item = DDynamodbItem;
+
+// DDynamodbKey
 //   type: an item's primary key - its partition key attribute and, for a
 // composite key, its sort key attribute - by name.
-using dynamodb_key = row;
+using DDynamodbKey = DRow;
 
-class dynamodb_connection
-    : public database_connection<dynamodb_connection,
-                                 database_type::dynamodb>
+// old name, until 0.9.0-rc.1
+using dynamodb_key = DDynamodbKey;
+
+class DDynamodbConnection
+    : public DDatabaseConnection<DDynamodbConnection,
+                                 DDatabaseType::dynamodb>
 {
 public:
-    using base_type       = database_connection<
-        dynamodb_connection, database_type::dynamodb>;
+    using base_type       = DDatabaseConnection<
+        DDynamodbConnection, DDatabaseType::dynamodb>;
     using type_support    = dynamodb_type_support;
     using feature_support = dynamodb_feature_support;
-    using version_info    = dynamodb_version_info;
+    using version_info    = DDynamodbVersionInfo;
 
     // item_type / key_type
     //   types: convenience aliases re-exporting the trait-layer item
     // and key representations.
-    using item_type   = dynamodb_item;
-    using key_type    = dynamodb_key;
+    using item_type   = DDynamodbItem;
+    using key_type    = DDynamodbKey;
 
     // scan_page / query_page
     //   types: a page of results plus the LastEvaluatedKey cursor for
     // continuation (empty optional indicates the final page).
-    using result_page = std::pair<std::vector<dynamodb_item>,
-                                  std::optional<dynamodb_key>>;
+    using result_page = std::pair<std::vector<DDynamodbItem>,
+                                  std::optional<DDynamodbKey>>;
 
-    dynamodb_connection()
+    DDynamodbConnection()
         : base_type()
     {}
 
-    explicit dynamodb_connection(const connection_config& _config)
+    explicit DDynamodbConnection(const DConnectionConfig& _config)
         : base_type(_config)
     {}
 
-    explicit dynamodb_connection(const dynamodb_connect_config& _config)
-        : base_type(_config.base),
+    explicit DDynamodbConnection(const DDynamodbConnectConfig& _config)
+        : base_type(_config.m_base),
           m_dynamodb_config(_config)
     {}
 
-    ~dynamodb_connection() = default;
+    ~DDynamodbConnection() = default;
 
     // disable copying
-    dynamodb_connection(
-        const dynamodb_connection&
+    DDynamodbConnection(
+        const DDynamodbConnection&
     ) = delete;
-    dynamodb_connection& operator=(
-        const dynamodb_connection&
+    DDynamodbConnection& operator=(
+        const DDynamodbConnection&
     ) = delete;
 
     // enable moving
-    dynamodb_connection(
-        dynamodb_connection&&
+    DDynamodbConnection(
+        DDynamodbConnection&&
     ) noexcept = default;
-    dynamodb_connection& operator=(
-        dynamodb_connection&&
+    DDynamodbConnection& operator=(
+        DDynamodbConnection&&
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -760,7 +787,7 @@ public:
     //   function: PutItem — writes (or replaces) a single item.
     D_NODISCARD DResult<bool> put_item(
         const std::string&   _table,
-        const dynamodb_item& _item
+        const DDynamodbItem& _item
     )
     {
         return this->run_guarded(
@@ -772,9 +799,9 @@ public:
 
     // get_item
     //   function: GetItem — reads a single item by primary key.
-    D_NODISCARD DResult<std::optional<dynamodb_item>> get_item(
+    D_NODISCARD DResult<std::optional<DDynamodbItem>> get_item(
         const std::string&  _table,
-        const dynamodb_key& _key
+        const DDynamodbKey& _key
     ) const
     {
         return this->ask_guarded(
@@ -788,8 +815,8 @@ public:
     //   function: UpdateItem — mutates attributes of an existing item.
     D_NODISCARD DResult<bool> update_item(
         const std::string&   _table,
-        const dynamodb_key&  _key,
-        const dynamodb_item& _updates
+        const DDynamodbKey&  _key,
+        const DDynamodbItem& _updates
     )
     {
         return this->run_guarded(
@@ -803,7 +830,7 @@ public:
     //   function: DeleteItem — removes a single item by primary key.
     D_NODISCARD DResult<bool> delete_item(
         const std::string&  _table,
-        const dynamodb_key& _key
+        const DDynamodbKey& _key
     )
     {
         return this->run_guarded(
@@ -819,9 +846,9 @@ public:
 
     // batch_get_item
     //   function: BatchGetItem — reads up to 100 items in one call.
-    D_NODISCARD DResult<std::vector<dynamodb_item>> batch_get_item(
+    D_NODISCARD DResult<std::vector<DDynamodbItem>> batch_get_item(
         const std::string&               _table,
-        const std::vector<dynamodb_key>& _keys
+        const std::vector<DDynamodbKey>& _keys
     ) const
     {
         return this->ask_guarded(
@@ -835,7 +862,7 @@ public:
     //   function: BatchWriteItem — writes up to 25 items in one call.
     D_NODISCARD DResult<bool> batch_write_item(
         const std::string&                _table,
-        const std::vector<dynamodb_item>& _items
+        const std::vector<DDynamodbItem>& _items
     )
     {
         return this->run_guarded(
@@ -887,7 +914,7 @@ public:
     //   function: TransactWriteItems — all-or-nothing write of up to
     // 100 items.
     D_NODISCARD DResult<bool> transact_write_items(
-        const std::vector<dynamodb_item>& _items
+        const std::vector<DDynamodbItem>& _items
     )
     {
         return this->run_guarded(
@@ -900,8 +927,8 @@ public:
     // transact_get_items
     //   function: TransactGetItems — consistent snapshot read of up to
     // 100 items.
-    D_NODISCARD DResult<std::vector<dynamodb_item>> transact_get_items(
-        const std::vector<dynamodb_key>& _keys
+    D_NODISCARD DResult<std::vector<DDynamodbItem>> transact_get_items(
+        const std::vector<DDynamodbKey>& _keys
     ) const
     {
         return this->ask_guarded(
@@ -963,7 +990,7 @@ public:
     // the condition fails (ConditionalCheckFailed).
     D_NODISCARD DResult<bool> put_item_conditional(
         const std::string&   _table,
-        const dynamodb_item& _item,
+        const DDynamodbItem& _item,
         const std::string&   _condition
     )
     {
@@ -981,7 +1008,7 @@ public:
     // if the condition fails.
     D_NODISCARD DResult<bool> delete_item_conditional(
         const std::string&  _table,
-        const dynamodb_key& _key,
+        const DDynamodbKey& _key,
         const std::string&  _condition
     )
     {
@@ -1155,7 +1182,7 @@ public:
     // get_records
     //   function: GetRecords — reads stream records for a shard
     // iterator.
-    D_NODISCARD DResult<std::vector<dynamodb_item>> get_records(
+    D_NODISCARD DResult<std::vector<DDynamodbItem>> get_records(
         const std::string& _shard_iterator
     ) const
     {
@@ -1460,15 +1487,15 @@ public:
     // -----------------------------------------------------------------
 
     static
-    field_type map_type(
-        dynamodb_attribute_type _type
+    DFieldType map_type(
+        DDynamodbAttributeType _type
     ) noexcept
     {
         return dynamodb_attribute_type_to_field_type(_type);
     }
 
     static
-    dynamodb_attribute_type type_from_descriptor(
+    DDynamodbAttributeType type_from_descriptor(
         const std::string& _descriptor
     ) noexcept
     {
@@ -1477,7 +1504,7 @@ public:
 
     static
     const char* native_descriptor(
-        field_type _type
+        DFieldType _type
     ) noexcept
     {
         return field_type_to_dynamodb_descriptor(_type);
@@ -1489,7 +1516,7 @@ public:
 
     // get_dynamodb_config
     //   function: returns the DynamoDB-specific configuration.
-    const dynamodb_connect_config& get_dynamodb_config() const noexcept
+    const DDynamodbConnectConfig& get_dynamodb_config() const noexcept
     {
         return m_dynamodb_config;
     }
@@ -1498,25 +1525,25 @@ public:
     //   function: replaces the DynamoDB-specific configuration. Must be
     // called before connect().
     void set_dynamodb_config(
-        const dynamodb_connect_config& _config
+        const DDynamodbConnectConfig& _config
     )
     {
         m_dynamodb_config = _config;
-        this->m_config    = _config.base;
+        this->m_config    = _config.m_base;
     }
 
     // get_default_consistency / set_default_consistency
     //   functions: read/modify the default read consistency.
-    dynamodb_read_consistency get_default_consistency() const noexcept
+    DDynamodbReadConsistency get_default_consistency() const noexcept
     {
-        return m_dynamodb_config.default_consistency;
+        return m_dynamodb_config.m_default_consistency;
     }
 
     void set_default_consistency(
-        dynamodb_read_consistency _c
+        DDynamodbReadConsistency _c
     ) noexcept
     {
-        m_dynamodb_config.default_consistency = _c;
+        m_dynamodb_config.m_default_consistency = _c;
 
         return;
     }
@@ -1536,30 +1563,30 @@ public:
     // item operations
     DResult<bool> put_item_impl(
         const std::string&   _table,
-        const dynamodb_item& _item
+        const DDynamodbItem& _item
     );
-    DResult<std::optional<dynamodb_item>> get_item_impl(
+    DResult<std::optional<DDynamodbItem>> get_item_impl(
         const std::string&  _table,
-        const dynamodb_key& _key
+        const DDynamodbKey& _key
     ) const;
     DResult<bool> update_item_impl(
         const std::string&   _table,
-        const dynamodb_key&  _key,
-        const dynamodb_item& _updates
+        const DDynamodbKey&  _key,
+        const DDynamodbItem& _updates
     );
     DResult<bool> delete_item_impl(
         const std::string&  _table,
-        const dynamodb_key& _key
+        const DDynamodbKey& _key
     );
 
     // batch operations
-    DResult<std::vector<dynamodb_item>> batch_get_item_impl(
+    DResult<std::vector<DDynamodbItem>> batch_get_item_impl(
         const std::string&               _table,
-        const std::vector<dynamodb_key>& _keys
+        const std::vector<DDynamodbKey>& _keys
     ) const;
     DResult<bool> batch_write_item_impl(
         const std::string&                _table,
-        const std::vector<dynamodb_item>& _items
+        const std::vector<DDynamodbItem>& _items
     );
 
     // query and scan
@@ -1573,32 +1600,32 @@ public:
 
     // transactions
     DResult<bool> transact_write_items_impl(
-        const std::vector<dynamodb_item>& _items
+        const std::vector<DDynamodbItem>& _items
     );
-    DResult<std::vector<dynamodb_item>> transact_get_items_impl(
-        const std::vector<dynamodb_key>& _keys
+    DResult<std::vector<DDynamodbItem>> transact_get_items_impl(
+        const std::vector<DDynamodbKey>& _keys
     ) const;
 
     // PartiQL
     auto execute_statement_impl(
         const std::string& _statement
-    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
     auto batch_execute_statement_impl(
         const std::vector<std::string>& _statements
-    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
     auto execute_transaction_impl(
         const std::vector<std::string>& _statements
-    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
+    ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
 
     // conditional writes
     DResult<bool> put_item_conditional_impl(
         const std::string&   _table,
-        const dynamodb_item& _item,
+        const DDynamodbItem& _item,
         const std::string&   _condition
     );
     DResult<bool> delete_item_conditional_impl(
         const std::string&  _table,
-        const dynamodb_key& _key,
+        const DDynamodbKey& _key,
         const std::string&  _condition
     );
 
@@ -1644,7 +1671,7 @@ public:
         const std::string& _stream_arn,
         const std::string& _shard_id
     ) const;
-    DResult<std::vector<dynamodb_item>> get_records_impl(
+    DResult<std::vector<DDynamodbItem>> get_records_impl(
         const std::string& _shard_iterator
     ) const;
     DResult<std::vector<std::string>> list_streams_impl(
@@ -1719,7 +1746,7 @@ public:
     // capacity. Requires on-demand capacity support.
     D_NODISCARD DResult<bool> set_billing_mode(
         const std::string&     _table,
-        dynamodb_capacity_mode _mode
+        DDynamodbCapacityMode  _mode
     );
     #endif
 
@@ -1736,28 +1763,34 @@ public:
 #endif  // D_ENV_DYNAMODB_DETECTED
 
 private:
-    dynamodb_connect_config m_dynamodb_config;
+    DDynamodbConnectConfig m_dynamodb_config;
 
-    dynamodb_connection& self()
+    DDynamodbConnection& self()
     {
         return *this;
     }
 
-    const dynamodb_connection& self() const
+    const DDynamodbConnection& self() const
     {
         return *this;
     }
 };
+
+// old name, until 0.9.0-rc.1
+using dynamodb_connection = DDynamodbConnection;
 
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
 //==============================================================================
 
-// dynamodb_result_set_impl
+// DDynamodbResultSetImpl
 //   struct: forward declaration of the DynamoDB result set
 // implementation (used by the PartiQL surface).
-struct dynamodb_result_set_impl;
+struct DDynamodbResultSetImpl;
+
+// old name, until 0.9.0-rc.1
+using dynamodb_result_set_impl = DDynamodbResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -1776,14 +1809,20 @@ struct dynamodb_result_set_impl;
 // B / BOOL / NULL / M / L / SS / NS / BS descriptors is reconstructed by the
 // concrete connection's marshalling code in dynamodb.cpp.
 
-// dynamodb_item
+// DDynamodbItem
 //   type: a DynamoDB item as a map of attribute name to value.
-using dynamodb_item = std::map<std::string, value>;
+using DDynamodbItem = std::map<std::string, DValue>;
 
-// dynamodb_key
+// old name, until 0.9.0-rc.1
+using dynamodb_item = DDynamodbItem;
+
+// DDynamodbKey
 //   type: a DynamoDB primary key (partition key, plus optional sort key)
 // as a map of attribute name to value.
-using dynamodb_key = std::map<std::string, value>;
+using DDynamodbKey = std::map<std::string, DValue>;
+
+// old name, until 0.9.0-rc.1
+using dynamodb_key = DDynamodbKey;
 
 
 //==============================================================================
@@ -1800,7 +1839,7 @@ using dynamodb_key = std::map<std::string, value>;
 template<typename Type>
 using dynamodb_put_item_t = decltype(std::declval<Type&>().put_item(
                                 std::declval<const std::string&>(),
-                                std::declval<const dynamodb_item&>()));
+                                std::declval<const DDynamodbItem&>()));
 
 // dynamodb_get_item_t
 //   detector: get_item(table, key) const method.
@@ -1808,7 +1847,7 @@ using dynamodb_put_item_t = decltype(std::declval<Type&>().put_item(
 template<typename Type>
 using dynamodb_get_item_t = decltype(std::declval<const Type&>().get_item(
                                 std::declval<const std::string&>(),
-                                std::declval<const dynamodb_key&>()));
+                                std::declval<const DDynamodbKey&>()));
 
 // dynamodb_update_item_t
 //   detector: update_item(table, key, updates) method.
@@ -1816,8 +1855,8 @@ using dynamodb_get_item_t = decltype(std::declval<const Type&>().get_item(
 template<typename Type>
 using dynamodb_update_item_t = decltype(std::declval<Type&>().update_item(
                                    std::declval<const std::string&>(),
-                                   std::declval<const dynamodb_key&>(),
-                                   std::declval<const dynamodb_item&>()));
+                                   std::declval<const DDynamodbKey&>(),
+                                   std::declval<const DDynamodbItem&>()));
 
 // dynamodb_delete_item_t
 //   detector: delete_item(table, key) method.
@@ -1825,7 +1864,7 @@ using dynamodb_update_item_t = decltype(std::declval<Type&>().update_item(
 template<typename Type>
 using dynamodb_delete_item_t = decltype(std::declval<Type&>().delete_item(
                                    std::declval<const std::string&>(),
-                                   std::declval<const dynamodb_key&>()));
+                                   std::declval<const DDynamodbKey&>()));
 
 // -------------------------------------------------------------------------
 // B.  batch operations
@@ -1838,7 +1877,7 @@ template<typename Type>
 using dynamodb_batch_get_item_t =
     decltype(std::declval<const Type&>().batch_get_item(
         std::declval<const std::string&>(),
-        std::declval<const std::vector<dynamodb_key>&>()));
+        std::declval<const std::vector<DDynamodbKey>&>()));
 
 // dynamodb_batch_write_item_t
 //   detector: batch_write_item(table, items) method.
@@ -1848,7 +1887,7 @@ template<typename Type>
 using dynamodb_batch_write_item_t =
     decltype(std::declval<Type&>().batch_write_item(
         std::declval<const std::string&>(),
-        std::declval<const std::vector<dynamodb_item>&>()));
+        std::declval<const std::vector<DDynamodbItem>&>()));
 
 // -------------------------------------------------------------------------
 // C.  query and scan
@@ -1880,7 +1919,7 @@ using dynamodb_scan_t = decltype(std::declval<const Type&>().scan(
 template<typename Type>
 using dynamodb_transact_write_items_t =
     decltype(std::declval<Type&>().transact_write_items(
-        std::declval<const std::vector<dynamodb_item>&>()));
+        std::declval<const std::vector<DDynamodbItem>&>()));
 
 // dynamodb_transact_get_items_t
 //   detector: transact_get_items(keys) const method.
@@ -1888,7 +1927,7 @@ using dynamodb_transact_write_items_t =
 template<typename Type>
 using dynamodb_transact_get_items_t =
     decltype(std::declval<const Type&>().transact_get_items(
-        std::declval<const std::vector<dynamodb_key>&>()));
+        std::declval<const std::vector<DDynamodbKey>&>()));
 
 // -------------------------------------------------------------------------
 // E.  PartiQL
@@ -1929,7 +1968,7 @@ template<typename Type>
 using dynamodb_put_item_conditional_t =
     decltype(std::declval<Type&>().put_item_conditional(
         std::declval<const std::string&>(),
-        std::declval<const dynamodb_item&>(),
+        std::declval<const DDynamodbItem&>(),
         std::declval<const std::string&>()));
 
 // dynamodb_delete_item_conditional_t
@@ -1939,7 +1978,7 @@ template<typename Type>
 using dynamodb_delete_item_conditional_t =
     decltype(std::declval<Type&>().delete_item_conditional(
         std::declval<const std::string&>(),
-        std::declval<const dynamodb_key&>(),
+        std::declval<const DDynamodbKey&>(),
         std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
@@ -2853,7 +2892,7 @@ using enable_if_has_dynamodb_global_tables =
 // Dynamodb_connection
 //   concept: constrains types implementing the DynamoDB connection
 // interface. Suffixed with `_c` to avoid clashing with the
-// `dynamodb_connection` class type.
+// `DDynamodbConnection` class type.
 template<typename Type>
 concept Dynamodb_connection =
     is_dynamodb_connection<clean_t<Type>>::value;

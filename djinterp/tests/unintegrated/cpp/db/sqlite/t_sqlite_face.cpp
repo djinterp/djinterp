@@ -26,7 +26,7 @@
 * path:      /tests/unintegrated/cpp/db/sqlite/t_sqlite_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf, std::remove
@@ -63,7 +63,7 @@ int g_failures = 0;
 // g_unopened
 //   a face at namespace scope, constant-initialized: no constructor runs at
 // start-up, since an empty face is made at compile time.
-constinit face::sqlite g_unopened;
+constinit face::DSqlite g_unopened;
 #endif  // C++20 constinit
 
 /*
@@ -167,43 +167,43 @@ void d_tests_sqlite_face_static(
     bool _stubs
 )
 {
-    face::text quoted;
+    face::DText quoted;
 
     std::printf("static members\n");
 
-    D_TESTS_SQLITE_FACE_CHECK(face::sqlite::library_version() != D_NULLPTR);
+    D_TESTS_SQLITE_FACE_CHECK(face::DSqlite::library_version() != D_NULLPTR);
     D_TESTS_SQLITE_FACE_CHECK(
-        (face::sqlite::library_version_number() == 0) == _stubs);
-    D_TESTS_SQLITE_FACE_CHECK(face::sqlite::library_at_least(3, 7, 17) ==
+        (face::DSqlite::library_version_number() == 0) == _stubs);
+    D_TESTS_SQLITE_FACE_CHECK(face::DSqlite::library_at_least(3, 7, 17) ==
                               !_stubs);
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::quote_identifier("a\"b") ==
+        face::DSqlite::quote_identifier("a\"b") ==
         std::string((_stubs) ? "" : "\"a\"\"b\""));
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::quote_literal(std::string("it's")) ==
+        face::DSqlite::quote_literal(std::string("it's")) ==
         std::string((_stubs) ? "" : "'it''s'"));
-    D_TESTS_SQLITE_FACE_CHECK(face::sqlite::quote_identifier(0).empty());
+    D_TESTS_SQLITE_FACE_CHECK(face::DSqlite::quote_identifier(0).empty());
 
     // the exact forms: the layer's text, owned by the caller's text, which
     // is null where the layer gave none
-    face::sqlite::quote_identifier("a\"b", quoted);
+    face::DSqlite::quote_identifier("a\"b", quoted);
     D_TESTS_SQLITE_FACE_CHECK(
         (_stubs) ? (quoted.is_null())
                  : (d_tests_sqlite_face_same(quoted.c_str(), "\"a\"\"b\"")));
-    face::sqlite::quote_literal("it's", quoted);
+    face::DSqlite::quote_literal("it's", quoted);
     D_TESTS_SQLITE_FACE_CHECK(
         (_stubs) ? (quoted.is_null())
                  : (d_tests_sqlite_face_same(quoted.c_str(), "'it''s'")));
-    face::sqlite::quote_identifier(0, quoted);
+    face::DSqlite::quote_identifier(0, quoted);
     D_TESTS_SQLITE_FACE_CHECK(quoted.is_null());
 
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::result_message(D_DB_NOT_FOUND) != D_NULLPTR);
+        face::DSqlite::result_message(D_DB_NOT_FOUND) != D_NULLPTR);
     D_TESTS_SQLITE_FACE_CHECK(
         d_tests_sqlite_face_same(face::status_message(D_DB_NOT_FOUND),
                                  "not found"));
     D_TESTS_SQLITE_FACE_CHECK(face::type_name(D_DB_TYPE_STRING) != D_NULLPTR);
-    D_TESTS_SQLITE_FACE_CHECK(!face::sqlite::is_database_file("nothing.db"));
+    D_TESTS_SQLITE_FACE_CHECK(!face::DSqlite::is_database_file("nothing.db"));
 
     return;
 }
@@ -215,7 +215,7 @@ moving it; from C++20, a face constant-initialized.
 */
 void d_tests_sqlite_face_ownership(void)
 {
-    face::sqlite db;
+    face::DSqlite db;
 
     std::printf("ownership\n");
 
@@ -246,7 +246,7 @@ void d_tests_sqlite_face_ownership(void)
 
     // a connection opened with flags replaces it
     {
-        face::sqlite flagged;
+        face::DSqlite flagged;
 
         D_TESTS_SQLITE_FACE_CHECK(
             flagged.open_with("t_sqlite_face_flags",
@@ -256,7 +256,7 @@ void d_tests_sqlite_face_ownership(void)
         D_TESTS_SQLITE_FACE_CHECK(flagged.exec("SELECT 1") == RESULT_OK);
     }
 
-    face::sqlite other;
+    face::DSqlite other;
 
     other.swap(db);
     D_TESTS_SQLITE_FACE_CHECK( (!db.is_open()) &&
@@ -268,18 +268,18 @@ void d_tests_sqlite_face_ownership(void)
 
     D_TESTS_SQLITE_FACE_CHECK( (raw == first) && (!db.is_open()) );
 
-    face::sqlite adopted(raw);
+    face::DSqlite adopted(raw);
 
     D_TESTS_SQLITE_FACE_CHECK(adopted.handle() == raw);
     D_TESTS_SQLITE_FACE_CHECK(adopted.exec("SELECT 1") == RESULT_OK);
 
 #if D_MOVE_ENABLED
-    face::sqlite moved(static_cast<face::sqlite&&>(adopted));
+    face::DSqlite moved(static_cast<face::DSqlite&&>(adopted));
 
     D_TESTS_SQLITE_FACE_CHECK( (!adopted.is_open()) &&
                                (moved.handle() == raw) );
     D_TESTS_SQLITE_FACE_CHECK(static_cast<bool>(moved));
-    adopted = static_cast<face::sqlite&&>(moved);
+    adopted = static_cast<face::DSqlite&&>(moved);
     D_TESTS_SQLITE_FACE_CHECK( (adopted.handle() == raw) &&
                                (!moved) );
 #endif  // D_MOVE_ENABLED
@@ -295,12 +295,12 @@ void d_tests_sqlite_face_ownership(void)
 
 /*
 d_tests_sqlite_face_conversions
-  string_arg from a C string, a std::string and NULL; a column array; a
+  DStringArg from a C string, a std::string and NULL; a column array; a
 name list and a vector; a column list; text, null and not, and a
 std::string; the numbers, booleans and enumerations a member writes.
 */
 void d_tests_sqlite_face_conversions(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     static const struct dj_db_column people[] =
@@ -311,10 +311,10 @@ void d_tests_sqlite_face_conversions(
           0u, 0, 0u }
     };
     const std::string        notes("notes");
-    face::name_list          names;
+    face::DNameList          names;
     std::vector<std::string> copied;
-    face::column_list        columns;
-    face::text               value;
+    face::DColumnList        columns;
+    face::DText               value;
     std::string              plain("unchanged");
     re_std::int64_t          count  = -1;
     double                   real   = 0.0;
@@ -390,7 +390,7 @@ and for a failure; and guards that deduce their face. Over the notes
 d_tests_sqlite_face_conversions made: 1 NULL, 2 'x'.
 */
 void d_tests_sqlite_face_cpp17(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     std::printf("C++17 forms\n");
@@ -422,12 +422,12 @@ void d_tests_sqlite_face_cpp17(
 
 #if D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES
     {
-        face::transaction work(_db);
+        face::DTransaction work(_db);
 
         D_TESTS_SQLITE_FACE_CHECK(work.is_active());
 
         {
-            face::savepoint step(_db, "step");
+            face::DSavepoint step(_db, "step");
 
             D_TESTS_SQLITE_FACE_CHECK( (step.is_active()) &&
                                        (step.release() == RESULT_OK) );
@@ -456,7 +456,7 @@ bool d_tests_sqlite_face_generic(
     Database& _db
 )
 {
-    face::transaction work(_db);
+    face::DTransaction work(_db);
 
     return ( (work.is_active())      &&
              (_db.in_transaction())  &&
@@ -475,7 +475,7 @@ std::span, or anything that makes one; UTF-8 strings; and a format read at
 compile time, in the shared dialect and in sqlite3_mprintf's.
 */
 void d_tests_sqlite_face_cpp20(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     static const struct dj_db_column columns[] =
@@ -488,8 +488,8 @@ void d_tests_sqlite_face_cpp20(
     std::printf("C++20 forms\n");
 
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(face::connection<face::sqlite>,
-                  "face::sqlite is a face::connection");
+    static_assert(face::connection<face::DSqlite>,
+                  "face::DSqlite is a face::connection");
     D_TESTS_SQLITE_FACE_CHECK(d_tests_sqlite_face_generic(_db));
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
@@ -517,7 +517,7 @@ void d_tests_sqlite_face_cpp20(
 
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
     // a format checked at compile time is a pointer to the literal
-    constexpr face::sqlite::format<const char*, const char*> both(
+    constexpr face::DSqlite::format<const char*, const char*> both(
         "SELECT count(*) FROM %T");
 
     static_assert(sizeof(both) == sizeof(const char*),
@@ -554,7 +554,7 @@ as a std::expected that holds the value or the layer's result. Over the
 notes and people d_tests_sqlite_face_conversions made.
 */
 void d_tests_sqlite_face_cpp23(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     std::printf("C++23 forms\n");
@@ -569,7 +569,7 @@ void d_tests_sqlite_face_cpp23(
     const auto tables    = _db.list_tables(0);
     const auto people    = _db.list_columns(0, "people");
     const auto exists    = _db.has_table_s(0, "people");
-    const auto nothing   = face::sqlite().query_int64("SELECT 1");
+    const auto nothing   = face::DSqlite().query_int64("SELECT 1");
 
     D_TESTS_SQLITE_FACE_CHECK( (count.has_value()) && (*count == 2) );
     D_TESTS_SQLITE_FACE_CHECK( (!missing.has_value()) &&
@@ -603,17 +603,17 @@ from C++23 the statement, the rows, a column's place and a conversion
 returned.
 */
 void d_tests_sqlite_face_statements(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
-    face::sqlite_statement insert;
-    face::sqlite_statement select;
-    face::rows             found;
-    re_std::int64_t        changes = -1;
-    re_std::int64_t        number  = 0;
-    double                 real    = 0.0;
-    bool                   truth   = false;
-    std::size_t            index   = 99u;
+    face::DSqliteStatement  insert;
+    face::DSqliteStatement  select;
+    face::DRows             found;
+    re_std::int64_t         changes = -1;
+    re_std::int64_t         number  = 0;
+    double                  real    = 0.0;
+    bool                    truth   = false;
+    std::size_t             index   = 99u;
 
     std::printf("statements and rows\n");
 
@@ -723,14 +723,14 @@ void d_tests_sqlite_face_statements(
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     {
-        face::sqlite_statement moved(static_cast<face::sqlite_statement&&>(
+        face::DSqliteStatement moved(static_cast<face::DSqliteStatement&&>(
                                          insert));
 
         D_TESTS_SQLITE_FACE_CHECK( (moved) && (!insert) );
-        insert = static_cast<face::sqlite_statement&&>(moved);
+        insert = static_cast<face::DSqliteStatement&&>(moved);
         D_TESTS_SQLITE_FACE_CHECK( (insert) && (!moved) );
 
-        face::rows taken(static_cast<face::rows&&>(found));
+        face::DRows taken(static_cast<face::DRows&&>(found));
 
         D_TESTS_SQLITE_FACE_CHECK( (taken.row_count() == 1u) &&
                                    (found.row_count() == 0u) );
@@ -797,11 +797,11 @@ after the end beginning another run; a run closed part-way; from C++23 a page
 returned.
 */
 void d_tests_sqlite_face_cursors(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
-    face::sqlite_statement select;
-    face::rows             page;
+    face::DSqliteStatement  select;
+    face::DRows             page;
 
     std::printf("rows a few at a time\n");
 
@@ -856,15 +856,15 @@ d_tests_sqlite_face_modules
 databases, schema, settings and maintenance.
 */
 void d_tests_sqlite_face_modules(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     enum dj_sqlite_journal_mode mode    = D_SQLITE_JOURNAL_DELETE;
     re_std::int32_t            version = 0;
     bool                       enabled = false;
     bool                       ok      = false;
-    face::text                 setting;
-    face::sqlite               copy;
+    face::DText                 setting;
+    face::DSqlite               copy;
     std::vector<std::string>   databases;
 
     std::printf("modules\n");
@@ -884,7 +884,7 @@ void d_tests_sqlite_face_modules(
 
     // RENAME COLUMN is 3.25.0's; before it the layer says so, and changes
     // nothing
-    if (face::sqlite::supports(D_SQLITE_FEATURE_RENAME_COLUMN))
+    if (face::DSqlite::supports(D_SQLITE_FEATURE_RENAME_COLUMN))
     {
         D_TESTS_SQLITE_FACE_CHECK(
             _db.rename_column(0, "notes", "body", "text") == RESULT_OK);
@@ -915,7 +915,7 @@ void d_tests_sqlite_face_modules(
         (_db.integrity_check(0, ok) == RESULT_OK) && (ok));
     D_TESTS_SQLITE_FACE_CHECK(copy.open_memory() == RESULT_OK);
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::copy_database(_db, 0, copy, 0) == RESULT_OK);
+        face::DSqlite::copy_database(_db, 0, copy, 0) == RESULT_OK);
     D_TESTS_SQLITE_FACE_CHECK(copy.has_table(0, "people"));
 
     return;
@@ -929,7 +929,7 @@ released, rolled back by hand, and rolled back when its scope ends, named
 by a literal or by a string that outlives it.
 */
 void d_tests_sqlite_face_guards(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
     const std::string dropped_name("dropped");
@@ -941,7 +941,7 @@ void d_tests_sqlite_face_guards(
         _db.exec("CREATE TABLE g (v INTEGER)") == RESULT_OK);
 
     {
-        face::transaction<face::sqlite> work(_db);
+        face::DTransaction<face::DSqlite> work(_db);
 
         D_TESTS_SQLITE_FACE_CHECK( (work.result() == RESULT_OK)  &&
                                    (work.is_active())            &&
@@ -955,8 +955,8 @@ void d_tests_sqlite_face_guards(
     }
 
     {
-        face::transaction<face::sqlite> work(_db,
-                                             D_SQLITE_TRANSACTION_IMMEDIATE);
+        face::DTransaction<face::DSqlite> work(_db,
+                                               D_SQLITE_TRANSACTION_IMMEDIATE);
 
         D_TESTS_SQLITE_FACE_CHECK(
             _db.exec("INSERT INTO g VALUES (2)") == RESULT_OK);
@@ -965,7 +965,7 @@ void d_tests_sqlite_face_guards(
     D_TESTS_SQLITE_FACE_CHECK(!_db.in_transaction());
 
     {
-        face::transaction<face::sqlite> work(_db);
+        face::DTransaction<face::DSqlite> work(_db);
 
         D_TESTS_SQLITE_FACE_CHECK(
             _db.exec("INSERT INTO g VALUES (3)") == RESULT_OK);
@@ -977,7 +977,7 @@ void d_tests_sqlite_face_guards(
         _db.begin_transaction(D_SQLITE_TRANSACTION_DEFERRED) == RESULT_OK);
 
     {
-        face::transaction<face::sqlite> inner(_db);
+        face::DTransaction<face::DSqlite> inner(_db);
 
         D_TESTS_SQLITE_FACE_CHECK( (inner.result() != RESULT_OK) &&
                                    (!inner.is_active()) );
@@ -986,7 +986,7 @@ void d_tests_sqlite_face_guards(
     D_TESTS_SQLITE_FACE_CHECK(_db.in_transaction());
 
     {
-        face::savepoint<face::sqlite> kept(_db, "kept");
+        face::DSavepoint<face::DSqlite> kept(_db, "kept");
 
         D_TESTS_SQLITE_FACE_CHECK(
             (kept.result() == RESULT_OK) &&
@@ -998,7 +998,7 @@ void d_tests_sqlite_face_guards(
     }
 
     {
-        face::savepoint<face::sqlite> dropped(_db, dropped_name);
+        face::DSavepoint<face::DSqlite> dropped(_db, dropped_name);
 
         D_TESTS_SQLITE_FACE_CHECK(dropped.name() == dropped_name.c_str());
         D_TESTS_SQLITE_FACE_CHECK(
@@ -1006,7 +1006,7 @@ void d_tests_sqlite_face_guards(
     }
 
     {
-        face::savepoint<face::sqlite> undone(_db, "undone");
+        face::DSavepoint<face::DSqlite> undone(_db, "undone");
 
         D_TESTS_SQLITE_FACE_CHECK(
             _db.exec("INSERT INTO g VALUES (6)") == RESULT_OK);
@@ -1031,22 +1031,22 @@ void d_tests_sqlite_face_files(
     const std::string& _directory
 )
 {
-    const std::string path = _directory + "/t_sqlite_face.db";
-    face::sqlite      db;
+    const std::string  path = _directory + "/t_sqlite_face.db";
+    face::DSqlite      db;
 
     std::printf("files\n");
 
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::create_database_file(path, 0u) == RESULT_OK);
-    D_TESTS_SQLITE_FACE_CHECK(face::sqlite::is_database_file(path));
+        face::DSqlite::create_database_file(path, 0u) == RESULT_OK);
+    D_TESTS_SQLITE_FACE_CHECK(face::DSqlite::is_database_file(path));
     D_TESTS_SQLITE_FACE_CHECK(db.open(path) == RESULT_OK);
     D_TESTS_SQLITE_FACE_CHECK(
         (db.database_path(0)) &&
         (std::strstr(db.database_path(0), "t_sqlite_face.db")));
     D_TESTS_SQLITE_FACE_CHECK(db.close() == RESULT_OK);
     D_TESTS_SQLITE_FACE_CHECK(
-        face::sqlite::delete_database_file(path, 0u) == RESULT_OK);
-    D_TESTS_SQLITE_FACE_CHECK(!face::sqlite::is_database_file(path));
+        face::DSqlite::delete_database_file(path, 0u) == RESULT_OK);
+    D_TESTS_SQLITE_FACE_CHECK(!face::DSqlite::is_database_file(path));
 
     return;
 }
@@ -1061,14 +1061,14 @@ into SQL, and read back through each kind of result; and a format built at
 run time, through face::runtime_format.
 */
 void d_tests_sqlite_face_variadic(
-    face::sqlite& _db
+    face::DSqlite& _db
 )
 {
-    const std::string built("SELECT count(*) FROM f");
-    re_std::int64_t   count = 0;
-    double            real  = 0.0;
-    face::text        value;
-    std::string       plain;
+    const std::string  built("SELECT count(*) FROM f");
+    re_std::int64_t    count = 0;
+    double             real  = 0.0;
+    face::DText        value;
+    std::string        plain;
 
     std::printf("f forms\n");
 
@@ -1105,7 +1105,7 @@ void d_tests_sqlite_face_variadic(
          RESULT_OK) &&
         (d_tests_sqlite_face_same(value.c_str(), "rt")));
 
-    face::text taken(static_cast<face::text&&>(value));
+    face::DText taken(static_cast<face::DText&&>(value));
 
     D_TESTS_SQLITE_FACE_CHECK( (value.is_null()) &&
                                (static_cast<bool>(taken)) );
@@ -1129,7 +1129,7 @@ void d_tests_sqlite_face_variadic(
     #elif (D_TESTS_SQLITE_FACE_MISUSE == 3)
         D_TESTS_SQLITE_FACE_CHECK(_db.execf(built) == RESULT_OK);
     #elif (D_TESTS_SQLITE_FACE_MISUSE == 4)
-        face::transaction<face::sqlite>{_db};
+        face::DTransaction<face::DSqlite>{_db};
     #endif
 #endif  // defined(D_TESTS_SQLITE_FACE_MISUSE)
 
@@ -1145,11 +1145,11 @@ begins, no text, statement or rows come, in any level's forms.
 */
 void d_tests_sqlite_face_stubs(void)
 {
-    face::sqlite             db;
-    std::vector<std::string> names(3u, "kept?");
-    face::text               value;
-    face::sqlite_statement   statement;
-    face::rows               found;
+    face::DSqlite             db;
+    std::vector<std::string>  names(3u, "kept?");
+    face::DText               value;
+    face::DSqliteStatement    statement;
+    face::DRows               found;
 
     std::printf("over the stubs\n");
 
@@ -1190,7 +1190,7 @@ void d_tests_sqlite_face_stubs(void)
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
     {
-        face::transaction<face::sqlite> work(db);
+        face::DTransaction<face::DSqlite> work(db);
 
         D_TESTS_SQLITE_FACE_CHECK( (work.result() == D_DB_UNSUPPORTED) &&
                                    (!work.is_active()) );
@@ -1214,7 +1214,7 @@ int main(
     char** _argv
 )
 {
-    const bool        stubs     = (face::sqlite::library_version_number() ==
+    const bool        stubs     = (face::DSqlite::library_version_number() ==
                                    0);
     const std::string directory = (_argc > 1) ? _argv[1] : ".";
 
@@ -1227,7 +1227,7 @@ int main(
     }
     else
     {
-        face::sqlite db;
+        face::DSqlite db;
 
         d_tests_sqlite_face_ownership();
         D_TESTS_SQLITE_FACE_CHECK(db.open_memory() == RESULT_OK);
@@ -1255,7 +1255,7 @@ int main(
                 g_checks,
                 g_failures,
                 (stubs) ? "built without SQLite"
-                        : face::sqlite::library_version(),
+                        : face::DSqlite::library_version(),
                 static_cast<long>(__cplusplus),
                 (sizeof(D_TESTS_SQLITE_FACE_FORMS) > 1u)
                     ? D_TESTS_SQLITE_FACE_FORMS
