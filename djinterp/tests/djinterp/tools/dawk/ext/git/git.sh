@@ -4,10 +4,11 @@
 #
 # Repositories are made here with git: a history with branches, a merge and
 # tags of each kind, its refs packed and its objects packed with deltas and
-# some left loose; a reflog, gc having expired its commits' lines, and an
-# upstream; a reflog a branch began again in; a work tree holding every kind
-# of change status reports - staged, changed, gone, a type changed, a
-# conflict, intent to add, skip-worktree, untracked and ignored files and
+# some left loose, and a copy whose pack index stands without its pack; a
+# reflog, gc having expired its commits' lines, and an upstream; a reflog a
+# branch began again in; a work tree holding every kind of change status
+# reports - staged, changed, gone, a type changed, a conflict, intent to add,
+# skip-worktree, untracked and ignored files and
 # directories, names that need quotes (on Windows, a space alone), \r\n
 # endings and attributes over them; a linked work tree; a submodule; a bare
 # clone; and a repository of SHA-256 names. Of each, test_dgit --oracle
@@ -277,6 +278,16 @@ for pair in "main side" "v1 side" "topic side" "main topic" "lw v2"; do
 done
 objects "$R"
 objects "$work/r.git"
+
+# a pack's index left without its pack, as an interrupted gc can leave one:
+# git passes it over and reads each object from the pack that holds it. The
+# stray index's name sorts before the pack's own.
+cp -R "$work/r.git" "$work/stray.git"
+for idx in "$work/stray.git"/objects/pack/pack-*.idx; do
+    cp "$idx" "$work/stray.git/objects/pack/pack-$(printf '%040d' 0).idx"
+    break
+done
+objects "$work/stray.git"
 reads "$R"
 reads "$work/r.git"
 revs "$work/r.git" HEAD main v1 "v2^{}" HEAD~3
