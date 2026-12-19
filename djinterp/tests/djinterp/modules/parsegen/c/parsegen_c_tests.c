@@ -5,7 +5,7 @@
 * through the C API alone and on storage the sections declare.
 *   ONE GAP IN THE C API SHOWS HERE. Facts, pools, programs, registries,
 * operator sets and sinks each have an initializer that binds caller storage; a
-* grammar has none, so d_tests_parsegen_c_scratch_bind binds its fields by
+* grammar has none, so d_internal_c_scratch_bind binds its fields by
 * hand - the same fields DFixedGrammar binds in C++. The day C gains
 * d_parsegen_grammar_init_fixed, that function is one call.
 *
@@ -56,12 +56,12 @@ struct dj_tests_parsegen_c_facts
 };
 
 /*
-d_tests_parsegen_c_scratch_bind
+d_internal_c_scratch_bind
   Gives a scratch grammar its storage. C has no fixed-storage initializer for
 a grammar, so this binds the fields DFixedGrammar binds in C++.
 */
 static
-void d_tests_parsegen_c_scratch_bind(
+void d_internal_c_scratch_bind(
     struct dj_tests_parsegen_c_scratch* _scratch
 )
 {
@@ -82,11 +82,11 @@ void d_tests_parsegen_c_scratch_bind(
 }
 
 /*
-d_tests_parsegen_c_facts_bind
+d_internal_c_facts_bind
   Gives scratch facts their storage, sized for a scratch grammar.
 */
 static
-void d_tests_parsegen_c_facts_bind(
+void d_internal_c_facts_bind(
     struct dj_tests_parsegen_c_facts* _facts
 )
 {
@@ -103,11 +103,11 @@ void d_tests_parsegen_c_facts_bind(
 }
 
 /*
-d_tests_parsegen_c_define_digits
+d_internal_c_define_digits
   Defines `S = [0-9]+ ;` in a grammar and reports the body it built.
 */
 static
-int32_t d_tests_parsegen_c_define_digits(
+int32_t d_internal_c_define_digits(
     struct dj_parsegen_grammar* _grammar
 )
 {
@@ -134,13 +134,13 @@ int32_t d_tests_parsegen_c_define_digits(
 }
 
 /*
-d_tests_parsegen_c_define_sum
+d_internal_c_define_sum
   Defines the left-recursive `E = E '+' T / T ;` and `T = [0-9] ;` in a
 grammar. Each node is built in a statement of its own, since C leaves the
 order of the calls in an initializer list unspecified.
 */
 static
-bool d_tests_parsegen_c_define_sum(
+bool d_internal_c_define_sum(
     struct dj_parsegen_grammar* _grammar
 )
 {
@@ -167,7 +167,7 @@ bool d_tests_parsegen_c_define_sum(
 }
 
 /*
-d_tests_parsegen_c_grammar_build
+d_internal_c_grammar_build
   A grammar, built from C.
   Tests the following:
   - construction declares the capabilities it uses
@@ -175,13 +175,13 @@ d_tests_parsegen_c_grammar_build
   - the result resolves and verifies
 */
 static
-bool d_tests_parsegen_c_grammar_build(void)
+bool d_internal_c_grammar_build(void)
 {
     struct dj_tests_parsegen_c_scratch scratch = { 0 };
 
-    d_tests_parsegen_c_scratch_bind(&scratch);
+    d_internal_c_scratch_bind(&scratch);
 
-    if ( (d_tests_parsegen_c_define_digits(&scratch.grammar) ==
+    if ( (d_internal_c_define_digits(&scratch.grammar) ==
           D_PARSEGEN_NO_NODE)                                       ||
          (d_parsegen_grammar_resolve(&scratch.grammar, NULL) != 0)  ||
          (d_parsegen_grammar_verify(&scratch.grammar, NULL) != 0)   )
@@ -196,20 +196,20 @@ bool d_tests_parsegen_c_grammar_build(void)
 }
 
 /*
-d_tests_parsegen_c_grammar_render
+d_internal_c_grammar_render
   A grammar, as canonical text.
   Tests the following:
   - `S = [0-9]+ ;` renders as exactly that, one rule to a line
 */
 static
-bool d_tests_parsegen_c_grammar_render(void)
+bool d_internal_c_grammar_render(void)
 {
     struct dj_tests_parsegen_c_scratch scratch  = { 0 };
     char                              text[64] = { 0 };
 
-    d_tests_parsegen_c_scratch_bind(&scratch);
+    d_internal_c_scratch_bind(&scratch);
 
-    if (d_tests_parsegen_c_define_digits(&scratch.grammar) ==
+    if (d_internal_c_define_digits(&scratch.grammar) ==
         D_PARSEGEN_NO_NODE)
     {
         return false;
@@ -221,21 +221,21 @@ bool d_tests_parsegen_c_grammar_render(void)
 }
 
 /*
-d_tests_parsegen_c_grammar_unresolved
+d_internal_c_grammar_unresolved
   A reference to a rule nobody defined.
   Tests the following:
   - resolution fails
   - the failure is found by the grammar's domain and its own code
 */
 static
-bool d_tests_parsegen_c_grammar_unresolved(void)
+bool d_internal_c_grammar_unresolved(void)
 {
     struct dj_tests_parsegen_c_scratch scratch   = { 0 };
     struct dj_parse_diagnostic         items[4]  = { 0 };
     char                              text[256] = { 0 };
     struct dj_parse_diag_sink          sink      = { 0 };
 
-    d_tests_parsegen_c_scratch_bind(&scratch);
+    d_internal_c_scratch_bind(&scratch);
     d_parse_diag_sink_init(&sink, items, 4u, text, (uint32_t)sizeof(text));
 
     const int32_t missing = d_parsegen_ref(&scratch.grammar, "Missing");
@@ -254,7 +254,7 @@ bool d_tests_parsegen_c_grammar_unresolved(void)
 }
 
 /*
-d_tests_parsegen_c_analysis
+d_internal_c_analysis
   What analysis derives that construction cannot see.
   Tests the following:
   - building and resolving a left-recursive grammar declares no left recursion
@@ -262,15 +262,15 @@ d_tests_parsegen_c_analysis
   - analysis folds what it derived into the grammar's capability mask
 */
 static
-bool d_tests_parsegen_c_analysis(void)
+bool d_internal_c_analysis(void)
 {
     struct dj_tests_parsegen_c_scratch scratch = { 0 };
     struct dj_tests_parsegen_c_facts   facts   = { 0 };
 
-    d_tests_parsegen_c_scratch_bind(&scratch);
-    d_tests_parsegen_c_facts_bind(&facts);
+    d_internal_c_scratch_bind(&scratch);
+    d_internal_c_facts_bind(&facts);
 
-    if ( (!d_tests_parsegen_c_define_sum(&scratch.grammar))            ||
+    if ( (!d_internal_c_define_sum(&scratch.grammar))            ||
          (d_parsegen_features_any(scratch.grammar.features,
                                   D_PARSEGEN_LEFT_RECURSION))          )
     {
@@ -286,7 +286,7 @@ bool d_tests_parsegen_c_analysis(void)
 }
 
 /*
-d_tests_parsegen_c_routing
+d_internal_c_routing
   A derived capability, routed on.
   Tests the following:
   - a stage is a plain declaration: designated initializers spell it in C
@@ -294,7 +294,7 @@ d_tests_parsegen_c_routing
     rejects left recursion and selects the one that provides it
 */
 static
-bool d_tests_parsegen_c_routing(void)
+bool d_internal_c_routing(void)
 {
     struct dj_tests_parsegen_c_scratch scratch   = { 0 };
     struct dj_tests_parsegen_c_facts   facts     = { 0 };
@@ -316,16 +316,16 @@ bool d_tests_parsegen_c_routing(void)
         .rejects  = D_PARSEGEN_SYNTACTIC_PREDICATE
     };
 
-    d_tests_parsegen_c_scratch_bind(&scratch);
-    d_tests_parsegen_c_facts_bind(&facts);
+    d_internal_c_scratch_bind(&scratch);
+    d_internal_c_facts_bind(&facts);
     d_parsegen_registry_init(&registry, stages, 2u);
 
-    if ( (d_parsegen_registry_add(&registry, &peg) != 0)     ||
-         (d_parsegen_registry_add(&registry, &lr) != 0)      ||
-         (!d_tests_parsegen_c_define_sum(&scratch.grammar))  ||
+    if ( (d_parsegen_registry_add(&registry, &peg) != 0)  ||
+         (d_parsegen_registry_add(&registry, &lr) != 0)   ||
+         (!d_internal_c_define_sum(&scratch.grammar))     ||
          (d_parsegen_analyze(&scratch.grammar,
                              &facts.facts,
-                             NULL) != 0)                     )
+                             NULL) != 0)                  )
     {
         return false;
     }
@@ -345,11 +345,11 @@ bool d_tests_parsegen_c_routing(void)
 // the analysis of it, and the analysis before what is routed on it.
 const struct dj_tests_section d_tests_parsegen_c[] =
 {
-    { "parsegen_c_grammar_build",      d_tests_parsegen_c_grammar_build      },
-    { "parsegen_c_grammar_render",     d_tests_parsegen_c_grammar_render     },
-    { "parsegen_c_grammar_unresolved", d_tests_parsegen_c_grammar_unresolved },
-    { "parsegen_c_analysis",           d_tests_parsegen_c_analysis           },
-    { "parsegen_c_routing",            d_tests_parsegen_c_routing            }
+    { "parsegen_c_grammar_build",      d_internal_c_grammar_build      },
+    { "parsegen_c_grammar_render",     d_internal_c_grammar_render     },
+    { "parsegen_c_grammar_unresolved", d_internal_c_grammar_unresolved },
+    { "parsegen_c_analysis",           d_internal_c_analysis           },
+    { "parsegen_c_routing",            d_internal_c_routing            }
 };
 
 // d_tests_parsegen_c_count

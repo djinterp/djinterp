@@ -33,7 +33,7 @@
  * @return 1 if the set changed; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_terminal(
+d_internal_terminal(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_rule_sets* _sets,
     const struct dj_parsegen_node*      _node,
@@ -119,7 +119,7 @@ d_parsegen_rulesets_internal_terminal(
  * @return 1 if the set grew; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_list(
+d_internal_list(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_rule_sets* _sets,
     const struct dj_parsegen_node*      _node,
@@ -177,7 +177,7 @@ d_parsegen_rulesets_internal_list(
  * @return 1 if anything about the node changed; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_first(
+d_internal_first(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_rule_sets*     _sets,
     uint32_t                          _index
@@ -201,10 +201,10 @@ d_parsegen_rulesets_internal_first(
         case D_PARSEGEN_NODE_LITERAL:
             nullable = (d_parse_pool_string(&_grammar->pool,
                                             (uint32_t)node->a)[0] == '\0');
-            changed  = d_parsegen_rulesets_internal_terminal(_grammar,
-                                                             _sets,
-                                                             node,
-                                                             out);
+            changed  = d_internal_terminal(_grammar,
+                                           _sets,
+                                           node,
+                                           out);
             break;
 
         case D_PARSEGEN_NODE_REF:
@@ -223,11 +223,11 @@ d_parsegen_rulesets_internal_first(
         case D_PARSEGEN_NODE_SEQUENCE:
         case D_PARSEGEN_NODE_ORDERED_CHOICE:
         case D_PARSEGEN_NODE_UNORDERED_CHOICE:
-            changed = d_parsegen_rulesets_internal_list(_grammar,
-                                                        _sets,
-                                                        node,
-                                                        out,
-                                                        &nullable);
+            changed = d_internal_list(_grammar,
+                                      _sets,
+                                      node,
+                                      out,
+                                      &nullable);
             break;
 
         case D_PARSEGEN_NODE_REPEAT:
@@ -262,10 +262,10 @@ d_parsegen_rulesets_internal_first(
             break;
 
         default:
-            changed = d_parsegen_rulesets_internal_terminal(_grammar,
-                                                            _sets,
-                                                            node,
-                                                            out);
+            changed = d_internal_terminal(_grammar,
+                                          _sets,
+                                          node,
+                                          out);
             break;
     }
 
@@ -296,7 +296,7 @@ d_parsegen_rulesets_internal_first(
  * @return 1 if any member's FOLLOW set grew; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_sequence(
+d_internal_sequence(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_rule_sets*     _sets,
     uint32_t                          _index,
@@ -352,7 +352,7 @@ d_parsegen_rulesets_internal_sequence(
  * @return 1 if any set grew; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_follow(
+d_internal_follow(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_rule_sets*     _sets,
     uint32_t                          _index,
@@ -381,11 +381,11 @@ d_parsegen_rulesets_internal_follow(
             break;
 
         case D_PARSEGEN_NODE_SEQUENCE:
-            changed = d_parsegen_rulesets_internal_sequence(_grammar,
-                                                            _sets,
-                                                            _index,
-                                                            _members,
-                                                            _carry);
+            changed = d_internal_sequence(_grammar,
+                                          _sets,
+                                          _index,
+                                          _members,
+                                          _carry);
             break;
 
         case D_PARSEGEN_NODE_REPEAT:
@@ -432,7 +432,7 @@ d_parsegen_rulesets_internal_follow(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_rulesets_internal_bind(
+d_internal_bind(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_arena*                  _arena,
     struct dj_parsegen_rule_sets*     _sets
@@ -498,7 +498,7 @@ d_parsegen_rulesets_internal_bind(
  * @return 1 if it settled; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_firsts(
+d_internal_firsts(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_rule_sets*     _sets,
     uint32_t                          _limit
@@ -512,9 +512,9 @@ d_parsegen_rulesets_internal_firsts(
         // every node's FIRST and nullability, from what is known so far
         for (uint32_t index = 0u; index < _grammar->node_count; index++)
         {
-            changed |= d_parsegen_rulesets_internal_first(_grammar,
-                                                          _sets,
-                                                          index);
+            changed |= d_internal_first(_grammar,
+                                        _sets,
+                                        index);
         }
 
         // and every rule's, from its body
@@ -559,7 +559,7 @@ d_parsegen_rulesets_internal_firsts(
  * @return 1 if it settled; 0 otherwise.
  */
 static int
-d_parsegen_rulesets_internal_follows(
+d_internal_follows(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_rule_sets*     _sets,
     uint32_t                          _limit,
@@ -584,11 +584,11 @@ d_parsegen_rulesets_internal_follows(
         // learns reaches them in the same round
         for (uint32_t index = _grammar->node_count; index > 0u; index--)
         {
-            changed |= d_parsegen_rulesets_internal_follow(_grammar,
-                                                           _sets,
-                                                           index - 1u,
-                                                           _members,
-                                                           _carry);
+            changed |= d_internal_follow(_grammar,
+                                         _sets,
+                                         index - 1u,
+                                         _members,
+                                         _carry);
         }
 
         _sets->rounds++;
@@ -646,9 +646,9 @@ d_parsegen_rule_sets_compute(
          (d_parsegen_termset_alloc(&carry,
                                    _arena,
                                    _sets->width) != 0)  ||
-         (d_parsegen_rulesets_internal_bind(_grammar,
-                                            _arena,
-                                            _sets) != 0) )
+         (d_internal_bind(_grammar,
+                          _arena,
+                          _sets) != 0) )
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,
@@ -679,14 +679,14 @@ d_parsegen_rule_sets_compute(
     const uint32_t limit = _grammar->node_count + _grammar->rule_count +
                            (uint32_t)D_INTERNAL_RULESETS_SLACK;
 
-    if ( (!d_parsegen_rulesets_internal_firsts(_grammar,
-                                               _sets,
-                                               limit))    ||
-         (!d_parsegen_rulesets_internal_follows(_grammar,
-                                                _sets,
-                                                limit,
-                                                members,
-                                                &carry))  )
+    if ( (!d_internal_firsts(_grammar,
+                             _sets,
+                             limit))    ||
+         (!d_internal_follows(_grammar,
+                              _sets,
+                              limit,
+                              members,
+                              &carry))  )
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,

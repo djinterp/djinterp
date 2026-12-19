@@ -358,7 +358,7 @@ d_parsegen_grammar_notation(
  * @return the array's new address, or NULL when it could not grow.
  */
 static void*
-d_parsegen_grammar_internal_grow(
+d_internal_grow(
     void*     _data,
     uint32_t* _capacity,
     uint32_t  _required,
@@ -387,7 +387,7 @@ d_parsegen_grammar_internal_grow(
  * @return NULL.
  */
 static void*
-d_parsegen_grammar_internal_grow(
+d_internal_grow(
     void*     _data,
     uint32_t* _capacity,
     uint32_t  _required,
@@ -420,7 +420,7 @@ d_parsegen_grammar_internal_grow(
  *         grow.
  */
 static int32_t
-d_parsegen_grammar_internal_node(
+d_internal_node(
     struct dj_parsegen_grammar* _grammar,
     int                         _kind,
     int32_t                     _child,
@@ -436,13 +436,12 @@ d_parsegen_grammar_internal_node(
     // make room, or refuse
     if (_grammar->node_count >= _grammar->node_capacity)
     {
-        void* const grown =
-            d_parsegen_grammar_internal_grow(_grammar->nodes,
-                                             &_grammar->node_capacity,
-                                             _grammar->node_count + 1u,
-                                             (uint32_t)sizeof(*_grammar->nodes),
-                                             (_grammar->flags &
-                                              D_PARSEGEN_GRAMMAR_OWNS_NODES));
+        void* const grown = d_internal_grow(_grammar->nodes,
+                                            &_grammar->node_capacity,
+                                            _grammar->node_count + 1u,
+                                            (uint32_t)sizeof(*_grammar->nodes),
+                                            (_grammar->flags &
+                                             D_PARSEGEN_GRAMMAR_OWNS_NODES));
 
         // check if memory allocation was successful
         if (!grown)
@@ -498,7 +497,7 @@ d_parsegen_grammar_internal_node(
  * @return 1 if every child was valid and the chain was built; 0 otherwise.
  */
 static int
-d_parsegen_grammar_internal_link(
+d_internal_link(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _parent,
     const int32_t*              _children,
@@ -547,11 +546,11 @@ d_parsegen_empty(
     struct dj_parsegen_grammar* _grammar
 )
 {
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_EMPTY,
-                                            D_PARSEGEN_NO_NODE,
-                                            D_PARSEGEN_NO_NODE,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_EMPTY,
+                           D_PARSEGEN_NO_NODE,
+                           D_PARSEGEN_NO_NODE,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -563,11 +562,11 @@ d_parsegen_any(
     struct dj_parsegen_grammar* _grammar
 )
 {
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_ANY,
-                                            D_PARSEGEN_NO_NODE,
-                                            D_PARSEGEN_NO_NODE,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_ANY,
+                           D_PARSEGEN_NO_NODE,
+                           D_PARSEGEN_NO_NODE,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -598,11 +597,11 @@ d_parsegen_class(
         return D_PARSEGEN_NO_NODE;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_CLASS,
-                                            D_PARSEGEN_NO_NODE,
-                                            (int32_t)interned,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_CLASS,
+                           D_PARSEGEN_NO_NODE,
+                           (int32_t)interned,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -631,8 +630,7 @@ d_parsegen_literal(
         return D_PARSEGEN_NO_NODE;
     }
 
-    const int32_t node =
-        d_parsegen_grammar_internal_node(_grammar,
+    const int32_t node = d_internal_node(_grammar,
                                          (int)D_PARSEGEN_NODE_LITERAL,
                                          D_PARSEGEN_NO_NODE,
                                          (int32_t)interned,
@@ -674,11 +672,11 @@ d_parsegen_ref(
         return D_PARSEGEN_NO_NODE;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_REF,
-                                            D_PARSEGEN_NO_NODE,
-                                            (int32_t)interned,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_REF,
+                           D_PARSEGEN_NO_NODE,
+                           (int32_t)interned,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /**
@@ -691,7 +689,7 @@ d_parsegen_ref(
  * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
  */
 static int32_t
-d_parsegen_grammar_internal_list(
+d_internal_list(
     struct dj_parsegen_grammar* _grammar,
     int                         _kind,
     const int32_t*              _children,
@@ -715,11 +713,11 @@ d_parsegen_grammar_internal_list(
                : D_PARSEGEN_NO_NODE;
     }
 
-    const int32_t node = d_parsegen_grammar_internal_node(_grammar,
-                                                          _kind,
-                                                          D_PARSEGEN_NO_NODE,
-                                                          D_PARSEGEN_NO_NODE,
-                                                          D_PARSEGEN_NO_NODE);
+    const int32_t node = d_internal_node(_grammar,
+                                         _kind,
+                                         D_PARSEGEN_NO_NODE,
+                                         D_PARSEGEN_NO_NODE,
+                                         D_PARSEGEN_NO_NODE);
 
     if (node == D_PARSEGEN_NO_NODE)
     {
@@ -727,10 +725,10 @@ d_parsegen_grammar_internal_list(
     }
 
     // a child that cannot be linked leaves the list unmade
-    if (!d_parsegen_grammar_internal_link(_grammar,
-                                          node,
-                                          _children,
-                                          _count))
+    if (!d_internal_link(_grammar,
+                         node,
+                         _children,
+                         _count))
     {
         return D_PARSEGEN_NO_NODE;
     }
@@ -751,10 +749,10 @@ d_parsegen_sequence(
     uint32_t                    _count
 )
 {
-    return d_parsegen_grammar_internal_list(_grammar,
-                                            (int)D_PARSEGEN_NODE_SEQUENCE,
-                                            _children,
-                                            _count);
+    return d_internal_list(_grammar,
+                           (int)D_PARSEGEN_NODE_SEQUENCE,
+                           _children,
+                           _count);
 }
 
 /*
@@ -768,10 +766,10 @@ d_parsegen_ordered(
     uint32_t                    _count
 )
 {
-    return d_parsegen_grammar_internal_list(_grammar,
-                                            (int)D_PARSEGEN_NODE_ORDERED_CHOICE,
-                                            _children,
-                                            _count);
+    return d_internal_list(_grammar,
+                           (int)D_PARSEGEN_NODE_ORDERED_CHOICE,
+                           _children,
+                           _count);
 }
 
 /*
@@ -785,7 +783,7 @@ d_parsegen_unordered(
     uint32_t                    _count
 )
 {
-    return d_parsegen_grammar_internal_list(
+    return d_internal_list(
                _grammar,
                (int)D_PARSEGEN_NODE_UNORDERED_CHOICE,
                _children,
@@ -814,8 +812,7 @@ d_parsegen_repeat(
         return D_PARSEGEN_NO_NODE;
     }
 
-    const int32_t node =
-        d_parsegen_grammar_internal_node(_grammar,
+    const int32_t node = d_internal_node(_grammar,
                                          (int)D_PARSEGEN_NODE_REPEAT,
                                          _child,
                                          (int32_t)_minimum,
@@ -874,11 +871,11 @@ d_parsegen_capture(
         named = (int32_t)interned;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_CAPTURE,
-                                            _child,
-                                            _tag,
-                                            named);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_CAPTURE,
+                           _child,
+                           _tag,
+                           named);
 }
 
 /*
@@ -903,11 +900,11 @@ d_parsegen_predicate(
                      ? (int)D_PARSEGEN_NODE_NOT_PREDICATE
                      : (int)D_PARSEGEN_NODE_AND_PREDICATE;
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            kind,
-                                            _child,
-                                            D_PARSEGEN_NO_NODE,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           kind,
+                           _child,
+                           D_PARSEGEN_NO_NODE,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -936,11 +933,11 @@ d_parsegen_action(
         return D_PARSEGEN_NO_NODE;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_ACTION,
-                                            _child,
-                                            (int32_t)interned,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_ACTION,
+                           _child,
+                           (int32_t)interned,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -961,11 +958,11 @@ d_parsegen_token(
         return D_PARSEGEN_NO_NODE;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_TOKEN,
-                                            D_PARSEGEN_NO_NODE,
-                                            (int32_t)_terminal,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_TOKEN,
+                           D_PARSEGEN_NO_NODE,
+                           (int32_t)_terminal,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -986,11 +983,11 @@ d_parsegen_handle(
         return D_PARSEGEN_NO_NODE;
     }
 
-    return d_parsegen_grammar_internal_node(_grammar,
-                                            (int)D_PARSEGEN_NODE_HANDLE,
-                                            _child,
-                                            (int32_t)_handle,
-                                            D_PARSEGEN_NO_NODE);
+    return d_internal_node(_grammar,
+                           (int)D_PARSEGEN_NODE_HANDLE,
+                           _child,
+                           (int32_t)_handle,
+                           D_PARSEGEN_NO_NODE);
 }
 
 /*
@@ -1066,13 +1063,12 @@ d_parsegen_rule_add(
     // make room, or refuse
     if (_grammar->rule_count >= _grammar->rule_capacity)
     {
-        void* const grown =
-            d_parsegen_grammar_internal_grow(_grammar->rules,
-                                             &_grammar->rule_capacity,
-                                             _grammar->rule_count + 1u,
-                                             (uint32_t)sizeof(*_grammar->rules),
-                                             (_grammar->flags &
-                                              D_PARSEGEN_GRAMMAR_OWNS_RULES));
+        void* const grown = d_internal_grow(_grammar->rules,
+                                            &_grammar->rule_capacity,
+                                            _grammar->rule_count + 1u,
+                                            (uint32_t)sizeof(*_grammar->rules),
+                                            (_grammar->flags &
+                                             D_PARSEGEN_GRAMMAR_OWNS_RULES));
 
         // check if memory allocation was successful
         if (!grown)
@@ -1183,7 +1179,7 @@ d_parsegen_grammar_resolve(
  *         reported.
  */
 static int
-d_parsegen_grammar_internal_terminals(
+d_internal_terminals(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag
 )
@@ -1257,7 +1253,7 @@ d_parsegen_grammar_internal_terminals(
  * @return The deepest level reached, at most D_PARSEGEN_MAX_DEPTH + 1.
  */
 static uint32_t
-d_parsegen_grammar_internal_depth(
+d_internal_depth(
     const struct dj_parsegen_grammar* _grammar,
     int32_t                           _node,
     uint32_t                          _level
@@ -1280,9 +1276,9 @@ d_parsegen_grammar_internal_depth(
     while ( (cursor != D_PARSEGEN_NO_NODE)      &&
             (steps <= _grammar->node_count)     )
     {
-        const uint32_t reached = d_parsegen_grammar_internal_depth(_grammar,
-                                                                   cursor,
-                                                                   _level + 1u);
+        const uint32_t reached = d_internal_depth(_grammar,
+                                                  cursor,
+                                                  _level + 1u);
 
         // the deepest child sets the node's depth
         if (reached > deepest)
@@ -1316,7 +1312,7 @@ d_parsegen_grammar_internal_depth(
  *         rule reported.
  */
 static int
-d_parsegen_grammar_internal_depths(
+d_internal_depths(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag
 )
@@ -1326,9 +1322,9 @@ d_parsegen_grammar_internal_depths(
     // every rule's body within the nesting limit
     for (uint32_t index = 0u; index < _grammar->rule_count; index++)
     {
-        if (d_parsegen_grammar_internal_depth(_grammar,
-                                              _grammar->rules[index].body,
-                                              1u) <=
+        if (d_internal_depth(_grammar,
+                             _grammar->rules[index].body,
+                             1u) <=
             (uint32_t)D_PARSEGEN_MAX_DEPTH)
         {
             continue;
@@ -1373,7 +1369,7 @@ d_parsegen_grammar_internal_depths(
  *         reported.
  */
 static int
-d_parsegen_grammar_internal_count(
+d_internal_count(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_node*    _node,
     uint32_t*                         _children,
@@ -1436,7 +1432,7 @@ d_parsegen_grammar_internal_count(
  *         reported.
  */
 static int
-d_parsegen_grammar_internal_verify_node(
+d_internal_verify_node(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _index,
     struct dj_parse_diag_sink*        _diag
@@ -1475,10 +1471,10 @@ d_parsegen_grammar_internal_verify_node(
     // count the children, checking each index as we go
     uint32_t children = 0u;
 
-    ok &= d_parsegen_grammar_internal_count(_grammar,
-                                            node,
-                                            &children,
-                                            _diag);
+    ok &= d_internal_count(_grammar,
+                           node,
+                           &children,
+                           _diag);
 
     // arity: a terminal takes none, a modifier takes one, a list takes at
     // least two, since a list of one is returned unwrapped
@@ -1523,7 +1519,7 @@ d_parsegen_grammar_internal_verify_node(
  * @return 1 when every rule has a body; 0 otherwise, with each reported.
  */
 static int
-d_parsegen_grammar_internal_verify_rules(
+d_internal_verify_rules(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag
 )
@@ -1597,20 +1593,20 @@ d_parsegen_grammar_verify(
     // every node: a known kind, children in range, a count its kind allows
     for (uint32_t index = 0u; index < _grammar->node_count; index++)
     {
-        ok &= d_parsegen_grammar_internal_verify_node(_grammar,
-                                                      index,
-                                                      _diag);
+        ok &= d_internal_verify_node(_grammar,
+                                     index,
+                                     _diag);
     }
 
     // every rule must have a body that is a node
-    ok &= d_parsegen_grammar_internal_verify_rules(_grammar,
-                                                   _diag);
+    ok &= d_internal_verify_rules(_grammar,
+                                  _diag);
 
     // tokens name declared terminals, one alphabet, and a bounded depth
-    ok &= d_parsegen_grammar_internal_terminals(_grammar,
-                                                _diag);
-    ok &= d_parsegen_grammar_internal_depths(_grammar,
-                                             _diag);
+    ok &= d_internal_terminals(_grammar,
+                               _diag);
+    ok &= d_internal_depths(_grammar,
+                            _diag);
 
     // only a grammar that passed every check is verified
     if (ok)
@@ -1638,7 +1634,7 @@ struct dj_parsegen_internal_writer
  * @param[in]     _text    the text to append.
  */
 static void
-d_parsegen_internal_put(
+d_internal_put(
     struct dj_parsegen_internal_writer* _writer,
     const char*                         _text
 )
@@ -1676,7 +1672,7 @@ d_parsegen_internal_put(
  * @param[in,out] _writer   the writer to append to.
  */
 static void
-d_parsegen_internal_render(
+d_internal_render(
     const struct dj_parsegen_grammar*   _grammar,
     int32_t                             _node,
     uint8_t                             _outer,
@@ -1692,7 +1688,7 @@ d_parsegen_internal_render(
  * @param[in,out] _writer   the writer to append to.
  */
 static void
-d_parsegen_internal_render_text(
+d_internal_render_text(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_node*      _node,
     struct dj_parsegen_internal_writer* _writer
@@ -1718,8 +1714,8 @@ d_parsegen_internal_render_text(
                                          sizeof(rendered));
         }
 
-        d_parsegen_internal_put(_writer,
-                                rendered);
+        d_internal_put(_writer,
+                       rendered);
 
         return;
     }
@@ -1732,8 +1728,8 @@ d_parsegen_internal_render_text(
                    d_parse_pool_string(&_grammar->pool,
                                        (uint32_t)_node->a));
 
-    d_parsegen_internal_put(_writer,
-                            quoted);
+    d_internal_put(_writer,
+                   quoted);
 
     return;
 }
@@ -1749,7 +1745,7 @@ d_parsegen_internal_render_text(
  * @param[in,out] _writer   the writer to append to.
  */
 static void
-d_parsegen_internal_render_list(
+d_internal_render_list(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_node*      _node,
     uint8_t                             _inner,
@@ -1774,8 +1770,8 @@ d_parsegen_internal_render_list(
         // members after the first are set off by the list's separator
         if (!first)
         {
-            d_parsegen_internal_put(_writer,
-                                    separator);
+            d_internal_put(_writer,
+                           separator);
         }
 
         first = 0;
@@ -1784,10 +1780,10 @@ d_parsegen_internal_render_list(
             d_parsegen_node_at(_grammar,
                                cursor);
 
-        d_parsegen_internal_render(_grammar,
-                                   cursor,
-                                   _inner,
-                                   _writer);
+        d_internal_render(_grammar,
+                          cursor,
+                          _inner,
+                          _writer);
 
         cursor = child ? child->next : D_PARSEGEN_NO_NODE;
     }
@@ -1806,17 +1802,17 @@ d_parsegen_internal_render_list(
  * @param[in,out] _writer   the writer to append to.
  */
 static void
-d_parsegen_internal_render_repeat(
+d_internal_render_repeat(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_node*      _node,
     uint8_t                             _inner,
     struct dj_parsegen_internal_writer* _writer
 )
 {
-    d_parsegen_internal_render(_grammar,
-                               _node->child,
-                               _inner,
-                               _writer);
+    d_internal_render(_grammar,
+                      _node->child,
+                      _inner,
+                      _writer);
 
     const uint32_t minimum = (uint32_t)_node->a;
     const uint32_t maximum = (uint32_t)_node->b;
@@ -1825,8 +1821,8 @@ d_parsegen_internal_render_repeat(
     if ( (minimum == 0u) &&
          (maximum == D_PARSEGEN_UNBOUNDED) )
     {
-        d_parsegen_internal_put(_writer,
-                                "*");
+        d_internal_put(_writer,
+                       "*");
 
         return;
     }
@@ -1835,8 +1831,8 @@ d_parsegen_internal_render_repeat(
     if ( (minimum == 1u) &&
          (maximum == D_PARSEGEN_UNBOUNDED) )
     {
-        d_parsegen_internal_put(_writer,
-                                "+");
+        d_internal_put(_writer,
+                       "+");
 
         return;
     }
@@ -1845,8 +1841,8 @@ d_parsegen_internal_render_repeat(
     if ( (minimum == 0u) &&
          (maximum == 1u) )
     {
-        d_parsegen_internal_put(_writer,
-                                "?");
+        d_internal_put(_writer,
+                       "?");
 
         return;
     }
@@ -1870,8 +1866,8 @@ d_parsegen_internal_render_repeat(
                        (unsigned)maximum);
     }
 
-    d_parsegen_internal_put(_writer,
-                            bounds);
+    d_internal_put(_writer,
+                   bounds);
 
     return;
 }
@@ -1888,7 +1884,7 @@ d_parsegen_internal_render_repeat(
  * @param[in,out] _writer   the writer to append to.
  */
 static void
-d_parsegen_internal_render_modifier(
+d_internal_render_modifier(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_node*      _node,
     uint8_t                             _inner,
@@ -1899,24 +1895,24 @@ d_parsegen_internal_render_modifier(
     // already enclose
     if (_node->kind == (uint16_t)D_PARSEGEN_NODE_CAPTURE)
     {
-        d_parsegen_internal_put(_writer,
-                                "<");
+        d_internal_put(_writer,
+                       "<");
 
         if (_node->b != D_PARSEGEN_NO_NODE)
         {
-            d_parsegen_internal_put(_writer,
-                                    d_parse_pool_string(&_grammar->pool,
-                                                        (uint32_t)_node->b));
-            d_parsegen_internal_put(_writer,
-                                    ": ");
+            d_internal_put(_writer,
+                           d_parse_pool_string(&_grammar->pool,
+                                               (uint32_t)_node->b));
+            d_internal_put(_writer,
+                           ": ");
         }
 
-        d_parsegen_internal_render(_grammar,
-                                   _node->child,
-                                   0u,
-                                   _writer);
-        d_parsegen_internal_put(_writer,
-                                ">");
+        d_internal_render(_grammar,
+                          _node->child,
+                          0u,
+                          _writer);
+        d_internal_put(_writer,
+                       ">");
 
         return;
     }
@@ -1924,30 +1920,30 @@ d_parsegen_internal_render_modifier(
     // a predicate: its mark, then its child
     if (_node->kind != (uint16_t)D_PARSEGEN_NODE_ACTION)
     {
-        d_parsegen_internal_put(
+        d_internal_put(
             _writer,
             (_node->kind == (uint16_t)D_PARSEGEN_NODE_AND_PREDICATE)
             ? "&"
             : "!");
-        d_parsegen_internal_render(_grammar,
-                                   _node->child,
-                                   _inner,
-                                   _writer);
+        d_internal_render(_grammar,
+                          _node->child,
+                          _inner,
+                          _writer);
 
         return;
     }
 
-    d_parsegen_internal_render(_grammar,
-                               _node->child,
-                               _inner,
-                               _writer);
-    d_parsegen_internal_put(_writer,
-                            " %{");
-    d_parsegen_internal_put(_writer,
-                            d_parse_pool_string(&_grammar->pool,
-                                                (uint32_t)_node->a));
-    d_parsegen_internal_put(_writer,
-                            "}%");
+    d_internal_render(_grammar,
+                      _node->child,
+                      _inner,
+                      _writer);
+    d_internal_put(_writer,
+                   " %{");
+    d_internal_put(_writer,
+                   d_parse_pool_string(&_grammar->pool,
+                                       (uint32_t)_node->a));
+    d_internal_put(_writer,
+                   "}%");
 
     return;
 }
@@ -1962,7 +1958,7 @@ d_parsegen_internal_render_modifier(
  * @param[in,out] _writer   the writer.
  */
 static void
-d_parsegen_internal_render_marked(
+d_internal_render_marked(
     const struct dj_parsegen_grammar*   _grammar,
     const struct dj_parsegen_node*      _node,
     struct dj_parsegen_internal_writer* _writer
@@ -1971,13 +1967,13 @@ d_parsegen_internal_render_marked(
     // a token: its terminal's name
     if (_node->kind == (uint16_t)D_PARSEGEN_NODE_TOKEN)
     {
-        d_parsegen_internal_put(_writer,
-                                "`");
-        d_parsegen_internal_put(_writer,
-                                d_parsegen_terminal_name(_grammar,
-                                                         (uint32_t)_node->a));
-        d_parsegen_internal_put(_writer,
-                                "`");
+        d_internal_put(_writer,
+                       "`");
+        d_internal_put(_writer,
+                       d_parsegen_terminal_name(_grammar,
+                                                (uint32_t)_node->a));
+        d_internal_put(_writer,
+                       "`");
 
         return;
     }
@@ -1986,10 +1982,10 @@ d_parsegen_internal_render_marked(
 
     // a handle annotates the alternative it wraps, which binds as tightly as
     // a sequence does
-    d_parsegen_internal_render(_grammar,
-                               _node->child,
-                               2u,
-                               _writer);
+    d_internal_render(_grammar,
+                      _node->child,
+                      2u,
+                      _writer);
 
     if ((uint32_t)_node->a != D_PARSEGEN_NO_HANDLE)
     {
@@ -1997,15 +1993,15 @@ d_parsegen_internal_render_marked(
                        sizeof(number),
                        " @%lu",
                        (unsigned long)(uint32_t)_node->a);
-        d_parsegen_internal_put(_writer,
-                                number);
+        d_internal_put(_writer,
+                       number);
     }
 
     return;
 }
 
 /*
-d_parsegen_internal_render
+d_internal_render
   A switch on the node's kind: the empty expression, any symbol and a
 reference are written here, and each kind with more to it goes to a helper,
 which writes its children through this function again. A node whose kind
@@ -2013,7 +2009,7 @@ binds more loosely than `_outer` is wrapped in parentheses, so the text
 reads back as the same tree.
 */
 static void
-d_parsegen_internal_render(
+d_internal_render(
     const struct dj_parsegen_grammar*   _grammar,
     int32_t                             _node,
     uint8_t                             _outer,
@@ -2031,8 +2027,8 @@ d_parsegen_internal_render(
     if ( (!node) ||
          (!info) )
     {
-        d_parsegen_internal_put(_writer,
-                                "<?>");
+        d_internal_put(_writer,
+                       "<?>");
 
         return;
     }
@@ -2042,79 +2038,79 @@ d_parsegen_internal_render(
     // a node of lower precedence than its place is wrapped in parentheses
     if (wrap)
     {
-        d_parsegen_internal_put(_writer,
-                                "( ");
+        d_internal_put(_writer,
+                       "( ");
     }
 
     // each kind in its notation
     switch ((enum dj_parsegen_node_kind)node->kind)
     {
         case D_PARSEGEN_NODE_EMPTY:
-            d_parsegen_internal_put(_writer,
-                                    "()");
+            d_internal_put(_writer,
+                           "()");
             break;
 
         case D_PARSEGEN_NODE_ANY:
-            d_parsegen_internal_put(_writer,
-                                    ".");
+            d_internal_put(_writer,
+                           ".");
             break;
 
         case D_PARSEGEN_NODE_REF:
-            d_parsegen_internal_put(_writer,
-                                    d_parse_pool_string(&_grammar->pool,
-                                                        (uint32_t)node->a));
+            d_internal_put(_writer,
+                           d_parse_pool_string(&_grammar->pool,
+                                               (uint32_t)node->a));
             break;
 
         case D_PARSEGEN_NODE_CLASS:
         case D_PARSEGEN_NODE_LITERAL:
-            d_parsegen_internal_render_text(_grammar,
-                                            node,
-                                            _writer);
+            d_internal_render_text(_grammar,
+                                   node,
+                                   _writer);
             break;
 
         case D_PARSEGEN_NODE_SEQUENCE:
         case D_PARSEGEN_NODE_ORDERED_CHOICE:
         case D_PARSEGEN_NODE_UNORDERED_CHOICE:
-            d_parsegen_internal_render_list(_grammar,
-                                            node,
-                                            info->precedence,
-                                            _writer);
+            d_internal_render_list(_grammar,
+                                   node,
+                                   info->precedence,
+                                   _writer);
             break;
 
         case D_PARSEGEN_NODE_REPEAT:
-            d_parsegen_internal_render_repeat(_grammar,
-                                              node,
-                                              info->precedence,
-                                              _writer);
+            d_internal_render_repeat(_grammar,
+                                     node,
+                                     info->precedence,
+                                     _writer);
             break;
 
         case D_PARSEGEN_NODE_CAPTURE:
         case D_PARSEGEN_NODE_AND_PREDICATE:
         case D_PARSEGEN_NODE_NOT_PREDICATE:
         case D_PARSEGEN_NODE_ACTION:
-            d_parsegen_internal_render_modifier(_grammar,
-                                                node,
-                                                info->precedence,
-                                                _writer);
+            d_internal_render_modifier(_grammar,
+                                       node,
+                                       info->precedence,
+                                       _writer);
             break;
 
         case D_PARSEGEN_NODE_TOKEN:
         case D_PARSEGEN_NODE_HANDLE:
-            d_parsegen_internal_render_marked(_grammar,
-                                              node,
-                                              _writer);
+            d_internal_render_marked(_grammar,
+                                     node,
+                                     _writer);
             break;
 
         default:
-            d_parsegen_internal_put(_writer,
-                                    "<?>");
+            d_internal_put(_writer,
+                           "<?>");
             break;
     }
 
     if (wrap)
     {
-        d_parsegen_internal_put(_writer,
-                                " )");
+        d_internal_put(_writer,
+                       " )");
     }
 
     return;
@@ -2148,10 +2144,10 @@ d_parsegen_expr_render(
         _out[0] = '\0';
     }
 
-    d_parsegen_internal_render(_grammar,
-                               _node,
-                               0u,
-                               &writer);
+    d_internal_render(_grammar,
+                      _node,
+                      0u,
+                      &writer);
 
     return writer.needed;
 }
@@ -2188,19 +2184,19 @@ d_parsegen_grammar_render(
     // one line a rule: `name = body ;`
     for (uint32_t index = 0u; index < _grammar->rule_count; index++)
     {
-        d_parsegen_internal_put(&writer,
-                                d_parsegen_rule_name(_grammar,
-                                                     index));
-        d_parsegen_internal_put(&writer,
-                                " = ");
+        d_internal_put(&writer,
+                       d_parsegen_rule_name(_grammar,
+                                            index));
+        d_internal_put(&writer,
+                       " = ");
 
-        d_parsegen_internal_render(_grammar,
-                                   _grammar->rules[index].body,
-                                   0u,
-                                   &writer);
+        d_internal_render(_grammar,
+                          _grammar->rules[index].body,
+                          0u,
+                          &writer);
 
-        d_parsegen_internal_put(&writer,
-                                " ;\n");
+        d_internal_put(&writer,
+                       " ;\n");
     }
 
     return writer.needed;

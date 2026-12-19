@@ -170,7 +170,7 @@ d_parsegen_registry_release(
  *         reallocation was refused.
  */
 static int
-d_parsegen_registry_internal_grow(
+d_internal_grow(
     struct dj_parsegen_registry* _registry
 )
 {
@@ -202,7 +202,7 @@ d_parsegen_registry_internal_grow(
  * @return -1.
  */
 static int
-d_parsegen_registry_internal_grow(
+d_internal_grow(
     struct dj_parsegen_registry* _registry
 )
 {
@@ -251,7 +251,7 @@ d_parsegen_registry_add(
 
     // make room, or refuse
     if ( (_registry->count >= _registry->capacity) &&
-         (d_parsegen_registry_internal_grow(_registry) != 0) )
+         (d_internal_grow(_registry) != 0) )
     {
         return -1;
     }
@@ -434,7 +434,7 @@ d_parsegen_registry_find(
  * experimental, because the capability is what the caller has to act on.
  */
 static void
-d_parsegen_registry_internal_explain(
+d_internal_explain(
     const struct dj_parsegen_stage* _stage,
     dj_parsegen_features            _features,
     struct dj_parse_diag_sink*      _diag
@@ -578,9 +578,9 @@ d_parsegen_registry_select(
 
         if (stage->kind == _kind)
         {
-            d_parsegen_registry_internal_explain(stage,
-                                                 _features,
-                                                 _diag);
+            d_internal_explain(stage,
+                               _features,
+                               _diag);
         }
     }
 

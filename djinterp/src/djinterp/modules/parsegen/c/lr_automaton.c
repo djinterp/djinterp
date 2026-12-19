@@ -291,7 +291,7 @@ struct dj_parsegen_internal_lr_table
  * @return The digest.
  */
 static uint32_t
-d_parsegen_lr_internal_kernel_hash(
+d_internal_kernel_hash(
     const uint32_t* _items,
     uint32_t        _count
 )
@@ -317,7 +317,7 @@ d_parsegen_lr_internal_kernel_hash(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_insert(
+d_internal_insert(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _automaton,
     struct dj_parsegen_internal_lr_table*  _table,
@@ -348,10 +348,10 @@ d_parsegen_lr_internal_insert(
         for (uint32_t state = 0u; state < _state; state++)
         {
             // each state already made, rehashed
-            if (d_parsegen_lr_internal_insert(_build,
-                                              _automaton,
-                                              _table,
-                                              state) != 0)
+            if (d_internal_insert(_build,
+                                  _automaton,
+                                  _table,
+                                  state) != 0)
             {
                 return -1;
             }
@@ -363,9 +363,8 @@ d_parsegen_lr_internal_insert(
     const uint32_t* const kernel = (const uint32_t*)_automaton->kernel.data;
 
     const uint32_t count = index[_state + 1u] - index[_state];
-    uint32_t       slot  =
-        d_parsegen_lr_internal_kernel_hash(&kernel[index[_state]],
-                                           count) &
+    uint32_t       slot  = d_internal_kernel_hash(&kernel[index[_state]],
+                                                  count) &
         (_table->capacity - 1u);
 
     // linear probing to the first free slot
@@ -390,7 +389,7 @@ d_parsegen_lr_internal_insert(
  * @return The state, or D_PARSEGEN_LR_NONE on failure, reported.
  */
 static uint32_t
-d_parsegen_lr_internal_state(
+d_internal_state(
     struct dj_parsegen_lr_build*          _build,
     struct dj_parsegen_lr_automaton*      _automaton,
     struct dj_parsegen_internal_lr_table* _table,
@@ -398,8 +397,8 @@ d_parsegen_lr_internal_state(
     uint32_t                              _count
 )
 {
-    uint32_t slot = d_parsegen_lr_internal_kernel_hash(_items,
-                                                       _count) &
+    uint32_t slot = d_internal_kernel_hash(_items,
+                                           _count) &
                     (_table->capacity - 1u);
 
     // linear probing until a free slot ends the run
@@ -462,10 +461,10 @@ d_parsegen_lr_internal_state(
 
     const uint32_t state = _automaton->states++;
 
-    return (d_parsegen_lr_internal_insert(_build,
-                                          _automaton,
-                                          _table,
-                                          state) == 0)
+    return (d_internal_insert(_build,
+                              _automaton,
+                              _table,
+                              state) == 0)
            ? state
            : D_PARSEGEN_LR_NONE;
 }
@@ -478,7 +477,7 @@ d_parsegen_lr_internal_state(
  * @return Negative, zero or positive.
  */
 static int
-d_parsegen_lr_internal_compare_pairs(
+d_internal_compare_pairs(
     const void* _left,
     const void* _right
 )
@@ -500,7 +499,7 @@ d_parsegen_lr_internal_compare_pairs(
  * @return 0 on success; -1 when the arena refused or a cap was reached.
  */
 static int
-d_parsegen_lr_internal_moves(
+d_internal_moves(
     struct dj_parsegen_lr_build*     _build,
     struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                         _state,
@@ -543,7 +542,7 @@ d_parsegen_lr_internal_moves(
     qsort(_pairs->data,
           _pairs->count,
           sizeof(uint64_t),
-          d_parsegen_lr_internal_compare_pairs);
+          d_internal_compare_pairs);
 
     return 0;
 }
@@ -561,7 +560,7 @@ d_parsegen_lr_internal_moves(
  * @return 0 on success; -1 on failure, reported.
  */
 static int
-d_parsegen_lr_internal_successors(
+d_internal_successors(
     struct dj_parsegen_lr_build*          _build,
     struct dj_parsegen_lr_automaton*      _automaton,
     struct dj_parsegen_internal_lr_table* _table,
@@ -570,10 +569,10 @@ d_parsegen_lr_internal_successors(
     struct dj_parsegen_lr_vec*            _group
 )
 {
-    if (d_parsegen_lr_internal_moves(_build,
-                                     _automaton,
-                                     _state,
-                                     _pairs) != 0)
+    if (d_internal_moves(_build,
+                         _automaton,
+                         _state,
+                         _pairs) != 0)
     {
         return -1;
     }
@@ -605,12 +604,11 @@ d_parsegen_lr_internal_successors(
             end++;
         }
 
-        const uint32_t  target =
-            d_parsegen_lr_internal_state(_build,
-                                         _automaton,
-                                         _table,
-                                         (const uint32_t*)_group->data,
-                                         _group->count);
+        const uint32_t  target = d_internal_state(_build,
+                                                  _automaton,
+                                                  _table,
+                                                  (const uint32_t*)_group->data,
+                                                  _group->count);
         uint32_t* const sym    = (uint32_t*)d_parsegen_lr_internal_vec_push(
                                      _build,
                                      &_automaton->trans_symbol);
@@ -654,7 +652,7 @@ d_parsegen_lr_internal_successors(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_lr0_begin(
+d_internal_lr0_begin(
     struct dj_parsegen_lr_build*          _build,
     struct dj_parsegen_lr_automaton*      _automaton,
     struct dj_parsegen_internal_lr_table* _table
@@ -722,13 +720,13 @@ d_parsegen_lr_internal_lr0(
     struct dj_parsegen_lr_vec            pairs = {0};
     struct dj_parsegen_lr_vec            group = {0};
 
-    if ( (d_parsegen_lr_internal_lr0_begin(_build,
-                                           _automaton,
-                                           &table) != 0)  ||
+    if ( (d_internal_lr0_begin(_build,
+                               _automaton,
+                               &table) != 0)           ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &pairs,
                                           8u,
-                                          256u) != 0)     ||
+                                          256u) != 0)  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &group,
                                           4u,
@@ -753,11 +751,11 @@ d_parsegen_lr_internal_lr0(
     {
         const uint32_t item = _build->g.item_base[k];
 
-        _automaton->start_state[k] = d_parsegen_lr_internal_state(_build,
-                                                                  _automaton,
-                                                                  &table,
-                                                                  &item,
-                                                                  1u);
+        _automaton->start_state[k] = d_internal_state(_build,
+                                                      _automaton,
+                                                      &table,
+                                                      &item,
+                                                      1u);
 
         // a start that made no state cannot go on
         if (_automaton->start_state[k] == D_PARSEGEN_LR_NONE)
@@ -769,12 +767,12 @@ d_parsegen_lr_internal_lr0(
     // every state, as it is made, makes its successors
     for (uint32_t state = 0u; state < _automaton->states; state++)
     {
-        if (d_parsegen_lr_internal_successors(_build,
-                                              _automaton,
-                                              &table,
-                                              state,
-                                              &pairs,
-                                              &group) != 0)
+        if (d_internal_successors(_build,
+                                  _automaton,
+                                  &table,
+                                  state,
+                                  &pairs,
+                                  &group) != 0)
         {
             return -1;
         }
@@ -808,7 +806,7 @@ d_parsegen_lr_internal_lr0(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_finish_arrays(
+d_internal_finish_arrays(
     struct dj_parsegen_lr_build*     _build,
     struct dj_parsegen_lr_automaton* _automaton
 )
@@ -879,8 +877,8 @@ d_parsegen_lr_internal_finish(
     const uint32_t* const targets =
         (const uint32_t*)_automaton->trans_target.data;
 
-    if (d_parsegen_lr_internal_finish_arrays(_build,
-                                             _automaton) != 0)
+    if (d_internal_finish_arrays(_build,
+                                 _automaton) != 0)
     {
         return -1;
     }
@@ -962,7 +960,7 @@ d_parsegen_lr_internal_finish(
  * @param[in]     _node   the node.
  */
 static void
-d_parsegen_lr_internal_digraph_close(
+d_internal_digraph_close(
     struct dj_parsegen_termset* _sets,
     uint32_t*                   _mark,
     const uint32_t*             _stack,
@@ -1080,11 +1078,11 @@ d_parsegen_lr_internal_digraph(
             // every edge is done: close the node, and report to its caller
             if (mark[node] == depth[node])
             {
-                d_parsegen_lr_internal_digraph_close(_sets,
-                                                     mark,
-                                                     stack,
-                                                     &top,
-                                                     node);
+                d_internal_digraph_close(_sets,
+                                         mark,
+                                         stack,
+                                         &top,
+                                         node);
             }
 
             calls--;
@@ -1117,7 +1115,7 @@ d_parsegen_lr_internal_digraph(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_csr(
+d_internal_csr(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_lr_vec* _pairs,
     uint32_t                         _nodes,
@@ -1143,7 +1141,7 @@ d_parsegen_lr_internal_csr(
     qsort(_pairs->data,
           _pairs->count,
           sizeof(uint64_t),
-          d_parsegen_lr_internal_compare_pairs);
+          d_internal_compare_pairs);
 
     // the pairs counted per node
     for (uint32_t at = 0u; at < _pairs->count; at++)
@@ -1173,7 +1171,7 @@ d_parsegen_lr_internal_csr(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_reads(
+d_internal_reads(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _automaton,
     struct dj_parsegen_lr_lalr*            _lalr,
@@ -1257,7 +1255,7 @@ d_parsegen_lr_internal_reads(
  * @return 0 on success; -1 when the arena refused.
  */
 static int
-d_parsegen_lr_internal_walk(
+d_internal_walk(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _go,
@@ -1345,7 +1343,7 @@ d_parsegen_lr_internal_walk(
  * @return Negative, zero or positive.
  */
 static int
-d_parsegen_lr_internal_compare_lookback(
+d_internal_compare_lookback(
     const void* _left,
     const void* _right
 )
@@ -1404,30 +1402,30 @@ d_parsegen_lr_internal_lalr(
                         gotos,
                         (uint32_t)sizeof(struct dj_parsegen_termset));
 
-    if ( (!_lalr->read)                               ||
-         (!_lalr->follow)                             ||
+    if ( (!_lalr->read)                           ||
+         (!_lalr->follow)                         ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &reads,
                                           8u,
-                                          256u))      ||
+                                          256u))  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &includes,
                                           8u,
-                                          256u))      ||
+                                          256u))  ||
          (d_parsegen_lr_internal_vec_init(
               _build,
               &lookback,
               (uint32_t)sizeof(struct dj_parsegen_lr_lookback),
-              1024u))                                 ||
-         (d_parsegen_lr_internal_reads(_build,
-                                       _automaton,
-                                       _lalr,
-                                       &reads) != 0)  ||
-         (d_parsegen_lr_internal_csr(_build,
-                                     &reads,
-                                     gotos,
-                                     &index,
-                                     &edges) != 0)    ||
+              1024u))                             ||
+         (d_internal_reads(_build,
+                           _automaton,
+                           _lalr,
+                           &reads) != 0)          ||
+         (d_internal_csr(_build,
+                         &reads,
+                         gotos,
+                         &index,
+                         &edges) != 0)            ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,
@@ -1443,11 +1441,11 @@ d_parsegen_lr_internal_lalr(
         if ( (d_parsegen_termset_alloc(&_lalr->follow[go],
                                        _build->scratch,
                                        _build->g.terminals) != 0) ||
-             (d_parsegen_lr_internal_walk(_build,
-                                          _automaton,
-                                          go,
-                                          &lookback,
-                                          &includes) != 0)        )
+             (d_internal_walk(_build,
+                              _automaton,
+                              go,
+                              &lookback,
+                              &includes) != 0)        )
         {
             return -1;
         }
@@ -1456,11 +1454,11 @@ d_parsegen_lr_internal_lalr(
                                       &_lalr->read[go]);
     }
 
-    if ( (d_parsegen_lr_internal_csr(_build,
-                                     &includes,
-                                     gotos,
-                                     &index,
-                                     &edges) != 0)                      ||
+    if ( (d_internal_csr(_build,
+                         &includes,
+                         gotos,
+                         &index,
+                         &edges) != 0)                      ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,
@@ -1473,7 +1471,7 @@ d_parsegen_lr_internal_lalr(
     qsort(lookback.data,
           lookback.count,
           sizeof(struct dj_parsegen_lr_lookback),
-          d_parsegen_lr_internal_compare_lookback);
+          d_internal_compare_lookback);
 
     _lalr->lookback       = (struct dj_parsegen_lr_lookback*)lookback.data;
     _lalr->lookback_count = lookback.count;

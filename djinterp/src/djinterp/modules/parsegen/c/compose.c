@@ -44,7 +44,7 @@
  *         entries.
  */
 static void*
-d_parsegen_compose_internal_grow(
+d_internal_grow(
     struct dj_parsegen_grammar* _grammar,
     void*                       _data,
     uint32_t*                   _capacity,
@@ -93,7 +93,7 @@ d_parsegen_compose_internal_grow(
  * @return The storage, or NULL when the table cannot hold _needed entries.
  */
 static void*
-d_parsegen_compose_internal_grow(
+d_internal_grow(
     struct dj_parsegen_grammar* _grammar,
     void*                       _data,
     uint32_t*                   _capacity,
@@ -120,7 +120,7 @@ d_parsegen_compose_internal_grow(
  * @param[in]     _name     the rule's name.
  */
 static void
-d_parsegen_compose_internal_report(
+d_internal_report(
     const struct dj_parsegen_grammar* _grammar,
     struct dj_parse_diag_sink*        _diag,
     int                               _code,
@@ -276,12 +276,11 @@ d_parsegen_terminal_declare(
         return existing;
     }
 
-    void* const grown =
-        d_parsegen_compose_internal_grow(_grammar,
-                                         _grammar->terminals,
-                                         &_grammar->terminal_capacity,
-                                         _grammar->terminal_count + 1u,
-                                         (uint32_t)sizeof(uint32_t));
+    void* const grown = d_internal_grow(_grammar,
+                                        _grammar->terminals,
+                                        &_grammar->terminal_capacity,
+                                        _grammar->terminal_count + 1u,
+                                        (uint32_t)sizeof(uint32_t));
 
     if (!grown)
     {
@@ -372,7 +371,7 @@ d_parsegen_grammar_source(
         return -1;
     }
 
-    void* const grown = d_parsegen_compose_internal_grow(
+    void* const grown = d_internal_grow(
                             _grammar,
                             _grammar->sources,
                             &_grammar->source_capacity,
@@ -474,7 +473,7 @@ d_parsegen_source_priority(
  * @param[in]     _node     the choice node left behind.
  */
 static void
-d_parsegen_compose_internal_orphan(
+d_internal_orphan(
     struct dj_parsegen_grammar* _grammar,
     int32_t                     _node
 )
@@ -499,7 +498,7 @@ d_parsegen_compose_internal_orphan(
  * @return 0 on success; -1 when a node could not be built.
  */
 static int
-d_parsegen_compose_internal_append(
+d_internal_append(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _rule,
     int32_t                     _alternative
@@ -515,8 +514,8 @@ d_parsegen_compose_internal_append(
     // a spliced choice leaves its node behind, emptied
     if (first != _alternative)
     {
-        d_parsegen_compose_internal_orphan(_grammar,
-                                           _alternative);
+        d_internal_orphan(_grammar,
+                          _alternative);
     }
 
     // a body that is not yet a choice becomes the first member of one
@@ -567,7 +566,7 @@ d_parsegen_compose_internal_append(
  * @return 1 if it may; 0 otherwise.
  */
 static int
-d_parsegen_compose_internal_may_extend(
+d_internal_may_extend(
     const struct dj_parsegen_grammar* _grammar,
     uint32_t                          _rule,
     int32_t                           _alternative,
@@ -581,7 +580,7 @@ d_parsegen_compose_internal_may_extend(
     // a sealed rule takes nothing more
     if ((rule->flags & D_PARSEGEN_RULE_SEALED) != 0u)
     {
-        d_parsegen_compose_internal_report(
+        d_internal_report(
             _grammar,
             _diag,
             (int)D_PARSEGEN_DIAG_GRAMMAR_SEALED,
@@ -597,7 +596,7 @@ d_parsegen_compose_internal_may_extend(
     if ( (source != (uint32_t)rule->source)               &&
          ((rule->flags & D_PARSEGEN_RULE_OPEN) == 0u)     )
     {
-        d_parsegen_compose_internal_report(
+        d_internal_report(
             _grammar,
             _diag,
             (int)D_PARSEGEN_DIAG_GRAMMAR_NOT_OPEN,
@@ -625,7 +624,7 @@ d_parsegen_compose_internal_may_extend(
  *         could not be built.
  */
 static int
-d_parsegen_compose_internal_settle(
+d_internal_settle(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _rule,
     int32_t                     _body,
@@ -645,8 +644,8 @@ d_parsegen_compose_internal_settle(
     // a pending choice is undone: its members are judged again below
     if (first != pending)
     {
-        d_parsegen_compose_internal_orphan(_grammar,
-                                           pending);
+        d_internal_orphan(_grammar,
+                          pending);
     }
 
     rule->flags  = _flags;
@@ -662,16 +661,16 @@ d_parsegen_compose_internal_settle(
 
         _grammar->nodes[cursor].next = D_PARSEGEN_NO_NODE;
 
-        if (!d_parsegen_compose_internal_may_extend(_grammar,
-                                                    _rule,
-                                                    cursor,
-                                                    _diag))
+        if (!d_internal_may_extend(_grammar,
+                                   _rule,
+                                   cursor,
+                                   _diag))
         {
             ok = 0;
         }
-        else if (d_parsegen_compose_internal_append(_grammar,
-                                                    _rule,
-                                                    cursor) != 0)
+        else if (d_internal_append(_grammar,
+                                   _rule,
+                                   cursor) != 0)
         {
             return -1;
         }
@@ -716,7 +715,7 @@ d_parsegen_rule_define(
     if ( ((flags & D_PARSEGEN_RULE_OPEN) != 0u)    &&
          ((flags & D_PARSEGEN_RULE_SEALED) != 0u)  )
     {
-        d_parsegen_compose_internal_report(
+        d_internal_report(
             _grammar,
             _diag,
             (int)D_PARSEGEN_DIAG_GRAMMAR_OPEN_AND_SEALED,
@@ -741,11 +740,11 @@ d_parsegen_rule_define(
     // a rule known only from extensions takes them now, judged against it
     if ((rule->flags & D_PARSEGEN_RULE_PENDING) != 0u)
     {
-        return d_parsegen_compose_internal_settle(_grammar,
-                                                  (uint32_t)found,
-                                                  _body,
-                                                  flags,
-                                                  _diag);
+        return d_internal_settle(_grammar,
+                                 (uint32_t)found,
+                                 _body,
+                                 flags,
+                                 _diag);
     }
 
     // the same definition twice is one definition
@@ -758,7 +757,7 @@ d_parsegen_rule_define(
         return 0;
     }
 
-    d_parsegen_compose_internal_report(
+    d_internal_report(
         _grammar,
         _diag,
         (int)D_PARSEGEN_DIAG_GRAMMAR_REDEFINED,
@@ -815,17 +814,17 @@ d_parsegen_rule_extend(
 
     // a defined rule is judged now; a pending one when it is defined
     if ( ((_grammar->rules[found].flags & D_PARSEGEN_RULE_PENDING) == 0u) &&
-         (!d_parsegen_compose_internal_may_extend(_grammar,
-                                                  (uint32_t)found,
-                                                  _alternative,
-                                                  _diag))                 )
+         (!d_internal_may_extend(_grammar,
+                                 (uint32_t)found,
+                                 _alternative,
+                                 _diag))                 )
     {
         return -1;
     }
 
-    return d_parsegen_compose_internal_append(_grammar,
-                                              (uint32_t)found,
-                                              _alternative);
+    return d_internal_append(_grammar,
+                             (uint32_t)found,
+                             _alternative);
 }
 
 /*
@@ -854,7 +853,7 @@ d_parsegen_grammar_compose_check(
             continue;
         }
 
-        d_parsegen_compose_internal_report(
+        d_internal_report(
             _grammar,
             _diag,
             (int)D_PARSEGEN_DIAG_GRAMMAR_UNDEFINED,
@@ -914,7 +913,7 @@ d_parsegen_grammar_expect(
         return -1;
     }
 
-    void* const grown = d_parsegen_compose_internal_grow(
+    void* const grown = d_internal_grow(
                             _grammar,
                             _grammar->expects,
                             &_grammar->expect_capacity,

@@ -31,7 +31,7 @@
  * @return The table, or NULL with the reason reported.
  */
 static const void*
-d_parsegen_stage_internal_table(
+d_internal_table(
     const struct dj_parsegen_stage* _stage,
     uint32_t                        _kind,
     size_t                          _reach,
@@ -96,7 +96,7 @@ d_parsegen_stage_internal_table(
  * @return -1, always, so a caller can return the report.
  */
 static int
-d_parsegen_stage_internal_missing(
+d_internal_missing(
     const struct dj_parsegen_stage* _stage,
     struct dj_parse_diag_sink*      _diag
 )
@@ -135,7 +135,7 @@ d_parsegen_frontend_read(
 {
     const struct dj_parsegen_frontend_ops* const ops =
         (const struct dj_parsegen_frontend_ops*)
-        d_parsegen_stage_internal_table(
+        d_internal_table(
             _stage,
             (uint32_t)D_PARSEGEN_STAGE_FRONTEND,
             offsetof(struct dj_parsegen_frontend_ops,
@@ -152,8 +152,8 @@ d_parsegen_frontend_read(
     // a table without the operation is reported as such
     if (!ops->read)
     {
-        return d_parsegen_stage_internal_missing(_stage,
-                                                 _diag);
+        return d_internal_missing(_stage,
+                                  _diag);
     }
 
     return ops->read(_stage->ctx,
@@ -179,12 +179,12 @@ d_parsegen_pass_apply(
 {
     const struct dj_parsegen_pass_ops* const ops =
         (const struct dj_parsegen_pass_ops*)
-        d_parsegen_stage_internal_table(_stage,
-                                        (uint32_t)D_PARSEGEN_STAGE_PASS,
-                                        offsetof(struct dj_parsegen_pass_ops,
-                                                 apply) +
-                                        sizeof(ops->apply),
-                                        _diag);
+        d_internal_table(_stage,
+                         (uint32_t)D_PARSEGEN_STAGE_PASS,
+                         offsetof(struct dj_parsegen_pass_ops,
+                                  apply) +
+                         sizeof(ops->apply),
+                         _diag);
 
     if ( (!ops)                                            ||
          (!_in)                                            ||
@@ -197,8 +197,8 @@ d_parsegen_pass_apply(
     // a table without the operation is reported as such
     if (!ops->apply)
     {
-        return d_parsegen_stage_internal_missing(_stage,
-                                                 _diag);
+        return d_internal_missing(_stage,
+                                  _diag);
     }
 
     return ops->apply(_stage->ctx,
@@ -224,12 +224,12 @@ d_parsegen_family_plan(
 {
     const struct dj_parsegen_family_ops* const ops =
         (const struct dj_parsegen_family_ops*)
-        d_parsegen_stage_internal_table(_stage,
-                                        (uint32_t)D_PARSEGEN_STAGE_FAMILY,
-                                        offsetof(struct dj_parsegen_family_ops,
-                                                 plan) +
-                                        sizeof(ops->plan),
-                                        _diag);
+        d_internal_table(_stage,
+                         (uint32_t)D_PARSEGEN_STAGE_FAMILY,
+                         offsetof(struct dj_parsegen_family_ops,
+                                  plan) +
+                         sizeof(ops->plan),
+                         _diag);
 
     if ( (!ops)       ||
          (!_grammar)  ||
@@ -242,8 +242,8 @@ d_parsegen_family_plan(
     // a table without the operation is reported as such
     if (!ops->plan)
     {
-        return d_parsegen_stage_internal_missing(_stage,
-                                                 _diag);
+        return d_internal_missing(_stage,
+                                  _diag);
     }
 
     return ops->plan(_stage->ctx,
@@ -271,12 +271,12 @@ d_parsegen_backend_emit(
 {
     const struct dj_parsegen_backend_ops* const ops =
         (const struct dj_parsegen_backend_ops*)
-        d_parsegen_stage_internal_table(_stage,
-                                        (uint32_t)D_PARSEGEN_STAGE_BACKEND,
-                                        offsetof(struct dj_parsegen_backend_ops,
-                                                 emit) +
-                                        sizeof(ops->emit),
-                                        _diag);
+        d_internal_table(_stage,
+                         (uint32_t)D_PARSEGEN_STAGE_BACKEND,
+                         offsetof(struct dj_parsegen_backend_ops,
+                                  emit) +
+                         sizeof(ops->emit),
+                         _diag);
 
     if ( (!ops)     ||
          (!_plan)   ||
@@ -290,8 +290,8 @@ d_parsegen_backend_emit(
     // a table without the operation is reported as such
     if (!ops->emit)
     {
-        return d_parsegen_stage_internal_missing(_stage,
-                                                 _diag);
+        return d_internal_missing(_stage,
+                                  _diag);
     }
 
     return ops->emit(_stage->ctx,

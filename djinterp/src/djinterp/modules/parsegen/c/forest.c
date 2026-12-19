@@ -50,7 +50,7 @@ struct dj_parsegen_internal_forest_frame
  * @param[in]     _node    the node.
  */
 static void
-d_parsegen_forest_internal_frame(
+d_internal_frame(
     const struct dj_parsegen_forest*          _forest,
     struct dj_parsegen_internal_forest_frame* _frame,
     uint32_t                                  _node
@@ -121,9 +121,9 @@ d_parsegen_forest_internal_order(
     memset(color,
            0,
            (size_t)n);
-    d_parsegen_forest_internal_frame(_forest,
-                                     &stack[depth++],
-                                     _forest->top);
+    d_internal_frame(_forest,
+                     &stack[depth++],
+                     _forest->top);
     color[_forest->top] = 1u;
 
     // depth first from the top: a node is placed once every child is
@@ -164,9 +164,9 @@ d_parsegen_forest_internal_order(
         if (next != D_INTERNAL_FOREST_NONE)
         {
             color[next] = 1u;
-            d_parsegen_forest_internal_frame(_forest,
-                                             &stack[depth++],
-                                             next);
+            d_internal_frame(_forest,
+                             &stack[depth++],
+                             next);
 
             continue;
         }
@@ -215,7 +215,7 @@ d_parsegen_forest_cyclic(
  * @return Their sum, or UINT64_MAX past it.
  */
 static uint64_t
-d_parsegen_forest_internal_add(
+d_internal_add(
     uint64_t _a,
     uint64_t _b
 )
@@ -231,7 +231,7 @@ d_parsegen_forest_internal_add(
  * @return Their product, or UINT64_MAX past it.
  */
 static uint64_t
-d_parsegen_forest_internal_multiply(
+d_internal_multiply(
     uint64_t _a,
     uint64_t _b
 )
@@ -331,14 +331,14 @@ d_parsegen_forest_count(
             // each child's count
             for (uint32_t c = 0u; c < family->child_count; c++)
             {
-                product = d_parsegen_forest_internal_multiply(
+                product = d_internal_multiply(
                               product,
                               ways[_forest->children[family->first_child +
                                                      c]]);
             }
 
-            total = d_parsegen_forest_internal_add(total,
-                                                   product);
+            total = d_internal_add(total,
+                                   product);
         }
 
         ways[order[at]] = total;
@@ -360,7 +360,7 @@ d_parsegen_forest_count(
  * @param[in]     _node_id   the node.
  */
 static void
-d_parsegen_forest_internal_node_value(
+d_internal_node_value(
     const struct dj_parsegen_forest*   _forest,
     const struct dj_parsegen_semiring* _semiring,
     unsigned char*                     _values,
@@ -503,10 +503,10 @@ d_parsegen_forest_evaluate(
     // children before parents, so each node's children are valued first
     for (uint32_t at = 0u; at < count; at++)
     {
-        d_parsegen_forest_internal_node_value(_forest,
-                                              _semiring,
-                                              values,
-                                              order[at]);
+        d_internal_node_value(_forest,
+                              _semiring,
+                              values,
+                              order[at]);
     }
 
     memcpy(_out,
