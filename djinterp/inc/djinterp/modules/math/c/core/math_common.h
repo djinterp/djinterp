@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -584,8 +584,8 @@ struct dj_math_ratio
 // D_CFG_MATH_LIBRARY
 //   config: which body each function's name calls. Undefined: each as
 // ruling 12 left it, ours for the double sin, cos, tan, exp, exp2, log, log2,
-// log10, log1p and expm1 unless double is evaluated wider, the C library's
-// elsewhere where it has the function.
+// log10, log1p, expm1 and pow unless double is evaluated wider, the C
+// library's elsewhere where it has the function.
 // 0: ours everywhere, the same bits on every platform, every name a
 // constant expression from C++14; where double is evaluated wider (a 32-bit
 // x87), the double family's then refuse to build, as ours do there (4.2):

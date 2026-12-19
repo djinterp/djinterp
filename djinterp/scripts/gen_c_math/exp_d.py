@@ -324,7 +324,7 @@ d_internal_math_exp_arg_of_dbl(
     double _x
 )
 {
-    // 128/ln2; ln2/128 = L1 + L2 + L3 but for 2^-137
+    // 128/ln2; ln2/128 = L1 + L2 + L3 but for 2^-136.9
     const double invl  = @INVL@;
     const double l1    = @L1@;
     const double l2    = @L2@;

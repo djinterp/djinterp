@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/math/c/core/float_order.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -223,6 +223,29 @@ D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_true_min_f(void)
 {
     return (FLT_MIN * FLT_EPSILON);
+}
+
+// d_internal_math_negative_f
+//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
+// GCC and Clang read it with copysign, a builtin either evaluates in a
+// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
+// constant expression.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_negative_f(
+    float _x
+)
+{
+    if (_x != (float)0)
+    {
+        return (_x < (float)0);
+    }
+
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
+    return (__builtin_copysignf((float)1, _x) < (float)0);
+#else
+    return (((float)1 / _x) < (float)0);
+#endif
 }
 
 // dj_internal_math_place_f
@@ -791,6 +814,29 @@ d_internal_math_true_min_dbl(void)
     return (DBL_MIN * DBL_EPSILON);
 }
 
+// d_internal_math_negative_dbl
+//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
+// GCC and Clang read it with copysign, a builtin either evaluates in a
+// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
+// constant expression.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_negative_dbl(
+    double _x
+)
+{
+    if (_x != (double)0)
+    {
+        return (_x < (double)0);
+    }
+
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
+    return (__builtin_copysign((double)1, _x) < (double)0);
+#else
+    return (((double)1 / _x) < (double)0);
+#endif
+}
+
 // dj_internal_math_place_dbl
 //   a non-negative value's place in the order: binade B and offset O within
 // it, so that its ordinal is B * 2^(P-1) + O. B is 0 for zero and the
@@ -1355,6 +1401,29 @@ D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_true_min_ldbl(void)
 {
     return (LDBL_MIN * LDBL_EPSILON);
+}
+
+// d_internal_math_negative_ldbl
+//   whether _x is negative, -0 among them. No comparison sees a zero's sign:
+// GCC and Clang read it with copysign, a builtin either evaluates in a
+// constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
+// constant expression.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_negative_ldbl(
+    long double _x
+)
+{
+    if (_x != (long double)0)
+    {
+        return (_x < (long double)0);
+    }
+
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
+    return (__builtin_copysignl((long double)1, _x) < (long double)0);
+#else
+    return (((long double)1 / _x) < (long double)0);
+#endif
 }
 
 // dj_internal_math_place_ldbl

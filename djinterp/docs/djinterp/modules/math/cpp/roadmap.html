@@ -313,7 +313,9 @@ took, and the plain log2 and log10 are those (chunk 84). The double
 log1p is correctly rounded on log's phases, a fifth of the work it took,
 and the plain log1p is that (chunk 85). The double expm1 is correctly
 rounded on exp's phases, a fifth to a quarter of the work it took, and
-the plain expm1 is that (chunk 87). The double family's names carried no
+the plain expm1 is that (chunk 87). The double pow is correctly rounded
+on log's and exp's phases, an eighth of the work it took, and the plain
+pow is that (chunk 88). The double family's names carried no
 <code>_d_</code> (chunk 70); every family's names end in their family's
 tag, <code>_f</code>, <code>_dbl</code> or <code>_ldbl</code>, the
 module's words whole (chunk 72); each function has one name, its body
@@ -1942,13 +1944,16 @@ Then the double log1p in chunk 85: log's three phases on log1p's own
 argument, 1 + x's rounding error joined to r, correctly rounded, the
 plain log1p ours (S626 to S629). Then the double expm1 in chunk 87:
 exp's three phases, the 1 taken away where it cancels by estimates of
-its own, correctly rounded, the plain expm1 ours (S633 to S636). The
-plan for the slow functions (S523) goes with step 55 and after it: the
-float and double <code>_c</code> forms in double arithmetic as exp and
-log are, the exact helpers without their bit loops, the compensated
-kernels and the quaternions in pairs of doubles, the reduction's far
-path faster, which chunk 71 did, with the double sine and cosine of its
-first group, and chunk 78 the double tangent.</label></li>
+its own, correctly rounded, the plain expm1 ours (S633 to S636). Then
+the double pow in chunk 88: log's and exp's phases, log x first in a
+phase of pow's own, the exact powers and midpoints settled exactly,
+correctly rounded, the plain pow ours (S638 to S641). The plan for the
+slow functions (S523) goes with step 55 and after it: the float and
+double <code>_c</code> forms in double arithmetic as exp and log are,
+the exact helpers without their bit loops, the compensated kernels and
+the quaternions in pairs of doubles, the reduction's far path faster,
+which chunk 71 did, with the double sine and cosine of its first group,
+and chunk 78 the double tangent.</label></li>
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
 erfc and the inverse normal, with gamma, at the elementary block's end
 (S203, ruling 15).</label></li>
@@ -2182,8 +2187,11 @@ the tree's empty lines and banner tag itself, and cut chunks 83 to 85
 again over the owner's main of 2026.12.11 (S631, S632), which stand by
 his rulings of 2026.12.12 at 09:38, each as recommended; and chunk 87
 the double expm1 correctly rounded on exp's phases, the plain expm1 ours
-(S633 to S637). The work rulings 12 to 15 make is Phase 9, below, in
-ruling 15's order. The outstanding decisions of
+(S633 to S637), which stand by his rulings of 2026.12.12 at 15:25, each
+as recommended; and chunk 88 the double pow correctly rounded on log's
+and exp's phases, the plain pow ours, <code>power.h</code> split and
+S20's sign helper moved (S638 to S643). The work rulings 12 to 15 make
+is Phase 9, below, in ruling 15's order. The outstanding decisions of
 <code>decisions.html</code>, its section 1, by group and urgency, and the
 suggestions of <code>comparison.html</code>'s section 9 are the owner's to
 take or leave before then.</p>

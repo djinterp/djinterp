@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_arith.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -57,13 +57,13 @@ TABLE OF CONTENTS
 #include "../real/exponential/exponential.h"  // ours of exp and log1p; the
                                               // infinities
 #include "../core/float_order.h"              // d_internal_math_pow2_*,
-                                              // _binade_of_*
+                                              // _binade_of_*,
+                                              // _negative_*
 #include "../real/hyperbolic.h"               // ours of sinh and atanh
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
-#include "../real/trigonometric/tangent.h"    // ours of atan2;
-                                              // d_internal_math_negative_*
+#include "../real/trigonometric/tangent.h"    // ours of atan2
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -175,7 +175,7 @@ d_internal_complex_is_inf_f(
 
 // d_internal_complex_copysign_f
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
-// tangent.h's negative reads them.
+// float_order.h's negative reads them.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_copysign_f(
     float _x,
@@ -1056,7 +1056,7 @@ d_internal_complex_is_inf_dbl(
 
 // d_internal_complex_copysign_dbl
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
-// tangent.h's negative reads them.
+// float_order.h's negative reads them.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_complex_copysign_dbl(
     double _x,
@@ -1942,7 +1942,7 @@ d_internal_complex_is_inf_ldbl(
 
 // d_internal_complex_copysign_ldbl
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
-// tangent.h's negative reads them.
+// float_order.h's negative reads them.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_copysign_ldbl(
     long double _x,

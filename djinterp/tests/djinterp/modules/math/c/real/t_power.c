@@ -36,6 +36,17 @@
 * the square root, the reciprocal and the least subnormal. Annex F's special
 * values, every family.
 *
+*   The double pow_pure on log's and exp's phases (S638) is exact at the 942
+* pairs of math_tests_pow_refs.h: 512 at random over the range and its
+* parts, 128 within 2^-62 of a midpoint, 217 exact powers and midpoints, 85
+* edges. At each, its phases each alone: a value the first or the second
+* decides is the reference, the third's is but at a midpoint, and the exact
+* check finds every midpoint; at 100,000 pairs pow_pure is what its phases
+* give, how many each decides printed. The plain double pow is pow_pure
+* wherever double is evaluated in double, but under D_CFG_MATH_LIBRARY 1
+* (S640), checked at the references and at a pair where glibc's pow is not
+* correctly rounded.
+*
 *   hypot_pure must be correctly rounded. For float that is checked exactly: the
 * midpoints about the result squared against x^2 + y^2, each exact in long
 * double - at a million pairs over six ranges: any two values, the
@@ -69,7 +80,7 @@
 * path:      /tests/djinterp/modules/math/c/real/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -82,7 +93,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests
-#include "../math_tests_random.h"  // d_tests_seed, d_tests_below ...
+#include "../math_tests_pow_refs.h"  // dj_tests_pow_ref, g_ref_pow_d_*
+#include "../math_tests_random.h"    // d_tests_seed, d_tests_below ...
 
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant
@@ -1438,28 +1450,362 @@ d_tests_pow_specials(void)
     volatile double ten   = 10.0;
     volatile double third = 0.3;
     volatile float  two   = 2.0f;
+    volatile double gx    = 7.697267743428554;
+    volatile double gy    = 8.816754192070277;
 
     D_TESTS_POW_SPECIALS(float, f, d_tests_same_f, FLT_MAX)
     D_TESTS_POW_SPECIALS(double, dbl, d_tests_same_dbl, DBL_MAX)
     D_TESTS_POW_SPECIALS(long double, ldbl, d_tests_same_ldbl, LDBL_MAX)
 
-    // the plain name is the C library's (std::pow in C++, which C++98 has),
-    // read through volatiles so that no compiler folds the call
+    // the plain names, read through volatiles so that no compiler folds
+    // the call: the float pow the C library's (std::pow in C++, which C++98
+    // has), the double pow ours wherever double is evaluated in double but
+    // under D_CFG_MATH_LIBRARY 1 (S640), both ours under 0; gx, gy a pair
+    // where glibc's pow is not correctly rounded
 #if D_MATH_OURS
-    // under D_CFG_MATH_LIBRARY 0, ours
-    D_TESTS_EXPECT(
-        (d_tests_same_dbl(d_math_pow_dbl(ten, third),
-                          d_internal_math_pow_pure_dbl(ten, third))) &&
-        (d_tests_same_f(d_math_pow_f(two, (float)third),
-                        d_internal_math_pow_pure_f(two, (float)third))),
-        "pow is the C library's", 0);
+    D_TESTS_EXPECT(d_tests_same_f(d_math_pow_f(two, (float)third),
+                                  d_internal_math_pow_pure_f(two,
+                                                             (float)third)),
+                   "the float pow is pow_pure under D_CFG_MATH_LIBRARY 0", 0);
+#else
+    D_TESTS_EXPECT(d_tests_same_f(d_math_pow_f(two, (float)third),
+                                  g_powf(two, (float)third)),
+                   "the float pow is the C library's", 0);
+#endif  // D_MATH_OURS
+#if ( D_MATH_OURS ||                                                          \
+      ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE ) )
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_pow_dbl(ten, third),
+                                      d_internal_math_pow_pure_dbl(ten,
+                                                                   third))) &&
+                    (d_tests_same_dbl(d_math_pow_dbl(gx, gy),
+                                      d_internal_math_pow_pure_dbl(gx, gy))),
+                    "the double pow is pow_pure", 0);
+    printf("double: pow is pow_pure; at %.17g^%.17g it gives %.17g, the C "
+           "library %.17g\n", gx, gy, d_math_pow_dbl(gx, gy), g_pow(gx, gy));
 #else
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_pow_dbl(ten, third),
                                       g_pow(ten, third))) &&
-                    (d_tests_same_f(d_math_pow_f(two, (float)third),
-                                    g_powf(two, (float)third))),
-                    "pow is the C library's", 0);
-#endif  // D_MATH_OURS
+                    (d_tests_same_dbl(d_math_pow_dbl(gx, gy),
+                                      g_pow(gx, gy))),
+                    "the double pow is the C library's", 0);
+#endif  // D_MATH_OURS || ...
+
+    return;
+}
+
+// d_tests_pow_value
+//   a reference's double, (_m[0] 2^48 + _m[1] 2^24 + _m[2]) 2^_e: exact, as
+// the significand lies below 2^53 and the value is a double.
+static double
+d_tests_pow_value(
+    const long* _m,
+    int         _e
+)
+{
+    const double m = ( (((double)_m[0] * 16777216.0) + (double)_m[1]) *
+                       16777216.0 ) + (double)_m[2];
+
+    return ldexp(m, _e);
+}
+
+// d_tests_pow_ref_value
+//   a reference's x^y: its double, or what its kind says, +inf, -inf or -0.
+static double
+d_tests_pow_ref_value(
+    const struct dj_tests_pow_ref* _ref
+)
+{
+    switch (_ref->kind & 3)
+    {
+        case 1:
+            return HUGE_VAL;
+        case 2:
+            return -HUGE_VAL;
+        case 3:
+            return -0.0;
+        default:
+            return d_tests_pow_value(_ref->v, _ref->v_e);
+    }
+}
+
+#if !D_MATH_DBL_EVAL_WIDE
+// dj_tests_pow_phases
+//   struct: the double pow's phases at one pair, each alone (S638): whether
+// the first and the second decide and their values, the third's value,
+// whether the exact check settles the pair, and whether the second's w lies
+// past the thresholds, where the third's value is theirs.
+struct dj_tests_pow_phases
+{
+    bool   one;
+    double v1;
+    bool   two;
+    double v2;
+    double v3;
+    bool   exact;
+    bool   past;
+};
+
+// d_tests_pow_phases_of
+//   the phases at _x positive and finite, 2^-64 <= |_y| < 2^64, as pow_pure
+// runs them - a subnormal x lifted by 2^64 - but each whether the one
+// before decides or not: the first where |w| <= 708; the second, and the
+// third from its reduction, where its w lies between -746 and 710, and
+// past them the thresholds' +inf and +0.
+static struct dj_tests_pow_phases
+d_tests_pow_phases_of(
+    double _x,
+    double _y
+)
+{
+    const int    lift = (_x < DBL_MIN) ? 64 : 0;
+    const double v    = (lift > 0) ? (_x * 18446744073709551616.0) : _x;
+    const struct dj_internal_math_ln_arg_dbl a =
+        d_internal_math_ln_arg_of_dbl(v, -lift);
+    const struct dj_math_dd l = d_internal_math_pow_ln1_dbl(a);
+    const struct dj_math_dd p = d_math_dd_two_product(_y, l.high);
+    const struct dj_math_dd w =
+        d_math_dd_fast_two_sum(p.high, p.low + (_y * l.low));
+    const struct dj_math_dd w2 =
+        d_math_dd_mul_d(d_internal_math_ln_pair2_dbl(a), _y);
+    const double size  = (w.high < 0.0) ? -w.high : w.high;
+    const double size2 = (w2.high < 0.0) ? -w2.high : w2.high;
+    struct dj_tests_pow_phases result = { false, 0.0, false, 0.0, 0.0,
+                                          false, false };
+
+    result.exact = d_internal_math_pow_exact_of_dbl(v, lift, _y).exact;
+
+    if (size <= 708.0)
+    {
+        const struct dj_internal_math_exp_arg_dbl ea =
+            d_internal_math_pow_exp_arg_dbl(w.high, w.low);
+        const struct dj_internal_math_exp_estimate_dbl one =
+            d_internal_math_exp_estimate_of_dbl(ea);
+        const double err  = one.err +
+                            ((one.high * size) *
+                             (1.0 / 295147905179352825856.0));
+        const double low  = one.high + (one.low - err);
+        const double high = one.high + (one.low + err);
+
+        result.one = (low == high);
+        result.v1  = low * d_internal_math_exp_pow2_dbl(ea.e);
+    }
+
+    if ( (w2.high <= 710.0) &&
+         (w2.high >= -746.0) )
+    {
+        const struct dj_internal_math_exp_arg_dbl ea =
+            d_internal_math_pow_exp_arg_dbl(w2.high, w2.low);
+        const struct dj_math_dd y2 = d_internal_math_exp_pair2_dbl(ea);
+        const struct dj_internal_math_exp_result_dbl two =
+            d_internal_math_exp_decide_dbl(
+                y2.high, y2.low,
+                (1.0 + size2) * (1.0 / 1267650600228229401496703205376.0),
+                ea.e);
+
+        result.two = two.decided;
+        result.v2  = two.value;
+        result.v3  = d_internal_math_pow_phase3_dbl(a, _y, ea);
+    }
+    else
+    {
+        result.v3   = (w2.high > 0.0) ? HUGE_VAL : 0.0;
+        result.past = true;
+    }
+
+    return result;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+// d_tests_pow_group
+//   one group of math_tests_pow_refs.h: pow_pure exactly the reference at
+// each pair, and the plain pow where it is pow_pure; where x is positive and
+// 2^-64 <= |y| < 2^64, the phases each alone: a value the first or the
+// second decides is the reference, the third's is but at a midpoint, and
+// the exact check finds every midpoint. The pairs each phase decides, as
+// pow_pure takes them, the exact check's and the thresholds' apart, printed.
+static void
+d_tests_pow_group(
+    const char*                    _name,
+    const struct dj_tests_pow_ref* _refs,
+    size_t                         _count
+)
+{
+    long   phases[5] = { 0, 0, 0, 0, 0 };
+    size_t i         = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        // stored, so that no compiler sees x and folds pow_pure's work
+        volatile double x_v  = d_tests_pow_value(_refs[i].x, _refs[i].x_e);
+        const double    x    = x_v;
+        const double    y    = d_tests_pow_value(_refs[i].y, _refs[i].y_e);
+        const double    want = d_tests_pow_ref_value(&_refs[i]);
+
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(x, y),
+                                        want),
+                       "d pow_pure correctly rounded at a reference", x);
+#if ( D_MATH_OURS ||                                                          \
+      ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE ) )
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_dbl(x, y), want),
+                       "d pow, pow_pure, correctly rounded at a reference",
+                       x);
+#endif
+#if !D_MATH_DBL_EVAL_WIDE
+        const double ay = (y < 0.0) ? -y : y;
+
+        if ( (x > 0.0)                               &&
+             (ay >= (1.0 / 18446744073709551616.0))  &&
+             (ay < 18446744073709551616.0) )
+        {
+            const struct dj_tests_pow_phases ph =
+                d_tests_pow_phases_of(x, y);
+            const bool midpoint = ((_refs[i].kind & 4) != 0);
+
+            D_TESTS_EXPECT( (!ph.one) ||
+                            (d_tests_same_dbl(ph.v1, want)),
+                            "d pow_pure's first phase, where it decides", x);
+            D_TESTS_EXPECT( (!ph.two) ||
+                            (d_tests_same_dbl(ph.v2, want)),
+                            "d pow_pure's second phase, where it decides",
+                            x);
+            D_TESTS_EXPECT( midpoint ||
+                            (d_tests_same_dbl(ph.v3, want)),
+                            "d pow_pure's third phase, but at a midpoint", x);
+            D_TESTS_EXPECT( (!midpoint) || ph.exact,
+                            "d pow_pure's exact check finds a midpoint", x);
+            ++phases[ph.one ? 0 : (ph.past ? 4 : (ph.exact ? 3 :
+                                                  (ph.two ? 1 : 2)))];
+        }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    }
+
+    printf("double: pow's references, %s: %lu pairs; the first phase "
+           "decides %ld, the second %ld, the third %ld, the exact check %ld, "
+           "the thresholds %ld\n", _name, (unsigned long)_count, phases[0],
+           phases[1], phases[2], phases[3], phases[4]);
+
+    return;
+}
+
+// d_tests_pow_phases_random
+//   pow_pure's phases against one another (S638): at 100,000 pairs over
+// four ranges - x = m 2^e, e from -20 to 19, y on [-30, 30]; x within 0.01
+// of 1, y on [-60000, 60000]; x from the least subnormal to the largest
+// double, y on [-2, 2]; integer y from -40 to 40 - pow_pure is the first
+// phase's value where it decides, else the second's, else the third's, but
+// where the exact check or the thresholds settle the pair; the third's
+// agrees with each that decides, but where the exact check settles it. How
+// many each decides printed.
+static void
+d_tests_pow_phases_random(void)
+{
+#if !D_MATH_DBL_EVAL_WIDE
+    long counts[5] = { 0, 0, 0, 0, 0 };
+    long i         = 0;
+
+    for (i = 0; i < 100000; ++i)
+    {
+        const double u   = d_tests_unit();
+        const double t   = d_tests_unit();
+        volatile double x_v = 1.0;
+        double       y   = 1.0;
+        double       x   = 1.0;
+        double       r   = 0.0;
+        struct dj_tests_pow_phases ph;
+
+        switch (i % 4)
+        {
+            case 0:
+                x_v = ldexp(1.0 + u, (int)d_tests_below(40) - 20);
+                y   = (60.0 * t) - 30.0;
+                break;
+            case 1:
+                x_v = 1.0 + (((2.0 * u) - 1.0) * 0.01);
+                y   = ((2.0 * t) - 1.0) * 60000.0;
+                break;
+            case 2:
+                x_v = ldexp(1.0 + u, (int)d_tests_below(2098) - 1074);
+                y   = (4.0 * t) - 2.0;
+                break;
+            default:
+                x_v = ldexp(1.0 + u, (int)d_tests_below(40) - 20);
+                y   = (double)((long)d_tests_below(81) - 40);
+                break;
+        }
+
+        x = x_v;
+
+        if ( (y == 0.0)     ||
+             (x > DBL_MAX)  ||
+             (x == 0.0) )
+        {
+            continue;
+        }
+
+        r  = d_internal_math_pow_pure_dbl(x, y);
+        ph = d_tests_pow_phases_of(x, y);
+
+        if (ph.one)
+        {
+            D_TESTS_EXPECT(d_tests_same_dbl(r, ph.v1),
+                           "d pow_pure is its first phase's value", x);
+            ++counts[0];
+        }
+        else if (ph.past)
+        {
+            D_TESTS_EXPECT(d_tests_same_dbl(r, ph.v3),
+                           "d pow_pure past the thresholds", x);
+            ++counts[4];
+        }
+        else if (ph.exact)
+        {
+            ++counts[3];
+        }
+        else if (ph.two)
+        {
+            D_TESTS_EXPECT(d_tests_same_dbl(r, ph.v2),
+                           "d pow_pure is its second phase's value", x);
+            ++counts[1];
+        }
+        else
+        {
+            D_TESTS_EXPECT(d_tests_same_dbl(r, ph.v3),
+                           "d pow_pure is its third phase's value", x);
+            ++counts[2];
+        }
+
+        D_TESTS_EXPECT( ph.exact ||
+                        ( ( (!ph.one) || d_tests_same_dbl(ph.v3, ph.v1) ) &&
+                          ( (!ph.two) || d_tests_same_dbl(ph.v3, ph.v2) ) ),
+                        "d pow_pure's third phase agrees with the first two",
+                        x);
+    }
+
+    printf("double: pow's phases at 100000 pairs: the first decides %ld, the "
+           "second %ld, the third %ld, the exact check %ld, the thresholds "
+           "%ld\n", counts[0], counts[1], counts[2], counts[3], counts[4]);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    return;
+}
+
+// d_tests_pow_references
+//   math_tests_pow_refs.h's four groups (S641), and the phases at random.
+static void
+d_tests_pow_references(void)
+{
+    d_tests_pow_group("random", g_ref_pow_d_random,
+                      sizeof(g_ref_pow_d_random) /
+                          sizeof(g_ref_pow_d_random[0]));
+    d_tests_pow_group("near", g_ref_pow_d_near,
+                      sizeof(g_ref_pow_d_near) / sizeof(g_ref_pow_d_near[0]));
+    d_tests_pow_group("exact", g_ref_pow_d_exact,
+                      sizeof(g_ref_pow_d_exact) /
+                          sizeof(g_ref_pow_d_exact[0]));
+    d_tests_pow_group("edges", g_ref_pow_d_edges,
+                      sizeof(g_ref_pow_d_edges) /
+                          sizeof(g_ref_pow_d_edges[0]));
+    d_tests_pow_phases_random();
 
     return;
 }
@@ -2456,6 +2802,10 @@ static constexpr double      g_cpow_neg  =
     d_internal_math_pow_pure_dbl(-7.0, 19.0);
 static constexpr double      g_cpow_root =
     d_internal_math_pow_pure_dbl(1e-300, 0.25);
+static constexpr double      g_cpow_far  =
+    d_internal_math_pow_pure_dbl(1.0000001, 123456.7);
+static constexpr double      g_cpow_tie  =
+    d_internal_math_pow_pure_dbl(1853020188851841.0, 1.0625);
 
 static_assert(d_internal_math_pow_pure_dbl(2.0, 10.0) == 1024.0,
               "pow_pure(2, 10) is 1024");
@@ -2469,6 +2819,19 @@ static_assert(d_internal_math_pow_pure_dbl(-0.0, -3.0) == -(double)HUGE_VAL,
               "pow_pure(-0, -3) is -inf");
 static_assert(d_internal_math_pow_pure_dbl(2.0, -1075.0) == 0.0,
               "pow_pure(2, -1075), half the least subnormal, is 0");
+static_assert(d_internal_math_pow_pure_dbl(3.0, 34.0) == 16677181699666568.0,
+              "pow_pure(3, 34), a midpoint, to even");
+static_assert(d_internal_math_pow_pure_dbl(81.0, 8.5) == 16677181699666568.0,
+              "pow_pure(81, 8.5), 3^34 from a root, to even");
+static_assert(d_internal_math_pow_pure_dbl(1853020188851841.0, 1.0625) ==
+                  16677181699666568.0,
+              "pow_pure(3^32, 17/16), 3^34 from a 32nd root, to even");
+static_assert(d_internal_math_pow_pure_dbl(0.5, 1075.0) == 0.0,
+              "pow_pure(1/2, 1075), the tie at 2^-1075, is 0");
+static_assert(d_internal_math_pow_pure_dbl(9.0 * 4.9406564584124654e-324,
+                                           0.5) ==
+                  3.0 * 2.2227587494850775e-162,
+              "pow_pure(9 2^-1074, 1/2), a subnormal's root, exact");
 static_assert(d_internal_math_pow_pure_dbl(-8.0, 0.5) !=
               d_internal_math_pow_pure_dbl(-8.0, 0.5),
               "pow_pure(-8, 1/2) is NaN");
@@ -2552,6 +2915,8 @@ d_tests_constant_evaluation(void)
     volatile float       f24     = 16777215.0f;
     volatile long double ld2     = 2.0L;
     volatile double      leg     = 9007199254710947.0;
+    volatile double      near1   = 1.0000001;
+    volatile double      p332    = 1853020188851841.0;
 
     D_TESTS_EXPECT( (d_tests_same_f(g_ccbrt_f,
                                     d_internal_math_cbrt_pure_f(three_f))) &&
@@ -2591,7 +2956,13 @@ d_tests_constant_evaluation(void)
                          d_internal_math_pow_pure_dbl(seven, 19.0))) &&
                     (d_tests_same_dbl(
                          g_cpow_root,
-                         d_internal_math_pow_pure_dbl(tiny, 0.25))),
+                         d_internal_math_pow_pure_dbl(tiny, 0.25))) &&
+                    (d_tests_same_dbl(
+                         g_cpow_far,
+                         d_internal_math_pow_pure_dbl(near1, 123456.7))) &&
+                    (d_tests_same_dbl(
+                         g_cpow_tie,
+                         d_internal_math_pow_pure_dbl(p332, 1.0625))),
                     "pow_pure: constant evaluation agrees with the run time",
                     0);
     D_TESTS_EXPECT(
@@ -2638,6 +3009,7 @@ main(int _argc, char** _argv)
     d_tests_pow_exact();
     d_tests_pow_long_double();
     d_tests_pow_specials();
+    d_tests_pow_references();
     d_tests_hypot_float(exhaustive);
     d_tests_hypot_double();
     d_tests_hypot_edges();

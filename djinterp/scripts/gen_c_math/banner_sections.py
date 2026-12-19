@@ -131,10 +131,13 @@ SECTIONS = {
         TWICE,
         LEVELS),
     "power.h": (
-        "Include it from C or C++. d_math_cbrt_dbl, _pow and _hypot each "
+        "Include it from C or C++; it includes its five parts. "
+        "d_math_cbrt_dbl, _pow and _hypot each "
         "call their pure body, which computes in pure arithmetic, cbrt_c "
         "and hypot_c correctly rounded, or their library body, which calls "
-        "the C library. " + FAMILY,
+        "the C library, but for the double pow, whose library body is its "
+        "pure one, d_math_pow_c_dbl, correctly rounded, wherever double is "
+        "evaluated in double (S640). " + FAMILY,
         TWICE,
         LEVELS),
     "remainder.h": (

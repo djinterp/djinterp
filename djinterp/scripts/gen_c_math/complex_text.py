@@ -94,7 +94,7 @@ d_internal_cplx_@S@_is_inf(
 
 // d_internal_cplx_@S@_copysign
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
-// tangent.h's negative reads them.
+// float_order.h's negative reads them.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_copysign(
     @T@ _x,
