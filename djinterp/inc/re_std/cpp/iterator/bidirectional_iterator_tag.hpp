@@ -37,6 +37,9 @@
 namespace re_std
 {
 
+// bidirectional_iterator_tag
+//   struct: tag for bidirectional iterators; derived from the forward tag, as a
+// bidirectional iterator is one.
 struct bidirectional_iterator_tag : public forward_iterator_tag
 {
 };

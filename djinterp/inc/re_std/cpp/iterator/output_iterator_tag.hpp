@@ -43,6 +43,8 @@
 namespace re_std
 {
 
+// output_iterator_tag
+//   struct: tag for output iterators.
 struct output_iterator_tag
 {
 };

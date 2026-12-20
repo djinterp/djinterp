@@ -83,43 +83,68 @@ namespace internal
     //   specialisation matches "T&"; the primary catches everything
     //   else (value types).
 
+    // move_reference_of
+    //   trait: move_iterator's reference: R unchanged, for a proxy or by-value
+    // iterator.
     template<typename R>
     struct move_reference_of
     {
-        // primary: pass-through (proxy / by-value iterator).
+        // type
+        //   type: R.
         typedef R type;
     };
 
+    // move_reference_of<T&>
+    //   trait: move_iterator's reference for an lvalue reference: T&&, an
+    // xvalue when returned.
     template<typename T>
     struct move_reference_of<T&>
     {
-        // reference case: produce T&& (an xvalue when returned).
+        // type
+        //   type: T&&.
         typedef T&& type;
     };
 
 }  // internal
+// move_iterator
+//   class: iterator adaptor whose dereference yields an rvalue, so that
+// algorithms move from the range.
 template<typename Iter>
 class move_iterator
 {
 public:
-    typedef Iter                                              iterator_type;
-    typedef typename iterator_traits<Iter>::iterator_category iterator_category;
-    typedef typename iterator_traits<Iter>::value_type        value_type;
-    typedef typename iterator_traits<Iter>::difference_type   difference_type;
-    typedef Iter                                              pointer;
+    // iterator_type
+    //   type: Iter, the iterator adapted.
+    typedef Iter iterator_type;
 
-    // the crucial part: reference is conditional on the wrapped
-    // iterator's reference shape.
+    // iterator_category
+    //   type: Iter's iterator category.
+    typedef typename iterator_traits<Iter>::iterator_category iterator_category;
+
+    // value_type
+    //   type: Iter's value type.
+    typedef typename iterator_traits<Iter>::value_type value_type;
+
+    // difference_type
+    //   type: Iter's difference type.
+    typedef typename iterator_traits<Iter>::difference_type difference_type;
+
+    // pointer
+    //   type: Iter itself.
+    typedef Iter pointer;
+
+    // reference
+    //   type: the crux: an rvalue reference where Iter's reference is an lvalue
+    // reference, else Iter's reference unchanged.
     typedef typename internal::move_reference_of
     <
         typename iterator_traits<Iter>::reference
     >::type                                                    reference;
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        // C++20: move_iterator carries an input_iterator_concept that
-        // is always input_iterator_tag (move iterators don't qualify
-        // as forward — moving consumes the source).
-        // We expose iterator_concept conditionally.
+        // iterator_concept
+        //   type: input_iterator_tag (C++20): moving from an element consumes
+        // it, so a move_iterator is never forward.
         typedef input_iterator_tag iterator_concept;
     #endif
 

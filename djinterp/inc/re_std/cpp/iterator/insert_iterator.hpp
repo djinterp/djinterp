@@ -56,16 +56,35 @@
 namespace re_std
 {
 
+// insert_iterator
+//   class: output iterator whose assignment calls the container's insert.
 template<typename Container>
 class insert_iterator
 {
 public:
+    // iterator_category
+    //   type: output_iterator_tag.
     typedef output_iterator_tag iterator_category;
-    typedef void                value_type;
-    typedef void                difference_type;
-    typedef void                pointer;
-    typedef void                reference;
-    typedef Container           container_type;
+
+    // value_type
+    //   type: void: an output iterator has no value type.
+    typedef void value_type;
+
+    // difference_type
+    //   type: void: an output iterator has no difference type before C++20.
+    typedef void difference_type;
+
+    // pointer
+    //   type: void: an output iterator has no pointer type.
+    typedef void pointer;
+
+    // reference
+    //   type: void: an output iterator has no reference type.
+    typedef void reference;
+
+    // container_type
+    //   type: Container, the container written to.
+    typedef Container container_type;
 
 protected:
     Container*                   container;

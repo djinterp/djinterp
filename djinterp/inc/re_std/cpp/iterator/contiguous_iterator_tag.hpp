@@ -53,6 +53,9 @@
 namespace re_std
 {
 
+// contiguous_iterator_tag
+//   struct: tag for contiguous iterators; derived from the random access tag,
+// as a contiguous iterator is one.
 struct contiguous_iterator_tag : public random_access_iterator_tag
 {
 };

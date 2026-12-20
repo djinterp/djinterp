@@ -73,16 +73,35 @@
 namespace re_std
 {
 
+// reverse_iterator
+//   class: iterator adaptor that walks its iterator's range backwards.
 template<typename Iter>
 class reverse_iterator
 {
 public:
-    typedef Iter                                              iterator_type;
+    // iterator_type
+    //   type: Iter, the iterator adapted.
+    typedef Iter iterator_type;
+
+    // iterator_category
+    //   type: Iter's iterator category.
     typedef typename iterator_traits<Iter>::iterator_category iterator_category;
-    typedef typename iterator_traits<Iter>::value_type        value_type;
-    typedef typename iterator_traits<Iter>::difference_type   difference_type;
-    typedef typename iterator_traits<Iter>::pointer           pointer;
-    typedef typename iterator_traits<Iter>::reference         reference;
+
+    // value_type
+    //   type: Iter's value type.
+    typedef typename iterator_traits<Iter>::value_type value_type;
+
+    // difference_type
+    //   type: Iter's difference type.
+    typedef typename iterator_traits<Iter>::difference_type difference_type;
+
+    // pointer
+    //   type: Iter's pointer.
+    typedef typename iterator_traits<Iter>::pointer pointer;
+
+    // reference
+    //   type: Iter's reference.
+    typedef typename iterator_traits<Iter>::reference reference;
 
 protected:
     Iter current;

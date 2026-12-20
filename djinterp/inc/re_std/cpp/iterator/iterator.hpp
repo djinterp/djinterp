@@ -71,10 +71,24 @@ template<typename Category,
          typename Reference = Type&>
 struct iterator
 {
-    typedef Category  iterator_category;
-    typedef Type      value_type;
-    typedef Distance  difference_type;
-    typedef Pointer   pointer;
+    // iterator_category
+    //   type: Category, the iterator category.
+    typedef Category iterator_category;
+
+    // value_type
+    //   type: Type, the value type.
+    typedef Type value_type;
+
+    // difference_type
+    //   type: Distance, the difference type.
+    typedef Distance difference_type;
+
+    // pointer
+    //   type: Pointer, the pointer type.
+    typedef Pointer pointer;
+
+    // reference
+    //   type: Reference, the reference type.
     typedef Reference reference;
 };
 

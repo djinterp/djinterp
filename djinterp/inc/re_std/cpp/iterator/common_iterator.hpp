@@ -80,8 +80,12 @@ template<typename Iter,
          typename Sent>
 class common_iterator
 {
+    // traits
+    //   type: iterator_traits<Iter>, which the member types repeat.
     typedef iterator_traits<Iter> traits;
 
+    // anonymous union
+    //   union: the iterator or the sentinel, as m_is_iter says.
     union
     {
         Iter m_iter;
@@ -123,10 +127,24 @@ class common_iterator
     }
 
 public:
-    typedef typename traits::value_type        value_type;
-    typedef typename traits::difference_type   difference_type;
-    typedef typename traits::reference         reference;
-    typedef typename traits::pointer           pointer;
+    // value_type
+    //   type: Iter's value type.
+    typedef typename traits::value_type value_type;
+
+    // difference_type
+    //   type: Iter's difference type.
+    typedef typename traits::difference_type difference_type;
+
+    // reference
+    //   type: Iter's reference.
+    typedef typename traits::reference reference;
+
+    // pointer
+    //   type: Iter's pointer.
+    typedef typename traits::pointer pointer;
+
+    // iterator_category
+    //   type: Iter's iterator category.
     typedef typename traits::iterator_category iterator_category;
 
     common_iterator()

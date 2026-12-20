@@ -50,6 +50,8 @@
 namespace re_std
 {
 
+// input_iterator_tag
+//   struct: tag for input iterators, the root the other read tags derive from.
 struct input_iterator_tag
 {
 };

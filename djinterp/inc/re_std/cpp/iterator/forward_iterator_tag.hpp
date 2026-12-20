@@ -38,6 +38,9 @@
 namespace re_std
 {
 
+// forward_iterator_tag
+//   struct: tag for forward iterators; derived from the input tag, as a forward
+// iterator is one.
 struct forward_iterator_tag : public input_iterator_tag
 {
 };

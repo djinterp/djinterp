@@ -92,6 +92,8 @@ namespace _iter_move_fn
     struct priority : priority<N - 1>
     {};
 
+    // priority<0>
+    //   struct: the lowest overload priority, where the chain of bases ends.
     template<>
     struct priority<0>
     {};
@@ -145,8 +147,9 @@ namespace _iter_move_fn
         return static_cast<result_t>(*static_cast<I&&>(_it));
     }
 
-    // fn — the callable type. operator() dispatches to the
-    // highest-priority _impl that compiles for the given I.
+    // fn
+    //   struct: the callable type: its call goes to the highest-priority
+    // implementation that compiles for the given I.
     struct fn
     {
         template<typename I>
@@ -183,6 +186,8 @@ static RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move = internal::_iter_
 template<typename I>
 struct iter_rvalue_reference
 {
+    // type
+    //   type: the type iter_move gives for an lvalue I.
     typedef decltype(re_std::iter_move(declval<I&>())) type;
 };
 

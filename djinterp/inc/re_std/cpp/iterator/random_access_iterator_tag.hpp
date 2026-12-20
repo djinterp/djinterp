@@ -40,6 +40,9 @@
 namespace re_std
 {
 
+// random_access_iterator_tag
+//   struct: tag for random access iterators; derived from the bidirectional
+// tag, as a random access iterator is one.
 struct random_access_iterator_tag : public bidirectional_iterator_tag
 {
 };

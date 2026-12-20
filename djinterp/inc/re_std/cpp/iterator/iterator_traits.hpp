@@ -104,15 +104,22 @@ namespace internal
     // user-defined tags pass through too. Both behaviours are
     // intentional.
 
+    // translate_tag
+    //   trait: maps a category tag to re_std's own: Cat unchanged, where no std
+    // tag matches.
     template<typename Cat,
              typename = void>
     struct translate_tag
     {
-        // default: no std base matched. Pass through unchanged.
+        // type
+        //   type: Cat.
         typedef Cat type;
     };
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        // translate_tag<Cat, enable_if<...>>
+        //   trait: a category deriving from std's contiguous tag maps to
+        // re_std's.
         template<typename Cat>
         struct translate_tag
         <
@@ -123,15 +130,19 @@ namespace internal
             >::type
         >
         {
+            // type
+            //   type: contiguous_iterator_tag.
             typedef contiguous_iterator_tag type;
         };
     #endif
 
-    // the C++20 contiguous specialisation above is more specialised
-    // than the random_access one below, so when both are viable
-    // (i.e. cat derives from contiguous) the contiguous one wins.
-    // Pre-C++20, the contiguous spec doesn't exist, so random_access
-    // is the most-specialised viable option — exactly what we want.
+    // translate_tag<Cat, enable_if<...>>
+    //   trait: a category deriving from std's random access tag maps to
+    // re_std's.
+    //   The C++20 contiguous specialisation above is more specialised
+    // than this one, so when both are viable (Cat derives from
+    // contiguous) the contiguous one wins.  Before C++20 the contiguous
+    // one does not exist, so this is the most specialised viable one.
     template<typename Cat>
     struct translate_tag
     <
@@ -145,9 +156,14 @@ namespace internal
         >::type
     >
     {
+        // type
+        //   type: random_access_iterator_tag.
         typedef random_access_iterator_tag type;
     };
 
+    // translate_tag<Cat, enable_if<...>>
+    //   trait: a category deriving from std's bidirectional tag maps to
+    // re_std's.
     template<typename Cat>
     struct translate_tag
     <
@@ -159,9 +175,13 @@ namespace internal
         >::type
     >
     {
+        // type
+        //   type: bidirectional_iterator_tag.
         typedef bidirectional_iterator_tag type;
     };
 
+    // translate_tag<Cat, enable_if<...>>
+    //   trait: a category deriving from std's forward tag maps to re_std's.
     template<typename Cat>
     struct translate_tag
     <
@@ -173,9 +193,13 @@ namespace internal
         >::type
     >
     {
+        // type
+        //   type: forward_iterator_tag.
         typedef forward_iterator_tag type;
     };
 
+    // translate_tag<Cat, enable_if<...>>
+    //   trait: a category deriving from std's input tag maps to re_std's.
     template<typename Cat>
     struct translate_tag
     <
@@ -187,9 +211,13 @@ namespace internal
         >::type
     >
     {
+        // type
+        //   type: input_iterator_tag.
         typedef input_iterator_tag type;
     };
 
+    // translate_tag<Cat, enable_if<...>>
+    //   trait: a category deriving from std's output tag maps to re_std's.
     template<typename Cat>
     struct translate_tag
     <
@@ -200,6 +228,8 @@ namespace internal
         >::type
     >
     {
+        // type
+        //   type: output_iterator_tag.
         typedef output_iterator_tag type;
     };
 
@@ -216,9 +246,13 @@ namespace internal
              typename E>
     struct iter_traits_sink
     {
+        // type
+        //   type: void.
         typedef void type;
     };
 
+    // iter_traits_impl
+    //   trait: no member types: Iter lacks one of the five.
     template<typename Iter,
              typename = void>
     struct iter_traits_impl
@@ -226,6 +260,8 @@ namespace internal
         // primary: empty (matches C++17+ std behaviour)
     };
 
+    // iter_traits_impl<Iter, iter_traits_sink<...>>
+    //   trait: the five member types, taken from Iter.
     template<typename Iter>
     struct iter_traits_impl
     <
@@ -240,12 +276,24 @@ namespace internal
         >::type
     >
     {
-        typedef typename Iter::value_type      value_type;
-        typedef typename Iter::difference_type difference_type;
-        typedef typename Iter::pointer         pointer;
-        typedef typename Iter::reference       reference;
+        // value_type
+        //   type: Iter::value_type.
+        typedef typename Iter::value_type value_type;
 
-        // tag translation happens here.
+        // difference_type
+        //   type: Iter::difference_type.
+        typedef typename Iter::difference_type difference_type;
+
+        // pointer
+        //   type: Iter::pointer.
+        typedef typename Iter::pointer pointer;
+
+        // reference
+        //   type: Iter::reference.
+        typedef typename Iter::reference reference;
+
+        // iterator_category
+        //   type: Iter::iterator_category, translated to re_std's tag.
         typedef typename translate_tag
         <
             typename Iter::iterator_category
@@ -255,6 +303,8 @@ namespace internal
 }  // internal
 // ---- public iterator_traits ----
 
+// iterator_traits
+//   struct: the member types of an iterator, from its own members.
 template<typename Iter>
 struct iterator_traits : public internal::iter_traits_impl<Iter>
 {
@@ -262,33 +312,67 @@ struct iterator_traits : public internal::iter_traits_impl<Iter>
 
 // ---- raw-pointer specialisations ----
 
+// iterator_traits<T*>
+//   trait: the member types of a raw pointer.
 template<typename T>
 struct iterator_traits<T*>
 {
-    typedef T                          value_type;
-    typedef std::ptrdiff_t              difference_type;
-    typedef T*                         pointer;
-    typedef T&                         reference;
-    typedef random_access_iterator_tag  iterator_category;
+    // value_type
+    //   type: T.
+    typedef T value_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
+    typedef std::ptrdiff_t difference_type;
+
+    // pointer
+    //   type: T*.
+    typedef T* pointer;
+
+    // reference
+    //   type: T&.
+    typedef T& reference;
+
+    // iterator_category
+    //   type: random_access_iterator_tag.
+    typedef random_access_iterator_tag iterator_category;
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        // iterator_concept
+        //   type: contiguous_iterator_tag (C++20).
         typedef contiguous_iterator_tag iterator_concept;
     #endif
 };
 
+// iterator_traits<const T*>
+//   trait: the member types of a raw pointer to const.
 template<typename T>
 struct iterator_traits<const T*>
 {
-    // value_type stays T (not const T) — matches std behaviour. The
-    // const-ness lives in pointer/reference, where it matters for
-    // assignment.
-    typedef T                          value_type;
-    typedef std::ptrdiff_t              difference_type;
-    typedef const T*                   pointer;
-    typedef const T&                   reference;
-    typedef random_access_iterator_tag  iterator_category;
+    // value_type
+    //   type: T, not const T, as std's is: the const lives in pointer and
+    // reference, where it matters for assignment.
+    typedef T value_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
+    typedef std::ptrdiff_t difference_type;
+
+    // pointer
+    //   type: const T*.
+    typedef const T* pointer;
+
+    // reference
+    //   type: const T&.
+    typedef const T& reference;
+
+    // iterator_category
+    //   type: random_access_iterator_tag.
+    typedef random_access_iterator_tag iterator_category;
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        // iterator_concept
+        //   type: contiguous_iterator_tag (C++20).
         typedef contiguous_iterator_tag iterator_concept;
     #endif
 };

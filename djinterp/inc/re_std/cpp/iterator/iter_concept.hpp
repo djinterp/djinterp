@@ -62,22 +62,38 @@ namespace re_std
 namespace internal
 {
 
+    // iter_void
+    //   trait: void for any well-formed types: the detection idiom's sink.
     template<typename...>
-    struct iter_void { typedef void type; };
+    struct iter_void
+    {
+        // type
+        //   type: void.
+        typedef void type;
+    };
 
-    // has_iterator_concept / has_iterator_category
+    // has_iterator_concept
+    //   trait: whether Traits has an iterator_concept member: false here.
     template<typename Traits,
              typename = void>
     struct has_iterator_concept : false_type {};
+
+    // has_iterator_concept<Traits, iter_void<...>>
+    //   trait: true: Traits has an iterator_concept member.
     template<typename Traits>
     struct has_iterator_concept<
         Traits,
         typename iter_void<typename Traits::iterator_concept>::type>
         : true_type {};
 
+    // has_iterator_category
+    //   trait: whether Traits has an iterator_category member: false here.
     template<typename Traits,
              typename = void>
     struct has_iterator_category : false_type {};
+
+    // has_iterator_category<Traits, iter_void<...>>
+    //   trait: true: Traits has an iterator_category member.
     template<typename Traits>
     struct has_iterator_category<
         Traits,
@@ -93,20 +109,30 @@ namespace internal
                                      iterator_traits<Iter> >::value>
     struct iter_concept_impl
     {
+        // type
+        //   type: iterator_traits<Iter>::iterator_concept.
         typedef typename iterator_traits<Iter>::iterator_concept type;
     };
 
+    // iter_concept_impl<Iter, false, true>
+    //   trait: ITER_CONCEPT from the iterator category, where the traits give
+    // no concept.
     template<typename Iter>
     struct iter_concept_impl<Iter, false, true>
     {
+        // type
+        //   type: iterator_traits<Iter>::iterator_category.
         typedef typename iterator_traits<Iter>::iterator_category type;
     };
 
-    //   neither: the traits are the primary template, so I describes itself
-    // and is required to model what it claims.  See the header note.
+    // iter_concept_impl<Iter, false, false>
+    //   trait: neither member: the traits are the primary template, so Iter
+    // describes itself and must model what it claims.
     template<typename Iter>
     struct iter_concept_impl<Iter, false, false>
     {
+        // type
+        //   type: random_access_iterator_tag.
         typedef random_access_iterator_tag type;
     };
 

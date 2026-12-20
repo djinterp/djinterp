@@ -87,10 +87,18 @@ namespace internal
     struct const_ref_projection
     {
     private:
+        // referent
+        //   type: R without its reference.
         typedef typename remove_reference<R>::type referent;
+
+        // const_referent
+        //   type: the referent, const.
         typedef typename add_const<referent>::type const_referent;
 
     public:
+        // type
+        //   type: R made const: const referent& for an lvalue reference, const
+        // referent&& for an rvalue reference, R itself for a prvalue.
         typedef typename conditional<
                               is_lvalue_reference<R>::value,
                               typename add_lvalue_reference<const_referent>::type,
@@ -108,6 +116,8 @@ namespace internal
 template<typename I>
 struct iter_const_reference
 {
+    // type
+    //   type: I's reference made const.
     typedef typename internal::const_ref_projection<
                           typename iterator_traits<I>::reference
                       >::type type;
@@ -130,11 +140,25 @@ template<typename I>
 class basic_const_iterator
 {
 public:
+    // iterator_category
+    //   type: I's iterator category.
     typedef typename iterator_traits<I>::iterator_category iterator_category;
-    typedef typename iterator_traits<I>::value_type        value_type;
-    typedef typename iterator_traits<I>::difference_type   difference_type;
-    typedef iter_const_reference_t<I>                      reference;
-    typedef void                                            pointer;
+
+    // value_type
+    //   type: I's value type.
+    typedef typename iterator_traits<I>::value_type value_type;
+
+    // difference_type
+    //   type: I's difference type.
+    typedef typename iterator_traits<I>::difference_type difference_type;
+
+    // reference
+    //   type: I's reference made const.
+    typedef iter_const_reference_t<I> reference;
+
+    // pointer
+    //   type: void: no pointer type is offered.
+    typedef void pointer;
 
 private:
     I m_it;
