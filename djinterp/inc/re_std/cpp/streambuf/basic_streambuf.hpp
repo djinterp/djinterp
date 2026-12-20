@@ -107,32 +107,32 @@ public:
 
     // ---- buffer management -------------------------------------------
     basic_streambuf* pubsetbuf(
-        char_type* s,
-        streamsize n
+        char_type* _s,
+        streamsize _n
     )
     {
-        return setbuf(s,
-                      n);
+        return setbuf(_s,
+                      _n);
     }
 
     pos_type pubseekoff(
-        off_type           off,
-        ios_base::seekdir  way,
-        ios_base::openmode which = ios_base::in | ios_base::out
+        off_type           _off,
+        ios_base::seekdir  _way,
+        ios_base::openmode _which = ios_base::in | ios_base::out
     )
     {
-        return seekoff(off,
-                       way,
-                       which);
+        return seekoff(_off,
+                       _way,
+                       _which);
     }
 
     pos_type pubseekpos(
-        pos_type           sp,
-        ios_base::openmode which = ios_base::in | ios_base::out
+        pos_type           _sp,
+        ios_base::openmode _which = ios_base::in | ios_base::out
     )
     {
-        return seekpos(sp,
-                       which);
+        return seekpos(_sp,
+                       _which);
     }
 
     int pubsync()
@@ -190,12 +190,12 @@ public:
     }
 
     streamsize sgetn(
-        char_type* s,
-        streamsize n
+        char_type* _s,
+        streamsize _n
     )
     {
-        return xsgetn(s,
-                      n);
+        return xsgetn(_s,
+                      _n);
     }
 
     // ---- putback -----------------------------------------------------
@@ -203,17 +203,17 @@ public:
     // match what was actually there - the putback area is only guaranteed to
     // hold what was read from it.
     int_type sputbackc(
-        char_type c
+        char_type _c
     )
     {
-        if (gptr() > eback() && traits_type::eq(c, gptr()[-1]))
+        if (gptr() > eback() && traits_type::eq(_c, gptr()[-1]))
         {
             gbump(-1);
 
             return traits_type::to_int_type(*gptr());
         }
 
-        return pbackfail(traits_type::to_int_type(c));
+        return pbackfail(traits_type::to_int_type(_c));
     }
 
     int_type sungetc()
@@ -230,27 +230,27 @@ public:
 
     // ---- put area ----------------------------------------------------
     int_type sputc(
-        char_type c
+        char_type _c
     )
     {
         if (pptr() < epptr())
         {
-            *pptr() = c;
+            *pptr() = _c;
             pbump(1);
 
-            return traits_type::to_int_type(c);
+            return traits_type::to_int_type(_c);
         }
 
-        return overflow(traits_type::to_int_type(c));
+        return overflow(traits_type::to_int_type(_c));
     }
 
     streamsize sputn(
-        const char_type* s,
-        streamsize       n
+        const char_type* _s,
+        streamsize       _n
     )
     {
-        return xsputn(s,
-                      n);
+        return xsputn(_s,
+                      _n);
     }
 
 protected:
@@ -280,23 +280,23 @@ protected:
     }
 
     void gbump(
-        int n
+        int _n
     )
     {
-        m_gnext += n;
+        m_gnext += _n;
 
         return;
     }
 
     void setg(
-        char_type* gbeg,
-        char_type* gnext,
-        char_type* gend
+        char_type* _gbeg,
+        char_type* _gnext,
+        char_type* _gend
     )
     {
-        m_gbeg  = gbeg;
-        m_gnext = gnext;
-        m_gend  = gend;
+        m_gbeg  = _gbeg;
+        m_gnext = _gnext;
+        m_gend  = _gend;
 
         return;
     }
@@ -318,22 +318,22 @@ protected:
     }
 
     void pbump(
-        int n
+        int _n
     )
     {
-        m_pnext += n;
+        m_pnext += _n;
 
         return;
     }
 
     void setp(
-        char_type* pbeg,
-        char_type* pend
+        char_type* _pbeg,
+        char_type* _pend
     )
     {
-        m_pbeg  = pbeg;
-        m_pnext = pbeg;
-        m_pend  = pend;
+        m_pbeg  = _pbeg;
+        m_pnext = _pbeg;
+        m_pend  = _pend;
 
         return;
     }
@@ -389,12 +389,12 @@ protected:
     // available to an implementor.
     virtual
     streamsize xsgetn(
-        char_type* s,
-        streamsize n
+        char_type* _s,
+        streamsize _n
     )
     {
         streamsize count = 0;
-        while (count < n)
+        while (count < _n)
         {
             const int_type c = sbumpc();
             if (traits_type::eq_int_type(c, traits_type::eof()))
@@ -402,7 +402,7 @@ protected:
                 break;
             }
 
-            s[count] = traits_type::to_char_type(c);
+            _s[count] = traits_type::to_char_type(c);
             ++count;
         }
 
@@ -442,14 +442,14 @@ protected:
 
     virtual
     streamsize xsputn(
-        const char_type* s,
-        streamsize       n
+        const char_type* _s,
+        streamsize       _n
     )
     {
         streamsize count = 0;
-        while (count < n)
+        while (count < _n)
         {
-            if (traits_type::eq_int_type(sputc(s[count]),
+            if (traits_type::eq_int_type(sputc(_s[count]),
                                          traits_type::eof()))
             {
                 break;

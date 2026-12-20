@@ -116,63 +116,63 @@ struct func_manager
 {
     static
     Target& get(
-        func_buffer& b
+        func_buffer& _b
     )
     {
-        return *static_cast<Target*>(static_cast<void*>(b.m_data));
+        return *static_cast<Target*>(static_cast<void*>(_b.m_data));
     }
 
     static
     const Target& get(
-        const func_buffer& b
+        const func_buffer& _b
     )
     {
-        return *static_cast<const Target*>(static_cast<const void*>(b.m_data));
+        return *static_cast<const Target*>(static_cast<const void*>(_b.m_data));
     }
 
     template<typename... Args>
     static
     void construct(
-        func_buffer& b,
-        Args&&...    args
+        func_buffer& _b,
+        Args&&...    _args
     )
     {
-        ::new (static_cast<void*>(b.m_data))
-            Target(static_cast<Args&&>(args)...);
+        ::new (static_cast<void*>(_b.m_data))
+            Target(static_cast<Args&&>(_args)...);
 
         return;
     }
 
     static
     void destroy(
-        func_buffer& b
+        func_buffer& _b
     )
     {
-        get(b).~Target();
+        get(_b).~Target();
 
         return;
     }
 
     static
     void move(
-        func_buffer& to,
-        func_buffer& from
+        func_buffer& _to,
+        func_buffer& _from
     )
     {
-        ::new (static_cast<void*>(to.m_data))
-            Target(static_cast<Target&&>(get(from)));
-        get(from).~Target();
+        ::new (static_cast<void*>(_to.m_data))
+            Target(static_cast<Target&&>(get(_from)));
+        get(_from).~Target();
 
         return;
     }
 
     static
     void copy(
-        func_buffer&       to,
-        const func_buffer& from
+        func_buffer&       _to,
+        const func_buffer& _from
     )
     {
-        ::new (static_cast<void*>(to.m_data)) Target(get(from));
+        ::new (static_cast<void*>(_to.m_data)) Target(get(_from));
 
         return;
     }
@@ -186,62 +186,62 @@ struct func_manager<Target, false>
 {
     static
     Target& get(
-        func_buffer& b
+        func_buffer& _b
     )
     {
-        return *static_cast<Target*>(b.m_ptr);
+        return *static_cast<Target*>(_b.m_ptr);
     }
 
     static
     const Target& get(
-        const func_buffer& b
+        const func_buffer& _b
     )
     {
-        return *static_cast<const Target*>(b.m_ptr);
+        return *static_cast<const Target*>(_b.m_ptr);
     }
 
     template<typename... Args>
     static
     void construct(
-        func_buffer& b,
-        Args&&...    args
+        func_buffer& _b,
+        Args&&...    _args
     )
     {
-        b.m_ptr = new Target(static_cast<Args&&>(args)...);
+        _b.m_ptr = new Target(static_cast<Args&&>(_args)...);
 
         return;
     }
 
     static
     void destroy(
-        func_buffer& b
+        func_buffer& _b
     )
     {
-        delete static_cast<Target*>(b.m_ptr);
-        b.m_ptr = 0;
+        delete static_cast<Target*>(_b.m_ptr);
+        _b.m_ptr = 0;
 
         return;
     }
 
     static
     void move(
-        func_buffer& to,
-        func_buffer& from
+        func_buffer& _to,
+        func_buffer& _from
     )
     {
-        to.m_ptr   = from.m_ptr;
-        from.m_ptr = 0;
+        _to.m_ptr   = _from.m_ptr;
+        _from.m_ptr = 0;
 
         return;
     }
 
     static
     void copy(
-        func_buffer&       to,
-        const func_buffer& from
+        func_buffer&       _to,
+        const func_buffer& _from
     )
     {
-        to.m_ptr = new Target(*static_cast<const Target*>(from.m_ptr));
+        _to.m_ptr = new Target(*static_cast<const Target*>(_from.m_ptr));
 
         return;
     }

@@ -86,30 +86,30 @@ class function_ref<Result(Args...)>
     template<typename Func>
     static
     Result call(
-        void*     target,
-        Args&&... args
+        void*     _target,
+        Args&&... _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            *static_cast<Func*>(target), static_cast<Args&&>(args)...));
+            *static_cast<Func*>(_target), static_cast<Args&&>(_args)...));
     }
 
 public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
     function_ref(
-        Func& func
+        Func& _func
     ) RE_STD_NOEXCEPT
-        : m_target(static_cast<void*>(re_std::addressof(func))),
+        : m_target(static_cast<void*>(re_std::addressof(_func))),
           m_thunk(&call<Func>)
     {}
 
     Result operator()(
-        Args... args
+        Args... _args
     ) const
     {
         return m_thunk(m_target,
-                       static_cast<Args&&>(args)...);
+                       static_cast<Args&&>(_args)...);
     }
 };
 
@@ -127,31 +127,31 @@ class function_ref<Result(Args...) const>
     template<typename Func>
     static
     Result call(
-        const void* target,
-        Args&&...   args
+        const void* _target,
+        Args&&...   _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            *static_cast<const Func*>(target),
-            static_cast<Args&&>(args)...));
+            *static_cast<const Func*>(_target),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
     function_ref(
-        const Func& func
+        const Func& _func
     ) RE_STD_NOEXCEPT
-        : m_target(static_cast<const void*>(re_std::addressof(func))),
+        : m_target(static_cast<const void*>(re_std::addressof(_func))),
           m_thunk(&call<Func>)
     {}
 
     Result operator()(
-        Args... args
+        Args... _args
     ) const
     {
         return m_thunk(m_target,
-                       static_cast<Args&&>(args)...);
+                       static_cast<Args&&>(_args)...);
     }
 };
 
@@ -170,30 +170,30 @@ class function_ref<Result(Args...) noexcept>
     template<typename Func>
     static
     Result call(
-        void*     target,
-        Args&&... args
+        void*     _target,
+        Args&&... _args
     ) RE_STD_NOEXCEPT
     {
         return static_cast<Result>(re_std::invoke(
-            *static_cast<Func*>(target), static_cast<Args&&>(args)...));
+            *static_cast<Func*>(_target), static_cast<Args&&>(_args)...));
     }
 
 public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
     function_ref(
-        Func& func
+        Func& _func
     ) RE_STD_NOEXCEPT
-        : m_target(static_cast<void*>(re_std::addressof(func))),
+        : m_target(static_cast<void*>(re_std::addressof(_func))),
           m_thunk(&call<Func>)
     {}
 
     Result operator()(
-        Args... args
+        Args... _args
     ) const RE_STD_NOEXCEPT
     {
         return m_thunk(m_target,
-                       static_cast<Args&&>(args)...);
+                       static_cast<Args&&>(_args)...);
     }
 };
 
@@ -208,31 +208,31 @@ class function_ref<Result(Args...) const noexcept>
     template<typename Func>
     static
     Result call(
-        const void* target,
-        Args&&...   args
+        const void* _target,
+        Args&&...   _args
     ) RE_STD_NOEXCEPT
     {
         return static_cast<Result>(re_std::invoke(
-            *static_cast<const Func*>(target),
-            static_cast<Args&&>(args)...));
+            *static_cast<const Func*>(_target),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
     function_ref(
-        const Func& func
+        const Func& _func
     ) RE_STD_NOEXCEPT
-        : m_target(static_cast<const void*>(re_std::addressof(func))),
+        : m_target(static_cast<const void*>(re_std::addressof(_func))),
           m_thunk(&call<Func>)
     {}
 
     Result operator()(
-        Args... args
+        Args... _args
     ) const RE_STD_NOEXCEPT
     {
         return m_thunk(m_target,
-                       static_cast<Args&&>(args)...);
+                       static_cast<Args&&>(_args)...);
     }
 };
 

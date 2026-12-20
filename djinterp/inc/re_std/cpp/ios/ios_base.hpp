@@ -142,22 +142,22 @@ public:
     }
 
     fmtflags flags(
-        fmtflags value
+        fmtflags _value
     )
     {
         const fmtflags old = m_flags;
-        m_flags = value;
+        m_flags = _value;
 
         return old;
     }
 
     //   OR-only. Use the two-argument form to switch within a group.
     fmtflags setf(
-        fmtflags value
+        fmtflags _value
     )
     {
         const fmtflags old = m_flags;
-        m_flags |= value;
+        m_flags |= _value;
 
         return old;
     }
@@ -165,22 +165,22 @@ public:
     //   clears `mask` first, THEN sets the bits of `value` within it. This is
     // the form that makes dec/oct/hex mutually exclusive.
     fmtflags setf(
-        fmtflags value,
-        fmtflags mask
+        fmtflags _value,
+        fmtflags _mask
     )
     {
         const fmtflags old = m_flags;
-        m_flags &= static_cast<fmtflags>(~mask);
-        m_flags |= (value & mask);
+        m_flags &= static_cast<fmtflags>(~_mask);
+        m_flags |= (_value & _mask);
 
         return old;
     }
 
     void unsetf(
-        fmtflags mask
+        fmtflags _mask
     )
     {
-        m_flags &= static_cast<fmtflags>(~mask);
+        m_flags &= static_cast<fmtflags>(~_mask);
 
         return;
     }
@@ -191,11 +191,11 @@ public:
     }
 
     streamsize precision(
-        streamsize value
+        streamsize _value
     )
     {
         const streamsize old = m_precision;
-        m_precision = value;
+        m_precision = _value;
 
         return old;
     }
@@ -206,11 +206,11 @@ public:
     }
 
     streamsize width(
-        streamsize value
+        streamsize _value
     )
     {
         const streamsize old = m_width;
-        m_width = value;
+        m_width = _value;
 
         return old;
     }

@@ -75,21 +75,21 @@ namespace internal
         template<typename Variant>
         static
         size_t apply(
-            const Variant& value,
-            size_t         index
+            const Variant& _value,
+            size_t         _index
         )
         {
-            if (index == Index)
+            if (_index == Index)
             {
                 typedef typename remove_cv<
                     typename remove_reference<
-                        decltype(re_std::get<Index>(value))>::type>::type _Alt;
+                        decltype(re_std::get<Index>(_value))>::type>::type _Alt;
 
-                return hash<_Alt>()(re_std::get<Index>(value));
+                return hash<_Alt>()(re_std::get<Index>(_value));
             }
 
-            return variant_hash_dispatch<Index + 1, Size>::apply(value,
-                                                                 index);
+            return variant_hash_dispatch<Index + 1, Size>::apply(_value,
+                                                                 _index);
         }
     };
 
@@ -121,18 +121,18 @@ struct hash<variant<Types...> >
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
 
     size_t operator()(
-        const variant<Types...>& value
+        const variant<Types...>& _value
     ) const
     {
-        if (value.valueless_by_exception())
+        if (_value.valueless_by_exception())
         {
             return k_valueless_hash;
         }
 
-        const size_t index = value.index();
+        const size_t index = _value.index();
         const size_t inner =
             internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(
-                value, index);
+                _value, index);
 
         //   mix the index in - see the header note on variant<int,int>.
         return inner ^ (index * static_cast<size_t>(0x9E3779B9u)

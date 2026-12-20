@@ -66,11 +66,11 @@ struct hash<optional<Type> >
     static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
 
     size_t operator()(
-        const optional<Type>& value
+        const optional<Type>& _value
     ) const
     {
-        return value.has_value()
-                   ? hash<typename remove_const<Type>::type>()(*value)
+        return _value.has_value()
+                   ? hash<typename remove_const<Type>::type>()(*_value)
                    : k_disengaged_hash;
     }
 };

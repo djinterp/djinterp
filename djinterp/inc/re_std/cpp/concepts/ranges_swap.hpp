@@ -129,14 +129,14 @@ namespace swap_cpo
                  typename TypeB>
         requires adl_swappable<TypeA, TypeB>
     RE_STD_CONSTEXPR void operator()(
-            TypeA&& a,
-            TypeB&& b
+            TypeA&& _a,
+            TypeB&& _b
         ) const
-RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(a),
-static_cast<TypeB&&>(b))))
+RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(_a),
+static_cast<TypeB&&>(_b))))
         {
-            swap(static_cast<TypeA&&>(a),
-                 static_cast<TypeB&&>(b));
+            swap(static_cast<TypeA&&>(_a),
+                 static_cast<TypeB&&>(_b));
 
             return;
         }
@@ -176,15 +176,15 @@ RE_STD_NOEXCEPT_IF(noexcept(declval<const fn&>()(*a, *b)))
               && move_constructible<Type>
               && assignable_from<Type&, Type>
     RE_STD_CONSTEXPR void operator()(
-            Type& a,
-            Type& b
+            Type& _a,
+            Type& _b
         ) const
 RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
 && is_nothrow_move_assignable<Type>::value)
         {
-            Type tmp = static_cast<Type&&>(a);
-            a         = static_cast<Type&&>(b);
-            b         = static_cast<Type&&>(tmp);
+            Type tmp = static_cast<Type&&>(_a);
+            _a         = static_cast<Type&&>(_b);
+            _b         = static_cast<Type&&>(tmp);
 
             return;
         }

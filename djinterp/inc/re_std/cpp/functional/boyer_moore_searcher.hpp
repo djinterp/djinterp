@@ -190,17 +190,17 @@ class boyer_moore_searcher
 
 public:
     boyer_moore_searcher(
-        RandomIt pat_first,
-        RandomIt pat_last,
-        Hash     h = Hash(),
-        Pred     p = Pred()
+        RandomIt _pat_first,
+        RandomIt _pat_last,
+        Hash     _h = Hash(),
+        Pred     _p = Pred()
     )
-        : m_first(pat_first),
-          m_last(pat_last),
-          m_pred(p),
-          m_size(pat_last - pat_first),
-          m_bad(static_cast<size_t>(pat_last - pat_first), h, p),
-          m_good(static_cast<size_t>(pat_last - pat_first), 0)
+        : m_first(_pat_first),
+          m_last(_pat_last),
+          m_pred(_p),
+          m_size(_pat_last - _pat_first),
+          m_bad(static_cast<size_t>(_pat_last - _pat_first), _h, _p),
+          m_good(static_cast<size_t>(_pat_last - _pat_first), 0)
     {
         for (ptrdiff_t i = 0; i < m_size; ++i)
         {
@@ -214,44 +214,44 @@ public:
 
     template<typename RandomIt2>
     pair<RandomIt2, RandomIt2> operator()(
-        RandomIt2 first,
-        RandomIt2 last
+        RandomIt2 _first,
+        RandomIt2 _last
     ) const
     {
-        const ptrdiff_t n = last - first;
+        const ptrdiff_t n = _last - _first;
         const ptrdiff_t m = m_size;
 
         if (m == 0)
         {
-            return pair<RandomIt2, RandomIt2>(first,
-                                              first);
+            return pair<RandomIt2, RandomIt2>(_first,
+                                              _first);
         }
 
         if (n < m)
         {
-            return pair<RandomIt2, RandomIt2>(last,
-                                              last);
+            return pair<RandomIt2, RandomIt2>(_last,
+                                              _last);
         }
 
         ptrdiff_t pos = 0;
         while (pos <= n - m)
         {
             ptrdiff_t j = m - 1;
-            while (j >= 0 && m_pred(first[pos + j], m_first[j]))
+            while (j >= 0 && m_pred(_first[pos + j], m_first[j]))
             {
                 --j;
             }
 
             if (j < 0)
             {
-                return pair<RandomIt2, RandomIt2>(first + pos,
-                                                    first + pos + m);
+                return pair<RandomIt2, RandomIt2>(_first + pos,
+                                                    _first + pos + m);
             }
 
             //   take the LARGER of the two rules' shifts. Both are safe on
             // their own; the larger simply skips more.
             const ptrdiff_t bad_shift =
-                j - m_bad.get(first[pos + j]);
+                j - m_bad.get(_first[pos + j]);
             const ptrdiff_t good_shift = m_good[static_cast<size_t>(j)];
             ptrdiff_t shift = bad_shift > good_shift ? bad_shift : good_shift;
             if (shift < 1)
@@ -262,8 +262,8 @@ public:
             pos += shift;
         }
 
-        return pair<RandomIt2, RandomIt2>(last,
-                                          last);
+        return pair<RandomIt2, RandomIt2>(_last,
+                                          _last);
     }
 };
 

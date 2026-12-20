@@ -72,25 +72,25 @@ template<typename InputIt1,
 RE_STD_CONSTEXPR
 auto
 lexicographical_compare_three_way(
-    InputIt1 first1,
-    InputIt1 last1,
-    InputIt2 first2,
-    InputIt2 last2,
-    Compare  comp
-) -> decltype(comp(*first1, *first2))
+    InputIt1 _first1,
+    InputIt1 _last1,
+    InputIt2 _first2,
+    InputIt2 _last2,
+    Compare  _comp
+) -> decltype(_comp(*_first1, *_first2))
 {
-    typedef decltype(comp(*first1,
-                          *first2)) _Category;
+    typedef decltype(_comp(*_first1,
+                          *_first2)) _Category;
 
     static_assert(is_convertible<_Category, strong_ordering>::value
                       || is_convertible<_Category, weak_ordering>::value
                       || is_convertible<_Category, partial_ordering>::value,
                   "the comparator must return a comparison category type");
 
-    for (; first1 != last1 && first2 != last2; ++first1, ++first2)
+    for (; _first1 != _last1 && _first2 != _last2; ++_first1, ++_first2)
     {
-        const _Category result = comp(*first1,
-                                      *first2);
+        const _Category result = _comp(*_first1,
+                                      *_first2);
         if (result != 0)
         {
             return result;
@@ -99,8 +99,8 @@ lexicographical_compare_three_way(
 
     //   both ranges agree as far as the shorter one goes, so length decides.
     // These strong_ordering values convert to whatever _Category is.
-    return first1 != last1 ? static_cast<_Category>(strong_ordering::greater)
-         : first2 != last2 ? static_cast<_Category>(strong_ordering::less)
+    return _first1 != _last1 ? static_cast<_Category>(strong_ordering::greater)
+         : _first2 != _last2 ? static_cast<_Category>(strong_ordering::less)
                            : static_cast<_Category>(strong_ordering::equal);
 }
 
@@ -111,14 +111,14 @@ template<typename InputIt1,
 RE_STD_CONSTEXPR
 auto
 lexicographical_compare_three_way(
-    InputIt1 first1,
-    InputIt1 last1,
-    InputIt2 first2,
-    InputIt2 last2
-) -> decltype(compare_three_way()(*first1, *first2))
+    InputIt1 _first1,
+    InputIt1 _last1,
+    InputIt2 _first2,
+    InputIt2 _last2
+) -> decltype(compare_three_way()(*_first1, *_first2))
 {
     return re_std::lexicographical_compare_three_way(
-        first1, last1, first2, last2, compare_three_way());
+        _first1, _last1, _first2, _last2, compare_three_way());
 }
 
 }

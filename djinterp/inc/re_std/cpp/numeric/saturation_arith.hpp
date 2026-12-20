@@ -156,7 +156,7 @@ template<typename To,
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<From, To>::type
 saturate_cast(
-    From value
+    From _value
 ) RE_STD_NOEXCEPT
 {
     //   both trait values are cast to bool before comparison.  A trait whose
@@ -168,24 +168,24 @@ saturate_cast(
         // signed -> signed, or unsigned -> unsigned: plain range clamp
         (static_cast<bool>(is_signed<From>::value)
              == static_cast<bool>(is_signed<To>::value))
-            ? ( (value > static_cast<From>((numeric_limits<To>::max)()))
+            ? ( (_value > static_cast<From>((numeric_limits<To>::max)()))
                     ? (numeric_limits<To>::max)()
-              : (value < static_cast<From>((numeric_limits<To>::min)()))
+              : (_value < static_cast<From>((numeric_limits<To>::min)()))
                     ? (numeric_limits<To>::min)()
-                    : static_cast<To>(value) )
+                    : static_cast<To>(_value) )
         // signed -> unsigned: negatives clamp to 0, then clamp the top
         : (static_cast<bool>(is_signed<From>::value))
-            ? ( (value < static_cast<From>(0))
+            ? ( (_value < static_cast<From>(0))
                     ? static_cast<To>(0)
-              : (static_cast<typename make_unsigned<From>::type>(value)
+              : (static_cast<typename make_unsigned<From>::type>(_value)
                      > static_cast<typename make_unsigned<From>::type>(
                            (numeric_limits<To>::max)()))
                     ? (numeric_limits<To>::max)()
-                    : static_cast<To>(value) )
+                    : static_cast<To>(_value) )
         // unsigned -> signed: only the top can overflow
-            : ( (value > static_cast<From>((numeric_limits<To>::max)()))
+            : ( (_value > static_cast<From>((numeric_limits<To>::max)()))
                     ? (numeric_limits<To>::max)()
-                    : static_cast<To>(value) );
+                    : static_cast<To>(_value) );
 }
 
 // =============================================================================
@@ -201,22 +201,22 @@ template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
 add_sat(
-    Int a,
-    Int b
+    Int _a,
+    Int _b
 ) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(is_signed<Int>::value)
-        ? ( (b > static_cast<Int>(0)
-             && a > static_cast<Int>((numeric_limits<Int>::max)() - b))
+        ? ( (_b > static_cast<Int>(0)
+             && _a > static_cast<Int>((numeric_limits<Int>::max)() - _b))
                 ? (numeric_limits<Int>::max)()
-          : (b < static_cast<Int>(0)
-             && a < static_cast<Int>((numeric_limits<Int>::min)() - b))
+          : (_b < static_cast<Int>(0)
+             && _a < static_cast<Int>((numeric_limits<Int>::min)() - _b))
                 ? (numeric_limits<Int>::min)()
-                : static_cast<Int>(a + b) )
+                : static_cast<Int>(_a + _b) )
         // unsigned: wrap is defined, so a single post-check is safe and exact
-        : ( (static_cast<Int>(a + b) < a)
+        : ( (static_cast<Int>(_a + _b) < _a)
                 ? (numeric_limits<Int>::max)()
-                : static_cast<Int>(a + b) );
+                : static_cast<Int>(_a + _b) );
 }
 
 // sub_sat
@@ -225,20 +225,20 @@ template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
 sub_sat(
-    Int a,
-    Int b
+    Int _a,
+    Int _b
 ) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(is_signed<Int>::value)
-        ? ( (b < static_cast<Int>(0)
-             && a > static_cast<Int>((numeric_limits<Int>::max)() + b))
+        ? ( (_b < static_cast<Int>(0)
+             && _a > static_cast<Int>((numeric_limits<Int>::max)() + _b))
                 ? (numeric_limits<Int>::max)()
-          : (b > static_cast<Int>(0)
-             && a < static_cast<Int>((numeric_limits<Int>::min)() + b))
+          : (_b > static_cast<Int>(0)
+             && _a < static_cast<Int>((numeric_limits<Int>::min)() + _b))
                 ? (numeric_limits<Int>::min)()
-                : static_cast<Int>(a - b) )
+                : static_cast<Int>(_a - _b) )
         // unsigned: the only failure is going below zero
-        : ( (a < b) ? static_cast<Int>(0) : static_cast<Int>(a - b) );
+        : ( (_a < _b) ? static_cast<Int>(0) : static_cast<Int>(_a - _b) );
 }
 
 // =============================================================================
@@ -255,16 +255,16 @@ namespace internal
     RE_STD_CONSTEXPR
     Uint
     mul_sat_unsigned(
-        Uint a,
-        Uint b,
-        Uint limit
+        Uint _a,
+        Uint _b,
+        Uint _limit
     ) RE_STD_NOEXCEPT
     {
-        return (b == static_cast<Uint>(0))
+        return (_b == static_cast<Uint>(0))
                    ? static_cast<Uint>(0)
-             : (a > static_cast<Uint>(limit / b))
-                   ? limit
-                   : static_cast<Uint>(a * b);
+             : (_a > static_cast<Uint>(_limit / _b))
+                   ? _limit
+                   : static_cast<Uint>(_a * _b);
     }
 
 }  // internal
@@ -281,44 +281,44 @@ template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
 mul_sat(
-    Int a,
-    Int b
+    Int _a,
+    Int _b
 ) RE_STD_NOEXCEPT
 {
     typedef typename make_unsigned<Int>::type _U;
 
     return static_cast<bool>(is_signed<Int>::value)
-        ? ( (a == static_cast<Int>(0) || b == static_cast<Int>(0))
+        ? ( (_a == static_cast<Int>(0) || _b == static_cast<Int>(0))
                 ? static_cast<Int>(0)
           // result is negative when exactly one operand is negative
-          : ( ((a < static_cast<Int>(0)) != (b < static_cast<Int>(0)))
-                ? ( ( (a < static_cast<Int>(0)
+          : ( ((_a < static_cast<Int>(0)) != (_b < static_cast<Int>(0)))
+                ? ( ( (_a < static_cast<Int>(0)
                            ? static_cast<_U>(static_cast<_U>(0)
-                                             - static_cast<_U>(a))
-                           : static_cast<_U>(a))
+                                             - static_cast<_U>(_a))
+                           : static_cast<_U>(_a))
                       > static_cast<_U>(
                             static_cast<_U>(static_cast<_U>(0)
                                 - static_cast<_U>((numeric_limits<Int>::min)()))
-                            / (b < static_cast<Int>(0)
+                            / (_b < static_cast<Int>(0)
                                    ? static_cast<_U>(static_cast<_U>(0)
-                                                     - static_cast<_U>(b))
-                                   : static_cast<_U>(b))) )
+                                                     - static_cast<_U>(_b))
+                                   : static_cast<_U>(_b))) )
                         ? (numeric_limits<Int>::min)()
-                        : static_cast<Int>(a * b) )
-                : ( ( (a < static_cast<Int>(0)
+                        : static_cast<Int>(_a * _b) )
+                : ( ( (_a < static_cast<Int>(0)
                            ? static_cast<_U>(static_cast<_U>(0)
-                                             - static_cast<_U>(a))
-                           : static_cast<_U>(a))
+                                             - static_cast<_U>(_a))
+                           : static_cast<_U>(_a))
                       > static_cast<_U>(
                             static_cast<_U>((numeric_limits<Int>::max)())
-                            / (b < static_cast<Int>(0)
+                            / (_b < static_cast<Int>(0)
                                    ? static_cast<_U>(static_cast<_U>(0)
-                                                     - static_cast<_U>(b))
-                                   : static_cast<_U>(b))) )
+                                                     - static_cast<_U>(_b))
+                                   : static_cast<_U>(_b))) )
                         ? (numeric_limits<Int>::max)()
-                        : static_cast<Int>(a * b) ) ) )
+                        : static_cast<Int>(_a * _b) ) ) )
         : static_cast<Int>(internal::mul_sat_unsigned<Int>(
-              a, b, (numeric_limits<Int>::max)()));
+              _a, _b, (numeric_limits<Int>::max)()));
 }
 
 // div_sat
@@ -331,15 +331,15 @@ template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
 div_sat(
-    Int a,
-    Int b
+    Int _a,
+    Int _b
 ) RE_STD_NOEXCEPT
 {
     return (   static_cast<bool>(is_signed<Int>::value)
-            && a == (numeric_limits<Int>::min)()
-            && b == static_cast<Int>(-1))
+            && _a == (numeric_limits<Int>::min)()
+            && _b == static_cast<Int>(-1))
                ? (numeric_limits<Int>::max)()
-               : static_cast<Int>(a / b);
+               : static_cast<Int>(_a / _b);
 }
 
 }  // re_std

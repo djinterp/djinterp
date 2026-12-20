@@ -65,15 +65,15 @@ template<typename Type,
 RE_STD_CONSTEXPR
 typename compare_three_way_result<Type, Other>::type
 operator<=>(
-    const optional<Type>&  a,
-    const optional<Other>& b
+    const optional<Type>&  _a,
+    const optional<Other>& _b
 )
 {
-    return (a.has_value() && b.has_value())
-               ? (*a <=> *b)
+    return (_a.has_value() && _b.has_value())
+               ? (*_a <=> *_b)
                : static_cast<
                      typename compare_three_way_result<Type, Other>::type>(
-                         a.has_value() <=> b.has_value());
+                         _a.has_value() <=> _b.has_value());
 }
 
 // operator<=>
@@ -83,11 +83,11 @@ template<typename Type>
 RE_STD_CONSTEXPR
 strong_ordering
 operator<=>(
-    const optional<Type>& a,
+    const optional<Type>& _a,
     nullopt_t
 ) RE_STD_NOEXCEPT
 {
-    return a.has_value() <=> false;
+    return _a.has_value() <=> false;
 }
 
 // operator<=>
@@ -97,12 +97,12 @@ template<typename Type,
 RE_STD_CONSTEXPR
 typename compare_three_way_result<Type, Other>::type
 operator<=>(
-    const optional<Type>& a,
-    const Other&          b
+    const optional<Type>& _a,
+    const Other&          _b
 )
 {
-    return a.has_value()
-               ? (*a <=> b)
+    return _a.has_value()
+               ? (*_a <=> _b)
                : static_cast<
                      typename compare_three_way_result<Type, Other>::type>(
                          strong_ordering::less);

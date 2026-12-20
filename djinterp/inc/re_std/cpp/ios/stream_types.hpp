@@ -104,9 +104,9 @@ public:
     {}
 
     fpos(
-        streamoff off
+        streamoff _off
     )
-        : m_offset(off),
+        : m_offset(_off),
           m_state()
     {}
 
@@ -121,28 +121,28 @@ public:
     }
 
     void state(
-        StateT value
+        StateT _value
     )
     {
-        m_state = value;
+        m_state = _value;
 
         return;
     }
 
     fpos& operator+=(
-        streamoff off
+        streamoff _off
     )
     {
-        m_offset += off;
+        m_offset += _off;
 
         return *this;
     }
 
     fpos& operator-=(
-        streamoff off
+        streamoff _off
     )
     {
-        m_offset -= off;
+        m_offset -= _off;
 
         return *this;
     }
@@ -158,22 +158,22 @@ public:
     // else.
     template<typename Int>
     typename enable_if<is_integral<Int>::value, fpos>::type operator+(
-        Int off
+        Int _off
     ) const
     {
         fpos tmp(*this);
-        tmp += static_cast<streamoff>(off);
+        tmp += static_cast<streamoff>(_off);
 
         return tmp;
     }
 
     template<typename Int>
     typename enable_if<is_integral<Int>::value, fpos>::type operator-(
-        Int off
+        Int _off
     ) const
     {
         fpos tmp(*this);
-        tmp -= static_cast<streamoff>(off);
+        tmp -= static_cast<streamoff>(_off);
 
         return tmp;
     }
@@ -181,31 +181,31 @@ public:
     //   position minus position is a DISTANCE, not a position.  There is
     // deliberately no operator+ between two fpos values.
     streamoff operator-(
-        const fpos& other
+        const fpos& _other
     ) const
     {
-        return m_offset - other.m_offset;
+        return m_offset - _other.m_offset;
     }
 };
 
 template<typename StateT>
 bool
 operator==(
-    const fpos<StateT>& a,
-    const fpos<StateT>& b
+    const fpos<StateT>& _a,
+    const fpos<StateT>& _b
 )
 {
-    return static_cast<streamoff>(a) == static_cast<streamoff>(b);
+    return static_cast<streamoff>(_a) == static_cast<streamoff>(_b);
 }
 
 template<typename StateT>
 bool
 operator!=(
-    const fpos<StateT>& a,
-    const fpos<StateT>& b
+    const fpos<StateT>& _a,
+    const fpos<StateT>& _b
 )
 {
-    return !(a == b);
+    return !(_a == _b);
 }
 
 typedef fpos<std::mbstate_t> streampos;

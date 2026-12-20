@@ -138,16 +138,16 @@ namespace internal
     bind_resolve(
         bind_arg_placeholder,
         Bound&,
-        CallTuple&& call
+        CallTuple&& _call
     ) -> decltype(re_std::get<
              is_placeholder<typename remove_cv<
                  typename remove_reference<Bound>::type>::type>::value - 1>(
-                     static_cast<CallTuple&&>(call)))
+                     static_cast<CallTuple&&>(_call)))
     {
         return re_std::get<
             is_placeholder<typename remove_cv<
                 typename remove_reference<Bound>::type>::type>::value - 1>(
-                    static_cast<CallTuple&&>(call));
+                    static_cast<CallTuple&&>(_call));
     }
 
     // bind_resolve (nested bind expression)
@@ -159,12 +159,12 @@ namespace internal
     auto
     bind_resolve(
         bind_arg_nested,
-        Bound&      bound,
-        CallTuple&& call
-    ) -> decltype(re_std::apply(bound, static_cast<CallTuple&&>(call)))
+        Bound&      _bound,
+        CallTuple&& _call
+    ) -> decltype(re_std::apply(_bound, static_cast<CallTuple&&>(_call)))
     {
-        return re_std::apply(bound,
-                             static_cast<CallTuple&&>(call));
+        return re_std::apply(_bound,
+                             static_cast<CallTuple&&>(_call));
     }
 
     // bind_resolve (reference_wrapper)
@@ -176,11 +176,11 @@ namespace internal
     auto
     bind_resolve(
         bind_arg_refwrap,
-        Bound& bound,
+        Bound& _bound,
         CallTuple&&
-    ) -> decltype(bound.get())
+    ) -> decltype(_bound.get())
     {
-        return bound.get();
+        return _bound.get();
     }
 
     // bind_resolve (plain value)
@@ -192,11 +192,11 @@ namespace internal
     Bound&
     bind_resolve(
         bind_arg_plain,
-        Bound& bound,
+        Bound& _bound,
         CallTuple&&
     )
     {
-        return bound;
+        return _bound;
     }
 
 }  // internal

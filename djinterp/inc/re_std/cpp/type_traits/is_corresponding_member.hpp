@@ -110,12 +110,12 @@ namespace re_std
     RE_STD_NODISCARD RE_STD_CONSTEXPR
     bool
     is_corresponding_member(
-        MemberA StructA::* m1,
-        MemberB StructB::* m2
+        MemberA StructA::* _m1,
+        MemberB StructB::* _m2
     ) RE_STD_NOEXCEPT
     {
-        return __builtin_is_corresponding_member(m1,
-                                                 m2);
+        return __builtin_is_corresponding_member(_m1,
+                                                 _m2);
     }
 
 #else

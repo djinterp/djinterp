@@ -61,10 +61,10 @@ struct hash<type_index>
     typedef size_t     result_type;
 
     size_t operator()(
-        const type_index& value
+        const type_index& _value
     ) const RE_STD_NOEXCEPT
     {
-        return value.hash_code();
+        return _value.hash_code();
     }
 };
 

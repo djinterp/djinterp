@@ -75,13 +75,13 @@ class default_searcher
 public:
     RE_STD_CONSTEXPR
     default_searcher(
-        ForwardIt  pat_first,
-        ForwardIt  pat_last,
-        BinaryPred pred = BinaryPred()
+        ForwardIt  _pat_first,
+        ForwardIt  _pat_last,
+        BinaryPred _pred = BinaryPred()
     )
-        : m_first(pat_first),
-          m_last(pat_last),
-          m_pred(pred)
+        : m_first(_pat_first),
+          m_last(_pat_last),
+          m_pred(_pred)
     {}
 
     //   returns [begin, end) of the first match, or [last, last) when there
@@ -90,26 +90,26 @@ public:
     template<typename ForwardIt2>
     RE_STD_CONSTEXPR_CPP14
     pair<ForwardIt2, ForwardIt2> operator()(
-        ForwardIt2 first,
-        ForwardIt2 last
+        ForwardIt2 _first,
+        ForwardIt2 _last
     ) const
     {
-        for (;; ++first)
+        for (;; ++_first)
         {
-            ForwardIt2 hay = first;
+            ForwardIt2 hay = _first;
             ForwardIt  pat = m_first;
             for (;; ++hay, ++pat)
             {
                 if (pat == m_last)
                 {
-                    return pair<ForwardIt2, ForwardIt2>(first,
+                    return pair<ForwardIt2, ForwardIt2>(_first,
                                                         hay);
                 }
 
-                if (hay == last)
+                if (hay == _last)
                 {
-                    return pair<ForwardIt2, ForwardIt2>(last,
-                                                        last);
+                    return pair<ForwardIt2, ForwardIt2>(_last,
+                                                        _last);
                 }
 
                 if (!m_pred(*hay, *pat))

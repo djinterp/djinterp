@@ -114,9 +114,9 @@ struct optional_storage
     RE_STD_CONSTEXPR explicit
     optional_storage(
         in_place_t,
-        Args&&... args
+        Args&&... _args
     )
-        : m_value(static_cast<Args&&>(args)...),
+        : m_value(static_cast<Args&&>(_args)...),
           m_engaged(true)
     {}
 
@@ -161,11 +161,11 @@ struct optional_storage
     // currently engaged.
     template<typename... Args>
     void construct(
-        Args&&... args
+        Args&&... _args
     )
     {
         ::new (static_cast<void*>(re_std::addressof(m_value)))
-            Type(static_cast<Args&&>(args)...);
+            Type(static_cast<Args&&>(_args)...);
         m_engaged = true;
 
         return;
@@ -195,9 +195,9 @@ struct optional_storage<Type, true>
     RE_STD_CONSTEXPR explicit
     optional_storage(
         in_place_t,
-        Args&&... args
+        Args&&... _args
     )
-        : m_value(static_cast<Args&&>(args)...),
+        : m_value(static_cast<Args&&>(_args)...),
           m_engaged(true)
     {}
 
@@ -214,11 +214,11 @@ struct optional_storage<Type, true>
 
     template<typename... Args>
     void construct(
-        Args&&... args
+        Args&&... _args
     )
     {
         ::new (static_cast<void*>(re_std::addressof(m_value)))
-            Type(static_cast<Args&&>(args)...);
+            Type(static_cast<Args&&>(_args)...);
         m_engaged = true;
 
         return;
@@ -246,44 +246,44 @@ struct optional_base : optional_storage<Type>
     {}
 
     optional_base(
-        const optional_base& other
+        const optional_base& _other
     )
     {
-        if (other.m_engaged)
+        if (_other.m_engaged)
         {
-            this->construct(other.m_value);
+            this->construct(_other.m_value);
         }
 
         return;
     }
 
     optional_base(
-        optional_base&& other
+        optional_base&& _other
     ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
     {
-        if (other.m_engaged)
+        if (_other.m_engaged)
         {
-            this->construct(static_cast<Type&&>(other.m_value));
+            this->construct(static_cast<Type&&>(_other.m_value));
         }
 
         return;
     }
 
     optional_base& operator=(
-        const optional_base& other
+        const optional_base& _other
     )
     {
         //   four cases, and the engaged-to-engaged one must ASSIGN rather than
         // destroy-and-reconstruct: assignment is what Type's own operator=
         // exists for, and reconstructing would lose the strong guarantee a
         // throwing copy assignment might otherwise provide.
-        if (this->m_engaged && other.m_engaged)
+        if (this->m_engaged && _other.m_engaged)
         {
-            this->m_value = other.m_value;
+            this->m_value = _other.m_value;
         }
-        else if (other.m_engaged)
+        else if (_other.m_engaged)
         {
-            this->construct(other.m_value);
+            this->construct(_other.m_value);
         }
         else
         {
@@ -294,17 +294,17 @@ struct optional_base : optional_storage<Type>
     }
 
     optional_base& operator=(
-        optional_base&& other
+        optional_base&& _other
     ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
                     && is_nothrow_move_assignable<Type>::value)
     {
-        if (this->m_engaged && other.m_engaged)
+        if (this->m_engaged && _other.m_engaged)
         {
-            this->m_value = static_cast<Type&&>(other.m_value);
+            this->m_value = static_cast<Type&&>(_other.m_value);
         }
-        else if (other.m_engaged)
+        else if (_other.m_engaged)
         {
-            this->construct(static_cast<Type&&>(other.m_value));
+            this->construct(static_cast<Type&&>(_other.m_value));
         }
         else
         {

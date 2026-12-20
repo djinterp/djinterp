@@ -99,11 +99,11 @@ public:
 
     RE_STD_CONSTEXPR
     counted_iterator(
-        Iter            it,
-        difference_type n
+        Iter            _it,
+        difference_type _n
     )
-        : m_current(it),
-          m_length(n)
+        : m_current(_it),
+          m_length(_n)
     {}
 
     RE_STD_CONSTEXPR
@@ -186,50 +186,50 @@ public:
 
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator+=(
-        difference_type n
+        difference_type _n
     )
     {
-        m_current += n;
-        m_length  -= n;
+        m_current += _n;
+        m_length  -= _n;
 
         return *this;
     }
 
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator-=(
-        difference_type n
+        difference_type _n
     )
     {
-        m_current -= n;
-        m_length  += n;
+        m_current -= _n;
+        m_length  += _n;
 
         return *this;
     }
 
     RE_STD_CONSTEXPR
     counted_iterator operator+(
-        difference_type n
+        difference_type _n
     ) const
     {
-        return counted_iterator(m_current + n,
-                                m_length - n);
+        return counted_iterator(m_current + _n,
+                                m_length - _n);
     }
 
     RE_STD_CONSTEXPR
     counted_iterator operator-(
-        difference_type n
+        difference_type _n
     ) const
     {
-        return counted_iterator(m_current - n,
-                                m_length + n);
+        return counted_iterator(m_current - _n,
+                                m_length + _n);
     }
 
     RE_STD_CONSTEXPR
     reference operator[](
-        difference_type n
+        difference_type _n
     ) const
     {
-        return m_current[n];
+        return m_current[_n];
     }
 };
 
@@ -241,11 +241,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 typename iterator_traits<Iter2>::difference_type
 operator-(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return b.count() - a.count();
+    return _b.count() - _a.count();
 }
 
 // operator- (counted_iterator, default_sentinel_t)
@@ -254,11 +254,11 @@ template<typename Iter>
 RE_STD_CONSTEXPR
 typename iterator_traits<Iter>::difference_type
 operator-(
-    const counted_iterator<Iter>& a,
+    const counted_iterator<Iter>& _a,
     default_sentinel_t
 )
 {
-    return -a.count();
+    return -_a.count();
 }
 
 template<typename Iter>
@@ -266,21 +266,21 @@ RE_STD_CONSTEXPR
 typename iterator_traits<Iter>::difference_type
 operator-(
     default_sentinel_t,
-    const counted_iterator<Iter>& b
+    const counted_iterator<Iter>& _b
 )
 {
-    return b.count();
+    return _b.count();
 }
 
 template<typename Iter>
 RE_STD_CONSTEXPR
 counted_iterator<Iter>
 operator+(
-    typename iterator_traits<Iter>::difference_type n,
-    const counted_iterator<Iter>&                   it
+    typename iterator_traits<Iter>::difference_type _n,
+    const counted_iterator<Iter>&                   _it
 )
 {
-    return it + n;
+    return _it + _n;
 }
 
 // ---- comparisons ---------------------------------------------------------
@@ -293,11 +293,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator==(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return a.count() == b.count();
+    return _a.count() == _b.count();
 }
 
 template<typename Iter1,
@@ -305,11 +305,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator!=(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return a.count() != b.count();
+    return _a.count() != _b.count();
 }
 
 template<typename Iter1,
@@ -317,11 +317,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator<(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return b.count() < a.count();
+    return _b.count() < _a.count();
 }
 
 template<typename Iter1,
@@ -329,11 +329,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator>(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return b.count() > a.count();
+    return _b.count() > _a.count();
 }
 
 template<typename Iter1,
@@ -341,11 +341,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator<=(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return b.count() <= a.count();
+    return _b.count() <= _a.count();
 }
 
 template<typename Iter1,
@@ -353,11 +353,11 @@ template<typename Iter1,
 RE_STD_CONSTEXPR
 bool
 operator>=(
-    const counted_iterator<Iter1>& a,
-    const counted_iterator<Iter2>& b
+    const counted_iterator<Iter1>& _a,
+    const counted_iterator<Iter2>& _b
 )
 {
-    return b.count() >= a.count();
+    return _b.count() >= _a.count();
 }
 
 //   exhaustion.
@@ -365,11 +365,11 @@ template<typename Iter>
 RE_STD_CONSTEXPR
 bool
 operator==(
-    const counted_iterator<Iter>& a,
+    const counted_iterator<Iter>& _a,
     default_sentinel_t
 )
 {
-    return a.count() == 0;
+    return _a.count() == 0;
 }
 
 template<typename Iter>
@@ -377,21 +377,21 @@ RE_STD_CONSTEXPR
 bool
 operator==(
     default_sentinel_t,
-    const counted_iterator<Iter>& a
+    const counted_iterator<Iter>& _a
 )
 {
-    return a.count() == 0;
+    return _a.count() == 0;
 }
 
 template<typename Iter>
 RE_STD_CONSTEXPR
 bool
 operator!=(
-    const counted_iterator<Iter>& a,
+    const counted_iterator<Iter>& _a,
     default_sentinel_t
 )
 {
-    return a.count() != 0;
+    return _a.count() != 0;
 }
 
 template<typename Iter>
@@ -399,10 +399,10 @@ RE_STD_CONSTEXPR
 bool
 operator!=(
     default_sentinel_t,
-    const counted_iterator<Iter>& a
+    const counted_iterator<Iter>& _a
 )
 {
-    return a.count() != 0;
+    return _a.count() != 0;
 }
 
 }  // re_std

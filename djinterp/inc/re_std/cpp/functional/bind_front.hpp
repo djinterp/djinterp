@@ -81,15 +81,15 @@ namespace internal
                  size_t... I>
         static RE_STD_CONSTEXPR_CPP14
         auto expand(
-            F&        f,
-            Tup&      bound,
+            F&        _f,
+            Tup&      _bound,
             index_sequence<I...>,
-            Args&&... args
-        ) -> decltype(re_std::invoke(f, re_std::get<I>(bound)..., static_cast<Args&&>(args)...))
+            Args&&... _args
+        ) -> decltype(re_std::invoke(_f, re_std::get<I>(_bound)..., static_cast<Args&&>(_args)...))
         {
-            return re_std::invoke(f,
-                                  re_std::get<I>(bound)...,
-                                  static_cast<Args&&>(args)...);
+            return re_std::invoke(_f,
+                                  re_std::get<I>(_bound)...,
+                                  static_cast<Args&&>(_args)...);
         }
 
     public:
@@ -97,34 +97,34 @@ namespace internal
                  typename... B2>
         RE_STD_CONSTEXPR explicit
         bind_front_t(
-            F2&&    f,
-            B2&&... b
+            F2&&    _f,
+            B2&&... _b
         )
-            : m_func(static_cast<F2&&>(f)),
-              m_bound(static_cast<B2&&>(b)...)
+            : m_func(static_cast<F2&&>(_f)),
+              m_bound(static_cast<B2&&>(_b)...)
         {}
 
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
-            Args&&... args
+            Args&&... _args
         ) -> decltype(expand(m_func, m_bound, _Indices(),
-                             static_cast<Args&&>(args)...))
+                             static_cast<Args&&>(_args)...))
         {
             return expand(m_func, m_bound, _Indices(),
-                          static_cast<Args&&>(args)...);
+                          static_cast<Args&&>(_args)...);
         }
 
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
-            Args&&... args
+            Args&&... _args
         ) const
 -> decltype(expand(m_func, m_bound, _Indices(),
-static_cast<Args&&>(args)...))
+static_cast<Args&&>(_args)...))
         {
             return expand(m_func, m_bound, _Indices(),
-                          static_cast<Args&&>(args)...);
+                          static_cast<Args&&>(_args)...);
         }
     };
 
@@ -138,13 +138,13 @@ RE_STD_CONSTEXPR
 internal::bind_front_t<typename decay<Func>::type,
             typename decay<Bound>::type...>
 bind_front(
-    Func&&     func,
-    Bound&&... bound
+    Func&&     _func,
+    Bound&&... _bound
 )
 {
     return internal::bind_front_t<typename decay<Func>::type,
                             typename decay<Bound>::type...>(
-        static_cast<Func&&>(func), static_cast<Bound&&>(bound)...);
+        static_cast<Func&&>(_func), static_cast<Bound&&>(_bound)...);
 }
 
 }  // re_std

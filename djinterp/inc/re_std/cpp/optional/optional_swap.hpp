@@ -53,11 +53,11 @@ template<typename Type>
 typename enable_if<   is_move_constructible<Type>::value
                    && is_swappable<Type>::value, void>::type
 swap(
-    optional<Type>& a,
-    optional<Type>& b
-) RE_STD_NOEXCEPT_IF(noexcept(a.swap(b)))
+    optional<Type>& _a,
+    optional<Type>& _b
+) RE_STD_NOEXCEPT_IF(noexcept(_a.swap(_b)))
 {
-    a.swap(b);
+    _a.swap(_b);
 
     return;
 }

@@ -93,13 +93,13 @@ class copyable_function<Result(Args...)>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -122,7 +122,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -130,7 +130,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -138,69 +138,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -225,12 +225,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -243,11 +243,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     )
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -266,14 +266,14 @@ class copyable_function<Result(Args...) const>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -296,7 +296,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -304,7 +304,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -312,69 +312,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -399,12 +399,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -417,11 +417,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -440,13 +440,13 @@ class copyable_function<Result(Args...) &>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -469,7 +469,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -477,7 +477,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -485,69 +485,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -572,12 +572,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -590,11 +590,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -613,14 +613,14 @@ class copyable_function<Result(Args...) const &>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -643,7 +643,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -651,7 +651,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -659,69 +659,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -746,12 +746,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -764,11 +764,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -787,13 +787,13 @@ class copyable_function<Result(Args...) &&>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -816,7 +816,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -824,7 +824,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -832,69 +832,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -919,12 +919,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -937,11 +937,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -960,14 +960,14 @@ class copyable_function<Result(Args...) const &&>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -990,7 +990,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -998,7 +998,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1006,69 +1006,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1093,12 +1093,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1111,11 +1111,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -1137,13 +1137,13 @@ class copyable_function<Result(Args...) noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -1166,7 +1166,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -1174,7 +1174,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1182,69 +1182,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1269,12 +1269,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1287,11 +1287,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -1310,14 +1310,14 @@ class copyable_function<Result(Args...) const noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -1340,7 +1340,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -1348,7 +1348,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1356,69 +1356,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1443,12 +1443,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1461,11 +1461,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -1484,13 +1484,13 @@ class copyable_function<Result(Args...) & noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -1513,7 +1513,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -1521,7 +1521,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1529,69 +1529,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1616,12 +1616,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1634,11 +1634,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -1657,14 +1657,14 @@ class copyable_function<Result(Args...) const & noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -1687,7 +1687,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -1695,7 +1695,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1703,69 +1703,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1790,12 +1790,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1808,11 +1808,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -1831,13 +1831,13 @@ class copyable_function<Result(Args...) && noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+            static_cast<Target&&>(internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -1860,7 +1860,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -1868,7 +1868,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -1876,69 +1876,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -1963,12 +1963,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -1981,11 +1981,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 
@@ -2004,14 +2004,14 @@ class copyable_function<Result(Args...) const && noexcept>
     template<typename Target>
     static
     Result invoke_target(
-        internal::func_buffer& buffer,
-        Args&&...              args
+        internal::func_buffer& _buffer,
+        Args&&...              _args
     )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&&>(
-                internal::func_manager<Target>::get(buffer)),
-            static_cast<Args&&>(args)...));
+                internal::func_manager<Target>::get(_buffer)),
+            static_cast<Args&&>(_args)...));
     }
 
 public:
@@ -2034,7 +2034,7 @@ public:
     template<typename Func,
              typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
     copyable_function(
-        Func&& func
+        Func&& _func
     )
         : m_buffer(),
           m_ops(0),
@@ -2042,7 +2042,7 @@ public:
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
-            m_buffer, static_cast<Func&&>(func));
+            m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, true>::value;
         m_invoke = &invoke_target<Target>;
 
@@ -2050,69 +2050,69 @@ public:
     }
 
     copyable_function(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->move(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
-        other.m_ops    = 0;
-        other.m_invoke = 0;
+        _other.m_ops    = 0;
+        _other.m_invoke = 0;
 
         return;
     }
 
     copyable_function& operator=(
-        copyable_function&& other
+        copyable_function&& _other
     ) RE_STD_NOEXCEPT
     {
-        if (this != &other)
+        if (this != &_other)
         {
             reset();
-            m_ops    = other.m_ops;
-            m_invoke = other.m_invoke;
+            m_ops    = _other.m_ops;
+            m_invoke = _other.m_invoke;
             if (m_ops)
             {
                 m_ops->move(m_buffer,
-                            other.m_buffer);
+                            _other.m_buffer);
             }
 
-            other.m_ops    = 0;
-            other.m_invoke = 0;
+            _other.m_ops    = 0;
+            _other.m_invoke = 0;
         }
 
         return *this;
     }
 
     copyable_function(
-        const copyable_function& other
+        const copyable_function& _other
     )
         : m_buffer(),
-          m_ops(other.m_ops),
-          m_invoke(other.m_invoke)
+          m_ops(_other.m_ops),
+          m_invoke(_other.m_invoke)
     {
         if (m_ops)
         {
             m_ops->copy(m_buffer,
-                        other.m_buffer);
+                        _other.m_buffer);
         }
 
         return;
     }
 
     copyable_function& operator=(
-        const copyable_function& other
+        const copyable_function& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
-            copyable_function tmp(other);
+            copyable_function tmp(_other);
             swap(tmp);
         }
 
@@ -2137,12 +2137,12 @@ public:
     }
 
     void swap(
-        copyable_function& other
+        copyable_function& _other
     ) RE_STD_NOEXCEPT
     {
         copyable_function tmp(static_cast<copyable_function&&>(*this));
-        *this = static_cast<copyable_function&&>(other);
-        other = static_cast<copyable_function&&>(tmp);
+        *this = static_cast<copyable_function&&>(_other);
+        _other = static_cast<copyable_function&&>(tmp);
 
         return;
     }
@@ -2155,11 +2155,11 @@ public:
 
     //   undefined when empty, per std - see the header note.
     Result operator()(
-        Args... args
+        Args... _args
     ) const && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
-                        static_cast<Args&&>(args)...);
+                        static_cast<Args&&>(_args)...);
     }
 };
 

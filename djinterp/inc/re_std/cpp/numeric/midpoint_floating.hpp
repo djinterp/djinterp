@@ -88,10 +88,10 @@ namespace internal
     RE_STD_CONSTEXPR
     Float
     abs_fp(
-        Float value
+        Float _value
     ) RE_STD_NOEXCEPT
     {
-        return (value < static_cast<Float>(0)) ? -value : value;
+        return (_value < static_cast<Float>(0)) ? -_value : _value;
     }
 
 }  // internal
@@ -103,26 +103,26 @@ template<typename Float>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename enable_if<is_floating_point<Float>::value, Float>::type
 midpoint(
-    Float a,
-    Float b
+    Float _a,
+    Float _b
 ) RE_STD_NOEXCEPT
 {
-    return (   internal::abs_fp(a) <= (numeric_limits<Float>::max)()
+    return (   internal::abs_fp(_a) <= (numeric_limits<Float>::max)()
                                       / static_cast<Float>(2)
-            && internal::abs_fp(b) <= (numeric_limits<Float>::max)()
+            && internal::abs_fp(_b) <= (numeric_limits<Float>::max)()
                                       / static_cast<Float>(2) )
                // neither is large: the direct form cannot overflow
-               ? (a + b) / static_cast<Float>(2)
-         : ( internal::abs_fp(a) < (numeric_limits<Float>::min)()
+               ? (_a + _b) / static_cast<Float>(2)
+         : ( internal::abs_fp(_a) < (numeric_limits<Float>::min)()
                                    * static_cast<Float>(2) )
                // a is tiny; halving it would underflow, so halve only b
-               ? a + b / static_cast<Float>(2)
-         : ( internal::abs_fp(b) < (numeric_limits<Float>::min)()
+               ? _a + _b / static_cast<Float>(2)
+         : ( internal::abs_fp(_b) < (numeric_limits<Float>::min)()
                                    * static_cast<Float>(2) )
                // mirror image
-               ? a / static_cast<Float>(2) + b
+               ? _a / static_cast<Float>(2) + _b
                // both large: halve before adding
-               : a / static_cast<Float>(2) + b / static_cast<Float>(2);
+               : _a / static_cast<Float>(2) + _b / static_cast<Float>(2);
 }
 
 }  // re_std

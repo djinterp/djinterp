@@ -124,18 +124,18 @@ public:
     RE_STD_CONSTEXPR explicit
     optional(
         in_place_t,
-        Args&&... args
+        Args&&... _args
     )
-        : _Base(in_place, static_cast<Args&&>(args)...)
+        : _Base(in_place, static_cast<Args&&>(_args)...)
     {}
 
     template<typename Other = Type,
              typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
     RE_STD_CONSTEXPR
     optional(
-        Other&& value
+        Other&& _value
     )
-        : _Base(in_place, static_cast<Other&&>(value))
+        : _Base(in_place, static_cast<Other&&>(_value))
     {}
 
     // ---- assignment --------------------------------------------------
@@ -151,16 +151,16 @@ public:
     template<typename Other = Type,
              typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
     optional& operator=(
-        Other&& value
+        Other&& _value
     )
     {
         if (this->m_engaged)
         {
-            this->m_value = static_cast<Other&&>(value);
+            this->m_value = static_cast<Other&&>(_value);
         }
         else
         {
-            this->construct(static_cast<Other&&>(value));
+            this->construct(static_cast<Other&&>(_value));
         }
 
         return *this;
@@ -250,23 +250,23 @@ public:
     template<typename Other>
     RE_STD_CONSTEXPR
     Type value_or(
-        Other&& fallback
+        Other&& _fallback
     ) const&
     {
         return this->m_engaged
                    ? this->m_value
-                   : static_cast<Type>(static_cast<Other&&>(fallback));
+                   : static_cast<Type>(static_cast<Other&&>(_fallback));
     }
 
     template<typename Other>
     RE_STD_CONSTEXPR_CPP14
     Type value_or(
-        Other&& fallback
+        Other&& _fallback
     ) &&
     {
         return this->m_engaged
                    ? static_cast<Type&&>(this->m_value)
-                   : static_cast<Type>(static_cast<Other&&>(fallback));
+                   : static_cast<Type>(static_cast<Other&&>(_fallback));
     }
 
     // ---- modifiers ---------------------------------------------------
@@ -279,36 +279,36 @@ public:
 
     template<typename... Args>
     Type& emplace(
-        Args&&... args
+        Args&&... _args
     )
     {
         //   destroy first: emplace is specified to replace whatever is there,
         // and constructing over a live object would leak it.
         this->destroy();
-        this->construct(static_cast<Args&&>(args)...);
+        this->construct(static_cast<Args&&>(_args)...);
 
         return this->m_value;
     }
 
     void swap(
-        optional& other
+        optional& _other
     ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
                     && is_nothrow_swappable<Type>::value)
     {
-        if (this->m_engaged && other.m_engaged)
+        if (this->m_engaged && _other.m_engaged)
         {
             re_std::swap(this->m_value,
-                         other.m_value);
+                         _other.m_value);
         }
         else if (this->m_engaged)
         {
-            other.construct(static_cast<Type&&>(this->m_value));
+            _other.construct(static_cast<Type&&>(this->m_value));
             this->destroy();
         }
-        else if (other.m_engaged)
+        else if (_other.m_engaged)
         {
-            this->construct(static_cast<Type&&>(other.m_value));
-            other.destroy();
+            this->construct(static_cast<Type&&>(_other.m_value));
+            _other.destroy();
         }
 
         return;

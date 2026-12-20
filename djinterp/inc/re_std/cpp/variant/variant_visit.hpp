@@ -89,13 +89,13 @@ namespace internal
 
         template<typename... Rest>
         auto operator()(
-            Rest&&... rest
+            Rest&&... _rest
         ) const
 -> decltype(re_std::invoke(m_visitor, m_first,
-         static_cast<Rest&&>(rest)...))
+         static_cast<Rest&&>(_rest)...))
         {
             return re_std::invoke(m_visitor, m_first,
-                                  static_cast<Rest&&>(rest)...);
+                                  static_cast<Rest&&>(_rest)...);
         }
     };
 
@@ -106,8 +106,8 @@ namespace internal
              typename... Variants>
     Result
     visit_multi(
-        Visitor&&     visitor,
-        Variants&&... variants
+        Visitor&&     _visitor,
+        Variants&&... _variants
     );
 
     // visit_dispatch
@@ -124,28 +124,28 @@ namespace internal
                  typename... Rest>
         static
         Result apply(
-            Visitor&& visitor,
-            Variant&& variant,
-            Rest&&... rest
+            Visitor&& _visitor,
+            Variant&& _variant,
+            Rest&&... _rest
         )
         {
-            if (variant.index() == Index)
+            if (_variant.index() == Index)
             {
                 //   bind this alternative and recurse on what is left.
                 visit_bound<
                     typename remove_reference<Visitor>::type,
                     typename remove_reference<
-                        decltype(re_std::get<Index>(variant))>::type>
-                    bound = { visitor, re_std::get<Index>(variant) };
+                        decltype(re_std::get<Index>(_variant))>::type>
+                    bound = { _visitor, re_std::get<Index>(_variant) };
 
                 return visit_multi<Result>(bound,
-                                            static_cast<Rest&&>(rest)...);
+                                            static_cast<Rest&&>(_rest)...);
             }
 
             return visit_dispatch<Index + 1, Size>::template apply<Result>(
-                static_cast<Visitor&&>(visitor),
-                static_cast<Variant&&>(variant),
-                static_cast<Rest&&>(rest)...);
+                static_cast<Visitor&&>(_visitor),
+                static_cast<Variant&&>(_variant),
+                static_cast<Rest&&>(_rest)...);
         }
     };
 
@@ -188,10 +188,10 @@ namespace internal
              typename Visitor>
     Result
     visit_multi(
-        Visitor&& visitor
+        Visitor&& _visitor
     )
     {
-        return static_cast<Result>(re_std::invoke(visitor));
+        return static_cast<Result>(re_std::invoke(_visitor));
     }
 
     //   recursive case: dispatch on the first variant, recurse on the rest.
@@ -201,17 +201,17 @@ namespace internal
              typename... Rest>
     Result
     visit_multi(
-        Visitor&& visitor,
-        Variant&& variant,
-        Rest&&... rest
+        Visitor&& _visitor,
+        Variant&& _variant,
+        Rest&&... _rest
     )
     {
         typedef typename remove_reference<Variant>::type _Bare;
 
         return visit_dispatch<0, variant_size<_Bare>::value>::
-            template apply<Result>(static_cast<Visitor&&>(visitor),
-                                    static_cast<Variant&&>(variant),
-                                    static_cast<Rest&&>(rest)...);
+            template apply<Result>(static_cast<Visitor&&>(_visitor),
+                                    static_cast<Variant&&>(_variant),
+                                    static_cast<Rest&&>(_rest)...);
     }
 
     // any_valueless
@@ -228,11 +228,11 @@ namespace internal
              typename... Rest>
     bool
     any_valueless(
-        const Variant& variant,
-        const Rest&... rest
+        const Variant& _variant,
+        const Rest&... _rest
     )
     {
-        return variant.valueless_by_exception() || any_valueless(rest...);
+        return _variant.valueless_by_exception() || any_valueless(_rest...);
     }
 
 }  // internal
@@ -244,26 +244,26 @@ template<typename Visitor,
          typename... Variants>
 auto
 visit(
-    Visitor&&     visitor,
-    Variants&&... variants
+    Visitor&&     _visitor,
+    Variants&&... _variants
 ) -> decltype(re_std::invoke(
-         visitor,
+         _visitor,
          re_std::get<0>(
              static_cast<typename remove_reference<Variants>::type&>(
-                 variants))...))
+                 _variants))...))
 {
     typedef decltype(re_std::invoke(
-        visitor,
+        _visitor,
         re_std::get<0>(static_cast<typename remove_reference<Variants>::type&>(
-                           variants))...)) Result;
+                           _variants))...)) Result;
 
-    if (internal::any_valueless(variants...))
+    if (internal::any_valueless(_variants...))
     {
         internal::throw_bad_variant_access();
     }
 
-    return internal::visit_multi<Result>(visitor,
-                                          static_cast<Variants&&>(variants)...);
+    return internal::visit_multi<Result>(_visitor,
+                                          static_cast<Variants&&>(_variants)...);
 }
 
 // visit<R>
@@ -274,17 +274,17 @@ template<typename Result,
          typename... Variants>
 Result
 visit(
-    Visitor&&     visitor,
-    Variants&&... variants
+    Visitor&&     _visitor,
+    Variants&&... _variants
 )
 {
-    if (internal::any_valueless(variants...))
+    if (internal::any_valueless(_variants...))
     {
         internal::throw_bad_variant_access();
     }
 
-    return internal::visit_multi<Result>(visitor,
-                                          static_cast<Variants&&>(variants)...);
+    return internal::visit_multi<Result>(_visitor,
+                                          static_cast<Variants&&>(_variants)...);
 }
 
 }  // re_std

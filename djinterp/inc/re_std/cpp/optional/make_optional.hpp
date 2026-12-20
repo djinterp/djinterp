@@ -56,10 +56,10 @@ template<typename Type>
 RE_STD_CONSTEXPR
 optional<typename decay<Type>::type>
 make_optional(
-    Type&& value
+    Type&& _value
 )
 {
-    return optional<typename decay<Type>::type>(static_cast<Type&&>(value));
+    return optional<typename decay<Type>::type>(static_cast<Type&&>(_value));
 }
 
 // make_optional
@@ -69,11 +69,11 @@ template<typename Type,
 RE_STD_CONSTEXPR
 optional<Type>
 make_optional(
-    Args&&... args
+    Args&&... _args
 )
 {
     return optional<Type>(in_place,
-                          static_cast<Args&&>(args)...);
+                          static_cast<Args&&>(_args)...);
 }
 
 }

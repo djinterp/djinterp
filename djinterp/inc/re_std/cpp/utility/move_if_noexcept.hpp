@@ -71,7 +71,7 @@ typename conditional<
         const Type&,
         Type&&>::type
 move_if_noexcept(
-    Type& value
+    Type& _value
 ) RE_STD_NOEXCEPT
 {
     return static_cast<
@@ -79,7 +79,7 @@ move_if_noexcept(
             (   !is_nothrow_move_constructible<Type>::value
              &&  is_copy_constructible<Type>::value),
             const Type&,
-            Type&&>::type>(value);
+            Type&&>::type>(_value);
 }
 
 }  // re_std

@@ -110,10 +110,10 @@ namespace re_std
     RE_STD_NODISCARD RE_STD_CONSTEXPR
     bool
     is_pointer_interconvertible_with_class(
-        Member Struct::* mp
+        Member Struct::* _mp
     ) RE_STD_NOEXCEPT
     {
-        return __builtin_is_pointer_interconvertible_with_class(mp);
+        return __builtin_is_pointer_interconvertible_with_class(_mp);
     }
 
 #else

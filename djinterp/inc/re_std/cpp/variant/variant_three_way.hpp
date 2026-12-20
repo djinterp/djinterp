@@ -74,19 +74,19 @@ namespace internal
         template<typename Variant>
         static
         Category apply(
-            const Variant& a,
-            const Variant& b,
-            size_t         index
+            const Variant& _a,
+            const Variant& _b,
+            size_t         _index
         )
         {
-            if (index == Index)
+            if (_index == Index)
             {
                 return static_cast<Category>(
-                    re_std::get<Index>(a) <=> re_std::get<Index>(b));
+                    re_std::get<Index>(_a) <=> re_std::get<Index>(_b));
             }
 
             return variant_cmp_dispatch<Category, Index + 1, Size>::apply(
-                a, b, index);
+                _a, _b, _index);
         }
     };
 
@@ -116,8 +116,8 @@ RE_STD_CONSTEXPR
 typename common_comparison_category<
 typename compare_three_way_result<Types, Types>::type...>::type
 operator<=>(
-    const variant<Types...>& a,
-    const variant<Types...>& b
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
 )
 {
     typedef typename common_comparison_category<
@@ -126,28 +126,28 @@ operator<=>(
 
     //   valueless first - its index is variant_npos and would otherwise sort
     // above every real alternative.
-    if (a.valueless_by_exception() && b.valueless_by_exception())
+    if (_a.valueless_by_exception() && _b.valueless_by_exception())
     {
         return static_cast<Category>(strong_ordering::equal);
     }
 
-    if (a.valueless_by_exception())
+    if (_a.valueless_by_exception())
     {
         return static_cast<Category>(strong_ordering::less);
     }
 
-    if (b.valueless_by_exception())
+    if (_b.valueless_by_exception())
     {
         return static_cast<Category>(strong_ordering::greater);
     }
 
-    if (a.index() != b.index())
+    if (_a.index() != _b.index())
     {
-        return static_cast<Category>(a.index() <=> b.index());
+        return static_cast<Category>(_a.index() <=> _b.index());
     }
 
     return internal::variant_cmp_dispatch<
-        Category, 0, sizeof...(Types)>::apply(a, b, a.index());
+        Category, 0, sizeof...(Types)>::apply(_a, _b, _a.index());
 }
 
 }

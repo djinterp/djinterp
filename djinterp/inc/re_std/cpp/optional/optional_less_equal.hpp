@@ -58,13 +58,13 @@ template<typename Type>
 RE_STD_CONSTEXPR
 bool
 operator<=(
-    const optional<Type>& a,
-    const optional<Type>& b
+    const optional<Type>& _a,
+    const optional<Type>& _b
 )
 {
-    return (a.has_value() != b.has_value())
-               ? (!a.has_value())
-               : (a.has_value() ? (*a <= *b) : (true));
+    return (_a.has_value() != _b.has_value())
+               ? (!_a.has_value())
+               : (_a.has_value() ? (*_a <= *_b) : (true));
 }
 
 // operator<=
@@ -74,11 +74,11 @@ template<typename Type>
 RE_STD_CONSTEXPR
 bool
 operator<=(
-    const optional<Type>& a,
+    const optional<Type>& _a,
     nullopt_t
 ) RE_STD_NOEXCEPT
 {
-    return !a.has_value();
+    return !_a.has_value();
 }
 
 template<typename Type>
@@ -100,11 +100,11 @@ template<typename Type,
 RE_STD_CONSTEXPR
 bool
 operator<=(
-    const optional<Type>& a,
-    const Other&          b
+    const optional<Type>& _a,
+    const Other&          _b
 )
 {
-    return a.has_value() ? (*a <= b) : (true);
+    return _a.has_value() ? (*_a <= _b) : (true);
 }
 
 template<typename Type,
@@ -112,11 +112,11 @@ template<typename Type,
 RE_STD_CONSTEXPR
 bool
 operator<=(
-    const Other&          a,
-    const optional<Type>& b
+    const Other&          _a,
+    const optional<Type>& _b
 )
 {
-    return b.has_value() ? (a <= *b) : (false);
+    return _b.has_value() ? (_a <= *_b) : (false);
 }
 
 }  // re_std

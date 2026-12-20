@@ -104,17 +104,17 @@ class common_iterator
     }
 
     void construct_from(
-        const common_iterator& other
+        const common_iterator& _other
     )
     {
-        m_is_iter = other.m_is_iter;
+        m_is_iter = _other.m_is_iter;
         if (m_is_iter)
         {
-            ::new (static_cast<void*>(re_std::addressof(m_iter))) Iter(other.m_iter);
+            ::new (static_cast<void*>(re_std::addressof(m_iter))) Iter(_other.m_iter);
         }
         else
         {
-            ::new (static_cast<void*>(re_std::addressof(m_sent))) Sent(other.m_sent);
+            ::new (static_cast<void*>(re_std::addressof(m_sent))) Sent(_other.m_sent);
         }
 
         return;
@@ -133,34 +133,34 @@ public:
     {}
 
     common_iterator(
-        Iter it
+        Iter _it
     )
-        : m_iter(it),
+        : m_iter(_it),
           m_is_iter(true)
     {}
 
     common_iterator(
-        Sent se
+        Sent _se
     )
-        : m_sent(se),
+        : m_sent(_se),
           m_is_iter(false)
     {}
 
     common_iterator(
-        const common_iterator& other
+        const common_iterator& _other
     )
     {
-        construct_from(other);
+        construct_from(_other);
     }
 
     common_iterator& operator=(
-        const common_iterator& other
+        const common_iterator& _other
     )
     {
-        if (this != &other)
+        if (this != &_other)
         {
             destroy();
-            construct_from(other);
+            construct_from(_other);
         }
 
         return *this;
@@ -227,34 +227,34 @@ template<typename Iter,
          typename Sent>
 bool
 operator==(
-    const common_iterator<Iter, Sent>& a,
-    const common_iterator<Iter, Sent>& b
+    const common_iterator<Iter, Sent>& _a,
+    const common_iterator<Iter, Sent>& _b
 )
 {
-    if (a.holds_iterator() && b.holds_iterator())
+    if (_a.holds_iterator() && _b.holds_iterator())
     {
-        return a.iter() == b.iter();
+        return _a.iter() == _b.iter();
     }
 
-    if (!a.holds_iterator() && !b.holds_iterator())
+    if (!_a.holds_iterator() && !_b.holds_iterator())
     {
         //   both denote the end. S need not even be comparable with itself.
         return true;
     }
 
-    return a.holds_iterator() ? (a.iter() == b.sent())
-                              : (b.iter() == a.sent());
+    return _a.holds_iterator() ? (_a.iter() == _b.sent())
+                              : (_b.iter() == _a.sent());
 }
 
 template<typename Iter,
          typename Sent>
 bool
 operator!=(
-    const common_iterator<Iter, Sent>& a,
-    const common_iterator<Iter, Sent>& b
+    const common_iterator<Iter, Sent>& _a,
+    const common_iterator<Iter, Sent>& _b
 )
 {
-    return !(a == b);
+    return !(_a == _b);
 }
 
 }  // re_std

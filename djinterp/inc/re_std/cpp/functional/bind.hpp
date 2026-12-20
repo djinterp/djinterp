@@ -88,23 +88,23 @@ namespace internal
     RE_STD_CONSTEXPR_CPP14
     auto
     bind_apply(
-        Func&       func,
-        BoundTuple& bound,
-        CallTuple&& call,
+        Func&       _func,
+        BoundTuple& _bound,
+        CallTuple&& _call,
         index_sequence<Index...>
     ) -> decltype(re_std::invoke(
-             func,
+             _func,
              bind_resolve(typename bind_kind<typename tuple_element<
                               Index, BoundTuple>::type>::type(),
-                          re_std::get<Index>(bound),
-                          static_cast<CallTuple&&>(call))...))
+                          re_std::get<Index>(_bound),
+                          static_cast<CallTuple&&>(_call))...))
     {
         return re_std::invoke(
-            func,
+            _func,
             bind_resolve(typename bind_kind<typename tuple_element<
                              Index, BoundTuple>::type>::type(),
-                         re_std::get<Index>(bound),
-                         static_cast<CallTuple&&>(call))...);
+                         re_std::get<Index>(_bound),
+                         static_cast<CallTuple&&>(_call))...);
     }
 
     // bind_expression
@@ -124,41 +124,41 @@ namespace internal
                  typename... B2>
         RE_STD_CONSTEXPR explicit
         bind_expression(
-            F2&&    f,
-            B2&&... b
+            F2&&    _f,
+            B2&&... _b
         )
-            : m_func(static_cast<F2&&>(f)),
-              m_bound(static_cast<B2&&>(b)...)
+            : m_func(static_cast<F2&&>(_f)),
+              m_bound(static_cast<B2&&>(_b)...)
         {}
 
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
-            Args&&... args
+            Args&&... _args
         ) -> decltype(bind_apply(
                  m_func, m_bound,
-                 re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
                  _Indices()))
         {
             return bind_apply(
                 m_func, m_bound,
-                re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
                 _Indices());
         }
 
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
-            Args&&... args
+            Args&&... _args
         ) const
 -> decltype(bind_apply(
 m_func, m_bound,
-re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
 _Indices()))
         {
             return bind_apply(
                 m_func, m_bound,
-                re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
                 _Indices());
         }
     };
@@ -184,34 +184,34 @@ _Indices()))
                  typename... B2>
         RE_STD_CONSTEXPR explicit
         bind_expression_r(
-            F2&&    f,
-            B2&&... b
+            F2&&    _f,
+            B2&&... _b
         )
-            : m_func(static_cast<F2&&>(f)),
-              m_bound(static_cast<B2&&>(b)...)
+            : m_func(static_cast<F2&&>(_f)),
+              m_bound(static_cast<B2&&>(_b)...)
         {}
 
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         Result operator()(
-            Args&&... args
+            Args&&... _args
         )
         {
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
-                re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
                 _Indices()));
         }
 
         template<typename... Args>
         RE_STD_CONSTEXPR
         Result operator()(
-            Args&&... args
+            Args&&... _args
         ) const
         {
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
-                re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
                 _Indices()));
         }
     };
@@ -242,13 +242,13 @@ RE_STD_CONSTEXPR
 internal::bind_expression<typename decay<Func>::type,
                      typename decay<Bound>::type...>
 bind(
-    Func&&     func,
-    Bound&&... bound
+    Func&&     _func,
+    Bound&&... _bound
 )
 {
     return internal::bind_expression<typename decay<Func>::type,
                                      typename decay<Bound>::type...>(
-        static_cast<Func&&>(func), static_cast<Bound&&>(bound)...);
+        static_cast<Func&&>(_func), static_cast<Bound&&>(_bound)...);
 }
 
 // bind
@@ -261,14 +261,14 @@ internal::bind_expression_r<Result,
                        typename decay<Func>::type,
                        typename decay<Bound>::type...>
 bind(
-    Func&&     func,
-    Bound&&... bound
+    Func&&     _func,
+    Bound&&... _bound
 )
 {
     return internal::bind_expression_r<Result,
                                        typename decay<Func>::type,
                                        typename decay<Bound>::type...>(
-        static_cast<Func&&>(func), static_cast<Bound&&>(bound)...);
+        static_cast<Func&&>(_func), static_cast<Bound&&>(_bound)...);
 }
 
 }  // re_std
