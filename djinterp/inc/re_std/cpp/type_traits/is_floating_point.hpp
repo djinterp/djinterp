@@ -72,10 +72,18 @@ namespace internal
     struct is_floating_point_base : false_type
     {};
 
+    // is_floating_point_base<float>
+    //   trait: float is a floating-point type.
     template<>
-    struct is_floating_point_base<float>       : true_type {};
+    struct is_floating_point_base<float> : true_type {};
+
+    // is_floating_point_base<double>
+    //   trait: double is a floating-point type.
     template<>
-    struct is_floating_point_base<double>      : true_type {};
+    struct is_floating_point_base<double> : true_type {};
+
+    // is_floating_point_base<long double>
+    //   trait: long double is a floating-point type.
     template<>
     struct is_floating_point_base<long double> : true_type {};
 

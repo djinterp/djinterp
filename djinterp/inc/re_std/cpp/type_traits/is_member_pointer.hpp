@@ -70,6 +70,8 @@ namespace internal
     struct is_member_pointer_base : false_type
     {};
 
+    // is_member_pointer_base<Type Class::*>
+    //   trait: Type Class::* is a pointer to member.
     template<typename Type,
              typename Class>
     struct is_member_pointer_base<Type Class::*> : true_type

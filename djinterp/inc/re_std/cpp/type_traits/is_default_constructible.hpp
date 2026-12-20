@@ -62,6 +62,8 @@ namespace re_std
 // 1.  IS_DEFAULT_CONSTRUCTIBLE
 //==============================================================================
 
+// is_default_constructible
+//   trait: whether a Type can be built with no argument.
 template<typename Type>
 struct is_default_constructible
     : integral_constant<bool, is_constructible<Type>::value>

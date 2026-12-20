@@ -66,6 +66,8 @@ namespace re_std
 template<typename Type>
 struct remove_reference
 {
+    // type
+    //   type: Type unchanged: it is not a reference.
     typedef Type type;
 };
 
@@ -74,6 +76,8 @@ struct remove_reference
 template<typename Type>
 struct remove_reference<Type&>
 {
+    // type
+    //   type: the type the lvalue reference refers to.
     typedef Type type;
 };
 
@@ -84,6 +88,8 @@ struct remove_reference<Type&>
     template<typename Type>
     struct remove_reference<Type&&>
     {
+        // type
+        //   type: the type the rvalue reference refers to.
         typedef Type type;
     };
 

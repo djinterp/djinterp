@@ -71,7 +71,12 @@ template<typename Type,
          Type Value>
 struct integral_constant
 {
+    // value_type
+    //   type: the constant's type.
     typedef Type                                value_type;
+
+    // type
+    //   type: this integral_constant itself.
     typedef integral_constant<Type, Value>     type;
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER

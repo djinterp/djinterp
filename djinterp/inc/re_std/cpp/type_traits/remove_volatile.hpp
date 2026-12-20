@@ -63,6 +63,8 @@ namespace re_std
 template<typename Type>
 struct remove_volatile
 {
+    // type
+    //   type: Type unchanged: it is not volatile.
     typedef Type type;
 };
 
@@ -71,6 +73,8 @@ struct remove_volatile
 template<typename Type>
 struct remove_volatile<volatile Type>
 {
+    // type
+    //   type: Type without its volatile.
     typedef Type type;
 };
 

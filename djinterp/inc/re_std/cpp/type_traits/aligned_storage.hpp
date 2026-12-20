@@ -107,6 +107,8 @@ namespace re_std
              std::size_t Align = alignof(internal::max_align_helper)>
     struct aligned_storage
     {
+        // type
+        //   struct: Len bytes of raw storage, aligned to Align.
         struct type
         {
             alignas(Align) unsigned char m_data[Len];

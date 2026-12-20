@@ -70,47 +70,92 @@ namespace internal
 
     // ---- C++98+ standard integral types ------------------------------------
 
+    // is_integral_base<bool>
+    //   trait: bool is an integral type.
     template<>
-    struct is_integral_base<bool>               : true_type {};
+    struct is_integral_base<bool> : true_type {};
+
+    // is_integral_base<char>
+    //   trait: char is an integral type.
     template<>
-    struct is_integral_base<char>               : true_type {};
+    struct is_integral_base<char> : true_type {};
+
+    // is_integral_base<signed char>
+    //   trait: signed char is an integral type.
     template<>
-    struct is_integral_base<signed char>        : true_type {};
+    struct is_integral_base<signed char> : true_type {};
+
+    // is_integral_base<unsigned char>
+    //   trait: unsigned char is an integral type.
     template<>
-    struct is_integral_base<unsigned char>      : true_type {};
+    struct is_integral_base<unsigned char> : true_type {};
+
+    // is_integral_base<wchar_t>
+    //   trait: wchar_t is an integral type.
     template<>
-    struct is_integral_base<wchar_t>            : true_type {};
+    struct is_integral_base<wchar_t> : true_type {};
+
+    // is_integral_base<short>
+    //   trait: short is an integral type.
     template<>
-    struct is_integral_base<short>              : true_type {};
+    struct is_integral_base<short> : true_type {};
+
+    // is_integral_base<unsigned short>
+    //   trait: unsigned short is an integral type.
     template<>
-    struct is_integral_base<unsigned short>     : true_type {};
+    struct is_integral_base<unsigned short> : true_type {};
+
+    // is_integral_base<int>
+    //   trait: int is an integral type.
     template<>
-    struct is_integral_base<int>                : true_type {};
+    struct is_integral_base<int> : true_type {};
+
+    // is_integral_base<unsigned int>
+    //   trait: unsigned int is an integral type.
     template<>
-    struct is_integral_base<unsigned int>       : true_type {};
+    struct is_integral_base<unsigned int> : true_type {};
+
+    // is_integral_base<long>
+    //   trait: long is an integral type.
     template<>
-    struct is_integral_base<long>               : true_type {};
+    struct is_integral_base<long> : true_type {};
+
+    // is_integral_base<unsigned long>
+    //   trait: unsigned long is an integral type.
     template<>
-    struct is_integral_base<unsigned long>      : true_type {};
+    struct is_integral_base<unsigned long> : true_type {};
 
     // ---- C++11+ additions --------------------------------------------------
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // is_integral_base<long long>
+    //   trait: long long is an integral type.
     template<>
-    struct is_integral_base<long long>          : true_type {};
+    struct is_integral_base<long long> : true_type {};
+
+    // is_integral_base<unsigned long long>
+    //   trait: unsigned long long is an integral type.
     template<>
     struct is_integral_base<unsigned long long> : true_type {};
+
+    // is_integral_base<char16_t>
+    //   trait: char16_t is an integral type.
     template<>
-    struct is_integral_base<char16_t>           : true_type {};
+    struct is_integral_base<char16_t> : true_type {};
+
+    // is_integral_base<char32_t>
+    //   trait: char32_t is an integral type.
     template<>
-    struct is_integral_base<char32_t>           : true_type {};
+    struct is_integral_base<char32_t> : true_type {};
 #endif
 
     // ---- C++20+ additions --------------------------------------------------
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // is_integral_base<char8_t>
+    //   trait: char8_t is an integral type.
     template<>
-    struct is_integral_base<char8_t>            : true_type {};
+    struct is_integral_base<char8_t> : true_type {};
 #endif
 
 }  // internal

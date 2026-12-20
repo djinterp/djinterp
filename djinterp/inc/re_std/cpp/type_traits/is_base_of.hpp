@@ -117,9 +117,17 @@ namespace internal
              typename Derived>
     struct is_base_of_probe_
     {
+        // yes_type_
+        //   type: a one-char array, the size the probe reads as yes.
         typedef char yes_type_[1];
+
+        // no_type_
+        //   type: a two-char array, the size the probe reads as no.
         typedef char no_type_[2];
 
+        // host_
+        //   struct: converts to Base* and to Derived*, so that overload
+        // resolution tells whether Derived derives from Base.
         struct host_
         {
             operator const Base*() const;

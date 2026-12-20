@@ -109,6 +109,9 @@ namespace internal
     // arm forwards its arguments untouched.
 #if RE_STD_HAS_IS_LAYOUT_COMPATIBLE
 
+    // is_layout_compatible_base
+    //   trait: whether TypeA and TypeB are layout-compatible; the compiler's
+    // builtin answers.
     template<typename TypeA,
              typename TypeB>
     struct is_layout_compatible_base

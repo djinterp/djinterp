@@ -58,6 +58,8 @@ namespace re_std
 // 1.  IS_MOVE_ASSIGNABLE
 //==============================================================================
 
+// is_move_assignable
+//   trait: whether a Type can be assigned from an rvalue of its own type.
 template<typename Type>
 struct is_move_assignable
     : integral_constant<bool,

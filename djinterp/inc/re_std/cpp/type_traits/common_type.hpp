@@ -118,6 +118,8 @@ namespace re_std
             re_std::void_t<decltype(
                 false ? re_std::declval<T1>() : re_std::declval<T2>() )> >
         {
+            // type
+            //   type: the decayed type of false ? T1 : T2.
             typedef typename decay<decltype(
                 false ? re_std::declval<T1>() : re_std::declval<T2>()
                 )>::type type;
@@ -148,6 +150,9 @@ namespace re_std
                 : re_std::declval<typename remove_reference<T2>::type const&>()
                 )> >
         {
+            // type
+            //   type: the decayed type of false ? const T1& : const T2&, the
+            // fallback C++20 added.
             typedef typename decay<decltype(
                 false
                 ? re_std::declval<typename remove_reference<T1>::type const&>()

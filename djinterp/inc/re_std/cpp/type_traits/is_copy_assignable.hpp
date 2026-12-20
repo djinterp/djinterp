@@ -59,6 +59,8 @@ namespace re_std
 // 1.  IS_COPY_ASSIGNABLE
 //==============================================================================
 
+// is_copy_assignable
+//   trait: whether a Type can be assigned from a const lvalue of its own type.
 template<typename Type>
 struct is_copy_assignable
     : integral_constant<bool,

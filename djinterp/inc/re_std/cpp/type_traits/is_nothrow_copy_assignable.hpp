@@ -58,6 +58,9 @@ namespace re_std
 // 1.  IS_NOTHROW_COPY_ASSIGNABLE
 //==============================================================================
 
+// is_nothrow_copy_assignable
+//   trait: whether assigning a Type from a const lvalue of its own type is
+// known not to throw.
 template<typename Type>
 struct is_nothrow_copy_assignable
     : integral_constant<bool,

@@ -58,6 +58,9 @@ namespace re_std
 // 1.  IS_NOTHROW_MOVE_ASSIGNABLE
 //==============================================================================
 
+// is_nothrow_move_assignable
+//   trait: whether assigning a Type from an rvalue of its own type is known not
+// to throw.
 template<typename Type>
 struct is_nothrow_move_assignable
     : integral_constant<bool,

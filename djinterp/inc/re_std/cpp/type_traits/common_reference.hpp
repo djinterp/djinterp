@@ -113,22 +113,44 @@ namespace re_std
         template<typename From,
                  typename To>
         struct copy_cv
-        { typedef To type; };
+        {
+            // type
+            //   type: To unchanged: From has no cv-qualifier to copy.
+            typedef To type;
+        };
 
+        // copy_cv<const From, To>
+        //   trait: copies const from From onto To.
         template<typename From,
                  typename To>
         struct copy_cv<const From, To>
-        { typedef const To type; };
+        {
+            // type
+            //   type: To with const added.
+            typedef const To type;
+        };
 
+        // copy_cv<volatile From, To>
+        //   trait: copies volatile from From onto To.
         template<typename From,
                  typename To>
         struct copy_cv<volatile From, To>
-        { typedef volatile To type; };
+        {
+            // type
+            //   type: To with volatile added.
+            typedef volatile To type;
+        };
 
+        // copy_cv<const volatile From, To>
+        //   trait: copies const volatile from From onto To.
         template<typename From,
                  typename To>
         struct copy_cv<const volatile From, To>
-        { typedef const volatile To type; };
+        {
+            // type
+            //   type: To with const volatile added.
+            typedef const volatile To type;
+        };
 
         // cond_res
         //   trait: COND-RES(X, Y). Yields the type of the conditional
@@ -143,6 +165,9 @@ namespace re_std
         struct cond_res
         {};
 
+        // cond_res<X, Y, void_t<...> >
+        //   trait: COND-RES(X, Y) where it exists: the type of false ? X() :
+        // Y(), with X and Y as function results.
         template<typename X,
                  typename Y>
         struct cond_res<
@@ -152,6 +177,8 @@ namespace re_std
                                     ? re_std::declval<X(&)()>()()
                                     : re_std::declval<Y(&)()>()() )> >
         {
+            // type
+            //   type: the type of the conditional expression on an X and a Y.
             typedef decltype(
                 false
                 ? re_std::declval<X(&)()>()()
@@ -166,6 +193,8 @@ namespace re_std
         template<typename T>
         struct remove_cvref_local
         {
+            // type
+            //   type: T without its reference and its cv-qualifiers.
             typedef typename remove_cv<
                 typename remove_reference<T>::type >::type type;
         };
@@ -176,33 +205,60 @@ namespace re_std
         //          a non-reference cv-unqualified U.
         template<typename T>
         struct xref
-        { template<typename U>
-          using apply = U; };
+        {
+            template<typename U>
+            using apply = U;
+        };
 
+        // xref<const T>
+        //   trait: its apply gives a U with const, as T has, over T's other
+        // qualifiers.
         template<typename T>
         struct xref<const T>
-        { template<typename U>
-          using apply = const U; };
+        {
+            template<typename U>
+            using apply = const U;
+        };
 
+        // xref<volatile T>
+        //   trait: its apply gives a U with volatile, as T has, over T's other
+        // qualifiers.
         template<typename T>
         struct xref<volatile T>
-        { template<typename U>
-          using apply = volatile U; };
+        {
+            template<typename U>
+            using apply = volatile U;
+        };
 
+        // xref<const volatile T>
+        //   trait: its apply gives a U with const volatile, as T has, over T's
+        // other qualifiers.
         template<typename T>
         struct xref<const volatile T>
-        { template<typename U>
-          using apply = const volatile U; };
+        {
+            template<typename U>
+            using apply = const volatile U;
+        };
 
+        // xref<T&>
+        //   trait: its apply gives a U with an lvalue reference, as T has, over
+        // T's other qualifiers.
         template<typename T>
         struct xref<T&>
-        { template<typename U>
-          using apply = typename xref<T>::template apply<U>&; };
+        {
+            template<typename U>
+            using apply = typename xref<T>::template apply<U>&;
+        };
 
+        // xref<T&&>
+        //   trait: its apply gives a U with an rvalue reference, as T has, over
+        // T's other qualifiers.
         template<typename T>
         struct xref<T&&>
-        { template<typename U>
-          using apply = typename xref<T>::template apply<U>&&; };
+        {
+            template<typename U>
+            using apply = typename xref<T>::template apply<U>&&;
+        };
 
         // ----- COMMON-REF(A, B) implementation -----------------------
 
@@ -218,6 +274,9 @@ namespace re_std
         struct common_ref_LL_inner
         {};
 
+        // common_ref_LL_inner<X, Y, void_t<...> >
+        //   trait: the shared lvalue computation, where it exists: COND-RES of
+        // COPYCV(Y, X)& and COPYCV(X, Y)&.
         template<typename X,
                  typename Y>
         struct common_ref_LL_inner<
@@ -227,6 +286,8 @@ namespace re_std
                 typename copy_cv<Y, X>::type&,
                 typename copy_cv<X, Y>::type& >::type> >
         {
+            // type
+            //   type: COND-RES(COPYCV(Y, X)&, COPYCV(X, Y)&).
             typedef typename cond_res<
                 typename copy_cv<Y, X>::type&,
                 typename copy_cv<X, Y>::type& >::type type;
@@ -243,9 +304,9 @@ namespace re_std
         struct common_ref
         {};
 
-        // LL: both lvalue refs.
-        //   COMMON-REF(X&, Y&) = cond_res<COPYCV(X,Y)&, COPYCV(Y,X)&>
-        //   only if that result is itself a reference type.
+        // common_ref<X&, Y&, enable_if<...> >
+        //   trait: COMMON-REF of two lvalue references: COND-RES(COPYCV(X, Y)&,
+        // COPYCV(Y, X)&), only when that is itself a reference.
         template<typename X,
                  typename Y>
         struct common_ref<
@@ -257,12 +318,15 @@ namespace re_std
                     >::value
                 >::type>
         {
+            // type
+            //   type: the lvalue references' common reference.
             typedef typename common_ref_LL_inner<X, Y>::type type;
         };
 
-        // RR: both rvalue refs.
-        //   C = remove_reference<COMMON-REF(X&, Y&)>::type&&
-        //   only if X&& and Y&& are both convertible to C.
+        // common_ref<X&&, Y&&, enable_if<...> >
+        //   trait: COMMON-REF of two rvalue references: C =
+        // remove_reference<COMMON-REF(X&, Y&)>::type&&, only when X&& and Y&&
+        // both convert to C.
         template<typename X,
                  typename Y>
         struct common_ref<
@@ -284,14 +348,18 @@ namespace re_std
                              >::type&& >::value )
                 >::type>
         {
+            // type
+            //   type: C, the rvalue reference to the lvalue references' common
+            // type.
             typedef typename remove_reference<
                 typename common_ref_LL_inner<X, Y>::type
                 >::type&& type;
         };
 
-        // LR: A is rvalue ref, B is lvalue ref.
-        //   D = COMMON-REF(const X&, Y&) = LL_inner<const X, Y>::type
-        //   only if D is a reference and X&& is convertible to D.
+        // common_ref<X&&, Y&, enable_if<...> >
+        //   trait: COMMON-REF of an rvalue X&& and an lvalue Y&: D =
+        // COMMON-REF(const X&, Y&), only when D is a reference and X&& converts
+        // to it.
         template<typename X,
                  typename Y>
         struct common_ref<
@@ -307,11 +375,14 @@ namespace re_std
                          >::value )
                 >::type>
         {
+            // type
+            //   type: D, the common reference of const X& and Y&.
             typedef typename common_ref_LL_inner<const X, Y>::type type;
         };
 
-        // RL: A is lvalue ref, B is rvalue ref. Symmetric to LR -
-        //   COMMON-REF(A, B) = COMMON-REF(B, A).
+        // common_ref<X&, Y&&, enable_if<...> >
+        //   trait: COMMON-REF of an lvalue X& and an rvalue Y&&: the mirror of
+        // the case above, COMMON-REF(Y&&, X&).
         template<typename X,
                  typename Y>
         struct common_ref<
@@ -339,12 +410,17 @@ namespace re_std
         struct common_reference_sub1
         {};
 
+        // common_reference_sub1<T1, T2, void_t<...> >
+        //   trait: step 1, where it applies: both are references with a
+        // COMMON-REF.
         template<typename T1,
                  typename T2>
         struct common_reference_sub1<
             T1, T2,
             re_std::void_t<typename common_ref<T1, T2>::type> >
         {
+            // type
+            //   type: COMMON-REF(T1, T2).
             typedef typename common_ref<T1, T2>::type type;
         };
 
@@ -356,6 +432,9 @@ namespace re_std
         struct common_reference_sub2
         {};
 
+        // common_reference_sub2<T1, T2, void_t<...> >
+        //   trait: step 2, where it applies: basic_common_reference, as a user
+        // may specialize it, gives a type.
         template<typename T1,
                  typename T2>
         struct common_reference_sub2<
@@ -366,6 +445,9 @@ namespace re_std
                 xref<T1>::template apply,
                 xref<T2>::template apply >::type> >
         {
+            // type
+            //   type: basic_common_reference's type for the two, their
+            // qualifiers passed as templates.
             typedef typename basic_common_reference<
                 typename remove_cvref_local<T1>::type,
                 typename remove_cvref_local<T2>::type,
@@ -381,12 +463,16 @@ namespace re_std
         struct common_reference_sub3
         {};
 
+        // common_reference_sub3<T1, T2, void_t<...> >
+        //   trait: step 3, where it applies: the two have a common_type.
         template<typename T1,
                  typename T2>
         struct common_reference_sub3<
             T1, T2,
             re_std::void_t<typename common_type<T1, T2>::type> >
         {
+            // type
+            //   type: common_type<T1, T2>::type.
             typedef typename common_type<T1, T2>::type type;
         };
 
@@ -398,16 +484,21 @@ namespace re_std
         struct common_reference_sub4
         {};
 
+        // common_reference_sub4<T1, T2, void_t<...> >
+        //   trait: step 4, where it applies: COND-RES(T1, T2) exists.
         template<typename T1,
                  typename T2>
         struct common_reference_sub4<
             T1, T2,
             re_std::void_t<typename cond_res<T1, T2>::type> >
         {
+            // type
+            //   type: COND-RES(T1, T2).
             typedef typename cond_res<T1, T2>::type type;
         };
 
-        // common_reference_2_4: chain link 4 (sub3 fallback to sub4)
+        // common_reference_2_4
+        //   trait: chain link 4: step 4, reached when step 3 gives nothing.
         template<typename T1,
                  typename T2,
                  typename = void>
@@ -415,6 +506,8 @@ namespace re_std
             : common_reference_sub4<T1, T2>
         {};
 
+        // common_reference_2_4<T1, T2, void_t<...> >
+        //   trait: chain link 4 where step 3 applies: its type.
         template<typename T1,
                  typename T2>
         struct common_reference_2_4<
@@ -423,7 +516,8 @@ namespace re_std
             : common_reference_sub3<T1, T2>
         {};
 
-        // common_reference_2_3: chain link 3 (sub2 fallback to 2_4)
+        // common_reference_2_3
+        //   trait: chain link 3: link 4, reached when step 2 gives nothing.
         template<typename T1,
                  typename T2,
                  typename = void>
@@ -431,6 +525,8 @@ namespace re_std
             : common_reference_2_4<T1, T2>
         {};
 
+        // common_reference_2_3<T1, T2, void_t<...> >
+        //   trait: chain link 3 where step 2 applies: its type.
         template<typename T1,
                  typename T2>
         struct common_reference_2_3<
@@ -439,7 +535,8 @@ namespace re_std
             : common_reference_sub2<T1, T2>
         {};
 
-        // common_reference_2_2: chain link 2 (sub1 fallback to 2_3)
+        // common_reference_2_2
+        //   trait: chain link 2: link 3, reached when step 1 gives nothing.
         template<typename T1,
                  typename T2,
                  typename = void>
@@ -447,6 +544,8 @@ namespace re_std
             : common_reference_2_3<T1, T2>
         {};
 
+        // common_reference_2_2<T1, T2, void_t<...> >
+        //   trait: chain link 2 where step 1 applies: its type.
         template<typename T1,
                  typename T2>
         struct common_reference_2_2<
@@ -464,6 +563,9 @@ namespace re_std
         struct common_reference_n_impl
         {};
 
+        // common_reference_n_impl<void_t<...>, CR, Rest...>
+        //   trait: the common reference of three or more: of the first two's,
+        // where it exists, with the rest.
         template<typename CR,
                  typename... Rest>
         struct common_reference_n_impl<
@@ -480,6 +582,8 @@ namespace re_std
     template<typename T>
     struct common_reference<T>
     {
+        // type
+        //   type: T itself: the common reference of one type.
         typedef T type;
     };
 

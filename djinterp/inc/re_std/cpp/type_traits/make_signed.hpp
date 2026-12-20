@@ -82,54 +82,118 @@ namespace internal
     template<typename Type>
     struct make_signed_unqualified;
 
-    // already-signed integers: identity
+    // make_signed_unqualified<signed char>
+    //   trait: signed char is signed already; it maps to itself.
     template<>
     struct make_signed_unqualified<signed char>
-    { typedef signed char type; };
+    {
+        // type
+        //   type: signed char.
+        typedef signed char type;
+    };
 
+    // make_signed_unqualified<short>
+    //   trait: short is signed already; it maps to itself.
     template<>
     struct make_signed_unqualified<short>
-    { typedef short type; };
+    {
+        // type
+        //   type: short.
+        typedef short type;
+    };
 
+    // make_signed_unqualified<int>
+    //   trait: int is signed already; it maps to itself.
     template<>
     struct make_signed_unqualified<int>
-    { typedef int type; };
+    {
+        // type
+        //   type: int.
+        typedef int type;
+    };
 
+    // make_signed_unqualified<long>
+    //   trait: long is signed already; it maps to itself.
     template<>
     struct make_signed_unqualified<long>
-    { typedef long type; };
+    {
+        // type
+        //   type: long.
+        typedef long type;
+    };
 
-    // unsigned integers: drop the unsigned
+    // make_signed_unqualified<unsigned char>
+    //   trait: maps unsigned char to signed char, dropping the unsigned.
     template<>
     struct make_signed_unqualified<unsigned char>
-    { typedef signed char type; };
+    {
+        // type
+        //   type: signed char.
+        typedef signed char type;
+    };
 
+    // make_signed_unqualified<unsigned short>
+    //   trait: maps unsigned short to short, dropping the unsigned.
     template<>
     struct make_signed_unqualified<unsigned short>
-    { typedef short type; };
+    {
+        // type
+        //   type: short.
+        typedef short type;
+    };
 
+    // make_signed_unqualified<unsigned int>
+    //   trait: maps unsigned int to int, dropping the unsigned.
     template<>
     struct make_signed_unqualified<unsigned int>
-    { typedef int type; };
+    {
+        // type
+        //   type: int.
+        typedef int type;
+    };
 
+    // make_signed_unqualified<unsigned long>
+    //   trait: maps unsigned long to long, dropping the unsigned.
     template<>
     struct make_signed_unqualified<unsigned long>
-    { typedef long type; };
+    {
+        // type
+        //   type: long.
+        typedef long type;
+    };
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // make_signed_unqualified<long long>
+    //   trait: long long is signed already; it maps to itself.
     template<>
     struct make_signed_unqualified<long long>
-    { typedef long long type; };
+    {
+        // type
+        //   type: long long.
+        typedef long long type;
+    };
 
+    // make_signed_unqualified<unsigned long long>
+    //   trait: maps unsigned long long to long long, dropping the unsigned.
     template<>
     struct make_signed_unqualified<unsigned long long>
-    { typedef long long type; };
+    {
+        // type
+        //   type: long long.
+        typedef long long type;
+    };
 #endif
 
-    // plain `char` is implementation-defined; map to `signed char`.
+    // make_signed_unqualified<char>
+    //   trait: plain char's signedness is implementation-defined; it maps to
+    // signed char.
     template<>
     struct make_signed_unqualified<char>
-    { typedef signed char type; };
+    {
+        // type
+        //   type: signed char.
+        typedef signed char type;
+    };
 
 }  // internal
 
@@ -142,24 +206,39 @@ namespace internal
 template<typename Type>
 struct make_signed
 {
+    // type
+    //   type: the signed counterpart of Type.
     typedef typename internal::make_signed_unqualified<Type>::type type;
 };
 
+// make_signed<const Type>
+//   trait: make_signed for a const Type: its counterpart, const kept.
 template<typename Type>
 struct make_signed<const Type>
 {
+    // type
+    //   type: the signed counterpart of Type, const.
     typedef const typename internal::make_signed_unqualified<Type>::type type;
 };
 
+// make_signed<volatile Type>
+//   trait: make_signed for a volatile Type: its counterpart, volatile kept.
 template<typename Type>
 struct make_signed<volatile Type>
 {
+    // type
+    //   type: the signed counterpart of Type, volatile.
     typedef volatile typename internal::make_signed_unqualified<Type>::type type;
 };
 
+// make_signed<const volatile Type>
+//   trait: make_signed for a const volatile Type: its counterpart, const
+// volatile kept.
 template<typename Type>
 struct make_signed<const volatile Type>
 {
+    // type
+    //   type: the signed counterpart of Type, const volatile.
     typedef const volatile
         typename internal::make_signed_unqualified<Type>::type type;
 };

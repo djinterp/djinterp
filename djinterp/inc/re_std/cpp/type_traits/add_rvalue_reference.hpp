@@ -73,32 +73,51 @@ namespace re_std
     template<typename Type>
     struct add_rvalue_reference
     {
+        // type
+        //   type: Type&&: an rvalue reference to Type, which collapses to Type&
+        // when Type is an lvalue reference.
         typedef Type&& type;
     };
 
     // void specializations: `void&&` is ill-formed.
 
+    // add_rvalue_reference<void>
+    //   trait: void has no rvalue reference; it maps to itself.
     template<>
     struct add_rvalue_reference<void>
     {
+        // type
+        //   type: void itself: void has no reference type.
         typedef void type;
     };
 
+    // add_rvalue_reference<const void>
+    //   trait: const void has no rvalue reference; it maps to itself.
     template<>
     struct add_rvalue_reference<const void>
     {
+        // type
+        //   type: const void itself: void has no reference type.
         typedef const void type;
     };
 
+    // add_rvalue_reference<volatile void>
+    //   trait: volatile void has no rvalue reference; it maps to itself.
     template<>
     struct add_rvalue_reference<volatile void>
     {
+        // type
+        //   type: volatile void itself: void has no reference type.
         typedef volatile void type;
     };
 
+    // add_rvalue_reference<const volatile void>
+    //   trait: const volatile void has no rvalue reference; it maps to itself.
     template<>
     struct add_rvalue_reference<const volatile void>
     {
+        // type
+        //   type: const volatile void itself: void has no reference type.
         typedef const volatile void type;
     };
 
@@ -109,6 +128,8 @@ namespace re_std
     template<typename Type>
     struct add_rvalue_reference
     {
+        // type
+        //   type: Type unchanged: C++98 has no rvalue references.
         typedef Type type;
     };
 

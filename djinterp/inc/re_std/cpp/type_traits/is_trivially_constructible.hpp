@@ -86,6 +86,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_TRIVIALLY_CONSTRUCTIBLE
 
+    // is_trivially_constructible
+    //   trait: whether building a Type from Args... is trivial; the compiler's
+    // builtin answers.
     template<typename Type,
              typename... Args>
     struct is_trivially_constructible
@@ -95,6 +98,9 @@ namespace re_std
 
 #else
 
+    // is_trivially_constructible
+    //   trait: false where there is no builtin: the conservative answer, as no
+    // portable test exists.
     template<typename Type,
              typename... Args>
     struct is_trivially_constructible : false_type

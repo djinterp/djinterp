@@ -102,7 +102,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_CONSTRUCTIBLE
 
-    // is_constructible (intrinsic)
+    // is_constructible
+    //   trait: whether a Type can be built from Args...; the compiler's builtin
+    // answers.
     template<typename Type,
              typename... Args>
     struct is_constructible
@@ -142,13 +144,18 @@ namespace re_std
             );
 
         public:
+            // type
+            //   type: true_type when the construction is well-formed, else
+            // false_type.
             typedef decltype(test<Type, Args...>(0)) type;
             RE_STD_STATIC_CONSTEXPR bool value = type::value;
         };
 
     }  // internal
 
-    // is_constructible (portable C++11+)
+    // is_constructible
+    //   trait: whether a Type can be built from Args...; the probe answers
+    // where there is no builtin (C++11 and later).
     template<typename Type,
              typename... Args>
     struct is_constructible

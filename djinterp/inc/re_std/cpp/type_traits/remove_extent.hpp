@@ -64,6 +64,8 @@ namespace re_std
 template<typename Type>
 struct remove_extent
 {
+    // type
+    //   type: Type unchanged: it is not an array.
     typedef Type type;
 };
 
@@ -72,6 +74,8 @@ struct remove_extent
 template<typename Type>
 struct remove_extent<Type[]>
 {
+    // type
+    //   type: the element type: one extent removed.
     typedef Type type;
 };
 
@@ -81,6 +85,8 @@ template<typename Type,
          std::size_t N>
 struct remove_extent<Type[N]>
 {
+    // type
+    //   type: the element type: one extent removed.
     typedef Type type;
 };
 

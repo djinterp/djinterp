@@ -72,6 +72,9 @@ namespace internal
     struct is_mem_fn_ptr_base : false_type
     {};
 
+    // is_mem_fn_ptr_base<Type Class::*>
+    //   trait: a pointer to member of Class is a pointer to member function
+    // when its Type is a function type.
     template<typename Type,
              typename Class>
     struct is_mem_fn_ptr_base<Type Class::*>

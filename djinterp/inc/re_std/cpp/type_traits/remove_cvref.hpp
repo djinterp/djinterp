@@ -73,6 +73,8 @@ namespace re_std
 template<typename Type>
 struct remove_cvref
 {
+    // type
+    //   type: Type without its reference, const and volatile.
     typedef typename remove_cv<
                 typename remove_reference<Type>::type
             >::type type;

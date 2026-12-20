@@ -92,17 +92,23 @@ namespace internal
              bool HasCategory = has_iterator_category<
                                      iterator_traits<Iter> >::value>
     struct iter_concept_impl
-    { typedef typename iterator_traits<Iter>::iterator_concept type; };
+    {
+        typedef typename iterator_traits<Iter>::iterator_concept type;
+    };
 
     template<typename Iter>
     struct iter_concept_impl<Iter, false, true>
-    { typedef typename iterator_traits<Iter>::iterator_category type; };
+    {
+        typedef typename iterator_traits<Iter>::iterator_category type;
+    };
 
     //   neither: the traits are the primary template, so I describes itself
     // and is required to model what it claims.  See the header note.
     template<typename Iter>
     struct iter_concept_impl<Iter, false, false>
-    { typedef random_access_iterator_tag type; };
+    {
+        typedef random_access_iterator_tag type;
+    };
 
     // iter_concept
     //   trait: ITER_CONCEPT(I).

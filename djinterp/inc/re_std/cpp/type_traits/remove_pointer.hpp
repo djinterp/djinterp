@@ -64,6 +64,8 @@ namespace re_std
 template<typename Type>
 struct remove_pointer
 {
+    // type
+    //   type: Type unchanged: it is not a pointer.
     typedef Type type;
 };
 
@@ -72,6 +74,8 @@ struct remove_pointer
 template<typename Type>
 struct remove_pointer<Type*>
 {
+    // type
+    //   type: the type the pointer points to.
     typedef Type type;
 };
 
@@ -80,6 +84,8 @@ struct remove_pointer<Type*>
 template<typename Type>
 struct remove_pointer<Type* const>
 {
+    // type
+    //   type: the type the const pointer points to.
     typedef Type type;
 };
 
@@ -88,6 +94,8 @@ struct remove_pointer<Type* const>
 template<typename Type>
 struct remove_pointer<Type* volatile>
 {
+    // type
+    //   type: the type the volatile pointer points to.
     typedef Type type;
 };
 
@@ -96,6 +104,8 @@ struct remove_pointer<Type* volatile>
 template<typename Type>
 struct remove_pointer<Type* const volatile>
 {
+    // type
+    //   type: the type the const volatile pointer points to.
     typedef Type type;
 };
 

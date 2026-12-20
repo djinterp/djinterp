@@ -58,6 +58,9 @@ namespace re_std
 // 1.  IS_TRIVIALLY_COPY_ASSIGNABLE
 //==============================================================================
 
+// is_trivially_copy_assignable
+//   trait: whether assigning a Type from a const lvalue of its own type is
+// trivial.
 template<typename Type>
 struct is_trivially_copy_assignable
     : integral_constant<bool,

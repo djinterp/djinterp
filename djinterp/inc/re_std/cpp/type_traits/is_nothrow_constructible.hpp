@@ -88,6 +88,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE
 
+    // is_nothrow_constructible
+    //   trait: whether building a Type from Args... is known not to throw; the
+    // compiler's builtin answers.
     template<typename Type,
              typename... Args>
     struct is_nothrow_constructible
@@ -116,6 +119,9 @@ namespace re_std
             RE_STD_STATIC_CONSTEXPR bool value = false;
         };
 
+        // is_nothrow_ctor_probe<Type, true, Args...>
+        //   trait: for a well-formed construction, whether the noexcept
+        // operator finds it not throwing.
         template<typename Type,
                  typename... Args>
         struct is_nothrow_ctor_probe<Type, true, Args...>
@@ -126,6 +132,9 @@ namespace re_std
 
     }  // internal
 
+    // is_nothrow_constructible
+    //   trait: whether building a Type from Args... is known not to throw; the
+    // probe answers where there is no builtin.
     template<typename Type,
              typename... Args>
     struct is_nothrow_constructible

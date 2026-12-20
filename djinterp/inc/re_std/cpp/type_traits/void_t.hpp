@@ -73,6 +73,8 @@ namespace internal
     template<typename...>
     struct make_void
     {
+        // type
+        //   type: void, whatever the arguments, once they are all valid types.
         typedef void type;
     };
 

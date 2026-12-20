@@ -61,6 +61,8 @@ namespace re_std
 template<typename Type>
 struct type_identity
 {
+    // type
+    //   type: Type unchanged; in a parameter it blocks deduction.
     typedef Type type;
 };
 

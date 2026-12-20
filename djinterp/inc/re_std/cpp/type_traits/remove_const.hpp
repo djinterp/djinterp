@@ -61,6 +61,8 @@ namespace re_std
 template<typename Type>
 struct remove_const
 {
+    // type
+    //   type: Type unchanged: it is not const.
     typedef Type type;
 };
 
@@ -69,6 +71,8 @@ struct remove_const
 template<typename Type>
 struct remove_const<const Type>
 {
+    // type
+    //   type: Type without its const.
     typedef Type type;
 };
 

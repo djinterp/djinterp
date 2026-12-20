@@ -76,6 +76,8 @@ struct enable_if
 template<typename Type>
 struct enable_if<true, Type>
 {
+    // type
+    //   type: Type: the condition holds, so the declaration takes part.
     typedef Type type;
 };
 

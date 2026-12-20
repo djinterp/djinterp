@@ -56,6 +56,8 @@ namespace re_std
 // 1.  IS_TRIVIALLY_DEFAULT_CONSTRUCTIBLE
 //==============================================================================
 
+// is_trivially_default_constructible
+//   trait: whether building a Type with no argument is trivial.
 template<typename Type>
 struct is_trivially_default_constructible
     : integral_constant<bool,

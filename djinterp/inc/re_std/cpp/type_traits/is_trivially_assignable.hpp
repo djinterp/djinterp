@@ -78,6 +78,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_TRIVIALLY_ASSIGNABLE
 
+    // is_trivially_assignable
+    //   trait: whether assigning a From to a To is trivial; the compiler's
+    // builtin answers.
     template<typename To,
              typename From>
     struct is_trivially_assignable
@@ -86,6 +89,9 @@ namespace re_std
 
 #else
 
+    // is_trivially_assignable
+    //   trait: false where there is no builtin: the conservative answer, as no
+    // portable test exists.
     template<typename To,
              typename From>
     struct is_trivially_assignable : false_type

@@ -81,6 +81,8 @@ namespace internal
     struct is_null_pointer_base : false_type
     {};
 
+    // is_null_pointer_base<std::nullptr_t>
+    //   trait: std::nullptr_t is the null pointer type.
     template<>
     struct is_null_pointer_base<std::nullptr_t> : true_type
     {};

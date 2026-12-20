@@ -56,6 +56,9 @@ namespace re_std
 // 1.  IS_NOTHROW_MOVE_CONSTRUCTIBLE
 //==============================================================================
 
+// is_nothrow_move_constructible
+//   trait: whether building a Type from an rvalue of its own type is known not
+// to throw.
 template<typename Type>
 struct is_nothrow_move_constructible
     : integral_constant<bool,

@@ -99,111 +99,166 @@ struct is_function : false_type
     // on them.  Omitting these makes is_function false for every const member
     // function - and therefore makes re_std::invoke reject it.
 
+    // is_function<R(Args...) &>
+    //   trait: R(Args...) & is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) &> : true_type
     {};
 
+    // is_function<R(Args..., ...) &>
+    //   trait: R(Args..., ...) & is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) &> : true_type
     {};
 
+    // is_function<R(Args...) &&>
+    //   trait: R(Args...) && is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) &&> : true_type
     {};
 
+    // is_function<R(Args..., ...) &&>
+    //   trait: R(Args..., ...) && is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) &&> : true_type
     {};
 
+    // is_function<R(Args...) const>
+    //   trait: R(Args...) const is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const> : true_type
     {};
 
+    // is_function<R(Args..., ...) const>
+    //   trait: R(Args..., ...) const is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const> : true_type
     {};
 
+    // is_function<R(Args...) const &>
+    //   trait: R(Args...) const & is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const &> : true_type
     {};
 
+    // is_function<R(Args..., ...) const &>
+    //   trait: R(Args..., ...) const & is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const &> : true_type
     {};
 
+    // is_function<R(Args...) const &&>
+    //   trait: R(Args...) const && is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const &&> : true_type
     {};
 
+    // is_function<R(Args..., ...) const &&>
+    //   trait: R(Args..., ...) const && is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const &&> : true_type
     {};
 
+    // is_function<R(Args...) volatile>
+    //   trait: R(Args...) volatile is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile>
+    //   trait: R(Args..., ...) volatile is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile> : true_type
     {};
 
+    // is_function<R(Args...) volatile &>
+    //   trait: R(Args...) volatile & is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile &> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile &>
+    //   trait: R(Args..., ...) volatile & is a function type, its C-variadic
+    // tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile &> : true_type
     {};
 
+    // is_function<R(Args...) volatile &&>
+    //   trait: R(Args...) volatile && is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile &&> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile &&>
+    //   trait: R(Args..., ...) volatile && is a function type, its C-variadic
+    // tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile &&> : true_type
     {};
 
+    // is_function<R(Args...) const volatile>
+    //   trait: R(Args...) const volatile is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile>
+    //   trait: R(Args..., ...) const volatile is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile> : true_type
     {};
 
+    // is_function<R(Args...) const volatile &>
+    //   trait: R(Args...) const volatile & is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile &> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile &>
+    //   trait: R(Args..., ...) const volatile & is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile &> : true_type
     {};
 
+    // is_function<R(Args...) const volatile &&>
+    //   trait: R(Args...) const volatile && is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile &&> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile &&>
+    //   trait: R(Args..., ...) const volatile && is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile &&> : true_type
@@ -213,121 +268,181 @@ struct is_function : false_type
 
     // noexcept became part of the type system in C++17, doubling the set.
 
+    // is_function<R(Args...) noexcept>
+    //   trait: R(Args...) noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) noexcept>
+    //   trait: R(Args..., ...) noexcept is a function type, its C-variadic tail
+    // included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) noexcept> : true_type
     {};
 
+    // is_function<R(Args...) & noexcept>
+    //   trait: R(Args...) & noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) & noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) & noexcept>
+    //   trait: R(Args..., ...) & noexcept is a function type, its C-variadic
+    // tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) & noexcept> : true_type
     {};
 
+    // is_function<R(Args...) && noexcept>
+    //   trait: R(Args...) && noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) && noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) && noexcept>
+    //   trait: R(Args..., ...) && noexcept is a function type, its C-variadic
+    // tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) && noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const noexcept>
+    //   trait: R(Args...) const noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const noexcept>
+    //   trait: R(Args..., ...) const noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const & noexcept>
+    //   trait: R(Args...) const & noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const & noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const & noexcept>
+    //   trait: R(Args..., ...) const & noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const & noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const && noexcept>
+    //   trait: R(Args...) const && noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const && noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const && noexcept>
+    //   trait: R(Args..., ...) const && noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const && noexcept> : true_type
     {};
 
+    // is_function<R(Args...) volatile noexcept>
+    //   trait: R(Args...) volatile noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile noexcept>
+    //   trait: R(Args..., ...) volatile noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile noexcept> : true_type
     {};
 
+    // is_function<R(Args...) volatile & noexcept>
+    //   trait: R(Args...) volatile & noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile & noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile & noexcept>
+    //   trait: R(Args..., ...) volatile & noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile & noexcept> : true_type
     {};
 
+    // is_function<R(Args...) volatile && noexcept>
+    //   trait: R(Args...) volatile && noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile && noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) volatile && noexcept>
+    //   trait: R(Args..., ...) volatile && noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile && noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const volatile noexcept>
+    //   trait: R(Args...) const volatile noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile noexcept>
+    //   trait: R(Args..., ...) const volatile noexcept is a function type, its
+    // C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const volatile & noexcept>
+    //   trait: R(Args...) const volatile & noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile & noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile & noexcept>
+    //   trait: R(Args..., ...) const volatile & noexcept is a function type,
+    // its C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile & noexcept> : true_type
     {};
 
+    // is_function<R(Args...) const volatile && noexcept>
+    //   trait: R(Args...) const volatile && noexcept is a function type.
     template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile && noexcept> : true_type
     {};
 
+    // is_function<R(Args..., ...) const volatile && noexcept>
+    //   trait: R(Args..., ...) const volatile && noexcept is a function type,
+    // its C-variadic tail included.
     template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile && noexcept> : true_type
@@ -341,49 +456,69 @@ struct is_function : false_type
 // I-B. C++98/03 explicit-arity path (0 through 10)
 // =============================================================================
 
-    // arity 0
+    // is_function<R()>
+    //   trait: a function of no parameters is a function type.
     template<typename R>
     struct is_function<R()> : true_type {};
+
+    // is_function<R(...)>
+    //   trait: a C-variadic function of no parameters is a function type.
     template<typename R>
     struct is_function<R(...)> : true_type {};
 
-    // arity 1
+    // is_function<R(A1)>
+    //   trait: a function of one parameter is a function type.
     template<typename R,
              typename A1>
     struct is_function<R(A1)> : true_type {};
+
+    // is_function<R(A1, ...)>
+    //   trait: a C-variadic function of one parameter is a function type.
     template<typename R,
              typename A1>
     struct is_function<R(A1, ...)> : true_type {};
 
-    // arity 2
+    // is_function<R(A1, A2)>
+    //   trait: a function of two parameters is a function type.
     template<typename R,
              typename A1,
              typename A2>
     struct is_function<R(A1, A2)> : true_type {};
+
+    // is_function<R(A1, A2, ...)>
+    //   trait: a C-variadic function of two parameters is a function type.
     template<typename R,
              typename A1,
              typename A2>
     struct is_function<R(A1, A2, ...)> : true_type {};
 
-    // arity 3
+    // is_function<R(A1, A2, A3)>
+    //   trait: a function of three parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
              typename A3>
     struct is_function<R(A1, A2, A3)> : true_type {};
+
+    // is_function<R(A1, A2, A3, ...)>
+    //   trait: a C-variadic function of three parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
              typename A3>
     struct is_function<R(A1, A2, A3, ...)> : true_type {};
 
-    // arity 4
+    // is_function<R(A1, A2, A3, A4)>
+    //   trait: a function of four parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
              typename A3,
              typename A4>
     struct is_function<R(A1, A2, A3, A4)> : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, ...)>
+    //   trait: a C-variadic function of four parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -391,7 +526,8 @@ struct is_function : false_type
              typename A4>
     struct is_function<R(A1, A2, A3, A4, ...)> : true_type {};
 
-    // arity 5
+    // is_function<R(A1, A2, A3, A4, A5)>
+    //   trait: a function of five parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -399,6 +535,9 @@ struct is_function : false_type
              typename A4,
              typename A5>
     struct is_function<R(A1, A2, A3, A4, A5)> : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, ...)>
+    //   trait: a C-variadic function of five parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -407,7 +546,8 @@ struct is_function : false_type
              typename A5>
     struct is_function<R(A1, A2, A3, A4, A5, ...)> : true_type {};
 
-    // arity 6
+    // is_function<R(A1, A2, A3, A4, A5, A6)>
+    //   trait: a function of six parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -416,6 +556,9 @@ struct is_function : false_type
              typename A5,
              typename A6>
     struct is_function<R(A1, A2, A3, A4, A5, A6)> : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, A6, ...)>
+    //   trait: a C-variadic function of six parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -425,7 +568,8 @@ struct is_function : false_type
              typename A6>
     struct is_function<R(A1, A2, A3, A4, A5, A6, ...)> : true_type {};
 
-    // arity 7
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7)>
+    //   trait: a function of seven parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -435,6 +579,9 @@ struct is_function : false_type
              typename A6,
              typename A7>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7)> : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, ...)>
+    //   trait: a C-variadic function of seven parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -446,7 +593,8 @@ struct is_function : false_type
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, ...)>
         : true_type {};
 
-    // arity 8
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8)>
+    //   trait: a function of eight parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -458,6 +606,9 @@ struct is_function : false_type
              typename A8>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8)>
         : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, ...)>
+    //   trait: a C-variadic function of eight parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -470,7 +621,8 @@ struct is_function : false_type
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, ...)>
         : true_type {};
 
-    // arity 9
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9)>
+    //   trait: a function of nine parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -483,6 +635,9 @@ struct is_function : false_type
              typename A9>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9)>
         : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, ...)>
+    //   trait: a C-variadic function of nine parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -496,7 +651,8 @@ struct is_function : false_type
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, ...)>
         : true_type {};
 
-    // arity 10
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10)>
+    //   trait: a function of ten parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,
@@ -510,6 +666,9 @@ struct is_function : false_type
              typename A10>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10)>
         : true_type {};
+
+    // is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, ...)>
+    //   trait: a C-variadic function of ten parameters is a function type.
     template<typename R,
              typename A1,
              typename A2,

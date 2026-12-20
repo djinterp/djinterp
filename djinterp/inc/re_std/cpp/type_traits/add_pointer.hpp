@@ -70,6 +70,8 @@ namespace re_std
 template<typename Type>
 struct add_pointer
 {
+    // type
+    //   type: a pointer to Type, its reference removed first.
     typedef typename remove_reference<Type>::type* type;
 };
 

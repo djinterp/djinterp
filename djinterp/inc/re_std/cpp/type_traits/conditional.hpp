@@ -60,6 +60,8 @@ template<bool Condition,
          typename IfFalse>
 struct conditional
 {
+    // type
+    //   type: IfTrue: the condition holds.
     typedef IfTrue type;
 };
 
@@ -69,6 +71,8 @@ template<typename IfTrue,
          typename IfFalse>
 struct conditional<false, IfTrue, IfFalse>
 {
+    // type
+    //   type: IfFalse: the condition does not hold.
     typedef IfFalse type;
 };
 

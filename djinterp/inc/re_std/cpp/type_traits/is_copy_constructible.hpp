@@ -62,6 +62,8 @@ namespace re_std
 // 1.  IS_COPY_CONSTRUCTIBLE
 //==============================================================================
 
+// is_copy_constructible
+//   trait: whether a Type can be built from a const lvalue of its own type.
 template<typename Type>
 struct is_copy_constructible
     : integral_constant<bool,

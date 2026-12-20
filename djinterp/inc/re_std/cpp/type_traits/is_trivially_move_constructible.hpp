@@ -56,6 +56,8 @@ namespace re_std
 // 1.  IS_TRIVIALLY_MOVE_CONSTRUCTIBLE
 //==============================================================================
 
+// is_trivially_move_constructible
+//   trait: whether building a Type from an rvalue of its own type is trivial.
 template<typename Type>
 struct is_trivially_move_constructible
     : integral_constant<bool,

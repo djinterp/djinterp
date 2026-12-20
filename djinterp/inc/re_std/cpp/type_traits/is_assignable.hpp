@@ -91,6 +91,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_ASSIGNABLE
 
+    // is_assignable
+    //   trait: whether an expression of type From can be assigned to one of
+    // type To; the compiler's builtin answers.
     template<typename To,
              typename From>
     struct is_assignable
@@ -131,12 +134,18 @@ namespace re_std
             );
 
         public:
+            // type
+            //   type: true_type when the assignment is well-formed, else
+            // false_type.
             typedef decltype(test<To, From>(0)) type;
             RE_STD_STATIC_CONSTEXPR bool value = type::value;
         };
 
     }  // internal
 
+    // is_assignable
+    //   trait: whether an expression of type From can be assigned to one of
+    // type To; the probe answers where there is no builtin.
     template<typename To,
              typename From>
     struct is_assignable

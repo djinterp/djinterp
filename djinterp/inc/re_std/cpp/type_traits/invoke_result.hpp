@@ -129,6 +129,8 @@ namespace re_std
         template<typename T>
         struct member_class
         {
+            // type
+            //   type: void: T is no pointer to member.
             typedef void type;
         };
 
@@ -139,6 +141,9 @@ namespace re_std
                  typename C>
         struct member_class<M C::*>
         {
+            // type
+            //   type: C, the class a pointer to member of type M C::* belongs
+            // to.
             typedef C type;
         };
 
@@ -325,6 +330,8 @@ namespace re_std
                                     re_std::declval<Args>()... ) )>,
             F, Args...>
         {
+            // type
+            //   type: the type of INVOKE(F, Args...).
             typedef decltype(
                 invoker::do_invoke( re_std::declval<F>(),
                                     re_std::declval<Args>()... ) ) type;

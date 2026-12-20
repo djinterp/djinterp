@@ -84,6 +84,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE
 
+    // is_trivially_destructible
+    //   trait: whether destroying a Type is trivial; the compiler's builtin
+    // answers.
     template<typename Type>
     struct is_trivially_destructible
         : integral_constant<bool, RE_STD_TRIVIALLY_DESTR_(Type)>
@@ -91,6 +94,9 @@ namespace re_std
 
 #else
 
+    // is_trivially_destructible
+    //   trait: false where there is no builtin: the conservative answer, as no
+    // portable test exists.
     template<typename Type>
     struct is_trivially_destructible : false_type
     {};

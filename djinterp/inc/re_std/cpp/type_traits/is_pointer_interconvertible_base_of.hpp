@@ -106,6 +106,9 @@ namespace internal
     // intrinsic arm forwards its arguments untouched.
 #if RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_BASE_OF
 
+    // is_pointer_interconvertible_base_of_base
+    //   trait: whether Base is a pointer-interconvertible base of Derived; the
+    // compiler's builtin answers.
     template<typename Base,
              typename Derived>
     struct is_pointer_interconvertible_base_of_base

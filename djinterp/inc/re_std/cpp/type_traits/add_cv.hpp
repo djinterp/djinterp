@@ -61,6 +61,8 @@ namespace re_std
 template<typename Type>
 struct add_cv
 {
+    // type
+    //   type: Type with const and volatile added.
     typedef typename add_const<
                 typename add_volatile<Type>::type
             >::type type;

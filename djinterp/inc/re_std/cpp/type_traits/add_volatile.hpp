@@ -63,6 +63,8 @@ namespace re_std
 template<typename Type>
 struct add_volatile
 {
+    // type
+    //   type: Type with volatile added.
     typedef volatile Type type;
 };
 

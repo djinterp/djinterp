@@ -81,21 +81,28 @@ namespace internal
              bool IsFunction>
     struct decay_select
     {
-        // value type: strip cv.
+        // type
+        //   type: U without its cv-qualifiers: neither an array nor a function.
         typedef typename remove_cv<U>::type type;
     };
 
+    // decay_select<U, true, false>
+    //   trait: decay of an array: a pointer to its element.
     template<typename U>
     struct decay_select<U, true, false>
     {
-        // array: pointer to element.
+        // type
+        //   type: a pointer to U's element.
         typedef typename remove_extent<U>::type* type;
     };
 
+    // decay_select<U, false, true>
+    //   trait: decay of a function: a pointer to it.
     template<typename U>
     struct decay_select<U, false, true>
     {
-        // function: add pointer.
+        // type
+        //   type: a pointer to the function U.
         typedef typename add_pointer<U>::type type;
     };
 
@@ -107,9 +114,13 @@ template<typename Type>
 struct decay
 {
 private:
+    // U
+    //   type: Type without its reference, the step decay starts from.
     typedef typename remove_reference<Type>::type U;
 
 public:
+    // type
+    //   type: the type a by-value parameter of type Type would have.
     typedef typename internal::decay_select<
                 U,
                 is_array<U>::value,

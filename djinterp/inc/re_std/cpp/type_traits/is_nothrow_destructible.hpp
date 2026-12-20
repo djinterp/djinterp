@@ -81,6 +81,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_NOTHROW_DESTRUCTIBLE
 
+    // is_nothrow_destructible
+    //   trait: whether destroying a Type is known not to throw; the compiler's
+    // builtin answers.
     template<typename Type>
     struct is_nothrow_destructible
         : integral_constant<bool, __is_nothrow_destructible(Type)>
@@ -106,12 +109,16 @@ namespace re_std
             RE_STD_STATIC_CONSTEXPR bool value = false;
         };
 
+        // is_nothrow_destruct_probe<Type, true>
+        //   trait: for a destructible Type, whether its destructor is known not
+        // to throw.
         template<typename Type>
         struct is_nothrow_destruct_probe<Type, true>
         {
         private:
-            // reference types are vacuously nothrow destructible.
-            // Otherwise, peel arrays and probe the element destructor.
+            // element_type
+            //   type: Type with its array extents peeled, whose destructor the
+            // probe asks about; a reference is vacuously nothrow destructible.
             typedef typename remove_all_extents<Type>::type element_type;
 
         public:
@@ -124,6 +131,9 @@ namespace re_std
 
     }  // internal
 
+    // is_nothrow_destructible
+    //   trait: whether destroying a Type is known not to throw; the probe
+    // answers where there is no builtin.
     template<typename Type>
     struct is_nothrow_destructible
         : integral_constant<bool,

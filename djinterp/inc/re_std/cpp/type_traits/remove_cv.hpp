@@ -64,6 +64,8 @@ namespace re_std
 template<typename Type>
 struct remove_cv
 {
+    // type
+    //   type: Type without its const and volatile.
     typedef typename remove_volatile<
                 typename remove_const<Type>::type
             >::type type;

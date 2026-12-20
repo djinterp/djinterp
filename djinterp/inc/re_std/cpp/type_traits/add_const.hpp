@@ -67,6 +67,8 @@ namespace re_std
 template<typename Type>
 struct add_const
 {
+    // type
+    //   type: Type with const added.
     typedef const Type type;
 };
 

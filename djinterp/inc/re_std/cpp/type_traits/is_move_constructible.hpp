@@ -65,6 +65,8 @@ namespace re_std
 // 1.  IS_MOVE_CONSTRUCTIBLE
 //==============================================================================
 
+// is_move_constructible
+//   trait: whether a Type can be built from an rvalue of its own type.
 template<typename Type>
 struct is_move_constructible
     : integral_constant<bool,

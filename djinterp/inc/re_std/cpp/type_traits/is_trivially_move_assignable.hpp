@@ -58,6 +58,8 @@ namespace re_std
 // 1.  IS_TRIVIALLY_MOVE_ASSIGNABLE
 //==============================================================================
 
+// is_trivially_move_assignable
+//   trait: whether assigning a Type from an rvalue of its own type is trivial.
 template<typename Type>
 struct is_trivially_move_assignable
     : integral_constant<bool,

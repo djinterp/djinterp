@@ -101,6 +101,8 @@ namespace re_std
 
 #if RE_STD_HAS_IS_DESTRUCTIBLE
 
+    // is_destructible
+    //   trait: whether a Type can be destroyed; the compiler's builtin answers.
     template<typename Type>
     struct is_destructible
         : integral_constant<bool, __is_destructible(Type)>
@@ -136,6 +138,9 @@ decltype(is_destruct_lref<T>().~T(), true_type{});
             );
 
         public:
+            // type
+            //   type: true_type when destroying a U is well-formed, else
+            // false_type.
             typedef decltype(test<U>(0)) type;
             RE_STD_STATIC_CONSTEXPR bool value = type::value;
         };
@@ -150,20 +155,24 @@ decltype(is_destruct_lref<T>().~T(), true_type{});
                  bool IsRef      = is_reference<Type>::value>
         struct is_destructible_dispatch;
 
-        // void / function / unbounded array -> false
+        // is_destructible_dispatch<Type, true, IsRef>
+        //   trait: false for void, a function and an array of unknown bound.
         template<typename Type,
                  bool IsRef>
         struct is_destructible_dispatch<Type, true, IsRef>
             : false_type
         {};
 
-        // reference -> true
+        // is_destructible_dispatch<Type, false, true>
+        //   trait: true for a reference.
         template<typename Type>
         struct is_destructible_dispatch<Type, false, true>
             : true_type
         {};
 
-        // ordinary object -> probe destructor on innermost element type
+        // is_destructible_dispatch<Type, false, false>
+        //   trait: for an ordinary object, whether its innermost element type's
+        // destructor can be called.
         template<typename Type>
         struct is_destructible_dispatch<Type, false, false>
             : integral_constant<bool,
@@ -174,6 +183,9 @@ decltype(is_destruct_lref<T>().~T(), true_type{});
 
     }  // internal
 
+    // is_destructible
+    //   trait: whether a Type can be destroyed; dispatched on its kind where
+    // there is no builtin.
     template<typename Type>
     struct is_destructible
         : integral_constant<bool,

@@ -82,6 +82,9 @@ namespace re_std
 
 #if RE_STD_HAS_IS_NOTHROW_ASSIGNABLE
 
+    // is_nothrow_assignable
+    //   trait: whether assigning a From to a To is known not to throw; the
+    // compiler's builtin answers.
     template<typename To,
              typename From>
     struct is_nothrow_assignable
@@ -97,6 +100,9 @@ namespace re_std
         typename add_rvalue_reference<T>::type
         is_nothrow_assign_declval() RE_STD_NOEXCEPT;
 
+        // is_nothrow_assign_probe
+        //   trait: false: an assignment that is not well-formed cannot be
+        // nothrow.
         template<typename To,
                  typename From,
                  bool IsAssignable>
@@ -105,6 +111,9 @@ namespace re_std
             RE_STD_STATIC_CONSTEXPR bool value = false;
         };
 
+        // is_nothrow_assign_probe<To, From, true>
+        //   trait: for a well-formed assignment, whether the noexcept operator
+        // finds it not throwing.
         template<typename To,
                  typename From>
         struct is_nothrow_assign_probe<To, From, true>
@@ -116,6 +125,9 @@ namespace re_std
 
     }  // internal
 
+    // is_nothrow_assignable
+    //   trait: whether assigning a From to a To is known not to throw; the
+    // probe answers where there is no builtin.
     template<typename To,
              typename From>
     struct is_nothrow_assignable

@@ -56,6 +56,8 @@ namespace re_std
 // 1.  IS_NOTHROW_DEFAULT_CONSTRUCTIBLE
 //==============================================================================
 
+// is_nothrow_default_constructible
+//   trait: whether building a Type with no argument is known not to throw.
 template<typename Type>
 struct is_nothrow_default_constructible
     : integral_constant<bool, is_nothrow_constructible<Type>::value>

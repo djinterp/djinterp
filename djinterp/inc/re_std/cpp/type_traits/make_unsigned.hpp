@@ -71,54 +71,117 @@ namespace internal
     template<typename Type>
     struct make_unsigned_unqualified;
 
-    // signed -> unsigned
+    // make_unsigned_unqualified<signed char>
+    //   trait: maps signed char to unsigned char.
     template<>
     struct make_unsigned_unqualified<signed char>
-    { typedef unsigned char type; };
+    {
+        // type
+        //   type: unsigned char.
+        typedef unsigned char type;
+    };
 
+    // make_unsigned_unqualified<short>
+    //   trait: maps short to unsigned short.
     template<>
     struct make_unsigned_unqualified<short>
-    { typedef unsigned short type; };
+    {
+        // type
+        //   type: unsigned short.
+        typedef unsigned short type;
+    };
 
+    // make_unsigned_unqualified<int>
+    //   trait: maps int to unsigned int.
     template<>
     struct make_unsigned_unqualified<int>
-    { typedef unsigned int type; };
+    {
+        // type
+        //   type: unsigned int.
+        typedef unsigned int type;
+    };
 
+    // make_unsigned_unqualified<long>
+    //   trait: maps long to unsigned long.
     template<>
     struct make_unsigned_unqualified<long>
-    { typedef unsigned long type; };
+    {
+        // type
+        //   type: unsigned long.
+        typedef unsigned long type;
+    };
 
-    // already-unsigned: identity
+    // make_unsigned_unqualified<unsigned char>
+    //   trait: unsigned char is unsigned already; it maps to itself.
     template<>
     struct make_unsigned_unqualified<unsigned char>
-    { typedef unsigned char type; };
+    {
+        // type
+        //   type: unsigned char.
+        typedef unsigned char type;
+    };
 
+    // make_unsigned_unqualified<unsigned short>
+    //   trait: unsigned short is unsigned already; it maps to itself.
     template<>
     struct make_unsigned_unqualified<unsigned short>
-    { typedef unsigned short type; };
+    {
+        // type
+        //   type: unsigned short.
+        typedef unsigned short type;
+    };
 
+    // make_unsigned_unqualified<unsigned int>
+    //   trait: unsigned int is unsigned already; it maps to itself.
     template<>
     struct make_unsigned_unqualified<unsigned int>
-    { typedef unsigned int type; };
+    {
+        // type
+        //   type: unsigned int.
+        typedef unsigned int type;
+    };
 
+    // make_unsigned_unqualified<unsigned long>
+    //   trait: unsigned long is unsigned already; it maps to itself.
     template<>
     struct make_unsigned_unqualified<unsigned long>
-    { typedef unsigned long type; };
+    {
+        // type
+        //   type: unsigned long.
+        typedef unsigned long type;
+    };
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // make_unsigned_unqualified<long long>
+    //   trait: maps long long to unsigned long long.
     template<>
     struct make_unsigned_unqualified<long long>
-    { typedef unsigned long long type; };
+    {
+        // type
+        //   type: unsigned long long.
+        typedef unsigned long long type;
+    };
 
+    // make_unsigned_unqualified<unsigned long long>
+    //   trait: unsigned long long is unsigned already; it maps to itself.
     template<>
     struct make_unsigned_unqualified<unsigned long long>
-    { typedef unsigned long long type; };
+    {
+        // type
+        //   type: unsigned long long.
+        typedef unsigned long long type;
+    };
 #endif
 
-    // plain `char` -> `unsigned char`.
+    // make_unsigned_unqualified<char>
+    //   trait: plain char maps to unsigned char.
     template<>
     struct make_unsigned_unqualified<char>
-    { typedef unsigned char type; };
+    {
+        // type
+        //   type: unsigned char.
+        typedef unsigned char type;
+    };
 
 }  // internal
 
@@ -128,25 +191,40 @@ namespace internal
 template<typename Type>
 struct make_unsigned
 {
+    // type
+    //   type: the unsigned counterpart of Type.
     typedef typename internal::make_unsigned_unqualified<Type>::type type;
 };
 
+// make_unsigned<const Type>
+//   trait: make_unsigned for a const Type: its counterpart, const kept.
 template<typename Type>
 struct make_unsigned<const Type>
 {
+    // type
+    //   type: the unsigned counterpart of Type, const.
     typedef const typename internal::make_unsigned_unqualified<Type>::type type;
 };
 
+// make_unsigned<volatile Type>
+//   trait: make_unsigned for a volatile Type: its counterpart, volatile kept.
 template<typename Type>
 struct make_unsigned<volatile Type>
 {
+    // type
+    //   type: the unsigned counterpart of Type, volatile.
     typedef volatile
         typename internal::make_unsigned_unqualified<Type>::type type;
 };
 
+// make_unsigned<const volatile Type>
+//   trait: make_unsigned for a const volatile Type: its counterpart, const
+// volatile kept.
 template<typename Type>
 struct make_unsigned<const volatile Type>
 {
+    // type
+    //   type: the unsigned counterpart of Type, const volatile.
     typedef const volatile
         typename internal::make_unsigned_unqualified<Type>::type type;
 };

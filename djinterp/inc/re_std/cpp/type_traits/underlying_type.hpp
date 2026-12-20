@@ -102,6 +102,9 @@ namespace re_std
 template<typename Type>
 struct underlying_type
 {
+    // type
+    //   type: the enumeration's underlying integer type, from the compiler's
+    // builtin.
     typedef __underlying_type(Type) type;
 };
 

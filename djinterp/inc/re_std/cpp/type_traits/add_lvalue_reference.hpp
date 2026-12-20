@@ -73,33 +73,51 @@ namespace re_std
 template<typename Type>
 struct add_lvalue_reference
 {
+    // type
+    //   type: Type&: an lvalue reference to Type.
     typedef Type& type;
 };
 
 // void specializations: forming `void&` is ill-formed, so the four
 // cv-qualified flavors of void are explicitly mapped to themselves.
 
+// add_lvalue_reference<void>
+//   trait: void has no lvalue reference; it maps to itself.
 template<>
 struct add_lvalue_reference<void>
 {
+    // type
+    //   type: void itself: void has no reference type.
     typedef void type;
 };
 
+// add_lvalue_reference<const void>
+//   trait: const void has no lvalue reference; it maps to itself.
 template<>
 struct add_lvalue_reference<const void>
 {
+    // type
+    //   type: const void itself: void has no reference type.
     typedef const void type;
 };
 
+// add_lvalue_reference<volatile void>
+//   trait: volatile void has no lvalue reference; it maps to itself.
 template<>
 struct add_lvalue_reference<volatile void>
 {
+    // type
+    //   type: volatile void itself: void has no reference type.
     typedef volatile void type;
 };
 
+// add_lvalue_reference<const volatile void>
+//   trait: const volatile void has no lvalue reference; it maps to itself.
 template<>
 struct add_lvalue_reference<const volatile void>
 {
+    // type
+    //   type: const volatile void itself: void has no reference type.
     typedef const volatile void type;
 };
 
