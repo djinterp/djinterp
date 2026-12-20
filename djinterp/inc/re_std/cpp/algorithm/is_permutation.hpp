@@ -99,45 +99,45 @@ namespace internal
         Pred       _pred
     )
     {
-        for (ForwardIt1 _i = _first1; _i != _last1; ++_i)
+        for (ForwardIt1 i = _first1; i != _last1; ++i)
         {
             // skip a value already accounted for by an earlier pass
-            bool _seen = false;
-            for (ForwardIt1 _j = _first1; _j != _i; ++_j)
+            bool seen = false;
+            for (ForwardIt1 j = _first1; j != i; ++j)
             {
-                if (_pred(*_j, *_i))
+                if (_pred(*j, *i))
                 {
-                    _seen = true;
+                    seen = true;
                     break;
                 }
             }
-            if (_seen)
+            if (seen)
             {
                 continue;
             }
 
-            std::size_t _count2 = 0;
-            for (ForwardIt2 _k = _first2; _k != _last2; ++_k)
+            std::size_t count2 = 0;
+            for (ForwardIt2 k = _first2; k != _last2; ++k)
             {
-                if (_pred(*_k, *_i))
+                if (_pred(*k, *i))
                 {
-                    ++_count2;
+                    ++count2;
                 }
             }
-            if (_count2 == 0)
+            if (count2 == 0)
             {
                 return false;
             }
 
-            std::size_t _count1 = 0;
-            for (ForwardIt1 _j = _i; _j != _last1; ++_j)
+            std::size_t count1 = 0;
+            for (ForwardIt1 j = i; j != _last1; ++j)
             {
-                if (_pred(*_j, *_i))
+                if (_pred(*j, *i))
                 {
-                    ++_count1;
+                    ++count1;
                 }
             }
-            if (_count1 != _count2)
+            if (count1 != count2)
             {
                 return false;
             }
@@ -201,14 +201,14 @@ is_permutation(
     // walk out the second range's end rather than calling distance /
     // advance: keeps this header free of iterator_traits, so it holds at
     // the C++98 floor and needs only forward iterators.
-    ForwardIt2 _last2 = _first2;
-    for (ForwardIt1 _walk = _first1; _walk != _last1; ++_walk)
+    ForwardIt2 last2 = _first2;
+    for (ForwardIt1 walk = _first1; walk != _last1; ++walk)
     {
-        ++_last2;
+        ++last2;
     }
 
     return internal::is_permutation_tail(_first1, _last1,
-                                         _first2, _last2, _pred);
+                                         _first2, last2, _pred);
 }
 
 
@@ -256,13 +256,13 @@ is_permutation(
     {
         // lengths must match; walk in lockstep rather than calling
         // distance twice.
-        ForwardIt1 _w1 = _first1;
-        ForwardIt2 _w2 = _first2;
-        for (; (_w1 != _last1) && (_w2 != _last2); ++_w1, (void)++_w2)
+        ForwardIt1 w1 = _first1;
+        ForwardIt2 w2 = _first2;
+        for (; (w1 != _last1) && (w2 != _last2); ++w1, (void)++w2)
         {
             // empty
         }
-        if ((_w1 != _last1) || (_w2 != _last2))
+        if ((w1 != _last1) || (w2 != _last2))
         {
             return false;
         }

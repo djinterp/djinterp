@@ -78,15 +78,15 @@ is_heap_until(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _length = _last - _first;
-    for (_Diff _i = 1; _i < _length; ++_i)
+    difference_type length = _last - _first;
+    for (difference_type i = 1; i < length; ++i)
     {
-        _Diff _parent = (_i - 1) / 2;
-        if (*(_first + _parent) < *(_first + _i))
+        difference_type parent = (i - 1) / 2;
+        if (*(_first + parent) < *(_first + i))
         {
-            return _first + _i;
+            return _first + i;
         }
     }
 
@@ -110,15 +110,15 @@ is_heap_until(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _length = _last - _first;
-    for (_Diff _i = 1; _i < _length; ++_i)
+    difference_type length = _last - _first;
+    for (difference_type i = 1; i < length; ++i)
     {
-        _Diff _parent = (_i - 1) / 2;
-        if (_comp(*(_first + _parent), *(_first + _i)))
+        difference_type parent = (i - 1) / 2;
+        if (_comp(*(_first + parent), *(_first + i)))
         {
-            return _first + _i;
+            return _first + i;
         }
     }
 

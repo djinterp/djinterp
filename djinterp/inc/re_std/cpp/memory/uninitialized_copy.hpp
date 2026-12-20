@@ -73,40 +73,40 @@ uninitialized_copy(
     ForwardIt _d_first
 )
 {
-    typedef typename iterator_traits<ForwardIt>::value_type _T;
+    typedef typename iterator_traits<ForwardIt>::value_type value_type;
 
-    ForwardIt _current = _d_first;
+    ForwardIt current = _d_first;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            for (; _first != _last; ++_first, (void)++_current)
+            for (; _first != _last; ++_first, (void)++current)
             {
-                ::new (static_cast<void*>(re_std::addressof(*_current)))
-                    _T(*_first);
+                ::new (static_cast<void*>(re_std::addressof(*current)))
+                    value_type(*_first);
             }
 
-            return _current;
+            return current;
         }
         catch (...)
         {
             // roll back any constructions that already succeeded.
-            for (; _d_first != _current; ++_d_first)
+            for (; _d_first != current; ++_d_first)
             {
                 re_std::destroy_at(re_std::addressof(*_d_first));
             }
             throw;
         }
     #else
-        // no exception support: any throw from _T's ctor terminates
+        // no exception support: any throw from value_type's ctor terminates
         // the program. The loop body is the same.
-        for (; _first != _last; ++_first, (void)++_current)
+        for (; _first != _last; ++_first, (void)++current)
         {
-            ::new (static_cast<void*>(re_std::addressof(*_current)))
-                _T(*_first);
+            ::new (static_cast<void*>(re_std::addressof(*current)))
+                value_type(*_first);
         }
 
-        return _current;
+        return current;
     #endif
 }
 

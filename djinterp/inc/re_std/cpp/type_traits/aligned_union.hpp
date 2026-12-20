@@ -15,7 +15,7 @@
 * as aligned_storage. re_std retains the trait on all C++11+ tiers per
 * project policy. No [[deprecated]] attribute by default.
 *
-*   _TYPES... MUST BE NON-EMPTY:
+*   TYPES... MUST BE NON-EMPTY:
 *   The standard requires at least one type in the pack. Calling
 * aligned_union<Len> (no types) is ill-formed; this implementation
 * triggers a hard error at the alignment computation (the internal

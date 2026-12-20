@@ -77,12 +77,12 @@ adjacent_find(
         return _last;
     }
 
-    ForwardIt _next = _first;
-    ++_next;
+    ForwardIt next = _first;
+    ++next;
 
-    for (; _next != _last; ++_first, (void)++_next)
+    for (; next != _last; ++_first, (void)++next)
     {
-        if (*_first == *_next)
+        if (*_first == *next)
         {
             return _first;
         }
@@ -114,12 +114,12 @@ adjacent_find(
         return _last;
     }
 
-    ForwardIt _next = _first;
-    ++_next;
+    ForwardIt next = _first;
+    ++next;
 
-    for (; _next != _last; ++_first, (void)++_next)
+    for (; next != _last; ++_first, (void)++next)
     {
-        if (_pred(*_first, *_next))
+        if (_pred(*_first, *next))
         {
             return _first;
         }

@@ -89,9 +89,9 @@ namespace re_std
 is_nothrow_move_constructible<Type>::value &&
 is_nothrow_move_assignable<Type>::value)
         {
-            Type _tmp(re_std::move(_lhs));
+            Type tmp(re_std::move(_lhs));
             _lhs = re_std::move(_rhs);
-            _rhs = re_std::move(_tmp);
+            _rhs = re_std::move(tmp);
 
             return;
         }
@@ -109,9 +109,9 @@ is_nothrow_move_assignable<Type>::value)
             Type& _rhs
         )
         {
-            Type _tmp(re_std::move(_lhs));
+            Type tmp(re_std::move(_lhs));
             _lhs = re_std::move(_rhs);
-            _rhs = re_std::move(_tmp);
+            _rhs = re_std::move(tmp);
 
             return;
         }
@@ -133,9 +133,9 @@ is_nothrow_move_assignable<Type>::value)
 is_nothrow_move_constructible<Type>::value &&
 is_nothrow_move_assignable<Type>::value)
         {
-            Type _tmp(re_std::move(_lhs));
+            Type tmp(re_std::move(_lhs));
             _lhs = re_std::move(_rhs);
-            _rhs = re_std::move(_tmp);
+            _rhs = re_std::move(tmp);
 
             return;
         }
@@ -150,9 +150,9 @@ is_nothrow_move_assignable<Type>::value)
             Type& _rhs
         )
         {
-            Type _tmp(re_std::move(_lhs));
+            Type tmp(re_std::move(_lhs));
             _lhs = re_std::move(_rhs);
-            _rhs = re_std::move(_tmp);
+            _rhs = re_std::move(tmp);
 
             return;
         }
@@ -170,9 +170,9 @@ is_nothrow_move_assignable<Type>::value)
         Type& _rhs
     )
     {
-        Type _tmp(_lhs);
+        Type tmp(_lhs);
         _lhs = _rhs;
-        _rhs = _tmp;
+        _rhs = tmp;
 
         return;
     }
@@ -198,10 +198,10 @@ is_nothrow_move_assignable<Type>::value)
         Type (&_rhs)[Size]
     )
     {
-        for (std::size_t _i = 0; _i < Size; ++_i)
+        for (std::size_t i = 0; i < Size; ++i)
         {
-            swap(_lhs[_i],
-                 _rhs[_i]);
+            swap(_lhs[i],
+                 _rhs[i]);
         }
 
         return;
@@ -218,10 +218,10 @@ is_nothrow_move_assignable<Type>::value)
         Type (&_rhs)[Size]
     )
     {
-        for (std::size_t _i = 0; _i < Size; ++_i)
+        for (std::size_t i = 0; i < Size; ++i)
         {
-            swap(_lhs[_i],
-                 _rhs[_i]);
+            swap(_lhs[i],
+                 _rhs[i]);
         }
 
         return;
@@ -238,10 +238,10 @@ is_nothrow_move_assignable<Type>::value)
         Type (&_rhs)[Size]
     )
     {
-        for (std::size_t _i = 0; _i < Size; ++_i)
+        for (std::size_t i = 0; i < Size; ++i)
         {
-            swap(_lhs[_i],
-                 _rhs[_i]);
+            swap(_lhs[i],
+                 _rhs[i]);
         }
 
         return;

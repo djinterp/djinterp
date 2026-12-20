@@ -10,8 +10,8 @@
 *     template<typename, typename = void>
 *     struct has_type_member : false_type {};
 *
-*     template<typename _T>
-*     struct has_type_member<_T, void_t<typename _T::type>> : true_type {};
+*     template<typename T>
+*     struct has_type_member<T, void_t<typename T::type>> : true_type {};
 *
 *   PORTABILITY:
 *   Requires alias templates and variadic templates (C++11+). Not

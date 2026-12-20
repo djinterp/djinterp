@@ -90,34 +90,34 @@ shift_left(
     }
 
     // advance the source pointer by _n, watching for premature end
-    ForwardIt _source = _first;
-    typename iterator_traits<ForwardIt>::difference_type _i = 0;
-    while ( (_i < _n) &&
-            (_source != _last) )
+    ForwardIt source = _first;
+    typename iterator_traits<ForwardIt>::difference_type i = 0;
+    while ( (i < _n) &&
+            (source != _last) )
     {
-        ++_source;
-        ++_i;
+        ++source;
+        ++i;
     }
-    if (_source == _last)
+    if (source == _last)
     {
         // _n >= range length: the entire range is "shifted out"
         return _first;
     }
 
     // pull [_source, _last) forward over [_first, ...)
-    ForwardIt _dest = _first;
-    while (_source != _last)
+    ForwardIt dest = _first;
+    while (source != _last)
     {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        *_dest = re_std::move(*_source);
+        *dest = re_std::move(*source);
 #else
-        *_dest = *_source;
+        *dest = *source;
 #endif
-        ++_dest;
-        ++_source;
+        ++dest;
+        ++source;
     }
 
-    return _dest;
+    return dest;
 }
 
 }  // re_std

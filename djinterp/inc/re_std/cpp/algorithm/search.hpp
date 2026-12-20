@@ -99,23 +99,23 @@ search(
 
     while (_first1 != _last1)
     {
-        ForwardIt1 _it1 = _first1;
-        ForwardIt2 _it2 = _first2;
+        ForwardIt1 it1 = _first1;
+        ForwardIt2 it2 = _first2;
 
-        while ( (_it1 != _last1)  &&
-                (_it2 != _last2)  &&
-                (*_it1 == *_it2) )
+        while ( (it1 != _last1)  &&
+                (it2 != _last2)  &&
+                (*it1 == *it2) )
         {
-            ++_it1;
-            ++_it2;
+            ++it1;
+            ++it2;
         }
 
-        if (_it2 == _last2)
+        if (it2 == _last2)
         {
             return _first1;
         }
 
-        if (_it1 == _last1)
+        if (it1 == _last1)
         {
             return _last1;
         }
@@ -154,23 +154,23 @@ search(
 
     while (_first1 != _last1)
     {
-        ForwardIt1 _it1 = _first1;
-        ForwardIt2 _it2 = _first2;
+        ForwardIt1 it1 = _first1;
+        ForwardIt2 it2 = _first2;
 
-        while ( (_it1 != _last1)  &&
-                (_it2 != _last2)  &&
-                _pred(*_it1, *_it2) )
+        while ( (it1 != _last1)  &&
+                (it2 != _last2)  &&
+                _pred(*it1, *it2) )
         {
-            ++_it1;
-            ++_it2;
+            ++it1;
+            ++it2;
         }
 
-        if (_it2 == _last2)
+        if (it2 == _last2)
         {
             return _first1;
         }
 
-        if (_it1 == _last1)
+        if (it1 == _last1)
         {
             return _last1;
         }

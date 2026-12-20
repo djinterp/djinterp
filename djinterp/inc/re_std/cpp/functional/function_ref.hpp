@@ -78,10 +78,10 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...)>
 {
-    typedef Result (*_Thunk)(void*, Args&&...);
+    typedef Result (*thunk_type)(void*, Args&&...);
 
-    void*  m_target;
-    _Thunk m_thunk;
+    void*      m_target;
+    thunk_type m_thunk;
 
     template<typename Func>
     static
@@ -119,10 +119,10 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) const>
 {
-    typedef Result (*_Thunk)(const void*, Args&&...);
+    typedef Result (*thunk_type)(const void*, Args&&...);
 
     const void* m_target;
-    _Thunk      m_thunk;
+    thunk_type  m_thunk;
 
     template<typename Func>
     static
@@ -163,9 +163,9 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) noexcept>
 {
-    typedef Result (*_Thunk)(void*, Args&&...);
-    void*  m_target;
-    _Thunk m_thunk;
+    typedef Result (*thunk_type)(void*, Args&&...);
+    void*      m_target;
+    thunk_type m_thunk;
 
     template<typename Func>
     static
@@ -201,9 +201,9 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) const noexcept>
 {
-    typedef Result (*_Thunk)(const void*, Args&&...);
+    typedef Result (*thunk_type)(const void*, Args&&...);
     const void* m_target;
-    _Thunk      m_thunk;
+    thunk_type  m_thunk;
 
     template<typename Func>
     static

@@ -103,10 +103,12 @@ namespace chrono
         const duration<Rep2, Period2>& _rhs
     )
     {
-        typedef typename common_type< duration<Rep1, Period1>,
-                                      duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            duration<Rep1, Period1>,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return _CD(_CD(_lhs).count() + _CD(_rhs).count());
+        return common_duration(common_duration(_lhs).count() +
+                               common_duration(_rhs).count());
     }
 
     // operator-
@@ -123,10 +125,12 @@ namespace chrono
         const duration<Rep2, Period2>& _rhs
     )
     {
-        typedef typename common_type< duration<Rep1, Period1>,
-                                      duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            duration<Rep1, Period1>,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return _CD(_CD(_lhs).count() - _CD(_rhs).count());
+        return common_duration(common_duration(_lhs).count() -
+                               common_duration(_rhs).count());
     }
 
     // operator/
@@ -143,10 +147,11 @@ namespace chrono
         const duration<Rep2, Period2>& _rhs
     )
     {
-        typedef typename common_type< duration<Rep1, Period1>,
-                                      duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            duration<Rep1, Period1>,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return _CD(_lhs).count() / _CD(_rhs).count();
+        return common_duration(_lhs).count() / common_duration(_rhs).count();
     }
 
     // operator%
@@ -163,10 +168,12 @@ namespace chrono
         const duration<Rep2, Period2>& _rhs
     )
     {
-        typedef typename common_type< duration<Rep1, Period1>,
-                                      duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            duration<Rep1, Period1>,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return _CD(_CD(_lhs).count() % _CD(_rhs).count());
+        return common_duration(common_duration(_lhs).count() %
+                               common_duration(_rhs).count());
     }
 
 
@@ -187,9 +194,10 @@ namespace chrono
     )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
-                         Period> _CD;
+                         Period> common_duration;
 
-        return _CD(_CD(_d).count() * static_cast<typename _CD::rep>(_s));
+        return common_duration(common_duration(_d).count() *
+                               static_cast<typename common_duration::rep>(_s));
     }
 
     // operator*
@@ -225,9 +233,10 @@ namespace chrono
     )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
-                         Period> _CD;
+                         Period> common_duration;
 
-        return _CD(_CD(_d).count() / static_cast<typename _CD::rep>(_s));
+        return common_duration(common_duration(_d).count() /
+                               static_cast<typename common_duration::rep>(_s));
     }
 
     // operator%
@@ -246,9 +255,10 @@ namespace chrono
     )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
-                         Period> _CD;
+                         Period> common_duration;
 
-        return _CD(_CD(_d).count() % static_cast<typename _CD::rep>(_s));
+        return common_duration(common_duration(_d).count() %
+                               static_cast<typename common_duration::rep>(_s));
     }
 
 }  // namespace chrono

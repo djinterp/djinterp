@@ -65,21 +65,21 @@ adjacent_difference(
         return _d_first;
     }
 
-    typedef typename iterator_traits<InputIt>::value_type _T;
+    typedef typename iterator_traits<InputIt>::value_type value_type;
 
-    _T _prev = *_first;
-    *_d_first = _prev;
+    value_type prev = *_first;
+    *_d_first = prev;
 
     for (++_first, (void)++_d_first; _first != _last; ++_first, (void)++_d_first)
     {
-        _T _cur = *_first;
+        value_type cur = *_first;
         // *d = cur - prev
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            *_d_first = _cur - re_std::move(_prev);
-            _prev = re_std::move(_cur);
+            *_d_first = cur - re_std::move(prev);
+            prev = re_std::move(cur);
         #else
-            *_d_first = _cur - _prev;
-            _prev = _cur;
+            *_d_first = cur - prev;
+            prev = cur;
         #endif
     }
 
@@ -104,22 +104,22 @@ adjacent_difference(
         return _d_first;
     }
 
-    typedef typename iterator_traits<InputIt>::value_type _T;
+    typedef typename iterator_traits<InputIt>::value_type value_type;
 
-    _T _prev = *_first;
-    *_d_first = _prev;
+    value_type prev = *_first;
+    *_d_first = prev;
 
     for (++_first, (void)++_d_first; _first != _last; ++_first, (void)++_d_first)
     {
-        _T _cur = *_first;
+        value_type cur = *_first;
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            *_d_first = _op(_cur,
-                            re_std::move(_prev));
-            _prev = re_std::move(_cur);
+            *_d_first = _op(cur,
+                            re_std::move(prev));
+            prev = re_std::move(cur);
         #else
-            *_d_first = _op(_cur,
-                            _prev);
-            _prev = _cur;
+            *_d_first = _op(cur,
+                            prev);
+            prev = cur;
         #endif
     }
 

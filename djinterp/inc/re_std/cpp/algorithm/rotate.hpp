@@ -90,8 +90,8 @@ rotate(
         return _first;
     }
 
-    ForwardIt _result      = _first;
-    bool       _result_set  = false;
+    ForwardIt result     = _first;
+    bool      result_set = false;
 
     // outer loop: manually-eliminated tail recursion. Each iteration
     // rotates [_first, _last) by _middle; the residual rotation needed
@@ -100,42 +100,42 @@ rotate(
     {
         if (_first == _middle)
         {
-            return _result;
+            return result;
         }
 
         if (_middle == _last)
         {
-            return _result;
+            return result;
         }
 
-        ForwardIt _write     = _first;
-        ForwardIt _next_read = _first;  // tracks "unread" boundary
-        ForwardIt _read      = _middle;
+        ForwardIt write     = _first;
+        ForwardIt next_read = _first;  // tracks "unread" boundary
+        ForwardIt read      = _middle;
 
-        while (_read != _last)
+        while (read != _last)
         {
-            if (_write == _next_read)
+            if (write == next_read)
             {
-                _next_read = _read;
+                next_read = read;
             }
 
-            iter_swap(_write,
-                      _read);
-            ++_write;
-            ++_read;
+            iter_swap(write,
+                      read);
+            ++write;
+            ++read;
         }
 
         // after the first pass, _write points to the new position of
         // the element formerly at _first. Capture it once.
-        if (!_result_set)
+        if (!result_set)
         {
-            _result     = _write;
-            _result_set = true;
+            result     = write;
+            result_set = true;
         }
 
         // tail-recurse on the suffix that still needs rotating
-        _first  = _write;
-        _middle = _next_read;
+        _first  = write;
+        _middle = next_read;
     }
 }
 

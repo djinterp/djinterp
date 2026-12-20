@@ -72,10 +72,10 @@ typename enable_if
 make_shared_for_overwrite()
 {
     typedef internal::sp_cb_inplace<T> cb_t;
-    cb_t* _cb = new cb_t(internal::sp_for_overwrite_t());
+    cb_t* cb = new cb_t(internal::sp_for_overwrite_t());
 
-    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(),
-                                               _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(cb->get(),
+                                               cb);
 }
 
 // make_shared_for_overwrite<T[]>(_n)  -  array form
@@ -89,56 +89,56 @@ make_shared_for_overwrite(
     std::size_t _n
 )
 {
-    typedef typename remove_extent<T>::type _U;
-    typedef internal::sp_cb_inplace_array<_U> cb_t;
+    typedef typename remove_extent<T>::type             element_type;
+    typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
-    const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* const _mem = ::operator new(_bytes);
+    const std::size_t bytes = cb_t::total_bytes(_n);
+    void* const       mem   = ::operator new(bytes);
 
-    cb_t*       _cb  = 0;
-    _U*         _arr = 0;
-    std::size_t _i   = 0;
+    cb_t*         cb  = 0;
+    element_type* arr = 0;
+    std::size_t   i   = 0;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_n);
-            _arr = _cb->data();
-            for (; _i < _n; ++_i)
+            cb = ::new (mem) cb_t(_n);
+            arr = cb->data();
+            for (; i < _n; ++i)
             {
                 // default-init: no parens.
-                ::new (static_cast<void*>(_arr + _i)) _U;
+                ::new (static_cast<void*>(arr + i)) element_type;
             }
         }
         catch (...)
         {
-            while (_i > 0)
+            while (i > 0)
             {
-                --_i;
-                _arr[_i].~_U();
+                --i;
+                arr[i].~element_type();
             }
-            if (_cb)
+            if (cb)
             {
-                _cb->~cb_t();
+                cb->~cb_t();
             }
 
-            ::operator delete(_mem);
+            ::operator delete(mem);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_n);
-        _arr = _cb->data();
-        for (; _i < _n; ++_i)
+        cb = ::new (mem) cb_t(_n);
+        arr = cb->data();
+        for (; i < _n; ++i)
         {
-            ::new (static_cast<void*>(_arr + _i)) _U;
+            ::new (static_cast<void*>(arr + i)) element_type;
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr,
-                                               _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(arr,
+                                               cb);
 }
 
-// make_shared_for_overwrite<T[_N]>()  -  bounded array
+// make_shared_for_overwrite<T[N]>()  -  bounded array
 template<typename T>
 typename enable_if
 <
@@ -147,53 +147,54 @@ typename enable_if
 >::type
 make_shared_for_overwrite()
 {
-    typedef typename remove_extent<T>::type _U;
-    typedef internal::sp_cb_inplace_array<_U> cb_t;
+    typedef typename remove_extent<T>::type             element_type;
+    typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
-    const std::size_t _n = internal::array_extent<T>::value;
-    const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* const _mem = ::operator new(_bytes);
+    const std::size_t n     = internal::array_extent<T>::value;
+    const std::size_t bytes = cb_t::total_bytes(n);
+    void* const       mem   = ::operator new(bytes);
 
-    cb_t*       _cb  = 0;
-    _U*         _arr = 0;
-    std::size_t _i   = 0;
+    cb_t*         cb  = 0;
+    element_type* arr = 0;
+    std::size_t   i   = 0;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_n);
-            _arr = _cb->data();
-            for (; _i < _n; ++_i)
+            cb = ::new (mem) cb_t(n);
+            arr = cb->data();
+            for (; i < n; ++i)
             {
-                ::new (static_cast<void*>(_arr + _i)) _U;  // default-init
+                // default-init
+                ::new (static_cast<void*>(arr + i)) element_type;
             }
         }
         catch (...)
         {
-            while (_i > 0)
+            while (i > 0)
             {
-                --_i;
-                _arr[_i].~_U();
+                --i;
+                arr[i].~element_type();
             }
-            if (_cb)
+            if (cb)
             {
-                _cb->~cb_t();
+                cb->~cb_t();
             }
 
-            ::operator delete(_mem);
+            ::operator delete(mem);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_n);
-        _arr = _cb->data();
-        for (; _i < _n; ++_i)
+        cb = ::new (mem) cb_t(n);
+        arr = cb->data();
+        for (; i < n; ++i)
         {
-            ::new (static_cast<void*>(_arr + _i)) _U;
+            ::new (static_cast<void*>(arr + i)) element_type;
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr,
-                                               _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(arr,
+                                               cb);
 }
 
 }  // re_std

@@ -99,16 +99,16 @@ search_n(
         }
 
         // found a candidate run; try to extend to _count
-        ForwardIt _candidate = _first;
-        Size      _matched   = 1;
+        ForwardIt candidate = _first;
+        Size      matched   = 1;
 
         ++_first;
 
         while (true)
         {
-            if (_matched >= _count)
+            if (matched >= _count)
             {
-                return _candidate;
+                return candidate;
             }
 
             if (_first == _last)
@@ -122,7 +122,7 @@ search_n(
             }
 
             ++_first;
-            ++_matched;
+            ++matched;
         }
     }
 
@@ -164,16 +164,16 @@ search_n(
             continue;
         }
 
-        ForwardIt _candidate = _first;
-        Size      _matched   = 1;
+        ForwardIt candidate = _first;
+        Size      matched   = 1;
 
         ++_first;
 
         while (true)
         {
-            if (_matched >= _count)
+            if (matched >= _count)
             {
-                return _candidate;
+                return candidate;
             }
 
             if (_first == _last)
@@ -187,7 +187,7 @@ search_n(
             }
 
             ++_first;
-            ++_matched;
+            ++matched;
         }
     }
 

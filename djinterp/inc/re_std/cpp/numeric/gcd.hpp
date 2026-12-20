@@ -87,9 +87,9 @@ namespace internal
     {
         while (_b != 0)
         {
-            U _t = _b;
+            U t = _b;
             _b = _a % _b;
-            _a = _t;
+            _a = t;
         }
 
         return _a;
@@ -112,14 +112,16 @@ gcd(
     static_assert(!std::is_same<typename std::remove_cv<N>::type, bool>::value,
                   "re_std::gcd does not accept bool");
 
-    typedef typename std::common_type<M, N>::type           _R;
-    typedef typename std::make_unsigned<_R>::type             _UR;
+    typedef typename std::common_type<M, N>::type          result_type;
+    typedef typename std::make_unsigned<result_type>::type unsigned_result;
 
-    const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
-    const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
+    const unsigned_result au =
+        static_cast<unsigned_result>(internal::gcd_abs_signed(_a));
+    const unsigned_result bu =
+        static_cast<unsigned_result>(internal::gcd_abs_signed(_b));
 
-    return static_cast<_R>(internal::gcd_kernel(_au,
-                                                _bu));
+    return static_cast<result_type>(internal::gcd_kernel(au,
+                                                         bu));
 }
 
 }  // re_std

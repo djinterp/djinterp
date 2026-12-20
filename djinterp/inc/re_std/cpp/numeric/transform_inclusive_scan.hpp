@@ -66,15 +66,15 @@ transform_inclusive_scan(
         return _d_first;
     }
 
-    auto _acc = _unary_op(*_first);
-    *_d_first = _acc;
+    auto acc = _unary_op(*_first);
+    *_d_first = acc;
     for (++_first, (void)++_d_first;
          _first != _last;
          ++_first, (void)++_d_first)
     {
-        _acc = _bin_op(re_std::move(_acc),
-                       _unary_op(*_first));
-        *_d_first = _acc;
+        acc = _bin_op(re_std::move(acc),
+                      _unary_op(*_first));
+        *_d_first = acc;
     }
 
     return _d_first;

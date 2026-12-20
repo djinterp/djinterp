@@ -84,10 +84,11 @@ namespace chrono
         const duration<Rep2, Period2>&      _d
     )
     {
-        typedef typename common_type<Duration1,
-                                     duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            Duration1,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return time_point<Clock, _CD>(_t.time_since_epoch() + _d);
+        return time_point<Clock, common_duration>(_t.time_since_epoch() + _d);
     }
 
     // operator+
@@ -123,10 +124,11 @@ namespace chrono
         const duration<Rep2, Period2>&      _d
     )
     {
-        typedef typename common_type<Duration1,
-                                     duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            Duration1,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return time_point<Clock, _CD>(_t.time_since_epoch() - _d);
+        return time_point<Clock, common_duration>(_t.time_since_epoch() - _d);
     }
 
     // operator-

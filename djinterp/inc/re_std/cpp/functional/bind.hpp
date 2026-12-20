@@ -114,7 +114,7 @@ namespace internal
     class bind_expression
     {
         typedef tuple<Bound...>                       BoundTuple;
-        typedef make_index_sequence<sizeof...(Bound)> _Indices;
+        typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func       m_func;
         BoundTuple m_bound;
@@ -138,12 +138,12 @@ namespace internal
         ) -> decltype(bind_apply(
                  m_func, m_bound,
                  re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                 _Indices()))
+                 indices()))
         {
             return bind_apply(
                 m_func, m_bound,
                 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                _Indices());
+                indices());
         }
 
         template<typename... Args>
@@ -154,12 +154,12 @@ namespace internal
 -> decltype(bind_apply(
 m_func, m_bound,
 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-_Indices()))
+indices()))
         {
             return bind_apply(
                 m_func, m_bound,
                 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                _Indices());
+                indices());
         }
     };
 
@@ -172,7 +172,7 @@ _Indices()))
     class bind_expression_r
     {
         typedef tuple<Bound...>                       BoundTuple;
-        typedef make_index_sequence<sizeof...(Bound)> _Indices;
+        typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func       m_func;
         BoundTuple m_bound;
@@ -200,7 +200,7 @@ _Indices()))
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
                 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                _Indices()));
+                indices()));
         }
 
         template<typename... Args>
@@ -212,7 +212,7 @@ _Indices()))
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
                 re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                _Indices()));
+                indices()));
         }
     };
 

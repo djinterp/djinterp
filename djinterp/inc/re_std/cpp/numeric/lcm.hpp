@@ -44,7 +44,7 @@
     // std
     #include <type_traits>  // is_same
 
-    #include "./gcd.hpp"  // _R, _UR
+    #include "./gcd.hpp"  // gcd_abs_signed, gcd_kernel
 
 
 namespace re_std
@@ -66,20 +66,22 @@ lcm(
     static_assert(!std::is_same<typename std::remove_cv<N>::type, bool>::value,
                   "re_std::lcm does not accept bool");
 
-    typedef typename std::common_type<M, N>::type _R;
-    typedef typename std::make_unsigned<_R>::type   _UR;
+    typedef typename std::common_type<M, N>::type          result_type;
+    typedef typename std::make_unsigned<result_type>::type unsigned_result;
 
     if (_a == 0 || _b == 0)
     {
         return 0;
     }
 
-    const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
-    const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
+    const unsigned_result au =
+        static_cast<unsigned_result>(internal::gcd_abs_signed(_a));
+    const unsigned_result bu =
+        static_cast<unsigned_result>(internal::gcd_abs_signed(_b));
 
     // divide first to limit overflow of the intermediate product.
-    return static_cast<_R>((_au / internal::gcd_kernel(_au,
-                                                       _bu)) * _bu);
+    return static_cast<result_type>((au / internal::gcd_kernel(au,
+                                                               bu)) * bu);
 }
 
 }  // re_std

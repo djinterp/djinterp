@@ -80,7 +80,7 @@ template<typename Iter,
          typename Sent>
 class common_iterator
 {
-    typedef iterator_traits<Iter> _Traits;
+    typedef iterator_traits<Iter> traits;
 
     union
     {
@@ -121,11 +121,11 @@ class common_iterator
     }
 
 public:
-    typedef typename _Traits::value_type        value_type;
-    typedef typename _Traits::difference_type   difference_type;
-    typedef typename _Traits::reference         reference;
-    typedef typename _Traits::pointer           pointer;
-    typedef typename _Traits::iterator_category iterator_category;
+    typedef typename traits::value_type        value_type;
+    typedef typename traits::difference_type   difference_type;
+    typedef typename traits::reference         reference;
+    typedef typename traits::pointer           pointer;
+    typedef typename traits::iterator_category iterator_category;
 
     common_iterator()
         : m_iter(),

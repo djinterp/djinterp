@@ -92,29 +92,29 @@ _partial_sift_down_(
     Compare  _comp
 )
 {
-    Distance _parent = _start;
+    Distance parent = _start;
     while (true)
     {
-        Distance _child = static_cast<Distance>(2 * _parent + 1);
-        if (_child >= _length)
+        Distance child = static_cast<Distance>(2 * parent + 1);
+        if (child >= _length)
         {
             break;
         }
 
-        if ( ((_child + 1) < _length) &&
-             _comp(*(_first + _child), *(_first + _child + 1)) )
+        if ( ((child + 1) < _length) &&
+             _comp(*(_first + child), *(_first + child + 1)) )
         {
-            ++_child;
+            ++child;
         }
 
-        if (!_comp(*(_first + _parent), *(_first + _child)))
+        if (!_comp(*(_first + parent), *(_first + child)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _child);
-        _parent = _child;
+        iter_swap(_first + parent,
+                  _first + child);
+        parent = child;
     }
 
     return;
@@ -139,64 +139,64 @@ partial_sort(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _k = _middle - _first;
-    if (_k < 2)
+    difference_type k = _middle - _first;
+    if (k < 2)
     {
         // k == 0: trivial
         // k == 1: scan for the minimum and place at *_first
-        if ( (_k == 1) &&
+        if ( (k == 1) &&
              (_first != _last) )
         {
-            RandomIt _min = _first;
-            for (RandomIt _it = _first + 1; _it != _last; ++_it)
+            RandomIt min = _first;
+            for (RandomIt it = _first + 1; it != _last; ++it)
             {
-                if (_comp(*_it, *_min))
+                if (_comp(*it, *min))
                 {
-                    _min = _it;
+                    min = it;
                 }
             }
             iter_swap(_first,
-                      _min);
+                      min);
         }
 
         return;
     }
 
     // 1. build a max-heap of [_first, _middle)
-    for (_Diff _i = _k / 2 - 1; _i >= 0; --_i)
+    for (difference_type i = k / 2 - 1; i >= 0; --i)
     {
         _partial_sift_down_(_first,
-                            _i,
-                            _k,
+                            i,
+                            k,
                             _comp);
     }
 
     // 2. for each element of [_middle, _last): if it is smaller than
     //    the heap's max, evict the max and sift the new value down
-    for (RandomIt _it = _middle; _it != _last; ++_it)
+    for (RandomIt it = _middle; it != _last; ++it)
     {
-        if (_comp(*_it, *_first))
+        if (_comp(*it, *_first))
         {
             iter_swap(_first,
-                      _it);
+                      it);
             _partial_sift_down_(_first,
-                                static_cast<_Diff>(0),
-                                _k,
+                                static_cast<difference_type>(0),
+                                k,
                                 _comp);
         }
     }
 
     // 3. sort_heap on [_first, _middle): repeatedly extract the max
     //    to the end of the shrinking heap
-    for (_Diff _i = _k - 1; _i > 0; --_i)
+    for (difference_type i = k - 1; i > 0; --i)
     {
         iter_swap(_first,
-                  _first + _i);
+                  _first + i);
         _partial_sift_down_(_first,
-                            static_cast<_Diff>(0),
-                            _i,
+                            static_cast<difference_type>(0),
+                            i,
                             _comp);
     }
 
@@ -213,11 +213,11 @@ partial_sort(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     partial_sort(_first,
                  _middle,
                  _last,
-                 re_std::less<_Value>());
+                 re_std::less<value_type>());
 
     return;
 }

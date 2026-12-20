@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
 #include "./iter_swap.hpp"                  // iter_swap
-#include "./lower_bound.hpp"                // lower_bound, _Diff
-#include "./upper_bound.hpp"                // upper_bound, _Diff
+#include "./lower_bound.hpp"                // lower_bound
+#include "./upper_bound.hpp"                // upper_bound
 #include "./rotate.hpp"                     // rotate
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../iterator/distance.hpp"         // distance
@@ -127,56 +127,56 @@ _inplace_merge_recurse_(
         return;
     }
 
-    BidirIt  _cut1;
-    BidirIt  _cut2;
-    Distance _len11;
-    Distance _len22;
+    BidirIt  cut1;
+    BidirIt  cut2;
+    Distance len11;
+    Distance len22;
 
     if (_len1 > _len2)
     {
         // split the larger (left) half at its midpoint
-        _len11 = _len1 / 2;
-        _cut1  = _first;
-        re_std::advance(_cut1,
-                        _len11);
+        len11 = _len1 / 2;
+        cut1  = _first;
+        re_std::advance(cut1,
+                        len11);
         // *_cut1 is a left-side element; lower_bound on right preserves
         // left-before-right for equivalents
-        _cut2 = re_std::lower_bound(_middle,
-                                    _last,
-                                    *_cut1,
-                                    _comp);
-        _len22 = re_std::distance(_middle,
-                                  _cut2);
+        cut2 = re_std::lower_bound(_middle,
+                                   _last,
+                                   *cut1,
+                                   _comp);
+        len22 = re_std::distance(_middle,
+                                 cut2);
     }
     else
     {
-        _len22 = _len2 / 2;
-        _cut2  = _middle;
-        re_std::advance(_cut2,
-                        _len22);
+        len22 = _len2 / 2;
+        cut2  = _middle;
+        re_std::advance(cut2,
+                        len22);
         // *_cut2 is a right-side element; upper_bound on left preserves
         // left-before-right for equivalents
-        _cut1 = re_std::upper_bound(_first,
-                                    _middle,
-                                    *_cut2,
-                                    _comp);
-        _len11 = re_std::distance(_first,
-                                  _cut1);
+        cut1 = re_std::upper_bound(_first,
+                                   _middle,
+                                   *cut2,
+                                   _comp);
+        len11 = re_std::distance(_first,
+                                 cut1);
     }
 
     // rotate the inner segment to bring matching halves together
-    re_std::rotate(_cut1,
+    re_std::rotate(cut1,
                    _middle,
-                   _cut2);
+                   cut2);
 
-    BidirIt _new_middle = _first;
-    re_std::advance(_new_middle,
-                    _len11 + _len22);
+    BidirIt new_middle = _first;
+    re_std::advance(new_middle,
+                    len11 + len22);
 
-    _inplace_merge_recurse_(_first, _cut1, _new_middle,
-                            _len11, _len22, _comp);
-    _inplace_merge_recurse_(_new_middle, _cut2, _last,
-                            _len1 - _len11, _len2 - _len22, _comp);
+    _inplace_merge_recurse_(_first, cut1, new_middle,
+                            len11, len22, _comp);
+    _inplace_merge_recurse_(new_middle, cut2, _last,
+                            _len1 - len11, _len2 - len22, _comp);
 
     return;
 }
@@ -198,16 +198,16 @@ inplace_merge(
     BidirIt _last
 )
 {
-    typedef typename iterator_traits<BidirIt>::value_type _Value;
-    typedef typename iterator_traits<BidirIt>::difference_type _Diff;
+    typedef typename iterator_traits<BidirIt>::value_type      value_type;
+    typedef typename iterator_traits<BidirIt>::difference_type difference_type;
 
-    _Diff _len1 = re_std::distance(_first,
-                                   _middle);
-    _Diff _len2 = re_std::distance(_middle,
-                                   _last);
+    difference_type len1 = re_std::distance(_first,
+                                            _middle);
+    difference_type len2 = re_std::distance(_middle,
+                                            _last);
 
-    _inplace_merge_recurse_(_first, _middle, _last, _len1, _len2,
-                            re_std::less<_Value>());
+    _inplace_merge_recurse_(_first, _middle, _last, len1, len2,
+                            re_std::less<value_type>());
 
     return;
 }
@@ -227,18 +227,18 @@ inplace_merge(
     Compare _comp
 )
 {
-    typedef typename iterator_traits<BidirIt>::difference_type _Diff;
+    typedef typename iterator_traits<BidirIt>::difference_type difference_type;
 
-    _Diff _len1 = re_std::distance(_first,
-                                   _middle);
-    _Diff _len2 = re_std::distance(_middle,
-                                   _last);
+    difference_type len1 = re_std::distance(_first,
+                                            _middle);
+    difference_type len2 = re_std::distance(_middle,
+                                            _last);
 
     _inplace_merge_recurse_(_first,
                             _middle,
                             _last,
-                            _len1,
-                            _len2,
+                            len1,
+                            len2,
                             _comp);
 
     return;

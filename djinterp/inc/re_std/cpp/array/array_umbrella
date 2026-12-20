@@ -8,7 +8,7 @@
 *
 *   Per-symbol headers (preferred for build-time minimisation):
 *
-*     array.hpp                       - class array<_Type, _Size>
+*     array.hpp                       - class array<Type, Size>
 *                                     - C++17 deduction guide
 *     array_get.hpp                   - get<I>(array)  (4 overloads)
 *     array_compare.hpp               - ==  !=  <  <=  >  >=

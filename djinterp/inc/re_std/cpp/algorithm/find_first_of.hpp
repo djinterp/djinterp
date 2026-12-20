@@ -81,9 +81,9 @@ find_first_of(
 {
     for (; _first1 != _last1; ++_first1)
     {
-        for (ForwardIt _it = _first2; _it != _last2; ++_it)
+        for (ForwardIt it = _first2; it != _last2; ++it)
         {
-            if (*_first1 == *_it)
+            if (*_first1 == *it)
             {
                 return _first1;
             }
@@ -116,9 +116,9 @@ find_first_of(
 {
     for (; _first1 != _last1; ++_first1)
     {
-        for (ForwardIt _it = _first2; _it != _last2; ++_it)
+        for (ForwardIt it = _first2; it != _last2; ++it)
         {
-            if (_pred(*_first1, *_it))
+            if (_pred(*_first1, *it))
             {
                 return _first1;
             }

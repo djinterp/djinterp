@@ -211,10 +211,10 @@ public:
         int
     )
     {
-        move_iterator _r = *this;
+        move_iterator r = *this;
         ++current;
 
-        return _r;
+        return r;
     }
 
     RE_STD_CONSTEXPR_CPP14
@@ -230,10 +230,10 @@ public:
         int
     )
     {
-        move_iterator _r = *this;
+        move_iterator r = *this;
         --current;
 
-        return _r;
+        return r;
     }
 
     RE_STD_CONSTEXPR

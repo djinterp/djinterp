@@ -72,29 +72,29 @@ _make_heap_sift_down_(
     Compare  _comp
 )
 {
-    Distance _parent = _start;
+    Distance parent = _start;
     while (true)
     {
-        Distance _child = static_cast<Distance>(2 * _parent + 1);
-        if (_child >= _length)
+        Distance child = static_cast<Distance>(2 * parent + 1);
+        if (child >= _length)
         {
             break;
         }
 
-        if ( ((_child + 1) < _length) &&
-             _comp(*(_first + _child), *(_first + _child + 1)) )
+        if ( ((child + 1) < _length) &&
+             _comp(*(_first + child), *(_first + child + 1)) )
         {
-            ++_child;
+            ++child;
         }
 
-        if (!_comp(*(_first + _parent), *(_first + _child)))
+        if (!_comp(*(_first + parent), *(_first + child)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _child);
-        _parent = _child;
+        iter_swap(_first + parent,
+                  _first + child);
+        parent = child;
     }
 
     return;
@@ -119,19 +119,19 @@ make_heap(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _length = _last - _first;
-    if (_length < 2)
+    difference_type length = _last - _first;
+    if (length < 2)
     {
         return;
     }
 
     // last non-leaf is at index (length / 2) - 1
-    for (_Diff _i = _length / 2 - 1; _i >= 0; --_i)
+    for (difference_type i = length / 2 - 1; i >= 0; --i)
     {
-        _make_heap_sift_down_<RandomIt, _Diff, Compare>(
-            _first, _i, _length, _comp);
+        _make_heap_sift_down_<RandomIt, difference_type, Compare>(
+            _first, i, length, _comp);
     }
 
     return;
@@ -147,10 +147,10 @@ make_heap(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     make_heap(_first,
               _last,
-              re_std::less<_Value>());
+              re_std::less<value_type>());
 
     return;
 }

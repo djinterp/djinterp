@@ -85,29 +85,29 @@ unique(
         return _last;
     }
 
-    ForwardIt _result = _first;
-    ForwardIt _it     = _first;
-    ++_it;
+    ForwardIt result = _first;
+    ForwardIt it     = _first;
+    ++it;
 
-    for (; _it != _last; ++_it)
+    for (; it != _last; ++it)
     {
-        if (!(*_result == *_it))
+        if (!(*result == *it))
         {
-            ++_result;
-            if (_result != _it)
+            ++result;
+            if (result != it)
             {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-                *_result = re_std::move(*_it);
+                *result = re_std::move(*it);
 #else
-                *_result = *_it;
+                *result = *it;
 #endif
             }
         }
     }
 
-    ++_result;
+    ++result;
 
-    return _result;
+    return result;
 }
 
 
@@ -133,29 +133,29 @@ unique(
         return _last;
     }
 
-    ForwardIt _result = _first;
-    ForwardIt _it     = _first;
-    ++_it;
+    ForwardIt result = _first;
+    ForwardIt it     = _first;
+    ++it;
 
-    for (; _it != _last; ++_it)
+    for (; it != _last; ++it)
     {
-        if (!_pred(*_result, *_it))
+        if (!_pred(*result, *it))
         {
-            ++_result;
-            if (_result != _it)
+            ++result;
+            if (result != it)
             {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-                *_result = re_std::move(*_it);
+                *result = re_std::move(*it);
 #else
-                *_result = *_it;
+                *result = *it;
 #endif
             }
         }
     }
 
-    ++_result;
+    ++result;
 
-    return _result;
+    return result;
 }
 
 }  // re_std

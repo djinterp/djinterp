@@ -85,8 +85,8 @@ minmax_element(
     ForwardIt _last
 )
 {
-    ForwardIt _min = _first;
-    ForwardIt _max = _first;
+    ForwardIt min = _first;
+    ForwardIt max = _first;
 
     if (_first == _last)
     {
@@ -97,37 +97,37 @@ minmax_element(
     ++_first;
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_min,
-                                          _max);
+        return pair<ForwardIt, ForwardIt>(min,
+                                          max);
     }
 
     // second element: equal goes to _max, keeping max at the later index
-    if (*_first < *_min)
+    if (*_first < *min)
     {
-        _min = _first;
+        min = _first;
     }
     else
     {
-        _max = _first;
+        max = _first;
     }
 
     ++_first;
 
     while (_first != _last)
     {
-        ForwardIt _lhs = _first;
+        ForwardIt lhs = _first;
         ++_first;
 
         if (_first == _last)
         {
             // odd tail element
-            if (*_lhs < *_min)
+            if (*lhs < *min)
             {
-                _min = _lhs;
+                min = lhs;
             }
-            else if (!(*_lhs < *_max))
+            else if (!(*lhs < *max))
             {
-                _max = _lhs;
+                max = lhs;
             }
 
             break;
@@ -135,36 +135,36 @@ minmax_element(
 
         // compare the pair to each other first, then one against each
         // running extreme - 3 comparisons per 2 elements.
-        if (*_first < *_lhs)
+        if (*_first < *lhs)
         {
-            if (*_first < *_min)
+            if (*_first < *min)
             {
-                _min = _first;
+                min = _first;
             }
 
-            if (!(*_lhs < *_max))
+            if (!(*lhs < *max))
             {
-                _max = _lhs;
+                max = lhs;
             }
         }
         else
         {
-            if (*_lhs < *_min)
+            if (*lhs < *min)
             {
-                _min = _lhs;
+                min = lhs;
             }
 
-            if (!(*_first < *_max))
+            if (!(*_first < *max))
             {
-                _max = _first;
+                max = _first;
             }
         }
 
         ++_first;
     }
 
-    return pair<ForwardIt, ForwardIt>(_min,
-                                      _max);
+    return pair<ForwardIt, ForwardIt>(min,
+                                      max);
 }
 
 
@@ -184,8 +184,8 @@ minmax_element(
     Compare   _comp
 )
 {
-    ForwardIt _min = _first;
-    ForwardIt _max = _first;
+    ForwardIt min = _first;
+    ForwardIt max = _first;
 
     if (_first == _last)
     {
@@ -196,70 +196,70 @@ minmax_element(
     ++_first;
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_min,
-                                          _max);
+        return pair<ForwardIt, ForwardIt>(min,
+                                          max);
     }
 
-    if (_comp(*_first, *_min))
+    if (_comp(*_first, *min))
     {
-        _min = _first;
+        min = _first;
     }
     else
     {
-        _max = _first;
+        max = _first;
     }
 
     ++_first;
 
     while (_first != _last)
     {
-        ForwardIt _lhs = _first;
+        ForwardIt lhs = _first;
         ++_first;
 
         if (_first == _last)
         {
-            if (_comp(*_lhs, *_min))
+            if (_comp(*lhs, *min))
             {
-                _min = _lhs;
+                min = lhs;
             }
-            else if (!_comp(*_lhs, *_max))
+            else if (!_comp(*lhs, *max))
             {
-                _max = _lhs;
+                max = lhs;
             }
 
             break;
         }
 
-        if (_comp(*_first, *_lhs))
+        if (_comp(*_first, *lhs))
         {
-            if (_comp(*_first, *_min))
+            if (_comp(*_first, *min))
             {
-                _min = _first;
+                min = _first;
             }
 
-            if (!_comp(*_lhs, *_max))
+            if (!_comp(*lhs, *max))
             {
-                _max = _lhs;
+                max = lhs;
             }
         }
         else
         {
-            if (_comp(*_lhs, *_min))
+            if (_comp(*lhs, *min))
             {
-                _min = _lhs;
+                min = lhs;
             }
 
-            if (!_comp(*_first, *_max))
+            if (!_comp(*_first, *max))
             {
-                _max = _first;
+                max = _first;
             }
         }
 
         ++_first;
     }
 
-    return pair<ForwardIt, ForwardIt>(_min,
-                                      _max);
+    return pair<ForwardIt, ForwardIt>(min,
+                                      max);
 }
 
 }  // re_std

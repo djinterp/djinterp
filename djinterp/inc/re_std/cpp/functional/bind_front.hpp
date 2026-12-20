@@ -68,7 +68,7 @@ namespace internal
              typename... Bound>
     class bind_front_t
     {
-        typedef make_index_sequence<sizeof...(Bound)> _Indices;
+        typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func            m_func;
         tuple<Bound...> m_bound;
@@ -108,10 +108,10 @@ namespace internal
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
             Args&&... _args
-        ) -> decltype(expand(m_func, m_bound, _Indices(),
+        ) -> decltype(expand(m_func, m_bound, indices(),
                              static_cast<Args&&>(_args)...))
         {
-            return expand(m_func, m_bound, _Indices(),
+            return expand(m_func, m_bound, indices(),
                           static_cast<Args&&>(_args)...);
         }
 
@@ -120,10 +120,10 @@ namespace internal
         auto operator()(
             Args&&... _args
         ) const
--> decltype(expand(m_func, m_bound, _Indices(),
+-> decltype(expand(m_func, m_bound, indices(),
 static_cast<Args&&>(_args)...))
         {
-            return expand(m_func, m_bound, _Indices(),
+            return expand(m_func, m_bound, indices(),
                           static_cast<Args&&>(_args)...);
         }
     };

@@ -237,9 +237,9 @@ template<typename Type,
          bool TriviallyCopyable = is_trivially_copyable<Type>::value>
 struct optional_base : optional_storage<Type>
 {
-    typedef optional_storage<Type> _Storage;
+    typedef optional_storage<Type> storage_type;
 
-    using _Storage::_Storage;
+    using storage_type::storage_type;
 
     RE_STD_CONSTEXPR
     optional_base() RE_STD_NOEXCEPT
@@ -323,9 +323,9 @@ struct optional_base : optional_storage<Type>
 template<typename Type>
 struct optional_base<Type, true> : optional_storage<Type>
 {
-    typedef optional_storage<Type> _Storage;
+    typedef optional_storage<Type> storage_type;
 
-    using _Storage::_Storage;
+    using storage_type::storage_type;
 
     RE_STD_CONSTEXPR
     optional_base() RE_STD_NOEXCEPT

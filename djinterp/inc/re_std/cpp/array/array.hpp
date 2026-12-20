@@ -9,7 +9,7 @@
 *
 *   AGGREGATE GUARANTEE:
 *   array is a structural aggregate on every supported tier. The only
-* non-static data member, _M_elems, is public to permit brace-init
+* non-static data member, m_elems, is public to permit brace-init
 * (`re_std::array<int, 3> a = {1, 2, 3};`) on C++98/03 where neither
 * CTAD nor designated init exists. There are no user-declared
 * constructors, no virtual functions, and no private/protected data
@@ -17,7 +17,7 @@
 *
 *   ZERO-SIZE INSTANTIATION:
 *   array<Type, 0> is permitted by the standard. Declaring `Type
-* _M_elems[0]` is ill-formed in standard C++, so the storage is
+* m_elems[0]` is ill-formed in standard C++, so the storage is
 * indirected through internal::array_storage<Type, Size>, which has
 * a partial specialisation for Size == 0 that holds a single
 * placeholder element. data() may return any value for the zero-size
@@ -184,7 +184,7 @@ namespace internal
     {
         struct type
         {
-            Type _M_placeholder;
+            Type m_placeholder;
         };
 
         static RE_STD_CONSTEXPR_CPP14
@@ -243,7 +243,7 @@ struct array
     // User code should access via the methods below, never directly.
 
     typedef internal::array_storage<Type, Size>           _storage;
-    typename _storage::type                                 _M_elems;
+    typename _storage::type m_elems;
 
     // =================================================================
     // ELEMENT ACCESS
@@ -266,7 +266,7 @@ struct array
             _throw_out_of_range();
         }
 
-        return _storage::ptr(_M_elems)[_pos];
+        return _storage::ptr(m_elems)[_pos];
     }
 
     // at (const)
@@ -282,7 +282,7 @@ struct array
             _throw_out_of_range();
         }
 
-        return _storage::ptr(_M_elems)[_pos];
+        return _storage::ptr(m_elems)[_pos];
     }
 
     // operator[] (mutable)
@@ -292,7 +292,7 @@ struct array
         size_type _pos
     ) RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[_pos];
+        return _storage::ptr(m_elems)[_pos];
     }
 
     // operator[] (const)
@@ -301,7 +301,7 @@ struct array
         size_type _pos
     ) const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[_pos];
+        return _storage::ptr(m_elems)[_pos];
     }
 
     // front (mutable)
@@ -310,14 +310,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     reference front() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[0];
+        return _storage::ptr(m_elems)[0];
     }
 
     // front (const)
     RE_STD_CONSTEXPR_CPP14
     const_reference front() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[0];
+        return _storage::ptr(m_elems)[0];
     }
 
     // back (mutable)
@@ -326,14 +326,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     reference back() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[Size - 1];
+        return _storage::ptr(m_elems)[Size - 1];
     }
 
     // back (const)
     RE_STD_CONSTEXPR_CPP14
     const_reference back() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems)[Size - 1];
+        return _storage::ptr(m_elems)[Size - 1];
     }
 
     // data (mutable)
@@ -342,14 +342,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     pointer data() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems);
+        return _storage::ptr(m_elems);
     }
 
     // data (const)
     RE_STD_CONSTEXPR_CPP14
     const_pointer data() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(_M_elems);
+        return _storage::ptr(m_elems);
     }
 
     // =================================================================
@@ -359,37 +359,37 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     iterator begin() RE_STD_NOEXCEPT
     {
-        return iterator(_storage::ptr(_M_elems));
+        return iterator(_storage::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator begin() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(_M_elems));
+        return const_iterator(_storage::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP17
     iterator end() RE_STD_NOEXCEPT
     {
-        return iterator(_storage::ptr(_M_elems) + Size);
+        return iterator(_storage::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator end() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(_M_elems) + Size);
+        return const_iterator(_storage::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator cbegin() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(_M_elems));
+        return const_iterator(_storage::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator cend() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(_M_elems) + Size);
+        return const_iterator(_storage::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP17
@@ -468,9 +468,9 @@ struct array
         const_reference _value
     )
     {
-        for (size_type _i = 0; _i < Size; ++_i)
+        for (size_type i = 0; i < Size; ++i)
         {
-            _storage::ptr(_M_elems)[_i] = _value;
+            _storage::ptr(m_elems)[i] = _value;
         }
 
         return;
@@ -486,11 +486,11 @@ struct array
         array& _other
     )
     {
-        for (size_type _i = 0; _i < Size; ++_i)
+        for (size_type i = 0; i < Size; ++i)
         {
-            Type _tmp                          = _storage::ptr(_M_elems)[_i];
-            _storage::ptr(_M_elems)[_i]         = _storage::ptr(_other._M_elems)[_i];
-            _storage::ptr(_other._M_elems)[_i]  = _tmp;
+            Type tmp = _storage::ptr(m_elems)[i];
+            _storage::ptr(m_elems)[i]        = _storage::ptr(_other.m_elems)[i];
+            _storage::ptr(_other.m_elems)[i] = tmp;
         }
 
         return;

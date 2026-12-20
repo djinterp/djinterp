@@ -3,7 +3,7 @@
 *
 * move elements from [_first, _last) into uninitialised storage at
 * _d_first, constructing each destination via move-construction:
-*   ::new (p) _T(re_std::move(*src))
+*   ::new (p) value_type(re_std::move(*src))
 *
 * exception safety:
 *   strong w.r.t. the destination range — any throw destroys all
@@ -64,37 +64,37 @@ uninitialized_move(
     ForwardIt _d_first
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type _T;
+    typedef typename internal::iter_value<ForwardIt>::type value_type;
 
-    ForwardIt _current = _d_first;
+    ForwardIt current = _d_first;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            for (; _first != _last; ++_first, (void)++_current)
+            for (; _first != _last; ++_first, (void)++current)
             {
-                ::new (static_cast<void*>(re_std::addressof(*_current)))
-                    _T(re_std::move(*_first));
+                ::new (static_cast<void*>(re_std::addressof(*current)))
+                    value_type(re_std::move(*_first));
             }
 
-            return _current;
+            return current;
         }
         catch (...)
         {
-            for (; _d_first != _current; ++_d_first)
+            for (; _d_first != current; ++_d_first)
             {
                 re_std::destroy_at(re_std::addressof(*_d_first));
             }
             throw;
         }
     #else
-        for (; _first != _last; ++_first, (void)++_current)
+        for (; _first != _last; ++_first, (void)++current)
         {
-            ::new (static_cast<void*>(re_std::addressof(*_current)))
-                _T(re_std::move(*_first));
+            ::new (static_cast<void*>(re_std::addressof(*current)))
+                value_type(re_std::move(*_first));
         }
 
-        return _current;
+        return current;
     #endif
 }
 

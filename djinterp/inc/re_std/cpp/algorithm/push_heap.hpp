@@ -72,18 +72,18 @@ _push_heap_sift_up_(
     Compare  _comp
 )
 {
-    Distance _hole = _start;
-    while (_hole > 0)
+    Distance hole = _start;
+    while (hole > 0)
     {
-        Distance _parent = static_cast<Distance>((_hole - 1) / 2);
-        if (!_comp(*(_first + _parent), *(_first + _hole)))
+        Distance parent = static_cast<Distance>((hole - 1) / 2);
+        if (!_comp(*(_first + parent), *(_first + hole)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _hole);
-        _hole = _parent;
+        iter_swap(_first + parent,
+                  _first + hole);
+        hole = parent;
     }
 
     return;
@@ -108,17 +108,17 @@ push_heap(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _length = _last - _first;
-    if (_length < 2)
+    difference_type length = _last - _first;
+    if (length < 2)
     {
         return;
     }
 
-    _push_heap_sift_up_<RandomIt, _Diff, Compare>(_first,
-                                                  _length - 1,
-                                                  _comp);
+    _push_heap_sift_up_<RandomIt, difference_type, Compare>(_first,
+                                                            length - 1,
+                                                            _comp);
 
     return;
 }
@@ -133,10 +133,10 @@ push_heap(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     push_heap(_first,
               _last,
-              re_std::less<_Value>());
+              re_std::less<value_type>());
 
     return;
 }

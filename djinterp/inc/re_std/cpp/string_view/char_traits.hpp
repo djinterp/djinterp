@@ -148,14 +148,14 @@ namespace internal
             std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
-            for (std::size_t _i = 0; _i < _count; ++_i)
+            for (std::size_t i = 0; i < _count; ++i)
             {
-                if (lt(_s1[_i], _s2[_i]))
+                if (lt(_s1[i], _s2[i]))
                 {
                     return -1;
                 }
 
-                if (lt(_s2[_i], _s1[_i]))
+                if (lt(_s2[i], _s1[i]))
                 {
                     return 1;
                 }
@@ -171,13 +171,13 @@ namespace internal
             const char_type* _s
         ) RE_STD_NOEXCEPT
         {
-            std::size_t _n = 0;
-            while (!eq(_s[_n], char_type()))
+            std::size_t n = 0;
+            while (!eq(_s[n], char_type()))
             {
-                ++_n;
+                ++n;
             }
 
-            return _n;
+            return n;
         }
 
         // find
@@ -190,11 +190,11 @@ namespace internal
             const char_type& _c
         ) RE_STD_NOEXCEPT
         {
-            for (std::size_t _i = 0; _i < _count; ++_i)
+            for (std::size_t i = 0; i < _count; ++i)
             {
-                if (eq(_s[_i], _c))
+                if (eq(_s[i], _c))
                 {
-                    return _s + _i;
+                    return _s + i;
                 }
             }
 
@@ -218,18 +218,18 @@ namespace internal
 
             if (_dst < _src)
             {
-                for (std::size_t _i = 0; _i < _count; ++_i)
+                for (std::size_t i = 0; i < _count; ++i)
                 {
-                    assign(_dst[_i],
-                           _src[_i]);
+                    assign(_dst[i],
+                           _src[i]);
                 }
             }
             else
             {
-                for (std::size_t _i = _count; _i != 0; --_i)
+                for (std::size_t i = _count; i != 0; --i)
                 {
-                    assign(_dst[_i - 1],
-                           _src[_i - 1]);
+                    assign(_dst[i - 1],
+                           _src[i - 1]);
                 }
             }
 
@@ -246,10 +246,10 @@ namespace internal
             std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
-            for (std::size_t _i = 0; _i < _count; ++_i)
+            for (std::size_t i = 0; i < _count; ++i)
             {
-                assign(_dst[_i],
-                       _src[_i]);
+                assign(_dst[i],
+                       _src[i]);
             }
 
             return _dst;
@@ -264,9 +264,9 @@ namespace internal
             char_type   _c
         ) RE_STD_NOEXCEPT
         {
-            for (std::size_t _i = 0; _i < _count; ++_i)
+            for (std::size_t i = 0; i < _count; ++i)
             {
-                assign(_s[_i],
+                assign(_s[i],
                        _c);
             }
 
@@ -384,14 +384,14 @@ struct char_traits<char>
         std::size_t _count
     ) RE_STD_NOEXCEPT
     {
-        for (std::size_t _i = 0; _i < _count; ++_i)
+        for (std::size_t i = 0; i < _count; ++i)
         {
-            if (lt(_s1[_i], _s2[_i]))
+            if (lt(_s1[i], _s2[i]))
             {
                 return -1;
             }
 
-            if (lt(_s2[_i], _s1[_i]))
+            if (lt(_s2[i], _s1[i]))
             {
                 return 1;
             }

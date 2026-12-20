@@ -91,29 +91,29 @@ _partial_sort_copy_sift_down_(
     Compare  _comp
 )
 {
-    Distance _parent = _start;
+    Distance parent = _start;
     while (true)
     {
-        Distance _child = static_cast<Distance>(2 * _parent + 1);
-        if (_child >= _length)
+        Distance child = static_cast<Distance>(2 * parent + 1);
+        if (child >= _length)
         {
             break;
         }
 
-        if ( ((_child + 1) < _length) &&
-             _comp(*(_first + _child), *(_first + _child + 1)) )
+        if ( ((child + 1) < _length) &&
+             _comp(*(_first + child), *(_first + child + 1)) )
         {
-            ++_child;
+            ++child;
         }
 
-        if (!_comp(*(_first + _parent), *(_first + _child)))
+        if (!_comp(*(_first + parent), *(_first + child)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _child);
-        _parent = _child;
+        iter_swap(_first + parent,
+                  _first + child);
+        parent = child;
     }
 
     return;
@@ -139,7 +139,7 @@ partial_sort_copy(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
     if (_d_first == _d_last)
     {
@@ -153,22 +153,22 @@ partial_sort_copy(
     }
 
     // 1. copy up to M elements into the output
-    RandomIt _out = _d_first;
+    RandomIt out = _d_first;
     while ( (_first != _last) &&
-            (_out   != _d_last) )
+            (out    != _d_last) )
     {
-        *_out = *_first;
-        ++_out;
+        *out = *_first;
+        ++out;
         ++_first;
     }
-    _Diff _populated = _out - _d_first;
+    difference_type populated = out - _d_first;
 
     // 2. heapify what we copied
-    for (_Diff _i = _populated / 2 - 1; _i >= 0; --_i)
+    for (difference_type i = populated / 2 - 1; i >= 0; --i)
     {
         _partial_sort_copy_sift_down_(_d_first,
-                                      _i,
-                                      _populated,
+                                      i,
+                                      populated,
                                       _comp);
     }
 
@@ -178,21 +178,23 @@ partial_sort_copy(
         if (_comp(*_first, *_d_first))
         {
             *_d_first = *_first;
-            _partial_sort_copy_sift_down_(_d_first, static_cast<_Diff>(0),
-                                          _populated, _comp);
+            _partial_sort_copy_sift_down_(_d_first,
+                                          static_cast<difference_type>(0),
+                                          populated,
+                                          _comp);
         }
     }
 
     // 4. sort_heap on the populated prefix
-    for (_Diff _i = _populated - 1; _i > 0; --_i)
+    for (difference_type i = populated - 1; i > 0; --i)
     {
         iter_swap(_d_first,
-                  _d_first + _i);
-        _partial_sort_copy_sift_down_(_d_first, static_cast<_Diff>(0),
-                                      _i, _comp);
+                  _d_first + i);
+        _partial_sort_copy_sift_down_(_d_first, static_cast<difference_type>(0),
+                                      i, _comp);
     }
 
-    return _d_first + _populated;
+    return _d_first + populated;
 }
 
 // partial_sort_copy (default operator<)
@@ -207,10 +209,10 @@ partial_sort_copy(
     RandomIt _d_last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
 
     return partial_sort_copy(_first, _last, _d_first, _d_last,
-                             re_std::less<_Value>());
+                             re_std::less<value_type>());
 }
 
 }  // re_std

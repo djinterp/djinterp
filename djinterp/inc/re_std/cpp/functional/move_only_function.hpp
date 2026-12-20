@@ -84,11 +84,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...)>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -236,11 +236,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -389,11 +389,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) &>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -541,11 +541,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const &>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -694,11 +694,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) &&>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -846,11 +846,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const &&>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1002,11 +1002,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1154,11 +1154,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1307,11 +1307,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) & noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1459,11 +1459,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const & noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1612,11 +1612,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) && noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static
@@ -1764,11 +1764,11 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const && noexcept>
 {
-    typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
+    typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
-    internal::func_buffer   m_buffer;
+    internal::func_buffer     m_buffer;
     const internal::func_ops* m_ops;
-    _Invoker                m_invoke;
+    invoker_type              m_invoke;
 
     template<typename Target>
     static

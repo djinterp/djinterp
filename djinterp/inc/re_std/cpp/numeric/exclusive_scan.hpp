@@ -64,9 +64,9 @@ exclusive_scan(
 {
     while (_first != _last)
     {
-        T _next = _init + *_first;
+        T next = _init + *_first;
         *_d_first = re_std::move(_init);
-        _init = re_std::move(_next);
+        _init = re_std::move(next);
         ++_first;
         ++_d_first;
     }
@@ -91,10 +91,10 @@ exclusive_scan(
 {
     while (_first != _last)
     {
-        T _next = _op(_init,
-                      *_first);
+        T next = _op(_init,
+                     *_first);
         *_d_first = re_std::move(_init);
-        _init = re_std::move(_next);
+        _init = re_std::move(next);
         ++_first;
         ++_d_first;
     }

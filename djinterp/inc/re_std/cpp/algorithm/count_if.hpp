@@ -74,17 +74,17 @@ count_if(
     Pred    _pred
 )
 {
-    typename iterator_traits<InputIt>::difference_type _result = 0;
+    typename iterator_traits<InputIt>::difference_type result = 0;
 
     for (; _first != _last; ++_first)
     {
         if (_pred(*_first))
         {
-            ++_result;
+            ++result;
         }
     }
 
-    return _result;
+    return result;
 }
 
 }  // re_std

@@ -66,37 +66,37 @@ uninitialized_fill_n(
     const T&  _value
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type _U;
+    typedef typename internal::iter_value<ForwardIt>::type element_type;
 
-    ForwardIt _current = _first;
+    ForwardIt current = _first;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            for (; _n > 0; ++_current, --_n)
+            for (; _n > 0; ++current, --_n)
             {
-                ::new (static_cast<void*>(re_std::addressof(*_current)))
-                    _U(_value);
+                ::new (static_cast<void*>(re_std::addressof(*current)))
+                    element_type(_value);
             }
 
-            return _current;
+            return current;
         }
         catch (...)
         {
-            for (; _first != _current; ++_first)
+            for (; _first != current; ++_first)
             {
                 re_std::destroy_at(re_std::addressof(*_first));
             }
             throw;
         }
     #else
-        for (; _n > 0; ++_current, --_n)
+        for (; _n > 0; ++current, --_n)
         {
-            ::new (static_cast<void*>(re_std::addressof(*_current)))
-                _U(_value);
+            ::new (static_cast<void*>(re_std::addressof(*current)))
+                element_type(_value);
         }
 
-        return _current;
+        return current;
     #endif
 }
 

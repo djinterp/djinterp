@@ -106,112 +106,112 @@ _stable_partition_impl_(
     }
 
     // split at the midpoint
-    Distance _half = _len / 2;
-    BidirIt  _mid  = _first;
-    for (Distance _i = 0; _i < _half; ++_i)
+    Distance half = _len / 2;
+    BidirIt  mid  = _first;
+    for (Distance i = 0; i < half; ++i)
     {
-        ++_mid;
+        ++mid;
     }
 
     // recurse on each half — but a half might be all-true or all-false
     // (no internal mixed elements); handle those without recursion
-    BidirIt _left_cut;
+    BidirIt left_cut;
     {
         // left half: [_first, _mid)
         // skip leading trues
-        BidirIt  _lf = _first;
-        Distance _i  = 0;
-        while ( (_lf != _mid) &&
-                _pred(*_lf) )
+        BidirIt  lf = _first;
+        Distance i  = 0;
+        while ( (lf != mid) &&
+                _pred(*lf) )
         {
-            ++_lf;
-            ++_i;
+            ++lf;
+            ++i;
         }
-        if (_lf == _mid)
+        if (lf == mid)
         {
             // all true
-            _left_cut = _mid;
+            left_cut = mid;
         }
         else
         {
             // skip trailing falses in left half (walk back from _mid)
-            BidirIt  _ll = _mid;
-            Distance _ll_idx = _half;
+            BidirIt  ll     = mid;
+            Distance ll_idx = half;
             while (true)
             {
-                BidirIt _prev = _ll;
-                --_prev;
-                if (_pred(*_prev))
+                BidirIt prev = ll;
+                --prev;
+                if (_pred(*prev))
                 {
                     break;
                 }
 
-                _ll = _prev;
-                --_ll_idx;
-                if (_ll == _lf)
+                ll = prev;
+                --ll_idx;
+                if (ll == lf)
                 {
                     break;
                 }
             }
-            if (_ll == _lf)
+            if (ll == lf)
             {
-                _left_cut = _lf;
+                left_cut = lf;
             }
             else
             {
-                _left_cut = _stable_partition_impl_(_lf, _ll, _pred,
-                                                    _ll_idx - _i);
+                left_cut = _stable_partition_impl_(lf, ll, _pred,
+                                                   ll_idx - i);
             }
         }
     }
 
-    BidirIt _right_cut;
+    BidirIt right_cut;
     {
         // right half: [_mid, _last), length _len - _half
-        Distance _right_len = _len - _half;
+        Distance right_len = _len - half;
 
         // skip leading trues
-        BidirIt  _rf = _mid;
-        Distance _i  = 0;
-        while ( (_rf != _last) &&
-                _pred(*_rf) )
+        BidirIt  rf = mid;
+        Distance i  = 0;
+        while ( (rf != _last) &&
+                _pred(*rf) )
         {
-            ++_rf;
-            ++_i;
+            ++rf;
+            ++i;
         }
-        if (_rf == _last)
+        if (rf == _last)
         {
-            _right_cut = _last;
+            right_cut = _last;
         }
         else
         {
             // skip trailing falses
-            BidirIt  _rl = _last;
-            Distance _rl_idx = _right_len;
+            BidirIt  rl     = _last;
+            Distance rl_idx = right_len;
             while (true)
             {
-                BidirIt _prev = _rl;
-                --_prev;
-                if (_pred(*_prev))
+                BidirIt prev = rl;
+                --prev;
+                if (_pred(*prev))
                 {
                     break;
                 }
 
-                _rl = _prev;
-                --_rl_idx;
-                if (_rl == _rf)
+                rl = prev;
+                --rl_idx;
+                if (rl == rf)
                 {
                     break;
                 }
             }
-            if (_rl == _rf)
+            if (rl == rf)
             {
-                _right_cut = _rf;
+                right_cut = rf;
             }
             else
             {
-                _right_cut = _stable_partition_impl_(_rf, _rl, _pred,
-                                                     _rl_idx - _i);
+                right_cut = _stable_partition_impl_(rf, rl, _pred,
+                                                    rl_idx - i);
             }
         }
     }
@@ -219,9 +219,9 @@ _stable_partition_impl_(
     // rotate [_left_cut, _mid, _right_cut): brings the right-half
     // trues forward, the left-half falses backward. Returns the new
     // partition point.
-    return rotate(_left_cut,
-                  _mid,
-                  _right_cut);
+    return rotate(left_cut,
+                  mid,
+                  right_cut);
 }
 
 
@@ -242,7 +242,7 @@ stable_partition(
     Pred    _pred
 )
 {
-    typedef typename iterator_traits<BidirIt>::difference_type _Diff;
+    typedef typename iterator_traits<BidirIt>::difference_type difference_type;
 
     // trim leading trues — these stay in place
     while ( (_first != _last) &&
@@ -258,14 +258,14 @@ stable_partition(
     // trim trailing falses — these also stay in place
     while (true)
     {
-        BidirIt _prev = _last;
-        --_prev;
-        if (_pred(*_prev))
+        BidirIt prev = _last;
+        --prev;
+        if (_pred(*prev))
         {
             break;
         }
 
-        _last = _prev;
+        _last = prev;
         if (_first == _last)
         {
             return _first;
@@ -273,16 +273,16 @@ stable_partition(
     }
 
     // measure the trimmed mid-segment
-    _Diff _len = 0;
-    for (BidirIt _it = _first; _it != _last; ++_it)
+    difference_type len = 0;
+    for (BidirIt it = _first; it != _last; ++it)
     {
-        ++_len;
+        ++len;
     }
 
     return _stable_partition_impl_(_first,
                                    _last,
                                    _pred,
-                                   _len);
+                                   len);
 }
 
 }  // re_std

@@ -170,12 +170,12 @@ bit_cast(
                   __is_trivially_copyable(From),
         "re_std::bit_cast: both types must be trivially copyable");
 #endif
-    To _to;
-    std::memcpy(&_to,
+    To to;
+    std::memcpy(&to,
                 &_from,
                 sizeof(To));
 
-    return _to;
+    return to;
 }
 
 #endif  // RE_STD_HAS_BUILTIN_BIT_CAST

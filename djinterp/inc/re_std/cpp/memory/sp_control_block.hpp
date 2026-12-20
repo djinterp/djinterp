@@ -22,10 +22,10 @@
 *                                  holds the U* and a deleter D.
 *   sp_cb_inplace<U>              single-allocation cb that holds U
 *                                  inline. Used by make_shared.
-*   sp_cb_alloc_inplace<U, _A>    single-allocation cb with an
+*   sp_cb_alloc_inplace<U, Alloc> single-allocation cb with an
 *                                  allocator copy. Used by
 *                                  allocate_shared. destroy() rebinds
-*                                  and deallocates self via _A.
+*                                  and deallocates self via Alloc.
 *
 * NOT implemented in this phase (will ship in 4b):
 *   sp_cb_pointer_alloc            for shared_ptr(p, d, alloc) ctors.
@@ -160,16 +160,16 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        sp_count_t _expected = __atomic_load_n(_p,
-                                               __ATOMIC_RELAXED);
+        sp_count_t expected = __atomic_load_n(_p,
+                                              __ATOMIC_RELAXED);
         for (;;)
         {
-            if (_expected == 0)
+            if (expected == 0)
             {
                 return false;
             }
 
-            if (__atomic_compare_exchange_n(_p, &_expected, _expected + 1,
+            if (__atomic_compare_exchange_n(_p, &expected, expected + 1,
                                             true /* weak */,
                                             __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
             {
@@ -197,10 +197,10 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        sp_count_t _old = *_p;
+        sp_count_t old = *_p;
         ++*_p;
 
-        return _old;
+        return old;
     }
 
     inline
@@ -209,10 +209,10 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        sp_count_t _old = *_p;
+        sp_count_t old = *_p;
         --*_p;
 
-        return _old;
+        return old;
     }
 
     inline
@@ -503,9 +503,9 @@ public:
         typedef typename allocator_traits<Alloc>
             ::template rebind_alloc<sp_cb_alloc_inplace> alloc_cb_t;
 
-        alloc_cb_t _a(m_alloc);
+        alloc_cb_t a(m_alloc);
         this->~sp_cb_alloc_inplace();
-        allocator_traits<alloc_cb_t>::deallocate(_a,
+        allocator_traits<alloc_cb_t>::deallocate(a,
                                                  this,
                                                  1);
 
@@ -558,9 +558,9 @@ public:
         typedef typename allocator_traits<Alloc>
             ::template rebind_alloc<sp_cb_pointer_alloc> alloc_cb_t;
 
-        alloc_cb_t _a(m_alloc);
+        alloc_cb_t a(m_alloc);
         this->~sp_cb_pointer_alloc();
-        allocator_traits<alloc_cb_t>::deallocate(_a,
+        allocator_traits<alloc_cb_t>::deallocate(a,
                                                  this,
                                                  1);
 
@@ -608,10 +608,10 @@ public:
     static
     std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
-        const std::size_t _s = sizeof(sp_cb_inplace_array);
-        const std::size_t _a = alignof(U);
+        const std::size_t s = sizeof(sp_cb_inplace_array);
+        const std::size_t a = alignof(U);
 
-        return (_s + _a - 1) / _a * _a;
+        return (s + a - 1) / a * a;
     }
 
     static
@@ -639,10 +639,10 @@ public:
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // destroy in reverse order, mirroring delete[].
-        U* const _arr = data();
-        for (std::size_t _i = m_count; _i > 0; --_i)
+        U* const arr = data();
+        for (std::size_t i = m_count; i > 0; --i)
         {
-            _arr[_i - 1].~U();
+            arr[i - 1].~U();
         }
 
         return;
@@ -676,10 +676,10 @@ public:
     static
     std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
-        const std::size_t _s = sizeof(sp_cb_alloc_inplace_array);
-        const std::size_t _a = alignof(U);
+        const std::size_t s = sizeof(sp_cb_alloc_inplace_array);
+        const std::size_t a = alignof(U);
 
-        return (_s + _a - 1) / _a * _a;
+        return (s + a - 1) / a * a;
     }
 
     static
@@ -707,10 +707,10 @@ public:
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        U* const _arr = data();
-        for (std::size_t _i = m_count; _i > 0; --_i)
+        U* const arr = data();
+        for (std::size_t i = m_count; i > 0; --i)
         {
-            _arr[_i - 1].~U();
+            arr[i - 1].~U();
         }
 
         return;
@@ -723,13 +723,13 @@ public:
         typedef typename allocator_traits<Alloc>
             ::template rebind_alloc<unsigned char> byte_alloc_t;
 
-        const std::size_t _bytes = total_bytes(m_count);
-        byte_alloc_t _ba(m_alloc);
-        unsigned char* _self_bytes = reinterpret_cast<unsigned char*>(this);
+        const std::size_t bytes = total_bytes(m_count);
+        byte_alloc_t ba(m_alloc);
+        unsigned char* self_bytes = reinterpret_cast<unsigned char*>(this);
         this->~sp_cb_alloc_inplace_array();
-        allocator_traits<byte_alloc_t>::deallocate(_ba,
-                                                   _self_bytes,
-                                                   _bytes);
+        allocator_traits<byte_alloc_t>::deallocate(ba,
+                                                   self_bytes,
+                                                   bytes);
 
         return;
     }

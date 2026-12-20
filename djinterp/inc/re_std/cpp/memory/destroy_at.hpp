@@ -85,9 +85,9 @@ destroy_at(
         T* _p
     )
     {
-        for (auto& _elem : *_p)
+        for (auto& elem : *_p)
         {
-            re_std::destroy_at(re_std::addressof(_elem));
+            re_std::destroy_at(re_std::addressof(elem));
         }
     }
 

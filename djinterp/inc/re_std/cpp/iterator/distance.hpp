@@ -73,13 +73,13 @@ namespace internal
         input_iterator_tag
     )
     {
-        typename iterator_traits<It>::difference_type _n = 0;
+        typename iterator_traits<It>::difference_type n = 0;
         for (; _first != _last; ++_first)
         {
-            ++_n;
+            ++n;
         }
 
-        return _n;
+        return n;
     }
 
 }  // internal

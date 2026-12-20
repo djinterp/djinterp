@@ -70,10 +70,10 @@ namespace re_std
         Other&& _new_value
     )
     {
-        Type _old = re_std::move(_obj);
+        Type old = re_std::move(_obj);
         _obj = re_std::forward<Other>(_new_value);
 
-        return _old;
+        return old;
     }
 
 #else  // C++11
@@ -87,10 +87,10 @@ namespace re_std
         Other&& _new_value
     )
     {
-        Type _old = re_std::move(_obj);
+        Type old = re_std::move(_obj);
         _obj = re_std::forward<Other>(_new_value);
 
-        return _old;
+        return old;
     }
 
 #endif

@@ -98,19 +98,19 @@ unique_copy(
 
     // remember the most recently written value to compare incoming
     // elements against; written-out type is the input value_type
-    typedef typename iterator_traits<InputIt>::value_type _Value;
+    typedef typename iterator_traits<InputIt>::value_type value_type;
 
-    _Value _prev = *_first;
-    *_d_first    = _prev;
+    value_type prev = *_first;
+    *_d_first       = prev;
     ++_d_first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
-        if (!(_prev == *_first))
+        if (!(prev == *_first))
         {
-            _prev     = *_first;
-            *_d_first = _prev;
+            prev      = *_first;
+            *_d_first = prev;
             ++_d_first;
         }
     }
@@ -143,19 +143,19 @@ unique_copy(
         return _d_first;
     }
 
-    typedef typename iterator_traits<InputIt>::value_type _Value;
+    typedef typename iterator_traits<InputIt>::value_type value_type;
 
-    _Value _prev = *_first;
-    *_d_first    = _prev;
+    value_type prev = *_first;
+    *_d_first       = prev;
     ++_d_first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
-        if (!_pred(_prev, *_first))
+        if (!_pred(prev, *_first))
         {
-            _prev     = *_first;
-            *_d_first = _prev;
+            prev      = *_first;
+            *_d_first = prev;
             ++_d_first;
         }
     }

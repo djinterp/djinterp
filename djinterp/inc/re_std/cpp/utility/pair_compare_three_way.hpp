@@ -98,14 +98,14 @@ operator<=>(
     typedef common_comparison_category_t<
                 decltype(re_std::declval<const T1&>() <=> re_std::declval<const U1&>()),
                 decltype(re_std::declval<const T2&>() <=> re_std::declval<const U2&>())
-            > _R;
-    _R _r = static_cast<_R>(_lhs.first <=> _rhs.first);
-    if (_r != 0)
+            > result_type;
+    result_type r = static_cast<result_type>(_lhs.first <=> _rhs.first);
+    if (r != 0)
     {
-        return _r;
+        return r;
     }
 
-    return static_cast<_R>(_lhs.second <=> _rhs.second);
+    return static_cast<result_type>(_lhs.second <=> _rhs.second);
 }
 
 }  // re_std

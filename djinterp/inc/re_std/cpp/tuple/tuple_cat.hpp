@@ -91,8 +91,8 @@ namespace internal
 {
 
     // build_indexed_tuple
-    //   function: given a tuple-like _T and an index pack, materialise
-    // a new tuple whose elements are get<I>(forwarded _T)... .
+    //   function: given a tuple-like Tup and an index pack, materialise
+    // a new tuple whose elements are get<I>(forwarded Tup)... .
     template<typename Tup,
              std::size_t... Is>
     RE_STD_CONSTEXPR

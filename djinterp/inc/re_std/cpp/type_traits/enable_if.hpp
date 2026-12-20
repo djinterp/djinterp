@@ -8,14 +8,14 @@
 *
 *   USAGE:
 *   In C++11+, typically used as a default template argument:
-*     template<typename _T,
-*              typename enable_if<is_integral<_T>::value, int>::type = 0>
-*     void foo(_T _v);
+*     template<typename T,
+*              typename enable_if<is_integral<T>::value, int>::type = 0>
+*     void foo(T _v);
 *
 *   In C++98/03, used as a return type or extra parameter:
-*     template<typename _T>
-*     typename enable_if<is_integral<_T>::value, void>::type
-*     foo(_T _v);
+*     template<typename T>
+*     typename enable_if<is_integral<T>::value, void>::type
+*     foo(T _v);
 *
 * HOW TO USE
 * ----------

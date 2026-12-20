@@ -99,14 +99,14 @@ _sort_log2_floor_(
     Distance _n
 )
 {
-    Distance _r = 0;
+    Distance r = 0;
     while (_n >= 2)
     {
-        ++_r;
+        ++r;
         _n /= 2;
     }
 
-    return _r;
+    return r;
 }
 
 // _sort_insertion_
@@ -122,44 +122,44 @@ _sort_insertion_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
 
     if (_first == _last)
     {
         return;
     }
 
-    RandomIt _i = _first;
-    ++_i;
-    for (; _i != _last; ++_i)
+    RandomIt i = _first;
+    ++i;
+    for (; i != _last; ++i)
     {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        _Value _value = re_std::move(*_i);
+        value_type value = re_std::move(*i);
 #else
-        _Value _value = *_i;
+        value_type value = *i;
 #endif
 
-        RandomIt _j = _i;
-        while (_j != _first)
+        RandomIt j = i;
+        while (j != _first)
         {
-            RandomIt _prev = _j;
-            --_prev;
-            if (!_comp(_value, *_prev))
+            RandomIt prev = j;
+            --prev;
+            if (!_comp(value, *prev))
             {
                 break;
             }
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-            *_j = re_std::move(*_prev);
+            *j = re_std::move(*prev);
 #else
-            *_j = *_prev;
+            *j = *prev;
 #endif
-            _j = _prev;
+            j = prev;
         }
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        *_j = re_std::move(_value);
+        *j = re_std::move(value);
 #else
-        *_j = _value;
+        *j = value;
 #endif
 
     }
@@ -182,30 +182,30 @@ _sort_sift_down_(
     Compare  _comp
 )
 {
-    Distance _parent = _start;
+    Distance parent = _start;
     while (true)
     {
-        Distance _child = static_cast<Distance>(2 * _parent + 1);
-        if (_child >= _length)
+        Distance child = static_cast<Distance>(2 * parent + 1);
+        if (child >= _length)
         {
             break;
         }
 
         // pick the larger child
-        if ( ((_child + 1) < _length) &&
-             _comp(*(_first + _child), *(_first + _child + 1)) )
+        if ( ((child + 1) < _length) &&
+             _comp(*(_first + child), *(_first + child + 1)) )
         {
-            ++_child;
+            ++child;
         }
 
-        if (!_comp(*(_first + _parent), *(_first + _child)))
+        if (!_comp(*(_first + parent), *(_first + child)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _child);
-        _parent = _child;
+        iter_swap(_first + parent,
+                  _first + child);
+        parent = child;
     }
 
     return;
@@ -223,31 +223,31 @@ _sort_heap_sort_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _length = _last - _first;
-    if (_length < 2)
+    difference_type length = _last - _first;
+    if (length < 2)
     {
         return;
     }
 
     // build the max-heap bottom-up
-    for (_Diff _i = _length / 2 - 1; _i >= 0; --_i)
+    for (difference_type i = length / 2 - 1; i >= 0; --i)
     {
         _sort_sift_down_(_first,
-                         _i,
-                         _length,
+                         i,
+                         length,
                          _comp);
     }
 
     // sort: repeatedly move max to the end and shrink the heap
-    for (_Diff _i = _length - 1; _i > 0; --_i)
+    for (difference_type i = length - 1; i > 0; --i)
     {
         iter_swap(_first,
-                  _first + _i);
+                  _first + i);
         _sort_sift_down_(_first,
-                         static_cast<_Diff>(0),
-                         _i,
+                         static_cast<difference_type>(0),
+                         i,
                          _comp);
     }
 
@@ -304,41 +304,41 @@ _sort_partition_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff     _len = _last - _first;
-    RandomIt _mid = _first + (_len / 2);
-    RandomIt _hi  = _last - 1;
+    difference_type len = _last - _first;
+    RandomIt        mid = _first + (len / 2);
+    RandomIt        hi  = _last - 1;
 
     // sort {first, mid, hi} so that the median lives at *_mid
     _sort_median_of_3_(_first,
-                       _mid,
-                       _hi,
+                       mid,
+                       hi,
                        _comp);
 
     // move the pivot to *_hi so Lomuto can use it as a fixed reference
-    iter_swap(_mid,
-              _hi);
+    iter_swap(mid,
+              hi);
 
     // Lomuto: i tracks the boundary "[_first, i) contains all less-than-pivot
     // elements seen so far". For each j in [_first, _hi), if *_j < pivot,
     // place it at *_i and advance i.
-    RandomIt _i = _first;
-    for (RandomIt _j = _first; _j != _hi; ++_j)
+    RandomIt i = _first;
+    for (RandomIt j = _first; j != hi; ++j)
     {
-        if (_comp(*_j, *_hi))
+        if (_comp(*j, *hi))
         {
-            iter_swap(_i,
-                      _j);
-            ++_i;
+            iter_swap(i,
+                      j);
+            ++i;
         }
     }
 
     // place pivot at *_i (its final sorted position)
-    iter_swap(_i,
-              _hi);
+    iter_swap(i,
+              hi);
 
-    return _i;
+    return i;
 }
 
 // _sort_introsort_loop_
@@ -358,9 +358,9 @@ _sort_introsort_loop_(
 {
     // small-range threshold below which insertion sort wins on
     // constant factor. 16 matches libstdc++/libc++.
-    enum { _SORT_SMALL_THRESHOLD_ = 16 };
+    enum { SORT_SMALL_THRESHOLD = 16 };
 
-    while ((_last - _first) > _SORT_SMALL_THRESHOLD_)
+    while ((_last - _first) > SORT_SMALL_THRESHOLD)
     {
         if (_depth_limit == 0)
         {
@@ -374,26 +374,26 @@ _sort_introsort_loop_(
 
         --_depth_limit;
 
-        RandomIt _cut = _sort_partition_(_first,
-                                         _last,
-                                         _comp);
+        RandomIt cut = _sort_partition_(_first,
+                                        _last,
+                                        _comp);
 
         // recurse on the smaller half, iterate on the larger half
-        if ((_cut - _first) < (_last - _cut))
+        if ((cut - _first) < (_last - cut))
         {
             _sort_introsort_loop_(_first,
-                                  _cut,
+                                  cut,
                                   _depth_limit,
                                   _comp);
-            _first = _cut + 1;  // skip the pivot (already final)
+            _first = cut + 1;  // skip the pivot (already final)
         }
         else
         {
-            _sort_introsort_loop_(_cut + 1,
+            _sort_introsort_loop_(cut + 1,
                                   _last,
                                   _depth_limit,
                                   _comp);
-            _last = _cut;
+            _last = cut;
         }
     }
 
@@ -427,20 +427,21 @@ sort(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _len = _last - _first;
-    if (_len < 2)
+    difference_type len = _last - _first;
+    if (len < 2)
     {
         return;
     }
 
     // depth limit = 2 * floor(log2(N)); per Musser's recommendation
-    _Diff _depth_limit = static_cast<_Diff>(2) * _sort_log2_floor_(_len);
+    difference_type depth_limit = static_cast<difference_type>(2) *
+                                  _sort_log2_floor_(len);
 
     _sort_introsort_loop_(_first,
                           _last,
-                          _depth_limit,
+                          depth_limit,
                           _comp);
 
     return;
@@ -456,10 +457,10 @@ sort(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     sort(_first,
          _last,
-         re_std::less<_Value>());
+         re_std::less<value_type>());
 
     return;
 }

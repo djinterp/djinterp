@@ -112,16 +112,16 @@ namespace internal
     struct bind_kind
     {
         typedef typename remove_cv<
-            typename remove_reference<Bound>::type>::type _Bare;
+            typename remove_reference<Bound>::type>::type bare_type;
 
         typedef typename conditional<
-            (is_placeholder<_Bare>::value > 0),
+            (is_placeholder<bare_type>::value > 0),
             bind_arg_placeholder,
             typename conditional<
-                is_bind_expression<_Bare>::value,
+                is_bind_expression<bare_type>::value,
                 bind_arg_nested,
                 typename conditional<
-                    is_reference_wrapper<_Bare>::value,
+                    is_reference_wrapper<bare_type>::value,
                     bind_arg_refwrap,
                     bind_arg_plain>::type>::type>::type type;
     };

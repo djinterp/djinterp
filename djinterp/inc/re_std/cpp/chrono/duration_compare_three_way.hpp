@@ -87,10 +87,11 @@ namespace chrono
           common_type< duration<Rep1, Period1>,
                        duration<Rep2, Period2> >::type::zero().count() )
     {
-        typedef typename common_type< duration<Rep1, Period1>,
-                                      duration<Rep2, Period2> >::type _CD;
+        typedef typename common_type<
+            duration<Rep1, Period1>,
+            duration<Rep2, Period2> >::type common_duration;
 
-        return _CD(_lhs).count() <=> _CD(_rhs).count();
+        return common_duration(_lhs).count() <=> common_duration(_rhs).count();
     }
 
 }  // namespace chrono

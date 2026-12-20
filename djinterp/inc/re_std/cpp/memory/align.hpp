@@ -66,18 +66,18 @@ align(
 {
     // compute the offset needed to bring _ptr up to alignment.
     // Mask works because _alignment is required to be a power of two.
-    const uintptr_t _addr = reinterpret_cast<uintptr_t>(_ptr);
-    const uintptr_t _aligned_addr =
-        (_addr + _alignment - 1) & ~(static_cast<uintptr_t>(_alignment) - 1);
-    const std::size_t _padding = static_cast<std::size_t>(_aligned_addr - _addr);
+    const uintptr_t addr = reinterpret_cast<uintptr_t>(_ptr);
+    const uintptr_t aligned_addr =
+        (addr + _alignment - 1) & ~(static_cast<uintptr_t>(_alignment) - 1);
+    const std::size_t padding = static_cast<std::size_t>(aligned_addr - addr);
 
-    if (_padding + _size > _space)
+    if (padding + _size > _space)
     {
         return 0;  // not enough space
     }
 
-    _ptr   = reinterpret_cast<void*>(_aligned_addr);
-    _space -= _padding;
+    _ptr   = reinterpret_cast<void*>(aligned_addr);
+    _space -= padding;
 
     return _ptr;
 }

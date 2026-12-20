@@ -71,39 +71,39 @@ uninitialized_copy_n(
     ForwardIt _d_first
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type _T;
+    typedef typename internal::iter_value<ForwardIt>::type value_type;
 
-    ForwardIt _current = _d_first;
+    ForwardIt current = _d_first;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            for (; _n > 0; ++_first, (void)++_current, --_n)
+            for (; _n > 0; ++_first, (void)++current, --_n)
             {
-                ::new (static_cast<void*>(re_std::addressof(*_current)))
-                    _T(*_first);
+                ::new (static_cast<void*>(re_std::addressof(*current)))
+                    value_type(*_first);
             }
 
             return pair<InputIt, ForwardIt>(_first,
-                                            _current);
+                                            current);
         }
         catch (...)
         {
-            for (; _d_first != _current; ++_d_first)
+            for (; _d_first != current; ++_d_first)
             {
                 re_std::destroy_at(re_std::addressof(*_d_first));
             }
             throw;
         }
     #else
-        for (; _n > 0; ++_first, (void)++_current, --_n)
+        for (; _n > 0; ++_first, (void)++current, --_n)
         {
-            ::new (static_cast<void*>(re_std::addressof(*_current)))
-                _T(*_first);
+            ::new (static_cast<void*>(re_std::addressof(*current)))
+                value_type(*_first);
         }
 
         return pair<InputIt, ForwardIt>(_first,
-                                        _current);
+                                        current);
     #endif
 }
 

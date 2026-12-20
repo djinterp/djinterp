@@ -55,10 +55,10 @@ static_pointer_cast(
     const shared_ptr<U>& _r
 ) RE_STD_NOEXCEPT
 {
-    typedef typename shared_ptr<T>::element_type _E;
+    typedef typename shared_ptr<T>::element_type element_type;
 
     return shared_ptr<T>(_r,
-                         static_cast<_E*>(_r.get()));
+                         static_cast<element_type*>(_r.get()));
 }
 
 // rvalue overload — std added in C++20; re_std offers it whenever
@@ -73,11 +73,11 @@ static_pointer_cast(
         shared_ptr<U>&& _r
     ) RE_STD_NOEXCEPT
     {
-        typedef typename shared_ptr<T>::element_type _E;
-        _E* _p = static_cast<_E*>(_r.get());
+        typedef typename shared_ptr<T>::element_type element_type;
+        element_type* p = static_cast<element_type*>(_r.get());
 
         return shared_ptr<T>(re_std::move(_r),
-                             _p);
+                             p);
     }
 
 #endif

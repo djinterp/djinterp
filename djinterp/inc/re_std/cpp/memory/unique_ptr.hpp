@@ -353,21 +353,21 @@ public:
 
     pointer release() RE_STD_NOEXCEPT
     {
-        pointer _old = m_ptr;
+        pointer old = m_ptr;
         m_ptr = pointer();
 
-        return _old;
+        return old;
     }
 
     void reset(
         pointer _p = pointer()
     ) RE_STD_NOEXCEPT
     {
-        pointer _old = m_ptr;
+        pointer old = m_ptr;
         m_ptr = _p;
-        if (_old != pointer())
+        if (old != pointer())
         {
-            m_del(_old);
+            m_del(old);
         }
 
         return;
@@ -380,14 +380,14 @@ public:
         // manual two-step swap for the pointer; for the deleter we use
         // re_std::swap when it lands. For now this is correct for any
         // movable deleter.
-        pointer _tmp_p = m_ptr;
+        pointer tmp_p = m_ptr;
         m_ptr = _other.m_ptr;
-        _other.m_ptr = _tmp_p;
+        _other.m_ptr = tmp_p;
 
         // deleter swap via move-construct + move-assign.
-        deleter_type _tmp_d = re_std::move(m_del);
+        deleter_type tmp_d = re_std::move(m_del);
         m_del = re_std::move(_other.m_del);
-        _other.m_del = re_std::move(_tmp_d);
+        _other.m_del = re_std::move(tmp_d);
 
         return;
     }
@@ -582,10 +582,10 @@ public:
 
     pointer release() RE_STD_NOEXCEPT
     {
-        pointer _old = m_ptr;
+        pointer old = m_ptr;
         m_ptr = pointer();
 
-        return _old;
+        return old;
     }
 
     // reset(nullptr) and reset() — explicit nullptr overload.
@@ -593,11 +593,11 @@ public:
         std::nullptr_t = RE_STD_NULLPTR
     ) RE_STD_NOEXCEPT
     {
-        pointer _old = m_ptr;
+        pointer old = m_ptr;
         m_ptr = pointer();
-        if (_old != pointer())
+        if (old != pointer())
         {
-            m_del(_old);
+            m_del(old);
         }
 
         return;
@@ -617,11 +617,11 @@ public:
         U _p
     ) RE_STD_NOEXCEPT
     {
-        pointer _old = m_ptr;
+        pointer old = m_ptr;
         m_ptr = _p;
-        if (_old != pointer())
+        if (old != pointer())
         {
-            m_del(_old);
+            m_del(old);
         }
     }
 
@@ -629,13 +629,13 @@ public:
         unique_ptr& _other
     ) RE_STD_NOEXCEPT
     {
-        pointer _tmp_p = m_ptr;
+        pointer tmp_p = m_ptr;
         m_ptr = _other.m_ptr;
-        _other.m_ptr = _tmp_p;
+        _other.m_ptr = tmp_p;
 
-        deleter_type _tmp_d = re_std::move(m_del);
+        deleter_type tmp_d = re_std::move(m_del);
         m_del = re_std::move(_other.m_del);
-        _other.m_del = re_std::move(_tmp_d);
+        _other.m_del = re_std::move(tmp_d);
 
         return;
     }

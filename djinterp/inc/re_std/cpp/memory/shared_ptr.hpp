@@ -142,14 +142,14 @@ public:
         internal::sp_control_block_base* _cb
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr _r;
-        _r.m_ptr  = _p;
-        _r.m_ctrl = _cb;
+        shared_ptr r;
+        r.m_ptr  = _p;
+        r.m_ctrl = _cb;
         sp_esft_link(_cb,
                      _p,
                      _p);
 
-        return _r;
+        return r;
     }
 
     // public-but-underscored deleter accessor used by re_std::get_deleter.
@@ -260,31 +260,31 @@ public:
             ::template rebind_alloc<cb_t>                      alloc_cb_t;
         typedef allocator_traits<alloc_cb_t>                   cb_traits;
 
-        alloc_cb_t _a_cb(_a);
-        cb_t* _cb = cb_traits::allocate(_a_cb,
-                                        1);
+        alloc_cb_t a_cb(_a);
+        cb_t* cb = cb_traits::allocate(a_cb,
+                                       1);
 
         #if RE_STD_HAS_EXCEPTIONS
             try
             {
-                cb_traits::construct(_a_cb, _cb,
+                cb_traits::construct(a_cb, cb,
                                      _p, re_std::move(_d), _a);
             }
             catch (...)
             {
                 _d(_p);
-                cb_traits::deallocate(_a_cb,
-                                      _cb,
+                cb_traits::deallocate(a_cb,
+                                      cb,
                                       1);
                 throw;
             }
         #else
-            cb_traits::construct(_a_cb, _cb,
+            cb_traits::construct(a_cb, cb,
                                  _p, re_std::move(_d), _a);
         #endif
 
         m_ptr  = _p;
-        m_ctrl = _cb;
+        m_ctrl = cb;
         sp_esft_link(m_ctrl,
                      _p,
                      _p);
@@ -306,32 +306,32 @@ public:
             ::template rebind_alloc<cb_t>                            alloc_cb_t;
         typedef allocator_traits<alloc_cb_t>                         cb_traits;
 
-        alloc_cb_t _a_cb(_a);
-        cb_t* _cb = cb_traits::allocate(_a_cb,
-                                        1);
+        alloc_cb_t a_cb(_a);
+        cb_t* cb = cb_traits::allocate(a_cb,
+                                       1);
 
         #if RE_STD_HAS_EXCEPTIONS
             try
             {
-                cb_traits::construct(_a_cb, _cb,
+                cb_traits::construct(a_cb, cb,
                                      static_cast<element_type*>(0),
                                      re_std::move(_d), _a);
             }
             catch (...)
             {
                 _d(static_cast<element_type*>(0));
-                cb_traits::deallocate(_a_cb,
-                                      _cb,
+                cb_traits::deallocate(a_cb,
+                                      cb,
                                       1);
                 throw;
             }
         #else
-            cb_traits::construct(_a_cb, _cb,
+            cb_traits::construct(a_cb, cb,
                                  static_cast<element_type*>(0),
                                  re_std::move(_d), _a);
         #endif
 
-        m_ctrl = _cb;
+        m_ctrl = cb;
     }
 
     // aliasing constructor.
@@ -560,13 +560,13 @@ public:
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr;
+        element_type* const tp = m_ptr;
         m_ptr = _r.m_ptr;
-        _r.m_ptr = _tp;
+        _r.m_ptr = tp;
 
-        internal::sp_control_block_base* const _tc = m_ctrl;
+        internal::sp_control_block_base* const tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = _tc;
+        _r.m_ctrl = tc;
 
         return;
     }
@@ -783,13 +783,13 @@ public:
         internal::sp_control_block_base* _cb
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr _r;
-        _r.m_ptr  = _p;
-        _r.m_ctrl = _cb;
+        shared_ptr r;
+        r.m_ptr  = _p;
+        r.m_ctrl = _cb;
 
         // no esft for arrays — shared_from_this is not meaningful for
         // array element types.
-        return _r;
+        return r;
     }
 
     // ---- ctors ----
@@ -957,13 +957,13 @@ public:
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr;
+        element_type* const tp = m_ptr;
         m_ptr = _r.m_ptr;
-        _r.m_ptr = _tp;
+        _r.m_ptr = tp;
 
-        internal::sp_control_block_base* const _tc = m_ctrl;
+        internal::sp_control_block_base* const tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = _tc;
+        _r.m_ctrl = tc;
 
         return;
     }
@@ -1040,11 +1040,11 @@ public:
         internal::sp_control_block_base* _cb
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr _r;
-        _r.m_ptr  = _p;
-        _r.m_ctrl = _cb;
+        shared_ptr r;
+        r.m_ptr  = _p;
+        r.m_ctrl = _cb;
 
-        return _r;
+        return r;
     }
 
     RE_STD_CONSTEXPR
@@ -1120,9 +1120,9 @@ public:
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
-        internal::sp_control_block_base* const _tc = m_ctrl;
-        m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
+        element_type* const tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = tp;
+        internal::sp_control_block_base* const tc = m_ctrl;
+        m_ctrl = _r.m_ctrl; _r.m_ctrl = tc;
 
         return;
     }

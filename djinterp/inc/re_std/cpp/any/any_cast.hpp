@@ -60,9 +60,7 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_HAS_LONG_LONG
 
-
 // re_std
-                                      // _EXCEPTION
 #include "./any.hpp"                             // any, internal::is_sbo_type
 #include "./bad_any_cast.hpp"                    // bad_any_cast
 #include "../type_traits/false_type.hpp"         // false_type
@@ -71,6 +69,7 @@ TABLE OF CONTENTS
 #include "../type_traits/remove_cv.hpp"          // remove_cv
 #include "../type_traits/remove_reference.hpp"   // remove_reference
 #include "../type_traits/true_type.hpp"          // true_type
+
 
 namespace re_std
 {

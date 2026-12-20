@@ -22,15 +22,15 @@
 *   USAGE EXAMPLE:
 *   To teach common_reference that two custom smart pointers MyPtr<X> and
 * MyPtr<Y> have a common reference type related to common_reference<X, Y>:
-*     template<typename _X,
-*              typename _Y,
+*     template<typename X,
+*              typename Y,
 *              template<typename> class TQual,
 *              template<typename> class UQual>
-*     struct re_std::basic_common_reference< MyPtr<_X>, MyPtr<_Y>,
+*     struct re_std::basic_common_reference< MyPtr<X>, MyPtr<Y>,
 *                                           TQual, UQual >
 *     {
 *         typedef MyPtr<typename re_std::common_reference<
-*                          TQual<_X>, UQual<_Y> >::type> type;
+*                          TQual<X>, UQual<Y> >::type> type;
 *     };
 *
 *   Specializations are queried by common_reference only when the first

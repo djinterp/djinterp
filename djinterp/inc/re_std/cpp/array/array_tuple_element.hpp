@@ -14,8 +14,8 @@
 *   CV-QUALIFIED ARRAYS:
 *   The primary tuple_element template ships cv-qualified passthrough
 * specialisations per LWG 2762 (already in re_std::utility), so
-* tuple_element<_I, array<Type, Size> const>::type is
-*   tuple_element<_I, array<Type, Size>>::type const  ==  Type const,
+* tuple_element<I, array<Type, Size> const>::type is
+*   tuple_element<I, array<Type, Size>>::type const  ==  Type const,
 * picked up automatically.
 *
 * HOW TO USE

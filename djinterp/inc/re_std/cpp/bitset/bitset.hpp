@@ -152,11 +152,11 @@ private:
     RE_STD_CONSTEXPR_CPP14
     void trim_()
     {
-        const std::size_t _used = N % s_word_bits;
-        if (_used != 0)
+        const std::size_t used = N % s_word_bits;
+        if (used != 0)
         {
             m_w[s_words - 1] &=
-                static_cast<_word_t>( (static_cast<_word_t>(1) << _used)
+                static_cast<_word_t>( (static_cast<_word_t>(1) << used)
                                       - static_cast<_word_t>(1) );
         }
 
@@ -288,23 +288,23 @@ public:
     )
         : m_w()
     {
-        std::size_t _len = 0;
-        while (_s[_len] != '\0')
+        std::size_t len = 0;
+        while (_s[len] != '\0')
         {
-            ++_len;
+            ++len;
         }
-        for (std::size_t _i = 0; _i < _len; ++_i)
+        for (std::size_t i = 0; i < len; ++i)
         {
-            const char _c = _s[_len - 1 - _i];
-            if (_c != '0' && _c != '1')
+            const char c = _s[len - 1 - i];
+            if (c != '0' && c != '1')
             {
                 RE_STD_INTERNAL_BITSET_THROW(invalid_argument,
                                         "re_std::bitset: character is not '0' or '1'");
             }
 
-            if (_i < N && _c == '1')
+            if (i < N && c == '1')
             {
-                set(_i,
+                set(i,
                     true);
             }
         }
@@ -355,21 +355,21 @@ public:
     RE_STD_CONSTEXPR_CPP14
     std::size_t count() const
     {
-        std::size_t _n = 0;
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        std::size_t n = 0;
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            _n += static_cast<std::size_t>(popcount_(m_w[_i]));
+            n += static_cast<std::size_t>(popcount_(m_w[i]));
         }
 
-        return _n;
+        return n;
     }
 
     RE_STD_CONSTEXPR_CPP14
     bool any() const
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            if (m_w[_i] != 0)
+            if (m_w[i] != 0)
             {
                 return true;
             }
@@ -397,9 +397,9 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& set()
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] = ~static_cast<_word_t>(0);
+            m_w[i] = ~static_cast<_word_t>(0);
         }
         trim_();
 
@@ -418,15 +418,15 @@ public:
                                     "re_std::bitset::set: position out of range");
         }
 
-        const _word_t _bit =
+        const _word_t bit =
             static_cast<_word_t>(static_cast<_word_t>(1) << (_pos % s_word_bits));
         if (_v)
         {
-            m_w[_pos / s_word_bits] |= _bit;
+            m_w[_pos / s_word_bits] |= bit;
         }
         else
         {
-            m_w[_pos / s_word_bits] &= static_cast<_word_t>(~_bit);
+            m_w[_pos / s_word_bits] &= static_cast<_word_t>(~bit);
         }
 
         return *this;
@@ -435,9 +435,9 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& reset()
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] = 0;
+            m_w[i] = 0;
         }
 
         return *this;
@@ -455,9 +455,9 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& flip()
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] = static_cast<_word_t>(~m_w[_i]);
+            m_w[i] = static_cast<_word_t>(~m_w[i]);
         }
         trim_();
 
@@ -483,9 +483,9 @@ public:
     RE_STD_CONSTEXPR_CPP14
     unsigned long long to_ullong() const
     {
-        for (std::size_t _i = 1; _i < s_words; ++_i)
+        for (std::size_t i = 1; i < s_words; ++i)
         {
-            if (m_w[_i] != 0)
+            if (m_w[i] != 0)
             {
                 RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                         "re_std::bitset::to_ullong: value does not fit");
@@ -498,15 +498,15 @@ public:
     RE_STD_CONSTEXPR_CPP14
     unsigned long to_ulong() const
     {
-        const unsigned long long _v = to_ullong();
-        if (_v > static_cast<unsigned long long>(
+        const unsigned long long v = to_ullong();
+        if (v > static_cast<unsigned long long>(
                      static_cast<unsigned long>(-1)))
         {
             RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                     "re_std::bitset::to_ulong: value does not fit");
         }
 
-        return static_cast<unsigned long>(_v);
+        return static_cast<unsigned long>(v);
     }
 
     // -----------------------------------------------------------------
@@ -518,9 +518,9 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] &= _o.m_w[_i];
+            m_w[i] &= _o.m_w[i];
         }
 
         return *this;
@@ -531,9 +531,9 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] |= _o.m_w[_i];
+            m_w[i] |= _o.m_w[i];
         }
 
         return *this;
@@ -544,9 +544,9 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            m_w[_i] ^= _o.m_w[_i];
+            m_w[i] ^= _o.m_w[i];
         }
 
         return *this;
@@ -555,10 +555,10 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset operator~() const
     {
-        bitset _r(*this);
-        _r.flip();
+        bitset r(*this);
+        r.flip();
 
-        return _r;
+        return r;
     }
 
     // operator<<=
@@ -575,10 +575,10 @@ public:
             return reset();
         }
 
-        for (std::size_t _i = N; _i-- > 0; )
+        for (std::size_t i = N; i-- > 0; )
         {
-            set(_i,
-                (_i >= _s) ? test_unchecked_(_i - _s) : false);
+            set(i,
+                (i >= _s) ? test_unchecked_(i - _s) : false);
         }
 
         return *this;
@@ -594,10 +594,10 @@ public:
             return reset();
         }
 
-        for (std::size_t _i = 0; _i < N; ++_i)
+        for (std::size_t i = 0; i < N; ++i)
         {
-            set(_i,
-                (_i + _s < N) ? test_unchecked_(_i + _s) : false);
+            set(i,
+                (i + _s < N) ? test_unchecked_(i + _s) : false);
         }
 
         return *this;
@@ -609,7 +609,7 @@ public:
     ) const
     {
 
-        bitset _r(*this); _r <<= _s; return _r;
+        bitset r(*this); r <<= _s; return r;
     }
 
     RE_STD_CONSTEXPR_CPP14
@@ -618,7 +618,7 @@ public:
     ) const
     {
 
-        bitset _r(*this); _r >>= _s; return _r;
+        bitset r(*this); r >>= _s; return r;
     }
 
     // -----------------------------------------------------------------
@@ -630,9 +630,9 @@ public:
         const bitset& _o
     ) const
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i)
+        for (std::size_t i = 0; i < s_words; ++i)
         {
-            if (m_w[_i] != _o.m_w[_i])
+            if (m_w[i] != _o.m_w[i])
             {
                 return false;
             }

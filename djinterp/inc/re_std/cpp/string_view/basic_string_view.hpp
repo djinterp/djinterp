@@ -429,12 +429,12 @@ public:
         basic_string_view& _other
     ) RE_STD_NOEXCEPT
     {
-        const const_pointer _td = m_data;
-        const size_type     _ts = m_size;
+        const const_pointer td = m_data;
+        const size_type     ts = m_size;
         m_data = _other.m_data;
         m_size = _other.m_size;
-        _other.m_data = _td;
-        _other.m_size = _ts;
+        _other.m_data = td;
+        _other.m_size = ts;
 
         return;
     }
@@ -458,17 +458,17 @@ public:
             internal::sv_throw_out_of_range("re_std::basic_string_view::copy");
         }
 
-        size_type _rlen = m_size - _pos;
-        if (_count < _rlen)
+        size_type rlen = m_size - _pos;
+        if (_count < rlen)
         {
-            _rlen = _count;
+            rlen = _count;
         }
 
         traits_type::copy(_dst,
                           m_data + _pos,
-                          _rlen);
+                          rlen);
 
-        return _rlen;
+        return rlen;
     }
 
     // substr
@@ -484,14 +484,14 @@ public:
             internal::sv_throw_out_of_range("re_std::basic_string_view::substr");
         }
 
-        size_type _rlen = m_size - _pos;
-        if (_count < _rlen)
+        size_type rlen = m_size - _pos;
+        if (_count < rlen)
         {
-            _rlen = _count;
+            rlen = _count;
         }
 
         return basic_string_view(m_data + _pos,
-                                 _rlen);
+                                 rlen);
     }
 
     // compare
@@ -501,13 +501,13 @@ public:
         basic_string_view _other
     ) const RE_STD_NOEXCEPT
     {
-        size_type _rlen = m_size < _other.m_size ? m_size : _other.m_size;
-        const int _r = traits_type::compare(m_data,
-                                            _other.m_data,
-                                            _rlen);
-        if (_r != 0)
+        size_type rlen = m_size < _other.m_size ? m_size : _other.m_size;
+        const int r = traits_type::compare(m_data,
+                                           _other.m_data,
+                                           rlen);
+        if (r != 0)
         {
-            return _r;
+            return r;
         }
 
         if (m_size < _other.m_size)
@@ -680,12 +680,12 @@ public:
             return npos;
         }
 
-        const size_type _last = m_size - _x.m_size;
-        for (size_type _i = _pos; _i <= _last; ++_i)
+        const size_type last = m_size - _x.m_size;
+        for (size_type i = _pos; i <= last; ++i)
         {
-            if (traits_type::compare(m_data + _i, _x.m_data, _x.m_size) == 0)
+            if (traits_type::compare(m_data + i, _x.m_data, _x.m_size) == 0)
             {
-                return _i;
+                return i;
             }
         }
 
@@ -698,11 +698,11 @@ public:
         size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        for (size_type _i = _pos; _i < m_size; ++_i)
+        for (size_type i = _pos; i < m_size; ++i)
         {
-            if (traits_type::eq(m_data[_i], _c))
+            if (traits_type::eq(m_data[i], _c))
             {
-                return _i;
+                return i;
             }
         }
 
@@ -746,17 +746,19 @@ public:
             return npos;
         }
 
-        size_type _start = m_size - _x.m_size;
-        if (_start > _pos)
+        size_type start = m_size - _x.m_size;
+        if (start > _pos)
         {
-            _start = _pos;
+            start = _pos;
         }
 
-        for (size_type _i = _start + 1; _i != 0; --_i)
+        for (size_type i = start + 1; i != 0; --i)
         {
-            if (traits_type::compare(m_data + (_i - 1), _x.m_data, _x.m_size) == 0)
+            if (traits_type::compare(m_data + (i - 1),
+                                     _x.m_data,
+                                     _x.m_size) == 0)
             {
-                return _i - 1;
+                return i - 1;
             }
         }
 
@@ -774,17 +776,17 @@ public:
             return npos;
         }
 
-        size_type _start = m_size - 1;
-        if (_start > _pos)
+        size_type start = m_size - 1;
+        if (start > _pos)
         {
-            _start = _pos;
+            start = _pos;
         }
 
-        for (size_type _i = _start + 1; _i != 0; --_i)
+        for (size_type i = start + 1; i != 0; --i)
         {
-            if (traits_type::eq(m_data[_i - 1], _c))
+            if (traits_type::eq(m_data[i - 1], _c))
             {
-                return _i - 1;
+                return i - 1;
             }
         }
 
@@ -823,11 +825,11 @@ public:
         size_type         _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        for (size_type _i = _pos; _i < m_size; ++_i)
+        for (size_type i = _pos; i < m_size; ++i)
         {
-            if (traits_type::find(_x.m_data, _x.m_size, m_data[_i]) != 0)
+            if (traits_type::find(_x.m_data, _x.m_size, m_data[i]) != 0)
             {
-                return _i;
+                return i;
             }
         }
 
@@ -881,17 +883,17 @@ public:
             return npos;
         }
 
-        size_type _start = m_size - 1;
-        if (_start > _pos)
+        size_type start = m_size - 1;
+        if (start > _pos)
         {
-            _start = _pos;
+            start = _pos;
         }
 
-        for (size_type _i = _start + 1; _i != 0; --_i)
+        for (size_type i = start + 1; i != 0; --i)
         {
-            if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) != 0)
+            if (traits_type::find(_x.m_data, _x.m_size, m_data[i - 1]) != 0)
             {
-                return _i - 1;
+                return i - 1;
             }
         }
 
@@ -940,11 +942,11 @@ public:
         size_type         _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        for (size_type _i = _pos; _i < m_size; ++_i)
+        for (size_type i = _pos; i < m_size; ++i)
         {
-            if (traits_type::find(_x.m_data, _x.m_size, m_data[_i]) == 0)
+            if (traits_type::find(_x.m_data, _x.m_size, m_data[i]) == 0)
             {
-                return _i;
+                return i;
             }
         }
 
@@ -957,11 +959,11 @@ public:
         size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        for (size_type _i = _pos; _i < m_size; ++_i)
+        for (size_type i = _pos; i < m_size; ++i)
         {
-            if (!traits_type::eq(m_data[_i], _c))
+            if (!traits_type::eq(m_data[i], _c))
             {
-                return _i;
+                return i;
             }
         }
 
@@ -1005,17 +1007,17 @@ public:
             return npos;
         }
 
-        size_type _start = m_size - 1;
-        if (_start > _pos)
+        size_type start = m_size - 1;
+        if (start > _pos)
         {
-            _start = _pos;
+            start = _pos;
         }
 
-        for (size_type _i = _start + 1; _i != 0; --_i)
+        for (size_type i = start + 1; i != 0; --i)
         {
-            if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) == 0)
+            if (traits_type::find(_x.m_data, _x.m_size, m_data[i - 1]) == 0)
             {
-                return _i - 1;
+                return i - 1;
             }
         }
 
@@ -1033,17 +1035,17 @@ public:
             return npos;
         }
 
-        size_type _start = m_size - 1;
-        if (_start > _pos)
+        size_type start = m_size - 1;
+        if (start > _pos)
         {
-            _start = _pos;
+            start = _pos;
         }
 
-        for (size_type _i = _start + 1; _i != 0; --_i)
+        for (size_type i = start + 1; i != 0; --i)
         {
-            if (!traits_type::eq(m_data[_i - 1], _c))
+            if (!traits_type::eq(m_data[i - 1], _c))
             {
-                return _i - 1;
+                return i - 1;
             }
         }
 

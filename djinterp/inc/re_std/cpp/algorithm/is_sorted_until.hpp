@@ -80,14 +80,14 @@ is_sorted_until(
         return _last;
     }
 
-    ForwardIt _next = _first;
-    ++_next;
+    ForwardIt next = _first;
+    ++next;
 
-    for (; _next != _last; ++_first, (void)++_next)
+    for (; next != _last; ++_first, (void)++next)
     {
-        if (*_next < *_first)
+        if (*next < *_first)
         {
-            return _next;
+            return next;
         }
     }
 
@@ -116,14 +116,14 @@ is_sorted_until(
         return _last;
     }
 
-    ForwardIt _next = _first;
-    ++_next;
+    ForwardIt next = _first;
+    ++next;
 
-    for (; _next != _last; ++_first, (void)++_next)
+    for (; next != _last; ++_first, (void)++next)
     {
-        if (_comp(*_next, *_first))
+        if (_comp(*next, *_first))
         {
-            return _next;
+            return next;
         }
     }
 

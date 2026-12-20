@@ -65,25 +65,25 @@ namespace internal
 // forward_like_type_
 //   trait: computes the return type for forward_like<T>(U&&). The
 // computation is done in two steps:
-//     1. Take U with reference stripped; call this _U_bare.
+//     1. Take U with reference stripped; call this bare_type.
 //     2. If T (with reference stripped) is const, const-qualify
-//        _U_bare; otherwise leave it. Call this _U_constified.
-//     3. If T is an lvalue reference, the type is _U_constified&;
-//        otherwise _U_constified&&.
+//        bare_type; otherwise leave it. Call this constified_type.
+//     3. If T is an lvalue reference, the type is constified_type&;
+//        otherwise constified_type&&.
 template<typename T,
          typename U>
 struct forward_like_type_
 {
-    typedef typename remove_reference<U>::type _U_bare;
+    typedef typename remove_reference<U>::type bare_type;
     typedef typename conditional<
         is_const<typename remove_reference<T>::type>::value,
-        const _U_bare,
-        _U_bare
-    >::type _U_constified;
+        const bare_type,
+        bare_type
+    >::type constified_type;
     typedef typename conditional<
         is_lvalue_reference<T>::value,
-        _U_constified&,
-        _U_constified&&
+        constified_type&,
+        constified_type&&
     >::type type;
 };
 

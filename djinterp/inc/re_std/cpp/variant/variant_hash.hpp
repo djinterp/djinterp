@@ -83,9 +83,10 @@ namespace internal
             {
                 typedef typename remove_cv<
                     typename remove_reference<
-                        decltype(re_std::get<Index>(_value))>::type>::type _Alt;
+                        decltype(re_std::get<Index>(_value))>::type>::type
+                    alternative_type;
 
-                return hash<_Alt>()(re_std::get<Index>(_value));
+                return hash<alternative_type>()(re_std::get<Index>(_value));
             }
 
             return variant_hash_dispatch<Index + 1, Size>::apply(_value,

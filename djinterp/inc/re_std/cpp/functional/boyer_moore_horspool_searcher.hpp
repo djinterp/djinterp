@@ -70,14 +70,14 @@ template<typename RandomIt,
          typename Pred = equal_to<> >
 class boyer_moore_horspool_searcher
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
-    typedef internal::bad_char_table<_Value, Hash, Pred>  _Table;
+    typedef typename iterator_traits<RandomIt>::value_type   value_type;
+    typedef internal::bad_char_table<value_type, Hash, Pred> table_type;
 
-    RandomIt m_first;
-    RandomIt m_last;
-    Pred     m_pred;
-    ptrdiff_t m_size;
-    _Table    m_bad;
+    RandomIt   m_first;
+    RandomIt   m_last;
+    Pred       m_pred;
+    ptrdiff_t  m_size;
+    table_type m_bad;
 
 public:
     boyer_moore_horspool_searcher(

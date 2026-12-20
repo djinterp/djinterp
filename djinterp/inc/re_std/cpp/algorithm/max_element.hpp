@@ -79,20 +79,20 @@ max_element(
         return _last;
     }
 
-    ForwardIt _largest = _first;
+    ForwardIt largest = _first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
         // incumbent on the left: only a STRICTLY greater candidate
         // displaces it, so the first occurrence wins.
-        if (*_largest < *_first)
+        if (*largest < *_first)
         {
-            _largest = _first;
+            largest = _first;
         }
     }
 
-    return _largest;
+    return largest;
 }
 
 
@@ -117,18 +117,18 @@ max_element(
         return _last;
     }
 
-    ForwardIt _largest = _first;
+    ForwardIt largest = _first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
-        if (_comp(*_largest, *_first))
+        if (_comp(*largest, *_first))
         {
-            _largest = _first;
+            largest = _first;
         }
     }
 
-    return _largest;
+    return largest;
 }
 
 }  // re_std

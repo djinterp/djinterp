@@ -121,14 +121,14 @@ namespace chrono
         {
 #if RE_STD_HAS_MONOTONIC_CLOCK
 
-            ::timespec _ts;  // filled before it is read
-            if (::clock_gettime(CLOCK_MONOTONIC, &_ts) != 0)
+            ::timespec ts;  // filled before it is read
+            if (::clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
             {
                 return time_point(duration::zero());
             }
 
-            return time_point(seconds(static_cast<rep>(_ts.tv_sec)) +
-                              nanoseconds(static_cast<rep>(_ts.tv_nsec)));
+            return time_point(seconds(static_cast<rep>(ts.tv_sec)) +
+                              nanoseconds(static_cast<rep>(ts.tv_nsec)));
 
 #else
 

@@ -61,10 +61,10 @@ transform_exclusive_scan(
 {
     while (_first != _last)
     {
-        T _next = _bin_op(_init,
-                          _unary_op(*_first));
+        T next = _bin_op(_init,
+                         _unary_op(*_first));
         *_d_first = re_std::move(_init);
-        _init = re_std::move(_next);
+        _init = re_std::move(next);
         ++_first;
         ++_d_first;
     }

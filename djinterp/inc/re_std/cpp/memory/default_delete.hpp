@@ -99,8 +99,8 @@ struct default_delete
         // force a hard error if T is incomplete. The sizeof check
         // is the canonical idiom: incomplete types have no size, so
         // the array-bound expression is ill-formed.
-        typedef char _T_must_be_complete_type[sizeof(T) ? 1 : -1];
-        (void)sizeof(_T_must_be_complete_type);
+        typedef char type_must_be_complete[sizeof(T) ? 1 : -1];
+        (void)sizeof(type_must_be_complete);
 
         delete _p;
 
@@ -146,8 +146,8 @@ struct default_delete<T[]>
             U* _p
         ) const
         {
-            typedef char _U_must_be_complete_type[sizeof(U) ? 1 : -1];
-            (void)sizeof(_U_must_be_complete_type);
+            typedef char element_must_be_complete[sizeof(U) ? 1 : -1];
+            (void)sizeof(element_must_be_complete);
 
             delete[] _p;
         }
@@ -160,8 +160,8 @@ struct default_delete<T[]>
             T* _p
         ) const
         {
-            typedef char _T_must_be_complete_type[sizeof(T) ? 1 : -1];
-            (void)sizeof(_T_must_be_complete_type);
+            typedef char type_must_be_complete[sizeof(T) ? 1 : -1];
+            (void)sizeof(type_must_be_complete);
 
             delete[] _p;
 

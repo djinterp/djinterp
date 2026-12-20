@@ -206,9 +206,9 @@ namespace internal
         Rest&&... _rest
     )
     {
-        typedef typename remove_reference<Variant>::type _Bare;
+        typedef typename remove_reference<Variant>::type bare_type;
 
-        return visit_dispatch<0, variant_size<_Bare>::value>::
+        return visit_dispatch<0, variant_size<bare_type>::value>::
             template apply<Result>(static_cast<Visitor&&>(_visitor),
                                     static_cast<Variant&&>(_variant),
                                     static_cast<Rest&&>(_rest)...);

@@ -545,9 +545,9 @@ public:
         function& _other
     ) noexcept
     {
-        internal::fn_base<Ret, Args...>* const _tmp = m_ptr;
+        internal::fn_base<Ret, Args...>* const tmp = m_ptr;
         m_ptr        = _other.m_ptr;
-        _other.m_ptr = _tmp;
+        _other.m_ptr = tmp;
 
         return;
     }

@@ -765,11 +765,11 @@ public:
     {
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<T&>()))
-                        >::type, E> _ret_t;
+                        >::type, E> ret_t;
 
         return m_has_value
-            ? _ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
-            : _ret_t(unexpect, m_storage.m_err);
+            ? ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
+            : ret_t(unexpect, m_storage.m_err);
     }
 
     template<typename F>
@@ -782,11 +782,11 @@ public:
     {
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
-                        >::type, E> _ret_t;
+                        >::type, E> ret_t;
 
         return m_has_value
-            ? _ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
-            : _ret_t(unexpect, m_storage.m_err);
+            ? ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
+            : ret_t(unexpect, m_storage.m_err);
     }
 
     // transform_error(F)
@@ -803,11 +803,11 @@ public:
     {
         typedef expected<T, typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<E&>()))
-                        >::type> _ret_t;
+                        >::type> ret_t;
 
         return m_has_value
-            ? _ret_t(in_place, m_storage.m_val)
-            : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
+            ? ret_t(in_place, m_storage.m_val)
+            : ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
     }
 
     template<typename F>
@@ -820,11 +820,11 @@ public:
     {
         typedef expected<T, typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
-                        >::type> _ret_t;
+                        >::type> ret_t;
 
         return m_has_value
-            ? _ret_t(in_place, m_storage.m_val)
-            : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
+            ? ret_t(in_place, m_storage.m_val)
+            : ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
     }
 
 private:
@@ -1294,11 +1294,11 @@ public:
     {
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)())
-                        >::type, E> _ret_t;
+                        >::type, E> ret_t;
 
         return m_has_value
-            ? _ret_t(in_place, static_cast<F&&>(_f)())
-            : _ret_t(unexpect, m_storage.m_err);
+            ? ret_t(in_place, static_cast<F&&>(_f)())
+            : ret_t(unexpect, m_storage.m_err);
     }
 
     // transform_error(F)
@@ -1312,11 +1312,11 @@ public:
     {
         typedef expected<void, typename re_std::remove_cv<
                                   decltype(static_cast<F&&>(_f)(std::declval<E&>()))
-                              >::type> _ret_t;
+                              >::type> ret_t;
 
         return m_has_value
-            ? _ret_t()
-            : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
+            ? ret_t()
+            : ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
     }
 
 private:

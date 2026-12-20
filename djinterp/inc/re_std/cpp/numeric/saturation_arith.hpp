@@ -285,7 +285,7 @@ mul_sat(
     Int _b
 ) RE_STD_NOEXCEPT
 {
-    typedef typename make_unsigned<Int>::type _U;
+    typedef typename make_unsigned<Int>::type unsigned_type;
 
     return static_cast<bool>(is_signed<Int>::value)
         ? ( (_a == static_cast<Int>(0) || _b == static_cast<Int>(0))
@@ -293,28 +293,35 @@ mul_sat(
           // result is negative when exactly one operand is negative
           : ( ((_a < static_cast<Int>(0)) != (_b < static_cast<Int>(0)))
                 ? ( ( (_a < static_cast<Int>(0)
-                           ? static_cast<_U>(static_cast<_U>(0)
-                                             - static_cast<_U>(_a))
-                           : static_cast<_U>(_a))
-                      > static_cast<_U>(
-                            static_cast<_U>(static_cast<_U>(0)
-                                - static_cast<_U>((numeric_limits<Int>::min)()))
+                           ? static_cast<unsigned_type>(
+                                 static_cast<unsigned_type>(0)
+                                 - static_cast<unsigned_type>(_a))
+                           : static_cast<unsigned_type>(_a))
+                      > static_cast<unsigned_type>(
+                            static_cast<unsigned_type>(
+                                static_cast<unsigned_type>(0)
+                                - static_cast<unsigned_type>(
+                                      (numeric_limits<Int>::min)()))
                             / (_b < static_cast<Int>(0)
-                                   ? static_cast<_U>(static_cast<_U>(0)
-                                                     - static_cast<_U>(_b))
-                                   : static_cast<_U>(_b))) )
+                                   ? static_cast<unsigned_type>(
+                                         static_cast<unsigned_type>(0)
+                                         - static_cast<unsigned_type>(_b))
+                                   : static_cast<unsigned_type>(_b))) )
                         ? (numeric_limits<Int>::min)()
                         : static_cast<Int>(_a * _b) )
                 : ( ( (_a < static_cast<Int>(0)
-                           ? static_cast<_U>(static_cast<_U>(0)
-                                             - static_cast<_U>(_a))
-                           : static_cast<_U>(_a))
-                      > static_cast<_U>(
-                            static_cast<_U>((numeric_limits<Int>::max)())
+                           ? static_cast<unsigned_type>(
+                                 static_cast<unsigned_type>(0)
+                                 - static_cast<unsigned_type>(_a))
+                           : static_cast<unsigned_type>(_a))
+                      > static_cast<unsigned_type>(
+                            static_cast<unsigned_type>(
+                                (numeric_limits<Int>::max)())
                             / (_b < static_cast<Int>(0)
-                                   ? static_cast<_U>(static_cast<_U>(0)
-                                                     - static_cast<_U>(_b))
-                                   : static_cast<_U>(_b))) )
+                                   ? static_cast<unsigned_type>(
+                                         static_cast<unsigned_type>(0)
+                                         - static_cast<unsigned_type>(_b))
+                                   : static_cast<unsigned_type>(_b))) )
                         ? (numeric_limits<Int>::max)()
                         : static_cast<Int>(_a * _b) ) ) )
         : static_cast<Int>(internal::mul_sat_unsigned<Int>(

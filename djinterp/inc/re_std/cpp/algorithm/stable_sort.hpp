@@ -115,47 +115,47 @@ _stable_insertion_sort_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
 
     if (_first == _last)
     {
         return;
     }
 
-    RandomIt _i = _first;
-    ++_i;
-    for (; _i != _last; ++_i)
+    RandomIt i = _first;
+    ++i;
+    for (; i != _last; ++i)
     {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        _Value _value = re_std::move(*_i);
+        value_type value = re_std::move(*i);
 #else
-        _Value _value = *_i;
+        value_type value = *i;
 #endif
 
-        RandomIt _j = _i;
-        while (_j != _first)
+        RandomIt j = i;
+        while (j != _first)
         {
-            RandomIt _prev = _j;
-            --_prev;
+            RandomIt prev = j;
+            --prev;
             // stability: stop at the first position where the predecessor
             // is NOT greater than _value (i.e., where _value is NOT less).
             // This leaves equal elements in their original order.
-            if (!_comp(_value, *_prev))
+            if (!_comp(value, *prev))
             {
                 break;
             }
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-            *_j = re_std::move(*_prev);
+            *j = re_std::move(*prev);
 #else
-            *_j = *_prev;
+            *j = *prev;
 #endif
-            _j = _prev;
+            j = prev;
         }
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        *_j = re_std::move(_value);
+        *j = re_std::move(value);
 #else
-        *_j = _value;
+        *j = value;
 #endif
 
     }
@@ -179,22 +179,22 @@ _stable_lower_bound_(
     Compare     _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _len = _last - _first;
-    while (_len > 0)
+    difference_type len = _last - _first;
+    while (len > 0)
     {
-        _Diff     _half = _len / 2;
-        RandomIt _mid  = _first + _half;
-        if (_comp(*_mid, _value))
+        difference_type half = len / 2;
+        RandomIt        mid  = _first + half;
+        if (_comp(*mid, _value))
         {
-            _first  = _mid;
+            _first  = mid;
             ++_first;
-            _len   -= _half + 1;
+            len   -= half + 1;
         }
         else
         {
-            _len = _half;
+            len = half;
         }
     }
 
@@ -215,22 +215,22 @@ _stable_upper_bound_(
     Compare     _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _len = _last - _first;
-    while (_len > 0)
+    difference_type len = _last - _first;
+    while (len > 0)
     {
-        _Diff     _half = _len / 2;
-        RandomIt _mid  = _first + _half;
-        if (_comp(_value, *_mid))
+        difference_type half = len / 2;
+        RandomIt        mid  = _first + half;
+        if (_comp(_value, *mid))
         {
-            _len = _half;
+            len = half;
         }
         else
         {
-            _first  = _mid;
+            _first  = mid;
             ++_first;
-            _len   -= _half + 1;
+            len   -= half + 1;
         }
     }
 
@@ -260,7 +260,7 @@ _stable_in_place_merge_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
     // empty halves: nothing to do
     if ( (_first == _middle) ||
@@ -269,11 +269,11 @@ _stable_in_place_merge_(
         return;
     }
 
-    _Diff _len1 = _middle - _first;
-    _Diff _len2 = _last   - _middle;
+    difference_type len1 = _middle - _first;
+    difference_type len2 = _last   - _middle;
 
     // base case: 1 + 1 elements — at most one swap needed
-    if ((_len1 + _len2) == 2)
+    if ((len1 + len2) == 2)
     {
         if (_comp(*_middle, *_first))
         {
@@ -284,54 +284,54 @@ _stable_in_place_merge_(
         return;
     }
 
-    RandomIt _cut1;
-    RandomIt _cut2;
-    _Diff     _len11;
-    _Diff     _len22;
+    RandomIt        cut1;
+    RandomIt        cut2;
+    difference_type len11;
+    difference_type len22;
 
-    if (_len1 > _len2)
+    if (len1 > len2)
     {
         // split the larger (left) half at its midpoint; find the
         // mirror position in the right half where *_cut1 belongs
-        _len11 = _len1 / 2;
-        _cut1  = _first + _len11;
+        len11 = len1 / 2;
+        cut1  = _first + len11;
         // *_cut1 is a left-side element; lower_bound gives the first
         // position in the right half not less than *_cut1 — left-side
         // elements equal to *_cut1 stay BEFORE right-side equals
-        _cut2 = _stable_lower_bound_(_middle,
-                                     _last,
-                                     *_cut1,
-                                     _comp);
-        _len22 = _cut2 - _middle;
+        cut2 = _stable_lower_bound_(_middle,
+                                    _last,
+                                    *cut1,
+                                    _comp);
+        len22 = cut2 - _middle;
     }
     else
     {
         // split the right half at its midpoint; mirror in the left
-        _len22 = _len2 / 2;
-        _cut2  = _middle + _len22;
+        len22 = len2 / 2;
+        cut2  = _middle + len22;
         // *_cut2 is a right-side element; upper_bound on the left
         // gives the first position strictly greater than *_cut2 —
         // left-side elements equal to *_cut2 stay BEFORE right-side
-        _cut1 = _stable_upper_bound_(_first,
-                                     _middle,
-                                     *_cut2,
-                                     _comp);
-        _len11 = _cut1 - _first;
+        cut1 = _stable_upper_bound_(_first,
+                                    _middle,
+                                    *cut2,
+                                    _comp);
+        len11 = cut1 - _first;
     }
 
     // rotate the inner segment [_cut1, _cut2): the new boundary
     // between merged halves moves to _first + _len11 + _len22
-    rotate(_cut1,
+    rotate(cut1,
            _middle,
-           _cut2);
-    RandomIt _new_middle = _first + (_len11 + _len22);
+           cut2);
+    RandomIt new_middle = _first + (len11 + len22);
 
     _stable_in_place_merge_(_first,
-                            _cut1,
-                            _new_middle,
+                            cut1,
+                            new_middle,
                             _comp);
-    _stable_in_place_merge_(_new_middle,
-                            _cut2,
+    _stable_in_place_merge_(new_middle,
+                            cut2,
                             _last,
                             _comp);
 
@@ -350,58 +350,58 @@ _stable_sort_impl_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
     // base-block size; same threshold rationale as sort.hpp
-    enum { _STABLE_SORT_BLOCK_ = 16 };
+    enum { STABLE_SORT_BLOCK = 16 };
 
-    _Diff _n = _last - _first;
-    if (_n < 2)
+    difference_type n = _last - _first;
+    if (n < 2)
     {
         return;
     }
 
     // pass 0: insertion-sort each contiguous block
-    for (RandomIt _it = _first; _it < _last; )
+    for (RandomIt it = _first; it < _last; )
     {
-        RandomIt _block_end = _it + _STABLE_SORT_BLOCK_;
-        if (_block_end > _last)
+        RandomIt block_end = it + STABLE_SORT_BLOCK;
+        if (block_end > _last)
         {
-            _block_end = _last;
+            block_end = _last;
         }
 
-        _stable_insertion_sort_(_it,
-                                _block_end,
+        _stable_insertion_sort_(it,
+                                block_end,
                                 _comp);
-        _it = _block_end;
+        it = block_end;
     }
 
     // subsequent passes: merge adjacent blocks of size _block into
     // blocks of size 2 * _block
-    for (_Diff _block = _STABLE_SORT_BLOCK_;
-         _block < _n;
-         _block *= 2)
+    for (difference_type block = STABLE_SORT_BLOCK;
+         block < n;
+         block *= 2)
     {
-        for (RandomIt _it = _first; _it < _last; )
+        for (RandomIt it = _first; it < _last; )
         {
-            RandomIt _mid = _it + _block;
-            if (_mid >= _last)
+            RandomIt mid = it + block;
+            if (mid >= _last)
             {
                 // tail block too short to need merging this pass
                 break;
             }
 
-            RandomIt _end = _mid + _block;
-            if (_end > _last)
+            RandomIt end = mid + block;
+            if (end > _last)
             {
-                _end = _last;
+                end = _last;
             }
 
-            _stable_in_place_merge_(_it,
-                                    _mid,
-                                    _end,
+            _stable_in_place_merge_(it,
+                                    mid,
+                                    end,
                                     _comp);
-            _it = _end;
+            it = end;
         }
     }
 
@@ -446,10 +446,10 @@ stable_sort(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     stable_sort(_first,
                 _last,
-                re_std::less<_Value>());
+                re_std::less<value_type>());
 
     return;
 }

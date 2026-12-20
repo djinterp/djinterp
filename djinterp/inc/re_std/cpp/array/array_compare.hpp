@@ -92,9 +92,9 @@ operator==(
     array<Type, Size> const& _rhs
 )
 {
-    for (std::size_t _i = 0; _i < Size; ++_i)
+    for (std::size_t i = 0; i < Size; ++i)
     {
-        if (!(_lhs[_i] == _rhs[_i]))
+        if (!(_lhs[i] == _rhs[i]))
         {
             return false;
         }
@@ -137,14 +137,14 @@ operator<(
     array<Type, Size> const& _rhs
 )
 {
-    for (std::size_t _i = 0; _i < Size; ++_i)
+    for (std::size_t i = 0; i < Size; ++i)
     {
-        if (_lhs[_i] < _rhs[_i])
+        if (_lhs[i] < _rhs[i])
         {
             return true;
         }
 
-        if (_rhs[_i] < _lhs[_i])
+        if (_rhs[i] < _lhs[i])
         {
             return false;
         }

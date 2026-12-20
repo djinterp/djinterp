@@ -95,9 +95,9 @@ namespace internal
     new_handler&
     _last_set_handler()
     {
-        static new_handler _h = RE_STD_NULLPTR;
+        static new_handler h = RE_STD_NULLPTR;
 
-        return _h;
+        return h;
     }
 
 }  // internal
@@ -131,10 +131,10 @@ set_new_handler(
     new_handler _h
 ) throw()
 {
-    new_handler _prev = std::set_new_handler(_h);
+    new_handler prev = std::set_new_handler(_h);
     internal::_last_set_handler() = _h;
 
-    return _prev;
+    return prev;
 }
 
 #endif

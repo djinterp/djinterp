@@ -112,13 +112,14 @@ namespace re_std
         private:
             // reference types are vacuously nothrow destructible.
             // Otherwise, peel arrays and probe the element destructor.
-            typedef typename remove_all_extents<Type>::type _U;
+            typedef typename remove_all_extents<Type>::type element_type;
 
         public:
             RE_STD_STATIC_CONSTEXPR bool value =
                 is_reference<Type>::value
                 ? true
-                : noexcept(is_nothrow_destruct_lref<_U>().~_U());
+                : noexcept(
+                    is_nothrow_destruct_lref<element_type>().~element_type());
         };
 
     }  // internal

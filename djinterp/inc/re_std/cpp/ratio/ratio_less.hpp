@@ -154,12 +154,12 @@ namespace internal
     };
 
     // ratio_less_signed
-    //   trait: sign dispatch. S1 / _S2 are "numerator is negative".
+    //   trait: sign dispatch. S1 / S2 are "numerator is negative".
     // Only the both-non-negative case reaches the walk.
     template<typename R1,
              typename R2,
-             bool S1  = (R1::num < 0),
-             bool _S2 = (R2::num < 0)>
+             bool S1 = (R1::num < 0),
+             bool S2 = (R2::num < 0)>
     struct ratio_less_signed;
 
     // negative < non-negative

@@ -133,18 +133,18 @@ public:
     reference operator*() const
     {
         // off-by-one: r.current points one past the logical element.
-        Iter _tmp = current;
+        Iter tmp = current;
 
-        return *--_tmp;
+        return *--tmp;
     }
 
     RE_STD_CONSTEXPR_CPP14
     pointer operator->() const
     {
-        Iter _tmp = current;
-        --_tmp;
+        Iter tmp = current;
+        --tmp;
 
-        return to_pointer(_tmp);
+        return to_pointer(tmp);
     }
 
     RE_STD_CONSTEXPR_CPP14
@@ -170,10 +170,10 @@ public:
         int
     )
     {
-        reverse_iterator _r = *this;
+        reverse_iterator r = *this;
         --current;
 
-        return _r;
+        return r;
     }
 
     RE_STD_CONSTEXPR_CPP14
@@ -189,10 +189,10 @@ public:
         int
     )
     {
-        reverse_iterator _r = *this;
+        reverse_iterator r = *this;
         ++current;
 
-        return _r;
+        return r;
     }
 
     RE_STD_CONSTEXPR_CPP14

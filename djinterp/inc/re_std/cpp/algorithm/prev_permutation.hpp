@@ -88,35 +88,35 @@ prev_permutation(
         return false;
     }
 
-    BidirIt _i = _last;
-    --_i;
-    if (_first == _i)
+    BidirIt i = _last;
+    --i;
+    if (_first == i)
     {
         return false;                       // single element
     }
 
     for (;;)
     {
-        BidirIt _descent = _i;
-        --_i;
+        BidirIt descent = i;
+        --i;
 
-        if (*_descent < *_i)
+        if (*descent < *i)
         {
             // rightmost element less than *_i
-            BidirIt _j = _last;
-            while (!(*--_j < *_i))
+            BidirIt j = _last;
+            while (!(*--j < *i))
             {
                 // empty
             }
-            re_std::iter_swap(_i,
-                              _j);
-            re_std::reverse(_descent,
+            re_std::iter_swap(i,
+                              j);
+            re_std::reverse(descent,
                             _last);
 
             return true;
         }
 
-        if (_i == _first)
+        if (i == _first)
         {
             // wholly ascending: rewind to the largest permutation
             re_std::reverse(_first,
@@ -149,34 +149,34 @@ prev_permutation(
         return false;
     }
 
-    BidirIt _i = _last;
-    --_i;
-    if (_first == _i)
+    BidirIt i = _last;
+    --i;
+    if (_first == i)
     {
         return false;
     }
 
     for (;;)
     {
-        BidirIt _descent = _i;
-        --_i;
+        BidirIt descent = i;
+        --i;
 
-        if (_comp(*_descent, *_i))
+        if (_comp(*descent, *i))
         {
-            BidirIt _j = _last;
-            while (!_comp(*--_j, *_i))
+            BidirIt j = _last;
+            while (!_comp(*--j, *i))
             {
                 // empty
             }
-            re_std::iter_swap(_i,
-                              _j);
-            re_std::reverse(_descent,
+            re_std::iter_swap(i,
+                              j);
+            re_std::reverse(descent,
                             _last);
 
             return true;
         }
 
-        if (_i == _first)
+        if (i == _first)
         {
             re_std::reverse(_first,
                             _last);

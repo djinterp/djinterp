@@ -90,29 +90,29 @@ _shuffle_uniform_index_(
     typename URBG::result_type _bound
 )
 {
-    typedef typename URBG::result_type _R;
+    typedef typename URBG::result_type result_type;
 
-    const _R _u_min = URBG::min();
-    const _R _u_max = URBG::max();
+    const result_type u_min = URBG::min();
+    const result_type u_max = URBG::max();
 
     // shift the URBG range to [0, span]
-    const _R _span = _u_max - _u_min;  // M = size - 1
+    const result_type span = u_max - u_min;  // M = size - 1
 
     // residue of (span + 1) modulo bound, computed without overflow:
     // (span + 1) mod B = (span mod B + 1) mod B
-    const _R _residue = (_span % _bound + 1) % _bound;
+    const result_type residue = (span % _bound + 1) % _bound;
 
     // accept x iff x <= span - residue (no rejection when residue == 0)
-    const _R _max_accept = _span - _residue;
+    const result_type max_accept = span - residue;
 
-    _R _x;
+    result_type x;
     do
     {
-        _x = _g() - _u_min;
+        x = _g() - u_min;
     }
-    while (_x > _max_accept);
+    while (x > max_accept);
 
-    return _x % _bound;
+    return x % _bound;
 }
 
 
@@ -132,25 +132,26 @@ shuffle(
     URBG&    _g
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
-    typedef typename URBG::result_type                          _R;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
+    typedef typename URBG::result_type                          result_type;
 
-    _Diff _n = _last - _first;
-    if (_n <= 1)
+    difference_type n = _last - _first;
+    if (n <= 1)
     {
         return;
     }
 
     // Fisher-Yates: from the back, swap each element with a uniformly
     // random earlier (or self) position
-    for (_Diff _i = _n - 1; _i > 0; --_i)
+    for (difference_type i = n - 1; i > 0; --i)
     {
         // _bound = _i + 1 in URBG result_type
-        const _R _bound = static_cast<_R>(_i) + static_cast<_R>(1);
-        const _R _j = _shuffle_uniform_index_(_g,
-                                              _bound);
-        iter_swap(_first + _i,
-                  _first + static_cast<_Diff>(_j));
+        const result_type bound = static_cast<result_type>(i) +
+                                  static_cast<result_type>(1);
+        const result_type j = _shuffle_uniform_index_(_g,
+                                                      bound);
+        iter_swap(_first + i,
+                  _first + static_cast<difference_type>(j));
     }
 
     return;

@@ -27,7 +27,7 @@
 *     C++98   :  pair<T, T>                (by value)
 *
 *   re_std::pair cannot hold reference members before C++11. Its
-* constructor takes `const _T1&`, and with _T1 = const T& that is a
+* constructor takes `const T1&`, and with T1 = const T& that is a
 * reference to a reference - ill-formed under the C++98 text, and
 * rejected in practice (GCC 13 -std=c++98: "forming reference to
 * reference type"). Reference collapsing only became guaranteed in
@@ -89,7 +89,7 @@ namespace re_std
     #define RE_STD_MINMAX_RESULT(T)  pair<const T&, const T&>
 #else
     // re_std::pair cannot hold reference members on C++98: its ctor
-    // parameter `const _T1&` becomes a reference to a reference.
+    // parameter `const T1&` becomes a reference to a reference.
     #define RE_STD_MINMAX_RESULT(T)  pair<T, T>
 #endif
 
@@ -156,11 +156,11 @@ minmax(
     initializer_list<Type> _list
 )
 {
-    pair<const Type*, const Type*> _p =
+    pair<const Type*, const Type*> p =
         re_std::minmax_element(_list.begin(), _list.end());
 
-    return pair<Type, Type>(*_p.first,
-                            *_p.second);
+    return pair<Type, Type>(*p.first,
+                            *p.second);
 }
 
 
@@ -179,11 +179,11 @@ minmax(
     Compare                _comp
 )
 {
-    pair<const Type*, const Type*> _p =
+    pair<const Type*, const Type*> p =
         re_std::minmax_element(_list.begin(), _list.end(), _comp);
 
-    return pair<Type, Type>(*_p.first,
-                            *_p.second);
+    return pair<Type, Type>(*p.first,
+                            *p.second);
 }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

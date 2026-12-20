@@ -208,9 +208,10 @@ get(
     pair<T1, T2>&& _p
 ) RE_STD_NOEXCEPT
 {
-    typedef typename internal::pair_element_for_index<I, T1, T2>::type _E;
+    typedef typename internal::pair_element_for_index<
+        I, T1, T2>::type element_type;
 
-    return static_cast<_E&&>(internal::pair_get_helper<I>::lref(_p));
+    return static_cast<element_type&&>(internal::pair_get_helper<I>::lref(_p));
 }
 
 // get<I>(const pair&&)
@@ -223,9 +224,11 @@ get(
     const pair<T1, T2>&& _p
 ) RE_STD_NOEXCEPT
 {
-    typedef typename internal::pair_element_for_index<I, T1, T2>::type _E;
+    typedef typename internal::pair_element_for_index<
+        I, T1, T2>::type element_type;
 
-    return static_cast<const _E&&>(internal::pair_get_helper<I>::clref(_p));
+    return static_cast<const element_type&&>(
+               internal::pair_get_helper<I>::clref(_p));
 }
 
 

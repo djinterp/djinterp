@@ -101,14 +101,14 @@ template<typename RandomIt,
          typename Pred = equal_to<> >
 class boyer_moore_searcher
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
-    typedef internal::bad_char_table<_Value, Hash, Pred>  _Table;
+    typedef typename iterator_traits<RandomIt>::value_type   value_type;
+    typedef internal::bad_char_table<value_type, Hash, Pred> table_type;
 
-    RandomIt                            m_first;
-    RandomIt                            m_last;
-    Pred                                m_pred;
+    RandomIt                             m_first;
+    RandomIt                             m_last;
+    Pred                                 m_pred;
     ptrdiff_t                            m_size;
-    _Table                               m_bad;
+    table_type                           m_bad;
     internal::searcher_buffer<ptrdiff_t> m_good;
 
     // build_good_suffix

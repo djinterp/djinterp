@@ -101,9 +101,9 @@ make_unique(
     std::size_t _n
 )
 {
-    typedef typename remove_extent<T>::type _U;
+    typedef typename remove_extent<T>::type element_type;
 
-    return unique_ptr<T>(new _U[_n]());
+    return unique_ptr<T>(new element_type[_n]());
 }
 
 // =============================================================================
@@ -144,9 +144,9 @@ make_unique(
         std::size_t _n
     )
     {
-        typedef typename remove_extent<T>::type _U;
+        typedef typename remove_extent<T>::type element_type;
 
-        return unique_ptr<T>(new _U[_n]);
+        return unique_ptr<T>(new element_type[_n]);
     }
 
 #endif

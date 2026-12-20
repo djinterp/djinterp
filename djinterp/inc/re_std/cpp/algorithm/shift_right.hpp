@@ -93,21 +93,21 @@ shift_right(
 
     // walk a "source end" pointer backward _n steps from _last;
     // it then equals (_last - _n) and bounds the source range.
-    BidirIt _source_end = _last;
-    typename iterator_traits<BidirIt>::difference_type _i = 0;
-    while ( (_i < _n) &&
-            (_source_end != _first) )
+    BidirIt source_end = _last;
+    typename iterator_traits<BidirIt>::difference_type i = 0;
+    while ( (i < _n) &&
+            (source_end != _first) )
     {
-        --_source_end;
-        ++_i;
+        --source_end;
+        ++i;
     }
-    if (_source_end == _first && _i < _n)
+    if (source_end == _first && i < _n)
     {
         // never reached this branch; safety guard
         return _last;
     }
 
-    if (_i < _n)
+    if (i < _n)
     {
         // _n >= range length
         return _last;
@@ -115,20 +115,20 @@ shift_right(
 
     // move [_first, _source_end) into [_first + _n, _last), walking
     // backward to avoid overwriting unread source elements
-    BidirIt _src = _source_end;
-    BidirIt _dst = _last;
-    while (_src != _first)
+    BidirIt src = source_end;
+    BidirIt dst = _last;
+    while (src != _first)
     {
-        --_src;
-        --_dst;
+        --src;
+        --dst;
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        *_dst = re_std::move(*_src);
+        *dst = re_std::move(*src);
 #else
-        *_dst = *_src;
+        *dst = *src;
 #endif
     }
 
-    return _dst;
+    return dst;
 }
 
 }  // re_std

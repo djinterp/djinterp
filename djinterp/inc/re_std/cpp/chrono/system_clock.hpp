@@ -193,8 +193,8 @@ namespace internal
         {
 #if RE_STD_CLOCK_SOURCE == 3
 
-            ::timespec _ts;  // filled before it is read
-            if (::clock_gettime(CLOCK_REALTIME, &_ts) != 0)
+            ::timespec ts;  // filled before it is read
+            if (::clock_gettime(CLOCK_REALTIME, &ts) != 0)
             {
                 // A failing CLOCK_REALTIME means the platform lied about
                 // supporting it. Fall back rather than return garbage.
@@ -202,20 +202,20 @@ namespace internal
             }
 
             return time_point(duration_cast<duration>(
-                                  seconds(static_cast<rep>(_ts.tv_sec)) +
-                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+                                  seconds(static_cast<rep>(ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(ts.tv_nsec))));
 
 #elif RE_STD_CLOCK_SOURCE == 2
 
-            ::std::timespec _ts;  // filled before it is read
-            if (::std::timespec_get(&_ts, TIME_UTC) != TIME_UTC)
+            ::std::timespec ts;  // filled before it is read
+            if (::std::timespec_get(&ts, TIME_UTC) != TIME_UTC)
             {
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
 
             return time_point(duration_cast<duration>(
-                                  seconds(static_cast<rep>(_ts.tv_sec)) +
-                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+                                  seconds(static_cast<rep>(ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(ts.tv_nsec))));
 
 #else
 

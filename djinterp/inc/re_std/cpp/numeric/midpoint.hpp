@@ -79,11 +79,13 @@ midpoint(
     T _b
 ) RE_STD_NOEXCEPT
 {
-    typedef typename std::make_unsigned<T>::type _U;
+    typedef typename std::make_unsigned<T>::type unsigned_type;
 
     return _a > _b
-        ? static_cast<T>(_a - static_cast<T>(static_cast<_U>(_a - _b) / 2))
-        : static_cast<T>(_a + static_cast<T>(static_cast<_U>(_b - _a) / 2));
+        ? static_cast<T>(_a - static_cast<T>(
+              static_cast<unsigned_type>(_a - _b) / 2))
+        : static_cast<T>(_a + static_cast<T>(
+              static_cast<unsigned_type>(_b - _a) / 2));
 }
 
 // pointer overload — pointers into the same array.

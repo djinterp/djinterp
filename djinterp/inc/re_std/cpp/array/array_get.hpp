@@ -17,7 +17,7 @@
 *
 *   CONSTEXPR:
 *   - C++11: not constexpr (constexpr function bodies were restricted
-*     to a single return statement, and the return type — _T& — could
+*     to a single return statement, and the return type — Type& — could
 *     not be returned through a constexpr function under the C++11
 *     implicit-const rule).
 *   - C++14+: constexpr (LWG 2185 — same easement that made the
@@ -96,7 +96,7 @@ get(
     static_assert(Index < Size,
                   "re_std::get<I>(array): I out of bounds");
 #endif
-    return array<Type, Size>::_storage::ptr(_a._M_elems)[Index];
+    return array<Type, Size>::_storage::ptr(_a.m_elems)[Index];
 }
 
 // get<I>(const array&)
@@ -115,7 +115,7 @@ get(
     static_assert(Index < Size,
                   "re_std::get<I>(array): I out of bounds");
 #endif
-    return array<Type, Size>::_storage::ptr(_a._M_elems)[Index];
+    return array<Type, Size>::_storage::ptr(_a.m_elems)[Index];
 }
 
 
@@ -144,7 +144,7 @@ get(
                   "re_std::get<I>(array): I out of bounds");
 
     return static_cast<Type&&>(
-        array<Type, Size>::_storage::ptr(_a._M_elems)[Index]);
+        array<Type, Size>::_storage::ptr(_a.m_elems)[Index]);
 }
 
 // get<I>(const array&&)
@@ -163,7 +163,7 @@ get(
                   "re_std::get<I>(array): I out of bounds");
 
     return static_cast<Type const&&>(
-        array<Type, Size>::_storage::ptr(_a._M_elems)[Index]);
+        array<Type, Size>::_storage::ptr(_a.m_elems)[Index]);
 }
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES

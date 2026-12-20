@@ -85,7 +85,7 @@ namespace re_std
 template<typename Type>
 class optional : private internal::optional_base<Type>
 {
-    typedef internal::optional_base<Type> _Base;
+    typedef internal::optional_base<Type> base_type;
 
     //   guard for the perfect-forwarding value constructor.  Without it that
     // template is a better match than the copy constructor for a non-const
@@ -95,11 +95,11 @@ class optional : private internal::optional_base<Type>
     struct allows_value_ctor
     {
         typedef typename remove_cv<
-            typename remove_reference<Other>::type>::type _Bare;
+            typename remove_reference<Other>::type>::type bare_type;
         static const bool value =
-               !is_same<_Bare, optional>::value
-            && !is_same<_Bare, in_place_t>::value
-            && !is_same<_Bare, nullopt_t>::value
+               !is_same<bare_type, optional>::value
+            && !is_same<bare_type, in_place_t>::value
+            && !is_same<bare_type, nullopt_t>::value
             &&  is_constructible<Type, Other&&>::value;
     };
 
@@ -126,7 +126,7 @@ public:
         in_place_t,
         Args&&... _args
     )
-        : _Base(in_place, static_cast<Args&&>(_args)...)
+        : base_type(in_place, static_cast<Args&&>(_args)...)
     {}
 
     template<typename Other = Type,
@@ -135,7 +135,7 @@ public:
     optional(
         Other&& _value
     )
-        : _Base(in_place, static_cast<Other&&>(_value))
+        : base_type(in_place, static_cast<Other&&>(_value))
     {}
 
     // ---- assignment --------------------------------------------------

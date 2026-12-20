@@ -94,8 +94,8 @@ struct is_function : false_type
     // cv- and ref-qualified function types
     // ---------------------------------------------------------------------
     //   A cv- or ref-qualified function type IS a function type; these are the
-    // types that appear as `_F` when a pointer-to-member-function is
-    // decomposed (`_F _Class::*`), so INVOKE's member-function bullets depend
+    // types that appear as `F` when a pointer-to-member-function is
+    // decomposed (`F Class::*`), so INVOKE's member-function bullets depend
     // on them.  Omitting these makes is_function false for every const member
     // function - and therefore makes re_std::invoke reject it.
 

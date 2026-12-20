@@ -126,10 +126,10 @@ namespace internal
         }
         else
         {
-            ResultT _c = static_cast<ResultT>(get<I>(_t) <=> get<I>(_u));
-            if (_c != 0)
+            ResultT c = static_cast<ResultT>(get<I>(_t) <=> get<I>(_u));
+            if (c != 0)
             {
-                return _c;
+                return c;
             }
 
             return tuple_3way_impl<I + 1, N, ResultT>(_t,
@@ -163,12 +163,12 @@ operator<=>(
 {
     typedef common_comparison_category_t<
                 decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...
-            > _R;
+            > result_type;
 
-    return internal::tuple_3way_impl<0, sizeof...(A), _R>(
+    return internal::tuple_3way_impl<0, sizeof...(A), result_type>(
         _lhs,
         _rhs,
-        static_cast<_R>(strong_ordering::equal));
+        static_cast<result_type>(strong_ordering::equal));
 }
 
 }  // re_std

@@ -78,20 +78,20 @@ min_element(
         return _last;
     }
 
-    ForwardIt _smallest = _first;
+    ForwardIt smallest = _first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
         // strictly-less: ties leave _smallest alone, so the first
         // occurrence wins.
-        if (*_first < *_smallest)
+        if (*_first < *smallest)
         {
-            _smallest = _first;
+            smallest = _first;
         }
     }
 
-    return _smallest;
+    return smallest;
 }
 
 
@@ -116,18 +116,18 @@ min_element(
         return _last;
     }
 
-    ForwardIt _smallest = _first;
+    ForwardIt smallest = _first;
     ++_first;
 
     for (; _first != _last; ++_first)
     {
-        if (_comp(*_first, *_smallest))
+        if (_comp(*_first, *smallest))
         {
-            _smallest = _first;
+            smallest = _first;
         }
     }
 
-    return _smallest;
+    return smallest;
 }
 
 }  // re_std

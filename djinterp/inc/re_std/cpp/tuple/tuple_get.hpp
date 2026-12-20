@@ -170,9 +170,10 @@ get(
     tuple<Types...>&& _t
 ) RE_STD_NOEXCEPT
 {
-    typedef typename tuple_element<I, tuple<Types...> >::type _E;
+    typedef typename tuple_element<I, tuple<Types...> >::type element_type;
 
-    return static_cast<_E&&>(internal::tuple_get_impl<I>::get_lref(_t));
+    return static_cast<element_type&&>(
+               internal::tuple_get_impl<I>::get_lref(_t));
 }
 
 // get<I>(const tuple&&)
@@ -184,9 +185,10 @@ get(
     const tuple<Types...>&& _t
 ) RE_STD_NOEXCEPT
 {
-    typedef typename tuple_element<I, tuple<Types...> >::type _E;
+    typedef typename tuple_element<I, tuple<Types...> >::type element_type;
 
-    return static_cast<const _E&&>(internal::tuple_get_impl<I>::get_clref(_t));
+    return static_cast<const element_type&&>(
+               internal::tuple_get_impl<I>::get_clref(_t));
 }
 
 

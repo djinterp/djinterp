@@ -80,9 +80,9 @@ struct hash< shared_ptr<Type> >
         const shared_ptr<Type>& _p
     ) const
     {
-        typedef typename shared_ptr<Type>::element_type _Elem;
+        typedef typename shared_ptr<Type>::element_type element_type;
 
-        return hash<_Elem*>()(_p.get());
+        return hash<element_type*>()(_p.get());
     }
 };
 

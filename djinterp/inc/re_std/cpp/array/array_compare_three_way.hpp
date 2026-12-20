@@ -106,18 +106,18 @@ operator<=>(
     array<Type, Size> const& _rhs
 )
 {
-    typedef internal::array_3way_result<Type> _result_t;
+    typedef internal::array_3way_result<Type> result_t;
 
-    for (std::size_t _i = 0; _i < Size; ++_i)
+    for (std::size_t i = 0; i < Size; ++i)
     {
-        _result_t _cmp = _lhs[_i] <=> _rhs[_i];
-        if (_cmp != 0)
+        result_t cmp = _lhs[i] <=> _rhs[i];
+        if (cmp != 0)
         {
-            return _cmp;
+            return cmp;
         }
     }
 
-    return static_cast<_result_t>(std::strong_ordering::equal);
+    return static_cast<result_t>(std::strong_ordering::equal);
 }
 
 }  // re_std

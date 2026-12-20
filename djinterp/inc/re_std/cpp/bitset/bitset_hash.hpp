@@ -75,17 +75,17 @@ struct hash< bitset<N> >
         const bitset<N>& _b
     ) const
     {
-        std::size_t _seed = N;
-        for (std::size_t _i = 0; _i < N; ++_i)
+        std::size_t seed = N;
+        for (std::size_t i = 0; i < N; ++i)
         {
-            if (_b[_i])
+            if (_b[i])
             {
-                _seed ^= _i + static_cast<std::size_t>(0x9E3779B9u)
-                            + (_seed << 6) + (_seed >> 2);
+                seed ^= i + static_cast<std::size_t>(0x9E3779B9u)
+                          + (seed << 6) + (seed >> 2);
             }
         }
 
-        return _seed;
+        return seed;
     }
 };
 

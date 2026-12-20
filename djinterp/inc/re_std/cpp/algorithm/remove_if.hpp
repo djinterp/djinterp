@@ -88,17 +88,17 @@ remove_if(
         return _first;
     }
 
-    ForwardIt _it = _first;
-    ++_it;
+    ForwardIt it = _first;
+    ++it;
 
-    for (; _it != _last; ++_it)
+    for (; it != _last; ++it)
     {
-        if (!_pred(*_it))
+        if (!_pred(*it))
         {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-            *_first = re_std::move(*_it);
+            *_first = re_std::move(*it);
 #else
-            *_first = *_it;
+            *_first = *it;
 #endif
             ++_first;
         }

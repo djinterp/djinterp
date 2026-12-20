@@ -66,17 +66,17 @@ partial_sum(
         return _d_first;
     }
 
-    typename iterator_traits<InputIt>::value_type _acc = *_first;
-    *_d_first = _acc;
+    typename iterator_traits<InputIt>::value_type acc = *_first;
+    *_d_first = acc;
 
     for (++_first, (void)++_d_first; _first != _last; ++_first, (void)++_d_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            _acc = re_std::move(_acc) + *_first;
+            acc = re_std::move(acc) + *_first;
         #else
-            _acc = _acc + *_first;
+            acc = acc + *_first;
         #endif
-        *_d_first = _acc;
+        *_d_first = acc;
     }
 
     return _d_first;
@@ -100,19 +100,19 @@ partial_sum(
         return _d_first;
     }
 
-    typename iterator_traits<InputIt>::value_type _acc = *_first;
-    *_d_first = _acc;
+    typename iterator_traits<InputIt>::value_type acc = *_first;
+    *_d_first = acc;
 
     for (++_first, (void)++_d_first; _first != _last; ++_first, (void)++_d_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            _acc = _op(re_std::move(_acc),
-                       *_first);
+            acc = _op(re_std::move(acc),
+                      *_first);
         #else
-            _acc = _op(_acc,
-                       *_first);
+            acc = _op(acc,
+                      *_first);
         #endif
-        *_d_first = _acc;
+        *_d_first = acc;
     }
 
     return _d_first;

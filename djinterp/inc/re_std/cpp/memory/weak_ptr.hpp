@@ -264,13 +264,13 @@ public:
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr;
+        element_type* const tp = m_ptr;
         m_ptr = _r.m_ptr;
-        _r.m_ptr = _tp;
+        _r.m_ptr = tp;
 
-        internal::sp_control_block_base* const _tc = m_ctrl;
+        internal::sp_control_block_base* const tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = _tc;
+        _r.m_ctrl = tc;
 
         return;
     }
@@ -299,11 +299,11 @@ public:
             // shared_ptr's ctor that bumps is the copy ctor, and we
             // want to NOT bump (we already did), we use the trick of
             // constructing via a moved-from-empty shared_ptr.
-            shared_ptr<T> _sp;
-            _sp.m_ptr = m_ptr;
-            _sp.m_ctrl = m_ctrl;
+            shared_ptr<T> sp;
+            sp.m_ptr = m_ptr;
+            sp.m_ctrl = m_ctrl;
 
-            return _sp;
+            return sp;
         }
 
         return shared_ptr<T>();
@@ -494,13 +494,13 @@ public:
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr;
+        element_type* const tp = m_ptr;
         m_ptr = _r.m_ptr;
-        _r.m_ptr = _tp;
+        _r.m_ptr = tp;
 
-        internal::sp_control_block_base* const _tc = m_ctrl;
+        internal::sp_control_block_base* const tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = _tc;
+        _r.m_ctrl = tc;
 
         return;
     }
@@ -634,9 +634,9 @@ public:
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
     {
-        element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
-        internal::sp_control_block_base* const _tc = m_ctrl;
-        m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
+        element_type* const tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = tp;
+        internal::sp_control_block_base* const tc = m_ctrl;
+        m_ctrl = _r.m_ctrl; _r.m_ctrl = tc;
 
         return;
     }

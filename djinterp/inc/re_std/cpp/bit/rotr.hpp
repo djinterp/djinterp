@@ -91,16 +91,16 @@ namespace internal
     rotr_reduced(
         T   _v,
         int _r,
-        int _N
+        int _width
     )
     {
         return (_r == 0)
             ? _v
             : ( (_r > 0)
                 ? static_cast<T>( static_cast<T>(_v >> _r)
-                                 | static_cast<T>(_v << (_N - _r)) )
+                                 | static_cast<T>(_v << (_width - _r)) )
                 : static_cast<T>( static_cast<T>(_v << -_r)
-                                 | static_cast<T>(_v >> (_N + _r)) ) );
+                                 | static_cast<T>(_v >> (_width + _r)) ) );
     }
 
 }  // internal

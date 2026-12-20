@@ -83,25 +83,26 @@ upper_bound(
     const Type& _value
 )
 {
-    typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
+    typedef typename iterator_traits<
+        ForwardIt>::difference_type difference_type;
 
-    _Diff _len = re_std::distance(_first,
-                                  _last);
-    while (_len > 0)
+    difference_type len = re_std::distance(_first,
+                                           _last);
+    while (len > 0)
     {
-        _Diff      _half = _len / 2;
-        ForwardIt _mid  = _first;
-        re_std::advance(_mid,
-                        _half);
-        if (_value < *_mid)
+        difference_type half = len / 2;
+        ForwardIt       mid  = _first;
+        re_std::advance(mid,
+                        half);
+        if (_value < *mid)
         {
-            _len = _half;
+            len = half;
         }
         else
         {
-            _first = _mid;
+            _first = mid;
             ++_first;
-            _len  -= _half + 1;
+            len  -= half + 1;
         }
     }
 
@@ -127,25 +128,26 @@ upper_bound(
     Compare     _comp
 )
 {
-    typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
+    typedef typename iterator_traits<
+        ForwardIt>::difference_type difference_type;
 
-    _Diff _len = re_std::distance(_first,
-                                  _last);
-    while (_len > 0)
+    difference_type len = re_std::distance(_first,
+                                           _last);
+    while (len > 0)
     {
-        _Diff      _half = _len / 2;
-        ForwardIt _mid  = _first;
-        re_std::advance(_mid,
-                        _half);
-        if (_comp(_value, *_mid))
+        difference_type half = len / 2;
+        ForwardIt       mid  = _first;
+        re_std::advance(mid,
+                        half);
+        if (_comp(_value, *mid))
         {
-            _len = _half;
+            len = half;
         }
         else
         {
-            _first = _mid;
+            _first = mid;
             ++_first;
-            _len  -= _half + 1;
+            len  -= half + 1;
         }
     }
 

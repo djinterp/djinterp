@@ -78,9 +78,9 @@ rotate_copy(
 )
 {
     // first segment: [_middle, _last)
-    for (ForwardIt _it = _middle; _it != _last; ++_it, (void)++_d_first)
+    for (ForwardIt it = _middle; it != _last; ++it, (void)++_d_first)
     {
-        *_d_first = *_it;
+        *_d_first = *it;
     }
 
     // second segment: [_first, _middle)

@@ -53,10 +53,10 @@ reinterpret_pointer_cast(
     const shared_ptr<U>& _r
 ) RE_STD_NOEXCEPT
 {
-    typedef typename shared_ptr<T>::element_type _E;
+    typedef typename shared_ptr<T>::element_type element_type;
 
     return shared_ptr<T>(_r,
-                         reinterpret_cast<_E*>(_r.get()));
+                         reinterpret_cast<element_type*>(_r.get()));
 }
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
@@ -68,11 +68,11 @@ reinterpret_pointer_cast(
         shared_ptr<U>&& _r
     ) RE_STD_NOEXCEPT
     {
-        typedef typename shared_ptr<T>::element_type _E;
-        _E* _p = reinterpret_cast<_E*>(_r.get());
+        typedef typename shared_ptr<T>::element_type element_type;
+        element_type* p = reinterpret_cast<element_type*>(_r.get());
 
         return shared_ptr<T>(re_std::move(_r),
-                             _p);
+                             p);
     }
 
 #endif

@@ -70,14 +70,14 @@ inclusive_scan(
     }
 
     typedef typename iterator_traits<InputIt>::value_type T;
-    T _acc = *_first;
-    *_d_first = _acc;
+    T acc = *_first;
+    *_d_first = acc;
     for (++_first, (void)++_d_first;
          _first != _last;
          ++_first, (void)++_d_first)
     {
-        _acc = re_std::move(_acc) + *_first;
-        *_d_first = _acc;
+        acc = re_std::move(acc) + *_first;
+        *_d_first = acc;
     }
 
     return _d_first;
@@ -102,15 +102,15 @@ inclusive_scan(
     }
 
     typedef typename iterator_traits<InputIt>::value_type T;
-    T _acc = *_first;
-    *_d_first = _acc;
+    T acc = *_first;
+    *_d_first = acc;
     for (++_first, (void)++_d_first;
          _first != _last;
          ++_first, (void)++_d_first)
     {
-        _acc = _op(re_std::move(_acc),
-                   *_first);
-        *_d_first = _acc;
+        acc = _op(re_std::move(acc),
+                  *_first);
+        *_d_first = acc;
     }
 
     return _d_first;

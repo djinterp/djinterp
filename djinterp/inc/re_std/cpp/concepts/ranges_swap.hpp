@@ -17,9 +17,9 @@
 * the swappable concepts need.
 *
 *   THE POISON PILL.
-*   The `void swap(_T&, _T&) = delete;` declaration below is not dead code and
-* not a mistake.  It is deliberately visible to the ADL call inside this
-* namespace so that unqualified `swap(a, b)` does NOT silently find
+*   The `void swap(Type&, Type&) = delete;` declaration below is not dead
+* code and not a mistake.  It is deliberately visible to the ADL call inside
+* this namespace so that unqualified `swap(a, b)` does NOT silently find
 * re_std::swap (or std::swap) by ordinary unqualified lookup and report every
 * type as ADL-swappable.  With the pill in scope, only a swap found by ARGUMENT
 * DEPENDENT lookup - a hidden friend, or a free function in the type's own

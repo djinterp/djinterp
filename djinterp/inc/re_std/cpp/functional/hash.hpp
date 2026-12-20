@@ -91,28 +91,28 @@ namespace internal
             return 0;
         }
 
-        std::size_t _result = 0;
+        std::size_t result = 0;
 
         if (sizeof(Type) <= sizeof(std::size_t))
         {
-            std::memcpy(&_result,
+            std::memcpy(&result,
                         &_v,
                         sizeof(Type));
         }
         else
         {
             // fold high bits into low for wide fp (e.g. long double)
-            unsigned char _bytes[sizeof(Type)];  // filled before it is read
-            std::memcpy(_bytes,
+            unsigned char bytes[sizeof(Type)];  // filled before it is read
+            std::memcpy(bytes,
                         &_v,
                         sizeof(Type));
-            for (std::size_t _i = 0; _i < sizeof(Type); ++_i)
+            for (std::size_t i = 0; i < sizeof(Type); ++i)
             {
-                _result = (_result * 131u) + _bytes[_i];
+                result = (result * 131u) + bytes[i];
             }
         }
 
-        return _result;
+        return result;
     }
 
 }  // internal

@@ -80,16 +80,16 @@ lexicographical_compare_three_way(
 ) -> decltype(_comp(*_first1, *_first2))
 {
     typedef decltype(_comp(*_first1,
-                          *_first2)) _Category;
+                          *_first2)) category;
 
-    static_assert(is_convertible<_Category, strong_ordering>::value
-                      || is_convertible<_Category, weak_ordering>::value
-                      || is_convertible<_Category, partial_ordering>::value,
+    static_assert(is_convertible<category, strong_ordering>::value
+                      || is_convertible<category, weak_ordering>::value
+                      || is_convertible<category, partial_ordering>::value,
                   "the comparator must return a comparison category type");
 
     for (; _first1 != _last1 && _first2 != _last2; ++_first1, ++_first2)
     {
-        const _Category result = _comp(*_first1,
+        const category result = _comp(*_first1,
                                       *_first2);
         if (result != 0)
         {
@@ -98,10 +98,10 @@ lexicographical_compare_three_way(
     }
 
     //   both ranges agree as far as the shorter one goes, so length decides.
-    // These strong_ordering values convert to whatever _Category is.
-    return _first1 != _last1 ? static_cast<_Category>(strong_ordering::greater)
-         : _first2 != _last2 ? static_cast<_Category>(strong_ordering::less)
-                           : static_cast<_Category>(strong_ordering::equal);
+    // These strong_ordering values convert to whatever category is.
+    return _first1 != _last1 ? static_cast<category>(strong_ordering::greater)
+         : _first2 != _last2 ? static_cast<category>(strong_ordering::less)
+                           : static_cast<category>(strong_ordering::equal);
 }
 
 // lexicographical_compare_three_way

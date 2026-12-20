@@ -80,9 +80,9 @@ struct hash< unique_ptr<Type, Deleter> >
         const unique_ptr<Type, Deleter>& _p
     ) const
     {
-        typedef typename unique_ptr<Type, Deleter>::pointer _Ptr;
+        typedef typename unique_ptr<Type, Deleter>::pointer pointer_type;
 
-        return hash<_Ptr>()(_p.get());
+        return hash<pointer_type>()(_p.get());
     }
 };
 

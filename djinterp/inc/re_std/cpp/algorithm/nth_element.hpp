@@ -83,14 +83,14 @@ _nth_log2_floor_(
     Distance _n
 )
 {
-    Distance _r = 0;
+    Distance r = 0;
     while (_n >= 2)
     {
-        ++_r;
+        ++r;
         _n /= 2;
     }
 
-    return _r;
+    return r;
 }
 
 template<typename RandomIt,
@@ -134,33 +134,33 @@ _nth_partition_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff     _len = _last - _first;
-    RandomIt _mid = _first + (_len / 2);
-    RandomIt _hi  = _last - 1;
+    difference_type len = _last - _first;
+    RandomIt        mid = _first + (len / 2);
+    RandomIt        hi  = _last - 1;
 
     _nth_median_of_3_(_first,
-                      _mid,
-                      _hi,
+                      mid,
+                      hi,
                       _comp);
-    iter_swap(_mid,
-              _hi);
+    iter_swap(mid,
+              hi);
 
-    RandomIt _i = _first;
-    for (RandomIt _j = _first; _j != _hi; ++_j)
+    RandomIt i = _first;
+    for (RandomIt j = _first; j != hi; ++j)
     {
-        if (_comp(*_j, *_hi))
+        if (_comp(*j, *hi))
         {
-            iter_swap(_i,
-                      _j);
-            ++_i;
+            iter_swap(i,
+                      j);
+            ++i;
         }
     }
-    iter_swap(_i,
-              _hi);
+    iter_swap(i,
+              hi);
 
-    return _i;
+    return i;
 }
 
 template<typename RandomIt,
@@ -172,44 +172,44 @@ _nth_insertion_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
 
     if (_first == _last)
     {
         return;
     }
 
-    RandomIt _i = _first;
-    ++_i;
-    for (; _i != _last; ++_i)
+    RandomIt i = _first;
+    ++i;
+    for (; i != _last; ++i)
     {
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        _Value _value = re_std::move(*_i);
+        value_type value = re_std::move(*i);
 #else
-        _Value _value = *_i;
+        value_type value = *i;
 #endif
 
-        RandomIt _j = _i;
-        while (_j != _first)
+        RandomIt j = i;
+        while (j != _first)
         {
-            RandomIt _prev = _j;
-            --_prev;
-            if (!_comp(_value, *_prev))
+            RandomIt prev = j;
+            --prev;
+            if (!_comp(value, *prev))
             {
                 break;
             }
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-            *_j = re_std::move(*_prev);
+            *j = re_std::move(*prev);
 #else
-            *_j = *_prev;
+            *j = *prev;
 #endif
-            _j = _prev;
+            j = prev;
         }
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-        *_j = re_std::move(_value);
+        *j = re_std::move(value);
 #else
-        *_j = _value;
+        *j = value;
 #endif
     }
 
@@ -232,29 +232,29 @@ _nth_sift_down_(
     Compare  _comp
 )
 {
-    Distance _parent = _start;
+    Distance parent = _start;
     while (true)
     {
-        Distance _child = static_cast<Distance>(2 * _parent + 1);
-        if (_child >= _length)
+        Distance child = static_cast<Distance>(2 * parent + 1);
+        if (child >= _length)
         {
             break;
         }
 
-        if ( ((_child + 1) < _length) &&
-             _comp(*(_first + _child), *(_first + _child + 1)) )
+        if ( ((child + 1) < _length) &&
+             _comp(*(_first + child), *(_first + child + 1)) )
         {
-            ++_child;
+            ++child;
         }
 
-        if (!_comp(*(_first + _parent), *(_first + _child)))
+        if (!_comp(*(_first + parent), *(_first + child)))
         {
             break;
         }
 
-        iter_swap(_first + _parent,
-                  _first + _child);
-        _parent = _child;
+        iter_swap(_first + parent,
+                  _first + child);
+        parent = child;
     }
 
     return;
@@ -270,33 +270,33 @@ _nth_heap_select_(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
-    _Diff _heap_size = (_nth - _first) + 1;
-    if (_heap_size <= 0)
+    difference_type heap_size = (_nth - _first) + 1;
+    if (heap_size <= 0)
     {
         return;
     }
 
     // heap covers [_first, _first + _heap_size); build max-heap
-    for (_Diff _i = _heap_size / 2 - 1; _i >= 0; --_i)
+    for (difference_type i = heap_size / 2 - 1; i >= 0; --i)
     {
         _nth_sift_down_(_first,
-                        _i,
-                        _heap_size,
+                        i,
+                        heap_size,
                         _comp);
     }
 
     // stream the rest: anything smaller than the heap's max evicts it
-    for (RandomIt _it = _first + _heap_size; _it != _last; ++_it)
+    for (RandomIt it = _first + heap_size; it != _last; ++it)
     {
-        if (_comp(*_it, *_first))
+        if (_comp(*it, *_first))
         {
             iter_swap(_first,
-                      _it);
+                      it);
             _nth_sift_down_(_first,
-                            static_cast<_Diff>(0),
-                            _heap_size,
+                            static_cast<difference_type>(0),
+                            heap_size,
                             _comp);
         }
     }
@@ -327,9 +327,9 @@ _nth_introselect_(
     Compare  _comp
 )
 {
-    enum { _NTH_SMALL_THRESHOLD_ = 16 };
+    enum { NTH_SMALL_THRESHOLD = 16 };
 
-    while ((_last - _first) > _NTH_SMALL_THRESHOLD_)
+    while ((_last - _first) > NTH_SMALL_THRESHOLD)
     {
         if (_depth_limit == 0)
         {
@@ -343,22 +343,22 @@ _nth_introselect_(
 
         --_depth_limit;
 
-        RandomIt _cut = _nth_partition_(_first,
-                                        _last,
-                                        _comp);
+        RandomIt cut = _nth_partition_(_first,
+                                       _last,
+                                       _comp);
 
-        if (_cut == _nth)
+        if (cut == _nth)
         {
             return;
         }
 
-        if (_cut < _nth)
+        if (cut < _nth)
         {
-            _first = _cut + 1;
+            _first = cut + 1;
         }
         else
         {
-            _last = _cut;
+            _last = cut;
         }
     }
 
@@ -388,7 +388,7 @@ nth_element(
     Compare  _comp
 )
 {
-    typedef typename iterator_traits<RandomIt>::difference_type _Diff;
+    typedef typename iterator_traits<RandomIt>::difference_type difference_type;
 
     if ( (_first == _last) ||
          (_nth   == _last) )
@@ -396,13 +396,14 @@ nth_element(
         return;
     }
 
-    _Diff _len = _last - _first;
-    _Diff _depth_limit = static_cast<_Diff>(2) * _nth_log2_floor_(_len);
+    difference_type len         = _last - _first;
+    difference_type depth_limit = static_cast<difference_type>(2) *
+                                  _nth_log2_floor_(len);
 
     _nth_introselect_(_first,
                       _nth,
                       _last,
-                      _depth_limit,
+                      depth_limit,
                       _comp);
 
     return;
@@ -418,11 +419,11 @@ nth_element(
     RandomIt _last
 )
 {
-    typedef typename iterator_traits<RandomIt>::value_type _Value;
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
     nth_element(_first,
                 _nth,
                 _last,
-                re_std::less<_Value>());
+                re_std::less<value_type>());
 
     return;
 }

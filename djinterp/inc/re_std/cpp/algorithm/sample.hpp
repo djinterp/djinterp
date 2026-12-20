@@ -95,21 +95,21 @@ _sample_uniform_index_(
     typename URBG::result_type _bound
 )
 {
-    typedef typename URBG::result_type _R;
+    typedef typename URBG::result_type result_type;
 
-    const _R _u_min      = URBG::min();
-    const _R _span       = URBG::max() - _u_min;
-    const _R _residue    = (_span % _bound + 1) % _bound;
-    const _R _max_accept = _span - _residue;
+    const result_type u_min      = URBG::min();
+    const result_type span       = URBG::max() - u_min;
+    const result_type residue    = (span % _bound + 1) % _bound;
+    const result_type max_accept = span - residue;
 
-    _R _x;
+    result_type x;
     do
     {
-        _x = _g() - _u_min;
+        x = _g() - u_min;
     }
-    while (_x > _max_accept);
+    while (x > max_accept);
 
-    return _x % _bound;
+    return x % _bound;
 }
 
 
@@ -135,20 +135,20 @@ _sample_impl_(
     forward_iterator_tag
 )
 {
-    typedef typename URBG::result_type _R;
+    typedef typename URBG::result_type result_type;
 
     // population size in one pass (forward-iterable, so distance is
     // O(N) but allowed)
-    Distance _remaining = 0;
-    for (PopIt _it = _first; _it != _last; ++_it)
+    Distance remaining = 0;
+    for (PopIt it = _first; it != _last; ++it)
     {
-        ++_remaining;
+        ++remaining;
     }
 
     // clamp _n to the population size
-    if (_n > _remaining)
+    if (_n > remaining)
     {
-        _n = _remaining;
+        _n = remaining;
     }
 
     if (_n <= 0)
@@ -159,10 +159,10 @@ _sample_impl_(
     // include each element with probability _n / _remaining
     while (_n > 0)
     {
-        const _R _bound = static_cast<_R>(_remaining);
-        const _R _pick = _sample_uniform_index_(_g,
-                                                _bound);
-        if (_pick < static_cast<_R>(_n))
+        const result_type bound = static_cast<result_type>(remaining);
+        const result_type pick = _sample_uniform_index_(_g,
+                                                        bound);
+        if (pick < static_cast<result_type>(_n))
         {
             *_out = *_first;
             ++_out;
@@ -170,7 +170,7 @@ _sample_impl_(
         }
 
         ++_first;
-        --_remaining;
+        --remaining;
     }
 
     return _out;
@@ -200,7 +200,7 @@ _sample_impl_(
     input_iterator_tag
 )
 {
-    typedef typename URBG::result_type _R;
+    typedef typename URBG::result_type result_type;
 
     if (_n <= 0)
     {
@@ -209,33 +209,33 @@ _sample_impl_(
 
     // fill the reservoir with the first _n elements (or fewer if the
     // population is shorter)
-    Distance _k = 0;
-    while ( (_k < _n) &&
+    Distance k = 0;
+    while ( (k < _n) &&
             (_first != _last) )
     {
-        _out[_k] = *_first;
-        ++_k;
+        _out[k] = *_first;
+        ++k;
         ++_first;
     }
 
     // _k = min(_n, population_size); now stream the rest, replacing
     // reservoir slots with diminishing probability
-    Distance _i = _k;
+    Distance i = k;
     while (_first != _last)
     {
-        ++_i;
-        const _R _bound = static_cast<_R>(_i);
-        const _R _pick = _sample_uniform_index_(_g,
-                                                _bound);
-        if (_pick < static_cast<_R>(_n))
+        ++i;
+        const result_type bound = static_cast<result_type>(i);
+        const result_type pick = _sample_uniform_index_(_g,
+                                                        bound);
+        if (pick < static_cast<result_type>(_n))
         {
-            _out[static_cast<Distance>(_pick)] = *_first;
+            _out[static_cast<Distance>(pick)] = *_first;
         }
 
         ++_first;
     }
 
-    return _out + _k;
+    return _out + k;
 }
 
 
@@ -262,14 +262,14 @@ sample(
     URBG&    _g
 )
 {
-    typedef typename iterator_traits<PopIt>::iterator_category _Cat;
+    typedef typename iterator_traits<PopIt>::iterator_category category;
 
     return _sample_impl_(_first,
                          _last,
                          _out,
                          _n,
                          _g,
-                         _Cat());
+                         category());
 }
 
 }  // re_std

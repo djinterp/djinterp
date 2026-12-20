@@ -54,8 +54,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./lower_bound.hpp"                // lower_bound, _Diff
-#include "./upper_bound.hpp"                // upper_bound, _Diff
+#include "./lower_bound.hpp"                // lower_bound
+#include "./upper_bound.hpp"                // upper_bound
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../iterator/advance.hpp"          // advance
 #include "../iterator/distance.hpp"         // distance
@@ -87,47 +87,48 @@ equal_range(
     const Type& _value
 )
 {
-    typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
+    typedef typename iterator_traits<
+        ForwardIt>::difference_type difference_type;
 
-    _Diff _len = re_std::distance(_first,
-                                  _last);
-    while (_len > 0)
+    difference_type len = re_std::distance(_first,
+                                           _last);
+    while (len > 0)
     {
-        _Diff      _half = _len / 2;
-        ForwardIt _mid  = _first;
-        re_std::advance(_mid,
-                        _half);
+        difference_type half = len / 2;
+        ForwardIt       mid  = _first;
+        re_std::advance(mid,
+                        half);
 
-        if (*_mid < _value)
+        if (*mid < _value)
         {
-            _first = _mid;
+            _first = mid;
             ++_first;
-            _len  -= _half + 1;
+            len  -= half + 1;
         }
-        else if (_value < *_mid)
+        else if (_value < *mid)
         {
-            _len = _half;
+            len = half;
         }
         else
         {
             // *_mid equivalent to _value; pivot to two bounded scans
-            ForwardIt _left_end = _first;
-            re_std::advance(_left_end,
-                            _half);
-            ForwardIt _lo = re_std::lower_bound(_first,
-                                                _left_end,
-                                                _value);
+            ForwardIt left_end = _first;
+            re_std::advance(left_end,
+                            half);
+            ForwardIt lo = re_std::lower_bound(_first,
+                                               left_end,
+                                               _value);
 
-            ForwardIt _right_begin = _mid;
-            ++_right_begin;
-            ForwardIt _right_end = _first;
-            re_std::advance(_right_end,
-                            _len);
-            ForwardIt _hi = re_std::upper_bound(_right_begin, _right_end,
-                                                _value);
+            ForwardIt right_begin = mid;
+            ++right_begin;
+            ForwardIt right_end = _first;
+            re_std::advance(right_end,
+                            len);
+            ForwardIt hi = re_std::upper_bound(right_begin, right_end,
+                                               _value);
 
-            return pair<ForwardIt, ForwardIt>(_lo,
-                                              _hi);
+            return pair<ForwardIt, ForwardIt>(lo,
+                                              hi);
         }
     }
 
@@ -154,45 +155,46 @@ equal_range(
     Compare     _comp
 )
 {
-    typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
+    typedef typename iterator_traits<
+        ForwardIt>::difference_type difference_type;
 
-    _Diff _len = re_std::distance(_first,
-                                  _last);
-    while (_len > 0)
+    difference_type len = re_std::distance(_first,
+                                           _last);
+    while (len > 0)
     {
-        _Diff      _half = _len / 2;
-        ForwardIt _mid  = _first;
-        re_std::advance(_mid,
-                        _half);
+        difference_type half = len / 2;
+        ForwardIt       mid  = _first;
+        re_std::advance(mid,
+                        half);
 
-        if (_comp(*_mid, _value))
+        if (_comp(*mid, _value))
         {
-            _first = _mid;
+            _first = mid;
             ++_first;
-            _len  -= _half + 1;
+            len  -= half + 1;
         }
-        else if (_comp(_value, *_mid))
+        else if (_comp(_value, *mid))
         {
-            _len = _half;
+            len = half;
         }
         else
         {
-            ForwardIt _left_end = _first;
-            re_std::advance(_left_end,
-                            _half);
-            ForwardIt _lo = re_std::lower_bound(_first, _left_end,
-                                                _value, _comp);
+            ForwardIt left_end = _first;
+            re_std::advance(left_end,
+                            half);
+            ForwardIt lo = re_std::lower_bound(_first, left_end,
+                                               _value, _comp);
 
-            ForwardIt _right_begin = _mid;
-            ++_right_begin;
-            ForwardIt _right_end = _first;
-            re_std::advance(_right_end,
-                            _len);
-            ForwardIt _hi = re_std::upper_bound(_right_begin, _right_end,
-                                                _value, _comp);
+            ForwardIt right_begin = mid;
+            ++right_begin;
+            ForwardIt right_end = _first;
+            re_std::advance(right_end,
+                            len);
+            ForwardIt hi = re_std::upper_bound(right_begin, right_end,
+                                               _value, _comp);
 
-            return pair<ForwardIt, ForwardIt>(_lo,
-                                              _hi);
+            return pair<ForwardIt, ForwardIt>(lo,
+                                              hi);
         }
     }
 

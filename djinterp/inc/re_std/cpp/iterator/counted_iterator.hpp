@@ -78,18 +78,18 @@ namespace re_std
 template<typename Iter>
 class counted_iterator
 {
-    typedef iterator_traits<Iter> _Traits;
+    typedef iterator_traits<Iter> traits;
 
-    Iter                            m_current;
-    typename _Traits::difference_type m_length;
+    Iter                             m_current;
+    typename traits::difference_type m_length;
 
 public:
-    typedef Iter                                iterator_type;
-    typedef typename _Traits::value_type         value_type;
-    typedef typename _Traits::difference_type    difference_type;
-    typedef typename _Traits::reference          reference;
-    typedef typename _Traits::pointer            pointer;
-    typedef typename _Traits::iterator_category  iterator_category;
+    typedef Iter                               iterator_type;
+    typedef typename traits::value_type        value_type;
+    typedef typename traits::difference_type   difference_type;
+    typedef typename traits::reference         reference;
+    typedef typename traits::pointer           pointer;
+    typedef typename traits::iterator_category iterator_category;
 
     RE_STD_CONSTEXPR
     counted_iterator()

@@ -75,17 +75,17 @@ count(
     const Type& _value
 )
 {
-    typename iterator_traits<InputIt>::difference_type _result = 0;
+    typename iterator_traits<InputIt>::difference_type result = 0;
 
     for (; _first != _last; ++_first)
     {
         if (*_first == _value)
         {
-            ++_result;
+            ++result;
         }
     }
 
-    return _result;
+    return result;
 }
 
 }  // re_std

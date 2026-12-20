@@ -88,14 +88,14 @@ namespace internal
         basic_string_view<CharT, Traits> _v
     ) RE_STD_NOEXCEPT
     {
-        std::size_t  _h = static_cast<std::size_t>(1469598103u);
-        for (std::size_t _i = 0; _i < _v.size(); ++_i)
+        std::size_t h = static_cast<std::size_t>(1469598103u);
+        for (std::size_t i = 0; i < _v.size(); ++i)
         {
-            _h = _h * static_cast<std::size_t>(131u)
-                 + static_cast<std::size_t>(static_cast<unsigned long>(_v[_i]));
+            h = h * static_cast<std::size_t>(131u)
+                + static_cast<std::size_t>(static_cast<unsigned long>(_v[i]));
         }
 
-        return _h;
+        return h;
     }
 
 }  // internal

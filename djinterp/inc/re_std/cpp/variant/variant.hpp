@@ -349,8 +349,9 @@ public:
         : m_storage(),
           m_index(0)
     {
-        typedef T0 _FirstT;
-        new (static_cast<void*>(&internal::storage_at<0>::get(m_storage))) _FirstT();
+        typedef T0 first_type;
+        new (static_cast<void*>(&internal::storage_at<0>::get(m_storage)))
+            first_type();
     }
 
     // (2) copy ctor
@@ -393,10 +394,10 @@ public:
         : m_storage(),
           m_index(internal::best_match<U, Types...>::value)
     {
-        static const std::size_t _idx =
+        static const std::size_t idx =
             internal::best_match<U, Types...>::value;
-        typedef typename internal::va_type_at<_idx, Types...>::type T;
-        new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
+        typedef typename internal::va_type_at<idx, Types...>::type T;
+        new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
             T(static_cast<U&&>(_u));
     }
 
@@ -412,8 +413,8 @@ public:
         : m_storage(),
           m_index(internal::index_of<T, Types...>::value)
     {
-        static const std::size_t _idx = internal::index_of<T, Types...>::value;
-        new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
+        static const std::size_t idx = internal::index_of<T, Types...>::value;
+        new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
     }
 
@@ -430,9 +431,10 @@ public:
         : m_storage(),
           m_index(I)
     {
-        typedef typename internal::va_type_at<I, Types...>::type _Type;
+        typedef typename internal::va_type_at<
+            I, Types...>::type alternative_type;
         new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
-            _Type(static_cast<Args&&>(_args)...);
+            alternative_type(static_cast<Args&&>(_args)...);
     }
 
     // =================================================================
@@ -491,12 +493,12 @@ public:
     )
     {
         _destroy();
-        static const std::size_t _idx =
+        static const std::size_t idx =
             internal::best_match<U, Types...>::value;
-        typedef typename internal::va_type_at<_idx, Types...>::type T;
-        new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
+        typedef typename internal::va_type_at<idx, Types...>::type T;
+        new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
             T(static_cast<U&&>(_u));
-        m_index = _idx;
+        m_index = idx;
 
         return *this;
     }
@@ -513,12 +515,12 @@ public:
     )
     {
         _destroy();
-        static const std::size_t _idx = internal::index_of<T, Types...>::value;
-        new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
+        static const std::size_t idx = internal::index_of<T, Types...>::value;
+        new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
-        m_index = _idx;
+        m_index = idx;
 
-        return internal::storage_at<_idx>::get(m_storage);
+        return internal::storage_at<idx>::get(m_storage);
     }
 
     // emplace<I>(args...) — replaces with the I-th alternative.
@@ -570,9 +572,9 @@ public:
         else
         {
             // different alternatives: copy through a temporary.
-            variant _tmp(static_cast<variant&&>(*this));
+            variant tmp(static_cast<variant&&>(*this));
             *this  = static_cast<variant&&>(_other);
-            _other = static_cast<variant&&>(_tmp);
+            _other = static_cast<variant&&>(tmp);
         }
 
         return;
@@ -657,8 +659,8 @@ private:
         // evaluate left-to-right; calls _destroy_one<I>() exactly once
         // for the matching I via an initializer-list expansion.
         // Cast to void array to discard the result and ensure ordering.
-        using _expander = int[];
-        (void)_expander{ 0, (_destroy_one<Is>(_i), 0)... };
+        using expander = int[];
+        (void)expander{ 0, (_destroy_one<Is>(_i), 0)... };
 
         return;
     }
@@ -685,8 +687,8 @@ private:
         _idx_seq<Is...>
     )
     {
-        using _expander = int[];
-        (void)_expander{ 0, (_copy_one<Is>(_i, _src), 0)... };
+        using expander = int[];
+        (void)expander{ 0, (_copy_one<Is>(_i, _src), 0)... };
 
         return;
     }
@@ -715,8 +717,8 @@ private:
         _idx_seq<Is...>
     )
     {
-        using _expander = int[];
-        (void)_expander{ 0, (_move_one<Is>(_i, _src), 0)... };
+        using expander = int[];
+        (void)expander{ 0, (_move_one<Is>(_i, _src), 0)... };
 
         return;
     }
@@ -747,8 +749,8 @@ private:
         _idx_seq<Is...>
     )
     {
-        using _expander = int[];
-        (void)_expander{ 0, (_swap_one<Is>(_i, _a, _b), 0)... };
+        using expander = int[];
+        (void)expander{ 0, (_swap_one<Is>(_i, _a, _b), 0)... };
 
         return;
     }

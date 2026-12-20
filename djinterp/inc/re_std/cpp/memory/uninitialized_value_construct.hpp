@@ -3,7 +3,7 @@
 *
 * uninitialized_value_construct function header:
 * value-initialise each element in [_first, _last) — i.e. construct
-* each as if by:  ::new (p) _T();      (with parens)
+* each as if by:  ::new (p) value_type();  (with parens)
 *
 * value-initialisation:
 *   - for class types with a user-provided default ctor: runs it
@@ -66,31 +66,33 @@ uninitialized_value_construct(
     ForwardIt _last
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type _T;
+    typedef typename internal::iter_value<ForwardIt>::type value_type;
 
-    ForwardIt _current = _first;
+    ForwardIt current = _first;
 
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            for (; _current != _last; ++_current)
+            for (; current != _last; ++current)
             {
-                // parens after _T: value-initialisation.
-                ::new (static_cast<void*>(re_std::addressof(*_current))) _T();
+                // parens after value_type: value-initialisation.
+                ::new (static_cast<void*>(re_std::addressof(*current)))
+                    value_type();
             }
         }
         catch (...)
         {
-            for (; _first != _current; ++_first)
+            for (; _first != current; ++_first)
             {
                 re_std::destroy_at(re_std::addressof(*_first));
             }
             throw;
         }
     #else
-        for (; _current != _last; ++_current)
+        for (; current != _last; ++current)
         {
-            ::new (static_cast<void*>(re_std::addressof(*_current))) _T();
+            ::new (static_cast<void*>(re_std::addressof(*current)))
+                value_type();
         }
     #endif
 
