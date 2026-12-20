@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_string_array.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -37,43 +37,32 @@ d_tests_text_lineup_string_array_new(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_string_array* arr_normal;
-    struct dj_string_array* arr_zero;
-    struct dj_string_array* arr_large;
-    bool                   test_not_null;
-    bool                   test_count_zero;
-    bool                   test_elements_not_null;
-    bool                   test_capacity;
-    bool                   test_zero_cap_not_null;
-    bool                   test_zero_cap_elements;
-    bool                   test_large;
-
     // test 1: non-NULL for standard capacity
-    arr_normal           = d_string_array_new(8);
-    test_not_null        = (arr_normal != NULL);
+    struct dj_string_array* arr_normal    = d_string_array_new(8);
+    bool                    test_not_null = (arr_normal != NULL);
 
     // test 2: count is 0
-    test_count_zero = ( (test_not_null) &&
-                        (arr_normal->count == 0) );
+    bool test_count_zero = ( (test_not_null) &&
+                             (arr_normal->count == 0) );
 
     // test 3: elements is non-NULL (calloc'd)
-    test_elements_not_null = ( (test_not_null) &&
-                               (arr_normal->elements != NULL) );
+    bool test_elements_not_null = ( (test_not_null) &&
+                                    (arr_normal->elements != NULL) );
 
     // test 4: capacity matches request
-    test_capacity = ( (test_not_null) &&
-                      (arr_normal->capacity == 8) );
+    bool test_capacity = ( (test_not_null) &&
+                           (arr_normal->capacity == 8) );
 
     // test 5 & 6: capacity == 0 is allowed; elements may be NULL
-    arr_zero               = d_string_array_new(0);
-    test_zero_cap_not_null = (arr_zero != NULL);
-    test_zero_cap_elements = ( (test_zero_cap_not_null) &&
-                               (arr_zero->count == 0) );
+    struct dj_string_array* arr_zero               = d_string_array_new(0);
+    bool                    test_zero_cap_not_null = (arr_zero != NULL);
+    bool test_zero_cap_elements = ( (test_zero_cap_not_null) &&
+                                    (arr_zero->count == 0) );
 
     // test 7: large capacity
-    arr_large    = d_string_array_new(1024);
-    test_large   = ( (arr_large != NULL) &&
-                     (arr_large->capacity >= 1024) );
+    struct dj_string_array* arr_large  = d_string_array_new(1024);
+    bool                    test_large = ( (arr_large != NULL) &&
+                                           (arr_large->capacity >= 1024) );
 
     // cleanup
     d_string_array_free(arr_normal);
@@ -133,22 +122,12 @@ d_tests_text_lineup_string_array_reserve(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_string_array* arr;
-    bool                   result;
-    size_t                 old_cap;
-    bool                   test_sufficient_true;
-    bool                   test_sufficient_unchanged;
-    bool                   test_null;
-    bool                   test_grows;
-    bool                   test_elements_preserved;
-    bool                   test_count_unchanged;
-    bool                   test_meets_min;
-
     // test 1 & 2: already sufficient — returns true, capacity unchanged
-    arr = d_string_array_new(16);
-    test_sufficient_true      = false;
-    test_sufficient_unchanged = false;
+    struct dj_string_array* arr                       = d_string_array_new(16);
+    bool                    test_sufficient_true      = false;
+    bool                    test_sufficient_unchanged = false;
 
+    bool result = false;
     if (arr)
     {
         result = d_string_array_reserve(arr,
@@ -159,15 +138,15 @@ d_tests_text_lineup_string_array_reserve(
     }
 
     // test 3: NULL array → false
-    test_null = (d_string_array_reserve(NULL,
-                                        32) == false);
+    bool test_null = (d_string_array_reserve(NULL,
+                                             32) == false);
 
     // test 4-7: growth tests
     arr = d_string_array_new(4);
-    test_grows             = false;
-    test_elements_preserved = false;
-    test_count_unchanged    = false;
-    test_meets_min          = false;
+    bool test_grows              = false;
+    bool test_elements_preserved = false;
+    bool test_count_unchanged    = false;
+    bool test_meets_min          = false;
 
     if (arr)
     {
@@ -175,7 +154,7 @@ d_tests_text_lineup_string_array_reserve(
                               "first");
         d_string_array_append(arr,
                               "second");
-        old_cap = arr->capacity;
+        size_t old_cap = arr->capacity;
 
         result = d_string_array_reserve(arr,
                                         64);
@@ -256,19 +235,9 @@ d_tests_text_lineup_string_array_append(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_string_array* arr;
-    bool                   result;
-    bool                   test_accessible;
-    bool                   test_is_copy;
-    bool                   test_count;
-    bool                   test_null_arr;
-    bool                   test_null_str;
-    bool                   test_auto_grow;
-    bool                   test_order;
-
     // test 1: appended string is accessible
-    arr            = d_string_array_new(4);
-    test_accessible = false;
+    struct dj_string_array* arr             = d_string_array_new(4);
+    bool                    test_accessible = false;
 
     if (arr)
     {
@@ -286,7 +255,7 @@ d_tests_text_lineup_string_array_append(
 
     // test 2: appended string is an independent copy
     arr         = d_string_array_new(4);
-    test_is_copy = false;
+    bool test_is_copy = false;
 
     if (arr)
     {
@@ -302,7 +271,7 @@ d_tests_text_lineup_string_array_append(
 
     // test 3: count increments
     arr        = d_string_array_new(4);
-    test_count  = false;
+    bool test_count = false;
 
     if (arr)
     {
@@ -317,12 +286,12 @@ d_tests_text_lineup_string_array_append(
     }
 
     // test 4: NULL array → false
-    test_null_arr = (d_string_array_append(NULL,
-                                           "test") == false);
+    bool test_null_arr = (d_string_array_append(NULL,
+                                                "test") == false);
 
     // test 5: NULL string → false
     arr           = d_string_array_new(4);
-    test_null_str  = false;
+    bool test_null_str = false;
 
     if (arr)
     {
@@ -333,11 +302,11 @@ d_tests_text_lineup_string_array_append(
 
     // test 6: auto-grows past initial capacity
     arr            = d_string_array_new(2);
-    test_auto_grow  = false;
+    bool test_auto_grow = false;
 
     if (arr)
     {
-        result = true;
+        bool result = true;
         result = ( (result) &&
                    (d_string_array_append(arr,
                                           "one")) );
@@ -356,7 +325,7 @@ d_tests_text_lineup_string_array_append(
 
     // test 7: order of elements is preserved
     arr        = d_string_array_new(4);
-    test_order  = false;
+    bool test_order = false;
 
     if (arr)
     {
@@ -441,27 +410,15 @@ d_tests_text_lineup_string_array_generate_series(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_string_array* arr;
-    bool                   test_count;
-    bool                   test_first;
-    bool                   test_last;
-    bool                   test_descending;
-    bool                   test_step;
-    bool                   test_padding;
-    bool                   test_prefix;
-    bool                   test_suffix;
-    bool                   test_zero_step;
-    bool                   test_inverted;
-
     // test 1: ascending series 1..5 → 5 elements
-    arr        = d_string_array_generate_series(1,
-                                                5,
-                                                1,
-                                                NULL,
-                                                NULL,
-                                                0);
-    test_count  = ( (arr != NULL) &&
-                    (arr->count == 5) );
+    struct dj_string_array* arr        = d_string_array_generate_series(1,
+                                                                        5,
+                                                                        1,
+                                                                        NULL,
+                                                                        NULL,
+                                                                        0);
+    bool                    test_count = ( (arr != NULL) &&
+                                           (arr->count == 5) );
     d_string_array_free(arr);
 
     // test 2: first element is "1"
@@ -471,7 +428,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                 NULL,
                                                 NULL,
                                                 0);
-    test_first  = false;
+    bool test_first = false;
 
     if ( (arr) &&
          (arr->count >= 1) )
@@ -492,7 +449,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                NULL,
                                                NULL,
                                                0);
-    test_last  = false;
+    bool test_last = false;
 
     if ( (arr) &&
          (arr->count >= 5) )
@@ -513,7 +470,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                      NULL,
                                                      NULL,
                                                      0);
-    test_descending  = false;
+    bool test_descending = false;
 
     if (arr)
     {
@@ -534,8 +491,8 @@ d_tests_text_lineup_string_array_generate_series(
                                                NULL,
                                                NULL,
                                                0);
-    test_step  = ( (arr != NULL) &&
-                   (arr->count == 5) );
+    bool test_step = ( (arr != NULL) &&
+                       (arr->count == 5) );
     d_string_array_free(arr);
 
     // test 6: zero_padding of 3 → "001", "002", ..., "010"
@@ -545,7 +502,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                   NULL,
                                                   NULL,
                                                   3);
-    test_padding  = false;
+    bool test_padding = false;
 
     if ( (arr) &&
          (arr->count >= 1) )
@@ -566,7 +523,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                 "x",
                                                 NULL,
                                                 0);
-    test_prefix = false;
+    bool test_prefix = false;
 
     if ( (arr) &&
          (arr->count >= 1) )
@@ -587,7 +544,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                 NULL,
                                                 "px",
                                                 0);
-    test_suffix = false;
+    bool test_suffix = false;
 
     if ( (arr) &&
          (arr->count >= 1) )
@@ -608,7 +565,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                     NULL,
                                                     NULL,
                                                     0);
-    test_zero_step  = (arr == NULL);
+    bool test_zero_step = (arr == NULL);
     d_string_array_free(arr);
 
     // test 10: positive step with start > end → NULL
@@ -618,7 +575,7 @@ d_tests_text_lineup_string_array_generate_series(
                                                    NULL,
                                                    NULL,
                                                    0);
-    test_inverted  = (arr == NULL);
+    bool test_inverted = (arr == NULL);
     d_string_array_free(arr);
 
     // build result tree
@@ -685,41 +642,31 @@ d_tests_text_lineup_string_array_generate_series_capacity(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_string_array* arr;
-    struct dj_string_array* arr_ref;
-    bool                   test_same_elements;
-    bool                   test_extra_capacity;
-    bool                   test_count;
-    bool                   test_null_slots;
-    bool                   test_zero_extra;
-    bool                   test_invalid;
-
     // test 1: elements match generate_series for same params
-    arr     = d_string_array_generate_series_capacity(1,
-                                                      3,
-                                                      1,
-                                                      NULL,
-                                                      NULL,
-                                                      0,
-                                                      5);
-    arr_ref = d_string_array_generate_series(1,
-                                             3,
-                                             1,
-                                             NULL,
-                                             NULL,
-                                             0);
+    struct dj_string_array* arr     =
+        d_string_array_generate_series_capacity(1,
+                                                3,
+                                                1,
+                                                NULL,
+                                                NULL,
+                                                0,
+                                                5);
+    struct dj_string_array* arr_ref = d_string_array_generate_series(1,
+                                                                     3,
+                                                                     1,
+                                                                     NULL,
+                                                                     NULL,
+                                                                     0);
 
-    test_same_elements = false;
+    bool test_same_elements = false;
 
     if ( (arr)      &&
          (arr_ref)  &&
          (arr->count == arr_ref->count) )
     {
-        size_t i;
-
         test_same_elements = true;
 
-        for (i = 0; i < arr->count; i++)
+        for (size_t i = 0; i < arr->count; i++)
         {
             if ( !d_strequals(arr->elements[i],
                               d_strnlen(arr->elements[i],
@@ -746,8 +693,8 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                                   NULL,
                                                                   0,
                                                                   6);
-    test_extra_capacity  = ( (arr != NULL) &&
-                             (arr->capacity >= 4 + 6) );
+    bool test_extra_capacity = ( (arr != NULL) &&
+                                 (arr->capacity >= 4 + 6) );
     d_string_array_free(arr);
 
     // test 3: count == expected token count
@@ -758,8 +705,8 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                          NULL,
                                                          0,
                                                          10);
-    test_count  = ( (arr != NULL) &&
-                    (arr->count == 10) );
+    bool test_count = ( (arr != NULL) &&
+                        (arr->count == 10) );
     d_string_array_free(arr);
 
     // test 4: slots beyond count are NULL
@@ -771,7 +718,7 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                              NULL,
                                                              0,
                                                              3);
-    test_null_slots = false;
+    bool test_null_slots = false;
 
     if ( (arr)                 &&
          (arr->capacity >= 6)  &&
@@ -792,8 +739,8 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                              NULL,
                                                              0,
                                                              0);
-    test_zero_extra = ( (arr != NULL) &&
-                        (arr->count == 5) );
+    bool test_zero_extra = ( (arr != NULL) &&
+                             (arr->count == 5) );
     d_string_array_free(arr);
 
     // test 6: invalid params (step == 0) → NULL
@@ -804,7 +751,7 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                             NULL,
                                                             0,
                                                             4);
-    test_invalid   = (arr == NULL);
+    bool test_invalid = (arr == NULL);
     d_string_array_free(arr);
 
     // build result tree

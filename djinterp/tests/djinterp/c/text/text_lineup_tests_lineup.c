@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_lineup.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -27,26 +27,26 @@
 // D_TL_TEST_BUF_CONTAINS
 //   macro: convenience check — true when the null-terminated region
 // [buf->data, buf->count) contains the literal substring _substr.
-#define D_TL_TEST_BUF_CONTAINS(buf, _substr)                        \
+#define D_TL_TEST_BUF_CONTAINS(buf, _substr)                         \
     d_strcontains((buf)->data,                                       \
-                  (buf)->count,                                        \
+                  (buf)->count,                                      \
                   (_substr))
 
 // D_TL_TEST_BUF_EQUALS
 //   macro: convenience check — true when the buffer content exactly
 // equals the literal string _str of length _len.
-#define D_TL_TEST_BUF_EQUALS(buf, _str, _len)                       \
+#define D_TL_TEST_BUF_EQUALS(buf, _str, _len)                        \
     d_strequals((buf)->data,                                         \
-                (buf)->count,                                          \
+                (buf)->count,                                        \
                 (_str),                                              \
                 (_len))
 
 // D_TL_TEST_STARTS_WITH
 //   macro: true when the buffer content starts with _prefix of
 // length _prefix_len.
-#define D_TL_TEST_STARTS_WITH(buf, _prefix, _prefix_len)            \
+#define D_TL_TEST_STARTS_WITH(buf, _prefix, _prefix_len)             \
     d_strstartswith((buf)->data,                                     \
-                    (buf)->count,                                      \
+                    (buf)->count,                                    \
                     (_prefix),                                       \
                     (_prefix_len))
 
@@ -69,23 +69,15 @@ d_tests_text_lineup_null_inputs(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_null_template;
-    bool                   test_null_buffer;
-    bool                   test_null_tokens;
-    bool                   test_empty_tokens;
-    bool                   test_valid_minimal;
-
+    struct dj_text_buffer* buf;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(4);
+    struct dj_string_array* tokens = d_string_array_new(4);
 
     // test 1: NULL template pointer
-    test_null_template = false;
+    bool test_null_template = false;
 
+    bool result = false;
     if (buf)
     {
         result             = d_text_lineup(NULL,
@@ -99,8 +91,9 @@ d_tests_text_lineup_null_inputs(
     }
 
     // test 2: NULL buffer pointer
-    test_null_buffer = false;
+    bool test_null_buffer = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if (tokens)
     {
         d_string_array_append(tokens,
@@ -120,7 +113,7 @@ d_tests_text_lineup_null_inputs(
     }
 
     // test 3: template with NULL tokens
-    test_null_tokens = false;
+    bool test_null_tokens = false;
 
     if (buf)
     {
@@ -140,7 +133,7 @@ d_tests_text_lineup_null_inputs(
     }
 
     // test 4: template with empty token array (count == 0)
-    test_empty_tokens = false;
+    bool test_empty_tokens = false;
 
     if ( (buf) &&
          (tokens) )
@@ -169,7 +162,7 @@ d_tests_text_lineup_null_inputs(
     }
 
     // test 5: valid minimal call (one token, no wrapping)
-    test_valid_minimal = false;
+    bool test_valid_minimal = false;
 
     if ( (buf) &&
          (tokens) )
@@ -244,31 +237,22 @@ d_tests_text_lineup_no_wrap(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_tokens_present;
-    bool                   test_separator;
-    bool                   test_prefix;
-    bool                   test_suffix;
-    bool                   test_sep_before;
-    bool                   test_sep_after;
-    bool                   test_single_token;
-    char                   sep[]    = ", ";
-    char                   prefix[] = "[ ";
-    char                   suffix[] = " ]";
+    char sep[]    = ", ";
+    char prefix[] = "[ ";
+    char suffix[] = " ]";
 
-    buf    = NULL;
-    tokens = NULL;
+    struct dj_text_buffer*  buf    = NULL;
+    struct dj_string_array* tokens = NULL;
 
     // test 1 & 2: tokens and separator present
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(4);
-    test_tokens_present = false;
-    test_separator      = false;
+    bool test_tokens_present = false;
+    bool test_separator      = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
+    bool                           result = false;
     if ( (buf) &&
          (tokens) )
     {
@@ -317,7 +301,7 @@ d_tests_text_lineup_no_wrap(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(2);
-    test_prefix = false;
+    bool test_prefix = false;
 
     if ( (buf) &&
          (tokens) )
@@ -355,7 +339,7 @@ d_tests_text_lineup_no_wrap(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(2);
-    test_suffix = false;
+    bool test_suffix = false;
 
     if ( (buf) &&
          (tokens) )
@@ -392,7 +376,7 @@ d_tests_text_lineup_no_wrap(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(2);
-    test_sep_before = false;
+    bool test_sep_before = false;
 
     if ( (buf) &&
          (tokens) )
@@ -433,7 +417,7 @@ d_tests_text_lineup_no_wrap(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(2);
-    test_sep_after = false;
+    bool test_sep_after = false;
 
     if ( (buf) &&
          (tokens) )
@@ -473,7 +457,7 @@ d_tests_text_lineup_no_wrap(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(2);
-    test_single_token = false;
+    bool test_single_token = false;
 
     if ( (buf) &&
          (tokens) )
@@ -564,31 +548,21 @@ d_tests_text_lineup_wrapping(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_newline;
-    bool                   test_all_tokens;
-    bool                   test_line_width;
-    bool                   test_wide;
-    bool                   test_narrow;
-    size_t                 i;
-    size_t                 line_start;
-    size_t                 line_len;
-    bool                   line_ok;
-    char                   sep[] = " ";
+    char sep[] = " ";
 
+    struct dj_text_buffer* buf;  // filled before it is read
     // create 10 tokens of 5 chars each → 10*6 = 60 chars on one line;
     // with line_width 40 this must wrap.
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(16);
+    struct dj_string_array* tokens = d_string_array_new(16);
 
-    test_newline   = false;
-    test_all_tokens = false;
-    test_line_width = false;
+    bool test_newline    = false;
+    bool test_all_tokens = false;
+    bool test_line_width = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
+    bool                           result = false;
     if ( (buf) &&
          (tokens) )
     {
@@ -648,15 +622,15 @@ d_tests_text_lineup_wrapping(
                                                     "hotel")) );
 
         // test 3: no line (terminated by \n or end) exceeds 40 chars
-        line_start = 0;
-        line_ok    = true;
+        size_t line_start = 0;
+        bool   line_ok    = true;
 
-        for (i = 0; i <= buf->count; i++)
+        for (size_t i = 0; i <= buf->count; i++)
         {
             if ( (i == buf->count) ||
                  (buf->data[i] == '\n') )
             {
-                line_len = i - line_start;
+                size_t line_len = i - line_start;
 
                 if (line_len > 40)
                 {
@@ -685,7 +659,7 @@ d_tests_text_lineup_wrapping(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(4);
-    test_wide = false;
+    bool test_wide = false;
 
     if ( (buf) &&
          (tokens) )
@@ -729,7 +703,7 @@ d_tests_text_lineup_wrapping(
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
     tokens = d_string_array_new(4);
-    test_narrow = false;
+    bool test_narrow = false;
 
     if ( (buf) &&
          (tokens) )
@@ -823,21 +797,9 @@ d_tests_text_lineup_prefix_suffix(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_prefix;
-    bool                   test_suffix;
-    bool                   test_both;
-    bool                   test_null_prefix;
-    bool                   test_null_suffix;
-    bool                   test_oversize_rejected;
-    bool                   test_oversize_allowed;
-
 // D_TESTS_RESET_BUF
 //   macro: empties the buffer b: its count 0, its text "".
-#define D_TESTS_RESET_BUF(b)                \
+#define D_TESTS_RESET_BUF(b)        \
     do {                            \
         (b)->count = 0;             \
         if ((b)->data)              \
@@ -846,9 +808,10 @@ d_tests_text_lineup_prefix_suffix(
         }                           \
     } while (0)
 
+    struct dj_text_buffer* buf;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(4);
+    struct dj_string_array* tokens = d_string_array_new(4);
 
     if (tokens)
     {
@@ -858,14 +821,15 @@ d_tests_text_lineup_prefix_suffix(
                               "tok2");
     }
 
-    test_prefix          = false;
-    test_suffix          = false;
-    test_both            = false;
-    test_null_prefix     = false;
-    test_null_suffix     = false;
-    test_oversize_rejected = false;
-    test_oversize_allowed  = false;
+    bool test_prefix            = false;
+    bool test_suffix            = false;
+    bool test_both              = false;
+    bool test_null_prefix       = false;
+    bool test_null_suffix       = false;
+    bool test_oversize_rejected = false;
+    bool test_oversize_allowed  = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf) &&
          (tokens) )
     {
@@ -876,7 +840,7 @@ d_tests_text_lineup_prefix_suffix(
 
         // test 1: prefix
         D_TESTS_RESET_BUF(buf);
-        result      = d_text_lineup(&tmpl,
+        bool result = d_text_lineup(&tmpl,
                                     buf,
                                     60,
                                     ">> ",
@@ -1036,19 +1000,9 @@ d_tests_text_lineup_line_prefix_suffix(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_line_prefix;
-    bool                   test_line_suffix;
-    bool                   test_prefix_all_lines;
-    bool                   test_suffix_all_lines;
-    bool                   test_suffix_after_suffix;
-
 // D_TESTS_RESET_BUF
 //   macro: empties the buffer b: its count 0, its text "".
-#define D_TESTS_RESET_BUF(b)                \
+#define D_TESTS_RESET_BUF(b)        \
     do {                            \
         (b)->count = 0;             \
         if ((b)->data)              \
@@ -1057,9 +1011,10 @@ d_tests_text_lineup_line_prefix_suffix(
         }                           \
     } while (0)
 
+    struct dj_text_buffer* buf;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(8);
+    struct dj_string_array* tokens = d_string_array_new(8);
 
     if (tokens)
     {
@@ -1077,12 +1032,13 @@ d_tests_text_lineup_line_prefix_suffix(
                               "fff");
     }
 
-    test_line_prefix         = false;
-    test_line_suffix         = false;
-    test_prefix_all_lines    = false;
-    test_suffix_all_lines    = false;
-    test_suffix_after_suffix = false;
+    bool test_line_prefix         = false;
+    bool test_line_suffix         = false;
+    bool test_prefix_all_lines    = false;
+    bool test_suffix_all_lines    = false;
+    bool test_suffix_after_suffix = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf) &&
          (tokens) )
     {
@@ -1097,13 +1053,13 @@ d_tests_text_lineup_line_prefix_suffix(
         tmpl.tokens      = tokens;
         tmpl.line_prefix = line_prefix;
 
-        result           = d_text_lineup(&tmpl,
-                                         buf,
-                                         18,
-                                         NULL,
-                                         NULL,
-                                         false,
-                                         false);
+        bool result = d_text_lineup(&tmpl,
+                                    buf,
+                                    18,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         // with line_width 18, tokens must wrap; second line starts
         // with "  "
         test_line_prefix = ( (result) &&
@@ -1248,20 +1204,9 @@ d_tests_text_lineup_separators(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_no_sep;
-    bool                   test_between;
-    bool                   test_both;
-    bool                   test_before_only;
-    bool                   test_after_only;
-    bool                   test_wrapped;
-
 // D_TESTS_RESET_BUF
 //   macro: empties the buffer b: its count 0, its text "".
-#define D_TESTS_RESET_BUF(b)                \
+#define D_TESTS_RESET_BUF(b)        \
     do {                            \
         (b)->count = 0;             \
         if ((b)->data)              \
@@ -1270,9 +1215,10 @@ d_tests_text_lineup_separators(
         }                           \
     } while (0)
 
+    struct dj_text_buffer* buf;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(4);
+    struct dj_string_array* tokens = d_string_array_new(4);
 
     if (tokens)
     {
@@ -1284,13 +1230,14 @@ d_tests_text_lineup_separators(
                               "C");
     }
 
-    test_no_sep    = false;
-    test_between   = false;
-    test_both      = false;
-    test_before_only = false;
-    test_after_only  = false;
-    test_wrapped   = false;
+    bool test_no_sep      = false;
+    bool test_between     = false;
+    bool test_both        = false;
+    bool test_before_only = false;
+    bool test_after_only  = false;
+    bool test_wrapped     = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf) &&
          (tokens) )
     {
@@ -1302,13 +1249,13 @@ d_tests_text_lineup_separators(
         tmpl.tokens    = tokens;
         tmpl.separator = NULL;
 
-        result     = d_text_lineup(&tmpl,
-                                   buf,
-                                   0,
-                                   NULL,
-                                   NULL,
-                                   false,
-                                   false);
+        bool result = d_text_lineup(&tmpl,
+                                    buf,
+                                    0,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         test_no_sep = ( (result) &&
                         (D_TL_TEST_BUF_EQUALS(buf,
                                               "ABC",
@@ -1497,29 +1444,18 @@ d_tests_text_lineup_token_alignment(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf_right;
-    struct dj_text_buffer*  buf_left;
-    struct dj_text_buffer*  buf_center;
-    struct dj_string_array* tokens;
-    bool                   result_r;
-    bool                   result_l;
-    bool                   result_c;
-    bool                   test_right;
-    bool                   test_left;
-    bool                   test_center;
-    bool                   test_same_width;
-    bool                   test_mixed;
-
+    struct dj_text_buffer* buf_right;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_right);
+    struct dj_text_buffer* buf_left;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_left);
+    struct dj_text_buffer* buf_center;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_center);
 
     // tokens with different lengths: "i", "ab", "xyz"
-    tokens = d_string_array_new(4);
+    struct dj_string_array* tokens = d_string_array_new(4);
 
     if (tokens)
     {
@@ -1531,16 +1467,17 @@ d_tests_text_lineup_token_alignment(
                               "xyz");
     }
 
-    test_right      = false;
-    test_left       = false;
-    test_center     = false;
-    test_same_width = false;
-    test_mixed      = false;
+    bool test_right      = false;
+    bool test_left       = false;
+    bool test_center     = false;
+    bool test_same_width = false;
+    bool test_mixed      = false;
 
-    result_r = false;
-    result_l = false;
-    result_c = false;
+    bool result_r = false;
+    bool result_l = false;
+    bool result_c = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_right)   &&
          (buf_left)    &&
          (buf_center)  &&
@@ -1676,19 +1613,9 @@ d_tests_text_lineup_flags(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf;
-    struct dj_string_array* tokens;
-    bool                   result;
-    bool                   test_right_align_suffix;
-    bool                   test_pad_after_sep;
-    bool                   test_align_single_row;
-    bool                   test_align_first_row;
-    bool                   test_oversize_suffix;
-
 // D_TESTS_RESET_BUF
 //   macro: empties the buffer b: its count 0, its text "".
-#define D_TESTS_RESET_BUF(b)                \
+#define D_TESTS_RESET_BUF(b)        \
     do {                            \
         (b)->count = 0;             \
         if ((b)->data)              \
@@ -1697,9 +1624,10 @@ d_tests_text_lineup_flags(
         }                           \
     } while (0)
 
+    struct dj_text_buffer* buf;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(8);
+    struct dj_string_array* tokens = d_string_array_new(8);
 
     if (tokens)
     {
@@ -1717,12 +1645,13 @@ d_tests_text_lineup_flags(
                               "ff");
     }
 
-    test_right_align_suffix = false;
-    test_pad_after_sep      = false;
-    test_align_single_row   = false;
-    test_align_first_row    = false;
-    test_oversize_suffix    = false;
+    bool test_right_align_suffix = false;
+    bool test_pad_after_sep      = false;
+    bool test_align_single_row   = false;
+    bool test_align_first_row    = false;
+    bool test_oversize_suffix    = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf) &&
          (tokens) )
     {
@@ -1738,13 +1667,13 @@ d_tests_text_lineup_flags(
         tmpl.line_suffix = line_suffix;
         tmpl.flags       = D_TEXT_LINEUP_FLAG_RIGHT_ALIGN_LINE_SUFFIX;
 
-        result                  = d_text_lineup(&tmpl,
-                                                buf,
-                                                8,
-                                                NULL,
-                                                NULL,
-                                                false,
-                                                true);
+        bool result = d_text_lineup(&tmpl,
+                                    buf,
+                                    8,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    true);
         test_right_align_suffix = ( (result) &&
                                     (D_TL_TEST_BUF_EQUALS(buf,
                                                           "aabbcc |\nddeeff",
@@ -1914,22 +1843,13 @@ d_tests_text_lineup_min_token_width(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf_narrow;
-    struct dj_text_buffer*  buf_wide;
-    struct dj_string_array* tokens;
-    bool                   result_n;
-    bool                   result_w;
-    bool                   test_wider;
-    bool                   test_equal;
-    bool                   test_zero;
-    bool                   test_tokens_present;
-
+    struct dj_text_buffer* buf_narrow;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_narrow);
+    struct dj_text_buffer* buf_wide;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_wide);
-    tokens     = d_string_array_new(4);
+    struct dj_string_array* tokens = d_string_array_new(4);
 
     if (tokens)
     {
@@ -1941,13 +1861,14 @@ d_tests_text_lineup_min_token_width(
                               "c");
     }
 
-    test_wider        = false;
-    test_equal        = false;
-    test_zero         = false;
-    test_tokens_present = false;
-    result_n          = false;
-    result_w          = false;
+    bool test_wider          = false;
+    bool test_equal          = false;
+    bool test_zero           = false;
+    bool test_tokens_present = false;
+    bool result_n            = false;
+    bool result_w            = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_narrow)  &&
          (buf_wide)    &&
          (tokens) )
@@ -2097,26 +2018,16 @@ d_tests_text_lineup_indent_outdent(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_lineup_template tmpl;
-    struct dj_text_buffer*  buf_a;
-    struct dj_text_buffer*  buf_b;
-    struct dj_string_array* tokens;
-    bool                   result_a;
-    bool                   result_b;
-    bool                   test_indent_true;
-    bool                   test_indent_false;
-    bool                   test_outdent_true;
-    bool                   test_outdent_false;
-    bool                   test_both_false;
-    bool                   test_both_true;
-    char                   line_prefix[] = "  ";
-    char                   line_suffix[] = " \\";
+    char line_prefix[] = "  ";
+    char line_suffix[] = " \\";
 
+    struct dj_text_buffer* buf_a;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_a);
+    struct dj_text_buffer* buf_b;  // filled before it is read
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf_b);
-    tokens = d_string_array_new(8);
+    struct dj_string_array* tokens = d_string_array_new(8);
 
     if (tokens)
     {
@@ -2132,15 +2043,16 @@ d_tests_text_lineup_indent_outdent(
                               "eee");
     }
 
-    test_indent_true   = false;
-    test_indent_false  = false;
-    test_outdent_true  = false;
-    test_outdent_false = false;
-    test_both_false    = false;
-    test_both_true     = false;
-    result_a           = false;
-    result_b           = false;
+    bool test_indent_true   = false;
+    bool test_indent_false  = false;
+    bool test_outdent_true  = false;
+    bool test_outdent_false = false;
+    bool test_both_false    = false;
+    bool test_both_true     = false;
+    bool result_a           = false;
+    bool result_b           = false;
 
+    struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_a)  &&
          (buf_b)  &&
          (tokens) )

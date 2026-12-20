@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_lineup_tests.h"  // corresponding header
 // std
@@ -68,9 +68,7 @@ d_tests_text_lineup_make_buffer(
     size_t _capacity
 )
 {
-    struct dj_text_buffer* buffer;
-
-    buffer = NULL;
+    struct dj_text_buffer* buffer = NULL;
 
     // NULL when the buffer cannot be made
     (void)d_text_buffer_new(_capacity,
@@ -96,25 +94,21 @@ d_tests_text_lineup_make_token_array(
     ...
 )
 {
-    struct dj_string_array* array;
-    va_list                args;
-    const char*            str;
-    size_t                 i;
-
-    array = d_string_array_new(_count);
+    struct dj_string_array* array = d_string_array_new(_count);
 
     if (!array)
     {
         return NULL;
     }
 
+    va_list args;  // filled before it is read
     va_start(args,
              _count);
 
-    for (i = 0; i < _count; i++)
+    for (size_t i = 0; i < _count; i++)
     {
-        str = va_arg(args,
-                     const char*);
+        const char* str = va_arg(args,
+                                 const char*);
 
         if (!d_string_array_append(array,
                                    str))
@@ -161,16 +155,17 @@ d_tests_text_lineup_make_template(
     uint32_t                _flags
 )
 {
-    struct dj_text_lineup_template tmpl;
-
-    tmpl.tokens           = _tokens;
-    tmpl.separator        = (char*)_separator;
-    tmpl.separator_before = _sep_before;
-    tmpl.separator_after  = _sep_after;
-    tmpl.line_prefix      = (char*)_line_prefix;
-    tmpl.line_suffix      = (char*)_line_suffix;
-    tmpl.min_token_width  = _min_token_width;
-    tmpl.flags            = _flags;
+    struct dj_text_lineup_template tmpl =
+    {
+        .tokens           = _tokens,
+        .separator        = (char*)_separator,
+        .separator_before = _sep_before,
+        .separator_after  = _sep_after,
+        .line_prefix      = (char*)_line_prefix,
+        .line_suffix      = (char*)_line_suffix,
+        .min_token_width  = _min_token_width,
+        .flags            = _flags
+    };
 
     return tmpl;
 }
@@ -191,10 +186,8 @@ d_tests_text_lineup_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool                  setup_ok;
-
     // initialise test environment
-    setup_ok = d_tests_text_lineup_setup();
+    bool setup_ok = d_tests_text_lineup_setup();
 
     if (!setup_ok)
     {
