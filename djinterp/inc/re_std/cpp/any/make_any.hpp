@@ -60,9 +60,12 @@ namespace re_std
 // 1.  MAKE_ANY
 //==============================================================================
 
-// make_any (forwarding)
-//   function: constructs an any containing a value of type Type,
-// forwarding _args to the Type constructor.
+/**
+ * @brief Constructs an any holding a Type built from _args.
+ *
+ * @param[in] _args  the arguments forwarded to Type's constructor.
+ * @return the any.
+ */
 template<typename Type,
          typename... Args>
 any
@@ -76,10 +79,14 @@ make_any(
     return result;
 }
 
-// make_any (initializer_list)
-//   function: constructs an any containing a value of type Type,
-// forwarding an initializer_list and additional _args to the Type
-// constructor.
+/**
+ * @brief Constructs an any holding a Type built from an initializer_list and
+ *        _args.
+ *
+ * @param[in] _il    the list, passed first to Type's constructor.
+ * @param[in] _args  the further arguments forwarded to Type's constructor.
+ * @return the any.
+ */
 template<typename Type,
          typename U,
          typename... Args>

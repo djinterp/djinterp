@@ -55,10 +55,15 @@ namespace re_std
 // 1.  swap (any specialization)
 //==============================================================================
 
-// swap
-//   function: exchanges the contents of two any objects. Delegates to
-// the any::swap member function. Not constexpr, as std's is not: any
-// manages its storage at run time.
+/**
+ * @brief Exchanges the contents of two any objects.
+ *
+ * @note    Delegates to any::swap. Not constexpr, as std's is not: any manages
+ *          its storage at run time.
+ *
+ * @param[in,out] _lhs  the first any.
+ * @param[in,out] _rhs  the second any.
+ */
 RE_STD_INLINE
 void
 swap(

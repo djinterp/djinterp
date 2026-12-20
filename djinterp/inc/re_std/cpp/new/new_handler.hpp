@@ -87,13 +87,19 @@ typedef std::new_handler new_handler;
 namespace internal
 {
 
-    // single global that mirrors the value last passed to set_new_handler.
-    // Function-local static = zero-init at first use, no order-of-init
-    // issues. NOT thread-safe — pre-C++11 std isn't thread-aware so this
-    // matches the era's overall idioms.
+    /**
+     * @brief Returns the shadow of the value last passed to
+     *        re_std::set_new_handler, for get_new_handler under C++98.
+     *
+     * @note    A function-local static: zero-initialized at first use, so no
+     *          order-of-initialization problem. Not thread-safe; C++98's
+     *          library is not thread-aware either.
+     *
+     * @return a reference to the shadow.
+     */
     inline
     new_handler&
-    _last_set_handler()
+    last_set_handler()
     {
         static new_handler h = RE_STD_NULLPTR;
 
@@ -111,7 +117,13 @@ namespace internal
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-// C++11+: std::set_new_handler is noexcept. Pass through directly.
+/**
+ * @brief Installs _h as the new-handler; std::set_new_handler itself, which is
+ *        noexcept since C++11.
+ *
+ * @param[in] _h  the handler to install, or null.
+ * @return the handler installed before.
+ */
 inline
 new_handler
 set_new_handler(
@@ -123,8 +135,13 @@ set_new_handler(
 
 #else
 
-// C++98: std::set_new_handler is throw(). Wrap to also update our
-// storage shadow so get_new_handler can return the current value.
+/**
+ * @brief Installs _h as the new-handler and records it, so that get_new_handler
+ *        can return it under C++98.
+ *
+ * @param[in] _h  the handler to install, or null.
+ * @return the handler installed before.
+ */
 inline
 new_handler
 set_new_handler(
@@ -132,7 +149,7 @@ set_new_handler(
 ) throw()
 {
     new_handler prev = std::set_new_handler(_h);
-    internal::_last_set_handler() = _h;
+    internal::last_set_handler() = _h;
 
     return prev;
 }
@@ -146,7 +163,11 @@ set_new_handler(
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-// C++11+: pass through to std.
+/**
+ * @brief Returns the current new-handler, as std::get_new_handler gives it.
+ *
+ * @return the installed handler, or null.
+ */
 inline
 new_handler
 get_new_handler() RE_STD_NOEXCEPT
@@ -156,14 +177,19 @@ get_new_handler() RE_STD_NOEXCEPT
 
 #else
 
-// C++98 back-port: returns the last value passed to re_std::set_new_handler.
-// Caveat: if user code calls std::set_new_handler directly (instead of
-// re_std::set_new_handler), the back-port will not see the update.
+/**
+ * @brief Returns the handler last passed to re_std::set_new_handler.
+ *
+ * @warning A handler installed through std::set_new_handler directly is not
+ *          seen.
+ *
+ * @return the last handler installed through re_std, or null.
+ */
 inline
 new_handler
 get_new_handler() throw()
 {
-    return internal::_last_set_handler();
+    return internal::last_set_handler();
 }
 
 #endif

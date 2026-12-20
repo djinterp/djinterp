@@ -81,17 +81,25 @@ using std::align_val_t;
 
 #elif RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-// C++11–C++14: back-port as strong-typed enum class. Same source-level
-// semantics as std::align_val_t; only operator-new bindings differ.
+// align_val_t
+//   enum: C++11 to C++14 back-port: a strongly typed alignment, with
+// std::align_val_t's source-level meaning; only the operator new bindings
+// differ.
 enum class align_val_t : std::size_t {};
 
 #else
 
-// C++98–C++03: no enum class. Use a struct wrapper with explicit
-// construction. Less safe against implicit-conversion bugs but
-// syntactically equivalent at the use site (align_val_t(32)).
+// align_val_t
+//   struct: C++98 back-port: no enum class, so a wrapper with explicit
+// construction. Less safe against implicit conversions, but spelled the same at
+// the use site: align_val_t(32).
 struct align_val_t
 {
+    /**
+     * @brief Constructs an alignment from its value.
+     *
+     * @param[in] _v  the alignment, in bytes.
+     */
     explicit
     align_val_t(
         std::size_t _v
@@ -101,6 +109,11 @@ struct align_val_t
 
     std::size_t value;
 
+    /**
+     * @brief Converts the alignment back to its value.
+     *
+     * @return the alignment, in bytes.
+     */
     operator std::size_t() const
     {
         return value;

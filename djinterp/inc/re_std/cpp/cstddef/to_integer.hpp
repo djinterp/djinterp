@@ -59,9 +59,15 @@
 namespace re_std
 {
 
-    // to_integer
-    //   function: the byte's value as IntType. Participates in overload
-    // resolution only when IntType is an integer type.
+    /**
+     * @brief Returns the value of a byte as an integer type.
+     *
+     * @note    Takes part in overload resolution only when IntType is an
+     *          integer type.
+     *
+     * @param[in] _b  the byte.
+     * @return the byte's value as IntType.
+     */
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, IntType>::type

@@ -96,12 +96,22 @@ namespace internal
     template<typename Type>
     struct any_cast_value
     {
+        // type
+        //   type: Type with its reference and cv-qualifiers stripped: the value
+        // the any must hold.
         typedef typename remove_cv<
             typename remove_reference<Type>::type>::type type;
     };
 
-    // any_cast_object
-    //   function: the stored object itself; heap-stored types only.
+    /**
+     * @brief Returns the object stored in _a, for types it keeps on the heap.
+     *
+     * @note    A type the small buffer keeps converted has no object to refer
+     *          to; asking for one fails to compile.
+     *
+     * @param[in,out] _a  the any, which holds a Value.
+     * @return a reference to the stored object.
+     */
     template<typename Value>
     Value&
     any_cast_object(
@@ -116,6 +126,13 @@ namespace internal
         return _a.template get_ref<Value>();
     }
 
+    /**
+     * @brief Returns the object stored in a const _a, for types it keeps on the
+     *        heap.
+     *
+     * @param[in] _a  the any, which holds a Value.
+     * @return a const reference to the stored object.
+     */
     template<typename Value>
     const Value&
     any_cast_object(
@@ -130,10 +147,13 @@ namespace internal
         return _a.template get_ref<Value>();
     }
 
-    // any_cast_out
-    //   function: Type from a matching any: a value (false_type) through
-    // get, which reads every category; a reference (true_type) to the
-    // stored object.
+    /**
+     * @brief Returns a Type by value from an any that holds it, through get,
+     *        which reads every category.
+     *
+     * @param[in,out] _a  the any, which holds the value Type names.
+     * @return a copy of the stored value as Type.
+     */
     template<typename Type,
              typename Any>
     Type
@@ -145,6 +165,12 @@ namespace internal
         return _a.template get<typename any_cast_value<Type>::type>();
     }
 
+    /**
+     * @brief Returns a reference Type to the object an any stores on the heap.
+     *
+     * @param[in,out] _a  the any, which holds the value Type names.
+     * @return a reference to the stored object.
+     */
     template<typename Type,
              typename Any>
     Type
@@ -157,9 +183,13 @@ namespace internal
     }
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    // any_cast_moved
-    //   function: Type from a matching rvalue any. A heap-stored object
-    // is moved out (true_type); a small-buffer value is read (false_type).
+    /**
+     * @brief Returns a Type from an rvalue any whose value its small buffer
+     *        keeps, by reading it.
+     *
+     * @param[in,out] _a  the any, which holds the value Type names.
+     * @return the stored value as Type.
+     */
     template<typename Type>
     Type
     any_cast_moved(
@@ -170,6 +200,14 @@ namespace internal
         return _a.template get<typename any_cast_value<Type>::type>();
     }
 
+    /**
+     * @brief Returns a Type from an rvalue any that stores its object on the
+     *        heap, by moving the object out.
+     *
+     * @param[in,out] _a  the any, whose object is moved from.
+     * @post   the stored object is in a moved-from state.
+     * @return the object, moved into a Type.
+     */
     template<typename Type>
     Type
     any_cast_moved(
@@ -196,9 +234,13 @@ namespace internal
 
 #if RE_STD_HAS_HEADER_NEW
 
-// any_cast (mutable pointer)
-//   function: returns a pointer to the stored value if it matches
-// Type, or RE_STD_NULLPTR otherwise.
+/**
+ * @brief Returns a pointer to the value stored in *_a when it is a Type.
+ *
+ * @param[in] _a  the any, or null.
+ * @return a pointer to the stored value; null when _a is null or holds
+ *         something else.
+ */
 template<typename Type>
 Type*
 any_cast(
@@ -215,9 +257,13 @@ any_cast(
     return &internal::any_cast_object<Type>(*_a);
 }
 
-// any_cast (const pointer)
-//   function: returns a const pointer to the stored value if it
-// matches Type, or RE_STD_NULLPTR otherwise.
+/**
+ * @brief Returns a const pointer to the value stored in *_a when it is a Type.
+ *
+ * @param[in] _a  the any, or null.
+ * @return a const pointer to the stored value; null when _a is null or holds
+ *         something else.
+ */
 template<typename Type>
 const Type*
 any_cast(
@@ -247,10 +293,17 @@ any_cast(
 //   The checked overloads throw, so they need exceptions; RTTI decides only
 // which base bad_any_cast has, not whether it can be thrown.
 
-// any_cast (const lvalue)
-//   function: Type from a const any.
-// throws: bad_any_cast if the stored type does not match (exceptions on);
-// otherwise unchecked, and a mismatch is undefined behaviour.
+/**
+ * @brief Returns a Type from a const any.
+ *
+ * @warning Without exceptions the type is not checked, and a mismatch is
+ *          undefined behaviour.
+ *
+ * @param[in] _a  the any.
+ * @pre    _a holds the value Type names; otherwise bad_any_cast is thrown when
+ *         exceptions are on.
+ * @return the stored value as Type.
+ */
 template<typename Type>
 Type
 any_cast(
@@ -271,10 +324,18 @@ any_cast(
                                          typename is_reference<Type>::type());
 }
 
-// any_cast (mutable lvalue)
-//   function: Type from an any; a reference Type refers to the stored
-// object, which only heap-stored types have (section 0).
-// throws: as the const lvalue form.
+/**
+ * @brief Returns a Type from an any; a reference Type refers to the stored
+ *        object, which only heap-stored types have.
+ *
+ * @warning Without exceptions the type is not checked, and a mismatch is
+ *          undefined behaviour.
+ *
+ * @param[in,out] _a  the any.
+ * @pre    _a holds the value Type names; otherwise bad_any_cast is thrown when
+ *         exceptions are on.
+ * @return the stored value as Type.
+ */
 template<typename Type>
 Type
 any_cast(
@@ -300,6 +361,17 @@ any_cast(
 // out, a small-buffer value is read.
 // throws: as the const lvalue form.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
+/**
+ * @brief Returns a Type from an rvalue any, moving a heap-stored object out.
+ *
+ * @warning Without exceptions the type is not checked, and a mismatch is
+ *          undefined behaviour.
+ *
+ * @param[in] _a  the any, whose heap-stored object is moved from.
+ * @pre    _a holds the value Type names; otherwise bad_any_cast is thrown when
+ *         exceptions are on.
+ * @return the stored value as Type.
+ */
 template<typename Type>
 Type
 any_cast(

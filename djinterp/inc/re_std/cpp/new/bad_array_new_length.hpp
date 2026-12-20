@@ -69,18 +69,33 @@ using std::bad_array_new_length;
 
 #else
 
-// C++98 back-port. Derives from std::bad_alloc; what() identifies
-// it as bad_array_new_length so catch sites can distinguish.
+// bad_array_new_length
+//   class: C++98 back-port, thrown for an array new whose length is invalid.
+// Derives from std::bad_alloc.
 class bad_array_new_length : public bad_alloc
 {
 public:
+    /**
+     * @brief Constructs the exception.
+     */
     bad_array_new_length() throw()
     {}
 
+    /**
+     * @brief Destroys the exception.
+     */
     virtual
     ~bad_array_new_length() throw()
     {}
 
+    /**
+     * @brief Describes the error.
+     *
+     * @note    Names the class, so a catch site can tell it from a plain
+     *          bad_alloc.
+     *
+     * @return the null-terminated string "bad_array_new_length".
+     */
     virtual
     const char* what() const throw()
     {

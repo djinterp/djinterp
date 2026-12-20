@@ -116,10 +116,18 @@ using std::launder;
 
 #else
 
-// Pre-C++17 back-port.
-//   When the builtin is available: forward to it (strong guarantee).
-//   Otherwise: identity function (best-effort, documented in the
-// module-level subtitle above).
+/**
+ * @brief Returns a pointer to the object at _p that the optimizer may not
+ *        assume anything stale about.
+ *
+ * @note    Forwards to the compiler's builtin where there is one, which gives
+ *          the strong guarantee; elsewhere it is the identity, a best effort,
+ *          as the header notes.
+ *
+ * @param[in] _p  the address of an object of type Type.
+ * @pre    an object of type Type lives at _p.
+ * @return _p, laundered.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR_CPP17
 Type*

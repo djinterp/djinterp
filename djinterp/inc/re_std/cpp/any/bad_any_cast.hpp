@@ -74,6 +74,11 @@ namespace re_std
 class bad_any_cast : public std::bad_cast
 {
 public:
+    /**
+     * @brief Describes the error.
+     *
+     * @return the null-terminated string "bad any_cast".
+     */
     const char*
     what() const
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -98,6 +103,11 @@ public:
 class bad_any_cast : public std::exception
 {
 public:
+    /**
+     * @brief Describes the error.
+     *
+     * @return the null-terminated string "bad any_cast".
+     */
     const char*
     what() const
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -123,6 +133,11 @@ public:
 class bad_any_cast
 {
 public:
+    /**
+     * @brief Describes the error.
+     *
+     * @return the null-terminated string "bad any_cast".
+     */
     const char* what() const RE_STD_NOEXCEPT
     {
         return "bad any_cast";

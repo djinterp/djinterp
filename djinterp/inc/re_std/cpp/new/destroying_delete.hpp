@@ -81,11 +81,14 @@ using std::destroying_delete;
 
 #else
 
-// back-port. The struct has an explicit constexpr default ctor —
-// matches std's defensive design (prevents construction from {} in
-// ambiguous contexts).
+// destroying_delete_t
+//   struct: back-port of the tag that selects a destroying operator delete.
 struct destroying_delete_t
 {
+    /**
+     * @brief Constructs the tag. Explicit, as std's is, so that the tag is
+     *        never built from {} where another type was meant.
+     */
     explicit constexpr
     destroying_delete_t()
     {}
@@ -99,6 +102,10 @@ inline constexpr destroying_delete_t destroying_delete{};
 namespace internal
 {
 
+    // destroying_delete_holder
+    //   struct: holds the pre-C++17 destroying_delete object in a template, so
+    // that every translation unit shares one definition; the trick
+    // re_std::unexpect and re_std::in_place use too.
     template<typename Dummy>
     struct destroying_delete_holder
     {

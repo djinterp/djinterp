@@ -81,8 +81,14 @@ namespace re_std
 // 1.  SHIFTS
 //==============================================================================
 
-    // operator<<
-    //   function: b shifted left by _shift bits, truncated to 8 bits.
+    /**
+     * @brief Shifts the bits of _b left by _shift, truncated to 8 bits.
+     *
+     * @param[in] _b      the byte.
+     * @param[in] _shift  the number of bit positions.
+     * @pre    _shift is less than the width of unsigned int.
+     * @return the shifted byte.
+     */
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, byte>::type
@@ -95,10 +101,18 @@ namespace re_std
             static_cast<unsigned int>(_b) << _shift));
     }
 
-    // operator>>
-    //   function: b shifted right by _shift bits. The cast to unsigned int
-    // keeps the shift logical - byte's underlying type is unsigned, so no
-    // sign bit can be replicated in.
+    /**
+     * @brief Shifts the bits of _b right by _shift, truncated to 8 bits.
+     *
+     * @note    The cast to unsigned int keeps the shift logical: byte's
+     *          underlying type is unsigned, so no sign bit can be replicated
+     *          in.
+     *
+     * @param[in] _b      the byte.
+     * @param[in] _shift  the number of bit positions.
+     * @pre    _shift is less than the width of unsigned int.
+     * @return the shifted byte.
+     */
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, byte>::type
@@ -111,8 +125,13 @@ namespace re_std
             static_cast<unsigned int>(_b) >> _shift));
     }
 
-    // operator<<=
-    //   function: shift-left in place. Returns the modified byte.
+    /**
+     * @brief Shifts the bits of _b left by _shift in place.
+     *
+     * @param[in,out] _b      the byte, which receives the result.
+     * @param[in]     _shift  the number of bit positions.
+     * @return _b, shifted.
+     */
     template<typename IntType>
     RE_STD_CONSTEXPR_CPP14 inline
     typename enable_if<is_integral<IntType>::value, byte&>::type
@@ -124,8 +143,13 @@ namespace re_std
         return _b = _b << _shift;
     }
 
-    // operator>>=
-    //   function: shift-right in place. Returns the modified byte.
+    /**
+     * @brief Shifts the bits of _b right by _shift in place.
+     *
+     * @param[in,out] _b      the byte, which receives the result.
+     * @param[in]     _shift  the number of bit positions.
+     * @return _b, shifted.
+     */
     template<typename IntType>
     RE_STD_CONSTEXPR_CPP14 inline
     typename enable_if<is_integral<IntType>::value, byte&>::type
@@ -142,8 +166,13 @@ namespace re_std
 // 2.  BITWISE
 //==============================================================================
 
-    // operator|
-    //   function: bitwise or.
+    /**
+     * @brief Combines _l and _r with bitwise or.
+     *
+     * @param[in] _l  the left byte.
+     * @param[in] _r  the right byte.
+     * @return the byte whose bits are _l | _r.
+     */
     RE_STD_CONSTEXPR_INLINE
     byte
     operator|(
@@ -155,8 +184,13 @@ namespace re_std
             static_cast<unsigned int>(_l) | static_cast<unsigned int>(_r)));
     }
 
-    // operator&
-    //   function: bitwise and.
+    /**
+     * @brief Combines _l and _r with bitwise and.
+     *
+     * @param[in] _l  the left byte.
+     * @param[in] _r  the right byte.
+     * @return the byte whose bits are _l & _r.
+     */
     RE_STD_CONSTEXPR_INLINE
     byte
     operator&(
@@ -168,8 +202,13 @@ namespace re_std
             static_cast<unsigned int>(_l) & static_cast<unsigned int>(_r)));
     }
 
-    // operator^
-    //   function: bitwise exclusive or.
+    /**
+     * @brief Combines _l and _r with bitwise exclusive or.
+     *
+     * @param[in] _l  the left byte.
+     * @param[in] _r  the right byte.
+     * @return the byte whose bits are _l ^ _r.
+     */
     RE_STD_CONSTEXPR_INLINE
     byte
     operator^(
@@ -181,9 +220,15 @@ namespace re_std
             static_cast<unsigned int>(_l) ^ static_cast<unsigned int>(_r)));
     }
 
-    // operator~
-    //   function: bitwise complement. The mask to unsigned char is what
-    // discards the promoted high bits ~ produced above bit 7.
+    /**
+     * @brief Complements the bits of _b.
+     *
+     * @note    The mask to unsigned char is what discards the high bits ~
+     *          produces above bit 7 after promotion.
+     *
+     * @param[in] _b  the byte.
+     * @return the byte with every bit of _b inverted.
+     */
     RE_STD_CONSTEXPR_INLINE
     byte
     operator~(
@@ -194,8 +239,13 @@ namespace re_std
             ~static_cast<unsigned int>(_b)));
     }
 
-    // operator|=
-    //   function: bitwise or in place.
+    /**
+     * @brief Combines _l with _r by bitwise or, in place.
+     *
+     * @param[in,out] _l  the left byte, which receives the result.
+     * @param[in]     _r  the right byte.
+     * @return _l, now _l | _r.
+     */
     RE_STD_CONSTEXPR_CPP14 inline
     byte&
     operator|=(
@@ -206,8 +256,13 @@ namespace re_std
         return _l = _l | _r;
     }
 
-    // operator&=
-    //   function: bitwise and in place.
+    /**
+     * @brief Combines _l with _r by bitwise and, in place.
+     *
+     * @param[in,out] _l  the left byte, which receives the result.
+     * @param[in]     _r  the right byte.
+     * @return _l, now _l & _r.
+     */
     RE_STD_CONSTEXPR_CPP14 inline
     byte&
     operator&=(
@@ -218,8 +273,13 @@ namespace re_std
         return _l = _l & _r;
     }
 
-    // operator^=
-    //   function: bitwise exclusive or in place.
+    /**
+     * @brief Combines _l with _r by bitwise exclusive or, in place.
+     *
+     * @param[in,out] _l  the left byte, which receives the result.
+     * @param[in]     _r  the right byte.
+     * @return _l, now _l ^ _r.
+     */
     RE_STD_CONSTEXPR_CPP14 inline
     byte&
     operator^=(
