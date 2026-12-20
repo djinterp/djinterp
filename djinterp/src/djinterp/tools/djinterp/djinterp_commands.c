@@ -40,7 +40,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -2530,7 +2530,7 @@ d_internal_djinterp_route(
     const struct dj_internal_djinterp_route* const route =
         (const struct dj_internal_djinterp_route*)_context;
     struct dj_cli_watch watch  = {0};
-    struct dj_value     output;
+    struct dj_value     output;  // filled before it is read
     int                 status = D_CLI_EXIT_TROUBLE;
 
     // a command its djin cannot run
