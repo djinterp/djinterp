@@ -78,6 +78,9 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...)>
 {
+    // thunk_type
+    //   type: a pointer to the function that calls the referenced callable with
+    // the arguments.
     typedef Result (*thunk_type)(void*, Args&&...);
 
     void*      m_target;
@@ -121,6 +124,9 @@ template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) const>
 {
+    // thunk_type
+    //   type: a pointer to the function that calls the referenced callable with
+    // the arguments.
     typedef Result (*thunk_type)(const void*, Args&&...);
 
     const void* m_target;
@@ -163,10 +169,16 @@ public:
 
 //   `R(Args...) noexcept` is a distinct TYPE only from C++17.
 
+// function_ref<Result(Args...) noexcept>
+//   class: non-owning reference to a callable invoked as a non-const lvalue,
+// whose call is noexcept.
 template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) noexcept>
 {
+    // thunk_type
+    //   type: a pointer to the function that calls the referenced callable with
+    // the arguments.
     typedef Result (*thunk_type)(void*, Args&&...);
     void*      m_target;
     thunk_type m_thunk;
@@ -203,10 +215,16 @@ public:
     }
 };
 
+// function_ref<Result(Args...) const noexcept>
+//   class: non-owning reference to a callable invoked as const, whose call is
+// noexcept.
 template<typename Result,
          typename... Args>
 class function_ref<Result(Args...) const noexcept>
 {
+    // thunk_type
+    //   type: a pointer to the function that calls the referenced callable with
+    // the arguments.
     typedef Result (*thunk_type)(const void*, Args&&...);
     const void* m_target;
     thunk_type  m_thunk;

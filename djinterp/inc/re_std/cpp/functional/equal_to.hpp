@@ -48,8 +48,19 @@ template<typename Type
 struct equal_to
 {
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // first_argument_type
+    //   type: the type of the first argument (deprecated in C++17, removed in
+    // C++20 for std).
     typedef Type first_argument_type;
+
+    // second_argument_type
+    //   type: the type of the second argument (deprecated in C++17, removed in
+    // C++20 for std).
     typedef Type second_argument_type;
+
+    // result_type
+    //   type: the type of the result (deprecated in C++17, removed in C++20 for
+    // std).
     typedef bool result_type;
 #endif
 
@@ -72,6 +83,9 @@ struct equal_to
 template<>
 struct equal_to<void>
 {
+    // is_transparent
+    //   type: marks the object transparent: lookup may pass it arguments of any
+    // types.
     typedef int is_transparent;
 
     template<typename T,

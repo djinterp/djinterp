@@ -48,7 +48,14 @@ template<typename Type
 struct negate
 {
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // argument_type
+    //   type: the type of the argument (deprecated in C++17, removed in C++20
+    // for std).
     typedef Type argument_type;
+
+    // result_type
+    //   type: the type of the result (deprecated in C++17, removed in C++20 for
+    // std).
     typedef Type result_type;
 #endif
 
@@ -70,6 +77,9 @@ struct negate
 template<>
 struct negate<void>
 {
+    // is_transparent
+    //   type: marks the object transparent: lookup may pass it arguments of any
+    // types.
     typedef int is_transparent;
 
     template<typename T>

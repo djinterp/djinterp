@@ -122,6 +122,9 @@ namespace internal
     // zero dependence on `<typeinfo>`. Mirrors `any_type_id`.
     typedef const void* fn_type_id;
 
+    // fn_type_tag
+    //   struct: holds one static char per Type, whose address is that type's
+    // identity.
     template<typename Type>
     struct fn_type_tag
     {
@@ -174,6 +177,8 @@ namespace internal
                       true_type>::value>
     {};
 
+    // fn_convertible<void, From>
+    //   trait: any result converts to void.
     template<typename From>
     struct fn_convertible<void, From>
         : true_type
@@ -219,6 +224,9 @@ namespace internal
         static const bool value = false;
     };
 
+    // fn_invocable_r_impl<true, Ret, Fn, Args...>
+    //   trait: for an Fn invocable with Args..., whether its result converts to
+    // Ret.
     template<typename Ret,
              typename Fn,
              typename... Args>
@@ -306,6 +314,8 @@ namespace internal
         }
     };
 
+    // fn_call_impl<void>
+    //   trait: invokes the target and discards its result, for a void return.
     template<>
     struct fn_call_impl<void>
     {
@@ -417,6 +427,8 @@ public:
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
     // typedef: legacy member; present through C++17, removed in C++20
     // (matches std::function).
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 #endif
 
@@ -747,6 +759,9 @@ namespace internal
     // `Type`, and target<T>() compares it.
     typedef const void* fn_type_id;
 
+    // fn_type_tag
+    //   struct: holds one static char per Type, whose address is that type's
+    // identity.
     template<typename Type>
     struct fn_type_tag
     {
@@ -1051,6 +1066,9 @@ namespace internal
         }
     };
 
+    // fn98_invoke<Fn, void>
+    //   trait: the C++98 invokers for a void return: each calls the target and
+    // discards its result.
     template<typename Fn>
     struct fn98_invoke<Fn, void>
     {
@@ -1197,6 +1215,8 @@ template<typename Ret>
 class function<Ret()> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1281,6 +1301,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*);
 
     invoker_type m_invoke;
@@ -1308,6 +1331,8 @@ template<typename Ret,
 class function<Ret(A1)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1395,6 +1420,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1);
 
     invoker_type m_invoke;
@@ -1424,6 +1452,8 @@ template<typename Ret,
 class function<Ret(A1, A2)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1513,6 +1543,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1, A2);
 
     invoker_type m_invoke;
@@ -1544,6 +1577,8 @@ template<typename Ret,
 class function<Ret(A1, A2, A3)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1635,6 +1670,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1, A2, A3);
 
     invoker_type m_invoke;
@@ -1668,6 +1706,8 @@ template<typename Ret,
 class function<Ret(A1, A2, A3, A4)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1764,6 +1804,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1, A2, A3, A4);
 
     invoker_type m_invoke;
@@ -1799,6 +1842,8 @@ template<typename Ret,
 class function<Ret(A1, A2, A3, A4, A5)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -1898,6 +1943,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1, A2, A3, A4, A5);
 
     invoker_type m_invoke;
@@ -1935,6 +1983,8 @@ template<typename Ret,
 class function<Ret(A1, A2, A3, A4, A5, A6)> : private internal::fn98_owner
 {
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Ret result_type;
 
     using internal::fn98_owner::empty;
@@ -2037,6 +2087,9 @@ public:
     }
 
 private:
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Ret (*invoker_type)(internal::fn98_holder*, A1, A2, A3, A4, A5, A6);
 
     invoker_type m_invoke;

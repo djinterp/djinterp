@@ -101,7 +101,12 @@ template<typename RandomIt,
          typename Pred = equal_to<> >
 class boyer_moore_searcher
 {
-    typedef typename iterator_traits<RandomIt>::value_type   value_type;
+    // value_type
+    //   type: the type of an element of the pattern.
+    typedef typename iterator_traits<RandomIt>::value_type value_type;
+
+    // table_type
+    //   type: the bad-character table over the pattern's elements.
     typedef internal::bad_char_table<value_type, Hash, Pred> table_type;
 
     RandomIt                             m_first;

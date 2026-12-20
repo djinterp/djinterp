@@ -71,6 +71,8 @@ template<typename Type>
 class reference_wrapper
 {
 public:
+    // type
+    //   type: the type referred to.
     typedef Type type;
 
     // ctor from lvalue

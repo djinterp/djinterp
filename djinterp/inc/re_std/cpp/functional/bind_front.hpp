@@ -68,6 +68,8 @@ namespace internal
              typename... Bound>
     class bind_front_t
     {
+        // indices
+        //   type: the index sequence over the bound arguments.
         typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func m_func;

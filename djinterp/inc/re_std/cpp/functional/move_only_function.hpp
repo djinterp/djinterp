@@ -84,6 +84,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...)>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -103,6 +106,8 @@ class move_only_function<Result(Args...)>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -238,6 +243,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -258,6 +266,8 @@ class move_only_function<Result(Args...) const>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -393,6 +403,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) &>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -412,6 +425,8 @@ class move_only_function<Result(Args...) &>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -547,6 +562,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const &>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -567,6 +585,8 @@ class move_only_function<Result(Args...) const &>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -702,6 +722,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) &&>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -721,6 +744,8 @@ class move_only_function<Result(Args...) &&>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -856,6 +881,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const &&>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -876,6 +904,8 @@ class move_only_function<Result(Args...) const &&>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1014,6 +1044,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1033,6 +1066,8 @@ class move_only_function<Result(Args...) noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1168,6 +1203,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1188,6 +1226,8 @@ class move_only_function<Result(Args...) const noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1323,6 +1363,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) & noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1342,6 +1385,8 @@ class move_only_function<Result(Args...) & noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1477,6 +1522,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const & noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1497,6 +1545,8 @@ class move_only_function<Result(Args...) const & noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1632,6 +1682,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) && noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1651,6 +1704,8 @@ class move_only_function<Result(Args...) && noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT
@@ -1786,6 +1841,9 @@ template<typename Result,
          typename... Args>
 class move_only_function<Result(Args...) const && noexcept>
 {
+    // invoker_type
+    //   type: a pointer to the function that calls the stored target with the
+    // arguments.
     typedef Result (*invoker_type)(internal::func_buffer&, Args&&...);
 
     internal::func_buffer     m_buffer;
@@ -1806,6 +1864,8 @@ class move_only_function<Result(Args...) const && noexcept>
     }
 
 public:
+    // result_type
+    //   type: the return type of the signature.
     typedef Result result_type;
 
     move_only_function() RE_STD_NOEXCEPT

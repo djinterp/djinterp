@@ -49,6 +49,8 @@ namespace re_std
 template<typename Type>
 struct unwrap_reference
 {
+    // type
+    //   type: Type unchanged: it is no reference_wrapper.
     typedef Type type;
 };
 
@@ -57,6 +59,8 @@ struct unwrap_reference
 template<typename U>
 struct unwrap_reference< reference_wrapper<U> >
 {
+    // type
+    //   type: U&, the reference the wrapper holds.
     typedef U& type;
 };
 

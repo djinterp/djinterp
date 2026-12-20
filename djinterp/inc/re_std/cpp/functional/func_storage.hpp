@@ -269,6 +269,8 @@ template<typename Target,
          bool Copyable>
 struct func_ops_holder;
 
+// func_ops_holder<Target, true>
+//   trait: the ops table for a copyable Target, its copy slot filled.
 template<typename Target>
 struct func_ops_holder<Target, true>
 {
@@ -283,6 +285,9 @@ const func_ops func_ops_holder<Target, true>::value =
     &func_manager<Target>::copy
 };
 
+// func_ops_holder<Target, false>
+//   trait: the ops table for a move-only Target: its copy slot null, so that
+// Target's copy is never instantiated.
 template<typename Target>
 struct func_ops_holder<Target, false>
 {

@@ -49,6 +49,9 @@ namespace re_std
 //   class: passthrough callable. operator() forwards its argument.
 struct identity
 {
+    // is_transparent
+    //   type: marks the object transparent: lookup may pass it arguments of any
+    // types.
     typedef int is_transparent;
 
     template<typename Type>

@@ -49,8 +49,19 @@ template<typename Type
 struct greater_equal
 {
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // first_argument_type
+    //   type: the type of the first argument (deprecated in C++17, removed in
+    // C++20 for std).
     typedef Type first_argument_type;
+
+    // second_argument_type
+    //   type: the type of the second argument (deprecated in C++17, removed in
+    // C++20 for std).
     typedef Type second_argument_type;
+
+    // result_type
+    //   type: the type of the result (deprecated in C++17, removed in C++20 for
+    // std).
     typedef bool result_type;
 #endif
 
@@ -73,6 +84,9 @@ struct greater_equal
 template<>
 struct greater_equal<void>
 {
+    // is_transparent
+    //   type: marks the object transparent: lookup may pass it arguments of any
+    // types.
     typedef int is_transparent;
 
     template<typename T,

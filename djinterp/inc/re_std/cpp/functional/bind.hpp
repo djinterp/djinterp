@@ -113,7 +113,12 @@ namespace internal
              typename... Bound>
     class bind_expression
     {
+        // BoundTuple
+        //   type: the tuple holding the bound arguments.
         typedef tuple<Bound...>                       BoundTuple;
+
+        // indices
+        //   type: the index sequence over the bound arguments.
         typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func       m_func;
@@ -172,13 +177,20 @@ namespace internal
              typename... Bound>
     class bind_expression_r
     {
+        // BoundTuple
+        //   type: the tuple holding the bound arguments.
         typedef tuple<Bound...>                       BoundTuple;
+
+        // indices
+        //   type: the index sequence over the bound arguments.
         typedef make_index_sequence<sizeof...(Bound)> indices;
 
         Func       m_func;
         BoundTuple m_bound;
 
     public:
+        // result_type
+        //   type: the return type of the signature.
         typedef Result result_type;
 
         template<typename F2,
@@ -228,6 +240,9 @@ struct is_bind_expression<internal::bind_expression<Func, Bound...> >
     : true_type
 {};
 
+// is_bind_expression<internal::bind_expression_r<Result, Func, Bound...> >
+//   trait: a bind expression with an explicit result type is a bind expression
+// too.
 template<typename Result,
          typename Func,
          typename... Bound>

@@ -89,9 +89,23 @@ namespace internal
     };
 
     // ---- argument-kind tags ------------------------------------------
+    // bind_arg_placeholder
+    //   struct: tag: a bound argument that is a placeholder, replaced by the
+    // call's argument it names.
     struct bind_arg_placeholder {};
+
+    // bind_arg_nested
+    //   struct: tag: a bound argument that is a bind expression, called with
+    // the call's arguments.
     struct bind_arg_nested      {};
+
+    // bind_arg_refwrap
+    //   struct: tag: a bound argument that is a reference_wrapper, passed as
+    // the reference it holds.
     struct bind_arg_refwrap     {};
+
+    // bind_arg_plain
+    //   struct: tag: any other bound argument, passed as it is stored.
     struct bind_arg_plain       {};
 
     // is_reference_wrapper
@@ -101,6 +115,8 @@ namespace internal
     template<typename Type>
     struct is_reference_wrapper : false_type {};
 
+    // is_reference_wrapper<reference_wrapper<Type> >
+    //   trait: a reference_wrapper is one.
     template<typename Type>
     struct is_reference_wrapper<reference_wrapper<Type> > : true_type {};
 
@@ -111,9 +127,13 @@ namespace internal
     template<typename Bound>
     struct bind_kind
     {
+        // bare_type
+        //   type: Bound without its reference and cv-qualifiers.
         typedef typename remove_cv<
             typename remove_reference<Bound>::type>::type bare_type;
 
+        // type
+        //   type: the tag saying how a bound argument of type Bound is passed.
         typedef typename conditional<
             (is_placeholder<bare_type>::value > 0),
             bind_arg_placeholder,
