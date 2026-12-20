@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -109,7 +109,8 @@ struct DStatus
         too_long     = D_DESC_TOO_LONG,
         bad_text     = D_DESC_BAD_TEXT,
         no_memory    = D_DESC_NO_MEMORY,
-        bad_argument = D_DESC_BAD_ARGUMENT
+        bad_argument = D_DESC_BAD_ARGUMENT,
+        asked        = D_DESC_ASKED
     };
 
     /**
@@ -126,7 +127,7 @@ struct DStatus
         static const char* const NAMES[] =
         {
             "ok", "no_reading", "ambiguous", "refused", "not_mine", "budget",
-            "too_long", "bad_text", "no_memory", "bad_argument"
+            "too_long", "bad_text", "no_memory", "bad_argument", "asked"
         };
 
         return ( (_status >= 0) &&

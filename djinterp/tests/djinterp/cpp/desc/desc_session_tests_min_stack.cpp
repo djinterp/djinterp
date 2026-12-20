@@ -3,7 +3,9 @@
 *
 *   Tests of the stack through desc's C++ face: DMinStackDesc, and the
 * conversation the C tests hold, in English, held twice - once through the C
-* API, once through the face - with every line compared.
+* API, once through the face - with every line compared; and two stacks
+* offered as a group, asking which is meant, held twice the same way, with
+* the face's clarify settings and a C++ receiver's called() (DS96 A).
 * The face adds no algorithm, so the two must agree to the character; this is
 * the test that says they do.
 *
@@ -11,7 +13,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -40,6 +42,17 @@ const char* const CONVERSATION[] =
     "pop 9 numbers", "pop 2", "push twenty-one onto the stack",
     "Push 1,234 onto the stack.", "push 3; pop", "push 3. pop.",
     "clear the stack", "pop", "is the stack empty?", D_NULLPTR
+};
+
+// two stacks offered as a group (DS92 A to DS96 A): named by answers, then
+// asked about, answered for each, and confirmed
+const char* const CONVERSATION_TWO[] =
+{
+    "call the stack todo", "the first", "call the stack chores", "the second",
+    "push 3 and 4 onto todo", "push 5 onto chores", "how big is that?",
+    "the second", "which one?", "how big is it?", "how big are they?",
+    "clear them", "no", "pop that", "both", "todo", "describe todo",
+    "pop it", "never mind", "is chores empty?", D_NULLPTR
 };
 
 extern "C"
@@ -150,6 +163,194 @@ converse_in_cpp(
 
     return heard;
 }
+
+/**
+ * @brief Two stacks' conversation through the C API's group, one entry per
+ *        sentence.
+ *
+ * @param[in] _language      the language.
+ * @param[in] _conversation  the sentences, ended by `NULL`.
+ * @param[in] _clarify       D_DESC_CLARIFY_OFF or D_DESC_CLARIFY_ASK.
+ * @param[in] _list          the session's clarify_list.
+ * @return what was said back to each sentence.
+ */
+std::vector<std::string>
+converse_two_in_c(
+    const ::dj_desc_language& _language,
+    const char* const*        _conversation,
+    unsigned                  _clarify,
+    unsigned                  _list
+)
+{
+    std::vector<std::string>         heard;
+    struct dj_desc*                  session = ::d_desc_new(&_language);
+    struct dj_min_stack_desc*        first   = ::d_min_stack_desc_new(session);
+    struct dj_min_stack_desc*        second  = ::d_min_stack_desc_new(session);
+    const struct dj_desc_receiver*   group[2];
+    struct dj_desc_style             style;  // filled before it is read
+    std::size_t                      i;
+
+    group[0] = ::d_min_stack_desc_receiver(first);
+    group[1] = ::d_min_stack_desc_receiver(second);
+    ::d_desc_style_init(&style);
+    (void)::d_desc_set_clarify(session,
+                               _clarify);
+    (void)::d_desc_set_clarify_list(session,
+                                    _list);
+
+    // each sentence, in C
+    for (i = 0; _conversation[i] != D_NULLPTR; ++i)
+    {
+        std::string said;
+
+        (void)::d_desc_converse_group(session,
+                                      _conversation[i],
+                                      std::strlen(_conversation[i]),
+                                      group,
+                                      2u,
+                                      &style,
+                                      &d_tests_desc_c_put,
+                                      &said);
+        heard.push_back(said);
+    }
+
+    ::d_min_stack_desc_free(second);
+    ::d_min_stack_desc_free(first);
+    ::d_desc_free(session);
+
+    return heard;
+}
+
+/**
+ * @brief Two stacks' conversation through the face's group, one entry per
+ *        sentence.
+ *
+ * @param[in] _language      the language.
+ * @param[in] _conversation  the sentences, ended by `NULL`.
+ * @param[in] _clarify       D_DESC_CLARIFY_OFF or D_DESC_CLARIFY_ASK.
+ * @param[in] _list          the session's clarify_list.
+ * @return what was said back to each sentence.
+ */
+std::vector<std::string>
+converse_two_in_cpp(
+    const ::dj_desc_language& _language,
+    const char* const*        _conversation,
+    unsigned                  _clarify,
+    unsigned                  _list
+)
+{
+    std::vector<std::string>                 heard;
+    DSession                                 session(_language);
+    DMinStackDesc                            first(session);
+    DMinStackDesc                            second(session);
+    std::vector<const ::dj_desc_receiver*>   group;
+    DStyle                                   style;
+    std::size_t                              i;
+
+    group.push_back(&first.receiver());
+    group.push_back(&second.receiver());
+    (void)session.set_clarify(_clarify);
+    (void)session.set_clarify_list(_list);
+
+    // each sentence, in C++
+    for (i = 0; _conversation[i] != D_NULLPTR; ++i)
+    {
+        DLines lines;
+
+        (void)session.run(_conversation[i],
+                          group,
+                          style,
+                          lines);
+        heard.push_back(lines.joined());
+    }
+
+    return heard;
+}
+
+// DLamp
+//   class: a C++ receiver that takes every reading, saying nothing; with an
+// adjective, a question calls it "the ADJECTIVE lamp" (called()), else by its
+// kind and place. A name would need a lexicon's entry for desc to write it.
+class DLamp : public DReceiver
+{
+public:
+    /**
+     * @brief A lamp, called "the _call lamp" where _call is not "".
+     *
+     * @param[in] _call  an adjective the core knows; "" for none.
+     */
+    explicit
+    DLamp(
+        const std::string& _call
+    )
+        : DReceiver("lamp"),
+          m_call(_call),
+          m_taken(0)
+    {}
+
+    /**
+     * @brief How many readings it has acted on.
+     *
+     * @return the count.
+     */
+    int
+    taken() const D_NOEXCEPT
+    {
+        return m_taken;
+    }
+
+    /**
+     * @brief (np lamp (det the) (adj CALL)), made in the session's scratch;
+     *        empty for none.
+     *
+     * @param[in,out] _session  the session.
+     * @return the term.
+     */
+    DTerm
+    called(
+        DSessionView& _session
+    ) D_OVERRIDE
+    {
+        return m_call.empty() ? DTerm()
+                              : _session.term("(np lamp (det the) (adj " +
+                                              m_call + "))");
+    }
+
+protected:
+    /**
+     * @brief Takes every reading; counts those it acts on.
+     *
+     * @param[in,out] _session  the session.
+     * @param[in]     _meaning  the reading's meaning.
+     * @param[in]     _dry      true when only asked whether it would.
+     * @param[in,out] _reply    its reply.
+     * @return DStatus::ok.
+     */
+    DStatus::value
+    accept(
+        DSessionView& _session,
+        const DTerm&  _meaning,
+        bool          _dry,
+        DReply&       _reply
+    ) D_OVERRIDE
+    {
+        (void)_session;
+        (void)_meaning;
+        (void)_reply;
+
+        // acted on, not only asked
+        if (!_dry)
+        {
+            ++m_taken;
+        }
+
+        return DStatus::ok;
+    }
+
+private:
+    std::string m_call;
+    int         m_taken;
+};
 
 }  // namespace
 
@@ -300,7 +501,218 @@ d_tests_desc_stack_parity(
 
 
 //==============================================================================
-// 3.  THE SECTION
+// 3.  A GROUP, THROUGH THE FACE (DS96 A)
+//==============================================================================
+
+/*
+d_tests_desc_stack_group
+  Two stacks as a group, through the face and through C.
+  Tests the following:
+  - asking which is meant, the face says what C says, line for line
+  - answering a question for each below three, the same
+  - refusing what more than one would take, the same
+  - the face's group asks, and names the stack the answer chose
+*/
+static void
+d_tests_desc_stack_group(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct
+    {
+        const char* name;
+        unsigned    clarify;
+        unsigned    list;
+    } WAYS[] =
+    {
+        { "asking which is meant, the face says what C says, line for "
+          "line", D_DESC_CLARIFY_ASK, 0u },
+        { "answering a question for each below three, the same",
+          D_DESC_CLARIFY_ASK, 3u },
+        { "refusing what more than one would take, the same",
+          D_DESC_CLARIFY_OFF, 0u }
+    };
+    std::size_t w;
+
+    // each way of asking
+    for (w = 0; w < sizeof(WAYS) / sizeof(WAYS[0]); ++w)
+    {
+        std::vector<std::string> in_c   = converse_two_in_c(english(),
+                                                            CONVERSATION_TWO,
+                                                            WAYS[w].clarify,
+                                                            WAYS[w].list);
+        std::vector<std::string> in_cpp =
+            converse_two_in_cpp(english(),
+                                CONVERSATION_TWO,
+                                WAYS[w].clarify,
+                                WAYS[w].list);
+        std::size_t              i;
+
+        (void)d_test_suite_test(_suite,
+                                WAYS[w].name);
+
+        D_TEST_CHECK(_suite,
+                     in_c.size() == in_cpp.size());
+
+        // each line, alike
+        for (i = 0;
+             ( (i < in_c.size()) &&
+               (i < in_cpp.size()) );
+             ++i)
+        {
+            D_TEST_CHECK_TEXT(_suite,
+                              CONVERSATION_TWO[i],
+                              d_test_text_cstr(in_cpp[i].c_str()),
+                              d_test_text_cstr(in_c[i].c_str()));
+        }
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "the face's group asks, and names the stack "
+                            "the answer chose");
+    {
+        std::vector<std::string> heard =
+            converse_two_in_cpp(english(),
+                                CONVERSATION_TWO,
+                                D_DESC_CLARIFY_ASK,
+                                0u);
+
+        D_TEST_CHECK(_suite,
+                     heard.size() == 20u);
+
+        // the question, the answer's act, and "which one?"
+        if (heard.size() == 20u)
+        {
+            D_TEST_CHECK_TEXT(_suite,
+                              "asked",
+                              d_test_text_cstr(heard[0].c_str()),
+                              d_test_text_cstr("Do you mean the first stack "
+                                               "or the second stack?"));
+            D_TEST_CHECK_TEXT(_suite,
+                              "the second, by name",
+                              d_test_text_cstr(heard[6].c_str()),
+                              d_test_text_cstr("Do you mean todo or "
+                                               "chores?"));
+            D_TEST_CHECK_TEXT(_suite,
+                              "which one",
+                              d_test_text_cstr(heard[8].c_str()),
+                              d_test_text_cstr("I mean chores."));
+        }
+    }
+
+    return;
+}
+
+/*
+d_tests_desc_stack_clarify
+  The face's clarify settings, and a C++ receiver's called().
+  Tests the following:
+  - clarify and clarify_list start as desc's knobs say, and refuse what
+    they do not hold
+  - a C++ receiver's called() names it in the question; without one, its
+    kind and place
+*/
+static void
+d_tests_desc_stack_clarify(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "clarify and clarify_list start as desc's "
+                            "knobs say, and refuse what they do not hold");
+    {
+        DSession     session(english());
+        DSessionView none(D_NULLPTR);
+
+        D_TEST_CHECK(_suite,
+                     ( (session.clarify() == D_CFG_DESC_CLARIFY)            &&
+                       (session.clarify_list() == D_CFG_DESC_CLARIFY_LIST) ));
+        D_TEST_CHECK(_suite,
+                     ( (session.set_clarify(D_DESC_CLARIFY_ASK) == 0)  &&
+                       (session.clarify() == D_DESC_CLARIFY_ASK)       &&
+                       (session.set_clarify(7u) ==
+                        DStatus::bad_argument)                         &&
+                       (session.clarify() == D_DESC_CLARIFY_ASK) ));
+        D_TEST_CHECK(_suite,
+                     ( (session.set_clarify_list(3u) == 0)  &&
+                       (session.clarify_list() == 3u)       &&
+                       (session.set_clarify_list(256u) ==
+                        DStatus::bad_argument)              &&
+                       (session.clarify_list() == 3u) ));
+        D_TEST_CHECK(_suite,
+                     ( (none.clarify() == D_DESC_CLARIFY_OFF)  &&
+                       (none.clarify_list() == 0u)             &&
+                       (none.set_clarify(D_DESC_CLARIFY_ASK) ==
+                        DStatus::bad_argument) ));
+        D_TEST_CHECK_TEXT(_suite,
+                          "asked, by name",
+                          d_test_text_cstr(DStatus::name(DStatus::asked)),
+                          d_test_text_cstr("asked"));
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a C++ receiver's called() names it in the "
+                            "question; without one, its kind and place");
+    {
+        DSession                session(english());
+        DLamp                   amber("big");
+        DLamp                   blue("small");
+        DLamp                   plain("");
+        DLamp                   other("");
+        std::vector<DReceiver*> named;
+        std::vector<DReceiver*> unnamed;
+        DReport                 report = session.read("pop");
+        DReply                  reply;
+
+        named.push_back(&amber);
+        named.push_back(&blue);
+        unnamed.push_back(&plain);
+        unnamed.push_back(&other);
+        (void)session.set_clarify(D_DESC_CLARIFY_ASK);
+
+        reply = session.offer(report,
+                              named);
+        D_TEST_CHECK(_suite,
+                     ( (report.status() == DStatus::asked)  &&
+                       (reply.count() == 1u)                &&
+                       (amber.taken() == 0)                 &&
+                       (blue.taken() == 0) ));
+        D_TEST_CHECK_TEXT(_suite,
+                          "named",
+                          d_test_text_cstr(
+                              session.say_led(reply,
+                                              0u,
+                                              DStyle()).c_str()),
+                          d_test_text_cstr("Do you mean the big lamp or the "
+                                           "small lamp?"));
+
+        report = session.read("never mind");
+        reply  = session.offer(report,
+                               named);
+        D_TEST_CHECK(_suite,
+                     ( (report.status() == DStatus::ok)  &&
+                       (amber.taken() == 0)              &&
+                       (blue.taken() == 0) ));
+
+        report = session.read("pop");
+        reply  = session.offer(report,
+                               unnamed);
+        D_TEST_CHECK_TEXT(_suite,
+                          "by kind and place",
+                          d_test_text_cstr(
+                              session.say_led(reply,
+                                              0u,
+                                              DStyle()).c_str()),
+                          d_test_text_cstr("Do you mean the first lamp or "
+                                           "the second lamp?"));
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  THE SECTION
 //==============================================================================
 
 /*
@@ -309,6 +721,8 @@ d_tests_desc_stack
   Tests the following:
   - d_tests_desc_stack_face
   - d_tests_desc_stack_parity
+  - d_tests_desc_stack_group
+  - d_tests_desc_stack_clarify
 */
 void
 d_tests_desc_stack(
@@ -319,6 +733,8 @@ d_tests_desc_stack(
                              "DMinStackDesc");
     d_tests_desc_stack_face(_suite);
     d_tests_desc_stack_parity(_suite);
+    d_tests_desc_stack_group(_suite);
+    d_tests_desc_stack_clarify(_suite);
 
     return;
 }

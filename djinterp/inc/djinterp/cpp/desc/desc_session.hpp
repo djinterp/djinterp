@@ -36,6 +36,11 @@
 * DReceiver and implements accept(session, meaning, dry, reply), looking into
 * the meaning with DTerm and answering with reply.say(term) or
 * reply.refuse(why).
+*   Several receivers share a session (DS92 A, DS96 A): session.run(text,
+* receivers, style, lines) offers each sentence to the group, a std::vector
+* of C receivers or of DReceivers, and set_clarify(D_DESC_CLARIFY_ASK) has
+* the session ask which is meant where more than one would take it. A
+* DReceiver says what a question calls it by overriding called().
 *
 * OPTIONS
 * -------
@@ -43,7 +48,9 @@
 * whether it parts readings that mean different things at the best cost,
 * by which rules, and whether it offers the ones the rules set aside; and
 * the reader it reads with (reader, set_reader): step 5's parser, or the
-* chart reader it replaced, kept only as the parser's oracle.
+* chart reader it replaced, kept only as the parser's oracle; and whether it
+* asks which is meant (clarify, set_clarify) and below how many it answers a
+* question for each (clarify_list, set_clarify_list).
 *
 * CONFIGURATION
 * -------------
@@ -54,7 +61,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -78,7 +85,8 @@ TABLE OF CONTENTS
          4.  Writing
          5.  Running a text
          6.  Ties
-         7.  Terms
+         7.  Asking which is meant
+         8.  Terms
     2.  DSession
     3.  DPack
 4.  LAMBDAS (C++11)
@@ -89,6 +97,7 @@ TABLE OF CONTENTS
     --------------
     1.  d_internal_desc_cpp_accept (internal)
     2.  d_internal_desc_cpp_put (internal)
+    3.  d_internal_desc_cpp_called (internal)
 */
 
 #ifndef DJINTERP_DESC_SESSION_HPP
@@ -742,6 +751,21 @@ NS_INTERNAL
             const char* _text,
             std::size_t _size
         );
+
+        /**
+         * @brief A DReceiver's called() as a C receiver's call: what a
+         *        question calls it by; an exception it throws gives none.
+         *
+         * @param[out]    _context  the DReceiver.
+         * @param[in,out] _session  the session.
+         * @return the term; NULL for none.
+         */
+        inline
+        const ::dj_desc_term*
+        d_internal_desc_cpp_called(
+            void*      _context,
+            ::dj_desc* _session
+        );
     }
 
 NS_END  // internal
@@ -790,6 +814,7 @@ public:
         m_receiver.accept      = &internal::d_internal_desc_cpp_accept;
         m_receiver.domain      = m_domain.empty() ? D_NULLPTR
                                                   : m_domain.c_str();
+        m_receiver.call        = &internal::d_internal_desc_cpp_called;
     }
 
     /**
@@ -861,6 +886,25 @@ public:
     const std::string& domain() const D_NOEXCEPT
     {
         return m_domain;
+    }
+
+    /**
+     * @brief What a question calls the receiver when several would take a
+     *        sentence (DS96 A), such as (name todo), made in the session's
+     *        scratch; the session calls it through the C receiver's call.
+     *
+     * @param[in,out] _session  the session.
+     * @return the term; empty, as by default, for the session to call it by
+     *         its kind or its place.
+     */
+    virtual DTerm
+    called(
+        DSessionView& _session
+    )
+    {
+        (void)_session;
+
+        return DTerm();
     }
 
     /**
@@ -954,6 +998,62 @@ private:
         const ::dj_desc_term*    term;
         const ::dj_desc_style*   style;
     };
+
+    // led_writer
+    //   struct: d_desc_say_led, as whole_text calls a writer.
+    struct led_writer
+    {
+        /**
+         * @brief Says a reply's term, led: d_desc_say_led.
+         *
+         * @param[out] _out       the buffer; cut to _capacity.
+         * @param[in]  _capacity  its size, in bytes.
+         * @return the length the whole text has, cut or not.
+         */
+        std::size_t
+        operator()(
+            char*       _out,
+            std::size_t _capacity
+        ) const
+        {
+            return ::d_desc_say_led(session,
+                                    reply,
+                                    index,
+                                    style,
+                                    _out,
+                                    _capacity);
+        }
+
+        ::dj_desc*               session;
+        const ::dj_desc_reply*   reply;
+        std::size_t              index;
+        const ::dj_desc_style*   style;
+    };
+
+    /**
+     * @brief A group of C++ receivers as C receivers: each one's core().
+     *
+     * @param[in] _receivers  the group; a NULL among them stays NULL.
+     * @return the C receivers.
+     */
+    static std::vector<const ::dj_desc_receiver*>
+    internal_group(
+        const std::vector<DReceiver*>& _receivers
+    )
+    {
+        std::vector<const ::dj_desc_receiver*> group(_receivers.size(),
+                                                     D_NULLPTR);
+        std::size_t                            i;
+
+        // each one's C receiver
+        for (i = 0; i < _receivers.size(); ++i)
+        {
+            group[i] = (_receivers[i] != D_NULLPTR) ? &_receivers[i]->core()
+                                                    : D_NULLPTR;
+        }
+
+        return group;
+    }
 
 public:
     /**
@@ -1244,6 +1344,56 @@ public:
                      _receiver.core());
     }
 
+    /**
+     * @brief Offers a report's readings to a group of receivers
+     *        (d_desc_offer_group, DS92 A): the one that would take it acts;
+     *        where several would, the session asks which is meant, answers
+     *        each, or refuses, as its clarify settings say.
+     *
+     * @param[in,out] _report     the report, read; its status says what came
+     *                            of it, asked among them.
+     * @param[in]     _receivers  the group, C receivers; a DReceiver's core()
+     *                            among them is one too.
+     * @return what was said back.
+     */
+    DReply
+    offer(
+        DReport&                                     _report,
+        const std::vector<const ::dj_desc_receiver*>& _receivers
+    )
+    {
+        ::dj_desc_reply reply = ::dj_desc_reply();
+
+        (void)::d_desc_offer_group(m_session,
+                                   _report.m_text.data(),
+                                   _report.m_text.size(),
+                                   _receivers.empty() ? D_NULLPTR
+                                                      : &_receivers[0],
+                                   _receivers.size(),
+                                   &_report.m_report,
+                                   &reply);
+
+        return DReply(m_session,
+                      reply);
+    }
+
+    /**
+     * @brief offer, to a group of C++ receivers.
+     *
+     * @param[in,out] _report     the report, read.
+     * @param[in]     _receivers  the group.
+     * @return what was said back.
+     */
+    DReply
+    offer(
+        DReport&                       _report,
+        const std::vector<DReceiver*>& _receivers
+    )
+    {
+        return offer(_report,
+                     internal_group(_receivers));
+    }
+
     // 3.1.4
     // Writing
     /**
@@ -1385,6 +1535,136 @@ public:
                    _lines);
     }
 
+    /**
+     * @brief Reads every sentence of a text, offers each to a group of
+     *        receivers, and puts each line of each reply, question, refusal
+     *        and suggestion, a term answered for each led by what it is about
+     *        (d_desc_converse_group, DS92 A).
+     *
+     * @param[in]     _text       the text.
+     * @param[in]     _receivers  the group, C receivers.
+     * @param[in]     _style      the style.
+     * @param[in,out] _put        where each line goes.
+     * @return how many sentences were not accepted, a question asked not
+     *         among them; -1 for a missing argument.
+     */
+    int
+    run(
+        const std::string&                            _text,
+        const std::vector<const ::dj_desc_receiver*>& _receivers,
+        const DStyle&                                 _style,
+        DPut&                                         _put
+    )
+    {
+        return ::d_desc_converse_group(m_session,
+                                       _text.data(),
+                                       _text.size(),
+                                       _receivers.empty() ? D_NULLPTR
+                                                          : &_receivers[0],
+                                       _receivers.size(),
+                                       &_style.core(),
+                                       &internal::d_internal_desc_cpp_put,
+                                       &_put);
+    }
+
+    /**
+     * @brief run over a group of C receivers, adding each line to _lines.
+     *
+     * @param[in]     _text       the text.
+     * @param[in]     _receivers  the group.
+     * @param[in]     _style      the style.
+     * @param[in,out] _lines      the lines.
+     * @return how many sentences were not accepted; -1 for a missing argument.
+     */
+    int
+    run(
+        const std::string&                            _text,
+        const std::vector<const ::dj_desc_receiver*>& _receivers,
+        const DStyle&                                 _style,
+        std::vector<std::string>&                     _lines
+    )
+    {
+        DLines lines;
+        int    failed = run(_text,
+                            _receivers,
+                            _style,
+                            lines);
+
+        _lines.insert(_lines.end(),
+                      lines.lines().begin(),
+                      lines.lines().end());
+
+        return failed;
+    }
+
+    /**
+     * @brief run over a group of C++ receivers.
+     *
+     * @param[in]     _text       the text.
+     * @param[in]     _receivers  the group.
+     * @param[in]     _style      the style.
+     * @param[in,out] _put        where each line goes.
+     * @return how many sentences were not accepted; -1 for a missing argument.
+     */
+    int
+    run(
+        const std::string&             _text,
+        const std::vector<DReceiver*>& _receivers,
+        const DStyle&                  _style,
+        DPut&                          _put
+    )
+    {
+        return run(_text,
+                   internal_group(_receivers),
+                   _style,
+                   _put);
+    }
+
+    /**
+     * @brief run over a group of C++ receivers, adding each line to _lines.
+     *
+     * @param[in]     _text       the text.
+     * @param[in]     _receivers  the group.
+     * @param[in]     _style      the style.
+     * @param[in,out] _lines      the lines.
+     * @return how many sentences were not accepted; -1 for a missing argument.
+     */
+    int
+    run(
+        const std::string&             _text,
+        const std::vector<DReceiver*>& _receivers,
+        const DStyle&                  _style,
+        std::vector<std::string>&      _lines
+    )
+    {
+        return run(_text,
+                   internal_group(_receivers),
+                   _style,
+                   _lines);
+    }
+
+    /**
+     * @brief A reply's term in words, led by what it is about where it was
+     *        answered for each ("Todo: ..."; d_desc_say_led, DS93 A).
+     *
+     * @param[in] _reply  the reply.
+     * @param[in] _index  the term's index in it.
+     * @param[in] _style  the style.
+     * @return the words; "" for no such term.
+     */
+    std::string
+    say_led(
+        const DReply& _reply,
+        std::size_t   _index,
+        const DStyle& _style
+    )
+    {
+        led_writer say_it = { m_session, &_reply.core(), _index,
+                              &_style.core() };
+
+        return internal::whole_text(say_it);
+    }
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     /**
      * @brief run, putting each line to a callable taking the line, and
@@ -1492,6 +1772,64 @@ public:
     }
 
     // 3.1.7
+    // Asking which is meant
+    /**
+     * @brief Whether the session asks which is meant where several receivers
+     *        of a group would take a sentence (desc_session.h, 3.8; DS92 A).
+     *
+     * @return D_DESC_CLARIFY_ASK, or D_DESC_CLARIFY_OFF (it refuses, naming
+     *         them); D_DESC_CLARIFY_OFF where there is no session.
+     */
+    unsigned
+    clarify() const D_NOEXCEPT
+    {
+        return ::d_desc_clarify(m_session);
+    }
+
+    /**
+     * @brief Sets whether the session asks which is meant; off drops a
+     *        question it holds.
+     *
+     * @param[in] _mode  D_DESC_CLARIFY_OFF or D_DESC_CLARIFY_ASK.
+     * @return 0; DStatus::bad_argument, the session unchanged.
+     */
+    int
+    set_clarify(
+        unsigned _mode
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_clarify(m_session,
+                                    _mode);
+    }
+
+    /**
+     * @brief Below how many receivers a question is answered for each, not
+     *        asked about (DS93 A).
+     *
+     * @return the number; 0, never, where there is no session.
+     */
+    unsigned
+    clarify_list() const D_NOEXCEPT
+    {
+        return ::d_desc_clarify_list(m_session);
+    }
+
+    /**
+     * @brief Sets below how many receivers a question is answered for each.
+     *
+     * @param[in] _below  0 to 255; 0 never.
+     * @return 0; DStatus::bad_argument, the session unchanged.
+     */
+    int
+    set_clarify_list(
+        unsigned _below
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_clarify_list(m_session,
+                                         _below);
+    }
+
+    // 3.1.8
     // Terms
     /**
      * @brief A symbol.
@@ -2363,6 +2701,42 @@ NS_INTERNAL
 #else
             return put->put(std::string(_text,
                                         _size)) ? 0 : 1;
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+        }
+    }
+
+NS_END  // internal
+
+// 5.3    d_internal_desc_cpp_called (internal)
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    extern "C"
+    {
+        // d_internal_desc_cpp_called
+        //   function: a DReceiver's called() as a C receiver's call; an
+        // exception it throws gives no term, so that none reaches desc's C
+        // frames, and the session calls it by its kind or its place.
+        inline const ::dj_desc_term*
+        d_internal_desc_cpp_called(
+            void*      _context,
+            ::dj_desc* _session
+        )
+        {
+            DReceiver*   receiver = static_cast<DReceiver*>(_context);
+            DSessionView session(_session);
+
+#if D_ENV_CPP98_HAS_EXCEPTION
+            try
+            {
+                return receiver->called(session).core();
+            }
+            catch (...)
+            {
+                return D_NULLPTR;
+            }
+#else
+            return receiver->called(session).core();
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
     }

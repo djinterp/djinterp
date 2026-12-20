@@ -1375,7 +1375,8 @@ its own: its own name, not every <code>(name ...)</code>; "it", "this"
 and "that" as itself; "these", "those", "they" and "them" as including
 it. The session asks which is meant, or refuses, when more than one
 would take a sentence; it does not choose for you. Fill
-<code>.call</code> so its question can name you. The stack's
+<code>.call</code> so its question can name you; a C++ receiver
+overrides <code>DReceiver::called()</code> (DS96 A). The stack's
 <code>d_internal_min_stack_is_it</code> and
 <code>_called</code> are the pattern.</td>
 </tr>
