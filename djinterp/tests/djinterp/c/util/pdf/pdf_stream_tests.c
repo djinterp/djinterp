@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./pdf_stream_tests.h"  // corresponding header
 // std
@@ -117,7 +117,7 @@ d_tests_pdf_num_is(
     const char* _expected
 )
 {
-    char buffer[D_PDF_NUM_MAX + 1];
+    char buffer[D_PDF_NUM_MAX + 1];  // filled before it is read
 
     memset(buffer,
            'x',
@@ -152,7 +152,7 @@ d_tests_pdf_color_is(
     const char*         _expected
 )
 {
-    char buffer[128];
+    char buffer[128];  // filled before it is read
 
     const size_t written  = d_pdf_set_color(&_color,
                                             _fill,
@@ -182,9 +182,7 @@ static
 void
 d_tests_pdf_numbers(void)
 {
-    char ours[D_PDF_NUM_MAX + 1];
-    char theirs[64];
-    int  same = 1;
+    int same = 1;
 
     d_tests_pdf_open("numbers",
                      "d_pdf_num against snprintf's %g in the C locale, and "
@@ -207,6 +205,8 @@ d_tests_pdf_numbers(void)
 
     srand(20261105u);
 
+    char ours[D_PDF_NUM_MAX + 1];  // filled before it is read
+    char theirs[64];  // filled before it is read
     for (int i = 0; i < 20000; ++i)
     {
         const double value = ((double)rand() - (RAND_MAX / 2)) /
@@ -266,8 +266,6 @@ static
 void
 d_tests_pdf_colors(void)
 {
-    char buffer[8];
-
     d_tests_pdf_open("colours",
                      "d_pdf_set_color's operators and its contract");
 
@@ -289,6 +287,7 @@ d_tests_pdf_colors(void)
                                            0,
                                            "1 0.5 0 RG\n"));
 
+    char buffer[8];  // filled before it is read
     memset(buffer,
            'x',
            sizeof(buffer));
@@ -441,17 +440,13 @@ static
 void
 d_tests_pdf_save_to(void)
 {
-    struct dj_tests_pdf_toy toy     = { 0, 0 };
-    struct dj_pdf_backend   backend;
-    struct dj_pdf_document  doc;
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    buffer[64];
+    struct dj_tests_pdf_toy toy = { 0, 0 };
 
     d_tests_pdf_open("save_to",
                      "the facade dispatches save_to, and refuses an older "
                      "table");
 
+    struct dj_pdf_backend backend;  // filled before it is read
     memset(&backend,
            0,
            sizeof(backend));
@@ -463,10 +458,14 @@ d_tests_pdf_save_to(void)
     backend.save           = d_tests_pdf_toy_save;
     backend.save_to        = d_tests_pdf_toy_save_to;
 
+    struct dj_pdf_document doc;  // filled before it is read
     // the bytes reach the stream
     D_TESTS_PDF_CHECK(d_pdf_document_init(&doc,
                                           &backend));
     D_TESTS_PDF_CHECK(d_pdf_document_open(&doc));
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    buffer[64];  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                buffer,

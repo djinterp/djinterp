@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./pdf_stream_tests.h"  // corresponding header
@@ -126,9 +126,8 @@ d_tests_pdf_w_find(
 )
 {
     const size_t n = strlen(_needle);
-    size_t       i;
 
-    for (i = 0u;
+    for (size_t i = 0u;
          ( (n <= _length) &&
            (i <= _length - n) );
          ++i)
@@ -156,18 +155,15 @@ d_tests_pdf_w_fill(
 )
 {
     unsigned seed = 2026u;
-    size_t   i;
-    size_t   x;
-    size_t   y;
 
-    for (i = 0u; i < sizeof(_images->gray); ++i)
+    for (size_t i = 0u; i < sizeof(_images->gray); ++i)
     {
         _images->gray[i] = (uint8_t)((i * 17u) & 0xffu);
     }
 
-    for (y = 0u; y < 8u; ++y)
+    for (size_t y = 0u; y < 8u; ++y)
     {
-        for (x = 0u; x < 16u; ++x)
+        for (size_t x = 0u; x < 16u; ++x)
         {
             uint8_t* px = &_images->ramp[((y * 16u) + x) * 3u];
 
@@ -177,7 +173,7 @@ d_tests_pdf_w_fill(
         }
     }
 
-    for (i = 0u; i < sizeof(_images->noise); ++i)
+    for (size_t i = 0u; i < sizeof(_images->noise); ++i)
     {
         seed              = (seed * 1103515245u) + 12345u;
         _images->noise[i] = (uint8_t)((seed >> 16) & 0xffu);
@@ -214,7 +210,6 @@ d_tests_pdf_w_circle(
         { _cx - _r, _cy - o,  _cx - o,  _cy - _r, _cx,      _cy - _r },
         { _cx + o,  _cy - _r, _cx + _r, _cy - o,  _cx + _r, _cy      }
     };
-    size_t i;
 
     memset(_out,
            0,
@@ -223,7 +218,7 @@ d_tests_pdf_w_circle(
     _out[0].p0   = d_pdf_make_point(_cx + _r,
                                     _cy);
 
-    for (i = 0u; i < 4u; ++i)
+    for (size_t i = 0u; i < 4u; ++i)
     {
         _out[i + 1u].verb = (int32_t)D_PDF_PATH_CURVE_TO;
         _out[i + 1u].p0   = d_pdf_make_point(p[i][0],
@@ -264,33 +259,29 @@ d_tests_pdf_w_scene(
                                                       0.6);
     const char*               hello = "Hello, (PDF) \\ world";
     struct dj_pdf_paint       paint = d_pdf_paint_init();
-    struct dj_pdf_path_segment segments[6];
-    struct dj_pdf_path        circle;
-    struct dj_pdf_image       gray;
-    struct dj_pdf_image       ramp;
-    struct dj_pdf_image       noise;
 
+    struct dj_pdf_path_segment segments[6];  // filled before it is read
     d_tests_pdf_w_circle(segments,
                          300.0,
                          630.0,
                          25.0);
-    circle = d_pdf_make_path(segments,
-                             6u);
-    gray   = d_pdf_make_image(5u,
-                              3u,
-                              (int32_t)D_PDF_IMAGE_GRAY,
-                              _images->gray,
-                              sizeof(_images->gray));
-    ramp   = d_pdf_make_image(16u,
-                              8u,
-                              (int32_t)D_PDF_IMAGE_RGB,
-                              _images->ramp,
-                              sizeof(_images->ramp));
-    noise  = d_pdf_make_image(7u,
-                              5u,
-                              (int32_t)D_PDF_IMAGE_RGBA,
-                              _images->noise,
-                              sizeof(_images->noise));
+    struct dj_pdf_path  circle = d_pdf_make_path(segments,
+                                                 6u);
+    struct dj_pdf_image gray   = d_pdf_make_image(5u,
+                                                  3u,
+                                                  (int32_t)D_PDF_IMAGE_GRAY,
+                                                  _images->gray,
+                                                  sizeof(_images->gray));
+    struct dj_pdf_image ramp   = d_pdf_make_image(16u,
+                                                  8u,
+                                                  (int32_t)D_PDF_IMAGE_RGB,
+                                                  _images->ramp,
+                                                  sizeof(_images->ramp));
+    struct dj_pdf_image noise  = d_pdf_make_image(7u,
+                                                  5u,
+                                                  (int32_t)D_PDF_IMAGE_RGBA,
+                                                  _images->noise,
+                                                  sizeof(_images->noise));
 
     (void)d_pdf_document_set_metadata(_doc,
                                       "title",
@@ -384,14 +375,13 @@ d_tests_pdf_w_mask(
     char* at = (char*)d_tests_pdf_w_find(_pdf,
                                          _length,
                                          "/CreationDate (D:");
-    char* end;
 
     if (!at)
     {
         return;
     }
 
-    for (end = at + 17;
+    for (char* end = at + 17;
          ( (end < at + 31) &&
            (end < _pdf + _length) );
          ++end)
@@ -416,17 +406,17 @@ d_tests_pdf_w_write(
     size_t* _length
 )
 {
-    struct dj_tests_pdf_w_images  images;
-    struct dj_pdf_backend         backend;
-    struct dj_pdf_builtin         context;
     struct dj_pdf_builtin_options options = d_pdf_builtin_options_init();
-    struct dj_pdf_document        doc;
-    char*                         bytes = NULL;
+    char*                         bytes   = NULL;
 
     *_length            = 0u;
     options.compression = _compression;
+    struct dj_tests_pdf_w_images images;  // filled before it is read
     d_tests_pdf_w_fill(&images);
 
+    struct dj_pdf_backend  backend;  // filled before it is read
+    struct dj_pdf_builtin  context;  // filled before it is read
+    struct dj_pdf_document doc;  // filled before it is read
     if ( (!d_pdf_builtin_init(&backend,
                               &context,
                               &options))   ||
@@ -484,12 +474,10 @@ d_tests_pdf_w_streams(
         const char* dict = d_tests_pdf_w_find(at,
                                               (size_t)(end - at),
                                               "<< ");
-        const char* key;
-        const char* body;
 
-        body = d_tests_pdf_w_find(at,
-                                  (size_t)(end - at),
-                                  ">>\nstream\n");
+        const char* body = d_tests_pdf_w_find(at,
+                                              (size_t)(end - at),
+                                              ">>\nstream\n");
 
         if (!body)
         {
@@ -512,10 +500,10 @@ d_tests_pdf_w_streams(
             dict = next + 4;
         }
 
-        key = (dict) ? d_tests_pdf_w_find(dict,
-                                          (size_t)(body - dict),
-                                          "/Length ")
-                     : NULL;
+        const char* key = (dict) ? d_tests_pdf_w_find(dict,
+                                                      (size_t)(body - dict),
+                                                      "/Length ")
+                                 : NULL;
 
         if (!key)
         {
@@ -617,27 +605,25 @@ d_tests_pdf_w_unpredict(
 {
     const size_t stride = _columns * _colors;
     size_t       rows   = (stride > 0u) ? _length / (stride + 1u) : 0u;
-    size_t       y;
-    size_t       i;
 
-    for (y = 0u; y < rows; ++y)
+    for (size_t y = 0u; y < rows; ++y)
     {
         const uint8_t  filter = _in[y * (stride + 1u)];
         const uint8_t* row    = &_in[(y * (stride + 1u)) + 1u];
         uint8_t*       now    = &_out[y * stride];
         const uint8_t* above  = (y > 0u) ? &_out[(y - 1u) * stride] : NULL;
 
-        for (i = 0u; i < stride; ++i)
+        for (size_t i = 0u; i < stride; ++i)
         {
-            const int a  = (i >= _colors) ? now[i - _colors] : 0;
-            const int b  = (above) ? above[i] : 0;
-            const int c  = ( (above) &&
-                             (i >= _colors) ) ? above[i - _colors] : 0;
-            const int p  = a + b - c;
-            const int pa = (p > a) ? (p - a) : (a - p);
-            const int pb = (p > b) ? (p - b) : (b - p);
-            const int pc = (p > c) ? (p - c) : (c - p);
-            int       predicted;
+            const int a         = (i >= _colors) ? now[i - _colors] : 0;
+            const int b         = (above) ? above[i] : 0;
+            const int c         = ( (above) &&
+                                    (i >= _colors) ) ? above[i - _colors] : 0;
+            const int p         = a + b - c;
+            const int pa        = (p > a) ? (p - a) : (a - p);
+            const int pb        = (p > b) ? (p - b) : (b - p);
+            const int pc        = (p > c) ? (p - c) : (c - p);
+            int       predicted = 0;
 
             // the filter's prediction: none, left, up, their mean, Paeth
             switch (filter)
@@ -692,8 +678,6 @@ static
 void
 d_tests_pdf_writer_table(void)
 {
-    struct dj_pdf_backend         backend;
-    struct dj_pdf_builtin         context;
     struct dj_pdf_builtin_options options = d_pdf_builtin_options_init();
     const int32_t                 zlib    = (d_codec_can_compress(
                                                  D_CODEC_ID_ZLIB) != 0);
@@ -702,9 +686,11 @@ d_tests_pdf_writer_table(void)
                        "init fills every slot and refuses bad options; the "
                        "settings follow the knobs and zlib");
 
+    struct dj_pdf_builtin context;  // filled before it is read
     D_TESTS_PDF_W_CHECK(!d_pdf_builtin_init(NULL,
                                             &context,
                                             NULL));
+    struct dj_pdf_backend backend;  // filled before it is read
     D_TESTS_PDF_W_CHECK(!d_pdf_builtin_init(&backend,
                                             NULL,
                                             NULL));
@@ -799,18 +785,18 @@ static
 void
 d_tests_pdf_writer_compression(void)
 {
-    struct dj_pdf_backend  backend;
-    struct dj_pdf_builtin  context;
-    struct dj_pdf_document doc;
-    size_t                 full = 0u;
+    size_t full = 0u;
 
     d_tests_pdf_w_open("compression",
                        "the facade's compression calls reach the built-in's "
                        "slots, as the C++ document's do");
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     D_TESTS_PDF_W_CHECK(d_pdf_builtin_init(&backend,
                                            &context,
                                            NULL));
+    struct dj_pdf_document doc;  // filled before it is read
     D_TESTS_PDF_W_CHECK(d_pdf_document_init(&doc,
                                             &backend));
 
@@ -915,13 +901,10 @@ static
 void
 d_tests_pdf_writer_raw(void)
 {
-    size_t                     length = 0u;
-    char*                      raw    =
+    size_t length = 0u;
+    char*  raw    =
         d_tests_pdf_w_write((int32_t)D_PDF_COMPRESSION_NONE,
                             &length);
-    struct dj_pdf_backend      backend;
-    struct dj_pdf_builtin      context;
-    struct dj_pdf_capabilities caps;
 
     d_tests_pdf_w_open("raw",
                        "none writes the C++ writer's file, byte for byte, "
@@ -940,12 +923,15 @@ d_tests_pdf_writer_raw(void)
                                               length,
                                               "/Filter")) );
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     (void)d_pdf_builtin_init(&backend,
                              &context,
                              NULL);
     (void)d_pdf_builtin_set_compression(&context,
                                         (int32_t)D_PDF_COMPRESSION_NONE,
                                         0);
+    struct dj_pdf_capabilities caps;  // filled before it is read
     D_TESTS_PDF_W_CHECK(backend.capabilities(&context,
                                              &caps));
     D_TESTS_PDF_W_CHECK( (caps.text == 1)             &&
@@ -962,18 +948,18 @@ d_tests_pdf_writer_raw(void)
 
     // the same scene to a stream; its date masked as the bytes' was
     {
-        struct dj_tests_pdf_w_images images;
-        struct dj_pdf_document       doc;
-        struct dj_ostream            os;
-        struct dj_ostream_fixed      fixed;
-        static char                  sink[8192];
+        static char sink[8192];
 
+        struct dj_tests_pdf_w_images images;  // filled before it is read
         d_tests_pdf_w_fill(&images);
+        struct dj_pdf_document doc;  // filled before it is read
         (void)d_pdf_document_init(&doc,
                                   &backend);
         (void)d_pdf_document_open(&doc);
         d_tests_pdf_w_scene(&doc,
                             &images);
+        struct dj_ostream       os;  // filled before it is read
+        struct dj_ostream_fixed fixed;  // filled before it is read
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
                                    sink,
@@ -1011,40 +997,34 @@ static
 void
 d_tests_pdf_writer_flate(void)
 {
-    const int32_t                none       =
-                                     (int32_t)D_PDF_COMPRESSION_NONE;
-    const int32_t                flate      =
-                                     (int32_t)D_PDF_COMPRESSION_FLATE;
-    size_t                       raw_length = 0u;
-    size_t                       z_length   = 0u;
-    char*                        raw        = d_tests_pdf_w_write(none,
-                                                                  &raw_length);
-    char*                        z          = d_tests_pdf_w_write(flate,
-                                                                  &z_length);
-    struct dj_pdf_backend        backend;
-    struct dj_pdf_builtin        context;
-    struct dj_pdf_capabilities   caps;
-    struct dj_tests_pdf_w_stream raw_s[16];
-    struct dj_tests_pdf_w_stream z_s[16];
-    static uint8_t               inflated[65536];
-    static uint8_t               samples[65536];
-    size_t                       raw_n;
-    size_t                       z_n;
-    size_t                       i;
-    int                          all = 1;
+    const int32_t  none       =
+        (int32_t)D_PDF_COMPRESSION_NONE;
+    const int32_t  flate      =
+        (int32_t)D_PDF_COMPRESSION_FLATE;
+    size_t         raw_length = 0u;
+    size_t         z_length   = 0u;
+    char*          raw        = d_tests_pdf_w_write(none,
+                                                    &raw_length);
+    char*          z          = d_tests_pdf_w_write(flate,
+                                                    &z_length);
+    static uint8_t inflated[65536];
+    static uint8_t samples[65536];
+    int            all        = 1;
 
     d_tests_pdf_w_open("flate",
                        "every stream FlateDecode; each inflates, and each "
                        "image un-predicts, to the raw file's stream");
 
-    raw_n = (raw) ? d_tests_pdf_w_streams(raw,
-                                          raw_length,
-                                          raw_s,
-                                          16u) : 0u;
-    z_n   = (z) ? d_tests_pdf_w_streams(z,
-                                        z_length,
-                                        z_s,
-                                        16u) : 0u;
+    struct dj_tests_pdf_w_stream raw_s[16];  // filled before it is read
+    size_t raw_n = (raw) ? d_tests_pdf_w_streams(raw,
+                                                 raw_length,
+                                                 raw_s,
+                                                 16u) : 0u;
+    struct dj_tests_pdf_w_stream z_s[16];  // filled before it is read
+    size_t z_n   = (z) ? d_tests_pdf_w_streams(z,
+                                               z_length,
+                                               z_s,
+                                               16u) : 0u;
 
     // four images and two pages' contents
     D_TESTS_PDF_W_CHECK(raw_n == 6u);
@@ -1052,7 +1032,7 @@ d_tests_pdf_writer_flate(void)
     D_TESTS_PDF_W_CHECK( (z) &&
                          (z_length < raw_length) );
 
-    for (i = 0u;
+    for (size_t i = 0u;
          ( (i < z_n) &&
            (i < raw_n) );
          ++i)
@@ -1093,12 +1073,15 @@ d_tests_pdf_writer_flate(void)
 
     D_TESTS_PDF_W_CHECK(all);
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     (void)d_pdf_builtin_init(&backend,
                              &context,
                              NULL);
     (void)d_pdf_builtin_set_compression(&context,
                                         flate,
                                         0);
+    struct dj_pdf_capabilities caps;  // filled before it is read
     D_TESTS_PDF_W_CHECK( (backend.capabilities(&context,
                                                &caps)) &&
                          (caps.compression == 1) );
@@ -1126,26 +1109,26 @@ static
 void
 d_tests_pdf_writer_document(void)
 {
-    struct dj_pdf_backend  backend;
-    struct dj_pdf_builtin  context;
-    struct dj_pdf_document doc;
-    struct dj_pdf_font     times =
+    struct dj_pdf_font  times =
         d_pdf_make_font((int32_t)D_PDF_FONT_TIMES_ROMAN,
                         9.0);
-    struct dj_pdf_paint    none  = d_pdf_paint_init();
-    char*                  pdf   = NULL;
-    size_t                 n     = 0u;
+    struct dj_pdf_paint none  = d_pdf_paint_init();
+    char*               pdf   = NULL;
+    size_t              n     = 0u;
 
     d_tests_pdf_w_open("document",
                        "an empty document's page, metadata in place, faces "
                        "once each, escapes, state, and paint's n");
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     (void)d_pdf_builtin_init(&backend,
                              &context,
                              NULL);
     (void)d_pdf_builtin_set_compression(&context,
                                         (int32_t)D_PDF_COMPRESSION_NONE,
                                         0);
+    struct dj_pdf_document doc;  // filled before it is read
     (void)d_pdf_document_init(&doc,
                               &backend);
     (void)d_pdf_document_open(&doc);
@@ -1263,28 +1246,27 @@ static
 void
 d_tests_pdf_writer_refusals(void)
 {
-    struct dj_pdf_backend  backend;
-    struct dj_pdf_builtin  context;
-    struct dj_pdf_document doc;
-    const uint8_t          px[4]  = { 1u, 2u, 3u, 4u };
-    struct dj_pdf_image    image  = d_pdf_make_image(2u,
-                                                     1u,
-                                                     (int32_t)D_PDF_IMAGE_RGB,
-                                                     px,
-                                                     sizeof(px));
-    struct dj_pdf_path     path   = d_pdf_make_path(NULL,
-                                                    0u);
-    const struct dj_pdf_rect at   = d_pdf_make_rect(0.0,
-                                                    0.0,
-                                                    1.0,
-                                                    1.0);
-    char*                  bytes  = (char*)"x";
-    size_t                 length = 0u;
+    const uint8_t            px[4]  = { 1u, 2u, 3u, 4u };
+    struct dj_pdf_image      image  = d_pdf_make_image(2u,
+                                                       1u,
+                                                       (int32_t)D_PDF_IMAGE_RGB,
+                                                       px,
+                                                       sizeof(px));
+    struct dj_pdf_path       path   = d_pdf_make_path(NULL,
+                                                      0u);
+    const struct dj_pdf_rect at     = d_pdf_make_rect(0.0,
+                                                      0.0,
+                                                      1.0,
+                                                      1.0);
+    char*                    bytes  = (char*)"x";
+    size_t                   length = 0u;
 
     d_tests_pdf_w_open("refusals",
                        "no page, bad images, paths and text; an older "
                        "table; NULL arguments");
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     (void)d_pdf_builtin_init(&backend,
                              &context,
                              NULL);
@@ -1340,6 +1322,7 @@ d_tests_pdf_writer_refusals(void)
                          (context.image_count == 0u)  &&
                          (context.meta_count == 0u) );
 
+    struct dj_pdf_document doc;  // filled before it is read
     // a table from before draw_path and draw_image
     (void)d_pdf_document_init(&doc,
                               &backend);
@@ -1405,24 +1388,20 @@ static
 void
 d_tests_pdf_writer_output(void)
 {
-    struct dj_pdf_backend   backend;
-    struct dj_pdf_builtin   context;
-    struct dj_pdf_document  doc;
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    small[64];
-    char                    path[] = "djinterp_pdf_XXXXXX";
-    char*                   bytes  = NULL;
-    size_t                  length = 0u;
-    int                     fd;
+    char   path[] = "djinterp_pdf_XXXXXX";
+    char*  bytes  = NULL;
+    size_t length = 0u;
 
     d_tests_pdf_w_open("output",
                        "save writes write's bytes; an unopenable path fails, "
                        "a full array says so; owns_context frees");
 
+    struct dj_pdf_backend backend;  // filled before it is read
+    struct dj_pdf_builtin context;  // filled before it is read
     (void)d_pdf_builtin_init(&backend,
                              &context,
                              NULL);
+    struct dj_pdf_document doc;  // filled before it is read
     (void)d_pdf_document_init(&doc,
                               &backend);
     (void)d_pdf_document_open(&doc);
@@ -1440,20 +1419,19 @@ d_tests_pdf_writer_output(void)
                                             &bytes,
                                             &length));
 
-    fd = d_file_temp_create(path);
+    int fd = d_file_temp_create(path);
     D_TESTS_PDF_W_CHECK(fd >= 0);
 
     if (fd >= 0)
     {
         static char back[16384];
-        FILE*       file;
         size_t      got = 0u;
 
         (void)d_file_close_fd(fd);
         D_TESTS_PDF_W_CHECK(d_pdf_document_save(&doc,
                                                 path));
-        file = d_file_open_stream(path,
-                                  "rb");
+        FILE* file = d_file_open_stream(path,
+                                        "rb");
 
         if (file)
         {
@@ -1481,6 +1459,9 @@ d_tests_pdf_writer_output(void)
                                       NULL));
     D_TESTS_PDF_W_CHECK(!backend.save(&context,
                                       "no_such_directory/at_all/x.pdf"));
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    small[64];  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                small,
