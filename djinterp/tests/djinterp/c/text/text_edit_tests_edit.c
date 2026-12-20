@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_edit_tests_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_edit_tests.h"  // corresponding header
 
@@ -388,9 +388,8 @@ d_tests_text_edit_apply_none
 bool
 d_tests_text_edit_apply_none(void)
 {
-    struct dj_text_edit* edit = d_text_edit_new();
+    struct dj_text_edit* edit   = d_text_edit_new();
     size_t               length = 7u;
-    char*                out;
 
     D_TEST_REQUIRE(edit != NULL);
     D_TEST_EXPECT(d_tests_text_edit_gives(edit,
@@ -409,12 +408,12 @@ d_tests_text_edit_apply_none(void)
                                           NULL,
                                           ""));
 
-    out = d_text_edit_apply(edit,
-                            NULL,
-                            3u,
-                            NULL,
-                            NULL,
-                            &length);
+    char* out = d_text_edit_apply(edit,
+                                  NULL,
+                                  3u,
+                                  NULL,
+                                  NULL,
+                                  &length);
     D_TEST_EXPECT(out == NULL);
     D_TEST_EXPECT(length == 0u);
     free(out);
@@ -606,7 +605,6 @@ d_tests_text_edit_apply_past_end(void)
 {
     struct dj_text_edit* edit   = d_text_edit_new();
     size_t               length = 5u;
-    char*                out;
 
     D_TEST_REQUIRE(edit != NULL);
     D_TEST_REQUIRE(d_text_edit_add(edit,
@@ -615,12 +613,12 @@ d_tests_text_edit_apply_past_end(void)
                                    "x",
                                    1u) ==
                    D_TEXT_EDIT_ADDED);
-    out = d_text_edit_apply(edit,
-                            "abc",
-                            3u,
-                            NULL,
-                            NULL,
-                            &length);
+    char* out = d_text_edit_apply(edit,
+                                  "abc",
+                                  3u,
+                                  NULL,
+                                  NULL,
+                                  &length);
     D_TEST_EXPECT(out == NULL);
     D_TEST_EXPECT(length == 0u);
     free(out);

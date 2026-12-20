@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/text_source_tests_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_source_tests.h"  // corresponding header
 
@@ -133,12 +133,11 @@ d_tests_text_source_new(void)
     size_t                 length    = 99u;
     struct dj_text_source* source    = d_text_source_new(buffer,
                                                          3u);
-    const char*            text;
 
     D_TEST_REQUIRE(source != NULL);
     buffer[0] = 'X';
-    text      = d_text_source_text(source,
-                                   &length);
+    const char* text = d_text_source_text(source,
+                                          &length);
     D_TEST_EXPECT(text != buffer);
     D_TEST_EXPECT(length == 3u);
     D_TEST_EXPECT(memcmp(text,
@@ -194,8 +193,7 @@ d_tests_text_source_null
 bool
 d_tests_text_source_null(void)
 {
-    struct dj_text_source* source;
-    size_t                 length = 99u;
+    size_t length = 99u;
 
     D_TEST_EXPECT(d_text_source_new(NULL,
                                     1u) == NULL);
@@ -203,8 +201,8 @@ d_tests_text_source_null(void)
                                        1u) == NULL);
     D_TEST_EXPECT(d_text_source_read(NULL) == NULL);
 
-    source = d_text_source_new(NULL,
-                               0u);
+    struct dj_text_source* source = d_text_source_new(NULL,
+                                                      0u);
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 0u);
     d_text_source_free(source);
@@ -246,10 +244,9 @@ d_tests_text_source_line_count(void)
     static const char* const texts[]  = { "", "a", "a\n", "\n", "a\nb",
                                           "a\n\n", "\n\n\n" };
     static const size_t      counts[] = { 0u, 1u, 1u, 1u, 2u, 2u, 3u };
-    size_t                   at;
-    bool                     ok = true;
+    bool                     ok       = true;
 
-    for (at = 0u; at < (sizeof(counts) / sizeof(counts[0])); ++at)
+    for (size_t at = 0u; at < (sizeof(counts) / sizeof(counts[0])); ++at)
     {
         struct dj_text_source* const source =
             d_text_source_new(texts[at],
@@ -374,10 +371,8 @@ d_tests_text_source_locate(void)
 {
     struct dj_text_source* source = d_text_source_new("ab\ncd",
                                                       5u);
-    char                   text[300];
     size_t                 line   = 99u;
-    size_t                 at;
-    bool                   ok = true;
+    bool                   ok     = true;
 
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_tests_text_source_at(source,
@@ -407,8 +402,9 @@ d_tests_text_source_locate(void)
     D_TEST_EXPECT(line == 99u);
     d_text_source_free(source);
 
+    char text[300] = { 0 };
     // one hundred lines of "xy\n": line n starts at 3(n - 1)
-    for (at = 0u; at < 100u; ++at)
+    for (size_t at = 0u; at < 100u; ++at)
     {
         text[(at * 3u)]      = 'x';
         text[(at * 3u) + 1u] = 'y';
@@ -420,7 +416,7 @@ d_tests_text_source_locate(void)
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 100u);
 
-    for (at = 0u; at < 100u; ++at)
+    for (size_t at = 0u; at < 100u; ++at)
     {
         if ( (!d_tests_text_source_at(source,
                                       at * 3u,
@@ -499,20 +495,18 @@ d_tests_text_source_write_read
 bool
 d_tests_text_source_write_read(void)
 {
-    static const char      bytes[] = "one\r\ntwo\0three\n";
-    const size_t           length  = sizeof(bytes) - 1u;
-    char                   problem[128] = "";
-    size_t                 read_length  = 99u;
-    char*                  text;
-    struct dj_text_source* source;
+    static const char bytes[]      = "one\r\ntwo\0three\n";
+    const size_t      length       = sizeof(bytes) - 1u;
+    char              problem[128] = "";
+    size_t            read_length  = 99u;
 
     D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
                                 bytes,
                                 length,
                                 problem,
                                 sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
-                       &read_length);
+    char* text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                             &read_length);
     D_TEST_EXPECT(text != NULL);
     D_TEST_EXPECT(read_length == length);
     D_TEST_EXPECT( (text)                 &&
@@ -522,7 +516,8 @@ d_tests_text_source_write_read(void)
                    (text[length] == '\0') );
     free(text);
 
-    source = d_text_source_read(D_TESTS_TEXT_SOURCE_FILE);
+    struct dj_text_source* source =
+        d_text_source_read(D_TESTS_TEXT_SOURCE_FILE);
     D_TEST_EXPECT(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 2u);
     d_text_source_free(source);
@@ -558,10 +553,8 @@ d_tests_text_source_write_replaces(void)
     static char problem[128];
     static char big[10000];
     size_t      length = 0u;
-    size_t      at;
-    char*       text;
 
-    for (at = 0u; at < sizeof(big); ++at)
+    for (size_t at = 0u; at < sizeof(big); ++at)
     {
         big[at] = (char)('a' + (at % 26u));
     }
@@ -571,8 +564,8 @@ d_tests_text_source_write_replaces(void)
                                 sizeof(big),
                                 problem,
                                 sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
-                       &length);
+    char* text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                             &length);
     D_TEST_EXPECT( (text)                   &&
                    (length == sizeof(big))  &&
                    (memcmp(text,

@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/c/text/text_intern_tests_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_intern_tests.h"  // corresponding header
 
@@ -142,13 +142,11 @@ bool
 d_tests_text_intern_counted(void)
 {
     struct dj_text_intern* table = d_text_intern_new();
-    uint32_t               abc;
-    uint32_t               empty;
 
     D_TEST_REQUIRE(table != NULL);
-    abc = d_text_intern_add(table,
-                            "abcdef",
-                            3u);
+    uint32_t abc = d_text_intern_add(table,
+                                     "abcdef",
+                                     3u);
     D_TEST_EXPECT(abc == 0u);
     D_TEST_EXPECT(d_text_intern_add(table,
                                     "abc",
@@ -160,9 +158,9 @@ d_tests_text_intern_counted(void)
                                     "ab",
                                     2u) == 2u);
 
-    empty = d_text_intern_add(table,
-                              "",
-                              0u);
+    uint32_t empty = d_text_intern_add(table,
+                                       "",
+                                       0u);
     D_TEST_EXPECT(empty == 3u);
     D_TEST_EXPECT(d_text_intern_add(table,
                                     "xyz",
@@ -227,12 +225,12 @@ bool
 d_tests_text_intern_growth(void)
 {
     struct dj_text_intern* table = d_text_intern_new();
-    char                   name[32];
-    size_t                 at;
-    bool                   ok = true;
+    bool                   ok    = true;
 
     D_TEST_REQUIRE(table != NULL);
 
+    char   name[32];  // filled before it is read
+    size_t at = 0u;
     for (at = 0u; at < 10000u; ++at)
     {
         const int length = snprintf(name,
@@ -288,14 +286,13 @@ d_tests_text_intern_text
 bool
 d_tests_text_intern_text(void)
 {
-    struct dj_text_intern* table = d_text_intern_new();
+    struct dj_text_intern* table     = d_text_intern_new();
     char                   buffer[8] = "keyword";
-    uint32_t               symbol;
 
     D_TEST_REQUIRE(table != NULL);
-    symbol = d_text_intern_add(table,
-                               buffer,
-                               3u);
+    uint32_t symbol = d_text_intern_add(table,
+                                        buffer,
+                                        3u);
     D_TEST_REQUIRE(symbol == 0u);
     buffer[0] = 'X';
     D_TEST_EXPECT(strcmp(d_text_intern_text(table,
@@ -327,16 +324,14 @@ bool
 d_tests_text_intern_embedded_nul(void)
 {
     struct dj_text_intern* table = d_text_intern_new();
-    uint32_t               with;
-    uint32_t               without;
 
     D_TEST_REQUIRE(table != NULL);
-    with    = d_text_intern_add(table,
-                                "a\0b",
-                                3u);
-    without = d_text_intern_add(table,
-                                "a",
-                                1u);
+    uint32_t with    = d_text_intern_add(table,
+                                         "a\0b",
+                                         3u);
+    uint32_t without = d_text_intern_add(table,
+                                         "a",
+                                         1u);
     D_TEST_EXPECT(with != without);
     D_TEST_EXPECT(d_text_intern_length(table,
                                        with) == 3u);

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/symbol/ascii_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./ascii_tests.h"  // corresponding header
 
@@ -67,15 +67,13 @@ d_tests_ascii_classes(void)
         { "punctuation",  &d_ascii_char_is_punctuation,  &ispunct  },
         { "hex_digit",    &d_ascii_char_is_hex_digit,    &isxdigit }
     };
-    bool   ok = true;
-    size_t k;
-    int    byte;
+    bool ok = true;
 
-    for (k = 0u; k < (sizeof(classes) / sizeof(classes[0])); ++k)
+    for (size_t k = 0u; k < (sizeof(classes) / sizeof(classes[0])); ++k)
     {
         bool agrees = true;
 
-        for (byte = 0; byte < 256; ++byte)
+        for (int byte = 0; byte < 256; ++byte)
         {
             const bool mine      = classes[k].mine((char)byte);
             const bool reference = (classes[k].reference(byte) != 0);
@@ -107,9 +105,8 @@ d_tests_ascii_case(void)
     bool upper = true;
     bool lower = true;
     bool ok    = true;
-    int  byte;
 
-    for (byte = 0; byte < 256; ++byte)
+    for (int byte = 0; byte < 256; ++byte)
     {
         upper = ( (upper) &&
                   ((unsigned char)d_ascii_char_to_upper((char)byte) ==

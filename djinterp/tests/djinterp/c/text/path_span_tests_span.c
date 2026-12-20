@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/path_span_tests_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./path_span_tests.h"  // corresponding header
 
@@ -181,7 +181,7 @@ d_tests_path_span_renders(
     const char*                _expected
 )
 {
-    char         text[D_TESTS_PATH_SPAN_ROOM];
+    char         text[D_TESTS_PATH_SPAN_ROOM];  // filled before it is read
     const size_t length = d_path_span_render(_span,
                                              text,
                                              sizeof(text));
@@ -213,7 +213,7 @@ d_tests_path_span_joins(
     const char*                _expected
 )
 {
-    char         text[D_TESTS_PATH_SPAN_ROOM];
+    char         text[D_TESTS_PATH_SPAN_ROOM];  // filled before it is read
     const size_t length = d_path_span_render_join(_base,
                                                   _reference,
                                                   text,
@@ -260,12 +260,11 @@ d_tests_path_span_read
 bool
 d_tests_path_span_read(void)
 {
-    struct dj_path_span  p      =
+    struct dj_path_span p      =
         d_tests_path_span_of("/usr//local/./lib/../bin",
                              &dj_internal_tests_path_span_posix);
-    struct dj_path_label label;
-    size_t               cursor = 0u;
-    bool                 ok     = true;
+    size_t              cursor = 0u;
+    bool                ok     = true;
 
     ok = ( (D_TEST_EXPECT(d_path_span_is_anchored(&p))) &&
            (ok) );
@@ -274,6 +273,7 @@ d_tests_path_span_read(void)
            (ok) );
     ok = ( (D_TEST_EXPECT(d_path_span_level(&p) == 6u)) &&
            (ok) );
+    struct dj_path_label label;  // filled before it is read
     ok = ( (D_TEST_EXPECT( (d_path_span_next(&p,
                                              &cursor,
                                              &label)) &&
@@ -439,12 +439,12 @@ d_tests_path_span_render
 bool
 d_tests_path_span_render(void)
 {
-    struct dj_path_span p =
+    struct dj_path_span p  =
         d_tests_path_span_of("/usr//local/./lib/../bin",
                              &dj_internal_tests_path_span_posix);
-    char                eight[8];
     bool                ok = true;
 
+    char eight[8];  // filled before it is read
     ok = ( (D_TEST_EXPECT(d_path_span_render(&p,
                                              eight,
                                              sizeof(eight)) == 14u)) &&
@@ -556,13 +556,12 @@ d_tests_path_span_tree
 bool
 d_tests_path_span_tree(void)
 {
-    struct dj_path_span q =
+    struct dj_path_span q  =
         d_tests_path_span_of("0.3.1",
                              &dj_internal_tests_path_span_tree_grammar);
-    struct dj_path_span r =
+    struct dj_path_span r  =
         d_tests_path_span_of("0.3.2",
                              &dj_internal_tests_path_span_tree_grammar);
-    struct dj_path_span parent;
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 3u)) &&
@@ -574,7 +573,7 @@ d_tests_path_span_tree(void)
                                            &r) == 2u)) &&
            (ok) );
 
-    parent = d_path_span_parent(&q);
+    struct dj_path_span parent = d_path_span_parent(&q);
     ok     = ( (d_tests_path_span_renders(&parent,
                                           "0.3")) &&
                (ok) );

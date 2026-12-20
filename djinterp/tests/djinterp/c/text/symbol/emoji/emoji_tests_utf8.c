@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./emoji_tests.h"  // corresponding header
 
@@ -70,10 +70,9 @@ d_tests_emoji_encode(void)
         { "U+110000",     0x110000u, "",                 0u },
         { "UINT32_MAX",   UINT32_MAX, "",                0u }
     };
-    bool   ok = true;
-    size_t i;
+    bool ok = true;
 
-    for (i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
+    for (size_t i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)
     {
         // a buffer that shows any stray write
         char         out[4] = { 'x', 'x', 'x', 'x' };
@@ -118,9 +117,7 @@ d_tests_emoji_utf8(void)
 {
 #if D_THREAD_LOCAL_AVAILABLE
     const char* grinning = d_text_emoji_utf8(0x1F600u);
-    const char* nul;
-    const char* kept;
-    bool        ok = true;
+    bool        ok       = true;
 
     ok = ( (D_TEST_EXPECT( (grinning != NULL) &&
                            (strcmp(grinning,
@@ -130,12 +127,12 @@ d_tests_emoji_utf8(void)
                                  D_EMOJI_OBJECT_LAPTOP_COMPUTER) == 0)) &&
            (ok) );
 
-    nul = d_text_emoji_utf8(0x0u);
+    const char* nul = d_text_emoji_utf8(0x0u);
     ok  = ( (D_TEST_EXPECT( (nul != NULL) &&
                             (nul[0] == '\0') )) &&
             (ok) );
 
-    kept = d_text_emoji_utf8(0x1F600u);
+    const char* kept = d_text_emoji_utf8(0x1F600u);
     ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8(0xDC00u) == NULL)) &&
              (ok) );
     ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8(0x110000u) == NULL)) &&
@@ -165,10 +162,7 @@ d_tests_emoji_seq(void)
 {
 #if D_THREAD_LOCAL_AVAILABLE
     static const uint32_t bad[] = { 0x1F600u, 0xD83Du, 0x1F600u };
-    const char*           kiss;
-    const char*           empty;
-    const char*           kept;
-    bool                  ok = true;
+    bool                  ok    = true;
 
     ok = ( (D_TEST_EXPECT(strcmp(D_EMOJI_SEQ(0x1F9D1u,
                                              0x200Du,
@@ -183,28 +177,28 @@ d_tests_emoji_seq(void)
            (ok) );
 
     // kiss: woman, man, light and medium-light skin tones
-    kiss = D_EMOJI_SEQ(0x1F469u,
-                       0x1F3FBu,
-                       0x200Du,
-                       0x2764u,
-                       0xFE0Fu,
-                       0x200Du,
-                       0x1F48Bu,
-                       0x200Du,
-                       0x1F468u,
-                       0x1F3FCu);
+    const char* kiss = D_EMOJI_SEQ(0x1F469u,
+                                   0x1F3FBu,
+                                   0x200Du,
+                                   0x2764u,
+                                   0xFE0Fu,
+                                   0x200Du,
+                                   0x1F48Bu,
+                                   0x200Du,
+                                   0x1F468u,
+                                   0x1F3FCu);
     ok   = ( (D_TEST_EXPECT( (kiss != NULL) &&
                              (strlen(kiss) == 35u) )) &&
              (ok) );
 
-    empty = d_text_emoji_utf8_seq(NULL,
-                                  0u);
+    const char* empty = d_text_emoji_utf8_seq(NULL,
+                                              0u);
     ok    = ( (D_TEST_EXPECT( (empty != NULL) &&
                               (empty[0] == '\0') )) &&
               (ok) );
 
-    kept = D_EMOJI_SEQ(0x1F600u,
-                       0x1F600u);
+    const char* kept = D_EMOJI_SEQ(0x1F600u,
+                                   0x1F600u);
     ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8_seq(NULL,
                                                   1u) == NULL)) &&
              (ok) );
@@ -233,20 +227,16 @@ bool
 d_tests_emoji_capacity(void)
 {
 #if D_THREAD_LOCAL_AVAILABLE
-    uint32_t    fill[D_EMOJI_SEQ_CAPACITY];
-    const char* full;
-    const char* single;
-    const char* pair;
-    size_t      i;
-    bool        ok = true;
+    bool ok = true;
 
-    for (i = 0u; i < D_EMOJI_SEQ_CAPACITY; ++i)
+    uint32_t fill[D_EMOJI_SEQ_CAPACITY] = { 0 };
+    for (size_t i = 0u; i < D_EMOJI_SEQ_CAPACITY; ++i)
     {
         fill[i] = 0x41u;
     }
 
-    full = d_text_emoji_utf8_seq(fill,
-                                 D_EMOJI_SEQ_CAPACITY - 1u);
+    const char* full = d_text_emoji_utf8_seq(fill,
+                                             D_EMOJI_SEQ_CAPACITY - 1u);
     ok   = ( (D_TEST_EXPECT( (full != NULL) &&
                              (strlen(full) == D_EMOJI_SEQ_CAPACITY - 1u) )) &&
              (ok) );
@@ -255,9 +245,9 @@ d_tests_emoji_capacity(void)
                                 D_EMOJI_SEQ_CAPACITY) == NULL)) &&
              (ok) );
 
-    single = d_text_emoji_utf8(0x1F600u);
-    pair   = D_EMOJI_SEQ(0x41u,
-                         0x42u);
+    const char* single = d_text_emoji_utf8(0x1F600u);
+    const char* pair   = D_EMOJI_SEQ(0x41u,
+                                     0x42u);
     ok     = ( (D_TEST_EXPECT(strcmp(single,
                                      D_EMOJI_FACE_GRINNING) == 0)) &&
                (ok) );
