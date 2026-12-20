@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 
@@ -79,11 +79,10 @@ d_tests_number_to_string_rows(
     size_t                                      _count
 )
 {
-    char   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    bool   ok = true;
-    size_t i;
+    bool ok = true;
 
-    for (i = 0u; i < _count; ++i)
+    char text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    for (size_t i = 0u; i < _count; ++i)
     {
         size_t length = _fn(text,
                             sizeof(text),
@@ -122,17 +121,15 @@ bool
 d_tests_number_to_string_measure(void)
 {
     static const int64_t values[] = { 1234, INT64_MIN };
-    char                 text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    bool                 ok = true;
-    size_t               i;
-    size_t               j;
+    bool                 ok       = true;
 
-    for (i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
+    char text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    for (size_t i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
     {
         const struct dj_tests_number_to_string_writer* w =
             &dj_internal_tests_number_to_string_writers[i];
 
-        for (j = 0u; j < (sizeof(values) / sizeof(values[0])); ++j)
+        for (size_t j = 0u; j < (sizeof(values) / sizeof(values[0])); ++j)
         {
             const size_t full = w->fn(text,
                                       sizeof(text),
@@ -177,11 +174,10 @@ d_tests_number_to_string_cut
 bool
 d_tests_number_to_string_cut(void)
 {
-    char   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    bool   ok = true;
-    size_t i;
+    bool ok = true;
 
-    for (i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
+    char text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    for (size_t i = 0u; i < D_TESTS_NUMBER_TO_STRING_WRITERS; ++i)
     {
         const struct dj_tests_number_to_string_writer* w =
             &dj_internal_tests_number_to_string_writers[i];
@@ -189,25 +185,21 @@ d_tests_number_to_string_cut(void)
                                   sizeof(text),
                                   1234,
                                   0u);
-        char         six[6];
-        char         one[1];
-        size_t       cut_six;
-        size_t       cut_one;
-        size_t       kept;
 
+        char six[6];  // filled before it is read
         memset(six,
                'x',
                sizeof(six));
-        one[0]  = 'x';
-        cut_six = w->fn(six,
-                        sizeof(six),
-                        1234,
-                        0u);
-        cut_one = w->fn(one,
-                        sizeof(one),
-                        1234,
-                        0u);
-        kept    = strlen(six);
+        char   one[1]  = { 'x' };
+        size_t cut_six = w->fn(six,
+                               sizeof(six),
+                               1234,
+                               0u);
+        size_t cut_one = w->fn(one,
+                               sizeof(one),
+                               1234,
+                               0u);
+        size_t kept    = strlen(six);
 
         // every value here is at least five bytes in every language; a
         // character the fifth byte would split is dropped whole
@@ -258,11 +250,10 @@ d_tests_number_to_string_cut_utf8(void)
         { &d_nts_it_cardinal_i64, 23, 9u, "ventitr", 9u },
         { &d_nts_es_cardinal_i64, 16, 8u, "diecis", 10u }
     };
-    char   text[16];
-    bool   ok = true;
-    size_t i;
+    bool ok = true;
 
-    for (i = 0u; i < (sizeof(rows) / sizeof(rows[0])); ++i)
+    char text[16];  // filled before it is read
+    for (size_t i = 0u; i < (sizeof(rows) / sizeof(rows[0])); ++i)
     {
         size_t length = 0u;
 

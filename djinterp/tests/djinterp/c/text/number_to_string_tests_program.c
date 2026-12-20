@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std
@@ -133,22 +133,21 @@ d_tests_number_to_string_knobs
 bool
 d_tests_number_to_string_knobs(void)
 {
-    struct dj_nts_la_large large;
-    bool                   ok;
-
+    struct dj_nts_la_large large;  // filled before it is read
     d_nts_la_program_large(&large);
 
-    ok = d_test_suite_require(
-             ( (D_NTS_FLAGS_DEFAULT ==
-                (D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND))  &&
-               (D_NTS_ES_FLAGS_DEFAULT == 0)                                &&
-               (D_NTS_FR_FLAGS_DEFAULT == D_NTS_FR_FLAG_HYPHENS)            &&
-               (D_NTS_IT_FLAGS_DEFAULT == 0)                                &&
-               (D_NTS_PT_FLAGS_DEFAULT == 0)                                &&
-               (D_NTS_LA_FLAGS_DEFAULT == 0) ),
-             "each default is today's",
-             __FILE__,
-             __LINE__);
+    bool ok =
+        d_test_suite_require(
+            ( (D_NTS_FLAGS_DEFAULT ==
+               (D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND))  &&
+              (D_NTS_ES_FLAGS_DEFAULT == 0)                                &&
+              (D_NTS_FR_FLAGS_DEFAULT == D_NTS_FR_FLAG_HYPHENS)            &&
+              (D_NTS_IT_FLAGS_DEFAULT == 0)                                &&
+              (D_NTS_PT_FLAGS_DEFAULT == 0)                                &&
+              (D_NTS_LA_FLAGS_DEFAULT == 0) ),
+            "each default is today's",
+            __FILE__,
+            __LINE__);
     ok = ( (d_test_suite_require(
         ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
           (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
@@ -183,20 +182,17 @@ d_tests_number_to_string_program_flags
 bool
 d_tests_number_to_string_program_flags(void)
 {
-    char     a[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    char     b[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    bool     ok = true;
-    size_t   m;
-    size_t   n;
-    size_t   v;
-    unsigned flags;
+    bool ok = true;
 
-    for (m = 0u; m < D_TESTS_NTS_MODULES; ++m)
+    char   a[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    char   b[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    size_t n = 0u;
+    for (size_t m = 0u; m < D_TESTS_NTS_MODULES; ++m)
     {
         const struct dj_tests_nts_module* const mod =
             &dj_internal_tests_nts_modules[m];
 
-        for (flags = 0u; flags <= mod->own; ++flags)
+        for (unsigned flags = 0u; flags <= mod->own; ++flags)
         {
             if ((flags & ~mod->own) != 0u)
             {
@@ -207,8 +203,10 @@ d_tests_number_to_string_program_flags(void)
 
             for (n = 0u; n < 3u; ++n)
             {
-                for (v = 0u; v < (sizeof(dj_internal_tests_nts_values) /
-                                  sizeof(dj_internal_tests_nts_values[0])); ++v)
+                for (size_t v = 0u;
+                     v < (sizeof(dj_internal_tests_nts_values) /
+                          sizeof(dj_internal_tests_nts_values[0]));
+                     ++v)
                 {
                     const size_t got  =
                         mod->fns[n](a, sizeof(a),
@@ -344,19 +342,17 @@ d_tests_number_to_string_la_large_reach(void)
     struct dj_nts_la_large ten = { D_NTS_LA_LARGE_REPEAT,
                                    D_NTS_LA_LARGE_PROGRAM,
                                    10u };
-    char                   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    size_t                 n;
-    bool                   ok;
 
-    ok = d_tests_number_to_string_rows(&d_nts_la_ordinal_abbrev_i64,
-                                       rows,
-                                       sizeof(rows) / sizeof(rows[0]));
+    bool ok = d_tests_number_to_string_rows(&d_nts_la_ordinal_abbrev_i64,
+                                            rows,
+                                            sizeof(rows) / sizeof(rows[0]));
 
-    n  = d_nts_la_ordinal_abbrev_i64_with(text,
-                                          sizeof(text),
-                                          10999,
-                                          0u,
-                                          &ten);
+    char   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    size_t n = d_nts_la_ordinal_abbrev_i64_with(text,
+                                                sizeof(text),
+                                                10999,
+                                                0u,
+                                                &ten);
     ok = ( (D_TESTS_NTS_IS("ten Ms",
                            "MMMMMMMMMMCMXCIX.")) &&
            (ok) );
@@ -403,20 +399,17 @@ d_tests_number_to_string_la_large_layers(void)
     const struct dj_nts_la_large bad     = { 9, 3, 2u };
     const struct dj_nts_la_large vinc    = { D_NTS_LA_LARGE_VINCULUM,
                                              D_NTS_LA_LARGE_PROGRAM, 0u };
-    struct dj_nts_la_large       now;
-    char                         text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    size_t                       n;
-    bool                         ok;
 
-    ok = d_test_suite_require(d_nts_la_set_program_large(&program) == 1,
-                              "the program takes the repeating form",
-                              __FILE__,
-                              __LINE__);
+    bool ok = d_test_suite_require(d_nts_la_set_program_large(&program) == 1,
+                                   "the program takes the repeating form",
+                                   __FILE__,
+                                   __LINE__);
 
-    n  = d_nts_la_ordinal_abbrev_i64(text,
-                                     sizeof(text),
-                                     4000,
-                                     0u);
+    char   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    size_t n = d_nts_la_ordinal_abbrev_i64(text,
+                                           sizeof(text),
+                                           4000,
+                                           0u);
     ok = ( (D_TESTS_NTS_IS("the program's",
                            "MMMM.")) &&
            (ok) );
@@ -465,6 +458,7 @@ d_tests_number_to_string_la_large_layers(void)
                                  __FILE__,
                                  __LINE__)) &&
            (ok) );
+    struct dj_nts_la_large now;  // filled before it is read
     d_nts_la_program_large(&now);
     ok = ( (d_test_suite_require(( (now.form == D_NTS_LA_LARGE_REPEAT)      &&
                                    (now.fallback == D_NTS_LA_LARGE_DIGITS)  &&

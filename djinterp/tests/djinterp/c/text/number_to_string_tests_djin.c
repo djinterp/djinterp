@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std
@@ -41,16 +41,11 @@ bool
 d_tests_number_to_string_djin(void)
 {
     struct dj_option_env_registry* const registry = d_option_env_registry();
-    struct dj_nts_la_large large;
-    char                   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
-    size_t                 n;
-    int                    id;
-    bool                   ok;
 
-    ok = d_test_suite_require(d_nts_register(registry).is_ok,
-                              "the six register",
-                              __FILE__,
-                              __LINE__);
+    bool ok = d_test_suite_require(d_nts_register(registry).is_ok,
+                                   "the six register",
+                                   __FILE__,
+                                   __LINE__);
     ok = ( (d_test_suite_require(!d_nts_register(registry).is_ok,
                                  "twice is a duplicate",
                                  __FILE__,
@@ -64,6 +59,7 @@ d_tests_number_to_string_djin(void)
            (ok) );
 
     d_nts_apply();
+    struct dj_nts_la_large large;  // filled before it is read
     d_nts_la_program_large(&large);
     ok = ( (d_test_suite_require(
         ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
@@ -121,10 +117,11 @@ d_tests_number_to_string_djin(void)
 
     d_nts_apply();
 
-    n  = d_nts_cardinal_i64(text,
-                            sizeof(text),
-                            101,
-                            D_NTS_FLAGS_PROGRAM);
+    char   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];  // filled before it is read
+    size_t n = d_nts_cardinal_i64(text,
+                                  sizeof(text),
+                                  101,
+                                  D_NTS_FLAGS_PROGRAM);
     ok = ( (d_tests_number_to_string_text_is("nts_en.and=0",
                                              text,
                                              n,
@@ -167,7 +164,7 @@ d_tests_number_to_string_djin(void)
                                  __LINE__)) &&
            (ok) );
 
-    for (id = 0; id < (int)D_NTS_DJINS; ++id)
+    for (int id = 0; id < (int)D_NTS_DJINS; ++id)
     {
         ok = ( (d_test_suite_require(d_option_env_registry_remove(
                                          registry,
