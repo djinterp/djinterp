@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_containers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -137,12 +137,12 @@ d_tests_dvalue_list_push
 bool
 d_tests_dvalue_list_push(void)
 {
-    struct dj_value        list;
     struct dj_value*       pushed = NULL;
     const struct dj_value* read   = NULL;
     int64_t                whole  = 0;
     bool                   order  = true;
 
+    struct dj_value list;  // filled before it is read
     d_value_init(&list);
     D_TEST_REQUIRE(d_value_set_list(&list));
     D_TEST_EXPECT(d_value_list_count(&list) == 0u);
@@ -200,9 +200,9 @@ d_tests_dvalue_list_remove
 bool
 d_tests_dvalue_list_remove(void)
 {
-    struct dj_value list;
-    int64_t         whole = 0;
+    int64_t whole = 0;
 
+    struct dj_value list;  // filled before it is read
     d_value_init(&list);
     D_TEST_REQUIRE(d_value_set_list(&list));
 
@@ -251,7 +251,7 @@ d_tests_dvalue_list_refused
 bool
 d_tests_dvalue_list_refused(void)
 {
-    struct dj_value value;
+    struct dj_value value;  // filled before it is read
 
     d_value_init(&value);
     d_value_set_integer(&value,
@@ -297,12 +297,11 @@ d_tests_dvalue_table_keys
 bool
 d_tests_dvalue_table_keys(void)
 {
-    struct dj_value  table;
     struct dj_value* value = NULL;
-    char             key[32];
     int64_t          whole = 0;
     bool             found = true;
 
+    struct dj_value table;  // filled before it is read
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
 
@@ -351,6 +350,7 @@ d_tests_dvalue_table_keys(void)
                                     "a\0c",
                                     3u));
 
+    char key[32];  // filled before it is read
     for (size_t i = 0u; i < 5000u; ++i)
     {
         const size_t length = d_tests_dvalue_key(key,
@@ -415,12 +415,12 @@ d_tests_dvalue_table_order
 bool
 d_tests_dvalue_table_order(void)
 {
-    struct dj_value  table;
     size_t           cursor = 0u;
     const char*      key    = NULL;
     size_t           length = 0u;
     struct dj_value* value  = NULL;
 
+    struct dj_value table;  // filled before it is read
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
     D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
@@ -519,14 +519,13 @@ d_tests_dvalue_table_walk_changing
 bool
 d_tests_dvalue_table_walk_changing(void)
 {
-    struct dj_value table;
-    size_t          cursor = 0u;
-    const char*     key    = NULL;
-    size_t          length = 0u;
-    char            name[32];
-    size_t          seen   = 0u;
-    bool            right  = true;
+    size_t      cursor = 0u;
+    const char* key    = NULL;
+    size_t      length = 0u;
+    size_t      seen   = 0u;
+    bool        right  = true;
 
+    struct dj_value table;  // filled before it is read
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
     D_TEST_REQUIRE(d_tests_dvalue_put(&table,
@@ -589,6 +588,7 @@ d_tests_dvalue_table_walk_changing(void)
     d_value_clear(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
 
+    char name[32];  // filled before it is read
     for (size_t i = 0u; i < 100u; ++i)
     {
         const size_t n = d_tests_dvalue_key(name,
@@ -680,17 +680,17 @@ d_tests_dvalue_table_churn
 bool
 d_tests_dvalue_table_churn(void)
 {
-    struct dj_value table;
-    char            name[32];
-    size_t          cursor = 0u;
-    const char*     key    = NULL;
-    size_t          length = 0u;
-    bool            right  = true;
-    int64_t         whole  = 0;
+    size_t      cursor = 0u;
+    const char* key    = NULL;
+    size_t      length = 0u;
+    bool        right  = true;
+    int64_t     whole  = 0;
 
+    struct dj_value table;  // filled before it is read
     d_value_init(&table);
     D_TEST_REQUIRE(d_value_set_table(&table));
 
+    char name[32];  // filled before it is read
     for (size_t i = 0u; i < 10000u; ++i)
     {
         const size_t     n     = d_tests_dvalue_key(name,
@@ -766,9 +766,9 @@ d_tests_dvalue_table_refused
 bool
 d_tests_dvalue_table_refused(void)
 {
-    struct dj_value value;
-    size_t          cursor = 0u;
+    size_t cursor = 0u;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
     D_TEST_REQUIRE(d_value_set_list(&value));
 

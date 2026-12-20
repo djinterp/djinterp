@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -238,9 +238,9 @@ d_tests_dvalue_equal_with_refused(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_dvalue_scalar_rows
+// dj_internal_tests_dvalue_scalar_rows
 //   constant: the scalars block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_scalar_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_scalar_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_nothing,
                 "a value starts as nothing, and every tag clears to nothing"),
@@ -259,9 +259,9 @@ static const struct dj_test_case_spec d_tests_dvalue_scalar_rows[] =
                 "a host's object held, its text through its hook, or none")
 };
 
-// d_tests_dvalue_list_rows
+// dj_internal_tests_dvalue_list_rows
 //   constant: the lists block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_list_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_list_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_list_push,
                 "values pushed keep their order through growth"),
@@ -271,9 +271,9 @@ static const struct dj_test_case_spec d_tests_dvalue_list_rows[] =
                 "no list, or an index past the end, gives NULL or false")
 };
 
-// d_tests_dvalue_table_rows
+// dj_internal_tests_dvalue_table_rows
 //   constant: the tables block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_table_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_table_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_table_keys,
                 "keys of any bytes, the empty one and NUL among them, found "
@@ -291,9 +291,9 @@ static const struct dj_test_case_spec d_tests_dvalue_table_rows[] =
                 "no table, or no key, gives NULL, false or 0")
 };
 
-// d_tests_dvalue_copy_rows
+// dj_internal_tests_dvalue_copy_rows
 //   constant: the copies block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_copy_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_copy_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_copy,
                 "a copy is deep and apart; a host's object is shared"),
@@ -307,9 +307,9 @@ static const struct dj_test_case_spec d_tests_dvalue_copy_rows[] =
                 "without C's stack")
 };
 
-// d_tests_dvalue_equal_rows
+// dj_internal_tests_dvalue_equal_rows
 //   constant: the comparison block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_equal_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_equal_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_equal,
                 "tags and contents; an integer is not a real, and a NaN "
@@ -323,46 +323,46 @@ static const struct dj_test_case_spec d_tests_dvalue_equal_rows[] =
                 "a rule's answer other than 1 or 0, or no value, is -1")
 };
 
-// d_tests_dvalue_blocks
+// dj_internal_tests_dvalue_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_dvalue_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_dvalue_blocks[] =
 {
     { "scalars",
       "nothing, truth values, numbers, text, bytes and hosts' objects",
-      d_tests_dvalue_scalar_rows,
-      sizeof(d_tests_dvalue_scalar_rows) /
-          sizeof(d_tests_dvalue_scalar_rows[0]) },
+      dj_internal_tests_dvalue_scalar_rows,
+      sizeof(dj_internal_tests_dvalue_scalar_rows) /
+          sizeof(dj_internal_tests_dvalue_scalar_rows[0]) },
     { "lists",
       "an ordered sequence of values",
-      d_tests_dvalue_list_rows,
-      sizeof(d_tests_dvalue_list_rows) /
-          sizeof(d_tests_dvalue_list_rows[0]) },
+      dj_internal_tests_dvalue_list_rows,
+      sizeof(dj_internal_tests_dvalue_list_rows) /
+          sizeof(dj_internal_tests_dvalue_list_rows[0]) },
     { "tables",
       "text keys to values, in the order first inserted",
-      d_tests_dvalue_table_rows,
-      sizeof(d_tests_dvalue_table_rows) /
-          sizeof(d_tests_dvalue_table_rows[0]) },
+      dj_internal_tests_dvalue_table_rows,
+      sizeof(dj_internal_tests_dvalue_table_rows) /
+          sizeof(dj_internal_tests_dvalue_table_rows[0]) },
     { "copies",
       "deep copies and moves",
-      d_tests_dvalue_copy_rows,
-      sizeof(d_tests_dvalue_copy_rows) /
-          sizeof(d_tests_dvalue_copy_rows[0]) },
+      dj_internal_tests_dvalue_copy_rows,
+      sizeof(dj_internal_tests_dvalue_copy_rows) /
+          sizeof(dj_internal_tests_dvalue_copy_rows[0]) },
     { "comparison",
       "d_value_equal and d_value_equal_with",
-      d_tests_dvalue_equal_rows,
-      sizeof(d_tests_dvalue_equal_rows) /
-          sizeof(d_tests_dvalue_equal_rows[0]) }
+      dj_internal_tests_dvalue_equal_rows,
+      sizeof(dj_internal_tests_dvalue_equal_rows) /
+          sizeof(dj_internal_tests_dvalue_equal_rows[0]) }
 };
 
-// d_tests_dvalue_module
+// dj_internal_tests_dvalue_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_dvalue_module =
+static const struct dj_test_module_spec dj_internal_tests_dvalue_module =
 {
     "dvalue",
     "c/util: the tagged value djins pass and dawk's values are built on",
-    d_tests_dvalue_blocks,
-    sizeof(d_tests_dvalue_blocks) /
-        sizeof(d_tests_dvalue_blocks[0])
+    dj_internal_tests_dvalue_blocks,
+    sizeof(dj_internal_tests_dvalue_blocks) /
+        sizeof(dj_internal_tests_dvalue_blocks[0])
 };
 
 /**
@@ -374,7 +374,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dvalue_spec(void)
 {
-    return &d_tests_dvalue_module;
+    return &dj_internal_tests_dvalue_module;
 }
 
 #endif  // DTEST_SPEC_MODE

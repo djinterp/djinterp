@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_alloc_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -92,9 +92,9 @@ d_tests_dvalue_alloc_equal(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_dvalue_alloc_rows
+// dj_internal_tests_dvalue_alloc_rows
 //   constant: the block's rows.
-static const struct dj_test_case_spec d_tests_dvalue_alloc_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dvalue_alloc_rows[] =
 {
     D_TEST_CASE(d_tests_dvalue_alloc_setters,
                 "text, bytes, a list and a table refused, the value as it "
@@ -113,26 +113,26 @@ static const struct dj_test_case_spec d_tests_dvalue_alloc_rows[] =
                 "right answer by d_value_equal")
 };
 
-// d_tests_dvalue_alloc_blocks
+// dj_internal_tests_dvalue_alloc_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_dvalue_alloc_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_dvalue_alloc_blocks[] =
 {
     { "allocations",
       "each allocation failed in turn",
-      d_tests_dvalue_alloc_rows,
-      sizeof(d_tests_dvalue_alloc_rows) /
-          sizeof(d_tests_dvalue_alloc_rows[0]) }
+      dj_internal_tests_dvalue_alloc_rows,
+      sizeof(dj_internal_tests_dvalue_alloc_rows) /
+          sizeof(dj_internal_tests_dvalue_alloc_rows[0]) }
 };
 
-// d_tests_dvalue_alloc_module
+// dj_internal_tests_dvalue_alloc_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_dvalue_alloc_module =
+static const struct dj_test_module_spec dj_internal_tests_dvalue_alloc_module =
 {
     "dvalue_alloc",
     "c/util/dvalue.c when memory runs out, white box",
-    d_tests_dvalue_alloc_blocks,
-    sizeof(d_tests_dvalue_alloc_blocks) /
-        sizeof(d_tests_dvalue_alloc_blocks[0])
+    dj_internal_tests_dvalue_alloc_blocks,
+    sizeof(dj_internal_tests_dvalue_alloc_blocks) /
+        sizeof(dj_internal_tests_dvalue_alloc_blocks[0])
 };
 
 /**
@@ -144,7 +144,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dvalue_alloc_spec(void)
 {
-    return &d_tests_dvalue_alloc_module;
+    return &dj_internal_tests_dvalue_alloc_module;
 }
 
 #endif  // DTEST_SPEC_MODE

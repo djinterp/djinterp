@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_scalars.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -66,11 +66,11 @@ d_tests_dvalue_refuses(
     size_t      _length
 )
 {
-    struct dj_value value;
-    size_t          length = 0u;
-    const char*     kept   = NULL;
-    bool            ok     = false;
+    size_t      length = 0u;
+    const char* kept   = NULL;
+    bool        ok     = false;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
     ok = d_value_set_text(&value,
                           "kept",
@@ -107,9 +107,9 @@ d_tests_dvalue_nothing
 bool
 d_tests_dvalue_nothing(void)
 {
-    struct dj_value        value;
     struct dj_value_extern host = { NULL, NULL, NULL };
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_NONE);
     D_TEST_EXPECT(d_value_tag(NULL) == D_VALUE_NONE);
@@ -167,11 +167,11 @@ d_tests_dvalue_numbers
 bool
 d_tests_dvalue_numbers(void)
 {
-    struct dj_value value;
-    bool            truth = false;
-    int64_t         whole = 0;
-    double          real  = 0.0;
+    bool    truth = false;
+    int64_t whole = 0;
+    double  real  = 0.0;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
 
     d_value_set_boolean(&value,
@@ -234,10 +234,10 @@ bool
 d_tests_dvalue_text(void)
 {
     static const char mixed[] = "a\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80\0z";
-    struct dj_value   value;
-    size_t            length = 99u;
-    const char*       text   = NULL;
+    size_t            length  = 99u;
+    const char*       text    = NULL;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
 
     D_TEST_REQUIRE(d_value_set_text(&value,
@@ -361,11 +361,11 @@ d_tests_dvalue_bytes
 bool
 d_tests_dvalue_bytes(void)
 {
-    static const uint8_t raw[] = { 0xffu, 0x00u, 0xc0u, 0x80u };
-    struct dj_value      value;
+    static const uint8_t raw[]  = { 0xffu, 0x00u, 0xc0u, 0x80u };
     size_t               length = 99u;
     const uint8_t*       bytes  = NULL;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
 
     D_TEST_REQUIRE(d_value_set_bytes(&value,
@@ -418,13 +418,13 @@ bool
 d_tests_dvalue_extern(void)
 {
     char                   name[] = "node";
-    struct dj_value        value;
     struct dj_value_extern host   = { name, NULL, d_tests_dvalue_host_text };
     struct dj_value_extern bare   = { name, NULL, NULL };
     struct dj_value_extern empty  = { NULL, NULL, d_tests_dvalue_host_text };
     size_t                 length = 0u;
     const char*            text   = NULL;
 
+    struct dj_value value;  // filled before it is read
     d_value_init(&value);
 
     d_value_set_extern(&value,

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_copy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -22,7 +22,9 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
-// the depth of the deep tests: far past what recursion on C's stack takes
+// D_TESTS_DVALUE_DEEP
+//   constant: the depth of the deep tests, far past what recursion on C's
+// stack takes.
 #define D_TESTS_DVALUE_DEEP  200000u
 
 /**
@@ -245,14 +247,14 @@ d_tests_dvalue_copy
 bool
 d_tests_dvalue_copy(void)
 {
-    struct dj_value        source;
-    struct dj_value        copy;
-    struct dj_value*       tags = NULL;
+    struct dj_value*       tags   = NULL;
     char                   node[] = "node";
     struct dj_value_extern host   = { node, NULL, NULL };
     int64_t                whole  = 0;
 
+    struct dj_value source;  // filled before it is read
     d_value_init(&source);
+    struct dj_value copy;  // filled before it is read
     d_value_init(&copy);
     D_TEST_REQUIRE(d_tests_dvalue_record(&source));
     D_TEST_REQUIRE(d_value_set_text(&copy,
@@ -312,11 +314,11 @@ d_tests_dvalue_copy_self
 bool
 d_tests_dvalue_copy_self(void)
 {
-    struct dj_value  record;
-    struct dj_value  before;
     struct dj_value* meta = NULL;
 
+    struct dj_value record;  // filled before it is read
     d_value_init(&record);
+    struct dj_value before;  // filled before it is read
     d_value_init(&before);
     D_TEST_REQUIRE(d_tests_dvalue_record(&record));
     D_TEST_REQUIRE(d_value_copy(&before,
@@ -355,14 +357,14 @@ d_tests_dvalue_move
 bool
 d_tests_dvalue_move(void)
 {
-    struct dj_value source;
-    struct dj_value target;
-    struct dj_value list;
-    size_t          length = 0u;
-    int64_t         whole  = 0;
+    size_t  length = 0u;
+    int64_t whole  = 0;
 
+    struct dj_value source;  // filled before it is read
     d_value_init(&source);
+    struct dj_value target;  // filled before it is read
     d_value_init(&target);
+    struct dj_value list;  // filled before it is read
     d_value_init(&list);
 
     D_TEST_REQUIRE(d_value_set_text(&source,
@@ -417,11 +419,11 @@ d_tests_dvalue_deep
 bool
 d_tests_dvalue_deep(void)
 {
-    struct dj_value  a;
-    struct dj_value  b;
     struct dj_value* at = NULL;
 
+    struct dj_value a;  // filled before it is read
     d_value_init(&a);
+    struct dj_value b;  // filled before it is read
     d_value_init(&b);
 
     D_TEST_REQUIRE(d_tests_dvalue_nest(&a,
@@ -497,14 +499,14 @@ d_tests_dvalue_equal
 bool
 d_tests_dvalue_equal(void)
 {
-    struct dj_value        a;
-    struct dj_value        b;
     char                   one[]  = "1";
     char                   two[]  = "1";
     struct dj_value_extern host_a = { one, NULL, NULL };
     struct dj_value_extern host_b = { two, NULL, NULL };
 
+    struct dj_value a;  // filled before it is read
     d_value_init(&a);
+    struct dj_value b;  // filled before it is read
     d_value_init(&b);
     D_TEST_EXPECT(d_value_equal(&a,
                                 &b));
@@ -604,10 +606,9 @@ d_tests_dvalue_equal_records
 bool
 d_tests_dvalue_equal_records(void)
 {
-    struct dj_value a;
-    struct dj_value b;
-
+    struct dj_value a;  // filled before it is read
     d_value_init(&a);
+    struct dj_value b;  // filled before it is read
     d_value_init(&b);
     D_TEST_REQUIRE(d_value_set_table(&a));
     D_TEST_REQUIRE(d_value_set_table(&b));
@@ -702,12 +703,12 @@ d_tests_dvalue_equal_with_rule
 bool
 d_tests_dvalue_equal_with_rule(void)
 {
-    struct dj_value  a;
-    struct dj_value  b;
     struct dj_value* inner = NULL;
     size_t           asked = 0u;
 
+    struct dj_value a;  // filled before it is read
     d_value_init(&a);
+    struct dj_value b;  // filled before it is read
     d_value_init(&b);
     D_TEST_REQUIRE( (d_value_set_list(&a)) &&
                     (d_value_set_list(&b)) );
@@ -817,11 +818,11 @@ d_tests_dvalue_equal_with_refused
 bool
 d_tests_dvalue_equal_with_refused(void)
 {
-    struct dj_value a;
-    struct dj_value b;
-    int             answer = 7;
+    int answer = 7;
 
+    struct dj_value a;  // filled before it is read
     d_value_init(&a);
+    struct dj_value b;  // filled before it is read
     d_value_init(&b);
     d_value_set_integer(&a,
                         1);
