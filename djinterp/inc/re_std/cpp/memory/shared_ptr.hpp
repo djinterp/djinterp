@@ -110,10 +110,14 @@ sp_esft_link(
 // shared_ptr<T>
 // =============================================================================
 
+// shared_ptr
+//   class: shared ownership of an object, released when the last owner goes.
 template<typename T>
 class shared_ptr
 {
 public:
+    // element_type
+    //   type: T, the type of the object owned.
     typedef T element_type;
 
     // weak_ptr / shared_ptr / esft can poke at m_ptr / m_ctrl directly.
@@ -126,9 +130,10 @@ private:
     element_type*                    m_ptr;
     internal::sp_control_block_base* m_ctrl;
 
-    // tag-dispatched private ctor: take ownership of (ptr, cb) without
-    // bumping refcount. Used by make_shared / allocate_shared which
-    // construct the cb with refcount = 1 already.
+    // from_cb_tag_t
+    //   struct: tag for the private constructor that takes a pointer and a
+    // control block without bumping the count; make_shared and allocate_shared
+    // use it, having built the block with its count at one.
     struct from_cb_tag_t {};
 
 public:
@@ -790,10 +795,15 @@ operator!=(
 // same template structure with N as a non-type parameter. Will ship in
 // a follow-up.
 
+// shared_ptr<T[]>
+//   class: shared ownership of an array of unknown bound, deleted with
+// delete[].
 template<typename T>
 class shared_ptr<T[]>
 {
 public:
+    // element_type
+    //   type: T, the element type: a shared_ptr<T[]> points to T.
     typedef T element_type;
 
     template<typename U>
@@ -1066,11 +1076,15 @@ public:
 //   - shared_ptr<T[N]> <-> shared_ptr<U[N]> with qualification-only
 //     convertibility is NOT YET provided. Add when needed.
 
+// shared_ptr<T[N]>
+//   class: shared ownership of an array of N elements, deleted with delete[].
 template<typename T,
          std::size_t N>
 class shared_ptr<T[N]>
 {
 public:
+    // element_type
+    //   type: T, the element type: a shared_ptr<T[N]> points to T.
     typedef T element_type;
 
     template<typename U>

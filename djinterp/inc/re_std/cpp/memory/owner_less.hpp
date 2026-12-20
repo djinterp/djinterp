@@ -66,7 +66,9 @@ namespace re_std
 template<typename T = void>
 struct owner_less;
 
-// owner_less<shared_ptr<T>>
+// owner_less<shared_ptr<T> >
+//   struct: orders shared_ptrs and weak_ptrs by owner, not by the pointer they
+// hold.
 template<typename T>
 struct owner_less<shared_ptr<T> >
 {
@@ -95,7 +97,9 @@ struct owner_less<shared_ptr<T> >
     }
 };
 
-// owner_less<weak_ptr<T>>
+// owner_less<weak_ptr<T> >
+//   struct: orders weak_ptrs and shared_ptrs by owner, not by the pointer they
+// hold.
 template<typename T>
 struct owner_less<weak_ptr<T> >
 {
@@ -124,10 +128,15 @@ struct owner_less<weak_ptr<T> >
     }
 };
 
-// owner_less<void>  -  heterogeneous (transparent)
+// owner_less<void>
+//   struct: orders any shared_ptr or weak_ptr by owner, whatever their types:
+// transparent.
 template<>
 struct owner_less<void>
 {
+    // is_transparent
+    //   type: marks the object transparent: lookup may pass it arguments of any
+    // types.
     typedef void is_transparent;
 
     template<typename A,

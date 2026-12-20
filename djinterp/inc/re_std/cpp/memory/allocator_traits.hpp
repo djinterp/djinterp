@@ -111,13 +111,19 @@ namespace internal
     // ---------- pointer ----------
     //   A::pointer if defined, else A::value_type*.
 
+    // alloc_pointer
+    //   trait: pointer: A::value_type*, where A has no pointer of its own.
     template<typename A,
              typename = void>
     struct alloc_pointer
     {
+        // type
+        //   type: A::value_type*.
         typedef typename A::value_type* type;
     };
 
+    // alloc_pointer<A, void_t<...> >
+    //   trait: pointer: A's own pointer.
     template<typename A>
     struct alloc_pointer
     <
@@ -125,6 +131,8 @@ namespace internal
         void_t<typename A::pointer>
     >
     {
+        // type
+        //   type: A::pointer.
         typedef typename A::pointer type;
     };
 
@@ -132,15 +140,22 @@ namespace internal
     //   A::const_pointer if defined, else
     //   pointer_traits<pointer>::rebind<const value_type>.
 
+    // alloc_const_pointer
+    //   trait: const_pointer: pointer rebound to const A::value_type, where A
+    // has no const_pointer of its own.
     template<typename A,
              typename Ptr,
              typename = void>
     struct alloc_const_pointer
     {
+        // type
+        //   type: pointer rebound to const A::value_type.
         typedef typename pointer_traits<Ptr>
             ::template rebind<const typename A::value_type> type;
     };
 
+    // alloc_const_pointer<A, Ptr, void_t<...> >
+    //   trait: const_pointer: A's own const_pointer.
     template<typename A,
              typename Ptr>
     struct alloc_const_pointer
@@ -150,19 +165,28 @@ namespace internal
         void_t<typename A::const_pointer>
     >
     {
+        // type
+        //   type: A::const_pointer.
         typedef typename A::const_pointer type;
     };
 
     // ---------- void_pointer ----------
 
+    // alloc_void_pointer
+    //   trait: void_pointer: pointer rebound to void, where A has no
+    // void_pointer of its own.
     template<typename A,
              typename Ptr,
              typename = void>
     struct alloc_void_pointer
     {
+        // type
+        //   type: pointer rebound to void.
         typedef typename pointer_traits<Ptr>::template rebind<void> type;
     };
 
+    // alloc_void_pointer<A, Ptr, void_t<...> >
+    //   trait: void_pointer: A's own void_pointer.
     template<typename A,
              typename Ptr>
     struct alloc_void_pointer
@@ -172,19 +196,28 @@ namespace internal
         void_t<typename A::void_pointer>
     >
     {
+        // type
+        //   type: A::void_pointer.
         typedef typename A::void_pointer type;
     };
 
     // ---------- const_void_pointer ----------
 
+    // alloc_const_void_pointer
+    //   trait: const_void_pointer: pointer rebound to const void, where A has
+    // no const_void_pointer of its own.
     template<typename A,
              typename Ptr,
              typename = void>
     struct alloc_const_void_pointer
     {
+        // type
+        //   type: pointer rebound to const void.
         typedef typename pointer_traits<Ptr>::template rebind<const void> type;
     };
 
+    // alloc_const_void_pointer<A, Ptr, void_t<...> >
+    //   trait: const_void_pointer: A's own const_void_pointer.
     template<typename A,
              typename Ptr>
     struct alloc_const_void_pointer
@@ -194,19 +227,28 @@ namespace internal
         void_t<typename A::const_void_pointer>
     >
     {
+        // type
+        //   type: A::const_void_pointer.
         typedef typename A::const_void_pointer type;
     };
 
     // ---------- difference_type ----------
 
+    // alloc_difference_type
+    //   trait: difference_type: pointer's difference_type, where A has no
+    // difference_type of its own.
     template<typename A,
              typename Ptr,
              typename = void>
     struct alloc_difference_type
     {
+        // type
+        //   type: pointer's difference_type.
         typedef typename pointer_traits<Ptr>::difference_type type;
     };
 
+    // alloc_difference_type<A, Ptr, void_t<...> >
+    //   trait: difference_type: A's own difference_type.
     template<typename A,
              typename Ptr>
     struct alloc_difference_type
@@ -216,20 +258,29 @@ namespace internal
         void_t<typename A::difference_type>
     >
     {
+        // type
+        //   type: A::difference_type.
         typedef typename A::difference_type type;
     };
 
     // ---------- size_type ----------
     //   A::size_type if defined, else make_unsigned<difference_type>.
 
+    // alloc_size_type
+    //   trait: size_type: the unsigned form of difference_type, where A has no
+    // size_type of its own.
     template<typename A,
              typename Diff,
              typename = void>
     struct alloc_size_type
     {
+        // type
+        //   type: the unsigned form of difference_type.
         typedef typename make_unsigned<Diff>::type type;
     };
 
+    // alloc_size_type<A, Diff, void_t<...> >
+    //   trait: size_type: A's own size_type.
     template<typename A,
              typename Diff>
     struct alloc_size_type
@@ -239,18 +290,28 @@ namespace internal
         void_t<typename A::size_type>
     >
     {
+        // type
+        //   type: A::size_type.
         typedef typename A::size_type type;
     };
 
     // ---------- propagate_on_container_copy_assignment ----------
 
+    // alloc_pocca
+    //   trait: propagate_on_container_copy_assignment: false_type, where A has
+    // no propagate_on_container_copy_assignment of its own.
     template<typename A,
              typename = void>
     struct alloc_pocca
     {
+        // type
+        //   type: false_type.
         typedef false_type type;
     };
 
+    // alloc_pocca<A, void_t<...> >
+    //   trait: propagate_on_container_copy_assignment: A's own
+    // propagate_on_container_copy_assignment.
     template<typename A>
     struct alloc_pocca
     <
@@ -261,18 +322,28 @@ namespace internal
         >
     >
     {
+        // type
+        //   type: A::propagate_on_container_copy_assignment.
         typedef typename A::propagate_on_container_copy_assignment type;
     };
 
     // ---------- propagate_on_container_move_assignment ----------
 
+    // alloc_pocma
+    //   trait: propagate_on_container_move_assignment: false_type, where A has
+    // no propagate_on_container_move_assignment of its own.
     template<typename A,
              typename = void>
     struct alloc_pocma
     {
+        // type
+        //   type: false_type.
         typedef false_type type;
     };
 
+    // alloc_pocma<A, void_t<...> >
+    //   trait: propagate_on_container_move_assignment: A's own
+    // propagate_on_container_move_assignment.
     template<typename A>
     struct alloc_pocma
     <
@@ -283,18 +354,28 @@ namespace internal
         >
     >
     {
+        // type
+        //   type: A::propagate_on_container_move_assignment.
         typedef typename A::propagate_on_container_move_assignment type;
     };
 
     // ---------- propagate_on_container_swap ----------
 
+    // alloc_pocs
+    //   trait: propagate_on_container_swap: false_type, where A has no
+    // propagate_on_container_swap of its own.
     template<typename A,
              typename = void>
     struct alloc_pocs
     {
+        // type
+        //   type: false_type.
         typedef false_type type;
     };
 
+    // alloc_pocs<A, void_t<...> >
+    //   trait: propagate_on_container_swap: A's own
+    // propagate_on_container_swap.
     template<typename A>
     struct alloc_pocs
     <
@@ -302,6 +383,8 @@ namespace internal
         void_t<typename A::propagate_on_container_swap>
     >
     {
+        // type
+        //   type: A::propagate_on_container_swap.
         typedef typename A::propagate_on_container_swap type;
     };
 
@@ -310,13 +393,20 @@ namespace internal
     //   fallback was added by C++17 and matches the standard's
     //   default rule.
 
+    // alloc_is_always_equal
+    //   trait: is_always_equal: is_empty<A>, where A has no is_always_equal of
+    // its own.
     template<typename A,
              typename = void>
     struct alloc_is_always_equal
     {
+        // type
+        //   type: is_empty<A>.
         typedef typename is_empty<A>::type type;
     };
 
+    // alloc_is_always_equal<A, void_t<...> >
+    //   trait: is_always_equal: A's own is_always_equal.
     template<typename A>
     struct alloc_is_always_equal
     <
@@ -324,6 +414,8 @@ namespace internal
         void_t<typename A::is_always_equal>
     >
     {
+        // type
+        //   type: A::is_always_equal.
         typedef typename A::is_always_equal type;
     };
 
@@ -331,6 +423,9 @@ namespace internal
     //   A::rebind<U>::other if defined, else replace A's first
     //   template argument with U.
 
+    // alloc_rebind_substituted
+    //   trait: rebind by substitution, where A has no rebind: nothing, unless A
+    // is a template.
     template<typename A,
              typename U,
              typename = void>
@@ -340,15 +435,22 @@ namespace internal
         // The pattern below catches the common case.
     };
 
+    // alloc_rebind_substituted<Tmpl<Head, Tail...>, U>
+    //   trait: rebind by substitution: Tmpl<Head, Tail...> becomes Tmpl<U,
+    // Tail...>.
     template<template<typename, typename...> class Tmpl,
              typename Head,
              typename... Tail,
              typename U>
     struct alloc_rebind_substituted<Tmpl<Head, Tail...>, U>
     {
+        // type
+        //   type: Tmpl<U, Tail...>.
         typedef Tmpl<U, Tail...> type;
     };
 
+    // alloc_rebind
+    //   trait: A rebound to U: by substitution, where A has no rebind member.
     template<typename A,
              typename U,
              typename = void>
@@ -357,6 +459,8 @@ namespace internal
     {
     };
 
+    // alloc_rebind<A, U, void_t<...> >
+    //   trait: A rebound to U: A's own rebind<U>::other.
     template<typename A,
              typename U>
     struct alloc_rebind
@@ -369,6 +473,8 @@ namespace internal
         >
     >
     {
+        // type
+        //   type: A::rebind<U>::other.
         typedef typename A::template rebind<U>::other type;
     };
 
@@ -382,6 +488,8 @@ namespace internal
 
     // ---------- has a.allocate(n, hint) ----------
 
+    // has_allocate_hint
+    //   trait: false: A has no allocate taking a hint.
     template<typename A,
              typename Size,
              typename CVPtr,
@@ -391,6 +499,8 @@ namespace internal
     {
     };
 
+    // has_allocate_hint<A, Size, CVPtr, void_t<...> >
+    //   trait: true: A has an allocate taking a hint.
     template<typename A,
              typename Size,
              typename CVPtr>
@@ -419,6 +529,8 @@ namespace internal
     //   void_t because parameter packs sit awkwardly inside the
     //   default-template-arg substitution.
 
+    // has_member_construct
+    //   trait: whether A has a construct member callable with a P and Args....
     template<typename A,
              typename P,
              typename... Args>
@@ -450,12 +562,16 @@ namespace internal
         );
 
     public:
+        // type
+        //   type: true_type when the call is well-formed, else false_type.
         typedef decltype(m_try_call<A, P, Args...>(0)) type;
         static const bool value = type::value;
     };
 
     // ---------- has a.destroy(p) ----------
 
+    // has_member_destroy
+    //   trait: false: A has no destroy member for a P.
     template<typename A,
              typename P,
              typename = void>
@@ -464,6 +580,8 @@ namespace internal
     {
     };
 
+    // has_member_destroy<A, P, void_t<...> >
+    //   trait: true: A has a destroy member for a P.
     template<typename A,
              typename P>
     struct has_member_destroy
@@ -480,6 +598,8 @@ namespace internal
 
     // ---------- has a.max_size() ----------
 
+    // has_member_max_size
+    //   trait: false: A has no max_size member.
     template<typename A,
              typename = void>
     struct has_member_max_size
@@ -487,6 +607,8 @@ namespace internal
     {
     };
 
+    // has_member_max_size<A, void_t<...> >
+    //   trait: true: A has a max_size member.
     template<typename A>
     struct has_member_max_size
     <
@@ -502,6 +624,8 @@ namespace internal
 
     // ---------- has a.select_on_container_copy_construction() ----------
 
+    // has_member_socc
+    //   trait: false: A has no select_on_container_copy_construction member.
     template<typename A,
              typename = void>
     struct has_member_socc
@@ -509,6 +633,8 @@ namespace internal
     {
     };
 
+    // has_member_socc<A, void_t<...> >
+    //   trait: true: A has a select_on_container_copy_construction member.
     template<typename A>
     struct has_member_socc
     <
@@ -621,36 +747,65 @@ struct allocator_traits
     // member types
     // -------------------------------------------------------------------------
 
-    typedef Alloc                      allocator_type;
+    // allocator_type
+    //   type: Alloc, the allocator described.
+    typedef Alloc allocator_type;
+
+    // value_type
+    //   type: Alloc::value_type, the type allocated.
     typedef typename Alloc::value_type value_type;
 
+    // pointer
+    //   type: Alloc::pointer, else value_type*.
     typedef typename internal::alloc_pointer<Alloc>::type
         pointer;
 
+    // const_pointer
+    //   type: Alloc::const_pointer, else pointer rebound to const value_type.
     typedef typename internal::alloc_const_pointer<Alloc, pointer>::type
         const_pointer;
 
+    // void_pointer
+    //   type: Alloc::void_pointer, else pointer rebound to void.
     typedef typename internal::alloc_void_pointer<Alloc, pointer>::type
         void_pointer;
 
+    // const_void_pointer
+    //   type: Alloc::const_void_pointer, else pointer rebound to const void.
     typedef typename internal::alloc_const_void_pointer<Alloc, pointer>::type
         const_void_pointer;
 
+    // difference_type
+    //   type: Alloc::difference_type, else pointer's difference_type.
     typedef typename internal::alloc_difference_type<Alloc, pointer>::type
         difference_type;
 
+    // size_type
+    //   type: Alloc::size_type, else the unsigned form of difference_type.
     typedef typename internal::alloc_size_type<Alloc, difference_type>::type
         size_type;
 
+    // propagate_on_container_copy_assignment
+    //   type: Alloc's own, else false_type: whether copy assignment takes the
+    // source's allocator.
     typedef typename internal::alloc_pocca<Alloc>::type
         propagate_on_container_copy_assignment;
 
+    // propagate_on_container_move_assignment
+    //   type: Alloc's own, else false_type: whether move assignment takes the
+    // source's allocator.
     typedef typename internal::alloc_pocma<Alloc>::type
         propagate_on_container_move_assignment;
 
+    // propagate_on_container_swap
+    //   type: Alloc's own, else false_type: whether swap exchanges the
+    // allocators.
     typedef typename internal::alloc_pocs<Alloc>::type
         propagate_on_container_swap;
 
+    // is_always_equal
+    //   type: Alloc's own, else whether Alloc is empty: whether any two compare
+    // equal.
     typedef typename internal::alloc_is_always_equal<Alloc>::type
         is_always_equal;
 

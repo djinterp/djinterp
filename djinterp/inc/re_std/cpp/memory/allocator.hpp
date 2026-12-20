@@ -113,28 +113,55 @@ public:
     // -------------------------------------------------------------------------
     // member types
     // -------------------------------------------------------------------------
-    typedef T              value_type;
-    typedef std::size_t    size_type;
+
+    // value_type
+    //   type: T, the type allocated.
+    typedef T value_type;
+
+    // size_type
+    //   type: std::size_t, the type of a count of objects.
+    typedef std::size_t size_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t, the type of the distance between two pointers.
     typedef std::ptrdiff_t difference_type;
 
-    // deprecated in std C++17, removed in std C++20. Re_std retains for
-    // portability with code that names them directly.
-    typedef T*       pointer;
+    // pointer
+    //   type: T*. This and the three below were deprecated in C++17 and removed
+    // in C++20; re_std keeps them for code that names them.
+    typedef T* pointer;
+
+    // const_pointer
+    //   type: const T*.
     typedef const T* const_pointer;
-    typedef T&       reference;
+
+    // reference
+    //   type: T&.
+    typedef T& reference;
+
+    // const_reference
+    //   type: const T&.
     typedef const T& const_reference;
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // propagate_on_container_move_assignment
+        //   type: true_type: move assignment takes the source's allocator.
         typedef true_type propagate_on_container_move_assignment;
+
+        // is_always_equal
+        //   type: true_type: any two allocators compare equal, having no state.
         typedef true_type is_always_equal;
     #endif
 
-    // c++98-style rebind nested struct. Retained on every tier so that
-    // C++98 code (and re_std::allocator_traits's substitution fallback)
-    // can name allocator<U>::rebind<V>::other portably.
+    // rebind
+    //   struct: the C++98 way to name this allocator for another type, kept on
+    // every tier so that C++98 code and allocator_traits' substitution fallback
+    // can use it.
     template<typename U>
     struct rebind
     {
+        // other
+        //   type: allocator<U>.
         typedef allocator<U> other;
     };
 
@@ -341,20 +368,36 @@ template<>
 class allocator<void>
 {
 public:
-    typedef void        value_type;
-    typedef void*       pointer;
+    // value_type
+    //   type: void: allocator<void> allocates nothing.
+    typedef void value_type;
+
+    // pointer
+    //   type: void*.
+    typedef void* pointer;
+
+    // const_pointer
+    //   type: const void*.
     typedef const void* const_pointer;
 
+    // rebind
+    //   struct: the C++98 way to name this allocator for another type.
     template<typename U>
     struct rebind
     {
+        // other
+        //   type: allocator<U>.
         typedef allocator<U> other;
     };
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        // the trait typedefs are well-defined for void too, and tuple /
-        // optional generic-allocator code may name them.
+        // propagate_on_container_move_assignment
+        //   type: true_type, as for every allocator: defined for void too,
+        // since generic allocator code in tuple and optional may name it.
         typedef true_type propagate_on_container_move_assignment;
+
+        // is_always_equal
+        //   type: true_type: any two allocators compare equal, having no state.
         typedef true_type is_always_equal;
     #endif
 

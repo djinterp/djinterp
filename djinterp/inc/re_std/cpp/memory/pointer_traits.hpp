@@ -81,6 +81,8 @@ namespace internal
     //   if Ptr::element_type is defined, use it. Otherwise extract
     //   the first template argument from Ptr.
 
+    // ptr_element_type
+    //   trait: element_type: nothing, where Ptr has none of its own.
     template<typename Ptr,
              typename = void>
     struct ptr_element_type
@@ -88,6 +90,8 @@ namespace internal
         // primary: no nested element_type. Fall back to head-arg.
     };
 
+    // ptr_element_type<Ptr, void_t<...> >
+    //   trait: element_type: Ptr's own.
     template<typename Ptr>
     struct ptr_element_type
     <
@@ -95,30 +99,41 @@ namespace internal
         void_t<typename Ptr::element_type>
     >
     {
+        // type
+        //   type: Ptr::element_type.
         typedef typename Ptr::element_type type;
     };
 
-    // head-arg extraction. Specialises on a class template instantiated
-    // with one or more type arguments; yields the first arg.
+    // ptr_head_arg
+    //   trait: the first template argument of a class template instance;
+    // nothing for anything else.
     template<typename Ptr>
     struct ptr_head_arg
     {};
 
+    // ptr_head_arg<Tmpl<Head, Tail...> >
+    //   trait: the first argument of Tmpl<Head, Tail...>: Head.
     template<template<typename, typename...> class Tmpl,
              typename Head,
              typename... Tail>
     struct ptr_head_arg<Tmpl<Head, Tail...> >
     {
+        // type
+        //   type: Head.
         typedef Head type;
     };
 
-    // compose: prefer ptr_element_type::type, else ptr_head_arg::type.
+    // ptr_element_type_or_head
+    //   trait: element_type where Ptr has none of its own: its first template
+    // argument.
     template<typename Ptr,
              typename = void>
     struct ptr_element_type_or_head
         : ptr_head_arg<Ptr>
     {};
 
+    // ptr_element_type_or_head<Ptr, void_t<...> >
+    //   trait: element_type: Ptr's own.
     template<typename Ptr>
     struct ptr_element_type_or_head
     <
@@ -126,19 +141,27 @@ namespace internal
         void_t<typename Ptr::element_type>
     >
     {
+        // type
+        //   type: Ptr::element_type.
         typedef typename Ptr::element_type type;
     };
 
     // ---------- difference_type detection ----------
     //   if Ptr::difference_type is defined, use it; else ptrdiff_t.
 
+    // ptr_difference_type
+    //   trait: difference_type: std::ptrdiff_t, where Ptr has none of its own.
     template<typename Ptr,
              typename = void>
     struct ptr_difference_type
     {
+        // type
+        //   type: std::ptrdiff_t.
         typedef std::ptrdiff_t type;
     };
 
+    // ptr_difference_type<Ptr, void_t<...> >
+    //   trait: difference_type: Ptr's own.
     template<typename Ptr>
     struct ptr_difference_type
     <
@@ -146,6 +169,8 @@ namespace internal
         void_t<typename Ptr::difference_type>
     >
     {
+        // type
+        //   type: Ptr::difference_type.
         typedef typename Ptr::difference_type type;
     };
 
@@ -154,21 +179,32 @@ namespace internal
     //   Else: re-instantiate Ptr's class template, substituting U
     //         for the head argument.
 
+    // ptr_rebind_substituted
+    //   trait: rebind by substitution, where Ptr has no rebind: nothing, unless
+    // Ptr is a template.
     template<typename Ptr,
              typename U,
              typename = void>
     struct ptr_rebind_substituted
     {};
 
+    // ptr_rebind_substituted<Tmpl<Head, Tail...>, U>
+    //   trait: rebind by substitution: Tmpl<Head, Tail...> becomes Tmpl<U,
+    // Tail...>.
     template<template<typename, typename...> class Tmpl,
              typename Head,
              typename... Tail,
              typename U>
     struct ptr_rebind_substituted<Tmpl<Head, Tail...>, U>
     {
+        // type
+        //   type: Tmpl<U, Tail...>.
         typedef Tmpl<U, Tail...> type;
     };
 
+    // ptr_rebind
+    //   trait: Ptr rebound to U: by substitution, where Ptr has no rebind
+    // member.
     template<typename Ptr,
              typename U,
              typename = void>
@@ -176,6 +212,8 @@ namespace internal
         : ptr_rebind_substituted<Ptr, U>
     {};
 
+    // ptr_rebind<Ptr, U, void_t<...> >
+    //   trait: Ptr rebound to U: Ptr's own rebind<U>.
     template<typename Ptr,
              typename U>
     struct ptr_rebind
@@ -188,6 +226,8 @@ namespace internal
         >
     >
     {
+        // type
+        //   type: Ptr::rebind<U>.
         typedef typename Ptr::template rebind<U> type;
     };
 
@@ -201,11 +241,17 @@ namespace internal
 template<typename Ptr>
 struct pointer_traits
 {
+    // pointer
+    //   type: Ptr, the pointer-like type described.
     typedef Ptr pointer;
 
+    // element_type
+    //   type: Ptr::element_type, else Ptr's first template argument.
     typedef typename internal::ptr_element_type_or_head<Ptr>::type
         element_type;
 
+    // difference_type
+    //   type: Ptr::difference_type, else std::ptrdiff_t.
     typedef typename internal::ptr_difference_type<Ptr>::type
         difference_type;
 
@@ -232,8 +278,16 @@ struct pointer_traits
 template<typename T>
 struct pointer_traits<T*>
 {
-    typedef T*             pointer;
-    typedef T              element_type;
+    // pointer
+    //   type: T*.
+    typedef T* pointer;
+
+    // element_type
+    //   type: T, the type pointed to.
+    typedef T element_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
     typedef std::ptrdiff_t difference_type;
 
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES

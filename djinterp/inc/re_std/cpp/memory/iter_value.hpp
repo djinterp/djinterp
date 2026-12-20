@@ -49,23 +49,33 @@ namespace re_std
 namespace internal
 {
 
-// primary: assume It is a class iterator with a value_type typedef.
+// iter_value
+//   trait: the value type of an iterator, taken from its value_type member.
 template<typename It>
 struct iter_value
 {
+    // type
+    //   type: It::value_type.
     typedef typename It::value_type type;
 };
 
-// raw pointer specialisations.
+// iter_value<T*>
+//   trait: the value type of a raw pointer.
 template<typename T>
 struct iter_value<T*>
 {
+    // type
+    //   type: T.
     typedef T type;
 };
 
+// iter_value<const T*>
+//   trait: the value type of a raw pointer to const: T, not const T.
 template<typename T>
 struct iter_value<const T*>
 {
+    // type
+    //   type: T.
     typedef T type;
 };
 

@@ -109,14 +109,20 @@ namespace internal
     //   trait: D::pointer if defined, else T*. Used to compute
     // unique_ptr's pointer typedef.
 
+    // up_pointer
+    //   trait: unique_ptr's pointer: T*, where the deleter has no pointer type.
     template<typename D,
              typename T,
              typename = void>
     struct up_pointer
     {
+        // type
+        //   type: T*.
         typedef T* type;
     };
 
+    // up_pointer<D, T, void_t<...> >
+    //   trait: unique_ptr's pointer: the deleter's own pointer type.
     template<typename D,
              typename T>
     struct up_pointer
@@ -126,6 +132,8 @@ namespace internal
         void_t<typename remove_reference<D>::type::pointer>
     >
     {
+        // type
+        //   type: D's pointer type, its reference removed first.
         typedef typename remove_reference<D>::type::pointer type;
     };
 
@@ -136,6 +144,9 @@ namespace internal
     // qualification conversions on the element type, never derived-
     // to-base.
 
+    // up_safe_array_conversion
+    //   trait: whether a From* may convert to an array unique_ptr's To*: only
+    // adding cv-qualifiers, never a derived-to-base step.
     template<typename From,
              typename To>
     struct up_safe_array_conversion
@@ -159,9 +170,17 @@ public:
     // member types
     // -------------------------------------------------------------------------
 
+    // pointer
+    //   type: D::pointer where D has one, else T*.
     typedef typename internal::up_pointer<D, T>::type pointer;
-    typedef T                                          element_type;
-    typedef D                                          deleter_type;
+
+    // element_type
+    //   type: T, the type of the object owned.
+    typedef T element_type;
+
+    // deleter_type
+    //   type: D, the type of the deleter.
+    typedef D deleter_type;
 
 private:
     pointer      m_ptr;
@@ -429,9 +448,17 @@ template<typename T,
 class unique_ptr<T[], D>
 {
 public:
+    // pointer
+    //   type: D::pointer where D has one, else T*.
     typedef typename internal::up_pointer<D, T>::type pointer;
-    typedef T                                          element_type;
-    typedef D                                          deleter_type;
+
+    // element_type
+    //   type: T, the element type of the array owned.
+    typedef T element_type;
+
+    // deleter_type
+    //   type: D, the type of the deleter.
+    typedef D deleter_type;
 
 private:
     pointer      m_ptr;

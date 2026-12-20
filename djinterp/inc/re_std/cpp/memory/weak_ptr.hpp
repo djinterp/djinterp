@@ -55,10 +55,15 @@ namespace re_std
 // weak_ptr<T>
 // =============================================================================
 
+// weak_ptr
+//   class: non-owning reference to an object a shared_ptr owns; it can make a
+// shared_ptr while the object lives.
 template<typename T>
 class weak_ptr
 {
 public:
+    // element_type
+    //   type: T, the type of the object referred to.
     typedef T element_type;
 
     template<typename U>
@@ -388,10 +393,15 @@ shared_ptr<T>::owner_before(
 // Conversion rules use the array qualification-only rule, matching
 // shared_ptr<T[]>.
 
+// weak_ptr<T[]>
+//   class: non-owning reference to an array of unknown bound that a shared_ptr
+// owns.
 template<typename T>
 class weak_ptr<T[]>
 {
 public:
+    // element_type
+    //   type: T, the element type.
     typedef T element_type;
 
     template<typename U>
@@ -543,11 +553,16 @@ public:
 // weak_ptr<T[N]>  -  bounded-array specialization
 // =============================================================================
 
+// weak_ptr<T[N]>
+//   class: non-owning reference to an array of N elements that a shared_ptr
+// owns.
 template<typename T,
          std::size_t N>
 class weak_ptr<T[N]>
 {
 public:
+    // element_type
+    //   type: T, the element type.
     typedef T element_type;
 
     template<typename U>

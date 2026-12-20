@@ -68,6 +68,9 @@ namespace re_std
 // enable_shared_from_this<T>
 // =============================================================================
 
+// enable_shared_from_this
+//   class: base that lets an object owned by shared_ptrs make another
+// shared_ptr to itself.
 template<typename T>
 class enable_shared_from_this
 {

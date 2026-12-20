@@ -69,6 +69,8 @@ namespace internal
     {
     };
 
+    // has_allocator_type<T, void_t<...> >
+    //   trait: true: T has an allocator_type member.
     template<typename T>
     struct has_allocator_type
     <
@@ -90,6 +92,8 @@ namespace internal
     {
     };
 
+    // uses_allocator_helper<T, Alloc, true>
+    //   trait: for a T with an allocator_type, whether Alloc converts to it.
     template<typename T,
              typename Alloc>
     struct uses_allocator_helper<T, Alloc, true>

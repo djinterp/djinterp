@@ -114,6 +114,8 @@ namespace internal
 // atomic counter helpers
 // =============================================================================
 
+// sp_count_t
+//   type: the type of the use and weak counts.
 typedef long sp_count_t;
 
 #if RE_STD_HAS_SP_ATOMICS
@@ -237,6 +239,9 @@ typedef long sp_count_t;
 // sp_control_block_base
 // =============================================================================
 
+// sp_control_block_base
+//   class: the counts and the virtual dispose and destroy every control block
+// shares.
 class sp_control_block_base
 {
 public:
@@ -332,8 +337,9 @@ private:
 // sp_cb_pointer  -  for shared_ptr(ptr) and shared_ptr(ptr, deleter)
 // =============================================================================
 
-// allocated separately from the managed object. The cb holds a pointer
-// to the object (so dispose can reach it) and the deleter.
+// sp_cb_pointer
+//   class: control block allocated apart from the object: it holds the object's
+// pointer, so that dispose can reach it, and the deleter.
 template<typename U,
          typename D>
 class sp_cb_pointer : public sp_control_block_base
@@ -384,14 +390,15 @@ public:
 // sp_cb_inplace  -  for make_shared
 // =============================================================================
 
-// tag for for_overwrite construction.
-//   Used to disambiguate value-init (cb(...args)) from default-init
-//   (cb(sp_for_overwrite_t{})).
+// sp_for_overwrite_t
+//   struct: tag for for_overwrite construction: tells default-initialization,
+// cb(sp_for_overwrite_t{}), from value-initialization, cb(args...).
 struct sp_for_overwrite_t
 {
 };
 
-// holds the object inline. Single allocation: cb + object live together.
+// sp_cb_inplace
+//   class: control block holding the object inline: one allocation for both.
 template<typename U>
 class sp_cb_inplace : public sp_control_block_base
 {
@@ -446,8 +453,9 @@ public:
 // sp_cb_alloc_inplace  -  for allocate_shared
 // =============================================================================
 
-// holds the object inline AND a copy of the allocator. The allocator
-// is used to deallocate the cb itself (after destructing this).
+// sp_cb_alloc_inplace
+//   class: control block holding the object inline and a copy of the allocator,
+// which deallocates the block itself once it is destroyed.
 template<typename U,
          typename Alloc>
 class sp_cb_alloc_inplace : public sp_control_block_base
@@ -517,11 +525,10 @@ public:
 // sp_cb_pointer_alloc  -  for shared_ptr(p, d, alloc)
 // =============================================================================
 
-// allocator-aware pointer-with-deleter cb. Like sp_cb_pointer, but the
-// cb itself is allocated via Alloc (rebound). dispose() invokes the
-// stored deleter on the held pointer; destroy() rebinds and uses
-// Alloc to deallocate self. Used by the (p, d, alloc) shared_ptr
-// constructor.
+// sp_cb_pointer_alloc
+//   class: control block for shared_ptr(p, d, alloc): allocated through Alloc
+// rebound, which destroy uses to free it; dispose calls the deleter on the
+// pointer.
 template<typename U,
          typename D,
          typename Alloc>
@@ -586,8 +593,9 @@ public:
 // sp_cb_inplace_array  -  for make_shared<T[]>(n)
 // =============================================================================
 
-// single-allocation control block for a runtime-sized array. Storage
-// layout:
+// sp_cb_inplace_array
+//   class: control block holding an array whose size is known only at run time,
+// in one allocation laid out so:
 //
 //   +------------------+------+----------+----------+ ... +----------+
 //   |   cb base+count  | pad? |    T[0]  |    T[1]  |     |  T[n-1]  |
@@ -662,9 +670,9 @@ public:
 // sp_cb_alloc_inplace_array  -  for allocate_shared<T[]>(alloc, n)
 // =============================================================================
 
-// like sp_cb_inplace_array, but the entire block is allocated via Alloc
-// rebound to unsigned char. m_alloc is held inline and used in destroy()
-// to deallocate self.
+// sp_cb_alloc_inplace_array
+//   class: sp_cb_inplace_array allocated through Alloc rebound to unsigned
+// char, its allocator held inline for destroy.
 template<typename U,
          typename Alloc>
 class sp_cb_alloc_inplace_array : public sp_control_block_base
