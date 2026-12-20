@@ -71,7 +71,7 @@ namespace re_std
 
 // tuple_size<array<Type, Size>>
 //   trait: yields Size as a std::size_t integral_constant.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
 struct tuple_size<array<Type, Size> >
     : re_std::integral_constant<std::size_t, Size>

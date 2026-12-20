@@ -51,15 +51,20 @@ namespace re_std
 {
 
 // default-op overload (operator+).
-template<typename InputIt, typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first
+template<typename InputIt,
+         typename OutputIt>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+partial_sum(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
 
     typename iterator_traits<InputIt>::value_type _acc = *_first;
     *_d_first = _acc;
@@ -73,20 +78,27 @@ RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
         #endif
         *_d_first = _acc;
     }
+
     return _d_first;
 }
 
 // custom-op overload.
-template<typename InputIt, typename OutputIt, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    BinOp     _op
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+partial_sum(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _op
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
 
     typename iterator_traits<InputIt>::value_type _acc = *_first;
     *_d_first = _acc;
@@ -94,12 +106,15 @@ RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
     for (++_first, (void)++_d_first; _first != _last; ++_first, (void)++_d_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            _acc = _op(re_std::move(_acc), *_first);
+            _acc = _op(re_std::move(_acc),
+                       *_first);
         #else
-            _acc = _op(_acc, *_first);
+            _acc = _op(_acc,
+                       *_first);
         #endif
         *_d_first = _acc;
     }
+
     return _d_first;
 }
 

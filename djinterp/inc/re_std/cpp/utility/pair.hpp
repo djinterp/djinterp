@@ -77,7 +77,8 @@ namespace re_std
 
 // pair
 //   class: heterogeneous two-value aggregate.
-template<typename T1, typename T2>
+template<typename T1,
+         typename T2>
 struct pair
 {
     // -----------------------------------------------------------------
@@ -100,23 +101,31 @@ struct pair
 
     // pair()
     //   function: value-initializes first and second.
-    RE_STD_CONSTEXPR pair()
+    RE_STD_CONSTEXPR
+    pair()
         : first(),
           second()
     {}
 
     // pair(const T1&, const T2&)
     //   function: copies from explicit values.
-    RE_STD_CONSTEXPR pair(const T1& _x,
-                     const T2& _y)
+    RE_STD_CONSTEXPR
+    pair(
+        const T1& _x,
+        const T2& _y
+    )
         : first(_x),
           second(_y)
     {}
 
     // pair(const pair<U1,U2>&)
     //   function: implicit conversion from a compatible pair.
-    template<typename U1, typename U2>
-    RE_STD_CONSTEXPR pair(const pair<U1, U2>& _other)
+    template<typename U1,
+             typename U2>
+    RE_STD_CONSTEXPR
+    pair(
+        const pair<U1, U2>& _other
+    )
         : first(_other.first),
           second(_other.second)
     {}
@@ -127,9 +136,13 @@ struct pair
 
     // pair(U1&&, U2&&)
     //   function: perfect-forwarding from arbitrary argument pair.
-    template<typename U1, typename U2>
-    RE_STD_CONSTEXPR pair(U1&& _x,
-                     U2&& _y)
+    template<typename U1,
+             typename U2>
+    RE_STD_CONSTEXPR
+    pair(
+        U1&& _x,
+        U2&& _y
+    )
         : first(re_std::forward<U1>(_x)),
           second(re_std::forward<U2>(_y))
     {}
@@ -147,19 +160,26 @@ struct pair
     // makes T1&& collapse back to int&, so this spelling handles both
     // cases. (C++17 hid the bug behind guaranteed copy elision; C++11 and
     // C++14 still run this constructor.)
-    RE_STD_CONSTEXPR pair(pair&& _other) noexcept(
-        is_nothrow_move_constructible<T1>::value &&
-        is_nothrow_move_constructible<T2>::value)
+    RE_STD_CONSTEXPR
+    pair(
+        pair&& _other
+    ) noexcept(
+is_nothrow_move_constructible<T1>::value &&
+is_nothrow_move_constructible<T2>::value)
         : first(static_cast<T1&&>(_other.first)),
           second(static_cast<T2&&>(_other.second))
     {}
 
     // pair(pair<U1,U2>&&)
     //   function: converting move ctor with conditional noexcept.
-    template<typename U1, typename U2>
-    RE_STD_CONSTEXPR pair(pair<U1, U2>&& _other) noexcept(
-        is_nothrow_move_constructible<T1>::value &&
-        is_nothrow_move_constructible<T2>::value)
+    template<typename U1,
+             typename U2>
+    RE_STD_CONSTEXPR
+    pair(
+        pair<U1, U2>&& _other
+    ) noexcept(
+is_nothrow_move_constructible<T1>::value &&
+is_nothrow_move_constructible<T2>::value)
         : first(re_std::move(_other.first)),
           second(re_std::move(_other.second))
     {}
@@ -169,15 +189,22 @@ struct pair
     // pair(pair&&)
     //   function: move ctor (no noexcept - is_nothrow_move_constructible
     // unavailable without variadic templates).
-    RE_STD_CONSTEXPR pair(pair&& _other)
+    RE_STD_CONSTEXPR
+    pair(
+        pair&& _other
+    )
         : first(re_std::move(_other.first)),
           second(re_std::move(_other.second))
     {}
 
     // pair(pair<U1,U2>&&)
     //   function: converting move ctor (no noexcept).
-    template<typename U1, typename U2>
-    RE_STD_CONSTEXPR pair(pair<U1, U2>&& _other)
+    template<typename U1,
+             typename U2>
+    RE_STD_CONSTEXPR
+    pair(
+        pair<U1, U2>&& _other
+    )
         : first(re_std::move(_other.first)),
           second(re_std::move(_other.second))
     {}
@@ -192,20 +219,27 @@ struct pair
 
     // operator=(const pair&)
     //   function: member-wise copy.
-    pair& operator=(const pair& _other)
+    pair& operator=(
+        const pair& _other
+    )
     {
         first = _other.first;
         second = _other.second;
+
         return *this;
     }
 
     // operator=(const pair<U1,U2>&)
     //   function: member-wise copy from compatible pair.
-    template<typename U1, typename U2>
-    pair& operator=(const pair<U1, U2>& _other)
+    template<typename U1,
+             typename U2>
+    pair& operator=(
+        const pair<U1, U2>& _other
+    )
     {
         first = _other.first;
         second = _other.second;
+
         return *this;
     }
 
@@ -213,24 +247,31 @@ struct pair
 
     // operator=(pair&&)
     //   function: member-wise move with conditional noexcept.
-    pair& operator=(pair&& _other) noexcept(
-        is_nothrow_move_assignable<T1>::value &&
-        is_nothrow_move_assignable<T2>::value)
+    pair& operator=(
+        pair&& _other
+    ) noexcept(
+is_nothrow_move_assignable<T1>::value &&
+is_nothrow_move_assignable<T2>::value)
     {
         first = re_std::move(_other.first);
         second = re_std::move(_other.second);
+
         return *this;
     }
 
     // operator=(pair<U1,U2>&&)
     //   function: member-wise move from compatible pair (conditional noexcept).
-    template<typename U1, typename U2>
-    pair& operator=(pair<U1, U2>&& _other) noexcept(
-        is_nothrow_move_assignable<T1>::value &&
-        is_nothrow_move_assignable<T2>::value)
+    template<typename U1,
+             typename U2>
+    pair& operator=(
+        pair<U1, U2>&& _other
+    ) noexcept(
+is_nothrow_move_assignable<T1>::value &&
+is_nothrow_move_assignable<T2>::value)
     {
         first = re_std::move(_other.first);
         second = re_std::move(_other.second);
+
         return *this;
     }
 
@@ -244,10 +285,15 @@ struct pair
     //   function: member-wise swap with another pair. No noexcept -
     // would need is_nothrow_swappable, which re_std does not yet
     // provide.
-    void swap(pair& _other)
+    void swap(
+        pair& _other
+    )
     {
-        re_std::swap(first, _other.first);
-        re_std::swap(second, _other.second);
+        re_std::swap(first,
+                     _other.first);
+        re_std::swap(second,
+                     _other.second);
+
         return;
     }
 };
@@ -260,18 +306,28 @@ struct pair
 
 // operator==
 //   function: equal iff both members are equal.
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator==(const pair<T1, T2>& _lhs,
-                            const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return _lhs.first == _rhs.first && _lhs.second == _rhs.second;
 }
 
 // operator!=
 //   function: negation of operator==.
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator!=(const pair<T1, T2>& _lhs,
-                            const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return !(_lhs == _rhs);
 }
@@ -280,9 +336,14 @@ RE_STD_CONSTEXPR bool operator!=(const pair<T1, T2>& _lhs,
 //   function: lexicographic less-than. Equivalent to comparing
 // (first, second) as a 2-tuple. Implemented in terms of operator<
 // only, so it works for types that supply only operator<.
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator<(const pair<T1, T2>& _lhs,
-                           const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator<(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return _lhs.first < _rhs.first
         || (!(_rhs.first < _lhs.first) && _lhs.second < _rhs.second);
@@ -290,27 +351,42 @@ RE_STD_CONSTEXPR bool operator<(const pair<T1, T2>& _lhs,
 
 // operator<=
 //   function: !(rhs < lhs).
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator<=(const pair<T1, T2>& _lhs,
-                            const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator<=(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return !(_rhs < _lhs);
 }
 
 // operator>
 //   function: rhs < lhs.
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator>(const pair<T1, T2>& _lhs,
-                           const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator>(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return _rhs < _lhs;
 }
 
 // operator>=
 //   function: !(lhs < rhs).
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR bool operator>=(const pair<T1, T2>& _lhs,
-                            const pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR
+bool
+operator>=(
+    const pair<T1, T2>& _lhs,
+    const pair<T1, T2>& _rhs
+)
 {
     return !(_lhs < _rhs);
 }
@@ -321,11 +397,16 @@ RE_STD_CONSTEXPR bool operator>=(const pair<T1, T2>& _lhs,
 
 // swap (pair overload)
 //   function: ADL-friendly swap. Delegates to the member swap.
-template<typename T1, typename T2>
-void swap(pair<T1, T2>& _lhs,
-          pair<T1, T2>& _rhs)
+template<typename T1,
+         typename T2>
+void
+swap(
+    pair<T1, T2>& _lhs,
+    pair<T1, T2>& _rhs
+)
 {
     _lhs.swap(_rhs);
+
     return;
 }
 

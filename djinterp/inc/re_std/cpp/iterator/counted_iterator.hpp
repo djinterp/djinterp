@@ -91,16 +91,33 @@ public:
     typedef typename _Traits::pointer            pointer;
     typedef typename _Traits::iterator_category  iterator_category;
 
-    RE_STD_CONSTEXPR counted_iterator() : m_current(), m_length(0) {}
-
-    RE_STD_CONSTEXPR counted_iterator(Iter it, difference_type n)
-        : m_current(it), m_length(n)
+    RE_STD_CONSTEXPR
+    counted_iterator()
+        : m_current(),
+          m_length(0)
     {}
 
-    RE_STD_CONSTEXPR const Iter& base() const { return m_current; }
+    RE_STD_CONSTEXPR
+    counted_iterator(
+        Iter            it,
+        difference_type n
+    )
+        : m_current(it),
+          m_length(n)
+    {}
+
+    RE_STD_CONSTEXPR
+    const Iter& base() const
+    {
+        return m_current;
+    }
 
     //   steps REMAINING, not steps taken.
-    RE_STD_CONSTEXPR difference_type count() const RE_STD_NOEXCEPT { return m_length; }
+    RE_STD_CONSTEXPR
+    difference_type count() const RE_STD_NOEXCEPT
+    {
+        return m_length;
+    }
 
     //   the non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
     // that is not a stylistic choice: in C++11 `constexpr` on a member
@@ -109,68 +126,124 @@ public:
     // C++14 dropped the implication (N3598), which is why the pair is legal
     // from there.  Caught by the tier matrix; it compiles cleanly at every
     // other tier.
-    RE_STD_CONSTEXPR_CPP14 reference operator*()       { return *m_current; }
-    RE_STD_CONSTEXPR       reference operator*() const { return *m_current; }
-    RE_STD_CONSTEXPR       pointer   operator->() const { return m_current; }
+    RE_STD_CONSTEXPR_CPP14
+    reference operator*()
+    {
+        return *m_current;
+    }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator& operator++()
+    RE_STD_CONSTEXPR
+    reference operator*() const
+    {
+        return *m_current;
+    }
+
+    RE_STD_CONSTEXPR
+    pointer operator->() const
+    {
+        return m_current;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator& operator++()
     {
         ++m_current;
         --m_length;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator operator++(int)
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator operator++(
+        int
+    )
     {
         counted_iterator tmp = *this;
         ++(*this);
+
         return tmp;
     }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator& operator--()
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator& operator--()
     {
         --m_current;
         ++m_length;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator operator--(int)
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator operator--(
+        int
+    )
     {
         counted_iterator tmp = *this;
         --(*this);
+
         return tmp;
     }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator& operator+=(difference_type n)
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator& operator+=(
+        difference_type n
+    )
     {
         m_current += n;
         m_length  -= n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 counted_iterator& operator-=(difference_type n)
+    RE_STD_CONSTEXPR_CPP14
+    counted_iterator& operator-=(
+        difference_type n
+    )
     {
         m_current -= n;
         m_length  += n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR counted_iterator operator+(difference_type n) const
-    { return counted_iterator(m_current + n, m_length - n); }
+    RE_STD_CONSTEXPR
+    counted_iterator operator+(
+        difference_type n
+    ) const
+    {
+        return counted_iterator(m_current + n,
+                                m_length - n);
+    }
 
-    RE_STD_CONSTEXPR counted_iterator operator-(difference_type n) const
-    { return counted_iterator(m_current - n, m_length + n); }
+    RE_STD_CONSTEXPR
+    counted_iterator operator-(
+        difference_type n
+    ) const
+    {
+        return counted_iterator(m_current - n,
+                                m_length + n);
+    }
 
-    RE_STD_CONSTEXPR reference operator[](difference_type n) const
-    { return m_current[n]; }
+    RE_STD_CONSTEXPR
+    reference operator[](
+        difference_type n
+    ) const
+    {
+        return m_current[n];
+    }
 };
 
 // operator- (counted_iterator, counted_iterator)
 //   function: distance between two counted iterators.  REVERSED on purpose -
 // counts run down, so the further-advanced iterator has the smaller count.
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR typename iterator_traits<Iter2>::difference_type
-operator-(const counted_iterator<Iter1>& a, const counted_iterator<Iter2>& b)
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+typename iterator_traits<Iter2>::difference_type
+operator-(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
 {
     return b.count() - a.count();
 }
@@ -178,76 +251,159 @@ operator-(const counted_iterator<Iter1>& a, const counted_iterator<Iter2>& b)
 // operator- (counted_iterator, default_sentinel_t)
 //   function: negative distance to the end - std specifies this sign.
 template<typename Iter>
-RE_STD_CONSTEXPR typename iterator_traits<Iter>::difference_type
-operator-(const counted_iterator<Iter>& a, default_sentinel_t)
+RE_STD_CONSTEXPR
+typename iterator_traits<Iter>::difference_type
+operator-(
+    const counted_iterator<Iter>& a,
+    default_sentinel_t
+)
 {
     return -a.count();
 }
 
 template<typename Iter>
-RE_STD_CONSTEXPR typename iterator_traits<Iter>::difference_type
-operator-(default_sentinel_t, const counted_iterator<Iter>& b)
+RE_STD_CONSTEXPR
+typename iterator_traits<Iter>::difference_type
+operator-(
+    default_sentinel_t,
+    const counted_iterator<Iter>& b
+)
 {
     return b.count();
 }
 
 template<typename Iter>
-RE_STD_CONSTEXPR counted_iterator<Iter>
-operator+(typename iterator_traits<Iter>::difference_type n,
-          const counted_iterator<Iter>& it)
-{ return it + n; }
+RE_STD_CONSTEXPR
+counted_iterator<Iter>
+operator+(
+    typename iterator_traits<Iter>::difference_type n,
+    const counted_iterator<Iter>&                   it
+)
+{
+    return it + n;
+}
 
 // ---- comparisons ---------------------------------------------------------
 //   two counted_iterators compare by COUNT, not by the underlying iterator:
 // that is what makes the comparison valid for input iterators, whose
 // underlying == may not be meaningful across copies.
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator==(const counted_iterator<Iter1>& a,
-                            const counted_iterator<Iter2>& b)
-{ return a.count() == b.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return a.count() == b.count();
+}
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator!=(const counted_iterator<Iter1>& a,
-                            const counted_iterator<Iter2>& b)
-{ return a.count() != b.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return a.count() != b.count();
+}
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator<(const counted_iterator<Iter1>& a,
-                           const counted_iterator<Iter2>& b)
-{ return b.count() < a.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator<(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return b.count() < a.count();
+}
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator>(const counted_iterator<Iter1>& a,
-                           const counted_iterator<Iter2>& b)
-{ return b.count() > a.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator>(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return b.count() > a.count();
+}
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator<=(const counted_iterator<Iter1>& a,
-                            const counted_iterator<Iter2>& b)
-{ return b.count() <= a.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator<=(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return b.count() <= a.count();
+}
 
-template<typename Iter1, typename Iter2>
-RE_STD_CONSTEXPR bool operator>=(const counted_iterator<Iter1>& a,
-                            const counted_iterator<Iter2>& b)
-{ return b.count() >= a.count(); }
+template<typename Iter1,
+         typename Iter2>
+RE_STD_CONSTEXPR
+bool
+operator>=(
+    const counted_iterator<Iter1>& a,
+    const counted_iterator<Iter2>& b
+)
+{
+    return b.count() >= a.count();
+}
 
 //   exhaustion.
 template<typename Iter>
-RE_STD_CONSTEXPR bool operator==(const counted_iterator<Iter>& a, default_sentinel_t)
-{ return a.count() == 0; }
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const counted_iterator<Iter>& a,
+    default_sentinel_t
+)
+{
+    return a.count() == 0;
+}
 
 template<typename Iter>
-RE_STD_CONSTEXPR bool operator==(default_sentinel_t, const counted_iterator<Iter>& a)
-{ return a.count() == 0; }
+RE_STD_CONSTEXPR
+bool
+operator==(
+    default_sentinel_t,
+    const counted_iterator<Iter>& a
+)
+{
+    return a.count() == 0;
+}
 
 template<typename Iter>
-RE_STD_CONSTEXPR bool operator!=(const counted_iterator<Iter>& a, default_sentinel_t)
-{ return a.count() != 0; }
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    const counted_iterator<Iter>& a,
+    default_sentinel_t
+)
+{
+    return a.count() != 0;
+}
 
 template<typename Iter>
-RE_STD_CONSTEXPR bool operator!=(default_sentinel_t, const counted_iterator<Iter>& a)
-{ return a.count() != 0; }
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    default_sentinel_t,
+    const counted_iterator<Iter>& a
+)
+{
+    return a.count() != 0;
+}
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

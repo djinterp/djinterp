@@ -65,7 +65,8 @@ namespace re_std
 // countl_one
 //   function: leading one bits.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 countl_one(
     T _v
 ) RE_STD_NOEXCEPT

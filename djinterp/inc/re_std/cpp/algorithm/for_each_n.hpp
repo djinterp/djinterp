@@ -69,7 +69,8 @@ namespace re_std
 template<typename InputIt,
          typename Size,
          typename Func>
-RE_STD_CONSTEXPR_CPP14 InputIt
+RE_STD_CONSTEXPR_CPP14
+InputIt
 for_each_n(
     InputIt _first,
     Size    _n,

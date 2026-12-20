@@ -113,7 +113,8 @@ namespace re_std
 
         // declval-style lvalue maker (private to this header).
         template<typename T>
-        T& is_destruct_lref() RE_STD_NOEXCEPT;
+        T&
+        is_destruct_lref() RE_STD_NOEXCEPT;
 
         // is_destruct_probe
         //   trait: SFINAE on `lref().~U()`.
@@ -122,11 +123,17 @@ namespace re_std
         {
         private:
             template<typename T>
-            static auto test(int) ->
-                decltype(is_destruct_lref<T>().~T(), true_type{});
+            static
+            auto test(
+                int
+            ) ->
+decltype(is_destruct_lref<T>().~T(), true_type{});
 
             template<typename>
-            static false_type test(...);
+            static
+            false_type test(
+                ...
+            );
 
         public:
             typedef decltype(test<U>(0)) type;
@@ -136,16 +143,13 @@ namespace re_std
         // is_destructible_dispatch
         //   function: routes to the four cases per [meta.unary.prop].
         template<typename Type,
-                 bool     IsExcluded =
-                     ( is_void<Type>::value      ||
-                       is_function<Type>::value  ||
-                       is_unbounded_array<Type>::value ),
-                 bool     IsRef = is_reference<Type>::value>
+                 bool IsExcluded = ( is_void<Type>::value || is_function<Type>::value || is_unbounded_array<Type>::value ),
+                 bool IsRef      = is_reference<Type>::value>
         struct is_destructible_dispatch;
 
         // void / function / unbounded array -> false
         template<typename Type,
-                 bool     IsRef>
+                 bool IsRef>
         struct is_destructible_dispatch<Type, true, IsRef>
             : false_type
         {};

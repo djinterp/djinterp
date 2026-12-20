@@ -57,9 +57,12 @@ namespace re_std
 {
 
 // most-general overload: explicit init + custom op.
-template<typename InputIt, typename T, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 T reduce
-(
+template<typename InputIt,
+         typename T,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+T
+reduce(
     InputIt _first,
     InputIt _last,
     T       _init,
@@ -68,15 +71,19 @@ RE_STD_CONSTEXPR_CPP14 T reduce
 {
     for (; _first != _last; ++_first)
     {
-        _init = _op(re_std::move(_init), *_first);
+        _init = _op(re_std::move(_init),
+                    *_first);
     }
+
     return _init;
 }
 
 // default-op overload: explicit init, op = operator+.
-template<typename InputIt, typename T>
-RE_STD_CONSTEXPR_CPP14 T reduce
-(
+template<typename InputIt,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+T
+reduce(
     InputIt _first,
     InputIt _last,
     T       _init
@@ -86,21 +93,25 @@ RE_STD_CONSTEXPR_CPP14 T reduce
     {
         _init = re_std::move(_init) + *_first;
     }
+
     return _init;
 }
 
 // default-init / default-op overload.
 //   The standard says: T = iterator_traits<It>::value_type, init = T().
 template<typename InputIt>
-RE_STD_CONSTEXPR_CPP14 typename iterator_traits<InputIt>::value_type
-reduce
-(
+RE_STD_CONSTEXPR_CPP14
+typename iterator_traits<InputIt>::value_type
+reduce(
     InputIt _first,
     InputIt _last
 )
 {
     typedef typename iterator_traits<InputIt>::value_type T;
-    return re_std::reduce(_first, _last, T());
+
+    return re_std::reduce(_first,
+                          _last,
+                          T());
 }
 
 }  // re_std

@@ -85,7 +85,11 @@ namespace internal
     // caller only compares the result, never returns it) and is not the
     // general-purpose abs.
     template<typename Float>
-    RE_STD_CONSTEXPR Float abs_fp(Float value) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    Float
+    abs_fp(
+        Float value
+    ) RE_STD_NOEXCEPT
     {
         return (value < static_cast<Float>(0)) ? -value : value;
     }
@@ -98,7 +102,10 @@ namespace internal
 template<typename Float>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename enable_if<is_floating_point<Float>::value, Float>::type
-midpoint(Float a, Float b) RE_STD_NOEXCEPT
+midpoint(
+    Float a,
+    Float b
+) RE_STD_NOEXCEPT
 {
     return (   internal::abs_fp(a) <= (numeric_limits<Float>::max)()
                                       / static_cast<Float>(2)

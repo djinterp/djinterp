@@ -58,11 +58,15 @@ namespace re_std
     class out_of_range : public logic_error
     {
     public:
-        explicit out_of_range(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        out_of_range(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : logic_error(_what)
         {}
 
-        virtual ~out_of_range() RE_STD_NOEXCEPT
+        virtual
+        ~out_of_range() RE_STD_NOEXCEPT
         {}
     };
 

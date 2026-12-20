@@ -85,7 +85,7 @@ struct conjunction<B1> : B1
 // (short-circuit); otherwise recurse into the tail. Substitution into
 // the tail is suppressed when B1 is false because conditional selects
 // B1 directly.
-template<typename    B1,
+template<typename B1,
          typename... Bn>
 struct conjunction<B1, Bn...>
     : conditional<

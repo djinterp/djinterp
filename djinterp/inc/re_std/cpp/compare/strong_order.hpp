@@ -101,11 +101,14 @@ namespace _strong_order_cpo
     // poison-pill — forces ADL lookup for strong_order. Without
     // this, an unqualified strong_order(t, u) inside the CPO body
     // would find the CPO itself recursively.
-    void strong_order() = delete;
+    void
+    strong_order() = delete;
 
     // (b) ADL path: prefer user-provided strong_order(t, u).
-    template<typename T, typename U>
-    constexpr auto
+    template<typename T,
+             typename U>
+    constexpr
+    auto
     impl(
         priority<2>,
         T&& _t,
@@ -120,8 +123,10 @@ namespace _strong_order_cpo
     }
 
     // (c) Built-in <=> path.
-    template<typename T, typename U>
-    constexpr auto
+    template<typename T,
+             typename U>
+    constexpr
+    auto
     impl(
         priority<1>,
         T&& _t,
@@ -147,9 +152,10 @@ namespace _strong_order_cpo_obj
 
     struct strong_order_fn
     {
-        template<typename T, typename U>
-        constexpr auto
-        operator()(
+        template<typename T,
+                 typename U>
+        constexpr
+        auto operator()(
             T&& _t,
             U&& _u
         ) const

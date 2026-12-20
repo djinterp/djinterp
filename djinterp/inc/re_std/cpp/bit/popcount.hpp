@@ -61,12 +61,14 @@ namespace re_std
 // popcount
 //   function: population count.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 popcount(
     T _v
 ) RE_STD_NOEXCEPT
 {
-    return internal::bit_popcount_rec<T>(_v, 0);
+    return internal::bit_popcount_rec<T>(_v,
+                                         0);
 }
 
 }  // re_std

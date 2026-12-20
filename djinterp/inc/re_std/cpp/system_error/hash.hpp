@@ -58,8 +58,7 @@ namespace re_std
     template<>
     struct hash<error_code>
     {
-        std::size_t
-        operator()(
+        std::size_t operator()(
             const error_code& _code
         ) const RE_STD_NOEXCEPT
         {
@@ -80,8 +79,7 @@ namespace re_std
     template<>
     struct hash<error_condition>
     {
-        std::size_t
-        operator()(
+        std::size_t operator()(
             const error_condition& _cond
         ) const RE_STD_NOEXCEPT
         {

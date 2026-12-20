@@ -73,64 +73,102 @@ namespace chrono
 
     // operator==
     //   function: same length of time, whatever the periods.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator==(const duration<Rep1, Period1>& _lhs,
-                                const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_lhs).count() == _CD(_rhs).count();
     }
 
     // operator<
     //   function: shorter length of time.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator<(const duration<Rep1, Period1>& _lhs,
-                               const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator<(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_lhs).count() < _CD(_rhs).count();
     }
 
     // operator!=
     //   function: reflected through ==.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator!=(const duration<Rep1, Period1>& _lhs,
-                                const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         return !(_lhs == _rhs);
     }
 
     // operator<=
     //   function: reflected through <.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator<=(const duration<Rep1, Period1>& _lhs,
-                                const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator<=(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         return !(_rhs < _lhs);
     }
 
     // operator>
     //   function: reflected through <.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator>(const duration<Rep1, Period1>& _lhs,
-                               const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator>(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         return _rhs < _lhs;
     }
 
     // operator>=
     //   function: reflected through <.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR bool operator>=(const duration<Rep1, Period1>& _lhs,
-                                const duration<Rep2, Period2>& _rhs)
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    bool
+    operator>=(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         return !(_lhs < _rhs);
     }

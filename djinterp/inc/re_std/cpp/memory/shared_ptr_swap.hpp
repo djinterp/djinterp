@@ -41,9 +41,16 @@ namespace re_std
 {
 
 template<typename T>
-RE_STD_INLINE void swap(shared_ptr<T>& _lhs, shared_ptr<T>& _rhs) RE_STD_NOEXCEPT
+RE_STD_INLINE
+void
+swap(
+    shared_ptr<T>& _lhs,
+    shared_ptr<T>& _rhs
+) RE_STD_NOEXCEPT
 {
     _lhs.swap(_rhs);
+
+    return;
 }
 
 }  // re_std

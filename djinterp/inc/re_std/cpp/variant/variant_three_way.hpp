@@ -66,12 +66,18 @@ namespace re_std
 namespace internal
 {
 
-    template<typename Category, size_t Index, size_t Size>
+    template<typename Category,
+             size_t Index,
+             size_t Size>
     struct variant_cmp_dispatch
     {
         template<typename Variant>
-        static Category apply(const Variant& a, const Variant& b,
-                               size_t index)
+        static
+        Category apply(
+            const Variant& a,
+            const Variant& b,
+            size_t         index
+        )
         {
             if (index == Index)
             {
@@ -84,11 +90,17 @@ namespace internal
         }
     };
 
-    template<typename Category, size_t Size>
+    template<typename Category,
+             size_t Size>
     struct variant_cmp_dispatch<Category, Size, Size>
     {
         template<typename Variant>
-        static Category apply(const Variant&, const Variant&, size_t)
+        static
+        Category apply(
+            const Variant&,
+            const Variant&,
+            size_t
+        )
         {
             //   unreachable: valueless is handled before dispatch.
             return static_cast<Category>(strong_ordering::equal);
@@ -100,9 +112,13 @@ namespace internal
 // operator<=>
 //   function: index-first ordering with valueless sorting below everything.
 template<typename... Types>
-RE_STD_CONSTEXPR typename common_comparison_category<
-    typename compare_three_way_result<Types, Types>::type...>::type
-operator<=>(const variant<Types...>& a, const variant<Types...>& b)
+RE_STD_CONSTEXPR
+typename common_comparison_category<
+typename compare_three_way_result<Types, Types>::type...>::type
+operator<=>(
+    const variant<Types...>& a,
+    const variant<Types...>& b
+)
 {
     typedef typename common_comparison_category<
         typename compare_three_way_result<Types, Types>::type...>::type
@@ -111,14 +127,24 @@ operator<=>(const variant<Types...>& a, const variant<Types...>& b)
     //   valueless first - its index is variant_npos and would otherwise sort
     // above every real alternative.
     if (a.valueless_by_exception() && b.valueless_by_exception())
-    { return static_cast<Category>(strong_ordering::equal); }
+    {
+        return static_cast<Category>(strong_ordering::equal);
+    }
+
     if (a.valueless_by_exception())
-    { return static_cast<Category>(strong_ordering::less); }
+    {
+        return static_cast<Category>(strong_ordering::less);
+    }
+
     if (b.valueless_by_exception())
-    { return static_cast<Category>(strong_ordering::greater); }
+    {
+        return static_cast<Category>(strong_ordering::greater);
+    }
 
     if (a.index() != b.index())
-    { return static_cast<Category>(a.index() <=> b.index()); }
+    {
+        return static_cast<Category>(a.index() <=> b.index());
+    }
 
     return internal::variant_cmp_dispatch<
         Category, 0, sizeof...(Types)>::apply(a, b, a.index());

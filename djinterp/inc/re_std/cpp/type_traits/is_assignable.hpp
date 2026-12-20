@@ -105,7 +105,7 @@ namespace re_std
         // declval shim
         template<typename T>
         typename add_rvalue_reference<T>::type
-            is_assign_declval() RE_STD_NOEXCEPT;
+        is_assign_declval() RE_STD_NOEXCEPT;
 
         // is_assign_probe
         //   trait: SFINAE on `declval<To>() = declval<From>()`.
@@ -116,12 +116,18 @@ namespace re_std
         private:
             template<typename T,
                      typename F,
-                     typename = decltype(
-                         is_assign_declval<T>() = is_assign_declval<F>())>
-            static true_type test(int);
+                     typename = decltype( is_assign_declval<T>() = is_assign_declval<F>())>
+            static
+            true_type test(
+                int
+            );
 
-            template<typename, typename>
-            static false_type test(...);
+            template<typename,
+                     typename>
+            static
+            false_type test(
+                ...
+            );
 
         public:
             typedef decltype(test<To, From>(0)) type;

@@ -179,10 +179,12 @@ public:
 // it is deprecated, so the definitions are gated.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-    template<intmax_t Num, intmax_t Den>
+    template<intmax_t Num,
+             intmax_t Den>
     const intmax_t ratio<Num, Den>::num;
 
-    template<intmax_t Num, intmax_t Den>
+    template<intmax_t Num,
+             intmax_t Den>
     const intmax_t ratio<Num, Den>::den;
 
 #endif

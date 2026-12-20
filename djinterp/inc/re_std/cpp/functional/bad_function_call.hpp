@@ -95,8 +95,7 @@ public:
     ~bad_function_call()
     {}
 
-    const char*
-    what() const
+    const char* what() const
     {
         return "bad_function_call";
     }

@@ -118,28 +118,50 @@ typedef long sp_count_t;
 
 #if RE_STD_HAS_SP_ATOMICS
 
-    inline sp_count_t sp_atomic_load(const sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_load(
+        const sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
-        return __atomic_load_n(_p, __ATOMIC_ACQUIRE);
+        return __atomic_load_n(_p,
+                               __ATOMIC_ACQUIRE);
     }
 
     // returns the PREVIOUS value (not the new one).
-    inline sp_count_t sp_atomic_inc(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_inc(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
-        return __atomic_fetch_add(_p, 1, __ATOMIC_ACQ_REL);
+        return __atomic_fetch_add(_p,
+                                  1,
+                                  __ATOMIC_ACQ_REL);
     }
 
     // returns the PREVIOUS value (not the new one).
-    inline sp_count_t sp_atomic_dec(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_dec(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
-        return __atomic_fetch_sub(_p, 1, __ATOMIC_ACQ_REL);
+        return __atomic_fetch_sub(_p,
+                                  1,
+                                  __ATOMIC_ACQ_REL);
     }
 
     // CAS-loop incrementer. Returns true if successfully incremented
     // (i.e. counter was nonzero), false if counter was 0.
-    inline bool sp_atomic_inc_if_nonzero(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    bool
+    sp_atomic_inc_if_nonzero(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
-        sp_count_t _expected = __atomic_load_n(_p, __ATOMIC_RELAXED);
+        sp_count_t _expected = __atomic_load_n(_p,
+                                               __ATOMIC_RELAXED);
         for (;;)
         {
             if (_expected == 0)
@@ -160,26 +182,44 @@ typedef long sp_count_t;
 
     // fallback: plain int ops. Single-thread only.
 
-    inline sp_count_t sp_atomic_load(const sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_load(
+        const sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
         return *_p;
     }
 
-    inline sp_count_t sp_atomic_inc(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_inc(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
         sp_count_t _old = *_p;
         ++*_p;
+
         return _old;
     }
 
-    inline sp_count_t sp_atomic_dec(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    sp_count_t
+    sp_atomic_dec(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
         sp_count_t _old = *_p;
         --*_p;
+
         return _old;
     }
 
-    inline bool sp_atomic_inc_if_nonzero(sp_count_t* _p) RE_STD_NOEXCEPT
+    inline
+    bool
+    sp_atomic_inc_if_nonzero(
+        sp_count_t* _p
+    ) RE_STD_NOEXCEPT
     {
         if (*_p == 0)
         {
@@ -187,6 +227,7 @@ typedef long sp_count_t;
         }
 
         ++*_p;
+
         return true;
     }
 
@@ -203,21 +244,27 @@ public:
     sp_count_t m_weak_count;
 
     sp_control_block_base() RE_STD_NOEXCEPT
-        : m_use_count(1)
-        , m_weak_count(1)
+        : m_use_count(1),
+          m_weak_count(1)
     {
     }
 
-    virtual ~sp_control_block_base() RE_STD_NOEXCEPT
+    virtual
+    ~sp_control_block_base() RE_STD_NOEXCEPT
     {
     }
 
     // polymorphic destruction strategies.
-    virtual void dispose() RE_STD_NOEXCEPT = 0;   // destroy managed object
-    virtual void destroy() RE_STD_NOEXCEPT = 0;   // destroy this cb
+    virtual
+    void dispose() RE_STD_NOEXCEPT = 0;   // destroy managed object
+    virtual
+    void destroy() RE_STD_NOEXCEPT = 0;   // destroy this cb
 
     #if RE_STD_HAS_RTTI
-        virtual void* get_deleter(const std::type_info&) RE_STD_NOEXCEPT
+        virtual
+        void* get_deleter(
+            const std::type_info&
+        ) RE_STD_NOEXCEPT
         {
             return 0;
         }
@@ -228,6 +275,8 @@ public:
     void add_ref() RE_STD_NOEXCEPT
     {
         sp_atomic_inc(&m_use_count);
+
+        return;
     }
 
     bool add_ref_if_nonzero() RE_STD_NOEXCEPT
@@ -243,11 +292,15 @@ public:
             dispose();
             weak_release();
         }
+
+        return;
     }
 
     void weak_add_ref() RE_STD_NOEXCEPT
     {
         sp_atomic_inc(&m_weak_count);
+
+        return;
     }
 
     void weak_release() RE_STD_NOEXCEPT
@@ -256,6 +309,8 @@ public:
         {
             destroy();
         }
+
+        return;
     }
 
     sp_count_t use_count() const RE_STD_NOEXCEPT
@@ -267,9 +322,10 @@ private:
     // copying a control block would duplicate its counts; it is not
     // copyable at any tier (decision 3.3: private, so C++98's undefined
     // declaration is as inaccessible as C++11's deleted one).
-    RE_STD_DELETED_FN(sp_control_block_base(const sp_control_block_base&))
-    RE_STD_DELETED_FN(sp_control_block_base& operator=(
-                     const sp_control_block_base&))
+    RE_STD_DELETED_FN(
+        sp_control_block_base(const sp_control_block_base&)
+    ) RE_STD_DELETED_FN(sp_control_block_base& operator=(
+                       const sp_control_block_base&))
 };
 
 // =============================================================================
@@ -278,31 +334,41 @@ private:
 
 // allocated separately from the managed object. The cb holds a pointer
 // to the object (so dispose can reach it) and the deleter.
-template<typename U, typename D>
+template<typename U,
+         typename D>
 class sp_cb_pointer : public sp_control_block_base
 {
     U* m_ptr;
     D  m_del;
 
 public:
-    sp_cb_pointer(U* _p, D _d)
-        : m_ptr(_p)
-        , m_del(re_std::move(_d))
+    sp_cb_pointer(
+        U* _p,
+        D  _d
+    )
+        : m_ptr(_p),
+          m_del(re_std::move(_d))
     {
     }
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_del(m_ptr);
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         delete this;
+
+        return;
     }
 
     #if RE_STD_HAS_RTTI
-        void* get_deleter(const std::type_info& _ti) RE_STD_NOEXCEPT RE_STD_OVERRIDE
+        void* get_deleter(
+            const std::type_info& _ti
+        ) RE_STD_NOEXCEPT RE_STD_OVERRIDE
         {
             if (_ti == typeid(D))
             {
@@ -338,14 +404,20 @@ class sp_cb_inplace : public sp_control_block_base
 
 public:
     template<typename... Args>
-    explicit sp_cb_inplace(Args&&... _args)
+    explicit
+    sp_cb_inplace(
+        Args&&... _args
+    )
     {
         ::new (static_cast<void*>(&m_storage[0]))
             U(re_std::forward<Args>(_args)...);
     }
 
     // for make_shared_for_overwrite: default-initialise (no parens).
-    explicit sp_cb_inplace(sp_for_overwrite_t)
+    explicit
+    sp_cb_inplace(
+        sp_for_overwrite_t
+    )
     {
         ::new (static_cast<void*>(&m_storage[0])) U;
     }
@@ -358,11 +430,15 @@ public:
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         obj_ptr()->~U();
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         delete this;
+
+        return;
     }
 };
 
@@ -372,7 +448,8 @@ public:
 
 // holds the object inline AND a copy of the allocator. The allocator
 // is used to deallocate the cb itself (after destructing this).
-template<typename U, typename Alloc>
+template<typename U,
+         typename Alloc>
 class sp_cb_alloc_inplace : public sp_control_block_base
 {
     alignas(U) char m_storage[sizeof(U)];
@@ -385,7 +462,10 @@ class sp_cb_alloc_inplace : public sp_control_block_base
 
 public:
     template<typename... Args>
-    sp_cb_alloc_inplace(const Alloc& _a, Args&&... _args)
+    sp_cb_alloc_inplace(
+        const Alloc& _a,
+        Args&&...    _args
+    )
         : m_alloc(_a)
     {
         ::new (static_cast<void*>(&m_storage[0]))
@@ -393,7 +473,10 @@ public:
     }
 
     // for allocate_shared_for_overwrite: default-initialise (no parens).
-    sp_cb_alloc_inplace(const Alloc& _a, sp_for_overwrite_t)
+    sp_cb_alloc_inplace(
+        const Alloc& _a,
+        sp_for_overwrite_t
+    )
         : m_alloc(_a)
     {
         ::new (static_cast<void*>(&m_storage[0])) U;
@@ -407,6 +490,8 @@ public:
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         obj_ptr()->~U();
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -420,7 +505,11 @@ public:
 
         alloc_cb_t _a(m_alloc);
         this->~sp_cb_alloc_inplace();
-        allocator_traits<alloc_cb_t>::deallocate(_a, this, 1);
+        allocator_traits<alloc_cb_t>::deallocate(_a,
+                                                 this,
+                                                 1);
+
+        return;
     }
 };
 
@@ -433,7 +522,9 @@ public:
 // stored deleter on the held pointer; destroy() rebinds and uses
 // Alloc to deallocate self. Used by the (p, d, alloc) shared_ptr
 // constructor.
-template<typename U, typename D, typename Alloc>
+template<typename U,
+         typename D,
+         typename Alloc>
 class sp_cb_pointer_alloc : public sp_control_block_base
 {
     U*     m_ptr;
@@ -441,16 +532,22 @@ class sp_cb_pointer_alloc : public sp_control_block_base
     Alloc  m_alloc;
 
 public:
-    sp_cb_pointer_alloc(U* _p, D _d, const Alloc& _a)
-        : m_ptr(_p)
-        , m_del(re_std::move(_d))
-        , m_alloc(_a)
+    sp_cb_pointer_alloc(
+        U*           _p,
+        D            _d,
+        const Alloc& _a
+    )
+        : m_ptr(_p),
+          m_del(re_std::move(_d)),
+          m_alloc(_a)
     {
     }
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_del(m_ptr);
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -463,11 +560,17 @@ public:
 
         alloc_cb_t _a(m_alloc);
         this->~sp_cb_pointer_alloc();
-        allocator_traits<alloc_cb_t>::deallocate(_a, this, 1);
+        allocator_traits<alloc_cb_t>::deallocate(_a,
+                                                 this,
+                                                 1);
+
+        return;
     }
 
     #if RE_STD_HAS_RTTI
-        void* get_deleter(const std::type_info& _ti) RE_STD_NOEXCEPT RE_STD_OVERRIDE
+        void* get_deleter(
+            const std::type_info& _ti
+        ) RE_STD_NOEXCEPT RE_STD_OVERRIDE
         {
             if (_ti == typeid(D))
             {
@@ -502,19 +605,27 @@ class sp_cb_inplace_array : public sp_control_block_base
 
 public:
     // round_up sizeof(self) to alignof(U).
-    static std::size_t offset_to_array() RE_STD_NOEXCEPT
+    static
+    std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
         const std::size_t _s = sizeof(sp_cb_inplace_array);
         const std::size_t _a = alignof(U);
+
         return (_s + _a - 1) / _a * _a;
     }
 
-    static std::size_t total_bytes(std::size_t _count) RE_STD_NOEXCEPT
+    static
+    std::size_t total_bytes(
+        std::size_t _count
+    ) RE_STD_NOEXCEPT
     {
         return offset_to_array() + sizeof(U) * _count;
     }
 
-    explicit sp_cb_inplace_array(std::size_t _count) RE_STD_NOEXCEPT
+    explicit
+    sp_cb_inplace_array(
+        std::size_t _count
+    ) RE_STD_NOEXCEPT
         : m_count(_count)
     {
     }
@@ -533,6 +644,8 @@ public:
         {
             _arr[_i - 1].~U();
         }
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -540,6 +653,8 @@ public:
         // destroy self, then free the entire allocation.
         this->~sp_cb_inplace_array();
         ::operator delete(static_cast<void*>(this));
+
+        return;
     }
 };
 
@@ -550,28 +665,37 @@ public:
 // like sp_cb_inplace_array, but the entire block is allocated via Alloc
 // rebound to unsigned char. m_alloc is held inline and used in destroy()
 // to deallocate self.
-template<typename U, typename Alloc>
+template<typename U,
+         typename Alloc>
 class sp_cb_alloc_inplace_array : public sp_control_block_base
 {
     std::size_t m_count;
     Alloc      m_alloc;
 
 public:
-    static std::size_t offset_to_array() RE_STD_NOEXCEPT
+    static
+    std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
         const std::size_t _s = sizeof(sp_cb_alloc_inplace_array);
         const std::size_t _a = alignof(U);
+
         return (_s + _a - 1) / _a * _a;
     }
 
-    static std::size_t total_bytes(std::size_t _count) RE_STD_NOEXCEPT
+    static
+    std::size_t total_bytes(
+        std::size_t _count
+    ) RE_STD_NOEXCEPT
     {
         return offset_to_array() + sizeof(U) * _count;
     }
 
-    sp_cb_alloc_inplace_array(const Alloc& _a, std::size_t _count) RE_STD_NOEXCEPT
-        : m_count(_count)
-        , m_alloc(_a)
+    sp_cb_alloc_inplace_array(
+        const Alloc& _a,
+        std::size_t  _count
+    ) RE_STD_NOEXCEPT
+        : m_count(_count),
+          m_alloc(_a)
     {
     }
 
@@ -588,6 +712,8 @@ public:
         {
             _arr[_i - 1].~U();
         }
+
+        return;
     }
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -601,7 +727,11 @@ public:
         byte_alloc_t _ba(m_alloc);
         unsigned char* _self_bytes = reinterpret_cast<unsigned char*>(this);
         this->~sp_cb_alloc_inplace_array();
-        allocator_traits<byte_alloc_t>::deallocate(_ba, _self_bytes, _bytes);
+        allocator_traits<byte_alloc_t>::deallocate(_ba,
+                                                   _self_bytes,
+                                                   _bytes);
+
+        return;
     }
 };
 

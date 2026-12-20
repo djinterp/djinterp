@@ -110,19 +110,23 @@ namespace re_std
         //   trait: yields To with From's cv-qualifiers applied. From
         //          is expected to be a non-reference type. Used inside
         //          the COMMON-REF LL computation.
-        template<typename From, typename To>
+        template<typename From,
+                 typename To>
         struct copy_cv
         { typedef To type; };
 
-        template<typename From, typename To>
+        template<typename From,
+                 typename To>
         struct copy_cv<const From, To>
         { typedef const To type; };
 
-        template<typename From, typename To>
+        template<typename From,
+                 typename To>
         struct copy_cv<volatile From, To>
         { typedef volatile To type; };
 
-        template<typename From, typename To>
+        template<typename From,
+                 typename To>
         struct copy_cv<const volatile From, To>
         { typedef const volatile To type; };
 
@@ -133,11 +137,14 @@ namespace re_std
         //          and qualification of X / Y. The function-reference
         //          dance (`X(&)()`) is the standard's prescribed way to
         //          obtain such an expression.
-        template<typename X, typename Y, typename = void>
+        template<typename X,
+                 typename Y,
+                 typename = void>
         struct cond_res
         {};
 
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct cond_res<
             X,
             Y,
@@ -169,19 +176,23 @@ namespace re_std
         //          a non-reference cv-unqualified U.
         template<typename T>
         struct xref
-        { template<typename U> using apply = U; };
+        { template<typename U>
+          using apply = U; };
 
         template<typename T>
         struct xref<const T>
-        { template<typename U> using apply = const U; };
+        { template<typename U>
+          using apply = const U; };
 
         template<typename T>
         struct xref<volatile T>
-        { template<typename U> using apply = volatile U; };
+        { template<typename U>
+          using apply = volatile U; };
 
         template<typename T>
         struct xref<const volatile T>
-        { template<typename U> using apply = const volatile U; };
+        { template<typename U>
+          using apply = const volatile U; };
 
         template<typename T>
         struct xref<T&>
@@ -201,11 +212,14 @@ namespace re_std
         //          when cond_res is well-formed (regardless of whether
         //          that type is a reference). The is_reference check
         //          is applied at the outer common_ref<X&, Y&> spec.
-        template<typename X, typename Y, typename = void>
+        template<typename X,
+                 typename Y,
+                 typename = void>
         struct common_ref_LL_inner
         {};
 
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct common_ref_LL_inner<
             X,
             Y,
@@ -223,14 +237,17 @@ namespace re_std
         //          four reference-pattern cases (LL / RR / LR / RL)
         //          provide `type` when their respective COMMON-REF
         //          rule is well-formed.
-        template<typename A, typename B, typename = void>
+        template<typename A,
+                 typename B,
+                 typename = void>
         struct common_ref
         {};
 
         // LL: both lvalue refs.
         //   COMMON-REF(X&, Y&) = cond_res<COPYCV(X,Y)&, COPYCV(Y,X)&>
         //   only if that result is itself a reference type.
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct common_ref<
             X&,
             Y&,
@@ -246,7 +263,8 @@ namespace re_std
         // RR: both rvalue refs.
         //   C = remove_reference<COMMON-REF(X&, Y&)>::type&&
         //   only if X&& and Y&& are both convertible to C.
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct common_ref<
             X&&,
             Y&&,
@@ -274,7 +292,8 @@ namespace re_std
         // LR: A is rvalue ref, B is lvalue ref.
         //   D = COMMON-REF(const X&, Y&) = LL_inner<const X, Y>::type
         //   only if D is a reference and X&& is convertible to D.
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct common_ref<
             X&&,
             Y&,
@@ -293,7 +312,8 @@ namespace re_std
 
         // RL: A is lvalue ref, B is rvalue ref. Symmetric to LR -
         //   COMMON-REF(A, B) = COMMON-REF(B, A).
-        template<typename X, typename Y>
+        template<typename X,
+                 typename Y>
         struct common_ref<
             X&,
             Y&&,
@@ -313,11 +333,14 @@ namespace re_std
 
         // common_reference_sub1
         //   trait: bullet 1 - COMMON-REF if well-formed.
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_sub1
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_sub1<
             T1, T2,
             re_std::void_t<typename common_ref<T1, T2>::type> >
@@ -327,11 +350,14 @@ namespace re_std
 
         // common_reference_sub2
         //   trait: bullet 2 - basic_common_reference query.
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_sub2
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_sub2<
             T1, T2,
             re_std::void_t<typename basic_common_reference<
@@ -349,11 +375,14 @@ namespace re_std
 
         // common_reference_sub3
         //   trait: bullet 3 - common_type fallback.
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_sub3
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_sub3<
             T1, T2,
             re_std::void_t<typename common_type<T1, T2>::type> >
@@ -363,11 +392,14 @@ namespace re_std
 
         // common_reference_sub4
         //   trait: bullet 4 - COND-RES.
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_sub4
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_sub4<
             T1, T2,
             re_std::void_t<typename cond_res<T1, T2>::type> >
@@ -376,12 +408,15 @@ namespace re_std
         };
 
         // common_reference_2_4: chain link 4 (sub3 fallback to sub4)
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_2_4
             : common_reference_sub4<T1, T2>
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_2_4<
             T1, T2,
             re_std::void_t<typename common_reference_sub3<T1, T2>::type> >
@@ -389,12 +424,15 @@ namespace re_std
         {};
 
         // common_reference_2_3: chain link 3 (sub2 fallback to 2_4)
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_2_3
             : common_reference_2_4<T1, T2>
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_2_3<
             T1, T2,
             re_std::void_t<typename common_reference_sub2<T1, T2>::type> >
@@ -402,12 +440,15 @@ namespace re_std
         {};
 
         // common_reference_2_2: chain link 2 (sub1 fallback to 2_3)
-        template<typename T1, typename T2, typename = void>
+        template<typename T1,
+                 typename T2,
+                 typename = void>
         struct common_reference_2_2
             : common_reference_2_3<T1, T2>
         {};
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         struct common_reference_2_2<
             T1, T2,
             re_std::void_t<typename common_reference_sub1<T1, T2>::type> >
@@ -417,11 +458,14 @@ namespace re_std
         // common_reference_n_impl
         //   trait: SFINAE-friendly recursive case for n >= 3 args.
         //          Mirrors common_type_n_impl in shape.
-        template<typename Void, typename CR, typename... Rest>
+        template<typename Void,
+                 typename CR,
+                 typename... Rest>
         struct common_reference_n_impl
         {};
 
-        template<typename CR, typename... Rest>
+        template<typename CR,
+                 typename... Rest>
         struct common_reference_n_impl<
             re_std::void_t<typename CR::type>,
             CR,
@@ -441,7 +485,8 @@ namespace re_std
 
     // common_reference<T1, T2>
     //   trait: binary case; runs the 4-bullet fallback chain.
-    template<typename T1, typename T2>
+    template<typename T1,
+             typename T2>
     struct common_reference<T1, T2>
         : internal::common_reference_2_2<T1, T2>
     {};

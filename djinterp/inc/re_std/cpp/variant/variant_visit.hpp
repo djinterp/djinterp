@@ -80,16 +80,19 @@ namespace internal
     // visit_bound
     //   struct: a visitor with its leading argument already chosen.  Holds
     // references only - it never outlives the dispatch that made it.
-    template<typename Visitor, typename First>
+    template<typename Visitor,
+             typename First>
     struct visit_bound
     {
         Visitor& m_visitor;
         First&   m_first;
 
         template<typename... Rest>
-        auto operator()(Rest&&... rest) const
-            -> decltype(re_std::invoke(m_visitor, m_first,
-                                       static_cast<Rest&&>(rest)...))
+        auto operator()(
+            Rest&&... rest
+        ) const
+-> decltype(re_std::invoke(m_visitor, m_first,
+         static_cast<Rest&&>(rest)...))
         {
             return re_std::invoke(m_visitor, m_first,
                                   static_cast<Rest&&>(rest)...);
@@ -98,20 +101,33 @@ namespace internal
 
     // visit_multi
     //   function: forward declaration - the recursion below needs it.
-    template<typename Result, typename Visitor, typename... Variants>
-    Result visit_multi(Visitor&& visitor, Variants&&... variants);
+    template<typename Result,
+             typename Visitor,
+             typename... Variants>
+    Result
+    visit_multi(
+        Visitor&&     visitor,
+        Variants&&... variants
+    );
 
     // visit_dispatch
     //   struct: linear index dispatch over one variant's alternatives.
     // Index counts up; the specialisation at variant_size is the
     // unreachable base.
-    template<size_t Index, size_t Size>
+    template<size_t Index,
+             size_t Size>
     struct visit_dispatch
     {
-        template<typename Result, typename Visitor,
-                 typename Variant, typename... Rest>
-        static Result apply(Visitor&& visitor, Variant&& variant,
-                             Rest&&... rest)
+        template<typename Result,
+                 typename Visitor,
+                 typename Variant,
+                 typename... Rest>
+        static
+        Result apply(
+            Visitor&& visitor,
+            Variant&& variant,
+            Rest&&... rest
+        )
         {
             if (variant.index() == Index)
             {
@@ -141,16 +157,25 @@ namespace internal
     template<size_t Size>
     struct visit_dispatch<Size, Size>
     {
-        template<typename Result, typename Visitor,
-                 typename Variant, typename... Rest>
-        static Result apply(Visitor&&, Variant&&, Rest&&...)
+        template<typename Result,
+                 typename Visitor,
+                 typename Variant,
+                 typename... Rest>
+        static
+        Result apply(
+            Visitor&&,
+            Variant&&,
+            Rest&&...
+        )
         {
             internal::throw_bad_variant_access();
+
             return visit_dispatch_unreachable<Result>();
         }
 
         template<typename Result>
-        static Result visit_dispatch_unreachable()
+        static
+        Result visit_dispatch_unreachable()
         {
             //   never executed; throw_bad_variant_access does not return.
             internal::throw_bad_variant_access();
@@ -159,19 +184,30 @@ namespace internal
 
     // visit_multi
     //   function: base case - no variants left, so invoke.
-    template<typename Result, typename Visitor>
-    Result visit_multi(Visitor&& visitor)
+    template<typename Result,
+             typename Visitor>
+    Result
+    visit_multi(
+        Visitor&& visitor
+    )
     {
         return static_cast<Result>(re_std::invoke(visitor));
     }
 
     //   recursive case: dispatch on the first variant, recurse on the rest.
-    template<typename Result, typename Visitor,
-             typename Variant, typename... Rest>
-    Result visit_multi(Visitor&& visitor, Variant&& variant,
-                        Rest&&... rest)
+    template<typename Result,
+             typename Visitor,
+             typename Variant,
+             typename... Rest>
+    Result
+    visit_multi(
+        Visitor&& visitor,
+        Variant&& variant,
+        Rest&&... rest
+    )
     {
         typedef typename remove_reference<Variant>::type _Bare;
+
         return visit_dispatch<0, variant_size<_Bare>::value>::
             template apply<Result>(static_cast<Visitor&&>(visitor),
                                     static_cast<Variant&&>(variant),
@@ -181,10 +217,20 @@ namespace internal
     // any_valueless
     //   function: fold over the pack; checked before dispatch, see the
     // header note on why the order matters.
-    inline bool any_valueless() { return false; }
+    inline
+    bool
+    any_valueless()
+    {
+        return false;
+    }
 
-    template<typename Variant, typename... Rest>
-    bool any_valueless(const Variant& variant, const Rest&... rest)
+    template<typename Variant,
+             typename... Rest>
+    bool
+    any_valueless(
+        const Variant& variant,
+        const Rest&... rest
+    )
     {
         return variant.valueless_by_exception() || any_valueless(rest...);
     }
@@ -194,13 +240,17 @@ namespace internal
 // visit
 //   function: multi-variant visit, deducing the return type from the
 // first alternative of each variant.
-template<typename Visitor, typename... Variants>
-auto visit(Visitor&& visitor, Variants&&... variants)
-    -> decltype(re_std::invoke(
-           visitor,
-           re_std::get<0>(
-               static_cast<typename remove_reference<Variants>::type&>(
-                   variants))...))
+template<typename Visitor,
+         typename... Variants>
+auto
+visit(
+    Visitor&&     visitor,
+    Variants&&... variants
+) -> decltype(re_std::invoke(
+         visitor,
+         re_std::get<0>(
+             static_cast<typename remove_reference<Variants>::type&>(
+                 variants))...))
 {
     typedef decltype(re_std::invoke(
         visitor,
@@ -219,8 +269,14 @@ auto visit(Visitor&& visitor, Variants&&... variants)
 // visit<R>
 //   function: as above with the result type fixed, so that alternatives whose
 // natural results differ but share a common target type still compose.
-template<typename Result, typename Visitor, typename... Variants>
-Result visit(Visitor&& visitor, Variants&&... variants)
+template<typename Result,
+         typename Visitor,
+         typename... Variants>
+Result
+visit(
+    Visitor&&     visitor,
+    Variants&&... variants
+)
 {
     if (internal::any_valueless(variants...))
     {

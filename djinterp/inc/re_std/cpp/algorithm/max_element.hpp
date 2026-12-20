@@ -67,7 +67,8 @@ namespace re_std
 //   function: iterator to the first largest element, or _last when the
 // range is empty.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 max_element(
     ForwardIt _first,
     ForwardIt _last
@@ -90,6 +91,7 @@ max_element(
             _largest = _first;
         }
     }
+
     return _largest;
 }
 
@@ -102,7 +104,8 @@ max_element(
 //   function: as above but ordering is decided by _comp.
 template<typename ForwardIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 max_element(
     ForwardIt _first,
     ForwardIt _last,
@@ -124,6 +127,7 @@ max_element(
             _largest = _first;
         }
     }
+
     return _largest;
 }
 

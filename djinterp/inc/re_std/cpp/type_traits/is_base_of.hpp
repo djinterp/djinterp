@@ -123,12 +123,22 @@ namespace internal
         struct host_
         {
             operator const Base*() const;
+
             operator const Derived*();
         };
 
         template<typename T>
-        static yes_type_& probe_(const Derived*, T);
-        static no_type_&  probe_(const Base*, int);
+        static
+        yes_type_& probe_(
+            const Derived*,
+            T
+        );
+
+        static
+        no_type_& probe_(
+            const Base*,
+            int
+        );
 
         static const bool value =
             ( sizeof(probe_(host_(), 0)) == sizeof(yes_type_) );

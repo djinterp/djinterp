@@ -72,7 +72,8 @@ namespace re_std
 // the new position of the element formerly at _first
 // (= _first + (_last - _middle)).
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 rotate(
     ForwardIt _first,
     ForwardIt _middle,
@@ -118,7 +119,8 @@ rotate(
                 _next_read = _read;
             }
 
-            iter_swap(_write, _read);
+            iter_swap(_write,
+                      _read);
             ++_write;
             ++_read;
         }

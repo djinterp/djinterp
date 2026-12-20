@@ -110,44 +110,70 @@ struct func_ops
 // func_manager
 //   struct: binds a target type to a func_ops table.  Primary template is the
 // SBO case; the specialisation below is the heap case.
-template<typename Target, bool Small = func_fits<Target>::value>
+template<typename Target,
+         bool Small = func_fits<Target>::value>
 struct func_manager
 {
-    static Target& get(func_buffer& b)
+    static
+    Target& get(
+        func_buffer& b
+    )
     {
         return *static_cast<Target*>(static_cast<void*>(b.m_data));
     }
 
-    static const Target& get(const func_buffer& b)
+    static
+    const Target& get(
+        const func_buffer& b
+    )
     {
         return *static_cast<const Target*>(static_cast<const void*>(b.m_data));
     }
 
     template<typename... Args>
-    static void construct(func_buffer& b, Args&&... args)
+    static
+    void construct(
+        func_buffer& b,
+        Args&&...    args
+    )
     {
         ::new (static_cast<void*>(b.m_data))
             Target(static_cast<Args&&>(args)...);
+
         return;
     }
 
-    static void destroy(func_buffer& b)
+    static
+    void destroy(
+        func_buffer& b
+    )
     {
         get(b).~Target();
+
         return;
     }
 
-    static void move(func_buffer& to, func_buffer& from)
+    static
+    void move(
+        func_buffer& to,
+        func_buffer& from
+    )
     {
         ::new (static_cast<void*>(to.m_data))
             Target(static_cast<Target&&>(get(from)));
         get(from).~Target();
+
         return;
     }
 
-    static void copy(func_buffer& to, const func_buffer& from)
+    static
+    void copy(
+        func_buffer&       to,
+        const func_buffer& from
+    )
     {
         ::new (static_cast<void*>(to.m_data)) Target(get(from));
+
         return;
     }
 };
@@ -158,36 +184,65 @@ struct func_manager
 template<typename Target>
 struct func_manager<Target, false>
 {
-    static Target& get(func_buffer& b)
-    { return *static_cast<Target*>(b.m_ptr); }
+    static
+    Target& get(
+        func_buffer& b
+    )
+    {
+        return *static_cast<Target*>(b.m_ptr);
+    }
 
-    static const Target& get(const func_buffer& b)
-    { return *static_cast<const Target*>(b.m_ptr); }
+    static
+    const Target& get(
+        const func_buffer& b
+    )
+    {
+        return *static_cast<const Target*>(b.m_ptr);
+    }
 
     template<typename... Args>
-    static void construct(func_buffer& b, Args&&... args)
+    static
+    void construct(
+        func_buffer& b,
+        Args&&...    args
+    )
     {
         b.m_ptr = new Target(static_cast<Args&&>(args)...);
+
         return;
     }
 
-    static void destroy(func_buffer& b)
+    static
+    void destroy(
+        func_buffer& b
+    )
     {
         delete static_cast<Target*>(b.m_ptr);
         b.m_ptr = 0;
+
         return;
     }
 
-    static void move(func_buffer& to, func_buffer& from)
+    static
+    void move(
+        func_buffer& to,
+        func_buffer& from
+    )
     {
         to.m_ptr   = from.m_ptr;
         from.m_ptr = 0;
+
         return;
     }
 
-    static void copy(func_buffer& to, const func_buffer& from)
+    static
+    void copy(
+        func_buffer&       to,
+        const func_buffer& from
+    )
     {
         to.m_ptr = new Target(*static_cast<const Target*>(from.m_ptr));
+
         return;
     }
 };
@@ -210,7 +265,8 @@ struct func_manager<Target, false>
 //
 //   Specialising on the flag means the copy branch is never instantiated at
 // all for the move-only case.  Found by compiling, not by reading.
-template<typename Target, bool Copyable>
+template<typename Target,
+         bool Copyable>
 struct func_ops_holder;
 
 template<typename Target>

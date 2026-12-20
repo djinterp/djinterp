@@ -68,13 +68,16 @@ namespace re_std
 // make_unique<T>(_args...)
 //   function: build a unique_ptr<T> by forwarding _args to T's ctor.
 // T must NOT be an array type — array forms have their own overload.
-template<typename T, typename... Args>
+template<typename T,
+         typename... Args>
 typename enable_if
 <
     !is_array<T>::value,
     unique_ptr<T>
 >::type
-make_unique(Args&&... _args)
+make_unique(
+    Args&&... _args
+)
 {
     return unique_ptr<T>(new T(re_std::forward<Args>(_args)...));
 }
@@ -94,9 +97,12 @@ typename enable_if
     is_unbounded_array<T>::value,
     unique_ptr<T>
 >::type
-make_unique(std::size_t _n)
+make_unique(
+    std::size_t _n
+)
 {
     typedef typename remove_extent<T>::type _U;
+
     return unique_ptr<T>(new _U[_n]());
 }
 
@@ -134,9 +140,12 @@ make_unique(std::size_t _n)
         is_unbounded_array<T>::value,
         unique_ptr<T>
     >::type
-    make_unique_for_overwrite(std::size_t _n)
+    make_unique_for_overwrite(
+        std::size_t _n
+    )
     {
         typedef typename remove_extent<T>::type _U;
+
         return unique_ptr<T>(new _U[_n]);
     }
 

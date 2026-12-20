@@ -71,7 +71,8 @@ namespace re_std
 // first index whose parent (at (i - 1) / 2) compares less than it.
 // Returns _last if every parent-child pair upholds the heap property.
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 RandomIt
+RE_STD_CONSTEXPR_CPP14
+RandomIt
 is_heap_until(
     RandomIt _first,
     RandomIt _last
@@ -88,6 +89,7 @@ is_heap_until(
             return _first + _i;
         }
     }
+
     return _last;
 }
 
@@ -100,7 +102,8 @@ is_heap_until(
 //   function: as above but parent-child comparison is via _comp.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 RandomIt
+RE_STD_CONSTEXPR_CPP14
+RandomIt
 is_heap_until(
     RandomIt _first,
     RandomIt _last,
@@ -118,6 +121,7 @@ is_heap_until(
             return _first + _i;
         }
     }
+
     return _last;
 }
 

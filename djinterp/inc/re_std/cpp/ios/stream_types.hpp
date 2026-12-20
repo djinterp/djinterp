@@ -98,16 +98,54 @@ class fpos
     StateT   m_state;
 
 public:
-    fpos() : m_offset(0), m_state() {}
-    fpos(streamoff off) : m_offset(off), m_state() {}
+    fpos()
+        : m_offset(0),
+          m_state()
+    {}
 
-    operator streamoff() const { return m_offset; }
+    fpos(
+        streamoff off
+    )
+        : m_offset(off),
+          m_state()
+    {}
 
-    StateT state() const        { return m_state; }
-    void    state(StateT value) { m_state = value; return; }
+    operator streamoff() const
+    {
+        return m_offset;
+    }
 
-    fpos& operator+=(streamoff off) { m_offset += off; return *this; }
-    fpos& operator-=(streamoff off) { m_offset -= off; return *this; }
+    StateT state() const
+    {
+        return m_state;
+    }
+
+    void state(
+        StateT value
+    )
+    {
+        m_state = value;
+
+        return;
+    }
+
+    fpos& operator+=(
+        streamoff off
+    )
+    {
+        m_offset += off;
+
+        return *this;
+    }
+
+    fpos& operator-=(
+        streamoff off
+    )
+    {
+        m_offset -= off;
+
+        return *this;
+    }
 
     //   THE OFFSET PARAMETER IS A TEMPLATE, and it has to be.  fpos converts
     // implicitly to streamoff, so a non-template `operator+(streamoff)` loses
@@ -119,28 +157,56 @@ public:
     // outright.  Constrained to integral types so it cannot swallow anything
     // else.
     template<typename Int>
-    typename enable_if<is_integral<Int>::value, fpos>::type
-    operator+(Int off) const
-    { fpos tmp(*this); tmp += static_cast<streamoff>(off); return tmp; }
+    typename enable_if<is_integral<Int>::value, fpos>::type operator+(
+        Int off
+    ) const
+    {
+        fpos tmp(*this);
+        tmp += static_cast<streamoff>(off);
+
+        return tmp;
+    }
 
     template<typename Int>
-    typename enable_if<is_integral<Int>::value, fpos>::type
-    operator-(Int off) const
-    { fpos tmp(*this); tmp -= static_cast<streamoff>(off); return tmp; }
+    typename enable_if<is_integral<Int>::value, fpos>::type operator-(
+        Int off
+    ) const
+    {
+        fpos tmp(*this);
+        tmp -= static_cast<streamoff>(off);
+
+        return tmp;
+    }
 
     //   position minus position is a DISTANCE, not a position.  There is
     // deliberately no operator+ between two fpos values.
-    streamoff operator-(const fpos& other) const
-    { return m_offset - other.m_offset; }
+    streamoff operator-(
+        const fpos& other
+    ) const
+    {
+        return m_offset - other.m_offset;
+    }
 };
 
 template<typename StateT>
-bool operator==(const fpos<StateT>& a, const fpos<StateT>& b)
-{ return static_cast<streamoff>(a) == static_cast<streamoff>(b); }
+bool
+operator==(
+    const fpos<StateT>& a,
+    const fpos<StateT>& b
+)
+{
+    return static_cast<streamoff>(a) == static_cast<streamoff>(b);
+}
 
 template<typename StateT>
-bool operator!=(const fpos<StateT>& a, const fpos<StateT>& b)
-{ return !(a == b); }
+bool
+operator!=(
+    const fpos<StateT>& a,
+    const fpos<StateT>& b
+)
+{
+    return !(a == b);
+}
 
 typedef fpos<std::mbstate_t> streampos;
 typedef fpos<std::mbstate_t> wstreampos;

@@ -132,7 +132,8 @@ namespace internal
     // pick_weaker
     //   trait: returns the weaker of two categories, or void if
     // either argument is void (sticky-void propagation).
-    template<typename T, typename U>
+    template<typename T,
+             typename U>
     struct pick_weaker
     {
         typedef typename conditional<

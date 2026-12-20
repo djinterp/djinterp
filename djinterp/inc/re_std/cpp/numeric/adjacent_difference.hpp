@@ -50,15 +50,20 @@ namespace re_std
 {
 
 // default-op overload (operator-).
-template<typename InputIt, typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt adjacent_difference
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first
+template<typename InputIt,
+         typename OutputIt>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+adjacent_difference(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
 
     typedef typename iterator_traits<InputIt>::value_type _T;
 
@@ -77,20 +82,27 @@ RE_STD_CONSTEXPR_CPP14 OutputIt adjacent_difference
             _prev = _cur;
         #endif
     }
+
     return _d_first;
 }
 
 // custom-op overload.
-template<typename InputIt, typename OutputIt, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt adjacent_difference
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    BinOp     _op
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+adjacent_difference(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _op
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
 
     typedef typename iterator_traits<InputIt>::value_type _T;
 
@@ -101,13 +113,16 @@ RE_STD_CONSTEXPR_CPP14 OutputIt adjacent_difference
     {
         _T _cur = *_first;
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            *_d_first = _op(_cur, re_std::move(_prev));
+            *_d_first = _op(_cur,
+                            re_std::move(_prev));
             _prev = re_std::move(_cur);
         #else
-            *_d_first = _op(_cur, _prev);
+            *_d_first = _op(_cur,
+                            _prev);
             _prev = _cur;
         #endif
     }
+
     return _d_first;
 }
 

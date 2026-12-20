@@ -53,8 +53,8 @@ struct equal_to
     typedef bool  result_type;
 #endif
 
-    RE_STD_CONSTEXPR bool
-    operator()(
+    RE_STD_CONSTEXPR
+    bool operator()(
         const Type& _x,
         const Type& _y
     ) const
@@ -76,8 +76,8 @@ struct equal_to<void>
 
     template<typename T,
              typename U>
-    RE_STD_CONSTEXPR auto
-    operator()(
+    RE_STD_CONSTEXPR
+    auto operator()(
         T&& _x,
         U&& _y
     ) const -> decltype(re_std::forward<T>(_x) == re_std::forward<U>(_y))

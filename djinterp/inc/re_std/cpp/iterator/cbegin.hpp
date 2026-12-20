@@ -46,7 +46,11 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto cbegin(const C& _c) -> decltype(re_std::begin(_c))
+RE_STD_CONSTEXPR
+auto
+cbegin(
+    const C& _c
+) -> decltype(re_std::begin(_c))
 {
     return re_std::begin(_c);
 }

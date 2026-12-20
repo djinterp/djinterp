@@ -99,20 +99,20 @@ namespace internal
     template<>
     struct pair_get_helper<0>
     {
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         static RE_STD_CONSTEXPR
-        T1&
-        lref(
+        T1& lref(
             pair<T1, T2>& _p
         ) RE_STD_NOEXCEPT
         {
             return _p.first;
         }
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         static RE_STD_CONSTEXPR
-        const T1&
-        clref(
+        const T1& clref(
             const pair<T1, T2>& _p
         ) RE_STD_NOEXCEPT
         {
@@ -123,20 +123,20 @@ namespace internal
     template<>
     struct pair_get_helper<1>
     {
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         static RE_STD_CONSTEXPR
-        T2&
-        lref(
+        T2& lref(
             pair<T1, T2>& _p
         ) RE_STD_NOEXCEPT
         {
             return _p.second;
         }
 
-        template<typename T1, typename T2>
+        template<typename T1,
+                 typename T2>
         static RE_STD_CONSTEXPR
-        const T2&
-        clref(
+        const T2& clref(
             const pair<T1, T2>& _p
         ) RE_STD_NOEXCEPT
         {
@@ -151,17 +151,19 @@ namespace internal
     // a hard #include dependency on tuple_element here (get can be
     // used independently of tuple_element).
     template<std::size_t I,
-             typename    T1,
-             typename    T2>
+             typename T1,
+             typename T2>
     struct pair_element_for_index;
 
-    template<typename T1, typename T2>
+    template<typename T1,
+             typename T2>
     struct pair_element_for_index<0, T1, T2>
     {
         typedef T1 type;
     };
 
-    template<typename T1, typename T2>
+    template<typename T1,
+             typename T2>
     struct pair_element_for_index<1, T1, T2>
     {
         typedef T2 type;
@@ -172,8 +174,8 @@ namespace internal
 // get<I>(pair&)
 //   function: yields lvalue reference to the I-th element.
 template<std::size_t I,
-         typename    T1,
-         typename    T2>
+         typename T1,
+         typename T2>
 RE_STD_CONSTEXPR
 typename internal::pair_element_for_index<I, T1, T2>::type&
 get(
@@ -185,8 +187,8 @@ get(
 
 // get<I>(const pair&)
 template<std::size_t I,
-         typename    T1,
-         typename    T2>
+         typename T1,
+         typename T2>
 RE_STD_CONSTEXPR
 const typename internal::pair_element_for_index<I, T1, T2>::type&
 get(
@@ -198,8 +200,8 @@ get(
 
 // get<I>(pair&&)
 template<std::size_t I,
-         typename    T1,
-         typename    T2>
+         typename T1,
+         typename T2>
 RE_STD_CONSTEXPR
 typename internal::pair_element_for_index<I, T1, T2>::type&&
 get(
@@ -207,13 +209,14 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename internal::pair_element_for_index<I, T1, T2>::type _E;
+
     return static_cast<_E&&>(internal::pair_get_helper<I>::lref(_p));
 }
 
 // get<I>(const pair&&)
 template<std::size_t I,
-         typename    T1,
-         typename    T2>
+         typename T1,
+         typename T2>
 RE_STD_CONSTEXPR
 const typename internal::pair_element_for_index<I, T1, T2>::type&&
 get(
@@ -221,6 +224,7 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename internal::pair_element_for_index<I, T1, T2>::type _E;
+
     return static_cast<const _E&&>(internal::pair_get_helper<I>::clref(_p));
 }
 

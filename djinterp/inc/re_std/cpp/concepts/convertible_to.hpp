@@ -57,7 +57,8 @@ namespace re_std
 
 // convertible_to
 //   concept: From is both implicitly and explicitly convertible to To.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept convertible_to
     =  is_convertible<From, To>::value
     && requires { static_cast<To>(declval<From>()); };

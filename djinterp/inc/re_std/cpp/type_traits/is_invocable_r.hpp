@@ -76,7 +76,7 @@ namespace re_std
         //          When false, short-circuits to false_type without
         //          instantiating invoke_result (which would be
         //          ill-formed for non-invocable F).
-        template<bool     Invocable,
+        template<bool Invocable,
                  typename R,
                  typename F,
                  typename... Args>

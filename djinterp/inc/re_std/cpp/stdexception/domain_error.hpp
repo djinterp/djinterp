@@ -58,11 +58,15 @@ namespace re_std
     class domain_error : public logic_error
     {
     public:
-        explicit domain_error(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        domain_error(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : logic_error(_what)
         {}
 
-        virtual ~domain_error() RE_STD_NOEXCEPT
+        virtual
+        ~domain_error() RE_STD_NOEXCEPT
         {}
     };
 

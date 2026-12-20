@@ -83,9 +83,10 @@ namespace re_std
 // operator==
 //   function: true if every pair of corresponding elements compares
 // equal. Zero-size arrays always compare equal.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator==(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs
@@ -106,9 +107,10 @@ operator==(
 //   function: defined as !(_lhs == _rhs). On C++20 the standard
 // synthesises this from op<=>; re_std keeps it explicit so user
 // code compiled at C++11–C++17 can still rely on it.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator!=(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs
@@ -126,9 +128,10 @@ operator!=(
 //   function: lexicographic less-than. Element-wise comparison
 // using operator<; returns the result of the first mismatched pair.
 // note: zero-size arrays compare equal, so op< returns false.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator<(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs
@@ -136,8 +139,15 @@ operator<(
 {
     for (std::size_t _i = 0; _i < Size; ++_i)
     {
-        if (_lhs[_i] < _rhs[_i])  return true;
-        if (_rhs[_i] < _lhs[_i])  return false;
+        if (_lhs[_i] < _rhs[_i])
+        {
+            return true;
+        }
+
+        if (_rhs[_i] < _lhs[_i])
+        {
+            return false;
+        }
     }
 
     return false;
@@ -145,9 +155,10 @@ operator<(
 
 // operator<=
 //   function: defined as !(_rhs < _lhs).
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator<=(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs
@@ -158,9 +169,10 @@ operator<=(
 
 // operator>
 //   function: defined as _rhs < _lhs.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator>(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs
@@ -171,9 +183,10 @@ operator>(
 
 // operator>=
 //   function: defined as !(_lhs < _rhs).
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 operator>=(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs

@@ -74,7 +74,8 @@ namespace re_std
 //   function: least power of two >= _v; 1 for _v of 0 or 1. Undefined
 // when the result is not representable in T - see the header note.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T>::type
 bit_ceil(
     T _v
 ) RE_STD_NOEXCEPT

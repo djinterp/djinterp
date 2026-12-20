@@ -93,14 +93,14 @@ namespace internal
     // re_std::invoke, which selects the right INVOKE form for the
     // callable (ordinary call, pointer-to-member-function, or
     // pointer-to-member-data).
-    template<typename       F,
-             typename       Tup,
+    template<typename F,
+             typename Tup,
              std::size_t... Is>
     RE_STD_CONSTEXPR
     auto
     apply_impl(
-        F&&    _f,
-        Tup&&  _t,
+        F&&   _f,
+        Tup&& _t,
         re_std::index_sequence<Is...>
     ) -> decltype(re_std::invoke(re_std::forward<F>(_f),
                                  get<Is>(static_cast<Tup&&>(_t))...))
@@ -118,15 +118,14 @@ template<typename F,
 RE_STD_CONSTEXPR
 auto
 apply(
-    F&&    _f,
-    Tup&&  _t
-)
-    -> decltype(internal::apply_impl(
-        static_cast<F&&>(_f),
-        static_cast<Tup&&>(_t),
-        re_std::make_index_sequence<
-            tuple_size<typename remove_reference<Tup>::type>::value
-        >()))
+    F&&   _f,
+    Tup&& _t
+) -> decltype(internal::apply_impl(
+      static_cast<F&&>(_f),
+      static_cast<Tup&&>(_t),
+      re_std::make_index_sequence<
+          tuple_size<typename remove_reference<Tup>::type>::value
+      >()))
 {
     return internal::apply_impl(
         static_cast<F&&>(_f),

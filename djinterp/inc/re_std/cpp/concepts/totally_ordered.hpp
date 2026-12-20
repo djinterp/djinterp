@@ -62,7 +62,8 @@ namespace internal
 
     // partially_ordered_with
     //   concept: the four relational operators are valid in both orders.
-    template<typename TypeA, typename TypeB>
+    template<typename TypeA,
+             typename TypeB>
     concept partially_ordered_with
         = requires(const typename remove_reference<TypeA>::type& a,
                    const typename remove_reference<TypeB>::type& b)

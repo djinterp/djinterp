@@ -84,7 +84,11 @@ namespace re_std
     //   function: returns the actual address of _v, ignoring any
     //             operator& overload on Type. constexpr.
     template<typename Type>
-    RE_STD_CONSTEXPR Type* addressof(Type& _v) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    Type*
+    addressof(
+        Type& _v
+    ) RE_STD_NOEXCEPT
     {
         return __builtin_addressof(_v);
     }
@@ -96,7 +100,10 @@ namespace re_std
     //             user operator&, then back to Type*. Not constexpr
     //             (the reinterpret_cast forbids it).
     template<typename Type>
-    Type* addressof(Type& _v) RE_STD_NOEXCEPT
+    Type*
+    addressof(
+        Type& _v
+    ) RE_STD_NOEXCEPT
     {
         return reinterpret_cast<Type*>
         (
@@ -118,7 +125,10 @@ namespace re_std
     // addressof(const Type&&)
     //   function: deleted. Catches addressof(temporary) at compile time.
     template<typename Type>
-    const Type* addressof(const Type&&) = delete;
+    const Type*
+    addressof(
+        const Type&&
+    ) = delete;
 
 #endif
 

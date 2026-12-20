@@ -94,7 +94,8 @@ namespace re_std
 
         // Clang form: __make_integer_seq<integer_sequence, T, N> directly
         // produces an integer_sequence<T, 0, ..., N-1>.
-        template<typename Type, Type Count>
+        template<typename Type,
+                 Type Count>
         using make_integer_sequence
             = __make_integer_seq<integer_sequence, Type, Count>;
 
@@ -102,7 +103,8 @@ namespace re_std
 
         // GCC form: __integer_pack(N) is a pack-expansion macro that
         // expands to 0, 1, ..., N-1 inside a parameter list.
-        template<typename Type, Type Count>
+        template<typename Type,
+                 Type Count>
         using make_integer_sequence
             = integer_sequence<Type, __integer_pack(Count)...>;
 
@@ -126,14 +128,14 @@ namespace re_std
         // sequence has each of its values bumped by Offset before
         // joining, so make_int_seq_concat_<seq<0,1>, seq<0,1,2>, 2>
         // yields seq<0,1,2,3,4>.
-        template<typename    Lhs,
-                 typename    Rhs,
+        template<typename Lhs,
+                 typename Rhs,
                  std::size_t Offset>
         struct make_int_seq_concat_;
 
         template<std::size_t... LhsVals,
                  std::size_t... RhsVals,
-                 std::size_t    Offset>
+                 std::size_t Offset>
         struct make_int_seq_concat_<
             integer_sequence<std::size_t, LhsVals...>,
             integer_sequence<std::size_t, RhsVals...>,
@@ -174,7 +176,7 @@ namespace re_std
                  typename Seq>
         struct make_int_seq_cast_;
 
-        template<typename       Type,
+        template<typename Type,
                  std::size_t... Vals>
         struct make_int_seq_cast_<Type,
                                   integer_sequence<std::size_t, Vals...> >
@@ -184,7 +186,8 @@ namespace re_std
 
     }  // internal
 
-    template<typename Type, Type Count>
+    template<typename Type,
+             Type Count>
     using make_integer_sequence
         = typename internal::make_int_seq_cast_<
               Type,

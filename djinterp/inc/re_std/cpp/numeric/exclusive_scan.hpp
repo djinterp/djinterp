@@ -50,13 +50,16 @@ namespace re_std
 {
 
 // default-op (operator+).
-template<typename InputIt, typename OutputIt, typename T>
-RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    T         _init
+template<typename InputIt,
+         typename OutputIt,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+exclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    T        _init
 )
 {
     while (_first != _last)
@@ -67,28 +70,35 @@ RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
         ++_first;
         ++_d_first;
     }
+
     return _d_first;
 }
 
 // custom-op overload.
-template<typename InputIt, typename OutputIt, typename T, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    T         _init,
-    BinOp     _op
+template<typename InputIt,
+         typename OutputIt,
+         typename T,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+exclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    T        _init,
+    BinOp    _op
 )
 {
     while (_first != _last)
     {
-        T _next = _op(_init, *_first);
+        T _next = _op(_init,
+                      *_first);
         *_d_first = re_std::move(_init);
         _init = re_std::move(_next);
         ++_first;
         ++_d_first;
     }
+
     return _d_first;
 }
 

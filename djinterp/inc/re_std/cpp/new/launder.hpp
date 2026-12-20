@@ -121,7 +121,8 @@ using std::launder;
 //   Otherwise: identity function (best-effort, documented in the
 // module-level subtitle above).
 template<typename Type>
-RE_STD_CONSTEXPR_CPP17 Type*
+RE_STD_CONSTEXPR_CPP17
+Type*
 launder(
     Type* _p
 ) RE_STD_NOEXCEPT

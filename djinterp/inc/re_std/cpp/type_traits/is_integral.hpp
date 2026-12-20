@@ -70,31 +70,47 @@ namespace internal
 
     // ---- C++98+ standard integral types ------------------------------------
 
-    template<> struct is_integral_base<bool>               : true_type {};
-    template<> struct is_integral_base<char>               : true_type {};
-    template<> struct is_integral_base<signed char>        : true_type {};
-    template<> struct is_integral_base<unsigned char>      : true_type {};
-    template<> struct is_integral_base<wchar_t>            : true_type {};
-    template<> struct is_integral_base<short>              : true_type {};
-    template<> struct is_integral_base<unsigned short>     : true_type {};
-    template<> struct is_integral_base<int>                : true_type {};
-    template<> struct is_integral_base<unsigned int>       : true_type {};
-    template<> struct is_integral_base<long>               : true_type {};
-    template<> struct is_integral_base<unsigned long>      : true_type {};
+    template<>
+    struct is_integral_base<bool>               : true_type {};
+    template<>
+    struct is_integral_base<char>               : true_type {};
+    template<>
+    struct is_integral_base<signed char>        : true_type {};
+    template<>
+    struct is_integral_base<unsigned char>      : true_type {};
+    template<>
+    struct is_integral_base<wchar_t>            : true_type {};
+    template<>
+    struct is_integral_base<short>              : true_type {};
+    template<>
+    struct is_integral_base<unsigned short>     : true_type {};
+    template<>
+    struct is_integral_base<int>                : true_type {};
+    template<>
+    struct is_integral_base<unsigned int>       : true_type {};
+    template<>
+    struct is_integral_base<long>               : true_type {};
+    template<>
+    struct is_integral_base<unsigned long>      : true_type {};
 
     // ---- C++11+ additions --------------------------------------------------
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    template<> struct is_integral_base<long long>          : true_type {};
-    template<> struct is_integral_base<unsigned long long> : true_type {};
-    template<> struct is_integral_base<char16_t>           : true_type {};
-    template<> struct is_integral_base<char32_t>           : true_type {};
+    template<>
+    struct is_integral_base<long long>          : true_type {};
+    template<>
+    struct is_integral_base<unsigned long long> : true_type {};
+    template<>
+    struct is_integral_base<char16_t>           : true_type {};
+    template<>
+    struct is_integral_base<char32_t>           : true_type {};
 #endif
 
     // ---- C++20+ additions --------------------------------------------------
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    template<> struct is_integral_base<char8_t>            : true_type {};
+    template<>
+    struct is_integral_base<char8_t>            : true_type {};
 #endif
 
 }  // internal

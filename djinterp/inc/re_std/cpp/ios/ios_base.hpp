@@ -136,54 +136,82 @@ public:
     static const seekdir end = 2;
 
     // ---- format state ------------------------------------------------
-    fmtflags flags() const { return m_flags; }
+    fmtflags flags() const
+    {
+        return m_flags;
+    }
 
-    fmtflags flags(fmtflags value)
+    fmtflags flags(
+        fmtflags value
+    )
     {
         const fmtflags old = m_flags;
         m_flags = value;
+
         return old;
     }
 
     //   OR-only. Use the two-argument form to switch within a group.
-    fmtflags setf(fmtflags value)
+    fmtflags setf(
+        fmtflags value
+    )
     {
         const fmtflags old = m_flags;
         m_flags |= value;
+
         return old;
     }
 
     //   clears `mask` first, THEN sets the bits of `value` within it. This is
     // the form that makes dec/oct/hex mutually exclusive.
-    fmtflags setf(fmtflags value, fmtflags mask)
+    fmtflags setf(
+        fmtflags value,
+        fmtflags mask
+    )
     {
         const fmtflags old = m_flags;
         m_flags &= static_cast<fmtflags>(~mask);
         m_flags |= (value & mask);
+
         return old;
     }
 
-    void unsetf(fmtflags mask)
+    void unsetf(
+        fmtflags mask
+    )
     {
         m_flags &= static_cast<fmtflags>(~mask);
+
         return;
     }
 
-    streamsize precision() const { return m_precision; }
+    streamsize precision() const
+    {
+        return m_precision;
+    }
 
-    streamsize precision(streamsize value)
+    streamsize precision(
+        streamsize value
+    )
     {
         const streamsize old = m_precision;
         m_precision = value;
+
         return old;
     }
 
-    streamsize width() const { return m_width; }
+    streamsize width() const
+    {
+        return m_width;
+    }
 
-    streamsize width(streamsize value)
+    streamsize width(
+        streamsize value
+    )
     {
         const streamsize old = m_width;
         m_width = value;
+
         return old;
     }
 
@@ -199,15 +227,23 @@ protected:
     //   protected per std: ios_base is a base class, never instantiated
     // directly. The defaults are std's: skipws | dec, precision 6, width 0.
     ios_base()
-        : m_flags(skipws | dec), m_precision(6), m_width(0)
+        : m_flags(skipws | dec),
+          m_precision(6),
+          m_width(0)
     {}
 
-    ~ios_base() {}
+    ~ios_base()
+    {}
 
 private:
     //   non-copyable, per std - a stream's state belongs to the stream.
-    ios_base(const ios_base&);
-    ios_base& operator=(const ios_base&);
+    ios_base(
+        const ios_base&
+    );
+
+    ios_base& operator=(
+        const ios_base&
+    );
 
     fmtflags   m_flags;
     streamsize m_precision;

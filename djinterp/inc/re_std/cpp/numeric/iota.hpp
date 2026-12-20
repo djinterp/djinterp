@@ -40,9 +40,11 @@
 namespace re_std
 {
 
-template<typename ForwardIt, typename T>
-RE_STD_CONSTEXPR_CPP14 void iota
-(
+template<typename ForwardIt,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+void
+iota(
     ForwardIt _first,
     ForwardIt _last,
     T         _value
@@ -52,6 +54,8 @@ RE_STD_CONSTEXPR_CPP14 void iota
     {
         *_first = _value;
     }
+
+    return;
 }
 
 }  // re_std

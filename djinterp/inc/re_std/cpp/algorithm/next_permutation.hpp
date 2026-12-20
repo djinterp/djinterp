@@ -79,7 +79,8 @@ namespace re_std
 //   function: advances to the next lexicographic permutation. False (and
 // a rewind to ascending order) when the input was the last one.
 template<typename BidirIt>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 next_permutation(
     BidirIt _first,
     BidirIt _last
@@ -110,15 +111,20 @@ next_permutation(
             {
                 // empty - the scan itself does the work
             }
-            re_std::iter_swap(_i, _j);
-            re_std::reverse(_ascent, _last);
+            re_std::iter_swap(_i,
+                              _j);
+            re_std::reverse(_ascent,
+                            _last);
+
             return true;
         }
 
         if (_i == _first)
         {
             // wholly descending: rewind to the smallest permutation
-            re_std::reverse(_first, _last);
+            re_std::reverse(_first,
+                            _last);
+
             return false;
         }
     }
@@ -133,7 +139,8 @@ next_permutation(
 //   function: as above but ordering is decided by _comp.
 template<typename BidirIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 next_permutation(
     BidirIt _first,
     BidirIt _last,
@@ -164,14 +171,19 @@ next_permutation(
             {
                 // empty
             }
-            re_std::iter_swap(_i, _j);
-            re_std::reverse(_ascent, _last);
+            re_std::iter_swap(_i,
+                              _j);
+            re_std::reverse(_ascent,
+                            _last);
+
             return true;
         }
 
         if (_i == _first)
         {
-            re_std::reverse(_first, _last);
+            re_std::reverse(_first,
+                            _last);
+
             return false;
         }
     }

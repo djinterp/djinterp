@@ -71,8 +71,7 @@ namespace re_std
 template<std::size_t N>
 struct hash< bitset<N> >
 {
-    std::size_t
-    operator()(
+    std::size_t operator()(
         const bitset<N>& _b
     ) const
     {
@@ -85,6 +84,7 @@ struct hash< bitset<N> >
                             + (_seed << 6) + (_seed >> 2);
             }
         }
+
         return _seed;
     }
 };

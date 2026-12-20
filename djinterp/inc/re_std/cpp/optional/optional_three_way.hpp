@@ -60,9 +60,14 @@ namespace re_std
 
 // operator<=>
 //   function: optional vs optional.
-template<typename Type, typename Other>
-RE_STD_CONSTEXPR typename compare_three_way_result<Type, Other>::type
-operator<=>(const optional<Type>& a, const optional<Other>& b)
+template<typename Type,
+         typename Other>
+RE_STD_CONSTEXPR
+typename compare_three_way_result<Type, Other>::type
+operator<=>(
+    const optional<Type>&  a,
+    const optional<Other>& b
+)
 {
     return (a.has_value() && b.has_value())
                ? (*a <=> *b)
@@ -75,17 +80,26 @@ operator<=>(const optional<Type>& a, const optional<Other>& b)
 //   function: optional vs nullopt.  Always strong_ordering - only engagement
 // is inspected, so Type need not be comparable at all.
 template<typename Type>
-RE_STD_CONSTEXPR strong_ordering operator<=>(const optional<Type>& a,
-                                        nullopt_t) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+strong_ordering
+operator<=>(
+    const optional<Type>& a,
+    nullopt_t
+) RE_STD_NOEXCEPT
 {
     return a.has_value() <=> false;
 }
 
 // operator<=>
 //   function: optional vs value.  A disengaged optional is below every value.
-template<typename Type, typename Other>
-RE_STD_CONSTEXPR typename compare_three_way_result<Type, Other>::type
-operator<=>(const optional<Type>& a, const Other& b)
+template<typename Type,
+         typename Other>
+RE_STD_CONSTEXPR
+typename compare_three_way_result<Type, Other>::type
+operator<=>(
+    const optional<Type>& a,
+    const Other&          b
+)
 {
     return a.has_value()
                ? (*a <=> b)

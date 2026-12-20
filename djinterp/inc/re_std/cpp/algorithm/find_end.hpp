@@ -74,7 +74,8 @@ namespace re_std
 // or if the needle is empty.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 ForwardIt1
+RE_STD_CONSTEXPR_CPP14
+ForwardIt1
 find_end(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -127,7 +128,8 @@ find_end(
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt1
+RE_STD_CONSTEXPR_CPP14
+ForwardIt1
 find_end(
     ForwardIt1 _first1,
     ForwardIt1 _last1,

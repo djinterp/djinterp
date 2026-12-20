@@ -63,7 +63,8 @@ namespace re_std
 template<typename ForwardIt,
          typename Pred,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 replace_if(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -78,6 +79,8 @@ replace_if(
             *_first = _new_value;
         }
     }
+
+    return;
 }
 
 }  // re_std

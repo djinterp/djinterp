@@ -88,10 +88,12 @@ namespace internal
     // ---- visit_result<Visitor, V> ----
     // deduce the visitor's return type from its invocation on the
     // FIRST alternative of V. All alternatives must agree.
-    template<typename Visitor, typename Variant>
+    template<typename Visitor,
+             typename Variant>
     struct visit_result;
 
-    template<typename Visitor, typename... Types>
+    template<typename Visitor,
+             typename... Types>
     struct visit_result<Visitor, variant<Types...> >
     {
         typedef decltype(std::declval<Visitor>()(
@@ -107,11 +109,18 @@ namespace internal
     // well-formed for any expression. So a single template handles
     // both paths.
 
-    template<std::size_t I, std::size_t N>
+    template<std::size_t I,
+             std::size_t N>
     struct visit_at_impl
     {
-        template<typename Ret, typename Visitor, typename Variant>
-        static Ret apply(Visitor&& _vis, Variant& _v)
+        template<typename Ret,
+                 typename Visitor,
+                 typename Variant>
+        static
+        Ret apply(
+            Visitor&& _vis,
+            Variant&  _v
+        )
         {
             if (_v.index() == I)
             {
@@ -131,8 +140,14 @@ namespace internal
     template<std::size_t N>
     struct visit_at_impl<N, N>
     {
-        template<typename Ret, typename Visitor, typename Variant>
-        static Ret apply(Visitor&&, Variant&)
+        template<typename Ret,
+                 typename Visitor,
+                 typename Variant>
+        static
+        Ret apply(
+            Visitor&&,
+            Variant&
+        )
         {
 #if RE_STD_HAS_EXCEPTIONS
             throw bad_variant_access();
@@ -165,8 +180,8 @@ template<typename Visitor,
          typename... Types>
 typename internal::visit_result<Visitor, variant<Types...> >::type
 visit(
-    Visitor&&              _vis,
-    variant<Types...>&     _v
+    Visitor&&          _vis,
+    variant<Types...>& _v
 )
 {
     typedef typename internal::visit_result<Visitor, variant<Types...> >::type Ret;
@@ -185,8 +200,8 @@ template<typename Visitor,
          typename... Types>
 typename internal::visit_result<Visitor, variant<Types...> >::type
 visit(
-    Visitor&&                   _vis,
-    variant<Types...> const&    _v
+    Visitor&&                _vis,
+    variant<Types...> const& _v
 )
 {
     typedef typename internal::visit_result<Visitor, variant<Types...> >::type Ret;

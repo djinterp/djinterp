@@ -97,8 +97,7 @@ namespace re_std
 // boyer_moore_searcher
 //   class: binds a pattern and searches using both Boyer-Moore rules.
 template<typename RandomIt,
-         typename Hash = hash<
-             typename iterator_traits<RandomIt>::value_type>,
+         typename Hash = hash< typename iterator_traits<RandomIt>::value_type>,
          typename Pred = equal_to<> >
 class boyer_moore_searcher
 {
@@ -118,9 +117,13 @@ class boyer_moore_searcher
     void build_good_suffix()
     {
         const ptrdiff_t m = m_size;
-        if (m == 0) { return; }
+        if (m == 0)
+        {
+            return;
+        }
 
-        internal::searcher_buffer<ptrdiff_t> suffix(static_cast<size_t>(m), 0);
+        internal::searcher_buffer<ptrdiff_t> suffix(static_cast<size_t>(m),
+                                                    0);
 
         // ---- intermediate: longest suffix of pat[0..i] that is also a
         //      suffix of the whole pattern
@@ -137,7 +140,11 @@ class boyer_moore_searcher
             }
             else
             {
-                if (i < g) { g = i; }
+                if (i < g)
+                {
+                    g = i;
+                }
+
                 f = i;
                 while (g >= 0
                        && m_pred(m_first[g], m_first[g + m - 1 - f]))
@@ -177,42 +184,63 @@ class boyer_moore_searcher
             m_good[static_cast<size_t>(
                 m - 1 - suffix[static_cast<size_t>(i)])] = m - 1 - i;
         }
+
         return;
     }
 
 public:
-    boyer_moore_searcher(RandomIt pat_first,
-                         RandomIt pat_last,
-                         Hash h = Hash(),
-                         Pred p = Pred())
-        : m_first(pat_first), m_last(pat_last), m_pred(p),
+    boyer_moore_searcher(
+        RandomIt pat_first,
+        RandomIt pat_last,
+        Hash     h = Hash(),
+        Pred     p = Pred()
+    )
+        : m_first(pat_first),
+          m_last(pat_last),
+          m_pred(p),
           m_size(pat_last - pat_first),
           m_bad(static_cast<size_t>(pat_last - pat_first), h, p),
           m_good(static_cast<size_t>(pat_last - pat_first), 0)
     {
         for (ptrdiff_t i = 0; i < m_size; ++i)
         {
-            m_bad.set(m_first[i], i);
+            m_bad.set(m_first[i],
+                      i);
         }
         build_good_suffix();
+
         return;
     }
 
     template<typename RandomIt2>
-    pair<RandomIt2, RandomIt2>
-    operator()(RandomIt2 first, RandomIt2 last) const
+    pair<RandomIt2, RandomIt2> operator()(
+        RandomIt2 first,
+        RandomIt2 last
+    ) const
     {
         const ptrdiff_t n = last - first;
         const ptrdiff_t m = m_size;
 
-        if (m == 0) { return pair<RandomIt2, RandomIt2>(first, first); }
-        if (n < m)  { return pair<RandomIt2, RandomIt2>(last, last); }
+        if (m == 0)
+        {
+            return pair<RandomIt2, RandomIt2>(first,
+                                              first);
+        }
+
+        if (n < m)
+        {
+            return pair<RandomIt2, RandomIt2>(last,
+                                              last);
+        }
 
         ptrdiff_t pos = 0;
         while (pos <= n - m)
         {
             ptrdiff_t j = m - 1;
-            while (j >= 0 && m_pred(first[pos + j], m_first[j])) { --j; }
+            while (j >= 0 && m_pred(first[pos + j], m_first[j]))
+            {
+                --j;
+            }
 
             if (j < 0)
             {
@@ -226,10 +254,16 @@ public:
                 j - m_bad.get(first[pos + j]);
             const ptrdiff_t good_shift = m_good[static_cast<size_t>(j)];
             ptrdiff_t shift = bad_shift > good_shift ? bad_shift : good_shift;
-            if (shift < 1) { shift = 1; }
+            if (shift < 1)
+            {
+                shift = 1;
+            }
+
             pos += shift;
         }
-        return pair<RandomIt2, RandomIt2>(last, last);
+
+        return pair<RandomIt2, RandomIt2>(last,
+                                          last);
     }
 };
 

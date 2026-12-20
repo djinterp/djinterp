@@ -77,7 +77,8 @@ namespace re_std
 //==============================================================================
 
 template<typename Distance>
-inline Distance
+inline
+Distance
 _nth_log2_floor_(
     Distance _n
 )
@@ -88,6 +89,7 @@ _nth_log2_floor_(
         ++_r;
         _n /= 2;
     }
+
     return _r;
 }
 
@@ -103,18 +105,23 @@ _nth_median_of_3_(
 {
     if (_comp(*_b, *_a))
     {
-        iter_swap(_a, _b);
+        iter_swap(_a,
+                  _b);
     }
 
     if (_comp(*_c, *_a))
     {
-        iter_swap(_a, _c);
+        iter_swap(_a,
+                  _c);
     }
 
     if (_comp(*_c, *_b))
     {
-        iter_swap(_b, _c);
+        iter_swap(_b,
+                  _c);
     }
+
+    return;
 }
 
 // Lomuto partition with median-of-3. Mirrors sort.hpp's variant.
@@ -133,19 +140,26 @@ _nth_partition_(
     RandomIt _mid = _first + (_len / 2);
     RandomIt _hi  = _last - 1;
 
-    _nth_median_of_3_(_first, _mid, _hi, _comp);
-    iter_swap(_mid, _hi);
+    _nth_median_of_3_(_first,
+                      _mid,
+                      _hi,
+                      _comp);
+    iter_swap(_mid,
+              _hi);
 
     RandomIt _i = _first;
     for (RandomIt _j = _first; _j != _hi; ++_j)
     {
         if (_comp(*_j, *_hi))
         {
-            iter_swap(_i, _j);
+            iter_swap(_i,
+                      _j);
             ++_i;
         }
     }
-    iter_swap(_i, _hi);
+    iter_swap(_i,
+              _hi);
+
     return _i;
 }
 
@@ -198,6 +212,8 @@ _nth_insertion_(
         *_j = _value;
 #endif
     }
+
+    return;
 }
 
 // heap-based selection fallback. Builds a max-heap of [_first, _nth+1)
@@ -236,9 +252,12 @@ _nth_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 template<typename RandomIt,
@@ -262,7 +281,10 @@ _nth_heap_select_(
     // heap covers [_first, _first + _heap_size); build max-heap
     for (_Diff _i = _heap_size / 2 - 1; _i >= 0; --_i)
     {
-        _nth_sift_down_(_first, _i, _heap_size, _comp);
+        _nth_sift_down_(_first,
+                        _i,
+                        _heap_size,
+                        _comp);
     }
 
     // stream the rest: anything smaller than the heap's max evicts it
@@ -270,15 +292,22 @@ _nth_heap_select_(
     {
         if (_comp(*_it, *_first))
         {
-            iter_swap(_first, _it);
-            _nth_sift_down_(_first, static_cast<_Diff>(0), _heap_size, _comp);
+            iter_swap(_first,
+                      _it);
+            _nth_sift_down_(_first,
+                            static_cast<_Diff>(0),
+                            _heap_size,
+                            _comp);
         }
     }
 
     // the heap now contains the (_heap_size) smallest elements. The
     // root is the largest of them — exactly the element that belongs
     // at *_nth.
-    iter_swap(_first, _nth);
+    iter_swap(_first,
+              _nth);
+
+    return;
 }
 
 
@@ -304,13 +333,19 @@ _nth_introselect_(
     {
         if (_depth_limit == 0)
         {
-            _nth_heap_select_(_first, _nth, _last, _comp);
+            _nth_heap_select_(_first,
+                              _nth,
+                              _last,
+                              _comp);
+
             return;
         }
 
         --_depth_limit;
 
-        RandomIt _cut = _nth_partition_(_first, _last, _comp);
+        RandomIt _cut = _nth_partition_(_first,
+                                        _last,
+                                        _comp);
 
         if (_cut == _nth)
         {
@@ -327,7 +362,11 @@ _nth_introselect_(
         }
     }
 
-    _nth_insertion_(_first, _last, _comp);
+    _nth_insertion_(_first,
+                    _last,
+                    _comp);
+
+    return;
 }
 
 
@@ -360,7 +399,13 @@ nth_element(
     _Diff _len = _last - _first;
     _Diff _depth_limit = static_cast<_Diff>(2) * _nth_log2_floor_(_len);
 
-    _nth_introselect_(_first, _nth, _last, _depth_limit, _comp);
+    _nth_introselect_(_first,
+                      _nth,
+                      _last,
+                      _depth_limit,
+                      _comp);
+
+    return;
 }
 
 // nth_element (default operator<)
@@ -374,7 +419,12 @@ nth_element(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    nth_element(_first, _nth, _last, re_std::less<_Value>());
+    nth_element(_first,
+                _nth,
+                _last,
+                re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

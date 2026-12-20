@@ -40,7 +40,11 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto cend(const C& _c) -> decltype(re_std::end(_c))
+RE_STD_CONSTEXPR
+auto
+cend(
+    const C& _c
+) -> decltype(re_std::end(_c))
 {
     return re_std::end(_c);
 }

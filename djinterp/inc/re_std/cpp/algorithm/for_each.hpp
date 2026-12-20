@@ -68,7 +68,8 @@ namespace re_std
 // move.
 template<typename InputIt,
          typename Func>
-RE_STD_CONSTEXPR_CPP14 Func
+RE_STD_CONSTEXPR_CPP14
+Func
 for_each(
     InputIt _first,
     InputIt _last,

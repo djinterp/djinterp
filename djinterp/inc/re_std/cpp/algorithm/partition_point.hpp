@@ -72,7 +72,8 @@ namespace re_std
 // which _pred(*it) is false. Range must be partitioned w.r.t. _pred.
 template<typename ForwardIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 partition_point(
     ForwardIt _first,
     ForwardIt _last,
@@ -81,12 +82,14 @@ partition_point(
 {
     typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
 
-    _Diff _len = re_std::distance(_first, _last);
+    _Diff _len = re_std::distance(_first,
+                                  _last);
     while (_len > 0)
     {
         _Diff      _half = _len / 2;
         ForwardIt _mid  = _first;
-        re_std::advance(_mid, _half);
+        re_std::advance(_mid,
+                        _half);
         if (_pred(*_mid))
         {
             _first = _mid;
@@ -98,6 +101,7 @@ partition_point(
             _len = _half;
         }
     }
+
     return _first;
 }
 

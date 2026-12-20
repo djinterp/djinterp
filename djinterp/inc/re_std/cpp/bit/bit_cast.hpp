@@ -133,7 +133,8 @@ namespace re_std
 //   function: constexpr object-representation reinterpretation.
 template<typename To,
          typename From>
-RE_STD_CONSTEXPR To
+RE_STD_CONSTEXPR
+To
 bit_cast(
     const From& _from
 ) RE_STD_NOEXCEPT
@@ -145,7 +146,8 @@ bit_cast(
                   __is_trivially_copyable(From),
         "re_std::bit_cast: both types must be trivially copyable");
 #endif
-    return __builtin_bit_cast(To, _from);
+    return __builtin_bit_cast(To,
+                              _from);
 }
 
 #else
@@ -155,7 +157,8 @@ bit_cast(
 // header note; this is not a limitation library code can lift.
 template<typename To,
          typename From>
-inline To
+inline
+To
 bit_cast(
     const From& _from
 ) RE_STD_NOEXCEPT
@@ -168,7 +171,10 @@ bit_cast(
         "re_std::bit_cast: both types must be trivially copyable");
 #endif
     To _to;
-    std::memcpy(&_to, &_from, sizeof(To));
+    std::memcpy(&_to,
+                &_from,
+                sizeof(To));
+
     return _to;
 }
 

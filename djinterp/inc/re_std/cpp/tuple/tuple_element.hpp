@@ -87,12 +87,12 @@ class tuple;
 // tuple_element
 //   trait: primary template, undefined.
 template<std::size_t I,
-         typename    Tuple>
+         typename Tuple>
 struct tuple_element;
 
 // tuple_element<0, tuple<Head, Tail...>>
 //   trait: head case yields the head type.
-template<typename    Head,
+template<typename Head,
          typename... Tail>
 struct tuple_element<0, tuple<Head, Tail...> >
 {
@@ -102,7 +102,7 @@ struct tuple_element<0, tuple<Head, Tail...> >
 // tuple_element<I, tuple<Head, Tail...>>
 //   trait: recursive case strips one element and decrements the index.
 template<std::size_t I,
-         typename    Head,
+         typename Head,
          typename... Tail>
 struct tuple_element<I, tuple<Head, Tail...> >
     : tuple_element<I - 1, tuple<Tail...> >
@@ -112,7 +112,7 @@ struct tuple_element<I, tuple<Head, Tail...> >
 // element type carries the tuple's cv-qualification.
 
 template<std::size_t I,
-         typename    Tuple>
+         typename Tuple>
 struct tuple_element<I, const Tuple>
 {
     typedef typename add_const<
@@ -121,7 +121,7 @@ struct tuple_element<I, const Tuple>
 };
 
 template<std::size_t I,
-         typename    Tuple>
+         typename Tuple>
 struct tuple_element<I, volatile Tuple>
 {
     typedef typename add_volatile<
@@ -130,7 +130,7 @@ struct tuple_element<I, volatile Tuple>
 };
 
 template<std::size_t I,
-         typename    Tuple>
+         typename Tuple>
 struct tuple_element<I, const volatile Tuple>
 {
     typedef typename add_cv<
@@ -148,7 +148,7 @@ struct tuple_element<I, const volatile Tuple>
     // tuple_element_t
     //   alias: convenience alias for tuple_element<I, Tuple>::type.
     template<std::size_t I,
-             typename    Tuple>
+             typename Tuple>
     using tuple_element_t = typename tuple_element<I, Tuple>::type;
 
 #endif

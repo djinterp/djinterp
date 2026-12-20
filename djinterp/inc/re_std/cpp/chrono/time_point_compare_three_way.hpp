@@ -59,10 +59,15 @@ namespace chrono
 
     // operator<=>
     //   function: three-way comparison of two points on one clock.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR auto operator<=>(const time_point<Clock, Duration1>& _lhs,
-                                 const time_point<Clock, Duration2>& _rhs)
-        -> decltype(_lhs.time_since_epoch() <=> _rhs.time_since_epoch())
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    auto
+    operator<=>(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    ) -> decltype(_lhs.time_since_epoch() <=> _rhs.time_since_epoch())
     {
         return _lhs.time_since_epoch() <=> _rhs.time_since_epoch();
     }

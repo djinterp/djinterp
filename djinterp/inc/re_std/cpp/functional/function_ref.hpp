@@ -74,7 +74,8 @@ class function_ref;
 
 // function_ref<Result(Args...)>
 //   class: non-owning reference to a callable invoked as a non-const lvalue.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class function_ref<Result(Args...)>
 {
     typedef Result (*_Thunk)(void*, Args&&...);
@@ -83,7 +84,11 @@ class function_ref<Result(Args...)>
     _Thunk m_thunk;
 
     template<typename Func>
-    static Result call(void* target, Args&&... args)
+    static
+    Result call(
+        void*     target,
+        Args&&... args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             *static_cast<Func*>(target), static_cast<Args&&>(args)...));
@@ -91,23 +96,27 @@ class function_ref<Result(Args...)>
 
 public:
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, function_ref>::value,
-                 int>::type = 0>
-    function_ref(Func& func) RE_STD_NOEXCEPT
+             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+    function_ref(
+        Func& func
+    ) RE_STD_NOEXCEPT
         : m_target(static_cast<void*>(re_std::addressof(func))),
           m_thunk(&call<Func>)
     {}
 
-    Result operator()(Args... args) const
+    Result operator()(
+        Args... args
+    ) const
     {
-        return m_thunk(m_target, static_cast<Args&&>(args)...);
+        return m_thunk(m_target,
+                       static_cast<Args&&>(args)...);
     }
 };
 
 // function_ref<Result(Args...) const>
 //   class: invokes the referenced callable as const.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class function_ref<Result(Args...) const>
 {
     typedef Result (*_Thunk)(const void*, Args&&...);
@@ -116,7 +125,11 @@ class function_ref<Result(Args...) const>
     _Thunk      m_thunk;
 
     template<typename Func>
-    static Result call(const void* target, Args&&... args)
+    static
+    Result call(
+        const void* target,
+        Args&&...   args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             *static_cast<const Func*>(target),
@@ -125,17 +138,20 @@ class function_ref<Result(Args...) const>
 
 public:
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, function_ref>::value,
-                 int>::type = 0>
-    function_ref(const Func& func) RE_STD_NOEXCEPT
+             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+    function_ref(
+        const Func& func
+    ) RE_STD_NOEXCEPT
         : m_target(static_cast<const void*>(re_std::addressof(func))),
           m_thunk(&call<Func>)
     {}
 
-    Result operator()(Args... args) const
+    Result operator()(
+        Args... args
+    ) const
     {
-        return m_thunk(m_target, static_cast<Args&&>(args)...);
+        return m_thunk(m_target,
+                       static_cast<Args&&>(args)...);
     }
 };
 
@@ -143,7 +159,8 @@ public:
 
 //   `R(Args...) noexcept` is a distinct TYPE only from C++17.
 
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class function_ref<Result(Args...) noexcept>
 {
     typedef Result (*_Thunk)(void*, Args&&...);
@@ -151,7 +168,11 @@ class function_ref<Result(Args...) noexcept>
     _Thunk m_thunk;
 
     template<typename Func>
-    static Result call(void* target, Args&&... args) RE_STD_NOEXCEPT
+    static
+    Result call(
+        void*     target,
+        Args&&... args
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<Result>(re_std::invoke(
             *static_cast<Func*>(target), static_cast<Args&&>(args)...));
@@ -159,19 +180,25 @@ class function_ref<Result(Args...) noexcept>
 
 public:
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, function_ref>::value,
-                 int>::type = 0>
-    function_ref(Func& func) RE_STD_NOEXCEPT
+             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+    function_ref(
+        Func& func
+    ) RE_STD_NOEXCEPT
         : m_target(static_cast<void*>(re_std::addressof(func))),
           m_thunk(&call<Func>)
     {}
 
-    Result operator()(Args... args) const RE_STD_NOEXCEPT
-    { return m_thunk(m_target, static_cast<Args&&>(args)...); }
+    Result operator()(
+        Args... args
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_thunk(m_target,
+                       static_cast<Args&&>(args)...);
+    }
 };
 
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class function_ref<Result(Args...) const noexcept>
 {
     typedef Result (*_Thunk)(const void*, Args&&...);
@@ -179,7 +206,11 @@ class function_ref<Result(Args...) const noexcept>
     _Thunk      m_thunk;
 
     template<typename Func>
-    static Result call(const void* target, Args&&... args) RE_STD_NOEXCEPT
+    static
+    Result call(
+        const void* target,
+        Args&&...   args
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<Result>(re_std::invoke(
             *static_cast<const Func*>(target),
@@ -188,16 +219,21 @@ class function_ref<Result(Args...) const noexcept>
 
 public:
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, function_ref>::value,
-                 int>::type = 0>
-    function_ref(const Func& func) RE_STD_NOEXCEPT
+             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+    function_ref(
+        const Func& func
+    ) RE_STD_NOEXCEPT
         : m_target(static_cast<const void*>(re_std::addressof(func))),
           m_thunk(&call<Func>)
     {}
 
-    Result operator()(Args... args) const RE_STD_NOEXCEPT
-    { return m_thunk(m_target, static_cast<Args&&>(args)...); }
+    Result operator()(
+        Args... args
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_thunk(m_target,
+                       static_cast<Args&&>(args)...);
+    }
 };
 
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER

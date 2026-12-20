@@ -79,22 +79,26 @@ namespace internal
     // The fixed-extent primary template stores only the pointer; the
     // size is the compile-time Extent. This keeps a fixed-extent span
     // the size of a single pointer.
-    template<typename Type, std::size_t Extent>
+    template<typename Type,
+             std::size_t Extent>
     struct span_storage
     {
         Type* m_ptr;
 
         RE_STD_CONSTEXPR
-        span_storage() : m_ptr(0)
+        span_storage()
+            : m_ptr(0)
         {}
 
         RE_STD_CONSTEXPR
         span_storage(Type* _ptr, std::size_t /*size*/) : m_ptr(_ptr)
         {}
 
-        RE_STD_CONSTEXPR std::size_t
-        size() const
-        { return Extent; }
+        RE_STD_CONSTEXPR
+        std::size_t size() const
+        {
+            return Extent;
+        }
     };
 
     // span_storage<Type, dynamic_extent>
@@ -106,17 +110,25 @@ namespace internal
         std::size_t m_size;
 
         RE_STD_CONSTEXPR
-        span_storage() : m_ptr(0), m_size(0)
+        span_storage()
+            : m_ptr(0),
+              m_size(0)
         {}
 
         RE_STD_CONSTEXPR
-        span_storage(Type* _ptr, std::size_t _size)
-            : m_ptr(_ptr), m_size(_size)
+        span_storage(
+            Type*       _ptr,
+            std::size_t _size
+        )
+            : m_ptr(_ptr),
+              m_size(_size)
         {}
 
-        RE_STD_CONSTEXPR std::size_t
-        size() const
-        { return m_size; }
+        RE_STD_CONSTEXPR
+        std::size_t size() const
+        {
+            return m_size;
+        }
     };
 
 }  // internal
@@ -127,7 +139,8 @@ namespace internal
 // span
 //   class: non-owning view over Extent contiguous Type objects (or a
 // run-time count when Extent == dynamic_extent).
-template<typename Type, std::size_t Extent = dynamic_extent>
+template<typename Type,
+         std::size_t Extent = dynamic_extent>
 class span
 {
 public:
@@ -156,71 +169,77 @@ public:
     //   function: default ctor. Participates only when a zero-length span
     // is representable (Extent == 0 or dynamic_extent), matching std.
     template<std::size_t E = Extent,
-             typename re_std::enable_if<(E == dynamic_extent || E == 0),
-                                       int>::type = 0>
+             typename re_std::enable_if<(E == dynamic_extent || E == 0), int>::type = 0>
     RE_STD_CONSTEXPR
-    span() noexcept : m_store()
+    span() noexcept
+        : m_store()
     {}
 
     // span(pointer, size_type)
     //   function: view of _count elements beginning at _ptr.
     RE_STD_CONSTEXPR
-    span(pointer _ptr, size_type _count) : m_store(_ptr, _count)
+    span(
+        pointer   _ptr,
+        size_type _count
+    )
+        : m_store(_ptr, _count)
     {}
 
     // span(pointer, pointer)
     //   function: view of the half-open range [_first, _last).
     RE_STD_CONSTEXPR
-    span(pointer _first, pointer _last)
+    span(
+        pointer _first,
+        pointer _last
+    )
         : m_store(_first, static_cast<size_type>(_last - _first))
     {}
 
     // span(Type (&)[N])
     //   function: view of a C array. Extent must match when fixed.
     template<std::size_t N,
-             typename re_std::enable_if<(Extent == dynamic_extent
-                                        || Extent == N),
-                                       int>::type = 0>
+             typename re_std::enable_if<(Extent == dynamic_extent || Extent == N), int>::type = 0>
     RE_STD_CONSTEXPR
-    span(element_type (&_arr)[N]) noexcept : m_store(_arr, N)
+    span(
+        element_type (&_arr)[N]
+    ) noexcept
+        : m_store(_arr, N)
     {}
 
     // span(array<U, N>&)
     //   function: view of a re_std::array. U(*)[] must be convertible to
     // element_type(*)[] (the qualification-conversion rule std uses).
-    template<typename U, std::size_t N,
-             typename re_std::enable_if<
-                 (Extent == dynamic_extent || Extent == N)
-                 && re_std::is_convertible<U (*)[],
-                                          element_type (*)[]>::value,
-                 int>::type = 0>
+    template<typename U,
+             std::size_t N,
+             typename re_std::enable_if< (Extent == dynamic_extent || Extent == N) && re_std::is_convertible<U (*)[], element_type (*)[]>::value, int>::type = 0>
     RE_STD_CONSTEXPR
-    span(array<U, N>& _arr) noexcept : m_store(_arr.data(), N)
+    span(
+        array<U, N>& _arr
+    ) noexcept
+        : m_store(_arr.data(), N)
     {}
 
     // span(const array<U, N>&)
     //   function: const overload of the array ctor.
-    template<typename U, std::size_t N,
-             typename re_std::enable_if<
-                 (Extent == dynamic_extent || Extent == N)
-                 && re_std::is_convertible<const U (*)[],
-                                          element_type (*)[]>::value,
-                 int>::type = 0>
+    template<typename U,
+             std::size_t N,
+             typename re_std::enable_if< (Extent == dynamic_extent || Extent == N) && re_std::is_convertible<const U (*)[], element_type (*)[]>::value, int>::type = 0>
     RE_STD_CONSTEXPR
-    span(const array<U, N>& _arr) noexcept : m_store(_arr.data(), N)
+    span(
+        const array<U, N>& _arr
+    ) noexcept
+        : m_store(_arr.data(), N)
     {}
 
     // span(const span<U, N>&)
     //   function: converting / extent-erasing copy from another span.
-    template<typename U, std::size_t N,
-             typename re_std::enable_if<
-                 (Extent == dynamic_extent || N == dynamic_extent
-                  || Extent == N)
-                 && re_std::is_convertible<U (*)[],
-                                          element_type (*)[]>::value,
-                 int>::type = 0>
+    template<typename U,
+             std::size_t N,
+             typename re_std::enable_if< (Extent == dynamic_extent || N == dynamic_extent || Extent == N) && re_std::is_convertible<U (*)[], element_type (*)[]>::value, int>::type = 0>
     RE_STD_CONSTEXPR
-    span(const span<U, N>& _other) noexcept
+    span(
+        const span<U, N>& _other
+    ) noexcept
         : m_store(_other.data(), _other.size())
     {}
 
@@ -231,57 +250,79 @@ public:
     // iterators
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR iterator
-    begin() const noexcept
-    { return data(); }
+    RE_STD_CONSTEXPR
+    iterator begin() const noexcept
+    {
+        return data();
+    }
 
-    RE_STD_CONSTEXPR iterator
-    end() const noexcept
-    { return data() + size(); }
+    RE_STD_CONSTEXPR
+    iterator end() const noexcept
+    {
+        return data() + size();
+    }
 
-    RE_STD_INTERNAL_SPAN_REV_CONSTEXPR reverse_iterator
-    rbegin() const noexcept
-    { return reverse_iterator(end()); }
+    RE_STD_INTERNAL_SPAN_REV_CONSTEXPR reverse_iterator rbegin() const noexcept
+    {
+        return reverse_iterator(end());
+    }
 
-    RE_STD_INTERNAL_SPAN_REV_CONSTEXPR reverse_iterator
-    rend() const noexcept
-    { return reverse_iterator(begin()); }
+    RE_STD_INTERNAL_SPAN_REV_CONSTEXPR reverse_iterator rend() const noexcept
+    {
+        return reverse_iterator(begin());
+    }
 
     // -------------------------------------------------------------------------
     // element access
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR reference
-    front() const
-    { return *data(); }
+    RE_STD_CONSTEXPR
+    reference front() const
+    {
+        return *data();
+    }
 
-    RE_STD_CONSTEXPR reference
-    back() const
-    { return *(data() + (size() - 1)); }
+    RE_STD_CONSTEXPR
+    reference back() const
+    {
+        return *(data() + (size() - 1));
+    }
 
-    RE_STD_CONSTEXPR reference
-    operator[](size_type _idx) const
-    { return data()[_idx]; }
+    RE_STD_CONSTEXPR
+    reference operator[](
+        size_type _idx
+    ) const
+    {
+        return data()[_idx];
+    }
 
-    RE_STD_CONSTEXPR pointer
-    data() const noexcept
-    { return m_store.m_ptr; }
+    RE_STD_CONSTEXPR
+    pointer data() const noexcept
+    {
+        return m_store.m_ptr;
+    }
 
     // -------------------------------------------------------------------------
     // observers
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR size_type
-    size() const noexcept
-    { return m_store.size(); }
+    RE_STD_CONSTEXPR
+    size_type size() const noexcept
+    {
+        return m_store.size();
+    }
 
-    RE_STD_CONSTEXPR size_type
-    size_bytes() const noexcept
-    { return m_store.size() * sizeof(element_type); }
+    RE_STD_CONSTEXPR
+    size_type size_bytes() const noexcept
+    {
+        return m_store.size() * sizeof(element_type);
+    }
 
-    RE_STD_CONSTEXPR bool
-    empty() const noexcept
-    { return m_store.size() == 0; }
+    RE_STD_CONSTEXPR
+    bool empty() const noexcept
+    {
+        return m_store.size() == 0;
+    }
 
     // -------------------------------------------------------------------------
     // subviews
@@ -290,27 +331,40 @@ public:
     // first<Count>()
     //   function: fixed-extent view of the first Count elements.
     template<std::size_t Count>
-    RE_STD_CONSTEXPR span<element_type, Count>
-    first() const
-    { return span<element_type, Count>(data(), Count); }
+    RE_STD_CONSTEXPR
+    span<element_type, Count> first() const
+    {
+        return span<element_type, Count>(data(),
+                                         Count);
+    }
 
     // first(count)
     //   function: dynamic-extent view of the first _count elements.
-    RE_STD_CONSTEXPR span<element_type, dynamic_extent>
-    first(size_type _count) const
-    { return span<element_type, dynamic_extent>(data(), _count); }
+    RE_STD_CONSTEXPR
+    span<element_type, dynamic_extent> first(
+        size_type _count
+    ) const
+    {
+        return span<element_type, dynamic_extent>(data(),
+                                                  _count);
+    }
 
     // last<Count>()
     //   function: fixed-extent view of the last Count elements.
     template<std::size_t Count>
-    RE_STD_CONSTEXPR span<element_type, Count>
-    last() const
-    { return span<element_type, Count>(data() + (size() - Count), Count); }
+    RE_STD_CONSTEXPR
+    span<element_type, Count> last() const
+    {
+        return span<element_type, Count>(data() + (size() - Count),
+                                         Count);
+    }
 
     // last(count)
     //   function: dynamic-extent view of the last _count elements.
-    RE_STD_CONSTEXPR span<element_type, dynamic_extent>
-    last(size_type _count) const
+    RE_STD_CONSTEXPR
+    span<element_type, dynamic_extent> last(
+        size_type _count
+    ) const
     { return span<element_type, dynamic_extent>(data() + (size() - _count),
                                                 _count); }
 
@@ -318,14 +372,14 @@ public:
     //   function: fixed-offset subview. When Count is dynamic_extent the
     // resulting extent is (Extent - Offset) for a fixed parent, else
     // dynamic_extent.
-    template<std::size_t Offset, std::size_t Count = dynamic_extent>
+    template<std::size_t Offset,
+             std::size_t Count = dynamic_extent>
     RE_STD_CONSTEXPR
     span<element_type,
          (Count != dynamic_extent
               ? Count
               : (Extent != dynamic_extent ? Extent - Offset
-                                           : dynamic_extent))>
-    subspan() const
+                                           : dynamic_extent))> subspan() const
     {
         return span<element_type,
                     (Count != dynamic_extent
@@ -339,9 +393,11 @@ public:
     // subspan(offset, count)
     //   function: dynamic subview from _offset. _count == dynamic_extent
     // means "to the end".
-    RE_STD_CONSTEXPR span<element_type, dynamic_extent>
-    subspan(size_type _offset,
-            size_type _count = dynamic_extent) const
+    RE_STD_CONSTEXPR
+    span<element_type, dynamic_extent> subspan(
+        size_type _offset,
+        size_type _count = dynamic_extent
+    ) const
     {
         return span<element_type, dynamic_extent>(
             data() + _offset,
@@ -359,7 +415,8 @@ private:
 // reference). On C++17+ the member is implicitly inline and a separate
 // definition would be a deprecated, redundant redeclaration.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
-template<typename Type, std::size_t Extent>
+template<typename Type,
+         std::size_t Extent>
 RE_STD_CONSTEXPR typename span<Type, Extent>::size_type
     span<Type, Extent>::extent;
 #endif
@@ -370,20 +427,35 @@ RE_STD_CONSTEXPR typename span<Type, Extent>::size_type
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-template<typename Type, std::size_t N>
-span(Type (&)[N]) -> span<Type, N>;
+template<typename Type,
+         std::size_t N>
+span(
+    Type (&)[N]
+) -> span<Type, N>;
 
-template<typename Type, std::size_t N>
-span(array<Type, N>&) -> span<Type, N>;
+template<typename Type,
+         std::size_t N>
+span(
+    array<Type, N>&
+) -> span<Type, N>;
 
-template<typename Type, std::size_t N>
-span(const array<Type, N>&) -> span<const Type, N>;
+template<typename Type,
+         std::size_t N>
+span(
+    const array<Type, N>&
+) -> span<const Type, N>;
 
 template<typename Type>
-span(Type*, std::size_t) -> span<Type>;
+span(
+    Type*,
+    std::size_t
+) -> span<Type>;
 
 template<typename Type>
-span(Type*, Type*) -> span<Type>;
+span(
+    Type*,
+    Type*
+) -> span<Type>;
 
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 

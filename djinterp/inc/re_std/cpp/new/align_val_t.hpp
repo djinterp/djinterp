@@ -92,10 +92,19 @@ enum class align_val_t : std::size_t {};
 // syntactically equivalent at the use site (align_val_t(32)).
 struct align_val_t
 {
-    explicit align_val_t(std::size_t _v) : value(_v) {}
+    explicit
+    align_val_t(
+        std::size_t _v
+    )
+        : value(_v)
+    {}
+
     std::size_t value;
 
-    operator std::size_t() const { return value; }
+    operator std::size_t() const
+    {
+        return value;
+    }
 };
 
 #endif

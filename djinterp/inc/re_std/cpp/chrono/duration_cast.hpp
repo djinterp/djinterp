@@ -75,7 +75,9 @@ namespace chrono
              typename Period>
     RE_STD_CONSTEXPR
     typename enable_if<internal::is_duration<ToDur>::value, ToDur>::type
-    duration_cast(const duration<Rep, Period>& _d)
+    duration_cast(
+        const duration<Rep, Period>& _d
+    )
     {
         return internal::duration_cast_helper<
                     ToDur,

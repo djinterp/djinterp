@@ -77,7 +77,7 @@ struct remove_extent<Type[]>
 
 // remove_extent<Type[N]>
 //   trait: bounded array specialization.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
 struct remove_extent<Type[N]>
 {

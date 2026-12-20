@@ -67,10 +67,10 @@ void
 swap(
     tuple<Types...>& _a,
     tuple<Types...>& _b
-)
-    RE_STD_NOEXCEPT_IF(RE_STD_NOEXCEPT(_a.swap(_b)))
+) RE_STD_NOEXCEPT_IF(RE_STD_NOEXCEPT(_a.swap(_b)))
 {
     _a.swap(_b);
+
     return;
 }
 

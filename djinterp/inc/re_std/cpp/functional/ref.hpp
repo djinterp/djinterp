@@ -45,7 +45,8 @@ namespace re_std
 // ref
 //   function: build a reference_wrapper from an lvalue.
 template<typename Type>
-RE_STD_CONSTEXPR reference_wrapper<Type>
+RE_STD_CONSTEXPR
+reference_wrapper<Type>
 ref(
     Type& _v
 ) noexcept
@@ -56,12 +57,16 @@ ref(
 // ref (rvalue overload)
 //   function: deleted - forbidden, would dangle.
 template<typename Type>
-void ref(const Type&&) = delete;
+void
+ref(
+    const Type&&
+) = delete;
 
 // ref (idempotent overload)
 //   function: ref(reference_wrapper<T>) returns a copy unchanged.
 template<typename Type>
-RE_STD_CONSTEXPR reference_wrapper<Type>
+RE_STD_CONSTEXPR
+reference_wrapper<Type>
 ref(
     reference_wrapper<Type> _v
 ) noexcept

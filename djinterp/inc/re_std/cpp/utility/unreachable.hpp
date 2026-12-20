@@ -58,7 +58,9 @@ namespace re_std
 // invokes the platform's "unreachable" intrinsic to produce the
 // same optimisation hint at the IR level. On unknown compilers,
 // falls back to an infinite loop.
-[[noreturn]] inline void unreachable() noexcept
+[[noreturn]] inline
+void
+unreachable() noexcept
 {
     #if defined(RE_STD_COMPILER_GCC) \
         || defined(RE_STD_COMPILER_CLANG) \
@@ -69,7 +71,8 @@ namespace re_std
     #else
         // fallback: infinite loop. Satisfies [[noreturn]] without
         // hitting fall-off-end UB.
-        for ( ; ; ) {}
+        for ( ; ; )
+        {}
     #endif
 }
 

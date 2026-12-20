@@ -64,7 +64,8 @@ namespace re_std
 //   function: reverses the elements of [_first, _last) in place. The
 // loop terminates when the two-pointer walk meets or crosses.
 template<typename BidirIt>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 reverse(
     BidirIt _first,
     BidirIt _last
@@ -78,9 +79,12 @@ reverse(
             break;
         }
 
-        iter_swap(_first, _last);
+        iter_swap(_first,
+                  _last);
         ++_first;
     }
+
+    return;
 }
 
 }  // re_std

@@ -49,9 +49,12 @@ namespace re_std
 {
 
 // default-op overload (operator+ / operator*).
-template<typename InputIt1, typename InputIt2, typename T>
-RE_STD_CONSTEXPR_CPP14 T inner_product
-(
+template<typename InputIt1,
+         typename InputIt2,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+T
+inner_product(
     InputIt1 _first1,
     InputIt1 _last1,
     InputIt2 _first2,
@@ -66,14 +69,19 @@ RE_STD_CONSTEXPR_CPP14 T inner_product
             _init = _init + (*_first1 * *_first2);
         #endif
     }
+
     return _init;
 }
 
 // custom-op overload.
-template<typename InputIt1, typename InputIt2, typename T,
-         typename BinOp1, typename BinOp2>
-RE_STD_CONSTEXPR_CPP14 T inner_product
-(
+template<typename InputIt1,
+         typename InputIt2,
+         typename T,
+         typename BinOp1,
+         typename BinOp2>
+RE_STD_CONSTEXPR_CPP14
+T
+inner_product(
     InputIt1 _first1,
     InputIt1 _last1,
     InputIt2 _first2,
@@ -85,11 +93,16 @@ RE_STD_CONSTEXPR_CPP14 T inner_product
     for (; _first1 != _last1; ++_first1, (void)++_first2)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            _init = _op1(re_std::move(_init), _op2(*_first1, *_first2));
+            _init = _op1(re_std::move(_init),
+                         _op2(*_first1,
+                              *_first2));
         #else
-            _init = _op1(_init, _op2(*_first1, *_first2));
+            _init = _op1(_init,
+                         _op2(*_first1,
+                              *_first2));
         #endif
     }
+
     return _init;
 }
 

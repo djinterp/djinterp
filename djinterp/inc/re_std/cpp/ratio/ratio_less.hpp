@@ -99,17 +99,21 @@ namespace internal
     // ratio_less_walk
     //   trait: n1/d1 < n2/d2 for NON-NEGATIVE numerators and POSITIVE
     // denominators. Forward-declared so the step helper can name it.
-    template<intmax_t N1, intmax_t D1,
-             intmax_t N2, intmax_t D2>
+    template<intmax_t N1,
+             intmax_t D1,
+             intmax_t N2,
+             intmax_t D2>
     struct ratio_less_walk;
 
     // ratio_less_step
     //   trait: one step of the walk. Recurse is computed by the caller
     // so that exactly one of these two specialisations is instantiated -
     // a ternary would instantiate both arms and never terminate.
-    template<intmax_t N1, intmax_t D1,
-             intmax_t N2, intmax_t D2,
-             bool          Recurse>
+    template<intmax_t N1,
+             intmax_t D1,
+             intmax_t N2,
+             intmax_t D2,
+             bool Recurse>
     struct ratio_less_step
     {
         // terminal: the integer parts differ, or one side divides evenly.
@@ -126,16 +130,20 @@ namespace internal
     // recursive step: integer parts agree and both remainders are
     // non-zero, so compare the inverted fractional parts - which swaps
     // the operand order, because inverting reverses the comparison.
-    template<intmax_t N1, intmax_t D1,
-             intmax_t N2, intmax_t D2>
+    template<intmax_t N1,
+             intmax_t D1,
+             intmax_t N2,
+             intmax_t D2>
     struct ratio_less_step<N1, D1, N2, D2, true>
     {
         static const bool value =
             ratio_less_walk<D2, N2 % D2, D1, N1 % D1>::value;
     };
 
-    template<intmax_t N1, intmax_t D1,
-             intmax_t N2, intmax_t D2>
+    template<intmax_t N1,
+             intmax_t D1,
+             intmax_t N2,
+             intmax_t D2>
     struct ratio_less_walk
     {
         static const bool value = ratio_less_step<
@@ -148,27 +156,31 @@ namespace internal
     // ratio_less_signed
     //   trait: sign dispatch. S1 / _S2 are "numerator is negative".
     // Only the both-non-negative case reaches the walk.
-    template<typename R1, typename R2,
-             bool S1 = (R1::num < 0),
+    template<typename R1,
+             typename R2,
+             bool S1  = (R1::num < 0),
              bool _S2 = (R2::num < 0)>
     struct ratio_less_signed;
 
     // negative < non-negative
-    template<typename R1, typename R2>
+    template<typename R1,
+             typename R2>
     struct ratio_less_signed<R1, R2, true, false>
     {
         static const bool value = true;
     };
 
     // non-negative < negative is never true
-    template<typename R1, typename R2>
+    template<typename R1,
+             typename R2>
     struct ratio_less_signed<R1, R2, false, true>
     {
         static const bool value = false;
     };
 
     // both non-negative: walk directly
-    template<typename R1, typename R2>
+    template<typename R1,
+             typename R2>
     struct ratio_less_signed<R1, R2, false, false>
     {
         static const bool value =
@@ -177,7 +189,8 @@ namespace internal
     };
 
     // both negative: -a < -b is b < a, so negate and swap
-    template<typename R1, typename R2>
+    template<typename R1,
+             typename R2>
     struct ratio_less_signed<R1, R2, true, true>
     {
         static const bool value =

@@ -72,8 +72,8 @@ namespace internal
     struct ignore_t
     {
         template<typename T>
-        RE_STD_CONSTEXPR const ignore_t&
-        operator=(
+        RE_STD_CONSTEXPR
+        const ignore_t& operator=(
             const T&
         ) const RE_STD_NOEXCEPT
         {

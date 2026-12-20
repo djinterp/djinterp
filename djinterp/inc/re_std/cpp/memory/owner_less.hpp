@@ -70,20 +70,26 @@ struct owner_less;
 template<typename T>
 struct owner_less<shared_ptr<T> >
 {
-    bool operator()(const shared_ptr<T>& _a,
-                    const shared_ptr<T>& _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const shared_ptr<T>& _a,
+        const shared_ptr<T>& _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
 
-    bool operator()(const shared_ptr<T>& _a,
-                    const weak_ptr<T>&   _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const shared_ptr<T>& _a,
+        const weak_ptr<T>&   _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
 
-    bool operator()(const weak_ptr<T>&   _a,
-                    const shared_ptr<T>& _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const weak_ptr<T>&   _a,
+        const shared_ptr<T>& _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
@@ -93,20 +99,26 @@ struct owner_less<shared_ptr<T> >
 template<typename T>
 struct owner_less<weak_ptr<T> >
 {
-    bool operator()(const weak_ptr<T>&   _a,
-                    const weak_ptr<T>&   _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const weak_ptr<T>& _a,
+        const weak_ptr<T>& _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
 
-    bool operator()(const shared_ptr<T>& _a,
-                    const weak_ptr<T>&   _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const shared_ptr<T>& _a,
+        const weak_ptr<T>&   _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
 
-    bool operator()(const weak_ptr<T>&   _a,
-                    const shared_ptr<T>& _b) const RE_STD_NOEXCEPT
+    bool operator()(
+        const weak_ptr<T>&   _a,
+        const shared_ptr<T>& _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }
@@ -118,8 +130,12 @@ struct owner_less<void>
 {
     typedef void is_transparent;
 
-    template<typename A, typename B>
-    bool operator()(const A& _a, const B& _b) const RE_STD_NOEXCEPT
+    template<typename A,
+             typename B>
+    bool operator()(
+        const A& _a,
+        const B& _b
+    ) const RE_STD_NOEXCEPT
     {
         return _a.owner_before(_b);
     }

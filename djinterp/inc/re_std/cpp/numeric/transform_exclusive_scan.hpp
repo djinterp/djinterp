@@ -43,26 +43,32 @@
 namespace re_std
 {
 
-template<typename InputIt, typename OutputIt, typename T,
-         typename BinOp, typename UnaryOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt transform_exclusive_scan
-(
-    InputIt    _first,
-    InputIt    _last,
-    OutputIt   _d_first,
-    T          _init,
-    BinOp      _bin_op,
-    UnaryOp    _unary_op
+template<typename InputIt,
+         typename OutputIt,
+         typename T,
+         typename BinOp,
+         typename UnaryOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+transform_exclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    T        _init,
+    BinOp    _bin_op,
+    UnaryOp  _unary_op
 )
 {
     while (_first != _last)
     {
-        T _next = _bin_op(_init, _unary_op(*_first));
+        T _next = _bin_op(_init,
+                          _unary_op(*_first));
         *_d_first = re_std::move(_init);
         _init = re_std::move(_next);
         ++_first;
         ++_d_first;
     }
+
     return _d_first;
 }
 

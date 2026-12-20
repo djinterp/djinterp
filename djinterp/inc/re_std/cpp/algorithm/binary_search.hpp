@@ -70,14 +70,18 @@ namespace re_std
 // _value < x).
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 binary_search(
     ForwardIt   _first,
     ForwardIt   _last,
     const Type& _value
 )
 {
-    _first = re_std::lower_bound(_first, _last, _value);
+    _first = re_std::lower_bound(_first,
+                                 _last,
+                                 _value);
+
     return (_first != _last) && !(_value < *_first);
 }
 
@@ -91,7 +95,8 @@ binary_search(
 template<typename ForwardIt,
          typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 binary_search(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -99,8 +104,13 @@ binary_search(
     Compare     _comp
 )
 {
-    _first = re_std::lower_bound(_first, _last, _value, _comp);
-    return (_first != _last) && !_comp(_value, *_first);
+    _first = re_std::lower_bound(_first,
+                                 _last,
+                                 _value,
+                                 _comp);
+
+    return (_first != _last) && !_comp(_value,
+                                       *_first);
 }
 
 }  // re_std

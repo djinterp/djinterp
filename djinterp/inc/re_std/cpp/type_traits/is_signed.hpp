@@ -74,7 +74,7 @@ namespace internal
     // is_signed_helper
     //   trait: false for non-arithmetic types (primary template).
     template<typename Type,
-             bool      IsArithmetic>
+             bool IsArithmetic>
     struct is_signed_helper : false_type
     {};
 

@@ -82,24 +82,44 @@ class searcher_buffer
     size_t m_size;
 
 public:
-    searcher_buffer() RE_STD_NOEXCEPT : m_data(0), m_size(0) {}
+    searcher_buffer() RE_STD_NOEXCEPT
+        : m_data(0),
+          m_size(0)
+    {}
 
-    explicit searcher_buffer(size_t n, const Type& fill = Type())
-        : m_data(n ? new Type[n] : 0), m_size(n)
+    explicit
+    searcher_buffer(
+        size_t      n,
+        const Type& fill = Type()
+    )
+        : m_data(n ? new Type[n] : 0),
+          m_size(n)
     {
-        for (size_t i = 0; i < m_size; ++i) { m_data[i] = fill; }
+        for (size_t i = 0; i < m_size; ++i)
+        {
+            m_data[i] = fill;
+        }
+
         return;
     }
 
-    searcher_buffer(const searcher_buffer& other)
+    searcher_buffer(
+        const searcher_buffer& other
+    )
         : m_data(other.m_size ? new Type[other.m_size] : 0),
           m_size(other.m_size)
     {
-        for (size_t i = 0; i < m_size; ++i) { m_data[i] = other.m_data[i]; }
+        for (size_t i = 0; i < m_size; ++i)
+        {
+            m_data[i] = other.m_data[i];
+        }
+
         return;
     }
 
-    searcher_buffer& operator=(const searcher_buffer& other)
+    searcher_buffer& operator=(
+        const searcher_buffer& other
+    )
     {
         if (this != &other)
         {
@@ -110,15 +130,21 @@ public:
         return *this;
     }
 
-    searcher_buffer(searcher_buffer&& other) RE_STD_NOEXCEPT
-        : m_data(other.m_data), m_size(other.m_size)
+    searcher_buffer(
+        searcher_buffer&& other
+    ) RE_STD_NOEXCEPT
+        : m_data(other.m_data),
+          m_size(other.m_size)
     {
         other.m_data = 0;
         other.m_size = 0;
+
         return;
     }
 
-    searcher_buffer& operator=(searcher_buffer&& other) RE_STD_NOEXCEPT
+    searcher_buffer& operator=(
+        searcher_buffer&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
@@ -132,20 +158,44 @@ public:
         return *this;
     }
 
-    ~searcher_buffer() { delete[] m_data; }
+    ~searcher_buffer()
+    {
+        delete[] m_data;
+    }
 
-    void swap(searcher_buffer& other) RE_STD_NOEXCEPT
+    void swap(
+        searcher_buffer& other
+    ) RE_STD_NOEXCEPT
     {
         Type* const d = m_data; m_data = other.m_data; other.m_data = d;
         const size_t s = m_size; m_size = other.m_size; other.m_size = s;
+
         return;
     }
 
-    size_t size()  const RE_STD_NOEXCEPT { return m_size; }
-    bool   empty() const RE_STD_NOEXCEPT { return m_size == 0; }
+    size_t size() const RE_STD_NOEXCEPT
+    {
+        return m_size;
+    }
 
-    Type&       operator[](size_t i)       { return m_data[i]; }
-    const Type& operator[](size_t i) const { return m_data[i]; }
+    bool empty() const RE_STD_NOEXCEPT
+    {
+        return m_size == 0;
+    }
+
+    Type& operator[](
+        size_t i
+    )
+    {
+        return m_data[i];
+    }
+
+    const Type& operator[](
+        size_t i
+    ) const
+    {
+        return m_data[i];
+    }
 };
 
 // =============================================================================
@@ -159,8 +209,7 @@ public:
 template<typename Value,
          typename Hash,
          typename Pred,
-         bool Direct = (   is_integral<Value>::value
-                         && sizeof(Value) == 1)>
+         bool Direct = ( is_integral<Value>::value && sizeof(Value) == 1)>
 class bad_char_table
 {
     //   open-addressed, linear-probed, power-of-two capacity.  Built once and
@@ -172,45 +221,70 @@ class bad_char_table
     Hash                      m_hash;
     Pred                      m_pred;
 
-    size_t slot_for(const Value& key) const
+    size_t slot_for(
+        const Value& key
+    ) const
     {
         size_t i = static_cast<size_t>(m_hash(key)) & m_mask;
         while (m_used[i] && !m_pred(m_keys[i], key))
         {
             i = (i + 1) & m_mask;
         }
+
         return i;
     }
 
 public:
-    bad_char_table(size_t pattern_size, Hash h, Pred p)
-        : m_keys(), m_vals(), m_used(), m_mask(0), m_hash(h), m_pred(p)
+    bad_char_table(
+        size_t pattern_size,
+        Hash   h,
+        Pred   p
+    )
+        : m_keys(),
+          m_vals(),
+          m_used(),
+          m_mask(0),
+          m_hash(h),
+          m_pred(p)
     {
         //   capacity is the next power of two at least twice the pattern
         // length, so the load factor stays under 0.5 and linear probing does
         // not degrade.  A pattern of length 0 still needs one slot so that
         // slot_for has somewhere to land.
         size_t cap = 8;
-        while (cap < (pattern_size * 2 + 1)) { cap <<= 1; }
+        while (cap < (pattern_size * 2 + 1))
+        {
+            cap <<= 1;
+        }
         m_keys = searcher_buffer<Value>(cap);
-        m_vals = searcher_buffer<ptrdiff_t>(cap, -1);
-        m_used = searcher_buffer<char>(cap, 0);
+        m_vals = searcher_buffer<ptrdiff_t>(cap,
+                                            -1);
+        m_used = searcher_buffer<char>(cap,
+                                       0);
         m_mask = cap - 1;
+
         return;
     }
 
-    void set(const Value& key, ptrdiff_t index)
+    void set(
+        const Value& key,
+        ptrdiff_t    index
+    )
     {
         const size_t i = slot_for(key);
         m_keys[i] = key;
         m_vals[i] = index;
         m_used[i] = 1;
+
         return;
     }
 
-    ptrdiff_t get(const Value& key) const
+    ptrdiff_t get(
+        const Value& key
+    ) const
     {
         const size_t i = slot_for(key);
+
         return m_used[i] ? m_vals[i] : static_cast<ptrdiff_t>(-1);
     }
 };
@@ -218,7 +292,9 @@ public:
 // bad_char_table<..., true>
 //   class: flat-array strategy for one-byte value types.  256 entries, direct
 // indexing, no hashing.  This is the case that actually occurs.
-template<typename Value, typename Hash, typename Pred>
+template<typename Value,
+         typename Hash,
+         typename Pred>
 class bad_char_table<Value, Hash, Pred, true>
 {
     ptrdiff_t m_table[256];
@@ -226,26 +302,43 @@ class bad_char_table<Value, Hash, Pred, true>
     //   index via unsigned char so that a negative signed char maps into
     // [0,256) rather than out of bounds - the classic char-signedness bug in
     // hand-written Boyer-Moore.
-    static size_t index_of(const Value& v)
+    static
+    size_t index_of(
+        const Value& v
+    )
     {
         return static_cast<size_t>(
             static_cast<unsigned char>(static_cast<char>(v)));
     }
 
 public:
-    bad_char_table(size_t, Hash, Pred)
+    bad_char_table(
+        size_t,
+        Hash,
+        Pred
+    )
     {
-        for (size_t i = 0; i < 256; ++i) { m_table[i] = -1; }
+        for (size_t i = 0; i < 256; ++i)
+        {
+            m_table[i] = -1;
+        }
+
         return;
     }
 
-    void set(const Value& key, ptrdiff_t index)
+    void set(
+        const Value& key,
+        ptrdiff_t    index
+    )
     {
         m_table[index_of(key)] = index;
+
         return;
     }
 
-    ptrdiff_t get(const Value& key) const
+    ptrdiff_t get(
+        const Value& key
+    ) const
     {
         return m_table[index_of(key)];
     }

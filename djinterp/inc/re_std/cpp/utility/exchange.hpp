@@ -61,22 +61,35 @@ namespace re_std
     // exchange (C++14+: relaxed constexpr permits multi-statement body)
     //   function: replaces obj's value with new_value and returns the
     // previous value.
-    template<typename Type, typename Other>
-    RE_STD_CONSTEXPR Type exchange(Type& _obj, Other&& _new_value)
+    template<typename Type,
+             typename Other>
+    RE_STD_CONSTEXPR
+    Type
+    exchange(
+        Type&   _obj,
+        Other&& _new_value
+    )
     {
         Type _old = re_std::move(_obj);
         _obj = re_std::forward<Other>(_new_value);
+
         return _old;
     }
 
 #else  // C++11
 
     // exchange (C++11: not constexpr - multi-statement body)
-    template<typename Type, typename Other>
-    Type exchange(Type& _obj, Other&& _new_value)
+    template<typename Type,
+             typename Other>
+    Type
+    exchange(
+        Type&   _obj,
+        Other&& _new_value
+    )
     {
         Type _old = re_std::move(_obj);
         _obj = re_std::forward<Other>(_new_value);
+
         return _old;
     }
 

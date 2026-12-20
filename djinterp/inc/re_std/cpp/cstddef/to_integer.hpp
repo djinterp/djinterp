@@ -65,7 +65,9 @@ namespace re_std
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, IntType>::type
-    to_integer(byte _b) RE_STD_NOEXCEPT
+    to_integer(
+        byte _b
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<IntType>(_b);
     }

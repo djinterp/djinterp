@@ -57,7 +57,8 @@ namespace re_std
 
 // common_reference_with
 //   concept: both types convert to a shared common reference type.
-template<typename TypeA, typename TypeB>
+template<typename TypeA,
+         typename TypeB>
 concept common_reference_with
     =  same_as<typename common_reference<TypeA, TypeB>::type,
                typename common_reference<TypeB, TypeA>::type>

@@ -60,7 +60,8 @@ namespace re_std
 
 // assignable_from
 //   concept: Rhs can be assigned to an lvalue Lhs, yielding Lhs.
-template<typename Lhs, typename Rhs>
+template<typename Lhs,
+         typename Rhs>
 concept assignable_from
     =  is_lvalue_reference<Lhs>::value
     && common_reference_with<

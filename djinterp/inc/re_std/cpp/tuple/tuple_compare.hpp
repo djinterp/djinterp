@@ -85,8 +85,8 @@ namespace internal
     {
         template<typename A,
                  typename B>
-        static RE_STD_CONSTEXPR bool
-        eq(
+        static RE_STD_CONSTEXPR
+        bool eq(
             const A& _a,
             const B& _b
         )
@@ -101,8 +101,8 @@ namespace internal
     {
         template<typename A,
                  typename B>
-        static RE_STD_CONSTEXPR bool
-        eq(
+        static RE_STD_CONSTEXPR
+        bool eq(
             const A&,
             const B&
         )
@@ -126,7 +126,9 @@ operator==(
 {
     static_assert(sizeof...(A) == sizeof...(B),
                   "tuple operator==: arity mismatch");
-    return internal::tuple_eq_impl<0, sizeof...(A)>::eq(_lhs, _rhs);
+
+    return internal::tuple_eq_impl<0, sizeof...(A)>::eq(_lhs,
+                                                        _rhs);
 }
 
 // operator!=
@@ -161,8 +163,8 @@ namespace internal
     {
         template<typename A,
                  typename B>
-        static RE_STD_CONSTEXPR bool
-        lt(
+        static RE_STD_CONSTEXPR
+        bool lt(
             const A& _a,
             const B& _b
         )
@@ -180,8 +182,8 @@ namespace internal
     {
         template<typename A,
                  typename B>
-        static RE_STD_CONSTEXPR bool
-        lt(
+        static RE_STD_CONSTEXPR
+        bool lt(
             const A&,
             const B&
         )
@@ -205,7 +207,9 @@ operator<(
 {
     static_assert(sizeof...(A) == sizeof...(B),
                   "tuple operator<: arity mismatch");
-    return internal::tuple_lt_impl<0, sizeof...(A)>::lt(_lhs, _rhs);
+
+    return internal::tuple_lt_impl<0, sizeof...(A)>::lt(_lhs,
+                                                        _rhs);
 }
 
 // operator<=

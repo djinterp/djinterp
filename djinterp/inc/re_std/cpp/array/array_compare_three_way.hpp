@@ -97,9 +97,10 @@ namespace internal
 // first non-equal element's <=> result; returns strong_ordering::
 // equal (cast to the common result type) when all elements compare
 // equal or Size is 0.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-constexpr internal::array_3way_result<Type>
+constexpr
+internal::array_3way_result<Type>
 operator<=>(
     array<Type, Size> const& _lhs,
     array<Type, Size> const& _rhs

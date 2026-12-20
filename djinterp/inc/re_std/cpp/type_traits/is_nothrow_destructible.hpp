@@ -93,13 +93,14 @@ namespace re_std
 
         // declval-style lvalue maker (private to this header).
         template<typename T>
-        T& is_nothrow_destruct_lref() RE_STD_NOEXCEPT;
+        T&
+        is_nothrow_destruct_lref() RE_STD_NOEXCEPT;
 
         // is_nothrow_destruct_probe
         //   trait: gated on is_destructible. Then probes whether the
         // destructor expression itself is noexcept.
         template<typename Type,
-                 bool     IsDestructible>
+                 bool IsDestructible>
         struct is_nothrow_destruct_probe
         {
             RE_STD_STATIC_CONSTEXPR bool value = false;

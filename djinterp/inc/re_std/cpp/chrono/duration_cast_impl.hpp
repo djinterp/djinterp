@@ -93,13 +93,16 @@ namespace internal
     template<typename ToDur,
              typename CF,
              typename CR,
-             bool     NumIsOne = false,
-             bool     DenIsOne = false>
+             bool NumIsOne = false,
+             bool DenIsOne = false>
     struct duration_cast_helper
     {
         template<typename Rep,
                  typename Period>
-        static RE_STD_CONSTEXPR ToDur cast(const duration<Rep, Period>& _d)
+        static RE_STD_CONSTEXPR
+        ToDur cast(
+            const duration<Rep, Period>& _d
+        )
         {
             return ToDur(static_cast<typename ToDur::rep>(
                 static_cast<CR>(_d.count())
@@ -118,7 +121,10 @@ namespace internal
     {
         template<typename Rep,
                  typename Period>
-        static RE_STD_CONSTEXPR ToDur cast(const duration<Rep, Period>& _d)
+        static RE_STD_CONSTEXPR
+        ToDur cast(
+            const duration<Rep, Period>& _d
+        )
         {
             return ToDur(static_cast<typename ToDur::rep>(_d.count()));
         }
@@ -135,7 +141,10 @@ namespace internal
     {
         template<typename Rep,
                  typename Period>
-        static RE_STD_CONSTEXPR ToDur cast(const duration<Rep, Period>& _d)
+        static RE_STD_CONSTEXPR
+        ToDur cast(
+            const duration<Rep, Period>& _d
+        )
         {
             return ToDur(static_cast<typename ToDur::rep>(
                 static_cast<CR>(_d.count()) / static_cast<CR>(CF::den)));
@@ -153,7 +162,10 @@ namespace internal
     {
         template<typename Rep,
                  typename Period>
-        static RE_STD_CONSTEXPR ToDur cast(const duration<Rep, Period>& _d)
+        static RE_STD_CONSTEXPR
+        ToDur cast(
+            const duration<Rep, Period>& _d
+        )
         {
             return ToDur(static_cast<typename ToDur::rep>(
                 static_cast<CR>(_d.count()) * static_cast<CR>(CF::num)));

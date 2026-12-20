@@ -58,14 +58,16 @@ namespace re_std
 namespace internal
 {
 
-    template<typename TypeA, typename TypeB>
+    template<typename TypeA,
+             typename TypeB>
     concept same_as_impl = is_same<TypeA, TypeB>::value;
 
 }  // internal
 
 // same_as
 //   concept: TypeA and TypeB name the same type.
-template<typename TypeA, typename TypeB>
+template<typename TypeA,
+         typename TypeB>
 concept same_as
     =  internal::same_as_impl<TypeA, TypeB>
     && internal::same_as_impl<TypeB, TypeA>;

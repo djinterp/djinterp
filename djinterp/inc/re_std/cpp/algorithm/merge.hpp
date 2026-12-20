@@ -71,7 +71,8 @@ namespace re_std
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 merge(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -123,7 +124,8 @@ template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 merge(
     InputIt1 _first1,
     InputIt1 _last1,

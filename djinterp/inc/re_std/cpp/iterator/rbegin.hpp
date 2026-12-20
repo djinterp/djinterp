@@ -49,25 +49,42 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto rbegin(C& _c) -> decltype(_c.rbegin())
+RE_STD_CONSTEXPR
+auto
+rbegin(
+    C& _c
+) -> decltype(_c.rbegin())
 {
     return _c.rbegin();
 }
 
 template<typename C>
-RE_STD_CONSTEXPR auto rbegin(const C& _c) -> decltype(_c.rbegin())
+RE_STD_CONSTEXPR
+auto
+rbegin(
+    const C& _c
+) -> decltype(_c.rbegin())
 {
     return _c.rbegin();
 }
 
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR reverse_iterator<T*> rbegin(T (&_arr)[N])
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+reverse_iterator<T*>
+rbegin(
+    T (&_arr)[N]
+)
 {
     return reverse_iterator<T*>(_arr + N);
 }
 
 template<typename E>
-RE_STD_CONSTEXPR reverse_iterator<const E*> rbegin(std::initializer_list<E> _il)
+RE_STD_CONSTEXPR
+reverse_iterator<const E*>
+rbegin(
+    std::initializer_list<E> _il
+)
 {
     return reverse_iterator<const E*>(_il.end());
 }

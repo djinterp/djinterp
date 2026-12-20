@@ -70,7 +70,9 @@ typename conditional<
          &&  is_copy_constructible<Type>::value),
         const Type&,
         Type&&>::type
-move_if_noexcept(Type& value) RE_STD_NOEXCEPT
+move_if_noexcept(
+    Type& value
+) RE_STD_NOEXCEPT
 {
     return static_cast<
         typename conditional<

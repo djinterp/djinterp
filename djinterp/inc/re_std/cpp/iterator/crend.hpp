@@ -40,7 +40,11 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto crend(const C& _c) -> decltype(re_std::rend(_c))
+RE_STD_CONSTEXPR
+auto
+crend(
+    const C& _c
+) -> decltype(re_std::rend(_c))
 {
     return re_std::rend(_c);
 }

@@ -83,7 +83,8 @@ namespace re_std
 // element written. The empty-input case returns _d_first unchanged.
 template<typename InputIt,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 unique_copy(
     InputIt  _first,
     InputIt  _last,
@@ -128,7 +129,8 @@ unique_copy(
 template<typename InputIt,
          typename OutputIt,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 unique_copy(
     InputIt    _first,
     InputIt    _last,

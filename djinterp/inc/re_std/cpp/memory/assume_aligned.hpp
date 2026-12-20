@@ -58,18 +58,25 @@
 namespace re_std
 {
 
-template<std::size_t N, typename T>
-RE_STD_CONSTEXPR T* assume_aligned(T* _p) RE_STD_NOEXCEPT
+template<std::size_t N,
+         typename T>
+RE_STD_CONSTEXPR
+T*
+assume_aligned(
+    T* _p
+) RE_STD_NOEXCEPT
 {
     #if defined(__clang__) || defined(__GNUC__) || defined(__INTEL_COMPILER)
         // __builtin_assume_aligned returns void*; cast back to T*.
-        return static_cast<T*>(__builtin_assume_aligned(_p, N));
+        return static_cast<T*>(__builtin_assume_aligned(_p,
+                                                        N));
     #elif defined(_MSC_VER)
         // MSVC has no equivalent that returns the pointer; __assume
         // is a hint-only intrinsic. Emit it with a reinterpret to
         // uintptr to communicate the alignment, then return the
         // unmodified pointer.
         __assume(reinterpret_cast<uintptr_t>(_p) % N == 0);
+
         return _p;
     #else
         // unknown compiler: degrade to identity.

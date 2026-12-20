@@ -71,47 +71,61 @@ namespace chrono
 
     // operator+
     //   function: advance a point by a length.
-    template<typename Clock, typename Duration1,
-             typename Rep2,  typename Period2>
+    template<typename Clock,
+             typename Duration1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     time_point<Clock,
                typename common_type<Duration1,
                                     duration<Rep2, Period2> >::type>
-    operator+(const time_point<Clock, Duration1>& _t,
-              const duration<Rep2, Period2>&      _d)
+    operator+(
+        const time_point<Clock, Duration1>& _t,
+        const duration<Rep2, Period2>&      _d
+    )
     {
         typedef typename common_type<Duration1,
                                      duration<Rep2, Period2> >::type _CD;
+
         return time_point<Clock, _CD>(_t.time_since_epoch() + _d);
     }
 
     // operator+
     //   function: the same, with the length on the left.
-    template<typename Rep1,  typename Period1,
-             typename Clock, typename Duration2>
+    template<typename Rep1,
+             typename Period1,
+             typename Clock,
+             typename Duration2>
     RE_STD_CONSTEXPR
     time_point<Clock,
                typename common_type<duration<Rep1, Period1>,
                                     Duration2>::type>
-    operator+(const duration<Rep1, Period1>&      _d,
-              const time_point<Clock, Duration2>& _t)
+    operator+(
+        const duration<Rep1, Period1>&      _d,
+        const time_point<Clock, Duration2>& _t
+    )
     {
         return _t + _d;
     }
 
     // operator-
     //   function: move a point back by a length.
-    template<typename Clock, typename Duration1,
-             typename Rep2,  typename Period2>
+    template<typename Clock,
+             typename Duration1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     time_point<Clock,
                typename common_type<Duration1,
                                     duration<Rep2, Period2> >::type>
-    operator-(const time_point<Clock, Duration1>& _t,
-              const duration<Rep2, Period2>&      _d)
+    operator-(
+        const time_point<Clock, Duration1>& _t,
+        const duration<Rep2, Period2>&      _d
+    )
     {
         typedef typename common_type<Duration1,
                                      duration<Rep2, Period2> >::type _CD;
+
         return time_point<Clock, _CD>(_t.time_since_epoch() - _d);
     }
 
@@ -123,8 +137,10 @@ namespace chrono
              typename Duration2>
     RE_STD_CONSTEXPR
     typename common_type<Duration1, Duration2>::type
-    operator-(const time_point<Clock, Duration1>& _lhs,
-              const time_point<Clock, Duration2>& _rhs)
+    operator-(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return _lhs.time_since_epoch() - _rhs.time_since_epoch();
     }

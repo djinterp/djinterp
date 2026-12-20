@@ -158,16 +158,16 @@ namespace internal
     {
         typedef Type type[Size];
 
-        static RE_STD_CONSTEXPR_CPP14 Type*
-        ptr(
+        static RE_STD_CONSTEXPR_CPP14
+        Type* ptr(
             type& _data
         ) RE_STD_NOEXCEPT
         {
             return _data;
         }
 
-        static RE_STD_CONSTEXPR Type const*
-        ptr(
+        static RE_STD_CONSTEXPR
+        Type const* ptr(
             type const& _data
         ) RE_STD_NOEXCEPT
         {
@@ -187,16 +187,16 @@ namespace internal
             Type _M_placeholder;
         };
 
-        static RE_STD_CONSTEXPR_CPP14 Type*
-        ptr(
+        static RE_STD_CONSTEXPR_CPP14
+        Type* ptr(
             type&
         ) RE_STD_NOEXCEPT
         {
             return static_cast<Type*>(RE_STD_NULLPTR);
         }
 
-        static RE_STD_CONSTEXPR Type const*
-        ptr(
+        static RE_STD_CONSTEXPR
+        Type const* ptr(
             type const&
         ) RE_STD_NOEXCEPT
         {
@@ -214,7 +214,7 @@ namespace internal
 //   class: fixed-size, contiguous, aggregate sequence container.
 // Wraps Type[Size]. Standard interface (element access, iterators,
 // capacity, fill, swap). Aggregate-initialisable on every tier.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
 struct array
 {
@@ -256,8 +256,8 @@ struct array
     // returns garbage (UB — matches libstdc++ -fno-exceptions).
     // Constexpr from C++17 (non-const overloads were ill-formed
     // constexpr on C++11–C++14 per the implicit-const rule).
-    RE_STD_CONSTEXPR_CPP17 reference
-    at(
+    RE_STD_CONSTEXPR_CPP17
+    reference at(
         size_type _pos
     )
     {
@@ -272,8 +272,8 @@ struct array
     // at (const)
     //   function: bounds-checked element access.
     // Constexpr from C++14 (LWG 2185).
-    RE_STD_CONSTEXPR_CPP14 const_reference
-    at(
+    RE_STD_CONSTEXPR_CPP14
+    const_reference at(
         size_type _pos
     ) const
     {
@@ -287,8 +287,8 @@ struct array
 
     // operator[] (mutable)
     //   function: unchecked element access.
-    RE_STD_CONSTEXPR_CPP17 reference
-    operator[](
+    RE_STD_CONSTEXPR_CPP17
+    reference operator[](
         size_type _pos
     ) RE_STD_NOEXCEPT
     {
@@ -296,8 +296,8 @@ struct array
     }
 
     // operator[] (const)
-    RE_STD_CONSTEXPR_CPP14 const_reference
-    operator[](
+    RE_STD_CONSTEXPR_CPP14
+    const_reference operator[](
         size_type _pos
     ) const RE_STD_NOEXCEPT
     {
@@ -307,15 +307,15 @@ struct array
     // front (mutable)
     //   function: returns a reference to the first element.
     // note: calling on a zero-size array is undefined.
-    RE_STD_CONSTEXPR_CPP17 reference
-    front() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    reference front() RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems)[0];
     }
 
     // front (const)
-    RE_STD_CONSTEXPR_CPP14 const_reference
-    front() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reference front() const RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems)[0];
     }
@@ -323,15 +323,15 @@ struct array
     // back (mutable)
     //   function: returns a reference to the last element.
     // note: calling on a zero-size array is undefined.
-    RE_STD_CONSTEXPR_CPP17 reference
-    back() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    reference back() RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems)[Size - 1];
     }
 
     // back (const)
-    RE_STD_CONSTEXPR_CPP14 const_reference
-    back() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reference back() const RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems)[Size - 1];
     }
@@ -339,15 +339,15 @@ struct array
     // data (mutable)
     //   function: returns a pointer to the underlying storage.
     // For zero-size arrays may return RE_STD_NULLPTR ([array.zero]/p2).
-    RE_STD_CONSTEXPR_CPP17 pointer
-    data() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    pointer data() RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems);
     }
 
     // data (const)
-    RE_STD_CONSTEXPR_CPP14 const_pointer
-    data() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_pointer data() const RE_STD_NOEXCEPT
     {
         return _storage::ptr(_M_elems);
     }
@@ -356,74 +356,74 @@ struct array
     // ITERATORS
     // =================================================================
 
-    RE_STD_CONSTEXPR_CPP17 iterator
-    begin() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    iterator begin() RE_STD_NOEXCEPT
     {
         return iterator(_storage::ptr(_M_elems));
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_iterator
-    begin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_iterator begin() const RE_STD_NOEXCEPT
     {
         return const_iterator(_storage::ptr(_M_elems));
     }
 
-    RE_STD_CONSTEXPR_CPP17 iterator
-    end() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    iterator end() RE_STD_NOEXCEPT
     {
         return iterator(_storage::ptr(_M_elems) + Size);
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_iterator
-    end() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_iterator end() const RE_STD_NOEXCEPT
     {
         return const_iterator(_storage::ptr(_M_elems) + Size);
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_iterator
-    cbegin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_iterator cbegin() const RE_STD_NOEXCEPT
     {
         return const_iterator(_storage::ptr(_M_elems));
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_iterator
-    cend() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_iterator cend() const RE_STD_NOEXCEPT
     {
         return const_iterator(_storage::ptr(_M_elems) + Size);
     }
 
-    RE_STD_CONSTEXPR_CPP17 reverse_iterator
-    rbegin() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    reverse_iterator rbegin() RE_STD_NOEXCEPT
     {
         return reverse_iterator(end());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    rbegin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator rbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
-    RE_STD_CONSTEXPR_CPP17 reverse_iterator
-    rend() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP17
+    reverse_iterator rend() RE_STD_NOEXCEPT
     {
         return reverse_iterator(begin());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    rend() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator rend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    crbegin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator crbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    crend() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator crend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
@@ -434,16 +434,16 @@ struct array
 
     // empty
     //   function: true if size() == 0.
-    RE_STD_CONSTEXPR bool
-    empty() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    bool empty() const RE_STD_NOEXCEPT
     {
         return Size == 0;
     }
 
     // size
     //   function: returns Size.
-    RE_STD_CONSTEXPR size_type
-    size() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    size_type size() const RE_STD_NOEXCEPT
     {
         return Size;
     }
@@ -451,8 +451,8 @@ struct array
     // max_size
     //   function: returns Size. Identical to size() for a
     // fixed-extent container.
-    RE_STD_CONSTEXPR size_type
-    max_size() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    size_type max_size() const RE_STD_NOEXCEPT
     {
         return Size;
     }
@@ -463,8 +463,8 @@ struct array
 
     // fill
     //   function: assigns _value to every element.
-    RE_STD_CONSTEXPR_CPP20 void
-    fill(
+    RE_STD_CONSTEXPR_CPP20
+    void fill(
         const_reference _value
     )
     {
@@ -481,8 +481,8 @@ struct array
     // when is_nothrow_swappable_v<Type> is satisfied — gated out
     // pre-C++17 because the trait is C++17+; non-throwing path on
     // earlier tiers depends on Type's own swap behaviour.
-    RE_STD_CONSTEXPR_CPP20 void
-    swap(
+    RE_STD_CONSTEXPR_CPP20
+    void swap(
         array& _other
     )
     {
@@ -504,13 +504,13 @@ private:
     // non-constexpr context so at()'s constexpr path is only
     // exercised when _pos is in range — the standard's "throwing
     // call is not part of a constant expression" trick.
-    static void
-    _throw_out_of_range();
+    static
+    void _throw_out_of_range();
 };
 
 // out-of-line definition for the at() helper.
 // note: split out so the class body stays constexpr-compatible.
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
 void
 array<Type, Size>::_throw_out_of_range()
@@ -545,15 +545,17 @@ array<Type, Size>::_throw_out_of_range()
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-template<typename    Type,
+template<typename Type,
          typename... Rest>
-array(Type, Rest...)
-    -> array<
-           typename re_std::enable_if<
-               (re_std::is_same<Type, Rest>::value && ...),
-               Type
-           >::type,
-           1 + sizeof...(Rest)>;
+array(
+    Type,
+    Rest...
+) -> array<
+         typename re_std::enable_if<
+             (re_std::is_same<Type, Rest>::value && ...),
+             Type
+         >::type,
+         1 + sizeof...(Rest)>;
 
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 

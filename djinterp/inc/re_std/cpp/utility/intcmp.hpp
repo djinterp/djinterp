@@ -77,22 +77,32 @@ namespace internal
     // ------------------------------------------------------------
     // primary template: same signedness - direct comparison.
     // ------------------------------------------------------------
-    template<typename T, typename U,
+    template<typename T,
+             typename U,
              bool TSigned = std::is_signed<T>::value,
              bool USigned = std::is_signed<U>::value>
     struct intcmp_eq
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _t == _u;
         }
     };
 
     // signed-vs-unsigned: never equal if signed is negative.
-    template<typename T, typename U>
+    template<typename T,
+             typename U>
     struct intcmp_eq<T, U, true, false>
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _t >= 0
                 && static_cast<typename std::make_unsigned<T>::type>(_t) == _u;
@@ -100,10 +110,15 @@ namespace internal
     };
 
     // unsigned-vs-signed: mirror.
-    template<typename T, typename U>
+    template<typename T,
+             typename U>
     struct intcmp_eq<T, U, false, true>
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _u >= 0
                 && _t == static_cast<typename std::make_unsigned<U>::type>(_u);
@@ -113,12 +128,17 @@ namespace internal
     // ------------------------------------------------------------
     // intcmp_lt: same shape, less-than.
     // ------------------------------------------------------------
-    template<typename T, typename U,
+    template<typename T,
+             typename U,
              bool TSigned = std::is_signed<T>::value,
              bool USigned = std::is_signed<U>::value>
     struct intcmp_lt
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _t < _u;
         }
@@ -126,10 +146,15 @@ namespace internal
 
     // signed-vs-unsigned: signed is < unsigned iff signed is negative
     //   (any negative int < any unsigned), or its unsigned-cast is <.
-    template<typename T, typename U>
+    template<typename T,
+             typename U>
     struct intcmp_lt<T, U, true, false>
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _t < 0
                 || static_cast<typename std::make_unsigned<T>::type>(_t) < _u;
@@ -138,10 +163,15 @@ namespace internal
 
     // unsigned-vs-signed: unsigned < signed only if signed > 0 AND
     //   unsigned < unsigned_cast_of_signed.
-    template<typename T, typename U>
+    template<typename T,
+             typename U>
     struct intcmp_lt<T, U, false, true>
     {
-        static RE_STD_CONSTEXPR bool apply(T _t, U _u) RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        bool apply(
+            T _t,
+            U _u
+        ) RE_STD_NOEXCEPT
         {
             return _u >= 0
                 && _t < static_cast<typename std::make_unsigned<U>::type>(_u);
@@ -153,48 +183,95 @@ namespace internal
 // Public cmp_* functions.
 // =====================================================================
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_equal(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_equal(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return internal::intcmp_eq<T, U>::apply(_t, _u);
+    return internal::intcmp_eq<T, U>::apply(_t,
+                                            _u);
 }
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_not_equal(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_not_equal(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return !re_std::cmp_equal(_t, _u);
+    return !re_std::cmp_equal(_t,
+                              _u);
 }
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_less(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_less(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return internal::intcmp_lt<T, U>::apply(_t, _u);
+    return internal::intcmp_lt<T, U>::apply(_t,
+                                            _u);
 }
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_greater(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_greater(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return re_std::cmp_less(_u, _t);
+    return re_std::cmp_less(_u,
+                            _t);
 }
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_less_equal(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_less_equal(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return !re_std::cmp_less(_u, _t);
+    return !re_std::cmp_less(_u,
+                             _t);
 }
 
-template<typename T, typename U>
-RE_STD_CONSTEXPR bool cmp_greater_equal(T _t, U _u) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+RE_STD_CONSTEXPR
+bool
+cmp_greater_equal(
+    T _t,
+    U _u
+) RE_STD_NOEXCEPT
 {
-    return !re_std::cmp_less(_t, _u);
+    return !re_std::cmp_less(_t,
+                             _u);
 }
 
 // =====================================================================
 // in_range<R>(_v): whether _v fits in R's representable range.
 // =====================================================================
 
-template<typename R, typename T>
-RE_STD_CONSTEXPR bool in_range(T _t) RE_STD_NOEXCEPT
+template<typename R,
+         typename T>
+RE_STD_CONSTEXPR
+bool
+in_range(
+    T _t
+) RE_STD_NOEXCEPT
 {
     return re_std::cmp_greater_equal(_t, std::numeric_limits<R>::min())
         && re_std::cmp_less_equal(_t, std::numeric_limits<R>::max());

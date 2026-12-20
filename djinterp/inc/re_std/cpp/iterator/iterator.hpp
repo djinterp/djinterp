@@ -66,8 +66,8 @@ namespace re_std
 //   struct: supplies the five iterator typedefs to a derived iterator.
 template<typename Category,
          typename Type,
-         typename Distance  = ptrdiff_t,
-         typename Pointer   = Type*,
+         typename Distance = ptrdiff_t,
+         typename Pointer = Type*,
          typename Reference = Type&>
 struct iterator
 {

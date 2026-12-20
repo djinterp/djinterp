@@ -65,7 +65,8 @@ namespace re_std
 struct allocator_arg_t
 {
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        RE_STD_CONSTEXPR explicit allocator_arg_t() RE_STD_NOEXCEPT
+        RE_STD_CONSTEXPR explicit
+        allocator_arg_t() RE_STD_NOEXCEPT
         {
         }
     #else

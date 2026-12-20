@@ -62,7 +62,8 @@ namespace internal
     // helpers are (va_type_at): tuple_get.hpp's internal::count_of is a
     // different template, and sharing the name redefined it wherever
     // <tuple> and <variant> met.
-    template<typename T, typename... Types>
+    template<typename T,
+             typename... Types>
     struct va_count_of;
 
     template<typename T>
@@ -71,7 +72,9 @@ namespace internal
         static const std::size_t value = 0;
     };
 
-    template<typename T, typename Head, typename... Tail>
+    template<typename T,
+             typename Head,
+             typename... Tail>
     struct va_count_of<T, Head, Tail...>
     {
         static const std::size_t value =
@@ -96,6 +99,7 @@ holds_alternative(
     static_assert(internal::va_count_of<T, Types...>::value == 1,
                   "re_std::holds_alternative<T>: T must appear exactly once "
                   "in the variant's alternative list");
+
     return _v.index() == internal::index_of<T, Types...>::value;
 }
 

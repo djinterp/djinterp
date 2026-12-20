@@ -67,7 +67,8 @@ namespace re_std
 // compare equal (operator==) to _value.
 template<typename InputIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 typename iterator_traits<InputIt>::difference_type
+RE_STD_CONSTEXPR_CPP14
+typename iterator_traits<InputIt>::difference_type
 count(
     InputIt     _first,
     InputIt     _last,

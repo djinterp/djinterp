@@ -53,12 +53,13 @@
 namespace re_std
 {
 
-template<typename ForwardIt, typename T>
-void uninitialized_fill
-(
-    ForwardIt   _first,
-    ForwardIt   _last,
-    const T&    _value
+template<typename ForwardIt,
+         typename T>
+void
+uninitialized_fill(
+    ForwardIt _first,
+    ForwardIt _last,
+    const T&  _value
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _U;
@@ -89,6 +90,8 @@ void uninitialized_fill
                 _U(_value);
         }
     #endif
+
+    return;
 }
 
 }  // re_std

@@ -139,7 +139,7 @@ namespace internal
              typename Any>
     Type
     any_cast_out(
-        Any&      _a,
+        Any& _a,
         false_type
     )
     {
@@ -150,7 +150,7 @@ namespace internal
              typename Any>
     Type
     any_cast_out(
-        Any&     _a,
+        Any& _a,
         true_type
     )
     {
@@ -164,7 +164,7 @@ namespace internal
     template<typename Type>
     Type
     any_cast_moved(
-        any&       _a,
+        any& _a,
         false_type
     )
     {
@@ -174,7 +174,7 @@ namespace internal
     template<typename Type>
     Type
     any_cast_moved(
-        any&      _a,
+        any& _a,
         true_type
     )
     {
@@ -204,8 +204,7 @@ template<typename Type>
 Type*
 any_cast(
     any* _a
-)
-RE_STD_NOEXCEPT
+) RE_STD_NOEXCEPT
 {
     // reject null or type mismatch
     if ( (!_a) ||
@@ -224,8 +223,7 @@ template<typename Type>
 const Type*
 any_cast(
     const any* _a
-)
-RE_STD_NOEXCEPT
+) RE_STD_NOEXCEPT
 {
     // reject null or type mismatch
     if ( (!_a) ||

@@ -58,7 +58,8 @@ namespace re_std
 // regular_invocable
 //   concept: invocable, and required (semantically) to be
 // equality-preserving.  Not checkable; see the header note.
-template<typename Func, typename... Args>
+template<typename Func,
+         typename... Args>
 concept regular_invocable = invocable<Func, Args...>;
 
 }  // re_std

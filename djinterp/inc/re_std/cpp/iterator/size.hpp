@@ -46,13 +46,22 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto size(const C& _c) -> decltype(_c.size())
+RE_STD_CONSTEXPR
+auto
+size(
+    const C& _c
+) -> decltype(_c.size())
 {
     return _c.size();
 }
 
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR std::size_t size(const T (&)[N]) RE_STD_NOEXCEPT
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+std::size_t
+size(
+    const T (&)[N]
+) RE_STD_NOEXCEPT
 {
     return N;
 }

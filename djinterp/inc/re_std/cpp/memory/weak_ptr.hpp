@@ -61,9 +61,12 @@ class weak_ptr
 public:
     typedef T element_type;
 
-    template<typename U> friend class weak_ptr;
-    template<typename U> friend class shared_ptr;
-    template<typename U> friend class enable_shared_from_this;
+    template<typename U>
+    friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
+    template<typename U>
+    friend class enable_shared_from_this;
 
 private:
     element_type*                    m_ptr;
@@ -78,8 +81,10 @@ public:
     // a free function (not a member of any class), so the standard
     // "friend class" route does not grant it access.
 
-    void _sp_internal_assign(element_type* _p,
-                             internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
+    void _sp_internal_assign(
+        element_type*                    _p,
+        internal::sp_control_block_base* _cb
+    ) RE_STD_NOEXCEPT
     {
         // bumps the weak refcount on the new cb. Assumes weak_ptr was
         // previously empty (called only from esft init while shared_ptr
@@ -90,21 +95,26 @@ public:
         {
             m_ctrl->weak_add_ref();
         }
+
+        return;
     }
 
     // -------------------------------------------------------------------------
     // construction
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    weak_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
-    weak_ptr(const weak_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -112,17 +122,13 @@ public:
         }
     }
 
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    weak_ptr(const weak_ptr<Y>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    weak_ptr(
+        const weak_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -131,17 +137,13 @@ public:
     }
 
     // from shared_ptr.
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    weak_ptr(const shared_ptr<Y>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    weak_ptr(
+        const shared_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -149,25 +151,23 @@ public:
         }
     }
 
-    weak_ptr(weak_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
     }
 
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    weak_ptr(weak_ptr<Y>&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    weak_ptr(
+        weak_ptr<Y>&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -189,9 +189,12 @@ public:
     // assignment
     // -------------------------------------------------------------------------
 
-    weak_ptr& operator=(const weak_ptr& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
@@ -200,10 +203,12 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         weak_ptr&
-    >::type
-    operator=(const weak_ptr<Y>& _r) RE_STD_NOEXCEPT
+    >::type operator=(
+        const weak_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
@@ -212,16 +217,21 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         weak_ptr&
-    >::type
-    operator=(const shared_ptr<Y>& _r) RE_STD_NOEXCEPT
+    >::type operator=(
+        const shared_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    weak_ptr& operator=(weak_ptr&& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
@@ -230,10 +240,12 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         weak_ptr&
-    >::type
-    operator=(weak_ptr<Y>&& _r) RE_STD_NOEXCEPT
+    >::type operator=(
+        weak_ptr<Y>&& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
@@ -244,9 +256,13 @@ public:
     void reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
+
+        return;
     }
 
-    void swap(weak_ptr& _r) RE_STD_NOEXCEPT
+    void swap(
+        weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
@@ -255,6 +271,8 @@ public:
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -284,6 +302,7 @@ public:
             shared_ptr<T> _sp;
             _sp.m_ptr = m_ptr;
             _sp.m_ctrl = m_ctrl;
+
             return _sp;
         }
 
@@ -291,13 +310,17 @@ public:
     }
 
     template<typename Y>
-    bool owner_before(const weak_ptr<Y>& _r) const RE_STD_NOEXCEPT
+    bool owner_before(
+        const weak_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT
     {
         return m_ctrl < _r.m_ctrl;
     }
 
     template<typename Y>
-    bool owner_before(const shared_ptr<Y>& _r) const RE_STD_NOEXCEPT
+    bool owner_before(
+        const shared_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT
     {
         return m_ctrl < _r.m_ctrl;
     }
@@ -309,9 +332,11 @@ public:
 
 template<typename T>
 template<typename Y>
-shared_ptr<T>::shared_ptr(const weak_ptr<Y>& _w)
-    : m_ptr(0)
-    , m_ctrl(0)
+shared_ptr<T>::shared_ptr(
+    const weak_ptr<Y>& _w
+)
+    : m_ptr(0),
+      m_ctrl(0)
 {
     if (_w.m_ctrl && _w.m_ctrl->add_ref_if_nonzero())
     {
@@ -331,7 +356,10 @@ shared_ptr<T>::shared_ptr(const weak_ptr<Y>& _w)
 // shared_ptr::owner_before(weak_ptr) body.
 template<typename T>
 template<typename Y>
-bool shared_ptr<T>::owner_before(const weak_ptr<Y>& _r) const RE_STD_NOEXCEPT
+bool
+shared_ptr<T>::owner_before(
+    const weak_ptr<Y>& _r
+) const RE_STD_NOEXCEPT
 {
     return m_ctrl < _r.m_ctrl;
 }
@@ -354,16 +382,20 @@ class weak_ptr<T[]>
 public:
     typedef T  element_type;
 
-    template<typename U> friend class weak_ptr;
-    template<typename U> friend class shared_ptr;
+    template<typename U>
+    friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
 
 private:
     element_type*                    m_ptr;
     internal::sp_control_block_base* m_ctrl;
 
 public:
-    void _sp_internal_assign(element_type* _p,
-                             internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
+    void _sp_internal_assign(
+        element_type*                    _p,
+        internal::sp_control_block_base* _cb
+    ) RE_STD_NOEXCEPT
     {
         m_ptr = _p;
         m_ctrl = _cb;
@@ -371,27 +403,22 @@ public:
         {
             m_ctrl->weak_add_ref();
         }
+
+        return;
     }
 
-    RE_STD_CONSTEXPR weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    weak_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
-    weak_ptr(const weak_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    weak_ptr(const shared_ptr<T[]>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.get())
-        , m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -399,9 +426,23 @@ public:
         }
     }
 
-    weak_ptr(weak_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        const shared_ptr<T[]>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.get()),
+          m_ctrl(_r.m_ctrl)
+    {
+        if (m_ctrl)
+        {
+            m_ctrl->weak_add_ref();
+        }
+    }
+
+    weak_ptr(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -415,30 +456,43 @@ public:
         }
     }
 
-    weak_ptr& operator=(const weak_ptr& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    weak_ptr& operator=(const shared_ptr<T[]>& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        const shared_ptr<T[]>& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    weak_ptr& operator=(weak_ptr&& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
     void reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
+
+        return;
     }
 
-    void swap(weak_ptr& _r) RE_STD_NOEXCEPT
+    void swap(
+        weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
@@ -447,6 +501,8 @@ public:
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
+
+        return;
     }
 
     long use_count() const RE_STD_NOEXCEPT
@@ -463,7 +519,8 @@ public:
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
         {
-            return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr, m_ctrl);
+            return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr,
+                                                         m_ctrl);
         }
 
         return shared_ptr<T[]>();
@@ -474,37 +531,58 @@ public:
 // weak_ptr<T[N]>  -  bounded-array specialization
 // =============================================================================
 
-template<typename T, std::size_t N>
+template<typename T,
+         std::size_t N>
 class weak_ptr<T[N]>
 {
 public:
     typedef T  element_type;
 
-    template<typename U> friend class weak_ptr;
-    template<typename U> friend class shared_ptr;
+    template<typename U>
+    friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
 
 private:
     element_type*                    m_ptr;
     internal::sp_control_block_base* m_ctrl;
 
 public:
-    RE_STD_CONSTEXPR weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0), m_ctrl(0) {}
+    RE_STD_CONSTEXPR
+    weak_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
+    {}
 
-    weak_ptr(const weak_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr), m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
-        if (m_ctrl) m_ctrl->weak_add_ref();
+        if (m_ctrl)
+        {
+            m_ctrl->weak_add_ref();
+        }
     }
 
-    weak_ptr(const shared_ptr<T[N]>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.get()), m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        const shared_ptr<T[N]>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.get()),
+          m_ctrl(_r.m_ctrl)
     {
-        if (m_ctrl) m_ctrl->weak_add_ref();
+        if (m_ctrl)
+        {
+            m_ctrl->weak_add_ref();
+        }
     }
 
-    weak_ptr(weak_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr), m_ctrl(_r.m_ctrl)
+    weak_ptr(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -512,34 +590,55 @@ public:
 
     ~weak_ptr()
     {
-        if (m_ctrl) m_ctrl->weak_release();
+        if (m_ctrl)
+        {
+            m_ctrl->weak_release();
+        }
     }
 
-    weak_ptr& operator=(const weak_ptr& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        const weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    weak_ptr& operator=(const shared_ptr<T[N]>& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        const shared_ptr<T[N]>& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    weak_ptr& operator=(weak_ptr&& _r) RE_STD_NOEXCEPT
+    weak_ptr& operator=(
+        weak_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         weak_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
-    void reset() RE_STD_NOEXCEPT { weak_ptr().swap(*this); }
+    void reset() RE_STD_NOEXCEPT
+    {
+        weak_ptr().swap(*this);
 
-    void swap(weak_ptr& _r) RE_STD_NOEXCEPT
+        return;
+    }
+
+    void swap(
+        weak_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
+
+        return;
     }
 
     long use_count() const RE_STD_NOEXCEPT
@@ -547,13 +646,17 @@ public:
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
-    bool expired() const RE_STD_NOEXCEPT { return use_count() == 0; }
+    bool expired() const RE_STD_NOEXCEPT
+    {
+        return use_count() == 0;
+    }
 
     shared_ptr<T[N]> lock() const RE_STD_NOEXCEPT
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
         {
-            return shared_ptr<T[N]>::_sp_internal_from_cb(m_ptr, m_ctrl);
+            return shared_ptr<T[N]>::_sp_internal_from_cb(m_ptr,
+                                                          m_ctrl);
         }
 
         return shared_ptr<T[N]>();

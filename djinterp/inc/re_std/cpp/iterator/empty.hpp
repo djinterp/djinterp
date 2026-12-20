@@ -47,20 +47,33 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto empty(const C& _c) -> decltype(_c.empty())
+RE_STD_CONSTEXPR
+auto
+empty(
+    const C& _c
+) -> decltype(_c.empty())
 {
     return _c.empty();
 }
 
 // raw arrays are never empty (zero-extent is ill-formed).
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR bool empty(const T (&)[N]) RE_STD_NOEXCEPT
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+bool
+empty(
+    const T (&)[N]
+) RE_STD_NOEXCEPT
 {
     return false;
 }
 
 template<typename E>
-RE_STD_CONSTEXPR bool empty(std::initializer_list<E> _il) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+bool
+empty(
+    std::initializer_list<E> _il
+) RE_STD_NOEXCEPT
 {
     return _il.size() == 0;
 }

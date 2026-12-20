@@ -65,7 +65,8 @@ namespace internal
     //   function: identity-cast hash for integers. Branchless and
     // trivially constexpr.
     template<typename Type>
-    RE_STD_CONSTEXPR std::size_t
+    RE_STD_CONSTEXPR
+    std::size_t
     hash_integer_cast(
         Type _v
     )
@@ -78,7 +79,8 @@ namespace internal
     // -0.0 to +0.0 so that equal values hash equally. Not constexpr
     // (memcpy is not constexpr until C++20).
     template<typename Type>
-    inline std::size_t
+    inline
+    std::size_t
     hash_floating(
         Type _v
     )
@@ -93,13 +95,17 @@ namespace internal
 
         if (sizeof(Type) <= sizeof(std::size_t))
         {
-            std::memcpy(&_result, &_v, sizeof(Type));
+            std::memcpy(&_result,
+                        &_v,
+                        sizeof(Type));
         }
         else
         {
             // fold high bits into low for wide fp (e.g. long double)
             unsigned char _bytes[sizeof(Type)];  // filled before it is read
-            std::memcpy(_bytes, &_v, sizeof(Type));
+            std::memcpy(_bytes,
+                        &_v,
+                        sizeof(Type));
             for (std::size_t _i = 0; _i < sizeof(Type); ++_i)
             {
                 _result = (_result * 131u) + _bytes[_i];
@@ -128,27 +134,72 @@ namespace internal
         }                                                                     \
     }
 
-RE_STD_HASH_INTEGER_SPEC(bool);
-RE_STD_HASH_INTEGER_SPEC(char);
-RE_STD_HASH_INTEGER_SPEC(signed char);
-RE_STD_HASH_INTEGER_SPEC(unsigned char);
-RE_STD_HASH_INTEGER_SPEC(wchar_t);
-RE_STD_HASH_INTEGER_SPEC(short);
-RE_STD_HASH_INTEGER_SPEC(unsigned short);
-RE_STD_HASH_INTEGER_SPEC(int);
-RE_STD_HASH_INTEGER_SPEC(unsigned int);
-RE_STD_HASH_INTEGER_SPEC(long);
-RE_STD_HASH_INTEGER_SPEC(unsigned long);
+RE_STD_HASH_INTEGER_SPEC(
+    bool
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    char
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    signed char
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    unsigned char
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    wchar_t
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    short
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    unsigned short
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    int
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    unsigned int
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    long
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    unsigned long
+);
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-RE_STD_HASH_INTEGER_SPEC(long long);
-RE_STD_HASH_INTEGER_SPEC(unsigned long long);
-RE_STD_HASH_INTEGER_SPEC(char16_t);
-RE_STD_HASH_INTEGER_SPEC(char32_t);
+RE_STD_HASH_INTEGER_SPEC(
+    long long
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    unsigned long long
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    char16_t
+);
+
+RE_STD_HASH_INTEGER_SPEC(
+    char32_t
+);
 #endif
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-RE_STD_HASH_INTEGER_SPEC(char8_t);
+RE_STD_HASH_INTEGER_SPEC(
+    char8_t
+);
 #endif
 
 #undef RE_STD_HASH_INTEGER_SPEC
@@ -170,9 +221,17 @@ RE_STD_HASH_INTEGER_SPEC(char8_t);
         }                                                                     \
     }
 
-RE_STD_HASH_FLOAT_SPEC(float);
-RE_STD_HASH_FLOAT_SPEC(double);
-RE_STD_HASH_FLOAT_SPEC(long double);
+RE_STD_HASH_FLOAT_SPEC(
+    float
+);
+
+RE_STD_HASH_FLOAT_SPEC(
+    double
+);
+
+RE_STD_HASH_FLOAT_SPEC(
+    long double
+);
 
 #undef RE_STD_HASH_FLOAT_SPEC
 
@@ -186,8 +245,7 @@ RE_STD_HASH_FLOAT_SPEC(long double);
 template<typename Type>
 struct hash<Type*>
 {
-    std::size_t
-    operator()(
+    std::size_t operator()(
         Type* _p
     ) const
     {

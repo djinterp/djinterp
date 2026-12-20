@@ -52,8 +52,8 @@ struct bit_not
     typedef Type result_type;
 #endif
 
-    RE_STD_CONSTEXPR Type
-    operator()(
+    RE_STD_CONSTEXPR
+    Type operator()(
         const Type& _x
     ) const
     {
@@ -73,8 +73,8 @@ struct bit_not<void>
     typedef int is_transparent;
 
     template<typename T>
-    RE_STD_CONSTEXPR auto
-    operator()(
+    RE_STD_CONSTEXPR
+    auto operator()(
         T&& _x
     ) const -> decltype(~re_std::forward<T>(_x))
     {

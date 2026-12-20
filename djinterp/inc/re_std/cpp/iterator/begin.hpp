@@ -60,21 +60,34 @@ namespace re_std
 
 // 1. container with member begin(), non-const.
 template<typename C>
-RE_STD_CONSTEXPR auto begin(C& _c) -> decltype(_c.begin())
+RE_STD_CONSTEXPR
+auto
+begin(
+    C& _c
+) -> decltype(_c.begin())
 {
     return _c.begin();
 }
 
 // 1b. container with member begin(), const.
 template<typename C>
-RE_STD_CONSTEXPR auto begin(const C& _c) -> decltype(_c.begin())
+RE_STD_CONSTEXPR
+auto
+begin(
+    const C& _c
+) -> decltype(_c.begin())
 {
     return _c.begin();
 }
 
 // 2. raw array.
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR T* begin(T (&_arr)[N]) RE_STD_NOEXCEPT
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+T*
+begin(
+    T (&_arr)[N]
+) RE_STD_NOEXCEPT
 {
     return _arr;
 }

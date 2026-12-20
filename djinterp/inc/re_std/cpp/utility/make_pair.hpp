@@ -77,12 +77,15 @@ namespace re_std
     // (stripping references and cv, and applying array-to-pointer /
     // function-to-pointer), then reference_wrapper<X> collapsed to
     // X&. Matches std::make_pair exactly.
-    template<typename T1, typename T2>
+    template<typename T1,
+             typename T2>
     RE_STD_CONSTEXPR
     pair<typename unwrap_ref_decay<T1>::type,
          typename unwrap_ref_decay<T2>::type>
-    make_pair(T1&& _x,
-              T2&& _y)
+    make_pair(
+        T1&& _x,
+        T2&& _y
+    )
     {
         return pair<typename unwrap_ref_decay<T1>::type,
                     typename unwrap_ref_decay<T2>::type>(
@@ -95,12 +98,16 @@ namespace re_std
     // make_pair (C++98/03: pass-by-value)
     //   function: constructs a pair<T1, T2> from copied arguments.
     // Pass-by-value strips references and cv-qualifiers naturally.
-    template<typename T1, typename T2>
+    template<typename T1,
+             typename T2>
     pair<T1, T2>
-    make_pair(T1 _x,
-              T2 _y)
+    make_pair(
+        T1 _x,
+        T2 _y
+    )
     {
-        return pair<T1, T2>(_x, _y);
+        return pair<T1, T2>(_x,
+                            _y);
     }
 
 #endif

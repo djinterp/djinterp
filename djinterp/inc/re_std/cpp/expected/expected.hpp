@@ -159,18 +159,22 @@ public:
     // (1) default ctor — value-initialises T.
     //   Requires T to be default-constructible.
     template<typename U = T,
-             typename = typename re_std::enable_if<
-                 re_std::is_default_constructible<U>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected()
-        : m_storage(), m_has_value(true)
+             typename = typename re_std::enable_if< re_std::is_default_constructible<U>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected()
+        : m_storage(),
+          m_has_value(true)
     {
         new (static_cast<void*>(&m_storage.m_val)) T();
     }
 
     // (2) copy ctor
-    RE_STD_CONSTEXPR_CPP20 expected(expected const& _other)
-        : m_storage(), m_has_value(_other.m_has_value)
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected const& _other
+    )
+        : m_storage(),
+          m_has_value(_other.m_has_value)
     {
         if (_other.m_has_value)
         {
@@ -183,10 +187,13 @@ public:
     }
 
     // (3) move ctor
-    RE_STD_CONSTEXPR_CPP20 expected(expected&& _other)
-        RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
-                           re_std::is_nothrow_move_constructible<E>::value)
-        : m_storage(), m_has_value(_other.m_has_value)
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected&& _other
+    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                         re_std::is_nothrow_move_constructible<E>::value)
+        : m_storage(),
+          m_has_value(_other.m_has_value)
     {
         if (_other.m_has_value)
         {
@@ -204,14 +211,13 @@ public:
     //   Constructs the value from a forwarded U; gated to avoid
     // hijacking the copy/move ctors and the unexpected/in_place ctors.
     template<typename U = T,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
-                 !re_std::is_same<typename re_std::decay<U>::type, in_place_t>::value &&
-                 !re_std::is_same<typename re_std::decay<U>::type, unexpect_t>::value &&
-                 re_std::is_constructible<T, U>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected(U&& _v)
-        : m_storage(), m_has_value(true)
+             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, expected>::value && !re_std::is_same<typename re_std::decay<U>::type, in_place_t>::value && !re_std::is_same<typename re_std::decay<U>::type, unexpect_t>::value && re_std::is_constructible<T, U>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        U&& _v
+    )
+        : m_storage(),
+          m_has_value(true)
     {
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<U&&>(_v));
@@ -219,22 +225,26 @@ public:
 
     // (5) unexpected copy ctor — wrap an error.
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G const&>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected(unexpected<G> const& _u)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        unexpected<G> const& _u
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
     }
 
     // (6) unexpected move ctor
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected(unexpected<G>&& _u)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        unexpected<G>&& _u
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
@@ -242,11 +252,14 @@ public:
 
     // (7) in_place ctor — emplaces value from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<T, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(in_place_t, Args&&... _args)
-        : m_storage(), m_has_value(true)
+             typename = typename re_std::enable_if< re_std::is_constructible<T, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
+        in_place_t,
+        Args&&... _args
+    )
+        : m_storage(),
+          m_has_value(true)
     {
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<Args&&>(_args)...);
@@ -255,15 +268,15 @@ public:
     // (8) in_place + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<T, std::initializer_list<U>&, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(
+             typename = typename re_std::enable_if< re_std::is_constructible<T, std::initializer_list<U>&, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
         in_place_t,
         std::initializer_list<U> _il,
-        Args&&... _args
+        Args&&...                _args
     )
-        : m_storage(), m_has_value(true)
+        : m_storage(),
+          m_has_value(true)
     {
         new (static_cast<void*>(&m_storage.m_val))
             T(_il, static_cast<Args&&>(_args)...);
@@ -271,11 +284,14 @@ public:
 
     // (9) unexpect ctor — emplaces error from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(unexpect_t, Args&&... _args)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
+        unexpect_t,
+        Args&&... _args
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<Args&&>(_args)...);
@@ -284,15 +300,15 @@ public:
     // (10) unexpect + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
         unexpect_t,
         std::initializer_list<U> _il,
-        Args&&... _args
+        Args&&...                _args
     )
-        : m_storage(), m_has_value(false)
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(_il, static_cast<Args&&>(_args)...);
@@ -304,7 +320,8 @@ public:
 
     // ~expected
     //   function: destroys whichever union member is active.
-    RE_STD_CONSTEXPR_CPP20 ~expected()
+    RE_STD_CONSTEXPR_CPP20
+    ~expected()
     {
         _destroy();
     }
@@ -314,8 +331,8 @@ public:
     // =================================================================
 
     // copy assignment
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         expected const& _other
     )
     {
@@ -339,12 +356,11 @@ public:
     }
 
     // move assignment
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         expected&& _other
-    )
-    RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
-                       re_std::is_nothrow_move_constructible<E>::value)
+    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                         re_std::is_nothrow_move_constructible<E>::value)
     {
         if (this != &_other)
         {
@@ -367,12 +383,9 @@ public:
 
     // forwarding-from-U assignment
     template<typename U = T,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
-                 re_std::is_constructible<T, U>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, expected>::value && re_std::is_constructible<T, U>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         U&& _v
     )
     {
@@ -380,32 +393,30 @@ public:
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<U&&>(_v));
         m_has_value = true;
+
         return *this;
     }
 
     // unexpected copy assignment
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G const&>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         unexpected<G> const& _u
     )
     {
         _destroy();
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
         m_has_value = false;
+
         return *this;
     }
 
     // unexpected move assignment
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         unexpected<G>&& _u
     )
     {
@@ -413,6 +424,7 @@ public:
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
         m_has_value = false;
+
         return *this;
     }
 
@@ -424,8 +436,8 @@ public:
     //   function: destroys the current state and constructs a new
     // value in place. Returns a reference to the constructed value.
     template<typename... Args>
-    RE_STD_CONSTEXPR_CPP20 T&
-    emplace(
+    RE_STD_CONSTEXPR_CPP20
+    T& emplace(
         Args&&... _args
     )
     {
@@ -433,22 +445,24 @@ public:
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<Args&&>(_args)...);
         m_has_value = true;
+
         return m_storage.m_val;
     }
 
     // emplace (initializer_list)
     template<typename U,
              typename... Args>
-    RE_STD_CONSTEXPR_CPP20 T&
-    emplace(
+    RE_STD_CONSTEXPR_CPP20
+    T& emplace(
         std::initializer_list<U> _il,
-        Args&&... _args
+        Args&&...                _args
     )
     {
         _destroy();
         new (static_cast<void*>(&m_storage.m_val))
             T(_il, static_cast<Args&&>(_args)...);
         m_has_value = true;
+
         return m_storage.m_val;
     }
 
@@ -456,20 +470,22 @@ public:
     // SWAP
     // =================================================================
 
-    RE_STD_CONSTEXPR_CPP20 void
-    swap(
+    RE_STD_CONSTEXPR_CPP20
+    void swap(
         expected& _other
     )
     {
         if (m_has_value && _other.m_has_value)
         {
             using std::swap;
-            swap(m_storage.m_val, _other.m_storage.m_val);
+            swap(m_storage.m_val,
+                 _other.m_storage.m_val);
         }
         else if (!m_has_value && !_other.m_has_value)
         {
             using std::swap;
-            swap(m_storage.m_err, _other.m_storage.m_err);
+            swap(m_storage.m_err,
+                 _other.m_storage.m_err);
         }
         else if (m_has_value)  // && !_other.m_has_value
         {
@@ -496,55 +512,64 @@ public:
     // =================================================================
 
     // operator-> (mutable)
-    RE_STD_CONSTEXPR_CPP20 T* operator->() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    T* operator->() RE_STD_NOEXCEPT
     {
         return &m_storage.m_val;
     }
 
     // operator-> (const)
-    RE_STD_CONSTEXPR T const* operator->() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    T const* operator->() const RE_STD_NOEXCEPT
     {
         return &m_storage.m_val;
     }
 
     // operator* (lvalue mutable)
-    RE_STD_CONSTEXPR_CPP20 T& operator*() & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    T& operator*() & RE_STD_NOEXCEPT
     {
         return m_storage.m_val;
     }
 
     // operator* (lvalue const)
-    RE_STD_CONSTEXPR T const& operator*() const & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    T const& operator*() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_val;
     }
 
     // operator* (rvalue mutable)
-    RE_STD_CONSTEXPR_CPP20 T&& operator*() && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    T&& operator*() && RE_STD_NOEXCEPT
     {
         return static_cast<T&&>(m_storage.m_val);
     }
 
     // operator* (rvalue const)
-    RE_STD_CONSTEXPR T const&& operator*() const && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    T const&& operator*() const && RE_STD_NOEXCEPT
     {
         return static_cast<T const&&>(m_storage.m_val);
     }
 
     // operator bool / has_value
-    RE_STD_CONSTEXPR explicit operator bool() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR explicit
+    operator bool() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    RE_STD_CONSTEXPR bool has_value() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
     // value (lvalue mutable)
     //   throws: bad_expected_access<E> if !has_value().
-    RE_STD_CONSTEXPR_CPP20 T& value() &
+    RE_STD_CONSTEXPR_CPP20
+    T& value() &
     {
         if (!m_has_value)
         {
@@ -554,7 +579,8 @@ public:
         return m_storage.m_val;
     }
 
-    RE_STD_CONSTEXPR_CPP14 T const& value() const &
+    RE_STD_CONSTEXPR_CPP14
+    T const& value() const &
     {
         if (!m_has_value)
         {
@@ -564,7 +590,8 @@ public:
         return m_storage.m_val;
     }
 
-    RE_STD_CONSTEXPR_CPP20 T&& value() &&
+    RE_STD_CONSTEXPR_CPP20
+    T&& value() &&
     {
         if (!m_has_value)
         {
@@ -574,7 +601,8 @@ public:
         return static_cast<T&&>(m_storage.m_val);
     }
 
-    RE_STD_CONSTEXPR_CPP14 T const&& value() const &&
+    RE_STD_CONSTEXPR_CPP14
+    T const&& value() const &&
     {
         if (!m_has_value)
         {
@@ -585,22 +613,26 @@ public:
     }
 
     // error
-    RE_STD_CONSTEXPR_CPP20 E& error() & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E& error() & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
-    RE_STD_CONSTEXPR E const& error() const & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const& error() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
-    RE_STD_CONSTEXPR_CPP20 E&& error() && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_storage.m_err);
     }
 
-    RE_STD_CONSTEXPR E const&& error() const && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const&& error() const && RE_STD_NOEXCEPT
     {
         return static_cast<E const&&>(m_storage.m_err);
     }
@@ -609,8 +641,8 @@ public:
     //   function: return the value if has_value(), otherwise return
     // a T constructed from the forwarded default.
     template<typename U>
-    RE_STD_CONSTEXPR T
-    value_or(
+    RE_STD_CONSTEXPR
+    T value_or(
         U&& _default
     ) const &
     {
@@ -620,8 +652,8 @@ public:
     }
 
     template<typename U>
-    RE_STD_CONSTEXPR_CPP20 T
-    value_or(
+    RE_STD_CONSTEXPR_CPP20
+    T value_or(
         U&& _default
     ) &&
     {
@@ -639,36 +671,39 @@ public:
     // expected with the same E. Otherwise: returns an expected of
     // f's return type carrying *this's error.
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    and_then(
+    RE_STD_CONSTEXPR_CPP20
+    auto and_then(
         F&& _f
     ) & -> decltype(static_cast<F&&>(_f)(std::declval<T&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<T&>())) _ret_t;
+
         return m_has_value
             ? static_cast<F&&>(_f)(m_storage.m_val)
             : _ret_t(unexpect, m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    and_then(
+    RE_STD_CONSTEXPR
+    auto and_then(
         F&& _f
     ) const & -> decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<T const&>())) _ret_t;
+
         return m_has_value
             ? static_cast<F&&>(_f)(m_storage.m_val)
             : _ret_t(unexpect, m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    and_then(
+    RE_STD_CONSTEXPR_CPP20
+    auto and_then(
         F&& _f
     ) && -> decltype(static_cast<F&&>(_f)(std::declval<T>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<T>())) _ret_t;
+
         return m_has_value
             ? static_cast<F&&>(_f)(static_cast<T&&>(m_storage.m_val))
             : _ret_t(unexpect, static_cast<E&&>(m_storage.m_err));
@@ -678,36 +713,39 @@ public:
     //   If has_value: returns *this packaged as the same expected
     // type as f's return. Otherwise: returns f(error).
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    or_else(
+    RE_STD_CONSTEXPR_CPP20
+    auto or_else(
         F&& _f
     ) & -> decltype(static_cast<F&&>(_f)(std::declval<E&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<E&>())) _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    or_else(
+    RE_STD_CONSTEXPR
+    auto or_else(
         F&& _f
     ) const & -> decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<E const&>())) _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    or_else(
+    RE_STD_CONSTEXPR_CPP20
+    auto or_else(
         F&& _f
     ) && -> decltype(static_cast<F&&>(_f)(std::declval<E>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<E>())) _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, static_cast<T&&>(m_storage.m_val))
             : static_cast<F&&>(_f)(static_cast<E&&>(m_storage.m_err));
@@ -718,8 +756,8 @@ public:
     // where U = decay<decltype(f(value))>. Otherwise: returns
     // expected<U, E>(unexpect, error).
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    transform(
+    RE_STD_CONSTEXPR_CPP20
+    auto transform(
         F&& _f
     ) & -> expected<typename re_std::remove_cv<
                         decltype(static_cast<F&&>(_f)(std::declval<T&>()))
@@ -728,14 +766,15 @@ public:
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<T&>()))
                         >::type, E> _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
             : _ret_t(unexpect, m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    transform(
+    RE_STD_CONSTEXPR
+    auto transform(
         F&& _f
     ) const & -> expected<typename re_std::remove_cv<
                               decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
@@ -744,6 +783,7 @@ public:
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
                         >::type, E> _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, static_cast<F&&>(_f)(m_storage.m_val))
             : _ret_t(unexpect, m_storage.m_err);
@@ -754,8 +794,8 @@ public:
     // G = decay<decltype(f(error))>. Otherwise: returns
     // expected<T, G>(unexpect, f(error)).
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    transform_error(
+    RE_STD_CONSTEXPR_CPP20
+    auto transform_error(
         F&& _f
     ) & -> expected<T, typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<E&>()))
@@ -764,14 +804,15 @@ public:
         typedef expected<T, typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<E&>()))
                         >::type> _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
             : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    transform_error(
+    RE_STD_CONSTEXPR
+    auto transform_error(
         F&& _f
     ) const & -> expected<T, typename re_std::remove_cv<
                               decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
@@ -780,6 +821,7 @@ public:
         typedef expected<T, typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
                         >::type> _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
             : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
@@ -799,12 +841,14 @@ private:
         // empty ctor leaves union with no active member; the
         // surrounding expected ctor immediately placement-news the
         // right one.
-        _storage() {}
+        _storage()
+        {}
 
         // user-provided dtor — required when T or E is non-trivially
         // destructible. Body is empty; expected's dtor destroys the
         // active member manually before the union's dtor runs.
-        ~_storage() {}
+        ~_storage()
+        {}
     };
 
     _storage    m_storage;
@@ -817,7 +861,8 @@ private:
     // _destroy
     //   function: destroys whichever union member is active.
     // Called by dtor, op=, and emplace.
-    RE_STD_CONSTEXPR_CPP20 void _destroy() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    void _destroy() RE_STD_NOEXCEPT
     {
         if (m_has_value)
         {
@@ -827,6 +872,8 @@ private:
         {
             m_storage.m_err.~E();
         }
+
+        return;
     }
 
     // _throw_bad_access
@@ -843,6 +890,8 @@ private:
         // Touch the storage to silence unused warnings.
         (void)m_storage.m_err;
 #endif
+
+        return;
     }
 };
 
@@ -872,13 +921,19 @@ public:
     // =================================================================
 
     // (1) default ctor — no-value, in success state.
-    RE_STD_CONSTEXPR expected()
-        : m_storage(), m_has_value(true)
+    RE_STD_CONSTEXPR
+    expected()
+        : m_storage(),
+          m_has_value(true)
     {}
 
     // (2) copy ctor
-    RE_STD_CONSTEXPR_CPP20 expected(expected const& _other)
-        : m_storage(), m_has_value(_other.m_has_value)
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected const& _other
+    )
+        : m_storage(),
+          m_has_value(_other.m_has_value)
     {
         if (!_other.m_has_value)
         {
@@ -887,9 +942,12 @@ public:
     }
 
     // (3) move ctor
-    RE_STD_CONSTEXPR_CPP20 expected(expected&& _other)
-        RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value)
-        : m_storage(), m_has_value(_other.m_has_value)
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected&& _other
+    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value)
+        : m_storage(),
+          m_has_value(_other.m_has_value)
     {
         if (!_other.m_has_value)
         {
@@ -900,39 +958,50 @@ public:
 
     // (5) unexpected copy ctor
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G const&>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected(unexpected<G> const& _u)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        unexpected<G> const& _u
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
     }
 
     // (6) unexpected move ctor
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected(unexpected<G>&& _u)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        unexpected<G>&& _u
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
     }
 
     // (7) in_place ctor — for void value type, takes no args.
-    RE_STD_CONSTEXPR explicit expected(in_place_t)
-        : m_storage(), m_has_value(true)
+    RE_STD_CONSTEXPR explicit
+    expected(
+        in_place_t
+    )
+        : m_storage(),
+          m_has_value(true)
     {}
 
     // (9) unexpect ctor
     template<typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(unexpect_t, Args&&... _args)
-        : m_storage(), m_has_value(false)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
+        unexpect_t,
+        Args&&... _args
+    )
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<Args&&>(_args)...);
@@ -941,15 +1010,15 @@ public:
     // (10) unexpect + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit expected(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    expected(
         unexpect_t,
         std::initializer_list<U> _il,
-        Args&&... _args
+        Args&&...                _args
     )
-        : m_storage(), m_has_value(false)
+        : m_storage(),
+          m_has_value(false)
     {
         new (static_cast<void*>(&m_storage.m_err))
             E(_il, static_cast<Args&&>(_args)...);
@@ -959,7 +1028,8 @@ public:
     // DESTRUCTOR
     // =================================================================
 
-    RE_STD_CONSTEXPR_CPP20 ~expected()
+    RE_STD_CONSTEXPR_CPP20
+    ~expected()
     {
         _destroy();
     }
@@ -968,8 +1038,8 @@ public:
     // ASSIGNMENT
     // =================================================================
 
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         expected const& _other
     )
     {
@@ -987,11 +1057,10 @@ public:
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         expected&& _other
-    )
-    RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value)
+    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value)
     {
         if (this != &_other)
         {
@@ -1008,26 +1077,23 @@ public:
     }
 
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G const&>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         unexpected<G> const& _u
     )
     {
         _destroy();
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
         m_has_value = false;
+
         return *this;
     }
 
     template<typename G,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, G>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 expected&
-    operator=(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected& operator=(
         unexpected<G>&& _u
     )
     {
@@ -1035,6 +1101,7 @@ public:
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
         m_has_value = false;
+
         return *this;
     }
 
@@ -1043,18 +1110,21 @@ public:
     // =================================================================
 
     // emplace — for void, just resets to success state.
-    RE_STD_CONSTEXPR_CPP20 void emplace() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    void emplace() RE_STD_NOEXCEPT
     {
         _destroy();
         m_has_value = true;
+
+        return;
     }
 
     // =================================================================
     // SWAP
     // =================================================================
 
-    RE_STD_CONSTEXPR_CPP20 void
-    swap(
+    RE_STD_CONSTEXPR_CPP20
+    void swap(
         expected& _other
     )
     {
@@ -1065,7 +1135,8 @@ public:
         else if (!m_has_value && !_other.m_has_value)
         {
             using std::swap;
-            swap(m_storage.m_err, _other.m_storage.m_err);
+            swap(m_storage.m_err,
+                 _other.m_storage.m_err);
         }
         else if (m_has_value)  // && !_other.m_has_value
         {
@@ -1087,57 +1158,69 @@ public:
     // OBSERVERS
     // =================================================================
 
-    RE_STD_CONSTEXPR explicit operator bool() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR explicit
+    operator bool() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    RE_STD_CONSTEXPR bool has_value() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
     // operator* — for void, no value to return; provided for
     // generic-code symmetry, body asserts has_value (UB otherwise).
-    RE_STD_CONSTEXPR_CPP14 void operator*() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    void operator*() const RE_STD_NOEXCEPT
     {
-        // no-op for void; the assert that "we have a value" is
-        // user-responsibility (matches std::expected<void, E>).
+        return;
     }
 
     // value — for void; throws if !has_value().
-    RE_STD_CONSTEXPR_CPP20 void value() const &
+    RE_STD_CONSTEXPR_CPP20
+    void value() const &
     {
         if (!m_has_value)
         {
             _throw_bad_access();
         }
+
+        return;
     }
 
-    RE_STD_CONSTEXPR_CPP20 void value() &&
+    RE_STD_CONSTEXPR_CPP20
+    void value() &&
     {
         if (!m_has_value)
         {
             _throw_bad_access();
         }
+
+        return;
     }
 
-    RE_STD_CONSTEXPR_CPP20 E& error() & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E& error() & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
-    RE_STD_CONSTEXPR E const& error() const & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const& error() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
-    RE_STD_CONSTEXPR_CPP20 E&& error() && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_storage.m_err);
     }
 
-    RE_STD_CONSTEXPR E const&& error() const && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const&& error() const && RE_STD_NOEXCEPT
     {
         return static_cast<E const&&>(m_storage.m_err);
     }
@@ -1148,24 +1231,26 @@ public:
 
     // and_then(F) — callable takes no args.
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    and_then(
+    RE_STD_CONSTEXPR_CPP20
+    auto and_then(
         F&& _f
     ) & -> decltype(static_cast<F&&>(_f)())
     {
         typedef decltype(static_cast<F&&>(_f)()) _ret_t;
+
         return m_has_value
             ? static_cast<F&&>(_f)()
             : _ret_t(unexpect, m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    and_then(
+    RE_STD_CONSTEXPR
+    auto and_then(
         F&& _f
     ) const & -> decltype(static_cast<F&&>(_f)())
     {
         typedef decltype(static_cast<F&&>(_f)()) _ret_t;
+
         return m_has_value
             ? static_cast<F&&>(_f)()
             : _ret_t(unexpect, m_storage.m_err);
@@ -1173,24 +1258,26 @@ public:
 
     // or_else(F)
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    or_else(
+    RE_STD_CONSTEXPR_CPP20
+    auto or_else(
         F&& _f
     ) & -> decltype(static_cast<F&&>(_f)(std::declval<E&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<E&>())) _ret_t;
+
         return m_has_value
             ? _ret_t()
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
     template<typename F>
-    RE_STD_CONSTEXPR auto
-    or_else(
+    RE_STD_CONSTEXPR
+    auto or_else(
         F&& _f
     ) const & -> decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
     {
         typedef decltype(static_cast<F&&>(_f)(std::declval<E const&>())) _ret_t;
+
         return m_has_value
             ? _ret_t()
             : static_cast<F&&>(_f)(m_storage.m_err);
@@ -1198,8 +1285,8 @@ public:
 
     // transform(F) — callable takes no args.
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    transform(
+    RE_STD_CONSTEXPR_CPP20
+    auto transform(
         F&& _f
     ) & -> expected<typename re_std::remove_cv<
                         decltype(static_cast<F&&>(_f)())
@@ -1208,6 +1295,7 @@ public:
         typedef expected<typename re_std::remove_cv<
                             decltype(static_cast<F&&>(_f)())
                         >::type, E> _ret_t;
+
         return m_has_value
             ? _ret_t(in_place, static_cast<F&&>(_f)())
             : _ret_t(unexpect, m_storage.m_err);
@@ -1215,8 +1303,8 @@ public:
 
     // transform_error(F)
     template<typename F>
-    RE_STD_CONSTEXPR_CPP20 auto
-    transform_error(
+    RE_STD_CONSTEXPR_CPP20
+    auto transform_error(
         F&& _f
     ) & -> expected<void, typename re_std::remove_cv<
                               decltype(static_cast<F&&>(_f)(std::declval<E&>()))
@@ -1225,6 +1313,7 @@ public:
         typedef expected<void, typename re_std::remove_cv<
                                   decltype(static_cast<F&&>(_f)(std::declval<E&>()))
                               >::type> _ret_t;
+
         return m_has_value
             ? _ret_t()
             : _ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
@@ -1237,19 +1326,26 @@ private:
         char m_dummy;
         E   m_err;
 
-        _storage() : m_dummy() {}
-        ~_storage() {}
+        _storage()
+            : m_dummy()
+        {}
+
+        ~_storage()
+        {}
     };
 
     _storage    m_storage;
     bool        m_has_value;
 
-    RE_STD_CONSTEXPR_CPP20 void _destroy() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    void _destroy() RE_STD_NOEXCEPT
     {
         if (!m_has_value)
         {
             m_storage.m_err.~E();
         }
+
+        return;
     }
 
     void _throw_bad_access() const
@@ -1259,6 +1355,8 @@ private:
 #else
         (void)m_storage.m_err;
 #endif
+
+        return;
     }
 };
 
@@ -1369,6 +1467,8 @@ namespace internal
         (void)_error;
         std::abort();
 #endif
+
+        return;
     }
 
 }  // internal
@@ -1427,7 +1527,7 @@ public:
     template<typename G>
     expected(
         unexpect_t,
-        const G&   _error
+        const G& _error
     )
         : m_has_value(false)
     {
@@ -1439,8 +1539,7 @@ public:
         m_destroy();
     }
 
-    expected&
-    operator=(
+    expected& operator=(
         const expected& _other
     )
     {
@@ -1472,8 +1571,7 @@ public:
         return *this;
     }
 
-    expected&
-    operator=(
+    expected& operator=(
         const T& _value
     )
     {
@@ -1493,8 +1591,7 @@ public:
     }
 
     template<typename G>
-    expected&
-    operator=(
+    expected& operator=(
         const unexpected<G>& _unexpected
     )
     {
@@ -1516,8 +1613,7 @@ public:
     // emplace
     //   function: destroys what is held and builds a T from the arguments;
     // C++98 takes up to two, by const reference.
-    T&
-    emplace()
+    T& emplace()
     {
         m_destroy();
         new (m_raw()) T();
@@ -1527,8 +1623,7 @@ public:
     }
 
     template<typename A1>
-    T&
-    emplace(
+    T& emplace(
         const A1& _a1
     )
     {
@@ -1541,8 +1636,7 @@ public:
 
     template<typename A1,
              typename A2>
-    T&
-    emplace(
+    T& emplace(
         const A1& _a1,
         const A2& _a2
     )
@@ -1555,8 +1649,7 @@ public:
         return *m_value();
     }
 
-    void
-    swap(
+    void swap(
         expected& _other
     )
     {
@@ -1594,40 +1687,34 @@ public:
     }
 
     // the value, unchecked
-    const T*
-    operator->() const RE_STD_NOEXCEPT
+    const T* operator->() const RE_STD_NOEXCEPT
     {
         return m_value();
     }
 
-    T*
-    operator->() RE_STD_NOEXCEPT
+    T* operator->() RE_STD_NOEXCEPT
     {
         return m_value();
     }
 
-    const T&
-    operator*() const RE_STD_NOEXCEPT
+    const T& operator*() const RE_STD_NOEXCEPT
     {
         return *m_value();
     }
 
-    T&
-    operator*() RE_STD_NOEXCEPT
+    T& operator*() RE_STD_NOEXCEPT
     {
         return *m_value();
     }
 
     // has_value -- whether a value is held, not an error
-    bool
-    has_value() const RE_STD_NOEXCEPT
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
     // value -- the value, checked: without one, bad_expected_access<E>
-    const T&
-    value() const
+    const T& value() const
     {
         // no value: the error goes out as the exception
         if (!m_has_value)
@@ -1638,8 +1725,7 @@ public:
         return *m_value();
     }
 
-    T&
-    value()
+    T& value()
     {
         // no value: the error goes out as the exception
         if (!m_has_value)
@@ -1651,22 +1737,19 @@ public:
     }
 
     // the error, unchecked
-    const E&
-    error() const RE_STD_NOEXCEPT
+    const E& error() const RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
-    E&
-    error() RE_STD_NOEXCEPT
+    E& error() RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
     // value_or -- the value, or the fallback converted
     template<typename U>
-    T
-    value_or(
+    T value_or(
         const U& _fallback
     ) const
     {
@@ -1675,45 +1758,38 @@ public:
     }
 
 private:
-    void*
-    m_raw() RE_STD_NOEXCEPT
+    void* m_raw() RE_STD_NOEXCEPT
     {
         return static_cast<void*>(m_storage.bytes);
     }
 
-    const void*
-    m_raw() const RE_STD_NOEXCEPT
+    const void* m_raw() const RE_STD_NOEXCEPT
     {
         return static_cast<const void*>(m_storage.bytes);
     }
 
-    T*
-    m_value() RE_STD_NOEXCEPT
+    T* m_value() RE_STD_NOEXCEPT
     {
         return static_cast<T*>(m_raw());
     }
 
-    const T*
-    m_value() const RE_STD_NOEXCEPT
+    const T* m_value() const RE_STD_NOEXCEPT
     {
         return static_cast<const T*>(m_raw());
     }
 
-    E*
-    m_error() RE_STD_NOEXCEPT
+    E* m_error() RE_STD_NOEXCEPT
     {
         return static_cast<E*>(m_raw());
     }
 
-    const E*
-    m_error() const RE_STD_NOEXCEPT
+    const E* m_error() const RE_STD_NOEXCEPT
     {
         return static_cast<const E*>(m_raw());
     }
 
     // m_copy_from -- builds the member _other holds; m_has_value is set
-    void
-    m_copy_from(
+    void m_copy_from(
         const expected& _other
     )
     {
@@ -1731,8 +1807,7 @@ private:
     }
 
     // m_destroy -- ends the member's lifetime; the bytes stay
-    void
-    m_destroy() RE_STD_NOEXCEPT
+    void m_destroy() RE_STD_NOEXCEPT
     {
         // the value or the error, whichever lives
         if (m_has_value)
@@ -1790,7 +1865,7 @@ public:
     template<typename G>
     expected(
         unexpect_t,
-        const G&   _error
+        const G& _error
     )
         : m_has_value(false)
     {
@@ -1802,8 +1877,7 @@ public:
         m_destroy();
     }
 
-    expected&
-    operator=(
+    expected& operator=(
         const expected& _other
     )
     {
@@ -1835,8 +1909,7 @@ public:
     }
 
     template<typename G>
-    expected&
-    operator=(
+    expected& operator=(
         const unexpected<G>& _unexpected
     )
     {
@@ -1855,8 +1928,7 @@ public:
     }
 
     // emplace -- success, dropping any error
-    void
-    emplace()
+    void emplace()
     {
         m_destroy();
         m_has_value = true;
@@ -1864,8 +1936,7 @@ public:
         return;
     }
 
-    void
-    swap(
+    void swap(
         expected& _other
     )
     {
@@ -1893,21 +1964,18 @@ public:
         return;
     }
 
-    void
-    operator*() const RE_STD_NOEXCEPT
+    void operator*() const RE_STD_NOEXCEPT
     {
         return;
     }
 
-    bool
-    has_value() const RE_STD_NOEXCEPT
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
     // value -- nothing, checked: without it, bad_expected_access<E>
-    void
-    value() const
+    void value() const
     {
         // no value: the error goes out as the exception
         if (!m_has_value)
@@ -1918,40 +1986,34 @@ public:
         return;
     }
 
-    const E&
-    error() const RE_STD_NOEXCEPT
+    const E& error() const RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
-    E&
-    error() RE_STD_NOEXCEPT
+    E& error() RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
 private:
-    void*
-    m_raw() RE_STD_NOEXCEPT
+    void* m_raw() RE_STD_NOEXCEPT
     {
         return static_cast<void*>(m_storage.bytes);
     }
 
-    E*
-    m_error() RE_STD_NOEXCEPT
+    E* m_error() RE_STD_NOEXCEPT
     {
         return static_cast<E*>(m_raw());
     }
 
-    const E*
-    m_error() const RE_STD_NOEXCEPT
+    const E* m_error() const RE_STD_NOEXCEPT
     {
         return static_cast<const E*>(static_cast<const void*>(m_storage.bytes));
     }
 
     // m_destroy -- ends the error's lifetime, if one lives
-    void
-    m_destroy() RE_STD_NOEXCEPT
+    void m_destroy() RE_STD_NOEXCEPT
     {
         // a success holds nothing
         if (!m_has_value)

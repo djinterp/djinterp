@@ -62,7 +62,8 @@ namespace re_std
 // [_first, _last) equal to _old_value, assign _new_value.
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 replace(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -77,6 +78,8 @@ replace(
             *_first = _new_value;
         }
     }
+
+    return;
 }
 
 }  // re_std

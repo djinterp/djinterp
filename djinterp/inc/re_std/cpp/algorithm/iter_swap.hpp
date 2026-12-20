@@ -67,14 +67,18 @@ namespace re_std
 // re_std::swap if none is found.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 iter_swap(
     ForwardIt1 _a,
     ForwardIt2 _b
 )
 {
     using re_std::swap;
-    swap(*_a, *_b);
+    swap(*_a,
+         *_b);
+
+    return;
 }
 
 }  // re_std

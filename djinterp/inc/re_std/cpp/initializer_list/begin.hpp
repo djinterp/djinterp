@@ -47,7 +47,8 @@ namespace re_std
     // begin
     //   function: pointer to the first element of an initializer_list.
     template<typename Type>
-    RE_STD_CONSTEXPR const Type*
+    RE_STD_CONSTEXPR
+    const Type*
     begin(
         initializer_list<Type> _il
     ) RE_STD_NOEXCEPT

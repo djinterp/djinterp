@@ -47,7 +47,8 @@ namespace re_std
     // end
     //   function: pointer one past the last element of an initializer_list.
     template<typename Type>
-    RE_STD_CONSTEXPR const Type*
+    RE_STD_CONSTEXPR
+    const Type*
     end(
         initializer_list<Type> _il
     ) RE_STD_NOEXCEPT

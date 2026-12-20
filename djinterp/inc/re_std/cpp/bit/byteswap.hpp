@@ -99,10 +99,11 @@ namespace internal
     // first byte out becomes the most significant byte in. Recursive
     // rather than looped, to stay constexpr at C++11.
     template<typename U>
-    RE_STD_CONSTEXPR U
+    RE_STD_CONSTEXPR
+    U
     byteswap_rec(
-        U  _v,
-        U  _acc,
+        U   _v,
+        U   _acc,
         int _n
     )
     {
@@ -126,13 +127,15 @@ namespace internal
 //   function: reverses the bytes of an integral value. Accepts signed
 // and character types too, unlike the rest of this module.
 template<typename T>
-RE_STD_CONSTEXPR typename enable_if<
-    is_integral<typename remove_cv<T>::type>::value, T >::type
+RE_STD_CONSTEXPR
+typename enable_if<
+is_integral<typename remove_cv<T>::type>::value, T >::type
 byteswap(
     T _v
 ) RE_STD_NOEXCEPT
 {
     typedef typename make_unsigned<typename remove_cv<T>::type>::type U;
+
     return static_cast<T>(
         internal::byteswap_rec<U>(static_cast<U>(_v),
                                    static_cast<U>(0),

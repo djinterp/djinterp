@@ -56,7 +56,8 @@ namespace re_std
 
 // derived_from
 //   concept: Derived is a public, unambiguous base-derived relation to Base.
-template<typename Derived, typename Base>
+template<typename Derived,
+         typename Base>
 concept derived_from
     =  is_base_of<Base, Derived>::value
     && is_convertible<const volatile Derived*,

@@ -55,7 +55,9 @@ namespace re_std
 
 // equivalence_relation
 //   concept: relation, semantically required to be an equivalence relation.
-template<typename Rel, typename TypeA, typename TypeB>
+template<typename Rel,
+         typename TypeA,
+         typename TypeB>
 concept equivalence_relation = relation<Rel, TypeA, TypeB>;
 
 }  // re_std

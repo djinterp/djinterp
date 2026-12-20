@@ -44,7 +44,8 @@ namespace re_std
 // cref
 //   function: build a reference_wrapper<const T> from an lvalue.
 template<typename Type>
-RE_STD_CONSTEXPR reference_wrapper<const Type>
+RE_STD_CONSTEXPR
+reference_wrapper<const Type>
 cref(
     const Type& _v
 ) noexcept
@@ -55,12 +56,16 @@ cref(
 // cref (rvalue overload)
 //   function: deleted - would dangle.
 template<typename Type>
-void cref(const Type&&) = delete;
+void
+cref(
+    const Type&&
+) = delete;
 
 // cref (idempotent overload)
 //   function: cref(reference_wrapper<T>) returns reference_wrapper<const T>.
 template<typename Type>
-RE_STD_CONSTEXPR reference_wrapper<const Type>
+RE_STD_CONSTEXPR
+reference_wrapper<const Type>
 cref(
     reference_wrapper<Type> _v
 ) noexcept

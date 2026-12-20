@@ -46,13 +46,16 @@ namespace re_std
 {
 
 template<typename It>
-RE_STD_CONSTEXPR_CPP14 It prev
-(
-    It _it,
+RE_STD_CONSTEXPR_CPP14
+It
+prev(
+    It                                            _it,
     typename iterator_traits<It>::difference_type _n = 1
 )
 {
-    re_std::advance(_it, -_n);
+    re_std::advance(_it,
+                    -_n);
+
     return _it;
 }
 

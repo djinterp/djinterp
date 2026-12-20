@@ -79,7 +79,8 @@ namespace re_std
 // elements equivalent to _value. lo == lower_bound; hi == upper_bound.
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 pair<ForwardIt, ForwardIt>
+RE_STD_CONSTEXPR_CPP14
+pair<ForwardIt, ForwardIt>
 equal_range(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -88,12 +89,14 @@ equal_range(
 {
     typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
 
-    _Diff _len = re_std::distance(_first, _last);
+    _Diff _len = re_std::distance(_first,
+                                  _last);
     while (_len > 0)
     {
         _Diff      _half = _len / 2;
         ForwardIt _mid  = _first;
-        re_std::advance(_mid, _half);
+        re_std::advance(_mid,
+                        _half);
 
         if (*_mid < _value)
         {
@@ -109,20 +112,27 @@ equal_range(
         {
             // *_mid equivalent to _value; pivot to two bounded scans
             ForwardIt _left_end = _first;
-            re_std::advance(_left_end, _half);
-            ForwardIt _lo = re_std::lower_bound(_first, _left_end, _value);
+            re_std::advance(_left_end,
+                            _half);
+            ForwardIt _lo = re_std::lower_bound(_first,
+                                                _left_end,
+                                                _value);
 
             ForwardIt _right_begin = _mid;
             ++_right_begin;
             ForwardIt _right_end = _first;
-            re_std::advance(_right_end, _len);
+            re_std::advance(_right_end,
+                            _len);
             ForwardIt _hi = re_std::upper_bound(_right_begin, _right_end,
                                                 _value);
 
-            return pair<ForwardIt, ForwardIt>(_lo, _hi);
+            return pair<ForwardIt, ForwardIt>(_lo,
+                                              _hi);
         }
     }
-    return pair<ForwardIt, ForwardIt>(_first, _first);
+
+    return pair<ForwardIt, ForwardIt>(_first,
+                                      _first);
 }
 
 
@@ -135,7 +145,8 @@ equal_range(
 template<typename ForwardIt,
          typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 pair<ForwardIt, ForwardIt>
+RE_STD_CONSTEXPR_CPP14
+pair<ForwardIt, ForwardIt>
 equal_range(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -145,12 +156,14 @@ equal_range(
 {
     typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
 
-    _Diff _len = re_std::distance(_first, _last);
+    _Diff _len = re_std::distance(_first,
+                                  _last);
     while (_len > 0)
     {
         _Diff      _half = _len / 2;
         ForwardIt _mid  = _first;
-        re_std::advance(_mid, _half);
+        re_std::advance(_mid,
+                        _half);
 
         if (_comp(*_mid, _value))
         {
@@ -165,21 +178,26 @@ equal_range(
         else
         {
             ForwardIt _left_end = _first;
-            re_std::advance(_left_end, _half);
+            re_std::advance(_left_end,
+                            _half);
             ForwardIt _lo = re_std::lower_bound(_first, _left_end,
                                                 _value, _comp);
 
             ForwardIt _right_begin = _mid;
             ++_right_begin;
             ForwardIt _right_end = _first;
-            re_std::advance(_right_end, _len);
+            re_std::advance(_right_end,
+                            _len);
             ForwardIt _hi = re_std::upper_bound(_right_begin, _right_end,
                                                 _value, _comp);
 
-            return pair<ForwardIt, ForwardIt>(_lo, _hi);
+            return pair<ForwardIt, ForwardIt>(_lo,
+                                              _hi);
         }
     }
-    return pair<ForwardIt, ForwardIt>(_first, _first);
+
+    return pair<ForwardIt, ForwardIt>(_first,
+                                      _first);
 }
 
 }  // re_std

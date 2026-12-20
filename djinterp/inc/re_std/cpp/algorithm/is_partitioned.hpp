@@ -67,7 +67,8 @@ namespace re_std
 // verify the remaining suffix is all falses.
 template<typename InputIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_partitioned(
     InputIt _first,
     InputIt _last,

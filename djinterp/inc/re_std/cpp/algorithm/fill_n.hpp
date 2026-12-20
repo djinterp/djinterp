@@ -68,7 +68,8 @@ namespace re_std
 template<typename OutputIt,
          typename Size,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 fill_n(
     OutputIt    _first,
     Size        _n,

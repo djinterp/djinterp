@@ -75,8 +75,12 @@ namespace internal
     template<typename To,
              typename Rep,
              typename Period>
-    RE_STD_CONSTEXPR To ceil_adjust(const To&                     _t,
-                                const duration<Rep, Period>& _d)
+    RE_STD_CONSTEXPR
+    To
+    ceil_adjust(
+        const To&                    _t,
+        const duration<Rep, Period>& _d
+    )
     {
         return (_t < _d) ? To(_t.count() + 1) : _t;
     }
@@ -90,9 +94,12 @@ namespace internal
              typename Period>
     RE_STD_CONSTEXPR
     typename enable_if<internal::is_duration<To>::value, To>::type
-    ceil(const duration<Rep, Period>& _d)
+    ceil(
+        const duration<Rep, Period>& _d
+    )
     {
-        return internal::ceil_adjust(duration_cast<To>(_d), _d);
+        return internal::ceil_adjust(duration_cast<To>(_d),
+                                     _d);
     }
 
     // ceil
@@ -103,7 +110,9 @@ namespace internal
     RE_STD_CONSTEXPR
     typename enable_if< internal::is_duration<To>::value,
                         time_point<Clock, To> >::type
-    ceil(const time_point<Clock, Duration>& _t)
+    ceil(
+        const time_point<Clock, Duration>& _t
+    )
     {
         return time_point<Clock, To>(ceil<To>(_t.time_since_epoch()));
     }

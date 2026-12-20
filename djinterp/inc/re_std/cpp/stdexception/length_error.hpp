@@ -58,11 +58,15 @@ namespace re_std
     class length_error : public logic_error
     {
     public:
-        explicit length_error(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        length_error(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : logic_error(_what)
         {}
 
-        virtual ~length_error() RE_STD_NOEXCEPT
+        virtual
+        ~length_error() RE_STD_NOEXCEPT
         {}
     };
 

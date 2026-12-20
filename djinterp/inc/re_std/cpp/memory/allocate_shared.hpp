@@ -69,13 +69,18 @@ namespace re_std
 // ---------------------------------------------------------------------
 // allocate_shared<T>(alloc, _args...)  -  non-array form
 // ---------------------------------------------------------------------
-template<typename T, typename Alloc, typename... Args>
+template<typename T,
+         typename Alloc,
+         typename... Args>
 typename enable_if
 <
     !is_array<T>::value,
     shared_ptr<T>
 >::type
-allocate_shared(const Alloc& _alloc, Args&&... _args)
+allocate_shared(
+    const Alloc& _alloc,
+    Args&&...    _args
+)
 {
     typedef internal::sp_cb_alloc_inplace<T, Alloc>     cb_t;
     typedef typename allocator_traits<Alloc>
@@ -83,7 +88,8 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
     typedef allocator_traits<alloc_cb_t>                  cb_traits;
 
     alloc_cb_t _a_cb(_alloc);
-    cb_t* _cb = cb_traits::allocate(_a_cb, 1);
+    cb_t* _cb = cb_traits::allocate(_a_cb,
+                                    1);
 
     #if RE_STD_HAS_EXCEPTIONS
         try
@@ -93,7 +99,9 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
         }
         catch (...)
         {
-            cb_traits::deallocate(_a_cb, _cb, 1);
+            cb_traits::deallocate(_a_cb,
+                                  _cb,
+                                  1);
             throw;
         }
     #else
@@ -101,7 +109,8 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
                              re_std::forward<Args>(_args)...);
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(),
+                                               _cb);
 }
 
 // all array forms share this internal byte-allocation + element-loop
@@ -115,13 +124,17 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
 // ---------------------------------------------------------------------
 // allocate_shared<T[]>(alloc, _n)  -  unbounded, value-init
 // ---------------------------------------------------------------------
-template<typename T, typename Alloc>
+template<typename T,
+         typename Alloc>
 typename enable_if
 <
     is_unbounded_array<T>::value,
     shared_ptr<T>
 >::type
-allocate_shared(const Alloc& _alloc, std::size_t _n)
+allocate_shared(
+    const Alloc& _alloc,
+    std::size_t  _n
+)
 {
     typedef typename remove_extent<T>::type                       _U;
     typedef internal::sp_cb_alloc_inplace_array<_U, Alloc>        cb_t;
@@ -131,7 +144,8 @@ allocate_shared(const Alloc& _alloc, std::size_t _n)
 
     byte_alloc_t      _ba(_alloc);
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    unsigned char*    _mem = byte_traits::allocate(_ba, _bytes);
+    unsigned char* _mem = byte_traits::allocate(_ba,
+                                                _bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -140,39 +154,60 @@ allocate_shared(const Alloc& _alloc, std::size_t _n)
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_alloc, _n);
+            _cb = ::new (_mem) cb_t(_alloc,
+                                    _n);
             _arr = _cb->data();
             for (; _i < _n; ++_i)
+            {
                 ::new (static_cast<void*>(_arr + _i)) _U();
+            }
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
-            byte_traits::deallocate(_ba, _mem, _bytes);
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
+            byte_traits::deallocate(_ba,
+                                    _mem,
+                                    _bytes);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_alloc, _n);
+        _cb = ::new (_mem) cb_t(_alloc,
+                                _n);
         _arr = _cb->data();
         for (; _i < _n; ++_i)
+        {
             ::new (static_cast<void*>(_arr + _i)) _U();
+        }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
 // allocate_shared<T[]>(alloc, _n, _u)  -  unbounded, copy-init
 // ---------------------------------------------------------------------
-template<typename T, typename Alloc>
+template<typename T,
+         typename Alloc>
 typename enable_if
 <
     is_unbounded_array<T>::value,
     shared_ptr<T>
 >::type
-allocate_shared(const Alloc& _alloc, std::size_t _n,
-                const typename remove_extent<T>::type& _u)
+allocate_shared(
+    const Alloc&                           _alloc,
+    std::size_t                            _n,
+    const typename remove_extent<T>::type& _u
+)
 {
     typedef typename remove_extent<T>::type                       _U;
     typedef internal::sp_cb_alloc_inplace_array<_U, Alloc>        cb_t;
@@ -182,7 +217,8 @@ allocate_shared(const Alloc& _alloc, std::size_t _n,
 
     byte_alloc_t      _ba(_alloc);
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    unsigned char*    _mem = byte_traits::allocate(_ba, _bytes);
+    unsigned char* _mem = byte_traits::allocate(_ba,
+                                                _bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -191,38 +227,58 @@ allocate_shared(const Alloc& _alloc, std::size_t _n,
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_alloc, _n);
+            _cb = ::new (_mem) cb_t(_alloc,
+                                    _n);
             _arr = _cb->data();
             for (; _i < _n; ++_i)
+            {
                 ::new (static_cast<void*>(_arr + _i)) _U(_u);
+            }
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
-            byte_traits::deallocate(_ba, _mem, _bytes);
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
+            byte_traits::deallocate(_ba,
+                                    _mem,
+                                    _bytes);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_alloc, _n);
+        _cb = ::new (_mem) cb_t(_alloc,
+                                _n);
         _arr = _cb->data();
         for (; _i < _n; ++_i)
+        {
             ::new (static_cast<void*>(_arr + _i)) _U(_u);
+        }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
 // allocate_shared<T[_N]>(alloc)  -  bounded, value-init
 // ---------------------------------------------------------------------
-template<typename T, typename Alloc>
+template<typename T,
+         typename Alloc>
 typename enable_if
 <
     is_bounded_array<T>::value,
     shared_ptr<T>
 >::type
-allocate_shared(const Alloc& _alloc)
+allocate_shared(
+    const Alloc& _alloc
+)
 {
     typedef typename remove_extent<T>::type                       _U;
     typedef internal::sp_cb_alloc_inplace_array<_U, Alloc>        cb_t;
@@ -233,7 +289,8 @@ allocate_shared(const Alloc& _alloc)
     const std::size_t _n     = internal::array_extent<T>::value;
     byte_alloc_t      _ba(_alloc);
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    unsigned char*    _mem = byte_traits::allocate(_ba, _bytes);
+    unsigned char* _mem = byte_traits::allocate(_ba,
+                                                _bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -242,39 +299,59 @@ allocate_shared(const Alloc& _alloc)
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_alloc, _n);
+            _cb = ::new (_mem) cb_t(_alloc,
+                                    _n);
             _arr = _cb->data();
             for (; _i < _n; ++_i)
+            {
                 ::new (static_cast<void*>(_arr + _i)) _U();
+            }
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
-            byte_traits::deallocate(_ba, _mem, _bytes);
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
+            byte_traits::deallocate(_ba,
+                                    _mem,
+                                    _bytes);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_alloc, _n);
+        _cb = ::new (_mem) cb_t(_alloc,
+                                _n);
         _arr = _cb->data();
         for (; _i < _n; ++_i)
+        {
             ::new (static_cast<void*>(_arr + _i)) _U();
+        }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
 // allocate_shared<T[_N]>(alloc, _u)  -  bounded, copy-init
 // ---------------------------------------------------------------------
-template<typename T, typename Alloc>
+template<typename T,
+         typename Alloc>
 typename enable_if
 <
     is_bounded_array<T>::value,
     shared_ptr<T>
 >::type
-allocate_shared(const Alloc& _alloc,
-                const typename remove_extent<T>::type& _u)
+allocate_shared(
+    const Alloc&                           _alloc,
+    const typename remove_extent<T>::type& _u
+)
 {
     typedef typename remove_extent<T>::type                       _U;
     typedef internal::sp_cb_alloc_inplace_array<_U, Alloc>        cb_t;
@@ -285,7 +362,8 @@ allocate_shared(const Alloc& _alloc,
     const std::size_t _n     = internal::array_extent<T>::value;
     byte_alloc_t      _ba(_alloc);
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    unsigned char*    _mem = byte_traits::allocate(_ba, _bytes);
+    unsigned char* _mem = byte_traits::allocate(_ba,
+                                                _bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -294,26 +372,43 @@ allocate_shared(const Alloc& _alloc,
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            _cb = ::new (_mem) cb_t(_alloc, _n);
+            _cb = ::new (_mem) cb_t(_alloc,
+                                    _n);
             _arr = _cb->data();
             for (; _i < _n; ++_i)
+            {
                 ::new (static_cast<void*>(_arr + _i)) _U(_u);
+            }
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
-            byte_traits::deallocate(_ba, _mem, _bytes);
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
+            byte_traits::deallocate(_ba,
+                                    _mem,
+                                    _bytes);
             throw;
         }
     #else
-        _cb = ::new (_mem) cb_t(_alloc, _n);
+        _cb = ::new (_mem) cb_t(_alloc,
+                                _n);
         _arr = _cb->data();
         for (; _i < _n; ++_i)
+        {
             ::new (static_cast<void*>(_arr + _i)) _U(_u);
+        }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 }  // re_std

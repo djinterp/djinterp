@@ -63,7 +63,8 @@ namespace re_std
 template<typename Type>
 struct in_place_type_t
 {
-    explicit RE_STD_CONSTEXPR in_place_type_t() noexcept
+    explicit RE_STD_CONSTEXPR
+    in_place_type_t() noexcept
     {}
 };
 

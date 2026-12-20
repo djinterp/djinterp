@@ -73,7 +73,7 @@ namespace re_std
         //   trait: primary; gated by the boolean parameter Invocable.
         //          When false, short-circuits to false_type without
         //          instantiating the noexcept probe.
-        template<bool     Invocable,
+        template<bool Invocable,
                  typename F,
                  typename... Args>
         struct is_nothrow_invocable_helper

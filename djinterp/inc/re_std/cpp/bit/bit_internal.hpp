@@ -79,12 +79,18 @@ namespace internal
     // bit_uint
     //   trait: the standard's "unsigned integer type" set, spelled out.
     // A trait-derived test would wrongly admit bool and the char types.
-    template<typename T> struct bit_uint            : false_type {};
-    template<> struct bit_uint<unsigned char>        : true_type  {};
-    template<> struct bit_uint<unsigned short>       : true_type  {};
-    template<> struct bit_uint<unsigned int>         : true_type  {};
-    template<> struct bit_uint<unsigned long>        : true_type  {};
-    template<> struct bit_uint<unsigned long long>   : true_type  {};
+    template<typename T>
+    struct bit_uint            : false_type {};
+    template<>
+    struct bit_uint<unsigned char>        : true_type  {};
+    template<>
+    struct bit_uint<unsigned short>       : true_type  {};
+    template<>
+    struct bit_uint<unsigned int>         : true_type  {};
+    template<>
+    struct bit_uint<unsigned long>        : true_type  {};
+    template<>
+    struct bit_uint<unsigned long long>   : true_type  {};
 
     // bit_enable
     //   struct: alias hook: SFINAE guard used by every public function here.
@@ -109,7 +115,8 @@ namespace internal
     // primitive the whole module is built on - countl_zero, bit_floor
     // and bit_ceil are all one step away from it.
     template<typename T>
-    RE_STD_CONSTEXPR int
+    RE_STD_CONSTEXPR
+    int
     bit_width_rec(
         T _v
     )
@@ -121,9 +128,10 @@ namespace internal
     //   function: count of trailing zeros. Caller guarantees _v != 0, which
     // is what keeps the recursion terminating.
     template<typename T>
-    RE_STD_CONSTEXPR int
+    RE_STD_CONSTEXPR
+    int
     bit_ctz_rec(
-        T  _v,
+        T   _v,
         int _n
     )
     {
@@ -135,9 +143,10 @@ namespace internal
     // bit_popcount_rec
     //   function: population count.
     template<typename T>
-    RE_STD_CONSTEXPR int
+    RE_STD_CONSTEXPR
+    int
     bit_popcount_rec(
-        T  _v,
+        T   _v,
         int _acc
     )
     {

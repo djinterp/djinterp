@@ -53,13 +53,15 @@ namespace re_std
     //   function: view the elements of _s as mutable bytes. Disabled when
     // element_type is const (you cannot obtain a writable byte view of
     // immutable storage). Result extent mirrors as_bytes.
-    template<typename Type, std::size_t Extent,
-             typename re_std::enable_if<!re_std::is_const<Type>::value,
-                                       int>::type = 0>
+    template<typename Type,
+             std::size_t Extent,
+             typename re_std::enable_if<!re_std::is_const<Type>::value, int>::type = 0>
     span<std::byte,
          (Extent == dynamic_extent ? dynamic_extent
                                     : sizeof(Type) * Extent)>
-    as_writable_bytes(span<Type, Extent> _s) noexcept
+    as_writable_bytes(
+        span<Type, Extent> _s
+    ) noexcept
     {
         return span<std::byte,
                     (Extent == dynamic_extent

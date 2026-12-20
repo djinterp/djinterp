@@ -72,7 +72,8 @@ namespace chrono
     {
         // zero
         //   function: the additive identity, Rep(0).
-        static RE_STD_CONSTEXPR Rep zero() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        Rep zero() RE_STD_NOEXCEPT
         {
             return Rep(0);
         }
@@ -80,14 +81,16 @@ namespace chrono
         // min
         //   function: the LOWEST representable value - lowest(), not
         // min(). See the header comment.
-        static RE_STD_CONSTEXPR Rep min() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        Rep min() RE_STD_NOEXCEPT
         {
             return numeric_limits<Rep>::lowest();
         }
 
         // max
         //   function: the highest representable value.
-        static RE_STD_CONSTEXPR Rep max() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        Rep max() RE_STD_NOEXCEPT
         {
             return numeric_limits<Rep>::max();
         }

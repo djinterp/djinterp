@@ -71,9 +71,12 @@ namespace re_std
 //   - both have errors and the errors compare equal.
 // Cross-type comparison (different T/U or E/G) is permitted iff the
 // relevant cross-type op== exists.
-template<typename T1, typename E1,
-         typename T2, typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+template<typename T1,
+         typename E1,
+         typename T2,
+         typename E2>
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
     expected<T1, E1> const& _lhs,
     expected<T2, E2> const& _rhs
@@ -88,7 +91,8 @@ operator==(
 // expected<void, E1> vs expected<void, E2>
 template<typename E1,
          typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
     expected<void, E1> const& _lhs,
     expected<void, E2> const& _rhs
@@ -110,10 +114,11 @@ operator==(
 template<typename T,
          typename E,
          typename U>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
     expected<T, E> const& _lhs,
-    U const&                _rhs
+    U const&              _rhs
 )
 {
     return _lhs.has_value() && (*_lhs == _rhs);
@@ -129,10 +134,11 @@ operator==(
 template<typename T,
          typename E,
          typename G>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
-    expected<T, E> const&    _lhs,
-    unexpected<G> const&      _rhs
+    expected<T, E> const& _lhs,
+    unexpected<G> const&  _rhs
 )
 {
     return !_lhs.has_value() && (_lhs.error() == _rhs.error());
@@ -141,10 +147,11 @@ operator==(
 // expected<void, E> vs unexpected<G>
 template<typename E,
          typename G>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
-    expected<void, E> const&  _lhs,
-    unexpected<G> const&      _rhs
+    expected<void, E> const& _lhs,
+    unexpected<G> const&     _rhs
 )
 {
     return !_lhs.has_value() && (_lhs.error() == _rhs.error());
@@ -159,9 +166,12 @@ operator==(
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-template<typename T1, typename E1,
-         typename T2, typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+template<typename T1,
+         typename E1,
+         typename T2,
+         typename E2>
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
     expected<T1, E1> const& _lhs,
     expected<T2, E2> const& _rhs
@@ -172,7 +182,8 @@ operator!=(
 
 template<typename E1,
          typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
     expected<void, E1> const& _lhs,
     expected<void, E2> const& _rhs
@@ -184,10 +195,11 @@ operator!=(
 template<typename T,
          typename E,
          typename U>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
     expected<T, E> const& _lhs,
-    U const&                _rhs
+    U const&              _rhs
 )
 {
     return !(_lhs == _rhs);
@@ -196,10 +208,11 @@ operator!=(
 template<typename T,
          typename E,
          typename G>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
-    expected<T, E> const&    _lhs,
-    unexpected<G> const&      _rhs
+    expected<T, E> const& _lhs,
+    unexpected<G> const&  _rhs
 )
 {
     return !(_lhs == _rhs);
@@ -207,10 +220,11 @@ operator!=(
 
 template<typename E,
          typename G>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
-    expected<void, E> const&  _lhs,
-    unexpected<G> const&      _rhs
+    expected<void, E> const& _lhs,
+    unexpected<G> const&     _rhs
 )
 {
     return !(_lhs == _rhs);

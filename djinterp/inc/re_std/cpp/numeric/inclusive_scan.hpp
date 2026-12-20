@@ -54,15 +54,21 @@ namespace re_std
 {
 
 // default-op (operator+).
-template<typename InputIt, typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first
+template<typename InputIt,
+         typename OutputIt>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+inclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
+
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
@@ -73,20 +79,28 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
         _acc = re_std::move(_acc) + *_first;
         *_d_first = _acc;
     }
+
     return _d_first;
 }
 
 // custom-op without explicit init.
-template<typename InputIt, typename OutputIt, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    BinOp     _op
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+inclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _op
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
+
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
@@ -94,30 +108,38 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
          _first != _last;
          ++_first, (void)++_d_first)
     {
-        _acc = _op(re_std::move(_acc), *_first);
+        _acc = _op(re_std::move(_acc),
+                   *_first);
         *_d_first = _acc;
     }
+
     return _d_first;
 }
 
 // custom-op with explicit init.
 //   d[0] = op(init, src[0])
 //   d[i] = op(d[i-1], src[i])
-template<typename InputIt, typename OutputIt, typename BinOp, typename T>
-RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
-(
-    InputIt   _first,
-    InputIt   _last,
-    OutputIt  _d_first,
-    BinOp     _op,
-    T         _init
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+inclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _op,
+    T        _init
 )
 {
     for (; _first != _last; ++_first, (void)++_d_first)
     {
-        _init = _op(re_std::move(_init), *_first);
+        _init = _op(re_std::move(_init),
+                    *_first);
         *_d_first = _init;
     }
+
     return _d_first;
 }
 

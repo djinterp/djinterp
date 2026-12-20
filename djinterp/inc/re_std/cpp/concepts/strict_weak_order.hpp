@@ -56,7 +56,9 @@ namespace re_std
 
 // strict_weak_order
 //   concept: relation, semantically required to be a strict weak ordering.
-template<typename Rel, typename TypeA, typename TypeB>
+template<typename Rel,
+         typename TypeA,
+         typename TypeB>
 concept strict_weak_order = relation<Rel, TypeA, TypeB>;
 
 }  // re_std

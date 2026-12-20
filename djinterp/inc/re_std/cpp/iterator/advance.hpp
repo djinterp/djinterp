@@ -65,51 +65,78 @@ namespace internal
     //   * bidirectional accepts bidirectional and weaker.
     //   * input is the catch-all.
 
-    template<typename It, typename Distance>
-    RE_STD_CONSTEXPR_CPP14 void advance_impl
-    (
-        It&        _it,
-        Distance   _n,
+    template<typename It,
+             typename Distance>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    advance_impl(
+        It&      _it,
+        Distance _n,
         random_access_iterator_tag
     )
     {
         _it += _n;
+
+        return;
     }
 
-    template<typename It, typename Distance>
-    RE_STD_CONSTEXPR_CPP14 void advance_impl
-    (
-        It&        _it,
-        Distance   _n,
+    template<typename It,
+             typename Distance>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    advance_impl(
+        It&      _it,
+        Distance _n,
         bidirectional_iterator_tag
     )
     {
         if (_n >= 0)
         {
-            for (; _n > 0; --_n) ++_it;
+            for (; _n > 0; --_n)
+            {
+                ++_it;
+            }
         }
         else
         {
-            for (; _n < 0; ++_n) --_it;
+            for (; _n < 0; ++_n)
+            {
+                --_it;
+            }
         }
+
+        return;
     }
 
-    template<typename It, typename Distance>
-    RE_STD_CONSTEXPR_CPP14 void advance_impl
-    (
-        It&        _it,
-        Distance   _n,
+    template<typename It,
+             typename Distance>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    advance_impl(
+        It&      _it,
+        Distance _n,
         input_iterator_tag
     )
     {
         // _n is required to be non-negative for input/forward iterators;
         // we don't enforce, just assume.
-        for (; _n > 0; --_n) ++_it;
+        for (; _n > 0; --_n)
+        {
+            ++_it;
+        }
+
+        return;
     }
 
 }  // internal
-template<typename It, typename Distance>
-RE_STD_CONSTEXPR_CPP14 void advance(It& _it, Distance _n)
+template<typename It,
+         typename Distance>
+RE_STD_CONSTEXPR_CPP14
+void
+advance(
+    It&      _it,
+    Distance _n
+)
 {
     internal::advance_impl
     (
@@ -117,6 +144,8 @@ RE_STD_CONSTEXPR_CPP14 void advance(It& _it, Distance _n)
         typename iterator_traits<It>::difference_type(_n),
         typename iterator_traits<It>::iterator_category()
     );
+
+    return;
 }
 
 }  // re_std

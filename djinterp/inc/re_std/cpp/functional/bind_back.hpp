@@ -64,7 +64,8 @@ namespace internal
 
     // bind_back_t
     //   class: the object returned by bind_back().
-    template<typename Func, typename... Bound>
+    template<typename Func,
+             typename... Bound>
     class bind_back_t
     {
         typedef make_index_sequence<sizeof...(Bound)> _Indices;
@@ -74,34 +75,53 @@ namespace internal
 
         //   static so the const and non-const operator() overloads share one
         // definition; Tup deduces as const when the object is.
-        template<typename F, typename Tup, typename... Args, size_t... I>
-        static RE_STD_CONSTEXPR_CPP14 auto expand(F& f, Tup& bound,
-                                             index_sequence<I...>,
-                                             Args&&... args)
-            -> decltype(re_std::invoke(f, static_cast<Args&&>(args)..., re_std::get<I>(bound)...))
+        template<typename F,
+                 typename Tup,
+                 typename... Args,
+                 size_t... I>
+        static RE_STD_CONSTEXPR_CPP14
+        auto expand(
+            F&        f,
+            Tup&      bound,
+            index_sequence<I...>,
+            Args&&... args
+        ) -> decltype(re_std::invoke(f, static_cast<Args&&>(args)..., re_std::get<I>(bound)...))
         {
-            return re_std::invoke(f, static_cast<Args&&>(args)..., re_std::get<I>(bound)...);
+            return re_std::invoke(f,
+                                  static_cast<Args&&>(args)...,
+                                  re_std::get<I>(bound)...);
         }
 
     public:
-        template<typename F2, typename... B2>
-        RE_STD_CONSTEXPR explicit bind_back_t(F2&& f, B2&&... b)
-            : m_func(static_cast<F2&&>(f)), m_bound(static_cast<B2&&>(b)...)
+        template<typename F2,
+                 typename... B2>
+        RE_STD_CONSTEXPR explicit
+        bind_back_t(
+            F2&&    f,
+            B2&&... b
+        )
+            : m_func(static_cast<F2&&>(f)),
+              m_bound(static_cast<B2&&>(b)...)
         {}
 
         template<typename... Args>
-        RE_STD_CONSTEXPR_CPP14 auto operator()(Args&&... args)
-            -> decltype(expand(m_func, m_bound, _Indices(),
-                               static_cast<Args&&>(args)...))
+        RE_STD_CONSTEXPR_CPP14
+        auto operator()(
+            Args&&... args
+        ) -> decltype(expand(m_func, m_bound, _Indices(),
+                             static_cast<Args&&>(args)...))
         {
             return expand(m_func, m_bound, _Indices(),
                           static_cast<Args&&>(args)...);
         }
 
         template<typename... Args>
-        RE_STD_CONSTEXPR auto operator()(Args&&... args) const
-            -> decltype(expand(m_func, m_bound, _Indices(),
-                               static_cast<Args&&>(args)...))
+        RE_STD_CONSTEXPR
+        auto operator()(
+            Args&&... args
+        ) const
+-> decltype(expand(m_func, m_bound, _Indices(),
+static_cast<Args&&>(args)...))
         {
             return expand(m_func, m_bound, _Indices(),
                           static_cast<Args&&>(args)...);
@@ -112,10 +132,15 @@ namespace internal
 
 // bind_back
 //   function: bind the trailing arguments of func.
-template<typename Func, typename... Bound>
-RE_STD_CONSTEXPR internal::bind_back_t<typename decay<Func>::type,
-                             typename decay<Bound>::type...>
-bind_back(Func&& func, Bound&&... bound)
+template<typename Func,
+         typename... Bound>
+RE_STD_CONSTEXPR
+internal::bind_back_t<typename decay<Func>::type,
+            typename decay<Bound>::type...>
+bind_back(
+    Func&&     func,
+    Bound&&... bound
+)
 {
     return internal::bind_back_t<typename decay<Func>::type,
                             typename decay<Bound>::type...>(

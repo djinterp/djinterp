@@ -129,29 +129,47 @@ protected:
 public:
     // ---- constructors ----
 
-    RE_STD_CONSTEXPR move_iterator()
-        : current() {}
+    RE_STD_CONSTEXPR
+    move_iterator()
+        : current()
+    {}
 
-    RE_STD_CONSTEXPR explicit move_iterator(iterator_type _x)
-        : current(_x) {}
+    RE_STD_CONSTEXPR explicit
+    move_iterator(
+        iterator_type _x
+    )
+        : current(_x)
+    {}
 
     template<typename U>
-    RE_STD_CONSTEXPR move_iterator(const move_iterator<U>& _o)
-        : current(_o.base()) {}
+    RE_STD_CONSTEXPR
+    move_iterator(
+        const move_iterator<U>& _o
+    )
+        : current(_o.base())
+    {}
 
     template<typename U>
-    RE_STD_CONSTEXPR_CPP14 move_iterator&
-    operator=(const move_iterator<U>& _o)
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator& operator=(
+        const move_iterator<U>& _o
+    )
     {
         current = _o.base();
+
         return *this;
     }
 
     // ---- access ----
 
-    RE_STD_CONSTEXPR iterator_type base() const { return current; }
+    RE_STD_CONSTEXPR
+    iterator_type base() const
+    {
+        return current;
+    }
 
-    RE_STD_CONSTEXPR reference operator*() const
+    RE_STD_CONSTEXPR
+    reference operator*() const
     {
         // the static_cast<reference> handles both branches of
         // move_reference_of: for the reference branch it casts T& to
@@ -164,64 +182,93 @@ public:
     // because *m + arrow doesn't compose meaningfully on a move
     // iterator (you'd be calling -> on an xvalue). We keep it for
     // C++11..C++20 compatibility.
-    RE_STD_CONSTEXPR pointer operator->() const { return current; }
+    RE_STD_CONSTEXPR
+    pointer operator->() const
+    {
+        return current;
+    }
 
-    RE_STD_CONSTEXPR reference operator[](difference_type _n) const
+    RE_STD_CONSTEXPR
+    reference operator[](
+        difference_type _n
+    ) const
     {
         return static_cast<reference>(current[_n]);
     }
 
     // ---- arithmetic ----
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator& operator++()
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator& operator++()
     {
         ++current;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator operator++(int)
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator operator++(
+        int
+    )
     {
         move_iterator _r = *this;
         ++current;
+
         return _r;
     }
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator& operator--()
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator& operator--()
     {
         --current;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator operator--(int)
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator operator--(
+        int
+    )
     {
         move_iterator _r = *this;
         --current;
+
         return _r;
     }
 
-    RE_STD_CONSTEXPR move_iterator
-    operator+(difference_type _n) const
+    RE_STD_CONSTEXPR
+    move_iterator operator+(
+        difference_type _n
+    ) const
     {
         return move_iterator(current + _n);
     }
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator&
-    operator+=(difference_type _n)
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator& operator+=(
+        difference_type _n
+    )
     {
         current += _n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR move_iterator
-    operator-(difference_type _n) const
+    RE_STD_CONSTEXPR
+    move_iterator operator-(
+        difference_type _n
+    ) const
     {
         return move_iterator(current - _n);
     }
 
-    RE_STD_CONSTEXPR_CPP14 move_iterator&
-    operator-=(difference_type _n)
+    RE_STD_CONSTEXPR_CPP14
+    move_iterator& operator-=(
+        difference_type _n
+    )
     {
         current -= _n;
+
         return *this;
     }
 };
@@ -231,44 +278,74 @@ public:
 // move_iterator's relational ops do NOT flip ordering (unlike
 // reverse_iterator). They forward to the base iterators directly.
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator==(const move_iterator<A>& _x,
-                            const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() == _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator!=(const move_iterator<A>& _x,
-                            const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() != _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator<(const move_iterator<A>& _x,
-                           const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator<(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() < _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator>(const move_iterator<A>& _x,
-                           const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator>(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() > _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator<=(const move_iterator<A>& _x,
-                            const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator<=(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() <= _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator>=(const move_iterator<A>& _x,
-                            const move_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator>=(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+)
 {
     return _x.base() >= _y.base();
 }
@@ -276,17 +353,24 @@ RE_STD_CONSTEXPR bool operator>=(const move_iterator<A>& _x,
 // ---- non-member arithmetic ----
 
 template<typename Iter>
-RE_STD_CONSTEXPR move_iterator<Iter>
-operator+(typename move_iterator<Iter>::difference_type _n,
-          const move_iterator<Iter>& _r)
+RE_STD_CONSTEXPR
+move_iterator<Iter>
+operator+(
+    typename move_iterator<Iter>::difference_type _n,
+    const move_iterator<Iter>&                    _r
+)
 {
     return move_iterator<Iter>(_r.base() + _n);
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR auto operator-(const move_iterator<A>& _x,
-                           const move_iterator<B>& _y)
-    -> decltype(_x.base() - _y.base())
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+auto
+operator-(
+    const move_iterator<A>& _x,
+    const move_iterator<B>& _y
+) -> decltype(_x.base() - _y.base())
 {
     return _x.base() - _y.base();
 }
@@ -294,7 +378,11 @@ RE_STD_CONSTEXPR auto operator-(const move_iterator<A>& _x,
 // ---- make_move_iterator ----
 
 template<typename Iter>
-RE_STD_CONSTEXPR move_iterator<Iter> make_move_iterator(Iter _it)
+RE_STD_CONSTEXPR
+move_iterator<Iter>
+make_move_iterator(
+    Iter _it
+)
 {
     return move_iterator<Iter>(_it);
 }

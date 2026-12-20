@@ -69,7 +69,8 @@ namespace re_std
 template<typename InputIt,
          typename OutputIt,
          typename UnaryOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 transform(
     InputIt  _first,
     InputIt  _last,
@@ -99,7 +100,8 @@ template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,
          typename BinaryOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 transform(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -110,7 +112,8 @@ transform(
 {
     for (; _first1 != _last1; ++_first1, (void)++_first2, (void)++_d_first)
     {
-        *_d_first = _op(*_first1, *_first2);
+        *_d_first = _op(*_first1,
+                        *_first2);
     }
 
     return _d_first;

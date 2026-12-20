@@ -53,16 +53,20 @@ namespace re_std
 {
 
 // two-range, custom ops.
-template<typename InputIt1, typename InputIt2, typename T,
-         typename BinReduceOp, typename BinTransformOp>
-RE_STD_CONSTEXPR_CPP14 T transform_reduce
-(
-    InputIt1        _first1,
-    InputIt1        _last1,
-    InputIt2        _first2,
-    T               _init,
-    BinReduceOp     _reduce,
-    BinTransformOp  _transform
+template<typename InputIt1,
+         typename InputIt2,
+         typename T,
+         typename BinReduceOp,
+         typename BinTransformOp>
+RE_STD_CONSTEXPR_CPP14
+T
+transform_reduce(
+    InputIt1       _first1,
+    InputIt1       _last1,
+    InputIt2       _first2,
+    T              _init,
+    BinReduceOp    _reduce,
+    BinTransformOp _transform
 )
 {
     for (; _first1 != _last1; ++_first1, (void)++_first2)
@@ -70,13 +74,17 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
         _init = _reduce(re_std::move(_init),
                         _transform(*_first1, *_first2));
     }
+
     return _init;
 }
 
 // two-range, default ops (+ and *).
-template<typename InputIt1, typename InputIt2, typename T>
-RE_STD_CONSTEXPR_CPP14 T transform_reduce
-(
+template<typename InputIt1,
+         typename InputIt2,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+T
+transform_reduce(
     InputIt1 _first1,
     InputIt1 _last1,
     InputIt2 _first2,
@@ -87,25 +95,31 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
     {
         _init = re_std::move(_init) + (*_first1 * *_first2);
     }
+
     return _init;
 }
 
 // single-range, custom ops.
-template<typename InputIt, typename T,
-         typename BinReduceOp, typename UnaryTransformOp>
-RE_STD_CONSTEXPR_CPP14 T transform_reduce
-(
-    InputIt           _first,
-    InputIt           _last,
-    T                 _init,
-    BinReduceOp       _reduce,
-    UnaryTransformOp  _transform
+template<typename InputIt,
+         typename T,
+         typename BinReduceOp,
+         typename UnaryTransformOp>
+RE_STD_CONSTEXPR_CPP14
+T
+transform_reduce(
+    InputIt          _first,
+    InputIt          _last,
+    T                _init,
+    BinReduceOp      _reduce,
+    UnaryTransformOp _transform
 )
 {
     for (; _first != _last; ++_first)
     {
-        _init = _reduce(re_std::move(_init), _transform(*_first));
+        _init = _reduce(re_std::move(_init),
+                        _transform(*_first));
     }
+
     return _init;
 }
 

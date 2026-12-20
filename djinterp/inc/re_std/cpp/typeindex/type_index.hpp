@@ -73,39 +73,59 @@ namespace re_std
         //   function: implicit ctor (matches std — allows
         // `type_index ti = typeid(T);`). Stores the address of the
         // referenced type_info, which has static storage duration.
-        type_index(const std::type_info& _tinfo) noexcept
+        type_index(
+            const std::type_info& _tinfo
+        ) noexcept
             : m_target(&_tinfo)
         {}
 
         // operator==
         //   function: equal iff the two type_infos denote the same type.
-        bool
-        operator==(const type_index& _rhs) const noexcept
-        { return *m_target == *_rhs.m_target; }
+        bool operator==(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return *m_target == *_rhs.m_target;
+        }
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
         // legacy relational operators (C++11–C++17). On C++20 these are
         // synthesised from operator<=> / operator==, so they are gated out
         // to avoid redundant explicit candidates.
-        bool
-        operator!=(const type_index& _rhs) const noexcept
-        { return *m_target != *_rhs.m_target; }
+        bool operator!=(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return *m_target != *_rhs.m_target;
+        }
 
-        bool
-        operator<(const type_index& _rhs) const noexcept
-        { return m_target->before(*_rhs.m_target) != 0; }
+        bool operator<(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return m_target->before(*_rhs.m_target) != 0;
+        }
 
-        bool
-        operator>(const type_index& _rhs) const noexcept
-        { return _rhs.m_target->before(*m_target) != 0; }
+        bool operator>(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return _rhs.m_target->before(*m_target) != 0;
+        }
 
-        bool
-        operator<=(const type_index& _rhs) const noexcept
-        { return _rhs.m_target->before(*m_target) == 0; }
+        bool operator<=(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return _rhs.m_target->before(*m_target) == 0;
+        }
 
-        bool
-        operator>=(const type_index& _rhs) const noexcept
-        { return m_target->before(*_rhs.m_target) == 0; }
+        bool operator>=(
+            const type_index& _rhs
+        ) const noexcept
+        {
+            return m_target->before(*_rhs.m_target) == 0;
+        }
 #endif  // !C++20
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -113,13 +133,20 @@ namespace re_std
         //   function: three-way comparison (C++20). Returns
         // re_std::strong_ordering, built from type_info::before. The
         // compiler rewrites <, <=, >, >= from this and != from ==.
-        re_std::strong_ordering
-        operator<=>(const type_index& _rhs) const noexcept
+        re_std::strong_ordering operator<=>(
+            const type_index& _rhs
+        ) const noexcept
         {
             if (*m_target == *_rhs.m_target)
+            {
                 return re_std::strong_ordering::equal;
+            }
+
             if (m_target->before(*_rhs.m_target) != 0)
+            {
                 return re_std::strong_ordering::less;
+            }
+
             return re_std::strong_ordering::greater;
         }
 #endif  // C++20
@@ -128,16 +155,18 @@ namespace re_std
         //   function: forwards to type_info::hash_code() (C++11). Equal for
         // type_indexes denoting the same type; the key used by
         // hash<type_index>.
-        std::size_t
-        hash_code() const noexcept
-        { return m_target->hash_code(); }
+        std::size_t hash_code() const noexcept
+        {
+            return m_target->hash_code();
+        }
 
         // name
         //   function: implementation-defined type name (forwards to
         // type_info::name()).
-        const char*
-        name() const noexcept
-        { return m_target->name(); }
+        const char* name() const noexcept
+        {
+            return m_target->name();
+        }
 
     private:
 

@@ -105,22 +105,23 @@ namespace internal
 
         // assign
         //   function: write _c into _r.
-        static RE_STD_CONSTEXPR_CPP14 void
-        assign(
-            char_type&        _r,
-            const char_type&  _c
+        static RE_STD_CONSTEXPR_CPP14
+        void assign(
+            char_type&       _r,
+            const char_type& _c
         ) RE_STD_NOEXCEPT
         {
             _r = _c;
+
             return;
         }
 
         // eq
         //   function: true if _a and _b compare equal.
-        static RE_STD_CONSTEXPR bool
-        eq(
-            const char_type&  _a,
-            const char_type&  _b
+        static RE_STD_CONSTEXPR
+        bool eq(
+            const char_type& _a,
+            const char_type& _b
         ) RE_STD_NOEXCEPT
         {
             return _a == _b;
@@ -128,10 +129,10 @@ namespace internal
 
         // lt
         //   function: true if _a orders before _b.
-        static RE_STD_CONSTEXPR bool
-        lt(
-            const char_type&  _a,
-            const char_type&  _b
+        static RE_STD_CONSTEXPR
+        bool lt(
+            const char_type& _a,
+            const char_type& _b
         ) RE_STD_NOEXCEPT
         {
             return _a < _b;
@@ -140,11 +141,11 @@ namespace internal
         // compare
         //   function: lexicographically compare two ranges of _count
         // characters. Returns <0, 0, >0.
-        static RE_STD_CONSTEXPR_CPP14 int
-        compare(
-            const char_type*  _s1,
-            const char_type*  _s2,
-            std::size_t       _count
+        static RE_STD_CONSTEXPR_CPP14
+        int compare(
+            const char_type* _s1,
+            const char_type* _s2,
+            std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
             for (std::size_t _i = 0; _i < _count; ++_i)
@@ -159,14 +160,15 @@ namespace internal
                     return 1;
                 }
             }
+
             return 0;
         }
 
         // length
         //   function: number of characters before the null terminator.
-        static RE_STD_CONSTEXPR_CPP14 std::size_t
-        length(
-            const char_type*  _s
+        static RE_STD_CONSTEXPR_CPP14
+        std::size_t length(
+            const char_type* _s
         ) RE_STD_NOEXCEPT
         {
             std::size_t _n = 0;
@@ -174,17 +176,18 @@ namespace internal
             {
                 ++_n;
             }
+
             return _n;
         }
 
         // find
         //   function: pointer to the first occurrence of _c in the
         // first _count characters of _s, or null.
-        static RE_STD_CONSTEXPR_CPP14 const char_type*
-        find(
-            const char_type*  _s,
-            std::size_t       _count,
-            const char_type&  _c
+        static RE_STD_CONSTEXPR_CPP14
+        const char_type* find(
+            const char_type* _s,
+            std::size_t      _count,
+            const char_type& _c
         ) RE_STD_NOEXCEPT
         {
             for (std::size_t _i = 0; _i < _count; ++_i)
@@ -194,17 +197,18 @@ namespace internal
                     return _s + _i;
                 }
             }
+
             return 0;
         }
 
         // move
         //   function: copy _count characters from _src to _dst, correct
         // for overlapping ranges.
-        static RE_STD_CONSTEXPR_CPP14 char_type*
-        move(
-            char_type*        _dst,
-            const char_type*  _src,
-            std::size_t       _count
+        static RE_STD_CONSTEXPR_CPP14
+        char_type* move(
+            char_type*       _dst,
+            const char_type* _src,
+            std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
             if (_count == 0 || _dst == _src)
@@ -216,14 +220,16 @@ namespace internal
             {
                 for (std::size_t _i = 0; _i < _count; ++_i)
                 {
-                    assign(_dst[_i], _src[_i]);
+                    assign(_dst[_i],
+                           _src[_i]);
                 }
             }
             else
             {
                 for (std::size_t _i = _count; _i != 0; --_i)
                 {
-                    assign(_dst[_i - 1], _src[_i - 1]);
+                    assign(_dst[_i - 1],
+                           _src[_i - 1]);
                 }
             }
 
@@ -233,41 +239,45 @@ namespace internal
         // copy
         //   function: copy _count characters from _src to _dst. Ranges
         // must not overlap.
-        static RE_STD_CONSTEXPR_CPP14 char_type*
-        copy(
-            char_type*        _dst,
-            const char_type*  _src,
-            std::size_t       _count
+        static RE_STD_CONSTEXPR_CPP14
+        char_type* copy(
+            char_type*       _dst,
+            const char_type* _src,
+            std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
             for (std::size_t _i = 0; _i < _count; ++_i)
             {
-                assign(_dst[_i], _src[_i]);
+                assign(_dst[_i],
+                       _src[_i]);
             }
+
             return _dst;
         }
 
         // assign (range)
         //   function: write _count copies of _c into _s.
-        static RE_STD_CONSTEXPR_CPP14 char_type*
-        assign(
-            char_type*   _s,
-            std::size_t  _count,
-            char_type    _c
+        static RE_STD_CONSTEXPR_CPP14
+        char_type* assign(
+            char_type*  _s,
+            std::size_t _count,
+            char_type   _c
         ) RE_STD_NOEXCEPT
         {
             for (std::size_t _i = 0; _i < _count; ++_i)
             {
-                assign(_s[_i], _c);
+                assign(_s[_i],
+                       _c);
             }
+
             return _s;
         }
 
         // to_char_type
         //   function: narrow an int_type back to its char_type.
-        static RE_STD_CONSTEXPR char_type
-        to_char_type(
-            const int_type&  _i
+        static RE_STD_CONSTEXPR
+        char_type to_char_type(
+            const int_type& _i
         ) RE_STD_NOEXCEPT
         {
             return static_cast<char_type>(_i);
@@ -275,9 +285,9 @@ namespace internal
 
         // to_int_type
         //   function: widen a char_type to its int_type.
-        static RE_STD_CONSTEXPR int_type
-        to_int_type(
-            const char_type&  _c
+        static RE_STD_CONSTEXPR
+        int_type to_int_type(
+            const char_type& _c
         ) RE_STD_NOEXCEPT
         {
             return static_cast<int_type>(_c);
@@ -286,10 +296,10 @@ namespace internal
         // eq_int_type
         //   function: true if two int_type values are equal (eof
         // compares equal only to eof).
-        static RE_STD_CONSTEXPR bool
-        eq_int_type(
-            const int_type&  _a,
-            const int_type&  _b
+        static RE_STD_CONSTEXPR
+        bool eq_int_type(
+            const int_type& _a,
+            const int_type& _b
         ) RE_STD_NOEXCEPT
         {
             return _a == _b;
@@ -320,20 +330,21 @@ struct char_traits
 
     // eof
     //   function: the end-of-file sentinel for the generic primary.
-    static RE_STD_CONSTEXPR int_type
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    int_type eof() RE_STD_NOEXCEPT
     {
         return static_cast<int_type>(-1);
     }
 
     // not_eof
     //   function: _i if it is not eof, else a value that is not eof.
-    static RE_STD_CONSTEXPR int_type
-    not_eof(
-        const int_type&  _i
+    static RE_STD_CONSTEXPR
+    int_type not_eof(
+        const int_type& _i
     ) RE_STD_NOEXCEPT
     {
-        return eq_int_type(_i, eof()) ? static_cast<int_type>(0) : _i;
+        return eq_int_type(_i,
+                           eof()) ? static_cast<int_type>(0) : _i;
     }
 
     using internal::char_traits_base<CharT, long>::eq_int_type;
@@ -355,10 +366,10 @@ struct char_traits<char>
     // lt
     //   function: ordered comparison as unsigned char, per the
     // standard's requirement for char_traits<char>.
-    static RE_STD_CONSTEXPR bool
-    lt(
-        const char&  _a,
-        const char&  _b
+    static RE_STD_CONSTEXPR
+    bool lt(
+        const char& _a,
+        const char& _b
     ) RE_STD_NOEXCEPT
     {
         return static_cast<unsigned char>(_a) < static_cast<unsigned char>(_b);
@@ -366,11 +377,11 @@ struct char_traits<char>
 
     // compare
     //   function: re-expressed in terms of the unsigned-char lt above.
-    static RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        const char*  _s1,
-        const char*  _s2,
-        std::size_t  _count
+    static RE_STD_CONSTEXPR_CPP14
+    int compare(
+        const char* _s1,
+        const char* _s2,
+        std::size_t _count
     ) RE_STD_NOEXCEPT
     {
         for (std::size_t _i = 0; _i < _count; ++_i)
@@ -385,32 +396,34 @@ struct char_traits<char>
                 return 1;
             }
         }
+
         return 0;
     }
 
     // to_int_type
     //   function: widen through unsigned char so the high bit does not
     // sign-extend (matches the standard).
-    static RE_STD_CONSTEXPR int
-    to_int_type(
-        const char&  _c
+    static RE_STD_CONSTEXPR
+    int to_int_type(
+        const char& _c
     ) RE_STD_NOEXCEPT
     {
         return static_cast<int>(static_cast<unsigned char>(_c));
     }
 
-    static RE_STD_CONSTEXPR int
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    int eof() RE_STD_NOEXCEPT
     {
         return static_cast<int>(-1);
     }
 
-    static RE_STD_CONSTEXPR int
-    not_eof(
-        const int&  _i
+    static RE_STD_CONSTEXPR
+    int not_eof(
+        const int& _i
     ) RE_STD_NOEXCEPT
     {
-        return eq_int_type(_i, eof()) ? 0 : _i;
+        return eq_int_type(_i,
+                           eof()) ? 0 : _i;
     }
 };
 
@@ -437,18 +450,19 @@ template<>
 struct char_traits<wchar_t>
     : internal::char_traits_base<wchar_t, wint_t>
 {
-    static RE_STD_CONSTEXPR wint_t
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    wint_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<wint_t>(WEOF);
     }
 
-    static RE_STD_CONSTEXPR wint_t
-    not_eof(
-        const wint_t&  _i
+    static RE_STD_CONSTEXPR
+    wint_t not_eof(
+        const wint_t& _i
     ) RE_STD_NOEXCEPT
     {
-        return eq_int_type(_i, eof()) ? static_cast<wint_t>(0) : _i;
+        return eq_int_type(_i,
+                           eof()) ? static_cast<wint_t>(0) : _i;
     }
 };
 
@@ -478,15 +492,15 @@ template<>
 struct char_traits<char16_t>
     : internal::char_traits_base<char16_t, uint_least16_t>
 {
-    static RE_STD_CONSTEXPR uint_least16_t
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    uint_least16_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<uint_least16_t>(-1);
     }
 
-    static RE_STD_CONSTEXPR uint_least16_t
-    not_eof(
-        const uint_least16_t&  _i
+    static RE_STD_CONSTEXPR
+    uint_least16_t not_eof(
+        const uint_least16_t& _i
     ) RE_STD_NOEXCEPT
     {
         return eq_int_type(_i, eof())
@@ -502,15 +516,15 @@ template<>
 struct char_traits<char32_t>
     : internal::char_traits_base<char32_t, uint_least32_t>
 {
-    static RE_STD_CONSTEXPR uint_least32_t
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    uint_least32_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<uint_least32_t>(-1);
     }
 
-    static RE_STD_CONSTEXPR uint_least32_t
-    not_eof(
-        const uint_least32_t&  _i
+    static RE_STD_CONSTEXPR
+    uint_least32_t not_eof(
+        const uint_least32_t& _i
     ) RE_STD_NOEXCEPT
     {
         return eq_int_type(_i, eof())
@@ -535,18 +549,19 @@ template<>
 struct char_traits<char8_t>
     : internal::char_traits_base<char8_t, unsigned int>
 {
-    static RE_STD_CONSTEXPR unsigned int
-    eof() RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    unsigned int eof() RE_STD_NOEXCEPT
     {
         return static_cast<unsigned int>(-1);
     }
 
-    static RE_STD_CONSTEXPR unsigned int
-    not_eof(
-        const unsigned int&  _i
+    static RE_STD_CONSTEXPR
+    unsigned int not_eof(
+        const unsigned int& _i
     ) RE_STD_NOEXCEPT
     {
-        return eq_int_type(_i, eof()) ? 0u : _i;
+        return eq_int_type(_i,
+                           eof()) ? 0u : _i;
     }
 };
 

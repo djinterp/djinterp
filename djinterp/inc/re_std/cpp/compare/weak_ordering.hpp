@@ -150,8 +150,7 @@ public:
     // their same-named counterparts. Never yields unordered.
 
     RE_STD_CONSTEXPR
-    operator partial_ordering() const
-    RE_STD_NOEXCEPT
+    operator partial_ordering() const RE_STD_NOEXCEPT
     {
         return (m_value < 0)  ? partial_ordering::less
              : (m_value == 0) ? partial_ordering::equivalent
@@ -162,54 +161,54 @@ public:
     // comparison vs literal 0
     // ---------------------------------------------------------------
 
-    friend RE_STD_CONSTEXPR bool
-    operator==(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator==(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return (_v.m_value == 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return (_v.m_value != 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator<(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return (_v.m_value < 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<=(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator<=(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return (_v.m_value <= 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator>(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return (_v.m_value > 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>=(
-        weak_ordering              _v,
+    friend RE_STD_CONSTEXPR
+    bool operator>=(
+        weak_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
@@ -218,55 +217,55 @@ public:
 
     // reversed-direction overloads.
 
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 == _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 != _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<(
+    friend RE_STD_CONSTEXPR
+    bool operator<(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 < _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<=(
+    friend RE_STD_CONSTEXPR
+    bool operator<=(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 <= _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>(
+    friend RE_STD_CONSTEXPR
+    bool operator>(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 > _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>=(
+    friend RE_STD_CONSTEXPR
+    bool operator>=(
         internal::literal_zero_helper,
-        weak_ordering              _v
+        weak_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return (0 >= _v.m_value);

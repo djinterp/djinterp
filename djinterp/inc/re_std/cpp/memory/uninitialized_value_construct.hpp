@@ -60,10 +60,10 @@ namespace re_std
 {
 
 template<typename ForwardIt>
-void uninitialized_value_construct
-(
-    ForwardIt   _first,
-    ForwardIt   _last
+void
+uninitialized_value_construct(
+    ForwardIt _first,
+    ForwardIt _last
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _T;
@@ -93,6 +93,8 @@ void uninitialized_value_construct
             ::new (static_cast<void*>(re_std::addressof(*_current))) _T();
         }
     #endif
+
+    return;
 }
 
 }  // re_std

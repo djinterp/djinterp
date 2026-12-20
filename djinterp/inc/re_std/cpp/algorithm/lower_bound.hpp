@@ -75,7 +75,8 @@ namespace re_std
 // _value compares greater than every element.
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 lower_bound(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -84,12 +85,14 @@ lower_bound(
 {
     typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
 
-    _Diff _len = re_std::distance(_first, _last);
+    _Diff _len = re_std::distance(_first,
+                                  _last);
     while (_len > 0)
     {
         _Diff      _half = _len / 2;
         ForwardIt _mid  = _first;
-        re_std::advance(_mid, _half);
+        re_std::advance(_mid,
+                        _half);
         if (*_mid < _value)
         {
             _first = _mid;
@@ -101,6 +104,7 @@ lower_bound(
             _len = _half;
         }
     }
+
     return _first;
 }
 
@@ -115,7 +119,8 @@ lower_bound(
 template<typename ForwardIt,
          typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 lower_bound(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -125,12 +130,14 @@ lower_bound(
 {
     typedef typename iterator_traits<ForwardIt>::difference_type _Diff;
 
-    _Diff _len = re_std::distance(_first, _last);
+    _Diff _len = re_std::distance(_first,
+                                  _last);
     while (_len > 0)
     {
         _Diff      _half = _len / 2;
         ForwardIt _mid  = _first;
-        re_std::advance(_mid, _half);
+        re_std::advance(_mid,
+                        _half);
         if (_comp(*_mid, _value))
         {
             _first = _mid;
@@ -142,6 +149,7 @@ lower_bound(
             _len = _half;
         }
     }
+
     return _first;
 }
 

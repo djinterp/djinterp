@@ -56,7 +56,8 @@ namespace re_std
 // predicate
 //   concept: Func is regular_invocable and its result is usable as a
 // condition.
-template<typename Func, typename... Args>
+template<typename Func,
+         typename... Args>
 concept predicate
     =  regular_invocable<Func, Args...>
     && internal::boolean_testable<

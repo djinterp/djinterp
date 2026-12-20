@@ -78,8 +78,12 @@ namespace internal
     template<typename To,
              typename Rep,
              typename Period>
-    RE_STD_CONSTEXPR To floor_adjust(const To&                       _t,
-                                 const duration<Rep, Period>&   _d)
+    RE_STD_CONSTEXPR
+    To
+    floor_adjust(
+        const To&                    _t,
+        const duration<Rep, Period>& _d
+    )
     {
         return (_t > _d) ? To(_t.count() - 1) : _t;
     }
@@ -93,9 +97,12 @@ namespace internal
              typename Period>
     RE_STD_CONSTEXPR
     typename enable_if<internal::is_duration<To>::value, To>::type
-    floor(const duration<Rep, Period>& _d)
+    floor(
+        const duration<Rep, Period>& _d
+    )
     {
-        return internal::floor_adjust(duration_cast<To>(_d), _d);
+        return internal::floor_adjust(duration_cast<To>(_d),
+                                      _d);
     }
 
     // floor
@@ -108,7 +115,9 @@ namespace internal
     RE_STD_CONSTEXPR
     typename enable_if< internal::is_duration<To>::value,
                         time_point<Clock, To> >::type
-    floor(const time_point<Clock, Duration>& _t)
+    floor(
+        const time_point<Clock, Duration>& _t
+    )
     {
         return time_point<Clock, To>(floor<To>(_t.time_since_epoch()));
     }

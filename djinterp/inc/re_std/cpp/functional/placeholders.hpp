@@ -83,7 +83,9 @@ namespace internal
     template<int Index>
     struct placeholder_type
     {
-        RE_STD_CONSTEXPR placeholder_type() RE_STD_NOEXCEPT {}
+        RE_STD_CONSTEXPR
+        placeholder_type() RE_STD_NOEXCEPT
+        {}
     };
 
     // ---- argument-kind tags ------------------------------------------
@@ -129,13 +131,18 @@ namespace internal
     // bind_resolve (placeholder)
     //   function: substitute the N-1'th call argument, forwarded with its
     // original value category.  The bound object itself is not read.
-    template<typename Bound, typename CallTuple>
-    RE_STD_CONSTEXPR_CPP14 auto bind_resolve(bind_arg_placeholder,
-                                        Bound&, CallTuple&& call)
-        -> decltype(re_std::get<
-               is_placeholder<typename remove_cv<
-                   typename remove_reference<Bound>::type>::type>::value - 1>(
-                       static_cast<CallTuple&&>(call)))
+    template<typename Bound,
+             typename CallTuple>
+    RE_STD_CONSTEXPR_CPP14
+    auto
+    bind_resolve(
+        bind_arg_placeholder,
+        Bound&,
+        CallTuple&& call
+    ) -> decltype(re_std::get<
+             is_placeholder<typename remove_cv<
+                 typename remove_reference<Bound>::type>::type>::value - 1>(
+                     static_cast<CallTuple&&>(call)))
     {
         return re_std::get<
             is_placeholder<typename remove_cv<
@@ -146,21 +153,32 @@ namespace internal
     // bind_resolve (nested bind expression)
     //   function: invoke the nested expression with ALL the call arguments
     // and substitute its result.
-    template<typename Bound, typename CallTuple>
-    RE_STD_CONSTEXPR_CPP14 auto bind_resolve(bind_arg_nested,
-                                        Bound& bound, CallTuple&& call)
-        -> decltype(re_std::apply(bound, static_cast<CallTuple&&>(call)))
+    template<typename Bound,
+             typename CallTuple>
+    RE_STD_CONSTEXPR_CPP14
+    auto
+    bind_resolve(
+        bind_arg_nested,
+        Bound&      bound,
+        CallTuple&& call
+    ) -> decltype(re_std::apply(bound, static_cast<CallTuple&&>(call)))
     {
-        return re_std::apply(bound, static_cast<CallTuple&&>(call));
+        return re_std::apply(bound,
+                             static_cast<CallTuple&&>(call));
     }
 
     // bind_resolve (reference_wrapper)
     //   function: unwrap.  This is how ref(x) escapes bind's decay-and-copy
     // of bound arguments.
-    template<typename Bound, typename CallTuple>
-    RE_STD_CONSTEXPR auto bind_resolve(bind_arg_refwrap,
-                                  Bound& bound, CallTuple&&)
-        -> decltype(bound.get())
+    template<typename Bound,
+             typename CallTuple>
+    RE_STD_CONSTEXPR
+    auto
+    bind_resolve(
+        bind_arg_refwrap,
+        Bound& bound,
+        CallTuple&&
+    ) -> decltype(bound.get())
     {
         return bound.get();
     }
@@ -168,9 +186,15 @@ namespace internal
     // bind_resolve (plain value)
     //   function: pass the stored copy as an lvalue, const-qualified when the
     // bind object is.
-    template<typename Bound, typename CallTuple>
-    RE_STD_CONSTEXPR Bound& bind_resolve(bind_arg_plain,
-                                     Bound& bound, CallTuple&&)
+    template<typename Bound,
+             typename CallTuple>
+    RE_STD_CONSTEXPR
+    Bound&
+    bind_resolve(
+        bind_arg_plain,
+        Bound& bound,
+        CallTuple&&
+    )
     {
         return bound;
     }

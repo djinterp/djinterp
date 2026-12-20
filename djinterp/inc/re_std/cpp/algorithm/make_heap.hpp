@@ -63,7 +63,8 @@ namespace re_std
 template<typename RandomIt,
          typename Distance,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 _make_heap_sift_down_(
     RandomIt _first,
     Distance _start,
@@ -91,9 +92,12 @@ _make_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 
@@ -107,7 +111,8 @@ _make_heap_sift_down_(
 // index order — O(N) total work.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 make_heap(
     RandomIt _first,
     RandomIt _last,
@@ -128,19 +133,26 @@ make_heap(
         _make_heap_sift_down_<RandomIt, _Diff, Compare>(
             _first, _i, _length, _comp);
     }
+
+    return;
 }
 
 // make_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 make_heap(
     RandomIt _first,
     RandomIt _last
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    make_heap(_first, _last, re_std::less<_Value>());
+    make_heap(_first,
+              _last,
+              re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

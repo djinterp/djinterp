@@ -74,7 +74,9 @@ namespace chrono
     RE_STD_CONSTEXPR
     typename enable_if< internal::is_duration<ToDur>::value,
                         time_point<Clock, ToDur> >::type
-    time_point_cast(const time_point<Clock, Duration>& _t)
+    time_point_cast(
+        const time_point<Clock, Duration>& _t
+    )
     {
         return time_point<Clock, ToDur>(
             duration_cast<ToDur>(_t.time_since_epoch()));

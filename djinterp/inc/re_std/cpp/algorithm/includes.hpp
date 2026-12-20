@@ -69,7 +69,8 @@ namespace re_std
 // answer is false.
 template<typename InputIt1,
          typename InputIt2>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 includes(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -99,6 +100,7 @@ includes(
 
         ++_first1;
     }
+
     return true;
 }
 
@@ -110,7 +112,8 @@ includes(
 template<typename InputIt1,
          typename InputIt2,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 includes(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -138,6 +141,7 @@ includes(
 
         ++_first1;
     }
+
     return true;
 }
 

@@ -65,7 +65,9 @@ namespace re_std
 template<typename Enum>
 RE_STD_CONSTEXPR
 typename underlying_type<Enum>::type
-to_underlying(Enum _e) noexcept
+to_underlying(
+    Enum _e
+) noexcept
 {
     return static_cast<typename underlying_type<Enum>::type>(_e);
 }

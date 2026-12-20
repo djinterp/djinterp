@@ -72,7 +72,8 @@ namespace re_std
         /**
          * @brief Destroys the exception.
          */
-        virtual ~exception() RE_STD_NOEXCEPT
+        virtual
+        ~exception() RE_STD_NOEXCEPT
         {}
 
         /**
@@ -80,7 +81,8 @@ namespace re_std
          *
          * @return "unknown exception", a static string.
          */
-        virtual const char* what() const RE_STD_NOEXCEPT
+        virtual
+        const char* what() const RE_STD_NOEXCEPT
         {
             return "unknown exception";
         }

@@ -59,7 +59,8 @@ namespace re_std
 // swap (expected<T, E>)
 template<typename T,
          typename E>
-RE_STD_CONSTEXPR_CPP20 void
+RE_STD_CONSTEXPR_CPP20
+void
 swap(
     expected<T, E>& _lhs,
     expected<T, E>& _rhs
@@ -72,7 +73,8 @@ swap(
 
 // swap (expected<void, E>)
 template<typename E>
-RE_STD_CONSTEXPR_CPP20 void
+RE_STD_CONSTEXPR_CPP20
+void
 swap(
     expected<void, E>& _lhs,
     expected<void, E>& _rhs
@@ -90,7 +92,8 @@ swap(
 
 // swap (unexpected<E>)
 template<typename E>
-RE_STD_CONSTEXPR_CPP20 void
+RE_STD_CONSTEXPR_CPP20
+void
 swap(
     unexpected<E>& _lhs,
     unexpected<E>& _rhs

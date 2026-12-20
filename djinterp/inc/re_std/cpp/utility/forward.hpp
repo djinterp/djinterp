@@ -62,7 +62,10 @@ namespace re_std
 // depending on the deduced template argument Type.
 template<typename Type>
 RE_STD_CONSTEXPR
-Type&& forward(typename remove_reference<Type>::type& _value) noexcept
+Type&&
+forward(
+    typename remove_reference<Type>::type& _value
+) noexcept
 {
     return static_cast<Type&&>(_value);
 }
@@ -73,10 +76,14 @@ Type&& forward(typename remove_reference<Type>::type& _value) noexcept
 // a dangling reference.
 template<typename Type>
 RE_STD_CONSTEXPR
-Type&& forward(typename remove_reference<Type>::type&& _value) noexcept
+Type&&
+forward(
+    typename remove_reference<Type>::type&& _value
+) noexcept
 {
     static_assert(!is_lvalue_reference<Type>::value,
                   "re_std::forward: cannot forward an rvalue as an lvalue");
+
     return static_cast<Type&&>(_value);
 }
 

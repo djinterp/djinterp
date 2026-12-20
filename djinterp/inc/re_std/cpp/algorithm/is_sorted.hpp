@@ -67,13 +67,15 @@ namespace re_std
 // is_sorted
 //   function: returns true if every adjacent pair satisfies !(b < a).
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_sorted(
     ForwardIt _first,
     ForwardIt _last
 )
 {
-    return re_std::is_sorted_until(_first, _last) == _last;
+    return re_std::is_sorted_until(_first,
+                                   _last) == _last;
 }
 
 
@@ -85,14 +87,17 @@ is_sorted(
 //   function: as above but adjacent-pair ordering is via _comp.
 template<typename ForwardIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_sorted(
     ForwardIt _first,
     ForwardIt _last,
     Compare   _comp
 )
 {
-    return re_std::is_sorted_until(_first, _last, _comp) == _last;
+    return re_std::is_sorted_until(_first,
+                                   _last,
+                                   _comp) == _last;
 }
 
 }  // re_std

@@ -63,7 +63,11 @@ namespace re_std
 // written rather than at instantiation, so it must be declared first.  Only
 // the raw-pointer overload is needed: the impl applies it to p.operator->().
 template<typename T>
-RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT;
+RE_STD_CONSTEXPR
+T*
+to_address(
+    T* _p
+) RE_STD_NOEXCEPT;
 
 namespace internal
 {
@@ -89,11 +93,16 @@ namespace internal
 }  // internal
 // raw pointer overload.
 template<typename T>
-RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+T*
+to_address(
+    T* _p
+) RE_STD_NOEXCEPT
 {
     // function pointers are explicitly excluded by the standard.
     static_assert(!is_function<T>::value,
                   "re_std::to_address: function pointers are not allowed");
+
     return _p;
 }
 
@@ -105,10 +114,14 @@ RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT
 // falls through to the operator->() path, which is the C++17 std
 // behaviour for fancy pointers.
 template<typename Ptr>
-auto to_address(const Ptr& _p) RE_STD_NOEXCEPT
-    -> decltype(internal::to_address_impl(_p, 0))
+auto
+to_address(
+    const Ptr& _p
+) RE_STD_NOEXCEPT
+-> decltype(internal::to_address_impl(_p, 0))
 {
-    return internal::to_address_impl(_p, 0);
+    return internal::to_address_impl(_p,
+                                     0);
 }
 
 namespace internal
@@ -117,15 +130,23 @@ namespace internal
     // definitions of the implementation overloads (after to_address is
     // declared, to permit recursion through the fallback path).
     template<typename Ptr>
-    auto to_address_impl(const Ptr& _p, long) RE_STD_NOEXCEPT
-        -> decltype(re_std::to_address(_p.operator->()))
+    auto
+    to_address_impl(
+        const Ptr& _p,
+        long
+    ) RE_STD_NOEXCEPT
+-> decltype(re_std::to_address(_p.operator->()))
     {
         return re_std::to_address(_p.operator->());
     }
 
     template<typename Ptr>
-    auto to_address_impl(const Ptr& _p, int) RE_STD_NOEXCEPT
-        -> decltype(pointer_traits<Ptr>::to_address(_p))
+    auto
+    to_address_impl(
+        const Ptr& _p,
+        int
+    ) RE_STD_NOEXCEPT
+-> decltype(pointer_traits<Ptr>::to_address(_p))
     {
         return pointer_traits<Ptr>::to_address(_p);
     }

@@ -86,9 +86,10 @@ namespace internal
     // return statement - binding N to a local would push this to C++14
     // for no benefit.
     template<typename T>
-    RE_STD_CONSTEXPR T
+    RE_STD_CONSTEXPR
+    T
     rotl_reduced(
-        T  _v,
+        T   _v,
         int _r,
         int _N
     )
@@ -109,9 +110,10 @@ namespace internal
 // first - a raw shift by N or more is undefined behaviour, so this is
 // correctness, not economy.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T>::type
 rotl(
-    T  _v,
+    T   _v,
     int _s
 ) RE_STD_NOEXCEPT
 {

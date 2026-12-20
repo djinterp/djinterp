@@ -74,37 +74,46 @@ public:
     typedef Type type;
 
     // ctor from lvalue
-    RE_STD_CONSTEXPR reference_wrapper(Type& _v) noexcept
+    RE_STD_CONSTEXPR
+    reference_wrapper(
+        Type& _v
+    ) noexcept
         : m_ptr(&_v)
     {}
 
     // explicitly delete the rvalue ctor: storing a pointer to a
     // soon-to-die temporary is never useful.
-    reference_wrapper(Type&&) = delete;
+    reference_wrapper(
+        Type&&
+    ) = delete;
 
     // copy ctor / assign — defaulted via implicit rules; the
     // C++98 fallback is also a trivial pointer copy.
-    RE_STD_CONSTEXPR reference_wrapper(const reference_wrapper& _o) noexcept
+    RE_STD_CONSTEXPR
+    reference_wrapper(
+        const reference_wrapper& _o
+    ) noexcept
         : m_ptr(_o.m_ptr)
     {}
 
-    reference_wrapper&
-    operator=(
+    reference_wrapper& operator=(
         const reference_wrapper& _o
     ) noexcept
     {
         m_ptr = _o.m_ptr;
+
         return *this;
     }
 
     // accessors
-    RE_STD_CONSTEXPR operator Type&() const noexcept
+    RE_STD_CONSTEXPR
+    operator Type&() const noexcept
     {
         return *m_ptr;
     }
 
-    RE_STD_CONSTEXPR Type&
-    get() const noexcept
+    RE_STD_CONSTEXPR
+    Type& get() const noexcept
     {
         return *m_ptr;
     }
@@ -112,12 +121,13 @@ public:
     // call forwarder (delegates to re_std::invoke).
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
     template<typename... Args>
-    RE_STD_CONSTEXPR auto
-    operator()(
+    RE_STD_CONSTEXPR
+    auto operator()(
         Args&&... _args
     ) const -> decltype(re_std::invoke(get(), re_std::forward<Args>(_args)...))
     {
-        return re_std::invoke(get(), re_std::forward<Args>(_args)...);
+        return re_std::invoke(get(),
+                              re_std::forward<Args>(_args)...);
     }
 #endif
 
@@ -131,7 +141,9 @@ private:
 // C++17 deduction guide
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 template<typename Type>
-reference_wrapper(Type&) -> reference_wrapper<Type>;
+reference_wrapper(
+    Type&
+) -> reference_wrapper<Type>;
 #endif
 
 }  // re_std

@@ -70,7 +70,7 @@ namespace internal
     // is_unsigned_helper
     //   trait: false for non-integral types (primary template).
     template<typename Type,
-             bool      IsIntegral>
+             bool IsIntegral>
     struct is_unsigned_helper : false_type
     {};
 

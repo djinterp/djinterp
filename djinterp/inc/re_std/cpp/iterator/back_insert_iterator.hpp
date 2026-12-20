@@ -78,33 +78,57 @@ protected:
     Container* container;
 
 public:
-    explicit back_insert_iterator(Container& _c) RE_STD_NOEXCEPT
-        : container(&_c) {}
+    explicit
+    back_insert_iterator(
+        Container& _c
+    ) RE_STD_NOEXCEPT
+        : container(&_c)
+    {}
 
-    back_insert_iterator&
-    operator=(const typename Container::value_type& _value)
+    back_insert_iterator& operator=(
+        const typename Container::value_type& _value
+    )
     {
         container->push_back(_value);
+
         return *this;
     }
 
-    back_insert_iterator&
-    operator=(typename Container::value_type&& _value)
+    back_insert_iterator& operator=(
+        typename Container::value_type&& _value
+    )
     {
         container->push_back(re_std::move(_value));
+
         return *this;
     }
 
     // the output-iterator interface hack.
-    back_insert_iterator& operator*()       { return *this; }
-    back_insert_iterator& operator++()      { return *this; }
-    back_insert_iterator  operator++(int)   { return *this; }
+    back_insert_iterator& operator*()
+    {
+        return *this;
+    }
+
+    back_insert_iterator& operator++()
+    {
+        return *this;
+    }
+
+    back_insert_iterator operator++(
+        int
+    )
+    {
+        return *this;
+    }
 };
 
 // ---- back_inserter factory ----
 
 template<typename Container>
-back_insert_iterator<Container> back_inserter(Container& _c)
+back_insert_iterator<Container>
+back_inserter(
+    Container& _c
+)
 {
     return back_insert_iterator<Container>(_c);
 }

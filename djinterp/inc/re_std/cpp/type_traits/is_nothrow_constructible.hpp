@@ -88,7 +88,7 @@ namespace re_std
 
 #if RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_nothrow_constructible
         : integral_constant<bool,
@@ -103,20 +103,20 @@ namespace re_std
         // declval shim for noexcept probe
         template<typename T>
         typename add_rvalue_reference<T>::type
-            is_nothrow_ctor_declval() RE_STD_NOEXCEPT;
+        is_nothrow_ctor_declval() RE_STD_NOEXCEPT;
 
         // is_nothrow_ctor_probe
         //   trait: gated on is_constructible. When constructible, tests
         // whether the construction expression is noexcept.
-        template<typename    Type,
-                 bool        IsCtor,
+        template<typename Type,
+                 bool IsCtor,
                  typename... Args>
         struct is_nothrow_ctor_probe
         {
             RE_STD_STATIC_CONSTEXPR bool value = false;
         };
 
-        template<typename    Type,
+        template<typename Type,
                  typename... Args>
         struct is_nothrow_ctor_probe<Type, true, Args...>
         {
@@ -126,7 +126,7 @@ namespace re_std
 
     }  // internal
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_nothrow_constructible
         : integral_constant<bool,
@@ -146,7 +146,7 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     RE_STD_CONSTEXPR bool is_nothrow_constructible_v =
         is_nothrow_constructible<Type, Args...>::value;

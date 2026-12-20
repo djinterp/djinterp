@@ -69,7 +69,8 @@ namespace re_std
 //   function: trailing zero bits. N for a zero operand, which is checked
 // here because the helper cannot terminate on it.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 countr_zero(
     T _v
 ) RE_STD_NOEXCEPT

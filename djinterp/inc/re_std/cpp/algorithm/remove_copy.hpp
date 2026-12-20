@@ -68,7 +68,8 @@ namespace re_std
 template<typename InputIt,
          typename OutputIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 remove_copy(
     InputIt     _first,
     InputIt     _last,

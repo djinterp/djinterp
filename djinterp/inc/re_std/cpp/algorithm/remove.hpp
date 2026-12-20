@@ -77,7 +77,8 @@ namespace re_std
 // idiom).
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 remove(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -85,7 +86,9 @@ remove(
 )
 {
     // skip the matchless prefix
-    _first = re_std::find(_first, _last, _value);
+    _first = re_std::find(_first,
+                          _last,
+                          _value);
     if (_first == _last)
     {
         return _first;

@@ -64,7 +64,10 @@ namespace internal
     class fixed_message
     {
     public:
-        explicit fixed_message(const char* _msg) RE_STD_NOEXCEPT
+        explicit
+        fixed_message(
+            const char* _msg
+        ) RE_STD_NOEXCEPT
         {
             unsigned i = 0;
             if (_msg != 0)
@@ -94,14 +97,19 @@ namespace internal
     class logic_error : public exception
     {
     public:
-        explicit logic_error(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        logic_error(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : m_msg(_what)
         {}
 
-        virtual ~logic_error() RE_STD_NOEXCEPT
+        virtual
+        ~logic_error() RE_STD_NOEXCEPT
         {}
 
-        virtual const char* what() const RE_STD_NOEXCEPT
+        virtual
+        const char* what() const RE_STD_NOEXCEPT
         {
             return m_msg.c_str();
         }

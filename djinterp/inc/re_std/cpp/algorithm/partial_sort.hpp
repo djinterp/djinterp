@@ -112,9 +112,12 @@ _partial_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 
@@ -154,7 +157,8 @@ partial_sort(
                     _min = _it;
                 }
             }
-            iter_swap(_first, _min);
+            iter_swap(_first,
+                      _min);
         }
 
         return;
@@ -163,7 +167,10 @@ partial_sort(
     // 1. build a max-heap of [_first, _middle)
     for (_Diff _i = _k / 2 - 1; _i >= 0; --_i)
     {
-        _partial_sift_down_(_first, _i, _k, _comp);
+        _partial_sift_down_(_first,
+                            _i,
+                            _k,
+                            _comp);
     }
 
     // 2. for each element of [_middle, _last): if it is smaller than
@@ -172,8 +179,12 @@ partial_sort(
     {
         if (_comp(*_it, *_first))
         {
-            iter_swap(_first, _it);
-            _partial_sift_down_(_first, static_cast<_Diff>(0), _k, _comp);
+            iter_swap(_first,
+                      _it);
+            _partial_sift_down_(_first,
+                                static_cast<_Diff>(0),
+                                _k,
+                                _comp);
         }
     }
 
@@ -181,9 +192,15 @@ partial_sort(
     //    to the end of the shrinking heap
     for (_Diff _i = _k - 1; _i > 0; --_i)
     {
-        iter_swap(_first, _first + _i);
-        _partial_sift_down_(_first, static_cast<_Diff>(0), _i, _comp);
+        iter_swap(_first,
+                  _first + _i);
+        _partial_sift_down_(_first,
+                            static_cast<_Diff>(0),
+                            _i,
+                            _comp);
     }
+
+    return;
 }
 
 // partial_sort (default operator<)
@@ -197,7 +214,12 @@ partial_sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    partial_sort(_first, _middle, _last, re_std::less<_Value>());
+    partial_sort(_first,
+                 _middle,
+                 _last,
+                 re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

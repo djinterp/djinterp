@@ -111,9 +111,12 @@ _partial_sort_copy_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 
@@ -163,7 +166,10 @@ partial_sort_copy(
     // 2. heapify what we copied
     for (_Diff _i = _populated / 2 - 1; _i >= 0; --_i)
     {
-        _partial_sort_copy_sift_down_(_d_first, _i, _populated, _comp);
+        _partial_sort_copy_sift_down_(_d_first,
+                                      _i,
+                                      _populated,
+                                      _comp);
     }
 
     // 3. stream the rest of the input
@@ -180,7 +186,8 @@ partial_sort_copy(
     // 4. sort_heap on the populated prefix
     for (_Diff _i = _populated - 1; _i > 0; --_i)
     {
-        iter_swap(_d_first, _d_first + _i);
+        iter_swap(_d_first,
+                  _d_first + _i);
         _partial_sort_copy_sift_down_(_d_first, static_cast<_Diff>(0),
                                       _i, _comp);
     }
@@ -201,6 +208,7 @@ partial_sort_copy(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
+
     return partial_sort_copy(_first, _last, _d_first, _d_last,
                              re_std::less<_Value>());
 }

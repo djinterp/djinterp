@@ -77,8 +77,8 @@ namespace internal
     //   trait: handles the array / function / value-type cases on an
     // already-unreferenced type.
     template<typename U,
-             bool     IsArray,
-             bool     IsFunction>
+             bool IsArray,
+             bool IsFunction>
     struct decay_select
     {
         // value type: strip cv.

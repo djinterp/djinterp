@@ -69,7 +69,8 @@ namespace re_std
 // bit_width
 //   function: bits needed to represent _v; 0 when _v is 0.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 bit_width(
     T _v
 ) RE_STD_NOEXCEPT

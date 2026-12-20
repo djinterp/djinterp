@@ -89,7 +89,7 @@ namespace re_std
 // obtained from a span rvalue outlives that rvalue. Both the fixed- and
 // dynamic-extent forms are covered by the one partial specialisation,
 // since Extent is a parameter here.
-template<typename    Type,
+template<typename Type,
          std::size_t Extent>
 struct enable_borrowed_range<span<Type, Extent> >
     : true_type
@@ -104,7 +104,7 @@ struct enable_borrowed_range<span<Type, Extent> >
 //   trait: span is a pointer plus (at most) a size, so copy and destroy
 // are both O(1) - the semantic requirement view imposes and which no
 // syntactic check can verify.
-template<typename    Type,
+template<typename Type,
          std::size_t Extent>
 struct enable_view<span<Type, Extent> >
     : true_type

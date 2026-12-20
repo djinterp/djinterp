@@ -87,13 +87,26 @@ template<>
 class bad_expected_access<void> : public std::exception
 {
 protected:
-    bad_expected_access() {}
-    bad_expected_access(bad_expected_access const&) {}
-    bad_expected_access& operator=(bad_expected_access const&) { return *this; }
+    bad_expected_access()
+    {}
+
+    bad_expected_access(
+        bad_expected_access const&
+    )
+    {}
+
+    bad_expected_access& operator=(
+        bad_expected_access const&
+    )
+    {
+        return *this;
+    }
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    ~bad_expected_access() RE_STD_NOEXCEPT override {}
+    ~bad_expected_access() RE_STD_NOEXCEPT override
+    {}
 #else
-    ~bad_expected_access() throw() {}
+    ~bad_expected_access() throw()
+    {}
 #endif
 public:
     const char*
@@ -117,13 +130,25 @@ template<>
 class bad_expected_access<void>
 {
 protected:
-    bad_expected_access() {}
-    bad_expected_access(bad_expected_access const&) {}
-    bad_expected_access& operator=(bad_expected_access const&) { return *this; }
-    ~bad_expected_access() {}
+    bad_expected_access()
+    {}
+
+    bad_expected_access(
+        bad_expected_access const&
+    )
+    {}
+
+    bad_expected_access& operator=(
+        bad_expected_access const&
+    )
+    {
+        return *this;
+    }
+
+    ~bad_expected_access()
+    {}
 public:
-    const char*
-    what() const RE_STD_NOEXCEPT
+    const char* what() const RE_STD_NOEXCEPT
     {
         return "bad expected access";
     }
@@ -147,7 +172,10 @@ class bad_expected_access : public bad_expected_access<void>
 public:
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     // ctor (forwarding) — store the error.
-    explicit bad_expected_access(E _e)
+    explicit
+    bad_expected_access(
+        E _e
+    )
         : m_error(static_cast<E&&>(_e))
     {}
 
@@ -176,13 +204,17 @@ public:
     }
 #else
     // ctor — store a copy of the error.
-    explicit bad_expected_access(const E& _e)
+    explicit
+    bad_expected_access(
+        const E& _e
+    )
         : m_error(_e)
     {}
 
     // dtor — as no-throw as the base's, which C++98 checks: an implicit
     // destructor would take E's looser specification.
-    ~bad_expected_access() throw() {}
+    ~bad_expected_access() throw()
+    {}
 
     // error — access the stored error.
     E& error() RE_STD_NOEXCEPT

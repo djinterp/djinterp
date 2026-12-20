@@ -71,13 +71,14 @@ template<typename InputIt,
          typename OutputItTrue,
          typename OutputItFalse,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 pair<OutputItTrue, OutputItFalse>
+RE_STD_CONSTEXPR_CPP14
+pair<OutputItTrue, OutputItFalse>
 partition_copy(
-    InputIt        _first,
-    InputIt        _last,
-    OutputItTrue   _d_first_true,
-    OutputItFalse  _d_first_false,
-    Pred           _pred
+    InputIt       _first,
+    InputIt       _last,
+    OutputItTrue  _d_first_true,
+    OutputItFalse _d_first_false,
+    Pred          _pred
 )
 {
     for (; _first != _last; ++_first)
@@ -94,7 +95,8 @@ partition_copy(
         }
     }
 
-    return pair<OutputItTrue, OutputItFalse>(_d_first_true, _d_first_false);
+    return pair<OutputItTrue, OutputItFalse>(_d_first_true,
+                                             _d_first_false);
 }
 
 }  // re_std

@@ -68,7 +68,8 @@ template<typename InputIt,
          typename OutputIt,
          typename Pred,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 replace_copy_if(
     InputIt     _first,
     InputIt     _last,

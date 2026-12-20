@@ -112,7 +112,8 @@ namespace internal
     // only in unevaluated contexts. Never instantiated with `void` here
     // (every use is a callable or a function-parameter type).
     template<typename Type>
-    Type&& fn_declval();
+    Type&&
+    fn_declval();
 
     // fn_type_id / fn_type_id_of
     //   alias: typedef + function: RTTI-free per-type identity. The address of a
@@ -144,21 +145,29 @@ namespace internal
     template<typename To>
     struct fn_conv
     {
-        static void accept(To);
+        static
+        void accept(
+            To
+        );
 
         template<typename From>
-        static true_type
-        probe(decltype(accept(fn_declval<From>()))*);
+        static
+        true_type probe(
+            decltype(accept(fn_declval<From>()))*
+        );
 
         template<typename From>
-        static false_type
-        probe(...);
+        static
+        false_type probe(
+            ...
+        );
     };
 
     // fn_convertible
     //   trait: `true` if `From` is convertible to `To`. `To == void`
     // is always satisfiable (any result is discardable).
-    template<typename To, typename From>
+    template<typename To,
+             typename From>
     struct fn_convertible
         : integral_constant<bool,
               is_same<decltype(fn_conv<To>::template probe<From>(0)),
@@ -175,18 +184,22 @@ namespace internal
     // lvalue `Fn` and the given `Args`. The result is cast to `void`
     // inside the probe so that reference-returning callables (whose
     // result type cannot be pointer-formed) are still detected.
-    template<typename Fn, typename... Args>
+    template<typename Fn,
+             typename... Args>
     struct fn_callable
     {
         template<typename F>
-        static true_type
-        probe(int,
-              decltype((void)re_std::invoke(fn_declval<F&>(),
-                                           fn_declval<Args>()...))* = 0);
+        static
+        true_type probe(
+            int,
+            decltype((void)re_std::invoke(fn_declval<F&>(), fn_declval<Args>()...))* = 0
+        );
 
         template<typename F>
-        static false_type
-        probe(...);
+        static
+        false_type probe(
+            ...
+        );
 
         static const bool value =
             is_same<decltype(probe<Fn>(0)), true_type>::value;
@@ -196,13 +209,18 @@ namespace internal
     //   trait: two-step so the result-type `decltype` is only formed when
     // the call is actually well-formed (guarding against a hard error in
     // the non-callable case).
-    template<bool Callable, typename Ret, typename Fn, typename... Args>
+    template<bool Callable,
+             typename Ret,
+             typename Fn,
+             typename... Args>
     struct fn_invocable_r_impl
     {
         static const bool value = false;
     };
 
-    template<typename Ret, typename Fn, typename... Args>
+    template<typename Ret,
+             typename Fn,
+             typename... Args>
     struct fn_invocable_r_impl<true, Ret, Fn, Args...>
     {
         static const bool value = fn_convertible<
@@ -217,7 +235,9 @@ namespace internal
     // with the result convertible to `Ret` (or `Ret` == void). This is
     // the local stand-in for `is_invocable_r` (which is a follow-on to
     // this milestone in re_std::type_traits).
-    template<typename Ret, typename Fn, typename... Args>
+    template<typename Ret,
+             typename Fn,
+             typename... Args>
     struct fn_invocable_r
         : integral_constant<bool,
               fn_invocable_r_impl<
@@ -243,19 +263,23 @@ namespace internal
     // is the fallback. (Without a supplied argument to discriminate on,
     // an omitted-defaulted parameter and an ellipsis tie.)
     template<typename Fn,
-             typename = typename enable_if<
-                 !is_function<typename remove_reference<Fn>::type>::value
-             >::type>
+             typename = typename enable_if< !is_function<typename remove_reference<Fn>::type>::value >::type>
     bool
-    fn_is_null(const Fn& _f, int,
-               decltype((void)(fn_declval<const Fn&>() == 0), 0)* = 0)
+    fn_is_null(
+        const Fn& _f,
+        int,
+        decltype((void)(fn_declval<const Fn&>() == 0), 0)* = 0
+    )
     {
         return _f == 0;
     }
 
     template<typename Fn>
     bool
-    fn_is_null(const Fn&, ...)
+    fn_is_null(
+        const Fn&,
+        ...
+    )
     {
         return false;
     }
@@ -266,58 +290,91 @@ namespace internal
     template<typename Ret>
     struct fn_call_impl
     {
-        template<typename Fd, typename... A>
-        static Ret
-        call(Fd& _f, A&&... _a)
+        template<typename Fd,
+                 typename... A>
+        static
+        Ret call(
+            Fd&    _f,
+            A&&... _a
+        )
         {
-            return re_std::invoke(_f, re_std::forward<A>(_a)...);
+            return re_std::invoke(_f,
+                                  re_std::forward<A>(_a)...);
         }
     };
 
     template<>
     struct fn_call_impl<void>
     {
-        template<typename Fd, typename... A>
-        static void
-        call(Fd& _f, A&&... _a)
+        template<typename Fd,
+                 typename... A>
+        static
+        void call(
+            Fd&    _f,
+            A&&... _a
+        )
         {
-            re_std::invoke(_f, re_std::forward<A>(_a)...);
+            re_std::invoke(_f,
+                           re_std::forward<A>(_a)...);
+
+            return;
         }
     };
 
     // fn_base
     //   struct: abstract type-erasure interface for a stored target.
-    template<typename Ret, typename... Args>
+    template<typename Ret,
+             typename... Args>
     struct fn_base
     {
-        virtual ~fn_base() {}
+        virtual
+        ~fn_base()
+        {}
 
-        virtual Ret        do_call(Args...) = 0;
-        virtual fn_base*    clone() const     = 0;
-        virtual fn_type_id  type_id() const   = 0;
-        virtual void*       target_ptr()      = 0;
+        virtual
+        Ret do_call(
+            Args...
+        ) = 0;
+
+        virtual
+        fn_base* clone() const = 0;
+
+        virtual
+        fn_type_id type_id() const = 0;
+
+        virtual
+        void* target_ptr() = 0;
 
 #if RE_STD_HAS_RTTI
-        virtual const std::type_info& type_info() const = 0;
+        virtual
+        const std::type_info& type_info() const = 0;
 #endif
     };
 
     // fn_holder
     //   struct: concrete holder storing the decayed target by value.
-    template<typename Fd, typename Ret, typename... Args>
+    template<typename Fd,
+             typename Ret,
+             typename... Args>
     struct fn_holder
         : fn_base<Ret, Args...>
     {
         Fd m_f;
 
         template<typename G>
-        explicit fn_holder(G&& _g)
+        explicit
+        fn_holder(
+            G&& _g
+        )
             : m_f(re_std::forward<G>(_g))
         {}
 
-        Ret do_call(Args... _a)
+        Ret do_call(
+            Args... _a
+        )
         {
-            return fn_call_impl<Ret>::call(m_f, re_std::forward<Args>(_a)...);
+            return fn_call_impl<Ret>::call(m_f,
+                                           re_std::forward<Args>(_a)...);
         }
 
         fn_base<Ret, Args...>* clone() const
@@ -348,7 +405,8 @@ namespace internal
 // function<Ret(Args...)>
 //   class: the type-erased callable wrapper. See the file header for the
 // storage model, type-identity scheme, and deviations from std.
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 class function<Ret(Args...)>
 {
 public:
@@ -369,7 +427,9 @@ public:
 
     // function
     //   function: constructs an empty wrapper from `nullptr`.
-    function(std::nullptr_t) noexcept
+    function(
+        std::nullptr_t
+    ) noexcept
         : m_ptr(0)
     {}
 
@@ -378,13 +438,17 @@ public:
     // function
     //   function: deep-copies the target (requires a CopyConstructible
     // target, as std does).
-    function(const function& _other)
+    function(
+        const function& _other
+    )
         : m_ptr(_other.m_ptr ? _other.m_ptr->clone() : 0)
     {}
 
     // function
     //   function: steals the target; leaves `_other` empty.
-    function(function&& _other) noexcept
+    function(
+        function&& _other
+    ) noexcept
         : m_ptr(_other.m_ptr)
     {
         _other.m_ptr = 0;
@@ -398,12 +462,10 @@ public:
     // types (SFINAE). A null function/member pointer yields an empty
     // wrapper, matching std.
     template<typename Fn,
-             typename = typename enable_if<
-                 ( !is_same<typename decay<Fn>::type, function>::value &&
-                   internal::fn_invocable_r<
-                       Ret, typename decay<Fn>::type, Args...>::value )
-             >::type>
-    function(Fn&& _f)
+             typename = typename enable_if< ( !is_same<typename decay<Fn>::type, function>::value && internal::fn_invocable_r< Ret, typename decay<Fn>::type, Args...>::value ) >::type>
+    function(
+        Fn&& _f
+    )
         : m_ptr(0)
     {
         typedef typename decay<Fn>::type Fd;
@@ -418,29 +480,35 @@ public:
 
     // operator=
     //   function: copy via copy-and-swap.
-    function&
-    operator=(const function& _other)
+    function& operator=(
+        const function& _other
+    )
     {
         function(_other).swap(*this);
+
         return *this;
     }
 
     // operator=
     //   function: move via swap with a stolen temporary.
-    function&
-    operator=(function&& _other) noexcept
+    function& operator=(
+        function&& _other
+    ) noexcept
     {
         function(static_cast<function&&>(_other)).swap(*this);
+
         return *this;
     }
 
     // operator=
     //   function: clears the wrapper.
-    function&
-    operator=(std::nullptr_t) noexcept
+    function& operator=(
+        std::nullptr_t
+    ) noexcept
     {
         delete m_ptr;
         m_ptr = 0;
+
         return *this;
     }
 
@@ -453,10 +521,12 @@ public:
           internal::fn_invocable_r<
               Ret, typename decay<Fn>::type, Args...>::value ),
         function&
-    >::type
-    operator=(Fn&& _f)
+    >::type operator=(
+        Fn&& _f
+    )
     {
         function(re_std::forward<Fn>(_f)).swap(*this);
+
         return *this;
     }
 
@@ -471,19 +541,23 @@ public:
 
     // swap
     //   function: O(1) pointer swap.
-    void
-    swap(function& _other) noexcept
+    void swap(
+        function& _other
+    ) noexcept
     {
         internal::fn_base<Ret, Args...>* const _tmp = m_ptr;
         m_ptr        = _other.m_ptr;
         _other.m_ptr = _tmp;
+
+        return;
     }
 
     // ---- observers ------------------------------------------------------
 
     // operator bool
     //   function: `true` iff the wrapper holds a target.
-    explicit operator bool() const noexcept
+    explicit
+    operator bool() const noexcept
     {
         return m_ptr != 0;
     }
@@ -493,8 +567,7 @@ public:
     // named test decision 3.2 puts at every level, which the C++98 tier
     // has too, where an explicit operator bool cannot be spelled
     // (Boost.Function's empty()).
-    bool
-    empty() const noexcept
+    bool empty() const noexcept
     {
         return m_ptr == 0;
     }
@@ -502,8 +575,9 @@ public:
     // operator()
     //   function: invokes the stored target; throws `bad_function_call`
     // when empty.
-    Ret
-    operator()(Args... _a) const
+    Ret operator()(
+        Args... _a
+    ) const
     {
         // an empty wrapper: throw, as std's does, or with exceptions off
         // abort, as std's does then - there is no target and no value
@@ -523,8 +597,7 @@ public:
     // target_type
     //   function: the `type_info` of the stored target, or `typeid(void)`
     // when empty. Only available with `<typeinfo>`.
-    const std::type_info&
-    target_type() const noexcept
+    const std::type_info& target_type() const noexcept
     {
         return m_ptr ? m_ptr->type_info() : typeid(void);
     }
@@ -534,8 +607,7 @@ public:
     //   function: a pointer to the stored target if it is exactly `Tp`,
     // else null. RTTI-free (uses the address-based type id).
     template<typename Tp>
-    Tp*
-    target() noexcept
+    Tp* target() noexcept
     {
         if (m_ptr && m_ptr->type_id() == internal::fn_type_id_of<Tp>())
         {
@@ -548,8 +620,7 @@ public:
     // target (const)
     //   function: const overload of the above.
     template<typename Tp>
-    const Tp*
-    target() const noexcept
+    const Tp* target() const noexcept
     {
         if (m_ptr && m_ptr->type_id() == internal::fn_type_id_of<Tp>())
         {
@@ -568,39 +639,61 @@ private:
 
 // swap
 //   function: exchanges two wrappers; enables the ADL two-step swap.
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 void
-swap(function<Ret(Args...)>& _a, function<Ret(Args...)>& _b) noexcept
+swap(
+    function<Ret(Args...)>& _a,
+    function<Ret(Args...)>& _b
+) noexcept
 {
     _a.swap(_b);
+
+    return;
 }
 
 // ---- null comparisons (deprecated in std since C++20, kept for parity) -
 
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 bool
-operator==(const function<Ret(Args...)>& _f, std::nullptr_t) noexcept
+operator==(
+    const function<Ret(Args...)>& _f,
+    std::nullptr_t
+) noexcept
 {
     return !_f;
 }
 
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 bool
-operator==(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
+operator==(
+    std::nullptr_t,
+    const function<Ret(Args...)>& _f
+) noexcept
 {
     return !_f;
 }
 
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 bool
-operator!=(const function<Ret(Args...)>& _f, std::nullptr_t) noexcept
+operator!=(
+    const function<Ret(Args...)>& _f,
+    std::nullptr_t
+) noexcept
 {
     return static_cast<bool>(_f);
 }
 
-template<typename Ret, typename... Args>
+template<typename Ret,
+         typename... Args>
 bool
-operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
+operator!=(
+    std::nullptr_t,
+    const function<Ret(Args...)>& _f
+) noexcept
 {
     return static_cast<bool>(_f);
 }
@@ -669,13 +762,21 @@ namespace internal
     class fn98_holder
     {
     public:
-        virtual ~fn98_holder() {}
+        virtual
+        ~fn98_holder()
+        {}
 
-        virtual fn98_holder* clone() const = 0;
-        virtual fn_type_id   type_id() const = 0;
-        virtual void*        target_ptr() = 0;
+        virtual
+        fn98_holder* clone() const = 0;
+
+        virtual
+        fn_type_id type_id() const = 0;
+
+        virtual
+        void* target_ptr() = 0;
 #if RE_STD_HAS_RTTI
-        virtual const std::type_info& type_info() const = 0;
+        virtual
+        const std::type_info& type_info() const = 0;
 #endif
     };
 
@@ -685,33 +786,30 @@ namespace internal
     class fn98_target : public fn98_holder
     {
     public:
-        explicit fn98_target(
+        explicit
+        fn98_target(
             const Fn& _fn
         )
             : m_fn(_fn)
         {}
 
-        fn98_holder*
-        clone() const
+        fn98_holder* clone() const
         {
             return new fn98_target(m_fn);
         }
 
-        fn_type_id
-        type_id() const
+        fn_type_id type_id() const
         {
             return fn_type_id_of<Fn>();
         }
 
-        void*
-        target_ptr()
+        void* target_ptr()
         {
             return &m_fn;
         }
 
 #if RE_STD_HAS_RTTI
-        const std::type_info&
-        type_info() const
+        const std::type_info& type_info() const
         {
             return typeid(Fn);
         }
@@ -728,8 +826,7 @@ namespace internal
     public:
         // empty
         //   function: whether the wrapper holds no target.
-        bool
-        empty() const
+        bool empty() const
         {
             return (m_held == 0);
         }
@@ -738,8 +835,7 @@ namespace internal
         // target_type
         //   function: the type_info of the target, or typeid(void) when
         // empty.
-        const std::type_info&
-        target_type() const
+        const std::type_info& target_type() const
         {
             return (m_held) ? m_held->type_info()
                             : typeid(void);
@@ -750,8 +846,7 @@ namespace internal
         //   function: the target if it is exactly a Tp, else null;
         // RTTI-free.
         template<typename Tp>
-        Tp*
-        target()
+        Tp* target()
         {
             return ( (m_held) &&
                      (m_held->type_id() == fn_type_id_of<Tp>()) )
@@ -760,8 +855,7 @@ namespace internal
         }
 
         template<typename Tp>
-        const Tp*
-        target() const
+        const Tp* target() const
         {
             return ( (m_held) &&
                      (m_held->type_id() == fn_type_id_of<Tp>()) )
@@ -774,7 +868,8 @@ namespace internal
             : m_held(0)
         {}
 
-        explicit fn98_owner(
+        explicit
+        fn98_owner(
             fn98_holder* _held
         )
             : m_held(_held)
@@ -783,8 +878,7 @@ namespace internal
         fn98_owner(
             const fn98_owner& _other
         )
-            : m_held((_other.m_held) ? _other.m_held->clone()
-                                     : 0)
+            : m_held((_other.m_held) ? _other.m_held->clone() : 0)
         {}
 
         ~fn98_owner()
@@ -792,8 +886,7 @@ namespace internal
             delete m_held;
         }
 
-        void
-        swap_held(
+        void swap_held(
             fn98_owner& _other
         )
         {
@@ -807,21 +900,25 @@ namespace internal
 
         // m_empty_call - what a call does on an empty wrapper: throws, as
         // std's does, or with exceptions off aborts
-        static void
-        m_empty_call()
+        static
+        void m_empty_call()
         {
 #if RE_STD_HAS_EXCEPTIONS
             throw bad_function_call();
 #else
             std::abort();
 #endif
+
+            return;
         }
 
         fn98_holder* m_held;
 
     private:
         // assignment is each arity's, by copy and swap
-        fn98_owner& operator=(const fn98_owner&);
+        fn98_owner& operator=(
+            const fn98_owner&
+        );
     };
 
     // fn98_invoke
@@ -833,8 +930,8 @@ namespace internal
              typename Ret>
     struct fn98_invoke
     {
-        static Ret
-        call0(
+        static
+        Ret call0(
             fn98_holder* _held
         )
         {
@@ -842,8 +939,8 @@ namespace internal
         }
 
         template<typename A1>
-        static Ret
-        call1(
+        static
+        Ret call1(
             fn98_holder* _held,
             A1           _a1
         )
@@ -853,8 +950,8 @@ namespace internal
 
         template<typename A1,
                  typename A2>
-        static Ret
-        call2(
+        static
+        Ret call2(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2
@@ -867,8 +964,8 @@ namespace internal
         template<typename A1,
                  typename A2,
                  typename A3>
-        static Ret
-        call3(
+        static
+        Ret call3(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -884,8 +981,8 @@ namespace internal
                  typename A2,
                  typename A3,
                  typename A4>
-        static Ret
-        call4(
+        static
+        Ret call4(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -904,8 +1001,8 @@ namespace internal
                  typename A3,
                  typename A4,
                  typename A5>
-        static Ret
-        call5(
+        static
+        Ret call5(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -927,8 +1024,8 @@ namespace internal
                  typename A4,
                  typename A5,
                  typename A6>
-        static Ret
-        call6(
+        static
+        Ret call6(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -950,8 +1047,8 @@ namespace internal
     template<typename Fn>
     struct fn98_invoke<Fn, void>
     {
-        static void
-        call0(
+        static
+        void call0(
             fn98_holder* _held
         )
         {
@@ -961,8 +1058,8 @@ namespace internal
         }
 
         template<typename A1>
-        static void
-        call1(
+        static
+        void call1(
             fn98_holder* _held,
             A1           _a1
         )
@@ -974,8 +1071,8 @@ namespace internal
 
         template<typename A1,
                  typename A2>
-        static void
-        call2(
+        static
+        void call2(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2
@@ -990,8 +1087,8 @@ namespace internal
         template<typename A1,
                  typename A2,
                  typename A3>
-        static void
-        call3(
+        static
+        void call3(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -1009,8 +1106,8 @@ namespace internal
                  typename A2,
                  typename A3,
                  typename A4>
-        static void
-        call4(
+        static
+        void call4(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -1031,8 +1128,8 @@ namespace internal
                  typename A3,
                  typename A4,
                  typename A5>
-        static void
-        call5(
+        static
+        void call5(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -1056,8 +1153,8 @@ namespace internal
                  typename A4,
                  typename A5,
                  typename A6>
-        static void
-        call6(
+        static
+        void call6(
             fn98_holder* _held,
             A1           _a1,
             A2           _a2,
@@ -1128,8 +1225,7 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::call0)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1139,8 +1235,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1151,8 +1246,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1168,8 +1262,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()() const
+    Ret operator()() const
     {
         // an empty wrapper has nothing to call
         if (!m_held)
@@ -1243,8 +1336,7 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call1<A1>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1254,8 +1346,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1266,8 +1357,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1283,8 +1373,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1
     ) const
     {
@@ -1363,8 +1452,7 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call2<A1, A2>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1374,8 +1462,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1386,8 +1473,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1403,8 +1489,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1,
         A2 _a2
     ) const
@@ -1487,8 +1572,7 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call3<A1, A2, A3>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1498,8 +1582,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1510,8 +1593,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1527,8 +1609,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1,
         A2 _a2,
         A3 _a3
@@ -1612,14 +1693,10 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call4<A1,
-                                                                   A2,
-                                                                   A3,
-                                                                   A4>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call4<A1, A2, A3, A4>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1629,8 +1706,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1641,8 +1717,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1658,8 +1733,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1,
         A2 _a2,
         A3 _a3,
@@ -1747,15 +1821,10 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call5<A1,
-                                                                   A2,
-                                                                   A3,
-                                                                   A4,
-                                                                   A5>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call5<A1, A2, A3, A4, A5>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1765,8 +1834,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1777,8 +1845,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1794,8 +1861,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1,
         A2 _a2,
         A3 _a3,
@@ -1887,16 +1953,10 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call6<A1,
-                                                                   A2,
-                                                                   A3,
-                                                                   A4,
-                                                                   A5,
-                                                                   A6>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call6<A1, A2, A3, A4, A5, A6>)
     {}
 
-    function&
-    operator=(
+    function& operator=(
         const function& _other
     )
     {
@@ -1906,8 +1966,7 @@ public:
     }
 
     template<typename Fn>
-    function&
-    operator=(
+    function& operator=(
         Fn _fn
     )
     {
@@ -1918,8 +1977,7 @@ public:
 
     // swap
     //   function: O(1) exchange of the targets and their invokers.
-    void
-    swap(
+    void swap(
         function& _other
     )
     {
@@ -1935,8 +1993,7 @@ public:
     // operator()
     //   function: calls the target; throws bad_function_call when empty,
     // or aborts where exceptions are off.
-    Ret
-    operator()(
+    Ret operator()(
         A1 _a1,
         A2 _a2,
         A3 _a3,

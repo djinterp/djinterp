@@ -89,7 +89,8 @@ namespace internal
     template<typename ForwardIt1,
              typename ForwardIt2,
              typename Pred>
-    RE_STD_CONSTEXPR_CPP14 bool
+    RE_STD_CONSTEXPR_CPP14
+    bool
     is_permutation_tail(
         ForwardIt1 _first1,
         ForwardIt1 _last1,
@@ -141,6 +142,7 @@ namespace internal
                 return false;
             }
         }
+
         return true;
     }
 
@@ -151,8 +153,8 @@ namespace internal
     {
         template<typename A,
                  typename B>
-        RE_STD_CONSTEXPR bool
-        operator()(
+        RE_STD_CONSTEXPR
+        bool operator()(
             const A& _a,
             const B& _b
         ) const
@@ -174,7 +176,8 @@ namespace internal
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_permutation(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -217,7 +220,8 @@ is_permutation(
 //   function: as above, comparing with operator==.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_permutation(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -239,7 +243,8 @@ is_permutation(
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_permutation(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -288,7 +293,8 @@ is_permutation(
 //   function: as above, comparing with operator==.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_permutation(
     ForwardIt1 _first1,
     ForwardIt1 _last1,

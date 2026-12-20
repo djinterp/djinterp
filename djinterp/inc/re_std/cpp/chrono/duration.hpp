@@ -141,7 +141,9 @@ namespace chrono
         //   function: copy constructor. Defaulted, and named explicitly
         // because the converting constructor below is a template that
         // would otherwise be a candidate for copying too.
-        duration(const duration&) = default;
+        duration(
+            const duration&
+        ) = default;
 
         // duration
         //   function: construct from a tick count. Explicit - a bare
@@ -153,11 +155,11 @@ namespace chrono
         // narrowing a floating-point count into an integral duration:
         // duration<int>(2.5) would silently become 2, so it is refused.
         template<typename Rep2,
-                 typename = typename enable_if<
-                     is_convertible<const Rep2&, rep>::value  &&
-                     ( treat_as_floating_point<rep>::value ||
-                       !treat_as_floating_point<Rep2>::value ) >::type>
-        RE_STD_CONSTEXPR explicit duration(const Rep2& _r)
+                 typename = typename enable_if< is_convertible<const Rep2&, rep>::value && ( treat_as_floating_point<rep>::value || !treat_as_floating_point<Rep2>::value ) >::type>
+        RE_STD_CONSTEXPR explicit
+        duration(
+            const Rep2& _r
+        )
             : m_rep(static_cast<rep>(_r))
         {}
 
@@ -168,23 +170,19 @@ namespace chrono
         // reason for existing.
         template<typename Rep2,
                  typename Period2,
-                 typename = typename enable_if<
-                     treat_as_floating_point<rep>::value      ||
-                     ( ratio_divide<Period2, period>::den == 1 &&
-                       !treat_as_floating_point<Rep2>::value ) >::type>
-        RE_STD_CONSTEXPR duration(const duration<Rep2, Period2>& _d)
-            : m_rep(internal::duration_cast_helper<
-                        duration,
-                        typename ratio_divide<Period2, period>::type,
-                        typename common_type<rep, Rep2, intmax_t>::type,
-                        ratio_divide<Period2, period>::num == 1,
-                        ratio_divide<Period2, period>::den == 1
-                    >::cast(_d).count())
+                 typename = typename enable_if< treat_as_floating_point<rep>::value || ( ratio_divide<Period2, period>::den == 1 && !treat_as_floating_point<Rep2>::value ) >::type>
+        RE_STD_CONSTEXPR
+        duration(
+            const duration<Rep2, Period2>& _d
+        )
+            : m_rep(internal::duration_cast_helper< duration, typename ratio_divide<Period2, period>::type, typename common_type<rep, Rep2, intmax_t>::type, ratio_divide<Period2, period>::num == 1, ratio_divide<Period2, period>::den == 1 >::cast(_d).count())
         {}
 
         // operator=
         //   function: copy assignment. Defaulted.
-        duration& operator=(const duration&) = default;
+        duration& operator=(
+            const duration&
+        ) = default;
 
         ~duration() = default;
 
@@ -196,7 +194,8 @@ namespace chrono
         //   function: the raw tick count, with no scaling applied. The
         // period is not part of the value, so this number is meaningless
         // without the type.
-        RE_STD_CONSTEXPR rep count() const
+        RE_STD_CONSTEXPR
+        rep count() const
         {
             return m_rep;
         }
@@ -207,14 +206,16 @@ namespace chrono
 
         // operator+ (unary)
         //   function: the duration unchanged.
-        RE_STD_CONSTEXPR duration operator+() const
+        RE_STD_CONSTEXPR
+        duration operator+() const
         {
             return *this;
         }
 
         // operator- (unary)
         //   function: the negated duration.
-        RE_STD_CONSTEXPR duration operator-() const
+        RE_STD_CONSTEXPR
+        duration operator-() const
         {
             return duration(-m_rep);
         }
@@ -223,24 +224,34 @@ namespace chrono
         //   function: step the tick count by one tick - which is one
         // PERIOD, not one second. ++ on a duration<int, milli> advances
         // by a millisecond.
-        RE_STD_CONSTEXPR_CPP14 duration& operator++()
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator++()
         {
             ++m_rep;
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration operator++(int)
+        RE_STD_CONSTEXPR_CPP14
+        duration operator++(
+            int
+        )
         {
             return duration(m_rep++);
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration& operator--()
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator--()
         {
             --m_rep;
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration operator--(int)
+        RE_STD_CONSTEXPR_CPP14
+        duration operator--(
+            int
+        )
         {
             return duration(m_rep--);
         }
@@ -249,44 +260,68 @@ namespace chrono
         //   function: add or subtract a duration of the SAME type. Mixed
         // periods go through the free operators, which compute a common
         // type - there is no common type to assign back into here.
-        RE_STD_CONSTEXPR_CPP14 duration& operator+=(const duration& _d)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator+=(
+            const duration& _d
+        )
         {
             m_rep += _d.count();
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration& operator-=(const duration& _d)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator-=(
+            const duration& _d
+        )
         {
             m_rep -= _d.count();
+
             return *this;
         }
 
         // operator*= / operator/= / operator%=
         //   function: scale by a scalar of the representation type.
-        RE_STD_CONSTEXPR_CPP14 duration& operator*=(const rep& _r)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator*=(
+            const rep& _r
+        )
         {
             m_rep *= _r;
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration& operator/=(const rep& _r)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator/=(
+            const rep& _r
+        )
         {
             m_rep /= _r;
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 duration& operator%=(const rep& _r)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator%=(
+            const rep& _r
+        )
         {
             m_rep %= _r;
+
             return *this;
         }
 
         // operator%=
         //   function: remainder against another duration of the same
         // type.
-        RE_STD_CONSTEXPR_CPP14 duration& operator%=(const duration& _d)
+        RE_STD_CONSTEXPR_CPP14
+        duration& operator%=(
+            const duration& _d
+        )
         {
             m_rep %= _d.count();
+
             return *this;
         }
 
@@ -296,7 +331,8 @@ namespace chrono
 
         // zero
         //   function: a duration of no length.
-        static RE_STD_CONSTEXPR duration zero() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        duration zero() RE_STD_NOEXCEPT
         {
             return duration(duration_values<rep>::zero());
         }
@@ -304,14 +340,16 @@ namespace chrono
         // min
         //   function: the most negative representable duration - not the
         // shortest positive one. See duration_values.hpp.
-        static RE_STD_CONSTEXPR duration min() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        duration min() RE_STD_NOEXCEPT
         {
             return duration(duration_values<rep>::min());
         }
 
         // max
         //   function: the longest representable duration.
-        static RE_STD_CONSTEXPR duration max() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        duration max() RE_STD_NOEXCEPT
         {
             return duration(duration_values<rep>::max());
         }

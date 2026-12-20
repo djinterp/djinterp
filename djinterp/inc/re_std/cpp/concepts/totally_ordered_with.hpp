@@ -55,7 +55,8 @@ namespace re_std
 
 // totally_ordered_with
 //   concept: both types are totally_ordered and mutually ordered.
-template<typename TypeA, typename TypeB>
+template<typename TypeA,
+         typename TypeB>
 concept totally_ordered_with
     =  totally_ordered<TypeA>
     && totally_ordered<TypeB>

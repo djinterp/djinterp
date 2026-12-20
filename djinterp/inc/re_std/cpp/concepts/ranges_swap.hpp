@@ -97,14 +97,19 @@ namespace swap_cpo
     //   function: the poison pill.  Deleted, and deliberately visible to the
     // unqualified call below so that only an ADL-found swap can win.
     template<typename Type>
-    void swap(Type&, Type&) = delete;
+    void
+    swap(
+        Type&,
+        Type&
+    ) = delete;
 
     // adl_swappable
     //   concept: an ADL-found swap exists for these operands.  The
     // class-or-enum guard reflects that ADL only has anywhere to look for
     // those; without it, unqualified lookup on a scalar would reach the
     // poison pill and hard-error instead of falling through.
-    template<typename TypeA, typename TypeB>
+    template<typename TypeA,
+             typename TypeB>
     concept adl_swappable
         =  (   is_class<typename remove_reference<TypeA>::type>::value
             || is_enum<typename remove_reference<TypeA>::type>::value
@@ -120,13 +125,19 @@ namespace swap_cpo
     struct fn
     {
         // (1) ADL-found swap
-        template<typename TypeA, typename TypeB>
-            requires adl_swappable<TypeA, TypeB>
-        RE_STD_CONSTEXPR void operator()(TypeA&& a, TypeB&& b) const
-            RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(a),
-                                        static_cast<TypeB&&>(b))))
+        template<typename TypeA,
+                 typename TypeB>
+        requires adl_swappable<TypeA, TypeB>
+    RE_STD_CONSTEXPR void operator()(
+            TypeA&& a,
+            TypeB&& b
+        ) const
+RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(a),
+static_cast<TypeB&&>(b))))
         {
-            swap(static_cast<TypeA&&>(a), static_cast<TypeB&&>(b));
+            swap(static_cast<TypeA&&>(a),
+                 static_cast<TypeB&&>(b));
+
             return;
         }
 
@@ -135,35 +146,46 @@ namespace swap_cpo
         //   fn is incomplete here, so the constraint and the noexcept
         // operand name it only through a reference, as std's own ranges::swap
         // does; constructing fn() would need a complete type.
-        template<typename TypeA, typename TypeB, size_t Size>
+        template<typename TypeA,
+                 typename TypeB,
+                 size_t Size>
             requires (!adl_swappable<TypeA (&)[Size], TypeB (&)[Size]>)
                   && requires(const fn& self, TypeA& a, TypeB& b)
                      {
                          self(a, b);
                      }
-        RE_STD_CONSTEXPR void operator()(TypeA (&a)[Size],
-                                    TypeB (&b)[Size]) const
-            RE_STD_NOEXCEPT_IF(noexcept(declval<const fn&>()(*a, *b)))
+        RE_STD_CONSTEXPR
+        void operator()(
+            TypeA (&a)[Size],
+            TypeB (&b)[Size]
+        ) const
+RE_STD_NOEXCEPT_IF(noexcept(declval<const fn&>()(*a, *b)))
         {
             for (size_t i = 0; i < Size; ++i)
             {
-                fn()(a[i], b[i]);
+                fn()(a[i],
+                     b[i]);
             }
+
             return;
         }
 
         // (3) the three-move exchange fallback
         template<typename Type>
-            requires (!adl_swappable<Type&, Type&>)
-                  && move_constructible<Type>
-                  && assignable_from<Type&, Type>
-        RE_STD_CONSTEXPR void operator()(Type& a, Type& b) const
-            RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
-                          && is_nothrow_move_assignable<Type>::value)
+        requires (!adl_swappable<Type&, Type&>)
+              && move_constructible<Type>
+              && assignable_from<Type&, Type>
+    RE_STD_CONSTEXPR void operator()(
+            Type& a,
+            Type& b
+        ) const
+RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
+&& is_nothrow_move_assignable<Type>::value)
         {
             Type tmp = static_cast<Type&&>(a);
             a         = static_cast<Type&&>(b);
             b         = static_cast<Type&&>(tmp);
+
             return;
         }
     };

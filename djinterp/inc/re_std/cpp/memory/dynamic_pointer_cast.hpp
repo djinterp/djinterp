@@ -52,13 +52,18 @@
 namespace re_std
 {
 
-template<typename T, typename U>
-shared_ptr<T> dynamic_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+shared_ptr<T>
+dynamic_pointer_cast(
+    const shared_ptr<U>& _r
+) RE_STD_NOEXCEPT
 {
     typedef typename shared_ptr<T>::element_type _E;
     if (_E* _p = dynamic_cast<_E*>(_r.get()))
     {
-        return shared_ptr<T>(_r, _p);
+        return shared_ptr<T>(_r,
+                             _p);
     }
 
     return shared_ptr<T>();
@@ -66,13 +71,18 @@ shared_ptr<T> dynamic_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    template<typename T, typename U>
-    shared_ptr<T> dynamic_pointer_cast(shared_ptr<U>&& _r) RE_STD_NOEXCEPT
+    template<typename T,
+             typename U>
+    shared_ptr<T>
+    dynamic_pointer_cast(
+        shared_ptr<U>&& _r
+    ) RE_STD_NOEXCEPT
     {
         typedef typename shared_ptr<T>::element_type _E;
         if (_E* _p = dynamic_cast<_E*>(_r.get()))
         {
-            return shared_ptr<T>(re_std::move(_r), _p);
+            return shared_ptr<T>(re_std::move(_r),
+                                 _p);
         }
 
         // failure: leave _r untouched, return empty.

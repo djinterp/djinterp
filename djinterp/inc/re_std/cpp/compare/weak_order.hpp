@@ -65,11 +65,14 @@ namespace _weak_order_cpo
     template<>
     struct priority<0> {};
 
-    void weak_order() = delete;
+    void
+    weak_order() = delete;
 
     // (b) ADL path
-    template<typename T, typename U>
-    constexpr auto
+    template<typename T,
+             typename U>
+    constexpr
+    auto
     impl(
         priority<2>,
         T&& _t,
@@ -84,8 +87,10 @@ namespace _weak_order_cpo
     }
 
     // (c) Built-in <=> path
-    template<typename T, typename U>
-    constexpr auto
+    template<typename T,
+             typename U>
+    constexpr
+    auto
     impl(
         priority<1>,
         T&& _t,
@@ -106,9 +111,10 @@ namespace _weak_order_cpo_obj
 
     struct weak_order_fn
     {
-        template<typename T, typename U>
-        constexpr auto
-        operator()(
+        template<typename T,
+                 typename U>
+        constexpr
+        auto operator()(
             T&& _t,
             U&& _u
         ) const

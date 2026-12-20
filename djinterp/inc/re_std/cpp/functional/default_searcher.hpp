@@ -64,7 +64,8 @@ namespace re_std
 
 // default_searcher
 //   class: binds a pattern and searches for it naively.
-template<typename ForwardIt, typename BinaryPred = equal_to<> >
+template<typename ForwardIt,
+         typename BinaryPred = equal_to<> >
 class default_searcher
 {
     ForwardIt  m_first;
@@ -72,18 +73,26 @@ class default_searcher
     BinaryPred m_pred;
 
 public:
-    RE_STD_CONSTEXPR default_searcher(ForwardIt pat_first,
-                                 ForwardIt pat_last,
-                                 BinaryPred pred = BinaryPred())
-        : m_first(pat_first), m_last(pat_last), m_pred(pred)
+    RE_STD_CONSTEXPR
+    default_searcher(
+        ForwardIt  pat_first,
+        ForwardIt  pat_last,
+        BinaryPred pred = BinaryPred()
+    )
+        : m_first(pat_first),
+          m_last(pat_last),
+          m_pred(pred)
     {}
 
     //   returns [begin, end) of the first match, or [last, last) when there
     // is none.  Note an EMPTY pattern matches at first, returning
     // [first, first) - std specifies that and callers rely on it.
     template<typename ForwardIt2>
-    RE_STD_CONSTEXPR_CPP14 pair<ForwardIt2, ForwardIt2>
-    operator()(ForwardIt2 first, ForwardIt2 last) const
+    RE_STD_CONSTEXPR_CPP14
+    pair<ForwardIt2, ForwardIt2> operator()(
+        ForwardIt2 first,
+        ForwardIt2 last
+    ) const
     {
         for (;; ++first)
         {
@@ -93,12 +102,14 @@ public:
             {
                 if (pat == m_last)
                 {
-                    return pair<ForwardIt2, ForwardIt2>(first, hay);
+                    return pair<ForwardIt2, ForwardIt2>(first,
+                                                        hay);
                 }
 
                 if (hay == last)
                 {
-                    return pair<ForwardIt2, ForwardIt2>(last, last);
+                    return pair<ForwardIt2, ForwardIt2>(last,
+                                                        last);
                 }
 
                 if (!m_pred(*hay, *pat))

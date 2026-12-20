@@ -65,7 +65,9 @@ struct hash<optional<Type> >
     // unlikely to be produced by hashing a small integer.
     static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
 
-    size_t operator()(const optional<Type>& value) const
+    size_t operator()(
+        const optional<Type>& value
+    ) const
     {
         return value.has_value()
                    ? hash<typename remove_const<Type>::type>()(*value)

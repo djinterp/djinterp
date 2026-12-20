@@ -78,7 +78,8 @@ namespace re_std
 //   function: pair(first-smallest, last-largest). Both members are
 // _last when the range is empty.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 pair<ForwardIt, ForwardIt>
+RE_STD_CONSTEXPR_CPP14
+pair<ForwardIt, ForwardIt>
 minmax_element(
     ForwardIt _first,
     ForwardIt _last
@@ -89,13 +90,15 @@ minmax_element(
 
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_last, _last);
+        return pair<ForwardIt, ForwardIt>(_last,
+                                          _last);
     }
 
     ++_first;
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_min, _max);
+        return pair<ForwardIt, ForwardIt>(_min,
+                                          _max);
     }
 
     // second element: equal goes to _max, keeping max at the later index
@@ -160,7 +163,8 @@ minmax_element(
         ++_first;
     }
 
-    return pair<ForwardIt, ForwardIt>(_min, _max);
+    return pair<ForwardIt, ForwardIt>(_min,
+                                      _max);
 }
 
 
@@ -172,7 +176,8 @@ minmax_element(
 //   function: as above but ordering is decided by _comp.
 template<typename ForwardIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 pair<ForwardIt, ForwardIt>
+RE_STD_CONSTEXPR_CPP14
+pair<ForwardIt, ForwardIt>
 minmax_element(
     ForwardIt _first,
     ForwardIt _last,
@@ -184,13 +189,15 @@ minmax_element(
 
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_last, _last);
+        return pair<ForwardIt, ForwardIt>(_last,
+                                          _last);
     }
 
     ++_first;
     if (_first == _last)
     {
-        return pair<ForwardIt, ForwardIt>(_min, _max);
+        return pair<ForwardIt, ForwardIt>(_min,
+                                          _max);
     }
 
     if (_comp(*_first, *_min))
@@ -251,7 +258,8 @@ minmax_element(
         ++_first;
     }
 
-    return pair<ForwardIt, ForwardIt>(_min, _max);
+    return pair<ForwardIt, ForwardIt>(_min,
+                                      _max);
 }
 
 }  // re_std

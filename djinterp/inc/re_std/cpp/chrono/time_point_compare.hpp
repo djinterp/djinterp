@@ -60,54 +60,90 @@ namespace chrono
 
     // operator==
     //   function: the same instant, whatever the precisions.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator==(const time_point<Clock, Duration1>& _lhs,
-                                const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return _lhs.time_since_epoch() == _rhs.time_since_epoch();
     }
 
     // operator<
     //   function: earlier.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator<(const time_point<Clock, Duration1>& _lhs,
-                               const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator<(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return _lhs.time_since_epoch() < _rhs.time_since_epoch();
     }
 
     // operator!=
     //   function: reflected through ==.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator!=(const time_point<Clock, Duration1>& _lhs,
-                                const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return !(_lhs == _rhs);
     }
 
     // operator<=
     //   function: reflected through <.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator<=(const time_point<Clock, Duration1>& _lhs,
-                                const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator<=(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return !(_rhs < _lhs);
     }
 
     // operator>
     //   function: reflected through <.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator>(const time_point<Clock, Duration1>& _lhs,
-                               const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator>(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return _rhs < _lhs;
     }
 
     // operator>=
     //   function: reflected through <.
-    template<typename Clock, typename Duration1, typename Duration2>
-    RE_STD_CONSTEXPR bool operator>=(const time_point<Clock, Duration1>& _lhs,
-                                const time_point<Clock, Duration2>& _rhs)
+    template<typename Clock,
+             typename Duration1,
+             typename Duration2>
+    RE_STD_CONSTEXPR
+    bool
+    operator>=(
+        const time_point<Clock, Duration1>& _lhs,
+        const time_point<Clock, Duration2>& _rhs
+    )
     {
         return !(_lhs < _rhs);
     }

@@ -76,7 +76,8 @@ namespace re_std
 // clamp
 //   function: reference to _v, _lo or _hi, whichever lies in range.
 template<typename Type>
-RE_STD_CONSTEXPR_CPP14 const Type&
+RE_STD_CONSTEXPR_CPP14
+const Type&
 clamp(
     const Type& _v,
     const Type& _lo,
@@ -97,7 +98,8 @@ clamp(
 //   function: as above but ordering is decided by _comp.
 template<typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 const Type&
+RE_STD_CONSTEXPR_CPP14
+const Type&
 clamp(
     const Type& _v,
     const Type& _lo,

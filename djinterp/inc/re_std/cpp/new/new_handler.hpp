@@ -91,10 +91,12 @@ namespace internal
     // Function-local static = zero-init at first use, no order-of-init
     // issues. NOT thread-safe — pre-C++11 std isn't thread-aware so this
     // matches the era's overall idioms.
-    inline new_handler&
+    inline
+    new_handler&
     _last_set_handler()
     {
         static new_handler _h = RE_STD_NULLPTR;
+
         return _h;
     }
 
@@ -110,7 +112,8 @@ namespace internal
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // C++11+: std::set_new_handler is noexcept. Pass through directly.
-inline new_handler
+inline
+new_handler
 set_new_handler(
     new_handler _h
 ) RE_STD_NOEXCEPT
@@ -122,13 +125,15 @@ set_new_handler(
 
 // C++98: std::set_new_handler is throw(). Wrap to also update our
 // storage shadow so get_new_handler can return the current value.
-inline new_handler
+inline
+new_handler
 set_new_handler(
     new_handler _h
 ) throw()
 {
     new_handler _prev = std::set_new_handler(_h);
     internal::_last_set_handler() = _h;
+
     return _prev;
 }
 
@@ -142,7 +147,8 @@ set_new_handler(
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // C++11+: pass through to std.
-inline new_handler
+inline
+new_handler
 get_new_handler() RE_STD_NOEXCEPT
 {
     return std::get_new_handler();
@@ -153,7 +159,8 @@ get_new_handler() RE_STD_NOEXCEPT
 // C++98 back-port: returns the last value passed to re_std::set_new_handler.
 // Caveat: if user code calls std::set_new_handler directly (instead of
 // re_std::set_new_handler), the back-port will not see the update.
-inline new_handler
+inline
+new_handler
 get_new_handler() throw()
 {
     return internal::_last_set_handler();

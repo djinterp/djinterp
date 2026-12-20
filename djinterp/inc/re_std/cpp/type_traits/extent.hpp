@@ -66,8 +66,8 @@ namespace re_std
 
 // extent
 //   trait: 0 for non-array (primary template).
-template<typename    Type,
-         unsigned    Index = 0>
+template<typename Type,
+         unsigned Index = 0>
 struct extent : integral_constant<std::size_t, 0>
 {};
 
@@ -88,7 +88,7 @@ struct extent<Type[], Index>
 
 // extent<Type[N], 0>
 //   trait: bounded outer dimension at index 0 -> N.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
 struct extent<Type[N], 0>
     : integral_constant<std::size_t, N>
@@ -96,9 +96,9 @@ struct extent<Type[N], 0>
 
 // extent<Type[N], Index>
 //   trait: bounded outer dimension at deeper index -> recurse.
-template<typename    Type,
+template<typename Type,
          std::size_t N,
-         unsigned    Index>
+         unsigned Index>
 struct extent<Type[N], Index>
     : integral_constant<std::size_t, extent<Type, Index - 1>::value>
 {};

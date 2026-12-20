@@ -53,9 +53,9 @@ namespace internal
 {
 
     template<typename It>
-    RE_STD_CONSTEXPR typename iterator_traits<It>::difference_type
-    distance_impl
-    (
+    RE_STD_CONSTEXPR
+    typename iterator_traits<It>::difference_type
+    distance_impl(
         It _first,
         It _last,
         random_access_iterator_tag
@@ -65,23 +65,31 @@ namespace internal
     }
 
     template<typename It>
-    RE_STD_CONSTEXPR_CPP14 typename iterator_traits<It>::difference_type
-    distance_impl
-    (
+    RE_STD_CONSTEXPR_CPP14
+    typename iterator_traits<It>::difference_type
+    distance_impl(
         It _first,
         It _last,
         input_iterator_tag
     )
     {
         typename iterator_traits<It>::difference_type _n = 0;
-        for (; _first != _last; ++_first) ++_n;
+        for (; _first != _last; ++_first)
+        {
+            ++_n;
+        }
+
         return _n;
     }
 
 }  // internal
 template<typename It>
-RE_STD_CONSTEXPR typename iterator_traits<It>::difference_type
-distance(It _first, It _last)
+RE_STD_CONSTEXPR
+typename iterator_traits<It>::difference_type
+distance(
+    It _first,
+    It _last
+)
 {
     return internal::distance_impl
     (

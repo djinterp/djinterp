@@ -87,8 +87,12 @@ namespace re_std
 
         // default ctor: an empty location (line 0, column 0, "" strings),
         // matching std's default-constructed source_location.
-        constexpr source_location() noexcept
-            : m_file(""), m_function(""), m_line(0), m_column(0)
+        constexpr
+        source_location() noexcept
+            : m_file(""),
+              m_function(""),
+              m_line(0),
+              m_column(0)
         {}
 
         // current()
@@ -96,36 +100,59 @@ namespace re_std
         // builtins are default arguments, so they bind to the *caller's*
         // position (the canonical std technique). constexpr (not consteval)
         // for portability to C++11.
-        static constexpr source_location current(
-            const char*    _file     = __builtin_FILE(),
+        static constexpr
+        source_location current(
+            const char*    _file = __builtin_FILE(),
             const char*    _function = __builtin_FUNCTION(),
-            uint_least32_t _line     = __builtin_LINE(),
-            uint_least32_t _column   = RE_STD_SL_COLUMN_DEFAULT) noexcept
+            uint_least32_t _line = __builtin_LINE(),
+            uint_least32_t _column = RE_STD_SL_COLUMN_DEFAULT
+        ) noexcept
         {
-            return source_location(_file, _function, _line, _column);
+            return source_location(_file,
+                                   _function,
+                                   _line,
+                                   _column);
         }
 
-        constexpr uint_least32_t line() const noexcept
-        { return m_line; }
+        constexpr
+        uint_least32_t line() const noexcept
+        {
+            return m_line;
+        }
 
-        constexpr uint_least32_t column() const noexcept
-        { return m_column; }
+        constexpr
+        uint_least32_t column() const noexcept
+        {
+            return m_column;
+        }
 
-        constexpr const char* file_name() const noexcept
-        { return m_file; }
+        constexpr
+        const char* file_name() const noexcept
+        {
+            return m_file;
+        }
 
-        constexpr const char* function_name() const noexcept
-        { return m_function; }
+        constexpr
+        const char* function_name() const noexcept
+        {
+            return m_function;
+        }
 
     private:
 
         // private field ctor used by current(); single-expression bodies keep
         // everything valid as C++11 constexpr.
-        constexpr source_location(const char* _file, const char* _function,
-                                  uint_least32_t _line,
-                                  uint_least32_t _column) noexcept
-            : m_file(_file), m_function(_function),
-              m_line(_line), m_column(_column)
+        constexpr
+        source_location(
+            const char*    _file,
+            const char*    _function,
+            uint_least32_t _line,
+            uint_least32_t _column
+        ) noexcept
+            : m_file(_file),
+              m_function(_function),
+              m_line(_line),
+              m_column(_column)
         {}
 
         const char*    m_file;

@@ -103,7 +103,7 @@ namespace re_std
 #if RE_STD_HAS_IS_CONSTRUCTIBLE
 
     // is_constructible (intrinsic)
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_constructible
         : integral_constant<bool, __is_constructible(Type, Args...)>
@@ -117,22 +117,29 @@ namespace re_std
         // declval shim for is_constructible (private to this header).
         template<typename T>
         typename add_rvalue_reference<T>::type
-            is_ctor_declval() RE_STD_NOEXCEPT;
+        is_ctor_declval() RE_STD_NOEXCEPT;
 
         // is_ctor_probe
         //   trait: SFINAE probe on `Type(declval<Args>()...)`.
-        template<typename    Type,
+        template<typename Type,
                  typename... Args>
         struct is_ctor_probe
         {
         private:
-            template<typename    T,
+            template<typename T,
                      typename... A,
                      typename = decltype(T(is_ctor_declval<A>()...))>
-            static true_type test(int);
+            static
+            true_type test(
+                int
+            );
 
-            template<typename, typename...>
-            static false_type test(...);
+            template<typename,
+                     typename...>
+            static
+            false_type test(
+                ...
+            );
 
         public:
             typedef decltype(test<Type, Args...>(0)) type;
@@ -142,7 +149,7 @@ namespace re_std
     }  // internal
 
     // is_constructible (portable C++11+)
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_constructible
         : integral_constant<bool,
@@ -158,7 +165,7 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     RE_STD_CONSTEXPR bool is_constructible_v =
         is_constructible<Type, Args...>::value;

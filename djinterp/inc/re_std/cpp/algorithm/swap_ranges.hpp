@@ -66,7 +66,8 @@ namespace re_std
 // past the last swapped element of the second range.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 ForwardIt2
+RE_STD_CONSTEXPR_CPP14
+ForwardIt2
 swap_ranges(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -75,7 +76,8 @@ swap_ranges(
 {
     for (; _first1 != _last1; ++_first1, (void)++_first2)
     {
-        iter_swap(_first1, _first2);
+        iter_swap(_first1,
+                  _first2);
     }
 
     return _first2;

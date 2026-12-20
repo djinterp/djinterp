@@ -65,7 +65,8 @@ namespace re_std
 //   function: greatest power of two <= _v; 0 when _v is 0. Cannot
 // overflow - the result never exceeds the operand.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T>::type
 bit_floor(
     T _v
 ) RE_STD_NOEXCEPT

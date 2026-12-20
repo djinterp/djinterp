@@ -67,7 +67,8 @@ namespace re_std
 // [_first, _last), and true for an empty range.
 template<typename InputIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 all_of(
     InputIt _first,
     InputIt _last,

@@ -62,7 +62,8 @@ namespace re_std
 // that *it == _value, or _last on no-match.
 template<typename InputIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 InputIt
+RE_STD_CONSTEXPR_CPP14
+InputIt
 find(
     InputIt     _first,
     InputIt     _last,

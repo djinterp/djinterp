@@ -75,7 +75,8 @@ namespace re_std
 template<typename ForwardIt,
          typename Size,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 search_n(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -140,7 +141,8 @@ template<typename ForwardIt,
          typename Size,
          typename Type,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 search_n(
     ForwardIt   _first,
     ForwardIt   _last,

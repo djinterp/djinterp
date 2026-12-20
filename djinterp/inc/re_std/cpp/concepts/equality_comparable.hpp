@@ -62,7 +62,8 @@ namespace internal
     // weakly_equality_comparable_with
     //   concept: == and != are valid in both operand orders and both yield
     // something usable as a condition.
-    template<typename TypeA, typename TypeB>
+    template<typename TypeA,
+             typename TypeB>
     concept weakly_equality_comparable_with
         = requires(const typename remove_reference<TypeA>::type& a,
                    const typename remove_reference<TypeB>::type& b)

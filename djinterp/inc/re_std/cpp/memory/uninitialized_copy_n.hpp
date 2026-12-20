@@ -61,12 +61,14 @@
 namespace re_std
 {
 
-template<typename InputIt, typename Size, typename ForwardIt>
-pair<InputIt, ForwardIt> uninitialized_copy_n
-(
-    InputIt    _first,
-    Size       _n,
-    ForwardIt  _d_first
+template<typename InputIt,
+         typename Size,
+         typename ForwardIt>
+pair<InputIt, ForwardIt>
+uninitialized_copy_n(
+    InputIt   _first,
+    Size      _n,
+    ForwardIt _d_first
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _T;
@@ -81,7 +83,9 @@ pair<InputIt, ForwardIt> uninitialized_copy_n
                 ::new (static_cast<void*>(re_std::addressof(*_current)))
                     _T(*_first);
             }
-            return pair<InputIt, ForwardIt>(_first, _current);
+
+            return pair<InputIt, ForwardIt>(_first,
+                                            _current);
         }
         catch (...)
         {
@@ -97,7 +101,9 @@ pair<InputIt, ForwardIt> uninitialized_copy_n
             ::new (static_cast<void*>(re_std::addressof(*_current)))
                 _T(*_first);
         }
-        return pair<InputIt, ForwardIt>(_first, _current);
+
+        return pair<InputIt, ForwardIt>(_first,
+                                        _current);
     #endif
 }
 

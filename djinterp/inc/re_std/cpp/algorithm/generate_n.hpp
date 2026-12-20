@@ -66,7 +66,8 @@ namespace re_std
 template<typename OutputIt,
          typename Size,
          typename Gen>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 generate_n(
     OutputIt _first,
     Size     _n,

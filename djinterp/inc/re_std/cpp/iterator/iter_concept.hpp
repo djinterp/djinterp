@@ -62,10 +62,12 @@ namespace re_std
 namespace internal
 {
 
-    template<typename...> struct iter_void { typedef void type; };
+    template<typename...>
+    struct iter_void { typedef void type; };
 
     // has_iterator_concept / has_iterator_category
-    template<typename Traits, typename = void>
+    template<typename Traits,
+             typename = void>
     struct has_iterator_concept : false_type {};
     template<typename Traits>
     struct has_iterator_concept<
@@ -73,7 +75,8 @@ namespace internal
         typename iter_void<typename Traits::iterator_concept>::type>
         : true_type {};
 
-    template<typename Traits, typename = void>
+    template<typename Traits,
+             typename = void>
     struct has_iterator_category : false_type {};
     template<typename Traits>
     struct has_iterator_category<
@@ -84,10 +87,8 @@ namespace internal
     // iter_concept_impl
     //   trait: the three-step fallback, most specific first.
     template<typename Iter,
-             bool HasConcept  = has_iterator_concept<
-                                     iterator_traits<Iter> >::value,
-             bool HasCategory = has_iterator_category<
-                                     iterator_traits<Iter> >::value>
+             bool HasConcept  = has_iterator_concept< iterator_traits<Iter> >::value,
+             bool HasCategory = has_iterator_category< iterator_traits<Iter> >::value>
     struct iter_concept_impl
     { typedef typename iterator_traits<Iter>::iterator_concept type; };
 

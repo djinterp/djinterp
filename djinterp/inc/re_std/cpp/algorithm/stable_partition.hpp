@@ -219,7 +219,9 @@ _stable_partition_impl_(
     // rotate [_left_cut, _mid, _right_cut): brings the right-half
     // trues forward, the left-half falses backward. Returns the new
     // partition point.
-    return rotate(_left_cut, _mid, _right_cut);
+    return rotate(_left_cut,
+                  _mid,
+                  _right_cut);
 }
 
 
@@ -277,7 +279,10 @@ stable_partition(
         ++_len;
     }
 
-    return _stable_partition_impl_(_first, _last, _pred, _len);
+    return _stable_partition_impl_(_first,
+                                   _last,
+                                   _pred,
+                                   _len);
 }
 
 }  // re_std

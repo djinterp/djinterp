@@ -76,12 +76,12 @@ namespace re_std
 template<typename Type>
 struct hash< shared_ptr<Type> >
 {
-    std::size_t
-    operator()(
+    std::size_t operator()(
         const shared_ptr<Type>& _p
     ) const
     {
         typedef typename shared_ptr<Type>::element_type _Elem;
+
         return hash<_Elem*>()(_p.get());
     }
 };

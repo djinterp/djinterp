@@ -80,7 +80,8 @@ class move_only_function;
 
 // move_only_function<Result(Args...)>
 //   class: target invoked as the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...)>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -90,8 +91,11 @@ class move_only_function<Result(Args...)>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
@@ -101,41 +105,72 @@ class move_only_function<Result(Args...)>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -143,29 +178,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args)
+    Result operator()(
+        Args... args
+    )
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -174,7 +232,8 @@ public:
 
 // move_only_function<Result(Args...) const>
 //   class: target invoked as const the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -184,8 +243,11 @@ class move_only_function<Result(Args...) const>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
@@ -196,41 +258,72 @@ class move_only_function<Result(Args...) const>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -238,29 +331,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const
+    Result operator()(
+        Args... args
+    ) const
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -269,7 +385,8 @@ public:
 
 // move_only_function<Result(Args...) &>
 //   class: target invoked as the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) &>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -279,8 +396,11 @@ class move_only_function<Result(Args...) &>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
@@ -290,41 +410,72 @@ class move_only_function<Result(Args...) &>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -332,29 +483,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) &
+    Result operator()(
+        Args... args
+    ) &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -363,7 +537,8 @@ public:
 
 // move_only_function<Result(Args...) const &>
 //   class: target invoked as const the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const &>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -373,8 +548,11 @@ class move_only_function<Result(Args...) const &>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
@@ -385,41 +563,72 @@ class move_only_function<Result(Args...) const &>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -427,29 +636,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const &
+    Result operator()(
+        Args... args
+    ) const &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -458,7 +690,8 @@ public:
 
 // move_only_function<Result(Args...) &&>
 //   class: target invoked as the target&&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) &&>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -468,8 +701,11 @@ class move_only_function<Result(Args...) &&>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
@@ -479,41 +715,72 @@ class move_only_function<Result(Args...) &&>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -521,29 +788,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) &&
+    Result operator()(
+        Args... args
+    ) &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -552,7 +842,8 @@ public:
 
 // move_only_function<Result(Args...) const &&>
 //   class: target invoked as const the target&&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const &&>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -562,8 +853,11 @@ class move_only_function<Result(Args...) const &&>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&&>(
@@ -574,41 +868,72 @@ class move_only_function<Result(Args...) const &&>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -616,29 +941,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const &&
+    Result operator()(
+        Args... args
+    ) const &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -650,7 +998,8 @@ public:
 
 // move_only_function<Result(Args...) noexcept>
 //   class: target invoked as the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -660,8 +1009,11 @@ class move_only_function<Result(Args...) noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
@@ -671,41 +1023,72 @@ class move_only_function<Result(Args...) noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -713,29 +1096,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -744,7 +1150,8 @@ public:
 
 // move_only_function<Result(Args...) const noexcept>
 //   class: target invoked as const the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -754,8 +1161,11 @@ class move_only_function<Result(Args...) const noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
@@ -766,41 +1176,72 @@ class move_only_function<Result(Args...) const noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -808,29 +1249,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) const RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -839,7 +1303,8 @@ public:
 
 // move_only_function<Result(Args...) & noexcept>
 //   class: target invoked as the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) & noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -849,8 +1314,11 @@ class move_only_function<Result(Args...) & noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
@@ -860,41 +1328,72 @@ class move_only_function<Result(Args...) & noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -902,29 +1401,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) & RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -933,7 +1455,8 @@ public:
 
 // move_only_function<Result(Args...) const & noexcept>
 //   class: target invoked as const the target&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const & noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -943,8 +1466,11 @@ class move_only_function<Result(Args...) const & noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&>(
@@ -955,41 +1481,72 @@ class move_only_function<Result(Args...) const & noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -997,29 +1554,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const & RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) const & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -1028,7 +1608,8 @@ public:
 
 // move_only_function<Result(Args...) && noexcept>
 //   class: target invoked as the target&&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) && noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -1038,8 +1619,11 @@ class move_only_function<Result(Args...) && noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
@@ -1049,41 +1633,72 @@ class move_only_function<Result(Args...) && noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -1091,29 +1706,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) && RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);
@@ -1122,7 +1760,8 @@ public:
 
 // move_only_function<Result(Args...) const && noexcept>
 //   class: target invoked as const the target&&.
-template<typename Result, typename... Args>
+template<typename Result,
+         typename... Args>
 class move_only_function<Result(Args...) const && noexcept>
 {
     typedef Result (*_Invoker)(internal::func_buffer&, Args&&...);
@@ -1132,8 +1771,11 @@ class move_only_function<Result(Args...) const && noexcept>
     _Invoker                m_invoke;
 
     template<typename Target>
-    static Result invoke_target(internal::func_buffer& buffer,
-                                 Args&&... args)
+    static
+    Result invoke_target(
+        internal::func_buffer& buffer,
+        Args&&...              args
+    )
     {
         return static_cast<Result>(re_std::invoke(
             static_cast<const Target&&>(
@@ -1144,41 +1786,72 @@ class move_only_function<Result(Args...) const && noexcept>
 public:
     typedef Result result_type;
 
-    move_only_function() RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
-    move_only_function(decltype(nullptr)) RE_STD_NOEXCEPT : m_buffer(), m_ops(0), m_invoke(0) {}
+    move_only_function() RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
+
+    move_only_function(
+        decltype(nullptr)
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
+    {}
 
     template<typename Func,
-             typename enable_if<
-                 !is_same<typename decay<Func>::type, move_only_function>::value,
-                 int>::type = 0>
-    move_only_function(Func&& func)
-        : m_buffer(), m_ops(0), m_invoke(0)
+             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+    move_only_function(
+        Func&& func
+    )
+        : m_buffer(),
+          m_ops(0),
+          m_invoke(0)
     {
         typedef typename decay<Func>::type Target;
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
         m_invoke = &invoke_target<Target>;
+
         return;
     }
 
-    move_only_function(move_only_function&& other) RE_STD_NOEXCEPT
-        : m_buffer(), m_ops(other.m_ops), m_invoke(other.m_invoke)
+    move_only_function(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
+        : m_buffer(),
+          m_ops(other.m_ops),
+          m_invoke(other.m_invoke)
     {
-        if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+        if (m_ops)
+        {
+            m_ops->move(m_buffer,
+                        other.m_buffer);
+        }
+
         other.m_ops    = 0;
         other.m_invoke = 0;
+
         return;
     }
 
-    move_only_function& operator=(move_only_function&& other) RE_STD_NOEXCEPT
+    move_only_function& operator=(
+        move_only_function&& other
+    ) RE_STD_NOEXCEPT
     {
         if (this != &other)
         {
             reset();
             m_ops    = other.m_ops;
             m_invoke = other.m_invoke;
-            if (m_ops) { m_ops->move(m_buffer, other.m_buffer); }
+            if (m_ops)
+            {
+                m_ops->move(m_buffer,
+                            other.m_buffer);
+            }
+
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
@@ -1186,29 +1859,52 @@ public:
         return *this;
     }
 
-    move_only_function(const move_only_function&)            = delete;
-    move_only_function& operator=(const move_only_function&) = delete;
+    move_only_function(
+        const move_only_function&
+    ) = delete;
 
-    ~move_only_function() { reset(); }
+    move_only_function& operator=(
+        const move_only_function&
+    ) = delete;
+
+    ~move_only_function()
+    {
+        reset();
+    }
 
     void reset() RE_STD_NOEXCEPT
     {
-        if (m_ops) { m_ops->destroy(m_buffer); m_ops = 0; m_invoke = 0; }
+        if (m_ops)
+        {
+            m_ops->destroy(m_buffer);
+            m_ops = 0;
+            m_invoke = 0;
+        }
+
         return;
     }
 
-    void swap(move_only_function& other) RE_STD_NOEXCEPT
+    void swap(
+        move_only_function& other
+    ) RE_STD_NOEXCEPT
     {
         move_only_function tmp(static_cast<move_only_function&&>(*this));
         *this = static_cast<move_only_function&&>(other);
         other = static_cast<move_only_function&&>(tmp);
+
         return;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ops != 0;
+    }
 
     //   undefined when empty, per std - see the header note.
-    Result operator()(Args... args) const && RE_STD_NOEXCEPT
+    Result operator()(
+        Args... args
+    ) const && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
                         static_cast<Args&&>(args)...);

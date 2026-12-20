@@ -103,7 +103,8 @@ namespace chrono
         // time_point
         //   function: default constructor - the clock's epoch. Unlike
         // duration, this DOES initialise. See the header comment.
-        RE_STD_CONSTEXPR time_point()
+        RE_STD_CONSTEXPR
+        time_point()
             : m_d(duration::zero())
         {}
 
@@ -112,7 +113,10 @@ namespace chrono
         // Explicit, because a duration is a length and a time_point is a
         // position, and conflating them is the error this type exists to
         // prevent.
-        RE_STD_CONSTEXPR explicit time_point(const duration& _d)
+        RE_STD_CONSTEXPR explicit
+        time_point(
+            const duration& _d
+        )
             : m_d(_d)
         {}
 
@@ -121,44 +125,57 @@ namespace chrono
         // exactly when the underlying duration conversion is allowed, so
         // a coarsening conversion is refused here too.
         template<typename Duration2,
-                 typename = typename enable_if<
-                     is_convertible<Duration2, duration>::value >::type>
-        RE_STD_CONSTEXPR time_point(const time_point<clock, Duration2>& _t)
+                 typename = typename enable_if< is_convertible<Duration2, duration>::value >::type>
+        RE_STD_CONSTEXPR
+        time_point(
+            const time_point<clock, Duration2>& _t
+        )
             : m_d(_t.time_since_epoch())
         {}
 
         // time_since_epoch
         //   function: the offset from the clock's epoch. Meaningful only
         // in combination with the clock - see the header comment.
-        RE_STD_CONSTEXPR duration time_since_epoch() const
+        RE_STD_CONSTEXPR
+        duration time_since_epoch() const
         {
             return m_d;
         }
 
         // operator+= / operator-=
         //   function: move the point along its timeline.
-        RE_STD_CONSTEXPR_CPP14 time_point& operator+=(const duration& _d)
+        RE_STD_CONSTEXPR_CPP14
+        time_point& operator+=(
+            const duration& _d
+        )
         {
             m_d += _d;
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 time_point& operator-=(const duration& _d)
+        RE_STD_CONSTEXPR_CPP14
+        time_point& operator-=(
+            const duration& _d
+        )
         {
             m_d -= _d;
+
             return *this;
         }
 
         // min
         //   function: the earliest representable point.
-        static RE_STD_CONSTEXPR time_point min() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        time_point min() RE_STD_NOEXCEPT
         {
             return time_point(duration::min());
         }
 
         // max
         //   function: the latest representable point.
-        static RE_STD_CONSTEXPR time_point max() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        time_point max() RE_STD_NOEXCEPT
         {
             return time_point(duration::max());
         }

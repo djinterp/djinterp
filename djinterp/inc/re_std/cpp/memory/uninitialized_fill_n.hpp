@@ -56,12 +56,14 @@
 namespace re_std
 {
 
-template<typename ForwardIt, typename Size, typename T>
-ForwardIt uninitialized_fill_n
-(
-    ForwardIt   _first,
-    Size        _n,
-    const T&    _value
+template<typename ForwardIt,
+         typename Size,
+         typename T>
+ForwardIt
+uninitialized_fill_n(
+    ForwardIt _first,
+    Size      _n,
+    const T&  _value
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _U;
@@ -76,6 +78,7 @@ ForwardIt uninitialized_fill_n
                 ::new (static_cast<void*>(re_std::addressof(*_current)))
                     _U(_value);
             }
+
             return _current;
         }
         catch (...)
@@ -92,6 +95,7 @@ ForwardIt uninitialized_fill_n
             ::new (static_cast<void*>(re_std::addressof(*_current)))
                 _U(_value);
         }
+
         return _current;
     #endif
 }

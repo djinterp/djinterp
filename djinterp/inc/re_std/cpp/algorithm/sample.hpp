@@ -91,8 +91,8 @@ namespace re_std
 template<typename URBG>
 typename URBG::result_type
 _sample_uniform_index_(
-    URBG&                         _g,
-    typename URBG::result_type    _bound
+    URBG&                      _g,
+    typename URBG::result_type _bound
 )
 {
     typedef typename URBG::result_type _R;
@@ -127,11 +127,11 @@ template<typename PopIt,
          typename URBG>
 SampleIt
 _sample_impl_(
-    PopIt                  _first,
-    PopIt                  _last,
-    SampleIt               _out,
-    Distance               _n,
-    URBG&                  _g,
+    PopIt    _first,
+    PopIt    _last,
+    SampleIt _out,
+    Distance _n,
+    URBG&    _g,
     forward_iterator_tag
 )
 {
@@ -160,7 +160,8 @@ _sample_impl_(
     while (_n > 0)
     {
         const _R _bound = static_cast<_R>(_remaining);
-        const _R _pick  = _sample_uniform_index_(_g, _bound);
+        const _R _pick = _sample_uniform_index_(_g,
+                                                _bound);
         if (_pick < static_cast<_R>(_n))
         {
             *_out = *_first;
@@ -191,11 +192,11 @@ template<typename PopIt,
          typename URBG>
 SampleIt
 _sample_impl_(
-    PopIt                  _first,
-    PopIt                  _last,
-    SampleIt               _out,
-    Distance               _n,
-    URBG&                  _g,
+    PopIt    _first,
+    PopIt    _last,
+    SampleIt _out,
+    Distance _n,
+    URBG&    _g,
     input_iterator_tag
 )
 {
@@ -224,7 +225,8 @@ _sample_impl_(
     {
         ++_i;
         const _R _bound = static_cast<_R>(_i);
-        const _R _pick  = _sample_uniform_index_(_g, _bound);
+        const _R _pick = _sample_uniform_index_(_g,
+                                                _bound);
         if (_pick < static_cast<_R>(_n))
         {
             _out[static_cast<Distance>(_pick)] = *_first;
@@ -261,7 +263,13 @@ sample(
 )
 {
     typedef typename iterator_traits<PopIt>::iterator_category _Cat;
-    return _sample_impl_(_first, _last, _out, _n, _g, _Cat());
+
+    return _sample_impl_(_first,
+                         _last,
+                         _out,
+                         _n,
+                         _g,
+                         _Cat());
 }
 
 }  // re_std

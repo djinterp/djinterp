@@ -78,7 +78,7 @@ struct remove_all_extents<Type[]>
 
 // remove_all_extents<Type[N]>
 //   trait: bounded array; recurse on element type.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
 struct remove_all_extents<Type[N]>
 {

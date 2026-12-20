@@ -93,7 +93,8 @@ namespace re_std
 // _sort_log2_floor_
 //   function: integer floor(log2(_n)) for _n >= 1. Returns 0 for _n == 1.
 template<typename Distance>
-inline Distance
+inline
+Distance
 _sort_log2_floor_(
     Distance _n
 )
@@ -104,6 +105,7 @@ _sort_log2_floor_(
         ++_r;
         _n /= 2;
     }
+
     return _r;
 }
 
@@ -161,6 +163,8 @@ _sort_insertion_(
 #endif
 
     }
+
+    return;
 }
 
 // _sort_sift_down_
@@ -199,9 +203,12 @@ _sort_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 // _sort_heap_sort_
@@ -227,15 +234,24 @@ _sort_heap_sort_(
     // build the max-heap bottom-up
     for (_Diff _i = _length / 2 - 1; _i >= 0; --_i)
     {
-        _sort_sift_down_(_first, _i, _length, _comp);
+        _sort_sift_down_(_first,
+                         _i,
+                         _length,
+                         _comp);
     }
 
     // sort: repeatedly move max to the end and shrink the heap
     for (_Diff _i = _length - 1; _i > 0; --_i)
     {
-        iter_swap(_first, _first + _i);
-        _sort_sift_down_(_first, static_cast<_Diff>(0), _i, _comp);
+        iter_swap(_first,
+                  _first + _i);
+        _sort_sift_down_(_first,
+                         static_cast<_Diff>(0),
+                         _i,
+                         _comp);
     }
+
+    return;
 }
 
 // _sort_median_of_3_
@@ -253,18 +269,23 @@ _sort_median_of_3_(
 {
     if (_comp(*_b, *_a))
     {
-        iter_swap(_a, _b);
+        iter_swap(_a,
+                  _b);
     }
 
     if (_comp(*_c, *_a))
     {
-        iter_swap(_a, _c);
+        iter_swap(_a,
+                  _c);
     }
 
     if (_comp(*_c, *_b))
     {
-        iter_swap(_b, _c);
+        iter_swap(_b,
+                  _c);
     }
+
+    return;
 }
 
 // _sort_partition_
@@ -290,10 +311,14 @@ _sort_partition_(
     RandomIt _hi  = _last - 1;
 
     // sort {first, mid, hi} so that the median lives at *_mid
-    _sort_median_of_3_(_first, _mid, _hi, _comp);
+    _sort_median_of_3_(_first,
+                       _mid,
+                       _hi,
+                       _comp);
 
     // move the pivot to *_hi so Lomuto can use it as a fixed reference
-    iter_swap(_mid, _hi);
+    iter_swap(_mid,
+              _hi);
 
     // Lomuto: i tracks the boundary "[_first, i) contains all less-than-pivot
     // elements seen so far". For each j in [_first, _hi), if *_j < pivot,
@@ -303,13 +328,15 @@ _sort_partition_(
     {
         if (_comp(*_j, *_hi))
         {
-            iter_swap(_i, _j);
+            iter_swap(_i,
+                      _j);
             ++_i;
         }
     }
 
     // place pivot at *_i (its final sorted position)
-    iter_swap(_i, _hi);
+    iter_swap(_i,
+              _hi);
 
     return _i;
 }
@@ -338,29 +365,44 @@ _sort_introsort_loop_(
         if (_depth_limit == 0)
         {
             // recursion limit hit; finish this range with heapsort
-            _sort_heap_sort_(_first, _last, _comp);
+            _sort_heap_sort_(_first,
+                             _last,
+                             _comp);
+
             return;
         }
 
         --_depth_limit;
 
-        RandomIt _cut = _sort_partition_(_first, _last, _comp);
+        RandomIt _cut = _sort_partition_(_first,
+                                         _last,
+                                         _comp);
 
         // recurse on the smaller half, iterate on the larger half
         if ((_cut - _first) < (_last - _cut))
         {
-            _sort_introsort_loop_(_first, _cut, _depth_limit, _comp);
+            _sort_introsort_loop_(_first,
+                                  _cut,
+                                  _depth_limit,
+                                  _comp);
             _first = _cut + 1;  // skip the pivot (already final)
         }
         else
         {
-            _sort_introsort_loop_(_cut + 1, _last, _depth_limit, _comp);
+            _sort_introsort_loop_(_cut + 1,
+                                  _last,
+                                  _depth_limit,
+                                  _comp);
             _last = _cut;
         }
     }
 
     // tail: insertion sort cleans up the remaining short range(s)
-    _sort_insertion_(_first, _last, _comp);
+    _sort_insertion_(_first,
+                     _last,
+                     _comp);
+
+    return;
 }
 
 }  // re_std
@@ -396,7 +438,12 @@ sort(
     // depth limit = 2 * floor(log2(N)); per Musser's recommendation
     _Diff _depth_limit = static_cast<_Diff>(2) * _sort_log2_floor_(_len);
 
-    _sort_introsort_loop_(_first, _last, _depth_limit, _comp);
+    _sort_introsort_loop_(_first,
+                          _last,
+                          _depth_limit,
+                          _comp);
+
+    return;
 }
 
 // sort (default operator<)
@@ -410,7 +457,11 @@ sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    sort(_first, _last, re_std::less<_Value>());
+    sort(_first,
+         _last,
+         re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std   (added 2026-08-25 - was never closed)

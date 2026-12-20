@@ -71,19 +71,25 @@ namespace chrono
     // operator<=>
     //   function: three-way comparison across periods. The result is the
     // representation's own ordering category.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
-    RE_STD_CONSTEXPR auto operator<=>(const duration<Rep1, Period1>& _lhs,
-                                 const duration<Rep2, Period2>& _rhs)
-        -> decltype(
-            common_type< duration<Rep1, Period1>,
-                         duration<Rep2, Period2> >::type::zero().count()
-            <=>
-            common_type< duration<Rep1, Period1>,
-                         duration<Rep2, Period2> >::type::zero().count() )
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
+    RE_STD_CONSTEXPR
+    auto
+    operator<=>(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    ) -> decltype(
+          common_type< duration<Rep1, Period1>,
+                       duration<Rep2, Period2> >::type::zero().count()
+          <=>
+          common_type< duration<Rep1, Period1>,
+                       duration<Rep2, Period2> >::type::zero().count() )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_lhs).count() <=> _CD(_rhs).count();
     }
 

@@ -68,7 +68,8 @@ namespace re_std
 // is violated, comparing adjacent pairs via operator<. Returns _last
 // if the range is sorted.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 is_sorted_until(
     ForwardIt _first,
     ForwardIt _last
@@ -102,7 +103,8 @@ is_sorted_until(
 //   function: as above but adjacent-pair ordering is via _comp(b, a).
 template<typename ForwardIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 is_sorted_until(
     ForwardIt _first,
     ForwardIt _last,

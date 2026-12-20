@@ -68,7 +68,8 @@ namespace re_std
 // past the last element written.
 template<typename ForwardIt,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 rotate_copy(
     ForwardIt _first,
     ForwardIt _middle,

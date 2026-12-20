@@ -81,7 +81,7 @@ struct disjunction<B1> : B1
 // disjunction<B1, Bn...>
 //   trait: recursive case - if B1 is true, inherit from it
 // (short-circuit); otherwise recurse into the tail.
-template<typename    B1,
+template<typename B1,
          typename... Bn>
 struct disjunction<B1, Bn...>
     : conditional<

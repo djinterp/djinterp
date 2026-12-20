@@ -77,29 +77,40 @@ namespace re_std
 namespace internal
 {
 
-    template<std::size_t I, std::size_t N>
+    template<std::size_t I,
+             std::size_t N>
     struct compare_at_impl
     {
         template<typename Variant>
-        static bool eq(Variant const& _a, Variant const& _b)
+        static
+        bool eq(
+            Variant const& _a,
+            Variant const& _b
+        )
         {
             if (_a.index() == I)
             {
                 return _a.template _ref<I>() == _b.template _ref<I>();
             }
 
-            return compare_at_impl<I + 1, N>::eq(_a, _b);
+            return compare_at_impl<I + 1, N>::eq(_a,
+                                                 _b);
         }
 
         template<typename Variant>
-        static bool lt(Variant const& _a, Variant const& _b)
+        static
+        bool lt(
+            Variant const& _a,
+            Variant const& _b
+        )
         {
             if (_a.index() == I)
             {
                 return _a.template _ref<I>() < _b.template _ref<I>();
             }
 
-            return compare_at_impl<I + 1, N>::lt(_a, _b);
+            return compare_at_impl<I + 1, N>::lt(_a,
+                                                 _b);
         }
     };
 
@@ -107,9 +118,24 @@ namespace internal
     struct compare_at_impl<N, N>
     {
         template<typename Variant>
-        static bool eq(Variant const&, Variant const&) { return false; }
+        static
+        bool eq(
+            Variant const&,
+            Variant const&
+        )
+        {
+            return false;
+        }
+
         template<typename Variant>
-        static bool lt(Variant const&, Variant const&) { return false; }
+        static
+        bool lt(
+            Variant const&,
+            Variant const&
+        )
+        {
+            return false;
+        }
     };
 
 }  // internal
@@ -126,9 +152,18 @@ operator==(
     variant<Types...> const& _rhs
 )
 {
-    if (_lhs.index() != _rhs.index())   return false;
-    if (_lhs.valueless_by_exception())  return true;  // both valueless
-    return internal::compare_at_impl<0, sizeof...(Types)>::eq(_lhs, _rhs);
+    if (_lhs.index() != _rhs.index())
+    {
+        return false;
+    }
+
+    if (_lhs.valueless_by_exception())
+    {
+        return true;
+
+    }  // both valueless
+    return internal::compare_at_impl<0, sizeof...(Types)>::eq(_lhs,
+                                                              _rhs);
 }
 
 
@@ -144,10 +179,23 @@ operator<(
 )
 {
     // valueless rules per [variant.relops]: valueless < non-valueless.
-    if (_rhs.valueless_by_exception())  return false;
-    if (_lhs.valueless_by_exception())  return true;
-    if (_lhs.index() != _rhs.index())   return _lhs.index() < _rhs.index();
-    return internal::compare_at_impl<0, sizeof...(Types)>::lt(_lhs, _rhs);
+    if (_rhs.valueless_by_exception())
+    {
+        return false;
+    }
+
+    if (_lhs.valueless_by_exception())
+    {
+        return true;
+    }
+
+    if (_lhs.index() != _rhs.index())
+    {
+        return _lhs.index() < _rhs.index();
+    }
+
+    return internal::compare_at_impl<0, sizeof...(Types)>::lt(_lhs,
+                                                              _rhs);
 }
 
 

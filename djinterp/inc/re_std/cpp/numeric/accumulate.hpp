@@ -52,9 +52,11 @@ namespace re_std
 {
 
 // default-op (operator+) overload.
-template<typename InputIt, typename T>
-RE_STD_CONSTEXPR_CPP14 T accumulate
-(
+template<typename InputIt,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+T
+accumulate(
     InputIt _first,
     InputIt _last,
     T       _init
@@ -70,13 +72,17 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
             _init = _init + *_first;
         #endif
     }
+
     return _init;
 }
 
 // custom-op overload.
-template<typename InputIt, typename T, typename BinOp>
-RE_STD_CONSTEXPR_CPP14 T accumulate
-(
+template<typename InputIt,
+         typename T,
+         typename BinOp>
+RE_STD_CONSTEXPR_CPP14
+T
+accumulate(
     InputIt _first,
     InputIt _last,
     T       _init,
@@ -86,11 +92,14 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     for (; _first != _last; ++_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            _init = _op(re_std::move(_init), *_first);
+            _init = _op(re_std::move(_init),
+                        *_first);
         #else
-            _init = _op(_init, *_first);
+            _init = _op(_init,
+                        *_first);
         #endif
     }
+
     return _init;
 }
 

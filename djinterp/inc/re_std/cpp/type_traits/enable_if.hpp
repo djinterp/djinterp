@@ -65,7 +65,7 @@ namespace re_std
 // enable_if
 //   trait: SFINAE primitive. Has member typedef `type` only when
 // `Condition` is true.
-template<bool     Condition,
+template<bool Condition,
          typename Type = void>
 struct enable_if
 {};
@@ -88,7 +88,7 @@ struct enable_if<true, Type>
 
     // enable_if_t
     //   alias: convenience alias for enable_if<Condition, Type>::type.
-    template<bool     Condition,
+    template<bool Condition,
              typename Type = void>
     using enable_if_t = typename enable_if<Condition, Type>::type;
 

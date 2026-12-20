@@ -90,15 +90,24 @@ namespace internal
     // and unsigned integer types only.  bool and the character types are
     // integral but NOT integer types for this purpose, so they are excluded
     // by listing what is allowed rather than by negating what is not.
-    template<typename Type> struct is_sat_integer_base            { enum { value = 0 }; };
-    template<> struct is_sat_integer_base<signed char>             { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<short>                   { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<int>                     { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<long>                    { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<unsigned char>           { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<unsigned short>          { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<unsigned int>            { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<unsigned long>           { enum { value = 1 }; };
+    template<typename Type>
+    struct is_sat_integer_base            { enum { value = 0 }; };
+    template<>
+    struct is_sat_integer_base<signed char>             { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<short>                   { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<int>                     { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<long>                    { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<unsigned char>           { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<unsigned short>          { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<unsigned int>            { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<unsigned long>           { enum { value = 1 }; };
 #if RE_STD_HAS_LONG_LONG
     //   RE_STD_HAS_LONG_LONG is 1 on every mainstream compiler even at C++98,
     // where `long long` is a documented extension rather than a standard type.
@@ -109,7 +118,8 @@ namespace internal
     RE_STD_LONG_LONG_DIAG_PUSH
 
     template<> struct is_sat_integer_base<long long>               { enum { value = 1 }; };
-    template<> struct is_sat_integer_base<unsigned long long>      { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<unsigned long long>      { enum { value = 1 }; };
 
     RE_STD_LONG_LONG_DIAG_POP
 #endif
@@ -121,7 +131,8 @@ namespace internal
 
     // sat_enable
     //   struct: alias-ish: SFINAE guard used on every public entry point.
-    template<typename Int, typename Result>
+    template<typename Int,
+             typename Result>
     struct sat_enable
         : enable_if<is_sat_integer<Int>::value != 0, Result>
     {};
@@ -140,10 +151,13 @@ namespace internal
 // type that cannot hold it: each side is compared in a space where both
 // values are representable, which is why the signed/unsigned cases are split
 // rather than folded into one expression.
-template<typename To, typename From>
+template<typename To,
+         typename From>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<From, To>::type
-saturate_cast(From value) RE_STD_NOEXCEPT
+saturate_cast(
+    From value
+) RE_STD_NOEXCEPT
 {
     //   both trait values are cast to bool before comparison.  A trait whose
     // ::value is an unnamed enum (the C++98-compatible spelling) would
@@ -186,7 +200,10 @@ saturate_cast(From value) RE_STD_NOEXCEPT
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
-add_sat(Int a, Int b) RE_STD_NOEXCEPT
+add_sat(
+    Int a,
+    Int b
+) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(is_signed<Int>::value)
         ? ( (b > static_cast<Int>(0)
@@ -207,7 +224,10 @@ add_sat(Int a, Int b) RE_STD_NOEXCEPT
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
-sub_sat(Int a, Int b) RE_STD_NOEXCEPT
+sub_sat(
+    Int a,
+    Int b
+) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(is_signed<Int>::value)
         ? ( (b < static_cast<Int>(0)
@@ -232,7 +252,13 @@ namespace internal
     //   function: unsigned multiply with a division-based overflow check.
     // b == 0 is handled first so the division is never by zero.
     template<typename Uint>
-    RE_STD_CONSTEXPR Uint mul_sat_unsigned(Uint a, Uint b, Uint limit) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    Uint
+    mul_sat_unsigned(
+        Uint a,
+        Uint b,
+        Uint limit
+    ) RE_STD_NOEXCEPT
     {
         return (b == static_cast<Uint>(0))
                    ? static_cast<Uint>(0)
@@ -254,9 +280,13 @@ namespace internal
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
-mul_sat(Int a, Int b) RE_STD_NOEXCEPT
+mul_sat(
+    Int a,
+    Int b
+) RE_STD_NOEXCEPT
 {
     typedef typename make_unsigned<Int>::type _U;
+
     return static_cast<bool>(is_signed<Int>::value)
         ? ( (a == static_cast<Int>(0) || b == static_cast<Int>(0))
                 ? static_cast<Int>(0)
@@ -300,7 +330,10 @@ mul_sat(Int a, Int b) RE_STD_NOEXCEPT
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
-div_sat(Int a, Int b) RE_STD_NOEXCEPT
+div_sat(
+    Int a,
+    Int b
+) RE_STD_NOEXCEPT
 {
     return (   static_cast<bool>(is_signed<Int>::value)
             && a == (numeric_limits<Int>::min)()

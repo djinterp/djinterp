@@ -47,48 +47,63 @@ namespace re_std
 {
 
 // without explicit init.
-template<typename InputIt, typename OutputIt,
-         typename BinOp, typename UnaryOp>
-RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
-(
-    InputIt    _first,
-    InputIt    _last,
-    OutputIt   _d_first,
-    BinOp      _bin_op,
-    UnaryOp    _unary_op
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp,
+         typename UnaryOp>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+transform_inclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _bin_op,
+    UnaryOp  _unary_op
 )
 {
-    if (_first == _last) return _d_first;
+    if (_first == _last)
+    {
+        return _d_first;
+    }
+
     auto _acc = _unary_op(*_first);
     *_d_first = _acc;
     for (++_first, (void)++_d_first;
          _first != _last;
          ++_first, (void)++_d_first)
     {
-        _acc = _bin_op(re_std::move(_acc), _unary_op(*_first));
+        _acc = _bin_op(re_std::move(_acc),
+                       _unary_op(*_first));
         *_d_first = _acc;
     }
+
     return _d_first;
 }
 
 // with explicit init.
-template<typename InputIt, typename OutputIt,
-         typename BinOp, typename UnaryOp, typename T>
-RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
-(
-    InputIt    _first,
-    InputIt    _last,
-    OutputIt   _d_first,
-    BinOp      _bin_op,
-    UnaryOp    _unary_op,
-    T          _init
+template<typename InputIt,
+         typename OutputIt,
+         typename BinOp,
+         typename UnaryOp,
+         typename T>
+RE_STD_CONSTEXPR_CPP14
+OutputIt
+transform_inclusive_scan(
+    InputIt  _first,
+    InputIt  _last,
+    OutputIt _d_first,
+    BinOp    _bin_op,
+    UnaryOp  _unary_op,
+    T        _init
 )
 {
     for (; _first != _last; ++_first, (void)++_d_first)
     {
-        _init = _bin_op(re_std::move(_init), _unary_op(*_first));
+        _init = _bin_op(re_std::move(_init),
+                        _unary_op(*_first));
         *_d_first = _init;
     }
+
     return _d_first;
 }
 

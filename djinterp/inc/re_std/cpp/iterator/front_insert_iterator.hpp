@@ -70,32 +70,56 @@ protected:
     Container* container;
 
 public:
-    explicit front_insert_iterator(Container& _c) RE_STD_NOEXCEPT
-        : container(&_c) {}
+    explicit
+    front_insert_iterator(
+        Container& _c
+    ) RE_STD_NOEXCEPT
+        : container(&_c)
+    {}
 
-    front_insert_iterator&
-    operator=(const typename Container::value_type& _value)
+    front_insert_iterator& operator=(
+        const typename Container::value_type& _value
+    )
     {
         container->push_front(_value);
+
         return *this;
     }
 
-    front_insert_iterator&
-    operator=(typename Container::value_type&& _value)
+    front_insert_iterator& operator=(
+        typename Container::value_type&& _value
+    )
     {
         container->push_front(re_std::move(_value));
+
         return *this;
     }
 
-    front_insert_iterator& operator*()       { return *this; }
-    front_insert_iterator& operator++()      { return *this; }
-    front_insert_iterator  operator++(int)   { return *this; }
+    front_insert_iterator& operator*()
+    {
+        return *this;
+    }
+
+    front_insert_iterator& operator++()
+    {
+        return *this;
+    }
+
+    front_insert_iterator operator++(
+        int
+    )
+    {
+        return *this;
+    }
 };
 
 // ---- front_inserter factory ----
 
 template<typename Container>
-front_insert_iterator<Container> front_inserter(Container& _c)
+front_insert_iterator<Container>
+front_inserter(
+    Container& _c
+)
 {
     return front_insert_iterator<Container>(_c);
 }

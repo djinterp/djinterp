@@ -66,7 +66,8 @@ namespace re_std
 // must not overlap unless _d_first is outside [_first, _last).
 template<typename InputIt,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 copy(
     InputIt  _first,
     InputIt  _last,

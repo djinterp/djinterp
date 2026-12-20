@@ -63,7 +63,8 @@ namespace re_std
 // [_first, _last) in sequence.
 template<typename ForwardIt,
          typename Gen>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 generate(
     ForwardIt _first,
     ForwardIt _last,
@@ -74,6 +75,8 @@ generate(
     {
         *_first = _g();
     }
+
+    return;
 }
 
 }  // re_std

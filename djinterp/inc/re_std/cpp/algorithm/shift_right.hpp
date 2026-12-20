@@ -78,10 +78,11 @@ namespace re_std
 // when _n <= 0, _last when _n >= the range length.
 // requires: BidirectionalIterator (see header comment).
 template<typename BidirIt>
-RE_STD_CONSTEXPR_CPP14 BidirIt
+RE_STD_CONSTEXPR_CPP14
+BidirIt
 shift_right(
-    BidirIt _first,
-    BidirIt _last,
+    BidirIt                                            _first,
+    BidirIt                                            _last,
     typename iterator_traits<BidirIt>::difference_type _n
 )
 {

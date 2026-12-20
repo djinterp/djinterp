@@ -71,7 +71,8 @@ namespace re_std
 // order; the tail [returned, _last) is in valid-but-unspecified state.
 template<typename ForwardIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 remove_if(
     ForwardIt _first,
     ForwardIt _last,
@@ -79,7 +80,9 @@ remove_if(
 )
 {
     // skip the matchless prefix
-    _first = re_std::find_if(_first, _last, _pred);
+    _first = re_std::find_if(_first,
+                             _last,
+                             _pred);
     if (_first == _last)
     {
         return _first;

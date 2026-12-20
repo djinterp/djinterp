@@ -111,7 +111,8 @@ namespace internal
     // ---------- pointer ----------
     //   A::pointer if defined, else A::value_type*.
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct alloc_pointer
     {
         typedef typename A::value_type* type;
@@ -131,14 +132,17 @@ namespace internal
     //   A::const_pointer if defined, else
     //   pointer_traits<pointer>::rebind<const value_type>.
 
-    template<typename A, typename Ptr, typename = void>
+    template<typename A,
+             typename Ptr,
+             typename = void>
     struct alloc_const_pointer
     {
         typedef typename pointer_traits<Ptr>
             ::template rebind<const typename A::value_type> type;
     };
 
-    template<typename A, typename Ptr>
+    template<typename A,
+             typename Ptr>
     struct alloc_const_pointer
     <
         A,
@@ -151,13 +155,16 @@ namespace internal
 
     // ---------- void_pointer ----------
 
-    template<typename A, typename Ptr, typename = void>
+    template<typename A,
+             typename Ptr,
+             typename = void>
     struct alloc_void_pointer
     {
         typedef typename pointer_traits<Ptr>::template rebind<void> type;
     };
 
-    template<typename A, typename Ptr>
+    template<typename A,
+             typename Ptr>
     struct alloc_void_pointer
     <
         A,
@@ -170,13 +177,16 @@ namespace internal
 
     // ---------- const_void_pointer ----------
 
-    template<typename A, typename Ptr, typename = void>
+    template<typename A,
+             typename Ptr,
+             typename = void>
     struct alloc_const_void_pointer
     {
         typedef typename pointer_traits<Ptr>::template rebind<const void> type;
     };
 
-    template<typename A, typename Ptr>
+    template<typename A,
+             typename Ptr>
     struct alloc_const_void_pointer
     <
         A,
@@ -189,13 +199,16 @@ namespace internal
 
     // ---------- difference_type ----------
 
-    template<typename A, typename Ptr, typename = void>
+    template<typename A,
+             typename Ptr,
+             typename = void>
     struct alloc_difference_type
     {
         typedef typename pointer_traits<Ptr>::difference_type type;
     };
 
-    template<typename A, typename Ptr>
+    template<typename A,
+             typename Ptr>
     struct alloc_difference_type
     <
         A,
@@ -209,13 +222,16 @@ namespace internal
     // ---------- size_type ----------
     //   A::size_type if defined, else make_unsigned<difference_type>.
 
-    template<typename A, typename Diff, typename = void>
+    template<typename A,
+             typename Diff,
+             typename = void>
     struct alloc_size_type
     {
         typedef typename make_unsigned<Diff>::type type;
     };
 
-    template<typename A, typename Diff>
+    template<typename A,
+             typename Diff>
     struct alloc_size_type
     <
         A,
@@ -228,7 +244,8 @@ namespace internal
 
     // ---------- propagate_on_container_copy_assignment ----------
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct alloc_pocca
     {
         typedef false_type type;
@@ -249,7 +266,8 @@ namespace internal
 
     // ---------- propagate_on_container_move_assignment ----------
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct alloc_pocma
     {
         typedef false_type type;
@@ -270,7 +288,8 @@ namespace internal
 
     // ---------- propagate_on_container_swap ----------
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct alloc_pocs
     {
         typedef false_type type;
@@ -291,7 +310,8 @@ namespace internal
     //   fallback was added by C++17 and matches the standard's
     //   default rule.
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct alloc_is_always_equal
     {
         typedef typename is_empty<A>::type type;
@@ -311,32 +331,34 @@ namespace internal
     //   A::rebind<U>::other if defined, else replace A's first
     //   template argument with U.
 
-    template<typename A, typename U, typename = void>
+    template<typename A,
+             typename U,
+             typename = void>
     struct alloc_rebind_substituted
     {
         // primary: ill-formed if A is not a class template specialisation.
         // The pattern below catches the common case.
     };
 
-    template
-    <
-        template<typename, typename...> class Tmpl,
-        typename Head,
-        typename... Tail,
-        typename U
-    >
+    template<template<typename, typename...> class Tmpl,
+             typename Head,
+             typename... Tail,
+             typename U>
     struct alloc_rebind_substituted<Tmpl<Head, Tail...>, U>
     {
         typedef Tmpl<U, Tail...> type;
     };
 
-    template<typename A, typename U, typename = void>
+    template<typename A,
+             typename U,
+             typename = void>
     struct alloc_rebind
         : alloc_rebind_substituted<A, U>
     {
     };
 
-    template<typename A, typename U>
+    template<typename A,
+             typename U>
     struct alloc_rebind
     <
         A,
@@ -360,19 +382,18 @@ namespace internal
 
     // ---------- has a.allocate(n, hint) ----------
 
-    template
-    <
-        typename A,
-        typename Size,
-        typename CVPtr,
-        typename = void
-    >
+    template<typename A,
+             typename Size,
+             typename CVPtr,
+             typename = void>
     struct has_allocate_hint
         : false_type
     {
     };
 
-    template<typename A, typename Size, typename CVPtr>
+    template<typename A,
+             typename Size,
+             typename CVPtr>
     struct has_allocate_hint
     <
         A, Size, CVPtr,
@@ -398,24 +419,35 @@ namespace internal
     //   void_t because parameter packs sit awkwardly inside the
     //   default-template-arg substitution.
 
-    template<typename A, typename P, typename... Args>
+    template<typename A,
+             typename P,
+             typename... Args>
     struct has_member_construct
     {
     private:
-        template<typename A1, typename P1, typename... A1rgs>
-        static auto try_call(int)
-            -> decltype
-               (
-                   (void)re_std::declval<A1&>().construct
-                   (
-                       re_std::declval<P1>(),
-                       re_std::declval<A1rgs>()...
-                   ),
-                   true_type()
-               );
+        template<typename A1,
+                 typename P1,
+                 typename... A1rgs>
+        static
+        auto try_call(
+            int
+        ) -> decltype
+             (
+                 (void)re_std::declval<A1&>().construct
+                 (
+                     re_std::declval<P1>(),
+                     re_std::declval<A1rgs>()...
+                 ),
+                 true_type()
+             );
 
-        template<typename, typename, typename...>
-        static false_type try_call(...);
+        template<typename,
+                 typename,
+                 typename...>
+        static
+        false_type try_call(
+            ...
+        );
 
     public:
         typedef decltype(try_call<A, P, Args...>(0)) type;
@@ -424,13 +456,16 @@ namespace internal
 
     // ---------- has a.destroy(p) ----------
 
-    template<typename A, typename P, typename = void>
+    template<typename A,
+             typename P,
+             typename = void>
     struct has_member_destroy
         : false_type
     {
     };
 
-    template<typename A, typename P>
+    template<typename A,
+             typename P>
     struct has_member_destroy
     <
         A, P,
@@ -445,7 +480,8 @@ namespace internal
 
     // ---------- has a.max_size() ----------
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct has_member_max_size
         : false_type
     {
@@ -466,7 +502,8 @@ namespace internal
 
     // ---------- has a.select_on_container_copy_construction() ----------
 
-    template<typename A, typename = void>
+    template<typename A,
+             typename = void>
     struct has_member_socc
         : false_type
     {
@@ -654,7 +691,8 @@ struct allocator_traits
     >::type
     allocate(A& _a, size_type _n, const_void_pointer _hint)
     {
-        return _a.allocate(_n, _hint);
+        return _a.allocate(_n,
+                           _hint);
     }
 
     template<typename A>
@@ -682,7 +720,8 @@ struct allocator_traits
     #endif
     void deallocate(Alloc& _a, pointer _p, size_type _n)
     {
-        _a.deallocate(_p, _n);
+        _a.deallocate(_p,
+                      _n);
     }
 
     // -------------------------------------------------------------------------
@@ -709,7 +748,8 @@ struct allocator_traits
     >::type
     construct(Alloc& _a, U* _p, Args&&... _args)
     {
-        _a.construct(_p, re_std::forward<Args>(_args)...);
+        _a.construct(_p,
+                     re_std::forward<Args>(_args)...);
     }
 
     template<typename U, typename... Args>
@@ -725,7 +765,8 @@ struct allocator_traits
     construct(Alloc&, U* _p, Args&&... _args)
     {
         #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-            re_std::construct_at(_p, re_std::forward<Args>(_args)...);
+            re_std::construct_at(_p,
+                                 re_std::forward<Args>(_args)...);
         #else
             ::new (static_cast<void*>(_p))
                 U(re_std::forward<Args>(_args)...);
@@ -790,7 +831,8 @@ struct allocator_traits
     #endif
     Alloc select_on_container_copy_construction(const Alloc& _a)
     {
-        return internal::alloc_socc_dispatch(_a, 0);
+        return internal::alloc_socc_dispatch(_a,
+                                             0);
     }
 };
 

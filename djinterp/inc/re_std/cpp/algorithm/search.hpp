@@ -81,7 +81,8 @@ namespace re_std
 // no-match.
 template<typename ForwardIt1,
          typename ForwardIt2>
-RE_STD_CONSTEXPR_CPP14 ForwardIt1
+RE_STD_CONSTEXPR_CPP14
+ForwardIt1
 search(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -136,7 +137,8 @@ search(
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt1
+RE_STD_CONSTEXPR_CPP14
+ForwardIt1
 search(
     ForwardIt1 _first1,
     ForwardIt1 _last1,
@@ -191,14 +193,16 @@ search(
 // pair<It, It>. Concrete searcher types live in <functional>.
 template<typename ForwardIt,
          typename Searcher>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 search(
     ForwardIt       _first,
     ForwardIt       _last,
     const Searcher& _searcher
 )
 {
-    return _searcher(_first, _last).first;
+    return _searcher(_first,
+                     _last).first;
 }
 
 }  // re_std

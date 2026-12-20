@@ -50,9 +50,14 @@
 namespace re_std
 {
 
-template<typename M, typename N>
-RE_STD_CONSTEXPR_CPP14 typename std::common_type<M, N>::type
-lcm(M _a, N _b) RE_STD_NOEXCEPT
+template<typename M,
+         typename N>
+RE_STD_CONSTEXPR_CPP14
+typename std::common_type<M, N>::type
+lcm(
+    M _a,
+    N _b
+) RE_STD_NOEXCEPT
 {
     static_assert(std::is_integral<M>::value && std::is_integral<N>::value,
                   "re_std::lcm requires integer arguments");
@@ -64,12 +69,17 @@ lcm(M _a, N _b) RE_STD_NOEXCEPT
     typedef typename std::common_type<M, N>::type _R;
     typedef typename std::make_unsigned<_R>::type   _UR;
 
-    if (_a == 0 || _b == 0) return 0;
+    if (_a == 0 || _b == 0)
+    {
+        return 0;
+    }
 
     const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
     const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
+
     // divide first to limit overflow of the intermediate product.
-    return static_cast<_R>((_au / internal::gcd_kernel(_au, _bu)) * _bu);
+    return static_cast<_R>((_au / internal::gcd_kernel(_au,
+                                                       _bu)) * _bu);
 }
 
 }  // re_std

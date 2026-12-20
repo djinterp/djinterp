@@ -86,7 +86,9 @@ using std::destroying_delete;
 // ambiguous contexts).
 struct destroying_delete_t
 {
-    explicit constexpr destroying_delete_t() {}
+    explicit constexpr
+    destroying_delete_t()
+    {}
 };
 
 #if RE_STD_LANG_HAS_INLINE_VARIABLES

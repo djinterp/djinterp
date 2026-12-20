@@ -104,25 +104,44 @@ struct optional_storage
     };
     bool m_engaged;
 
-    RE_STD_CONSTEXPR optional_storage() RE_STD_NOEXCEPT
-        : m_empty(), m_engaged(false)
+    RE_STD_CONSTEXPR
+    optional_storage() RE_STD_NOEXCEPT
+        : m_empty(),
+          m_engaged(false)
     {}
 
     template<typename... Args>
-    RE_STD_CONSTEXPR explicit optional_storage(in_place_t, Args&&... args)
-        : m_value(static_cast<Args&&>(args)...), m_engaged(true)
+    RE_STD_CONSTEXPR explicit
+    optional_storage(
+        in_place_t,
+        Args&&... args
+    )
+        : m_value(static_cast<Args&&>(args)...),
+          m_engaged(true)
     {}
 
     ~optional_storage()
     {
         destroy();
+
         return;
     }
 
-    optional_storage(const optional_storage&)            = default;
-    optional_storage(optional_storage&&)                 = default;
-    optional_storage& operator=(const optional_storage&) = default;
-    optional_storage& operator=(optional_storage&&)      = default;
+    optional_storage(
+        const optional_storage&
+    ) = default;
+
+    optional_storage(
+        optional_storage&&
+    ) = default;
+
+    optional_storage& operator=(
+        const optional_storage&
+    ) = default;
+
+    optional_storage& operator=(
+        optional_storage&&
+    ) = default;
 
     // destroy
     //   function: end the contained object's lifetime if there is one.
@@ -141,11 +160,14 @@ struct optional_storage
     //   function: begin a contained object's lifetime.  Precondition: not
     // currently engaged.
     template<typename... Args>
-    void construct(Args&&... args)
+    void construct(
+        Args&&... args
+    )
     {
         ::new (static_cast<void*>(re_std::addressof(m_value)))
             Type(static_cast<Args&&>(args)...);
         m_engaged = true;
+
         return;
     }
 };
@@ -163,13 +185,20 @@ struct optional_storage<Type, true>
     };
     bool m_engaged;
 
-    RE_STD_CONSTEXPR optional_storage() RE_STD_NOEXCEPT
-        : m_empty(), m_engaged(false)
+    RE_STD_CONSTEXPR
+    optional_storage() RE_STD_NOEXCEPT
+        : m_empty(),
+          m_engaged(false)
     {}
 
     template<typename... Args>
-    RE_STD_CONSTEXPR explicit optional_storage(in_place_t, Args&&... args)
-        : m_value(static_cast<Args&&>(args)...), m_engaged(true)
+    RE_STD_CONSTEXPR explicit
+    optional_storage(
+        in_place_t,
+        Args&&... args
+    )
+        : m_value(static_cast<Args&&>(args)...),
+          m_engaged(true)
     {}
 
     //   no ~optional_storage() here.  That omission is the entire point of the
@@ -179,15 +208,19 @@ struct optional_storage<Type, true>
     void destroy() RE_STD_NOEXCEPT
     {
         m_engaged = false;
+
         return;
     }
 
     template<typename... Args>
-    void construct(Args&&... args)
+    void construct(
+        Args&&... args
+    )
     {
         ::new (static_cast<void*>(re_std::addressof(m_value)))
             Type(static_cast<Args&&>(args)...);
         m_engaged = true;
+
         return;
     }
 };
@@ -208,9 +241,13 @@ struct optional_base : optional_storage<Type>
 
     using _Storage::_Storage;
 
-    RE_STD_CONSTEXPR optional_base() RE_STD_NOEXCEPT {}
+    RE_STD_CONSTEXPR
+    optional_base() RE_STD_NOEXCEPT
+    {}
 
-    optional_base(const optional_base& other)
+    optional_base(
+        const optional_base& other
+    )
     {
         if (other.m_engaged)
         {
@@ -220,8 +257,9 @@ struct optional_base : optional_storage<Type>
         return;
     }
 
-    optional_base(optional_base&& other)
-        RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
+    optional_base(
+        optional_base&& other
+    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
     {
         if (other.m_engaged)
         {
@@ -231,7 +269,9 @@ struct optional_base : optional_storage<Type>
         return;
     }
 
-    optional_base& operator=(const optional_base& other)
+    optional_base& operator=(
+        const optional_base& other
+    )
     {
         //   four cases, and the engaged-to-engaged one must ASSIGN rather than
         // destroy-and-reconstruct: assignment is what Type's own operator=
@@ -253,9 +293,10 @@ struct optional_base : optional_storage<Type>
         return *this;
     }
 
-    optional_base& operator=(optional_base&& other)
-        RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
-                      && is_nothrow_move_assignable<Type>::value)
+    optional_base& operator=(
+        optional_base&& other
+    ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
+                    && is_nothrow_move_assignable<Type>::value)
     {
         if (this->m_engaged && other.m_engaged)
         {
@@ -286,12 +327,25 @@ struct optional_base<Type, true> : optional_storage<Type>
 
     using _Storage::_Storage;
 
-    RE_STD_CONSTEXPR optional_base() RE_STD_NOEXCEPT {}
+    RE_STD_CONSTEXPR
+    optional_base() RE_STD_NOEXCEPT
+    {}
 
-    optional_base(const optional_base&)            = default;
-    optional_base(optional_base&&)                 = default;
-    optional_base& operator=(const optional_base&) = default;
-    optional_base& operator=(optional_base&&)      = default;
+    optional_base(
+        const optional_base&
+    ) = default;
+
+    optional_base(
+        optional_base&&
+    ) = default;
+
+    optional_base& operator=(
+        const optional_base&
+    ) = default;
+
+    optional_base& operator=(
+        optional_base&&
+    ) = default;
 };
 
 }  // internal

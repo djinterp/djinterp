@@ -55,12 +55,13 @@
 namespace re_std
 {
 
-template<typename InputIt, typename ForwardIt>
-ForwardIt uninitialized_move
-(
-    InputIt    _first,
-    InputIt    _last,
-    ForwardIt  _d_first
+template<typename InputIt,
+         typename ForwardIt>
+ForwardIt
+uninitialized_move(
+    InputIt   _first,
+    InputIt   _last,
+    ForwardIt _d_first
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _T;
@@ -75,6 +76,7 @@ ForwardIt uninitialized_move
                 ::new (static_cast<void*>(re_std::addressof(*_current)))
                     _T(re_std::move(*_first));
             }
+
             return _current;
         }
         catch (...)
@@ -91,6 +93,7 @@ ForwardIt uninitialized_move
             ::new (static_cast<void*>(re_std::addressof(*_current)))
                 _T(re_std::move(*_first));
         }
+
         return _current;
     #endif
 }

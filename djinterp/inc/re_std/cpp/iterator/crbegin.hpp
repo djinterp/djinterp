@@ -42,7 +42,11 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto crbegin(const C& _c) -> decltype(re_std::rbegin(_c))
+RE_STD_CONSTEXPR
+auto
+crbegin(
+    const C& _c
+) -> decltype(re_std::rbegin(_c))
 {
     return re_std::rbegin(_c);
 }

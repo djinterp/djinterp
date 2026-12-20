@@ -68,7 +68,8 @@ namespace re_std
 // written (i.e. the new beginning of the destination range).
 template<typename BidirIt1,
          typename BidirIt2>
-RE_STD_CONSTEXPR_CPP14 BidirIt2
+RE_STD_CONSTEXPR_CPP14
+BidirIt2
 copy_backward(
     BidirIt1 _first,
     BidirIt1 _last,

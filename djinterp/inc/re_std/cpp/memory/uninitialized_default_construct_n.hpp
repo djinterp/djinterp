@@ -55,11 +55,12 @@
 namespace re_std
 {
 
-template<typename ForwardIt, typename Size>
-ForwardIt uninitialized_default_construct_n
-(
-    ForwardIt   _first,
-    Size        _n
+template<typename ForwardIt,
+         typename Size>
+ForwardIt
+uninitialized_default_construct_n(
+    ForwardIt _first,
+    Size      _n
 )
 {
     typedef typename internal::iter_value<ForwardIt>::type _T;
@@ -73,6 +74,7 @@ ForwardIt uninitialized_default_construct_n
             {
                 ::new (static_cast<void*>(re_std::addressof(*_current))) _T;
             }
+
             return _current;
         }
         catch (...)
@@ -88,6 +90,7 @@ ForwardIt uninitialized_default_construct_n
         {
             ::new (static_cast<void*>(re_std::addressof(*_current))) _T;
         }
+
         return _current;
     #endif
 }

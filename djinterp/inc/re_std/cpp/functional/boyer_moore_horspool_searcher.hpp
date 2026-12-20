@@ -66,8 +66,7 @@ namespace re_std
 // boyer_moore_horspool_searcher
 //   class: binds a pattern and searches using the bad-character rule.
 template<typename RandomIt,
-         typename Hash = hash<
-             typename iterator_traits<RandomIt>::value_type>,
+         typename Hash = hash< typename iterator_traits<RandomIt>::value_type>,
          typename Pred = equal_to<> >
 class boyer_moore_horspool_searcher
 {
@@ -81,11 +80,15 @@ class boyer_moore_horspool_searcher
     _Table    m_bad;
 
 public:
-    boyer_moore_horspool_searcher(RandomIt pat_first,
-                                  RandomIt pat_last,
-                                  Hash h = Hash(),
-                                  Pred p = Pred())
-        : m_first(pat_first), m_last(pat_last), m_pred(p),
+    boyer_moore_horspool_searcher(
+        RandomIt pat_first,
+        RandomIt pat_last,
+        Hash     h = Hash(),
+        Pred     p = Pred()
+    )
+        : m_first(pat_first),
+          m_last(pat_last),
+          m_pred(p),
           m_size(pat_last - pat_first),
           m_bad(static_cast<size_t>(pat_last - pat_first), h, p)
     {
@@ -93,26 +96,42 @@ public:
         // would make the shift zero and the search would not advance.
         for (ptrdiff_t i = 0; i + 1 < m_size; ++i)
         {
-            m_bad.set(m_first[i], i);
+            m_bad.set(m_first[i],
+                      i);
         }
+
         return;
     }
 
     template<typename RandomIt2>
-    pair<RandomIt2, RandomIt2>
-    operator()(RandomIt2 first, RandomIt2 last) const
+    pair<RandomIt2, RandomIt2> operator()(
+        RandomIt2 first,
+        RandomIt2 last
+    ) const
     {
         const ptrdiff_t n = last - first;
         const ptrdiff_t m = m_size;
 
-        if (m == 0)      { return pair<RandomIt2, RandomIt2>(first, first); }
-        if (n < m)       { return pair<RandomIt2, RandomIt2>(last, last); }
+        if (m == 0)
+        {
+            return pair<RandomIt2, RandomIt2>(first,
+                                              first);
+        }
+
+        if (n < m)
+        {
+            return pair<RandomIt2, RandomIt2>(last,
+                                              last);
+        }
 
         ptrdiff_t pos = 0;
         while (pos <= n - m)
         {
             ptrdiff_t j = m - 1;
-            while (j >= 0 && m_pred(first[pos + j], m_first[j])) { --j; }
+            while (j >= 0 && m_pred(first[pos + j], m_first[j]))
+            {
+                --j;
+            }
             if (j < 0)
             {
                 return pair<RandomIt2, RandomIt2>(first + pos,
@@ -124,7 +143,9 @@ public:
             const ptrdiff_t shift = m - 1 - occ;
             pos += (shift > 0 ? shift : 1);
         }
-        return pair<RandomIt2, RandomIt2>(last, last);
+
+        return pair<RandomIt2, RandomIt2>(last,
+                                          last);
     }
 };
 

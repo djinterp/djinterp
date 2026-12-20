@@ -56,7 +56,8 @@ namespace re_std
 
 // invocable
 //   concept: Func is callable with Args... under the INVOKE protocol.
-template<typename Func, typename... Args>
+template<typename Func,
+         typename... Args>
 concept invocable
     = requires(Func&& f, Args&&... args)
       {

@@ -183,7 +183,7 @@ namespace re_std
         //          the rule.
         template<typename T1,
                  typename T2,
-                 bool     BothDecayed>
+                 bool BothDecayed>
         struct common_type_2_dispatch
             : common_type<typename decay<T1>::type,
                           typename decay<T2>::type>

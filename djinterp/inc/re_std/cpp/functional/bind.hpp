@@ -81,17 +81,23 @@ namespace internal
     // call arguments, and invoke.  Free rather than a member so that the const
     // and non-const operator() overloads share one definition - BoundTuple
     // deduces as const when the bind object is.
-    template<typename Func, typename BoundTuple,
-             typename CallTuple, size_t... Index>
-    RE_STD_CONSTEXPR_CPP14 auto bind_apply(Func& func, BoundTuple& bound,
-                                      CallTuple&& call,
-                                      index_sequence<Index...>)
-        -> decltype(re_std::invoke(
-               func,
-               bind_resolve(typename bind_kind<typename tuple_element<
-                                Index, BoundTuple>::type>::type(),
-                            re_std::get<Index>(bound),
-                            static_cast<CallTuple&&>(call))...))
+    template<typename Func,
+             typename BoundTuple,
+             typename CallTuple,
+             size_t... Index>
+    RE_STD_CONSTEXPR_CPP14
+    auto
+    bind_apply(
+        Func&       func,
+        BoundTuple& bound,
+        CallTuple&& call,
+        index_sequence<Index...>
+    ) -> decltype(re_std::invoke(
+             func,
+             bind_resolve(typename bind_kind<typename tuple_element<
+                              Index, BoundTuple>::type>::type(),
+                          re_std::get<Index>(bound),
+                          static_cast<CallTuple&&>(call))...))
     {
         return re_std::invoke(
             func,
@@ -103,7 +109,8 @@ namespace internal
 
     // bind_expression
     //   class: the object returned by bind().  Deduced return type.
-    template<typename Func, typename... Bound>
+    template<typename Func,
+             typename... Bound>
     class bind_expression
     {
         typedef tuple<Bound...>                       BoundTuple;
@@ -113,18 +120,25 @@ namespace internal
         BoundTuple m_bound;
 
     public:
-        template<typename F2, typename... B2>
-        RE_STD_CONSTEXPR explicit bind_expression(F2&& f, B2&&... b)
+        template<typename F2,
+                 typename... B2>
+        RE_STD_CONSTEXPR explicit
+        bind_expression(
+            F2&&    f,
+            B2&&... b
+        )
             : m_func(static_cast<F2&&>(f)),
               m_bound(static_cast<B2&&>(b)...)
         {}
 
         template<typename... Args>
-        RE_STD_CONSTEXPR_CPP14 auto operator()(Args&&... args)
-            -> decltype(bind_apply(
-                   m_func, m_bound,
-                   re_std::forward_as_tuple(static_cast<Args&&>(args)...),
-                   _Indices()))
+        RE_STD_CONSTEXPR_CPP14
+        auto operator()(
+            Args&&... args
+        ) -> decltype(bind_apply(
+                 m_func, m_bound,
+                 re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+                 _Indices()))
         {
             return bind_apply(
                 m_func, m_bound,
@@ -133,11 +147,14 @@ namespace internal
         }
 
         template<typename... Args>
-        RE_STD_CONSTEXPR auto operator()(Args&&... args) const
-            -> decltype(bind_apply(
-                   m_func, m_bound,
-                   re_std::forward_as_tuple(static_cast<Args&&>(args)...),
-                   _Indices()))
+        RE_STD_CONSTEXPR
+        auto operator()(
+            Args&&... args
+        ) const
+-> decltype(bind_apply(
+m_func, m_bound,
+re_std::forward_as_tuple(static_cast<Args&&>(args)...),
+_Indices()))
         {
             return bind_apply(
                 m_func, m_bound,
@@ -149,7 +166,9 @@ namespace internal
     // bind_expression_r
     //   class: the object returned by bind<R>().  Return type is fixed, so
     // the result of the invocation is converted to Result at the boundary.
-    template<typename Result, typename Func, typename... Bound>
+    template<typename Result,
+             typename Func,
+             typename... Bound>
     class bind_expression_r
     {
         typedef tuple<Bound...>                       BoundTuple;
@@ -161,14 +180,22 @@ namespace internal
     public:
         typedef Result result_type;
 
-        template<typename F2, typename... B2>
-        RE_STD_CONSTEXPR explicit bind_expression_r(F2&& f, B2&&... b)
+        template<typename F2,
+                 typename... B2>
+        RE_STD_CONSTEXPR explicit
+        bind_expression_r(
+            F2&&    f,
+            B2&&... b
+        )
             : m_func(static_cast<F2&&>(f)),
               m_bound(static_cast<B2&&>(b)...)
         {}
 
         template<typename... Args>
-        RE_STD_CONSTEXPR_CPP14 Result operator()(Args&&... args)
+        RE_STD_CONSTEXPR_CPP14
+        Result operator()(
+            Args&&... args
+        )
         {
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
@@ -177,7 +204,10 @@ namespace internal
         }
 
         template<typename... Args>
-        RE_STD_CONSTEXPR Result operator()(Args&&... args) const
+        RE_STD_CONSTEXPR
+        Result operator()(
+            Args&&... args
+        ) const
         {
             return static_cast<Result>(bind_apply(
                 m_func, m_bound,
@@ -191,22 +221,30 @@ namespace internal
 // is_bind_expression<...>
 //   trait: marks both bind result types, so a nested bind is recognised by
 // the resolver rather than being stored and passed through as a functor.
-template<typename Func, typename... Bound>
+template<typename Func,
+         typename... Bound>
 struct is_bind_expression<internal::bind_expression<Func, Bound...> >
     : true_type
 {};
 
-template<typename Result, typename Func, typename... Bound>
+template<typename Result,
+         typename Func,
+         typename... Bound>
 struct is_bind_expression<internal::bind_expression_r<Result, Func, Bound...> >
     : true_type
 {};
 
 // bind
 //   function: partially apply func, deducing the return type at each call.
-template<typename Func, typename... Bound>
-RE_STD_CONSTEXPR internal::bind_expression<typename decay<Func>::type,
-                                      typename decay<Bound>::type...>
-bind(Func&& func, Bound&&... bound)
+template<typename Func,
+         typename... Bound>
+RE_STD_CONSTEXPR
+internal::bind_expression<typename decay<Func>::type,
+                     typename decay<Bound>::type...>
+bind(
+    Func&&     func,
+    Bound&&... bound
+)
 {
     return internal::bind_expression<typename decay<Func>::type,
                                      typename decay<Bound>::type...>(
@@ -215,11 +253,17 @@ bind(Func&& func, Bound&&... bound)
 
 // bind
 //   function: partially apply func with a fixed return type Result.
-template<typename Result, typename Func, typename... Bound>
-RE_STD_CONSTEXPR internal::bind_expression_r<Result,
-                                        typename decay<Func>::type,
-                                        typename decay<Bound>::type...>
-bind(Func&& func, Bound&&... bound)
+template<typename Result,
+         typename Func,
+         typename... Bound>
+RE_STD_CONSTEXPR
+internal::bind_expression_r<Result,
+                       typename decay<Func>::type,
+                       typename decay<Bound>::type...>
+bind(
+    Func&&     func,
+    Bound&&... bound
+)
 {
     return internal::bind_expression_r<Result,
                                        typename decay<Func>::type,

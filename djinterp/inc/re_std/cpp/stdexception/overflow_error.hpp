@@ -59,11 +59,15 @@ namespace re_std
     class overflow_error : public runtime_error
     {
     public:
-        explicit overflow_error(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        overflow_error(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : runtime_error(_what)
         {}
 
-        virtual ~overflow_error() RE_STD_NOEXCEPT
+        virtual
+        ~overflow_error() RE_STD_NOEXCEPT
         {}
     };
 

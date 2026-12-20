@@ -123,8 +123,7 @@ public:
 class bad_any_cast
 {
 public:
-    const char*
-    what() const RE_STD_NOEXCEPT
+    const char* what() const RE_STD_NOEXCEPT
     {
         return "bad any_cast";
     }

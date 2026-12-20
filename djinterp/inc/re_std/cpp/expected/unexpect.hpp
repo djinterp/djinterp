@@ -72,7 +72,9 @@ struct unexpect_t
     // from {} in contexts where a default-constructible parameter is
     // also valid (matches std::in_place_t's defensive design). constexpr
     // so the type is a literal, eligible for inline constexpr instance.
-    RE_STD_CONSTEXPR explicit unexpect_t() {}
+    RE_STD_CONSTEXPR explicit
+    unexpect_t()
+    {}
 };
 
 

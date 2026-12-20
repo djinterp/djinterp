@@ -55,7 +55,12 @@ namespace re_std
 // operator==
 //   function: optional vs optional.
 template<typename Type>
-RE_STD_CONSTEXPR bool operator==(const optional<Type>& a, const optional<Type>& b)
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const optional<Type>& a,
+    const optional<Type>& b
+)
 {
     return (a.has_value() != b.has_value())
                ? (false)
@@ -66,13 +71,23 @@ RE_STD_CONSTEXPR bool operator==(const optional<Type>& a, const optional<Type>& 
 //   function: optional vs nullopt_t.  A disengaged optional is equal to
 // nullopt and less than everything else.
 template<typename Type>
-RE_STD_CONSTEXPR bool operator==(const optional<Type>& a, nullopt_t) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const optional<Type>& a,
+    nullopt_t
+) RE_STD_NOEXCEPT
 {
     return !a.has_value();
 }
 
 template<typename Type>
-RE_STD_CONSTEXPR bool operator==(nullopt_t, const optional<Type>& b) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+bool
+operator==(
+    nullopt_t,
+    const optional<Type>& b
+) RE_STD_NOEXCEPT
 {
     return !b.has_value();
 }
@@ -80,14 +95,26 @@ RE_STD_CONSTEXPR bool operator==(nullopt_t, const optional<Type>& b) RE_STD_NOEX
 // operator==
 //   function: optional vs value.  A disengaged optional compares as if it
 // were below every value.
-template<typename Type, typename Other>
-RE_STD_CONSTEXPR bool operator==(const optional<Type>& a, const Other& b)
+template<typename Type,
+         typename Other>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const optional<Type>& a,
+    const Other&          b
+)
 {
     return a.has_value() ? (*a == b) : (false);
 }
 
-template<typename Type, typename Other>
-RE_STD_CONSTEXPR bool operator==(const Other& a, const optional<Type>& b)
+template<typename Type,
+         typename Other>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const Other&          a,
+    const optional<Type>& b
+)
 {
     return b.has_value() ? (a == *b) : (false);
 }

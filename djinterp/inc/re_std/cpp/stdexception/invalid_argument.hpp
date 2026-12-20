@@ -59,11 +59,15 @@ namespace re_std
     class invalid_argument : public logic_error
     {
     public:
-        explicit invalid_argument(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        invalid_argument(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : logic_error(_what)
         {}
 
-        virtual ~invalid_argument() RE_STD_NOEXCEPT
+        virtual
+        ~invalid_argument() RE_STD_NOEXCEPT
         {}
     };
 

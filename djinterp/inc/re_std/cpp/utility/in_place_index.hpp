@@ -60,7 +60,8 @@ namespace re_std
 template<std::size_t Index>
 struct in_place_index_t
 {
-    explicit RE_STD_CONSTEXPR in_place_index_t() noexcept
+    explicit RE_STD_CONSTEXPR
+    in_place_index_t() noexcept
     {}
 };
 

@@ -79,33 +79,41 @@ private:
     // derives from it). Templated on Y so the deducer captures the
     // most-derived static type at the call site.
     template<typename Y>
-    friend void sp_esft_link
-    (
-        internal::sp_control_block_base*    _cb,
-        const enable_shared_from_this*      _esft,
-        const Y*                           _p
+    friend
+    void sp_esft_link(
+        internal::sp_control_block_base* _cb,
+        const enable_shared_from_this*   _esft,
+        const Y*                         _p
     ) RE_STD_NOEXCEPT
     {
         if (_esft && _esft->m_weak_this.expired())
         {
-            _esft->m_weak_this._sp_internal_assign(const_cast<Y*>(_p), _cb);
+            _esft->m_weak_this._sp_internal_assign(const_cast<Y*>(_p),
+                                                   _cb);
         }
+
+        return;
     }
 
 protected:
-    RE_STD_CONSTEXPR enable_shared_from_this() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    enable_shared_from_this() RE_STD_NOEXCEPT
         : m_weak_this()
     {
     }
 
-    enable_shared_from_this(const enable_shared_from_this&) RE_STD_NOEXCEPT
+    enable_shared_from_this(
+        const enable_shared_from_this&
+    ) RE_STD_NOEXCEPT
         : m_weak_this()
     {
         // copy ctor: do NOT copy the weak_this. Each enable_shared_from_this
         // instance starts fresh; the new shared_ptr (if any) re-installs.
     }
 
-    enable_shared_from_this& operator=(const enable_shared_from_this&) RE_STD_NOEXCEPT
+    enable_shared_from_this& operator=(
+        const enable_shared_from_this&
+    ) RE_STD_NOEXCEPT
     {
         // same logic: do not propagate weak_this.
         return *this;

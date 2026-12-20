@@ -66,13 +66,15 @@ namespace re_std
 //   class: holds a compile-time pack of integer values of type Type.
 // The size() function is constexpr-eligible from C++11 (single
 // return statement of a sizeof... expression).
-template<typename Type, Type... Values>
+template<typename Type,
+         Type... Values>
 struct integer_sequence
 {
     typedef Type value_type;
 
     // size: number of values in the pack.
-    static RE_STD_CONSTEXPR std::size_t size() noexcept
+    static RE_STD_CONSTEXPR
+    std::size_t size() noexcept
     {
         return sizeof...(Values);
     }

@@ -54,7 +54,9 @@ namespace re_std
 
 // relation
 //   concept: Rel is a predicate for every combination of TypeA and TypeB.
-template<typename Rel, typename TypeA, typename TypeB>
+template<typename Rel,
+         typename TypeA,
+         typename TypeB>
 concept relation
     =  predicate<Rel, TypeA, TypeA>
     && predicate<Rel, TypeB, TypeB>

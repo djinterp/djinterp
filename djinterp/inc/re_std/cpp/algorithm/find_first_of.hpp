@@ -70,7 +70,8 @@ namespace re_std
 // no-match.
 template<typename InputIt,
          typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 InputIt
+RE_STD_CONSTEXPR_CPP14
+InputIt
 find_first_of(
     InputIt   _first1,
     InputIt   _last1,
@@ -103,7 +104,8 @@ find_first_of(
 template<typename InputIt,
          typename ForwardIt,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 InputIt
+RE_STD_CONSTEXPR_CPP14
+InputIt
 find_first_of(
     InputIt    _first1,
     InputIt    _last1,

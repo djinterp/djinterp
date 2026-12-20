@@ -69,7 +69,8 @@ namespace re_std
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 set_symmetric_difference(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -113,6 +114,7 @@ set_symmetric_difference(
         ++_first2;
         ++_d_first;
     }
+
     return _d_first;
 }
 
@@ -125,7 +127,8 @@ template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 set_symmetric_difference(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -169,6 +172,7 @@ set_symmetric_difference(
         ++_first2;
         ++_d_first;
     }
+
     return _d_first;
 }
 

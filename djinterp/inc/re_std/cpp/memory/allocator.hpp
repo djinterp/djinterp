@@ -148,14 +148,18 @@ public:
     }
 
     // copy ctor.
-    allocator(const allocator&) RE_STD_NOEXCEPT
+    allocator(
+        const allocator&
+    ) RE_STD_NOEXCEPT
     {
     }
 
     // converting ctor: build allocator<T> from allocator<U>. Stateless
     // so the body is empty.
     template<typename U>
-    allocator(const allocator<U>&) RE_STD_NOEXCEPT
+    allocator(
+        const allocator<U>&
+    ) RE_STD_NOEXCEPT
     {
     }
 
@@ -169,12 +173,16 @@ public:
     //           removed in std C++20)
     // -------------------------------------------------------------------------
 
-    pointer       address(reference _r)       const RE_STD_NOEXCEPT
+    pointer address(
+        reference _r
+    ) const RE_STD_NOEXCEPT
     {
         return re_std::addressof(_r);
     }
 
-    const_pointer address(const_reference _r) const RE_STD_NOEXCEPT
+    const_pointer address(
+        const_reference _r
+    ) const RE_STD_NOEXCEPT
     {
         return re_std::addressof(_r);
     }
@@ -222,6 +230,7 @@ public:
             // hosted impls (it's a builtin), but we can't be sure. Fall
             // back to returning 0; no portable allocation primitive.
             (void)_n;
+
             return 0;
         #endif
     }
@@ -242,6 +251,8 @@ public:
         #else
             (void)_p;
         #endif
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -266,31 +277,50 @@ public:
     #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
         // C++11+ form: variadic, with perfect forwarding.
-        template<typename U, typename... Args>
-        void construct(U* _p, Args&&... _args)
+        template<typename U,
+                 typename... Args>
+        void construct(
+            U*        _p,
+            Args&&... _args
+        )
         {
             ::new (static_cast<void*>(_p))
                 U(re_std::forward<Args>(_args)...);
+
+            return;
         }
 
         template<typename U>
-        void destroy(U* _p)
+        void destroy(
+            U* _p
+        )
         {
             _p->~U();
+
+            return;
         }
 
     #else
 
         // C++98/03 form: single-arg construct, scalar destroy. The
         // signature matches std::allocator<T>::construct from C++98.
-        void construct(pointer _p, const_reference _val)
+        void construct(
+            pointer         _p,
+            const_reference _val
+        )
         {
             ::new (static_cast<void*>(_p)) T(_val);
+
+            return;
         }
 
-        void destroy(pointer _p)
+        void destroy(
+            pointer _p
+        )
         {
             _p->~T();
+
+            return;
         }
 
     #endif
@@ -332,12 +362,16 @@ public:
     {
     }
 
-    allocator(const allocator&) RE_STD_NOEXCEPT
+    allocator(
+        const allocator&
+    ) RE_STD_NOEXCEPT
     {
     }
 
     template<typename U>
-    allocator(const allocator<U>&) RE_STD_NOEXCEPT
+    allocator(
+        const allocator<U>&
+    ) RE_STD_NOEXCEPT
     {
     }
 };
@@ -351,9 +385,11 @@ public:
 // stateless allocators that share the same value-type pattern compare
 // equal regardless of T).
 
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR_INLINE bool operator==
-(
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR_INLINE
+bool
+operator==(
     const allocator<T1>&,
     const allocator<T2>&
 ) RE_STD_NOEXCEPT
@@ -361,9 +397,11 @@ RE_STD_CONSTEXPR_INLINE bool operator==
     return true;
 }
 
-template<typename T1, typename T2>
-RE_STD_CONSTEXPR_INLINE bool operator!=
-(
+template<typename T1,
+         typename T2>
+RE_STD_CONSTEXPR_INLINE
+bool
+operator!=(
     const allocator<T1>&,
     const allocator<T2>&
 ) RE_STD_NOEXCEPT

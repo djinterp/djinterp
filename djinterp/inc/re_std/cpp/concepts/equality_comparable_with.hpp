@@ -60,7 +60,8 @@ namespace re_std
 // equality_comparable_with
 //   concept: both types are equality_comparable, share a common reference,
 // and are comparable with each other.
-template<typename TypeA, typename TypeB>
+template<typename TypeA,
+         typename TypeB>
 concept equality_comparable_with
     =  equality_comparable<TypeA>
     && equality_comparable<TypeB>

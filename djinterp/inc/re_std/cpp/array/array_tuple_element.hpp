@@ -73,7 +73,7 @@ namespace re_std
 // tuple_element<Index, array<Type, Size>>
 //   trait: yields Type as ::type. Index must be < Size.
 template<std::size_t Index,
-         typename    Type,
+         typename Type,
          std::size_t Size>
 struct tuple_element<Index, array<Type, Size> >
 {

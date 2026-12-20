@@ -59,12 +59,12 @@ namespace re_std
 //   function: exchanges the contents of two any objects. Delegates to
 // the any::swap member function. Not constexpr, as std's is not: any
 // manages its storage at run time.
-RE_STD_INLINE void
+RE_STD_INLINE
+void
 swap(
     any& _lhs,
     any& _rhs
-)
-RE_STD_NOEXCEPT
+) RE_STD_NOEXCEPT
 {
     _lhs.swap(_rhs);
 

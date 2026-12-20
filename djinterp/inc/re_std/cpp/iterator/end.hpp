@@ -43,19 +43,32 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto end(C& _c) -> decltype(_c.end())
+RE_STD_CONSTEXPR
+auto
+end(
+    C& _c
+) -> decltype(_c.end())
 {
     return _c.end();
 }
 
 template<typename C>
-RE_STD_CONSTEXPR auto end(const C& _c) -> decltype(_c.end())
+RE_STD_CONSTEXPR
+auto
+end(
+    const C& _c
+) -> decltype(_c.end())
 {
     return _c.end();
 }
 
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR T* end(T (&_arr)[N]) RE_STD_NOEXCEPT
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+T*
+end(
+    T (&_arr)[N]
+) RE_STD_NOEXCEPT
 {
     return _arr + N;
 }

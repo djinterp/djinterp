@@ -68,21 +68,28 @@ namespace internal
     // variant_hash_dispatch
     //   struct: linear index dispatch, so duplicate alternative types are
     // still hashed by the alternative actually held.
-    template<size_t Index, size_t Size>
+    template<size_t Index,
+             size_t Size>
     struct variant_hash_dispatch
     {
         template<typename Variant>
-        static size_t apply(const Variant& value, size_t index)
+        static
+        size_t apply(
+            const Variant& value,
+            size_t         index
+        )
         {
             if (index == Index)
             {
                 typedef typename remove_cv<
                     typename remove_reference<
                         decltype(re_std::get<Index>(value))>::type>::type _Alt;
+
                 return hash<_Alt>()(re_std::get<Index>(value));
             }
 
-            return variant_hash_dispatch<Index + 1, Size>::apply(value, index);
+            return variant_hash_dispatch<Index + 1, Size>::apply(value,
+                                                                 index);
         }
     };
 
@@ -90,7 +97,14 @@ namespace internal
     struct variant_hash_dispatch<Size, Size>
     {
         template<typename Variant>
-        static size_t apply(const Variant&, size_t) { return 0; }
+        static
+        size_t apply(
+            const Variant&,
+            size_t
+        )
+        {
+            return 0;
+        }
     };
 
 }  // internal
@@ -106,7 +120,9 @@ struct hash<variant<Types...> >
     //   arbitrary; chosen only to be unlikely to collide with a small hash.
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
 
-    size_t operator()(const variant<Types...>& value) const
+    size_t operator()(
+        const variant<Types...>& value
+    ) const
     {
         if (value.valueless_by_exception())
         {
@@ -117,6 +133,7 @@ struct hash<variant<Types...> >
         const size_t inner =
             internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(
                 value, index);
+
         //   mix the index in - see the header note on variant<int,int>.
         return inner ^ (index * static_cast<size_t>(0x9E3779B9u)
                         + (inner << 6) + (inner >> 2));

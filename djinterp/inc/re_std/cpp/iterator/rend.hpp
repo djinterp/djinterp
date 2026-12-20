@@ -44,25 +44,42 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto rend(C& _c) -> decltype(_c.rend())
+RE_STD_CONSTEXPR
+auto
+rend(
+    C& _c
+) -> decltype(_c.rend())
 {
     return _c.rend();
 }
 
 template<typename C>
-RE_STD_CONSTEXPR auto rend(const C& _c) -> decltype(_c.rend())
+RE_STD_CONSTEXPR
+auto
+rend(
+    const C& _c
+) -> decltype(_c.rend())
 {
     return _c.rend();
 }
 
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR reverse_iterator<T*> rend(T (&_arr)[N])
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+reverse_iterator<T*>
+rend(
+    T (&_arr)[N]
+)
 {
     return reverse_iterator<T*>(_arr);
 }
 
 template<typename E>
-RE_STD_CONSTEXPR reverse_iterator<const E*> rend(std::initializer_list<E> _il)
+RE_STD_CONSTEXPR
+reverse_iterator<const E*>
+rend(
+    std::initializer_list<E> _il
+)
 {
     return reverse_iterator<const E*>(_il.begin());
 }

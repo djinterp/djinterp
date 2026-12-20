@@ -149,7 +149,8 @@ private:
     //   function: clears the bits above position N-1 in the top word.
     // Every mutator ends with this - count(), any() and operator==
     // read whole words, so a stray high bit corrupts all three.
-    RE_STD_CONSTEXPR_CPP14 void trim_()
+    RE_STD_CONSTEXPR_CPP14
+    void trim_()
     {
         const std::size_t _used = N % s_word_bits;
         if (_used != 0)
@@ -158,9 +159,15 @@ private:
                 static_cast<_word_t>( (static_cast<_word_t>(1) << _used)
                                       - static_cast<_word_t>(1) );
         }
+
+        return;
     }
 
-    static RE_STD_CONSTEXPR int popcount_(_word_t _v, int _acc = 0)
+    static RE_STD_CONSTEXPR
+    int popcount_(
+        _word_t _v,
+        int     _acc = 0
+    )
     {
         return (_v == 0)
             ? _acc
@@ -184,35 +191,54 @@ public:
         std::size_t m_pos;
 
     public:
-        RE_STD_CONSTEXPR_CPP14 reference(bitset& _b, std::size_t _p)
-            : m_owner(&_b), m_pos(_p)
+        RE_STD_CONSTEXPR_CPP14
+        reference(
+            bitset&     _b,
+            std::size_t _p
+        )
+            : m_owner(&_b),
+              m_pos(_p)
         {}
 
-        RE_STD_CONSTEXPR_CPP14 reference& operator=(bool _v)
+        RE_STD_CONSTEXPR_CPP14
+        reference& operator=(
+            bool _v
+        )
         {
-            m_owner->set(m_pos, _v);
+            m_owner->set(m_pos,
+                         _v);
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 reference& operator=(const reference& _o)
+        RE_STD_CONSTEXPR_CPP14
+        reference& operator=(
+            const reference& _o
+        )
         {
-            m_owner->set(m_pos, static_cast<bool>(_o));
+            m_owner->set(m_pos,
+                         static_cast<bool>(_o));
+
             return *this;
         }
 
-        RE_STD_CONSTEXPR operator bool() const
+        RE_STD_CONSTEXPR
+        operator bool() const
         {
             return m_owner->test_unchecked_(m_pos);
         }
 
-        RE_STD_CONSTEXPR bool operator~() const
+        RE_STD_CONSTEXPR
+        bool operator~() const
         {
             return !m_owner->test_unchecked_(m_pos);
         }
 
-        RE_STD_CONSTEXPR_CPP14 reference& flip()
+        RE_STD_CONSTEXPR_CPP14
+        reference& flip()
         {
             m_owner->flip(m_pos);
+
             return *this;
         }
     };
@@ -220,7 +246,10 @@ public:
     // test_unchecked_
     //   function: public only because `reference` needs it; performs no
     // bounds check, unlike test().
-    RE_STD_CONSTEXPR bool test_unchecked_(std::size_t _pos) const
+    RE_STD_CONSTEXPR
+    bool test_unchecked_(
+        std::size_t _pos
+    ) const
     {
         return ( (m_w[_pos / s_word_bits] >> (_pos % s_word_bits)) & 1ull )
                != 0ull;
@@ -230,14 +259,18 @@ public:
     // construction
     // -----------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 bitset()
+    RE_STD_CONSTEXPR_CPP14
+    bitset()
         : m_w()
     {}
 
     // bitset(unsigned long long)
     //   function: low-order bits of _v. Bits above N are discarded, and
     // bits above 64 are zero when N exceeds a word.
-    RE_STD_CONSTEXPR_CPP14 bitset(unsigned long long _v)
+    RE_STD_CONSTEXPR_CPP14
+    bitset(
+        unsigned long long _v
+    )
         : m_w()
     {
         m_w[0] = static_cast<_word_t>(_v);
@@ -249,11 +282,17 @@ public:
     // matching std's string constructor. Throws invalid_argument on any
     // other character. The std::string overload is absent - see the
     // header note.
-    RE_STD_CONSTEXPR_CPP14 explicit bitset(const char* _s)
+    RE_STD_CONSTEXPR_CPP14 explicit
+    bitset(
+        const char* _s
+    )
         : m_w()
     {
         std::size_t _len = 0;
-        while (_s[_len] != '\0') { ++_len; }
+        while (_s[_len] != '\0')
+        {
+            ++_len;
+        }
         for (std::size_t _i = 0; _i < _len; ++_i)
         {
             const char _c = _s[_len - 1 - _i];
@@ -263,7 +302,11 @@ public:
                                         "re_std::bitset: character is not '0' or '1'");
             }
 
-            if (_i < N && _c == '1') { set(_i, true); }
+            if (_i < N && _c == '1')
+            {
+                set(_i,
+                    true);
+            }
         }
     }
 
@@ -271,22 +314,36 @@ public:
     // observers
     // -----------------------------------------------------------------
 
-    RE_STD_CONSTEXPR std::size_t size() const { return N; }
+    RE_STD_CONSTEXPR
+    std::size_t size() const
+    {
+        return N;
+    }
 
-    RE_STD_CONSTEXPR bool operator[](std::size_t _pos) const
+    RE_STD_CONSTEXPR
+    bool operator[](
+        std::size_t _pos
+    ) const
     {
         return test_unchecked_(_pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 reference operator[](std::size_t _pos)
+    RE_STD_CONSTEXPR_CPP14
+    reference operator[](
+        std::size_t _pos
+    )
     {
-        return reference(*this, _pos);
+        return reference(*this,
+                         _pos);
     }
 
     // test
     //   function: bounds-checked read. Throws out_of_range, which is what
     // separates it from operator[].
-    RE_STD_CONSTEXPR bool test(std::size_t _pos) const
+    RE_STD_CONSTEXPR
+    bool test(
+        std::size_t _pos
+    ) const
     {
         return (_pos >= N)
             ? (RE_STD_INTERNAL_BITSET_THROW(out_of_range,
@@ -295,43 +352,65 @@ public:
             : test_unchecked_(_pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 std::size_t count() const
+    RE_STD_CONSTEXPR_CPP14
+    std::size_t count() const
     {
         std::size_t _n = 0;
         for (std::size_t _i = 0; _i < s_words; ++_i)
         {
             _n += static_cast<std::size_t>(popcount_(m_w[_i]));
         }
+
         return _n;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool any() const
+    RE_STD_CONSTEXPR_CPP14
+    bool any() const
     {
         for (std::size_t _i = 0; _i < s_words; ++_i)
         {
-            if (m_w[_i] != 0) { return true; }
+            if (m_w[_i] != 0)
+            {
+                return true;
+            }
         }
+
         return false;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool none() const { return !any(); }
-    RE_STD_CONSTEXPR_CPP14 bool all()  const { return count() == N; }
+    RE_STD_CONSTEXPR_CPP14
+    bool none() const
+    {
+        return !any();
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    bool all() const
+    {
+        return count() == N;
+    }
 
     // -----------------------------------------------------------------
     // mutators
     // -----------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 bitset& set()
+    RE_STD_CONSTEXPR_CPP14
+    bitset& set()
     {
         for (std::size_t _i = 0; _i < s_words; ++_i)
         {
             m_w[_i] = ~static_cast<_word_t>(0);
         }
         trim_();
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& set(std::size_t _pos, bool _v = true)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& set(
+        std::size_t _pos,
+        bool        _v = true
+    )
     {
         if (_pos >= N)
         {
@@ -341,35 +420,57 @@ public:
 
         const _word_t _bit =
             static_cast<_word_t>(static_cast<_word_t>(1) << (_pos % s_word_bits));
-        if (_v) { m_w[_pos / s_word_bits] |=  _bit; }
-        else    { m_w[_pos / s_word_bits] &= static_cast<_word_t>(~_bit); }
+        if (_v)
+        {
+            m_w[_pos / s_word_bits] |= _bit;
+        }
+        else
+        {
+            m_w[_pos / s_word_bits] &= static_cast<_word_t>(~_bit);
+        }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& reset()
+    RE_STD_CONSTEXPR_CPP14
+    bitset& reset()
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i) { m_w[_i] = 0; }
+        for (std::size_t _i = 0; _i < s_words; ++_i)
+        {
+            m_w[_i] = 0;
+        }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& reset(std::size_t _pos)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& reset(
+        std::size_t _pos
+    )
     {
-        return set(_pos, false);
+        return set(_pos,
+                   false);
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& flip()
+    RE_STD_CONSTEXPR_CPP14
+    bitset& flip()
     {
         for (std::size_t _i = 0; _i < s_words; ++_i)
         {
             m_w[_i] = static_cast<_word_t>(~m_w[_i]);
         }
         trim_();
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& flip(std::size_t _pos)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& flip(
+        std::size_t _pos
+    )
     {
-        return set(_pos, !test(_pos));
+        return set(_pos,
+                   !test(_pos));
     }
 
     // -----------------------------------------------------------------
@@ -379,7 +480,8 @@ public:
     // to_ullong
     //   function: throws overflow_error if any bit at or above 64 is set,
     // per [bitset.members]. to_string is absent - see the header note.
-    RE_STD_CONSTEXPR_CPP14 unsigned long long to_ullong() const
+    RE_STD_CONSTEXPR_CPP14
+    unsigned long long to_ullong() const
     {
         for (std::size_t _i = 1; _i < s_words; ++_i)
         {
@@ -389,10 +491,12 @@ public:
                                         "re_std::bitset::to_ullong: value does not fit");
             }
         }
+
         return m_w[0];
     }
 
-    RE_STD_CONSTEXPR_CPP14 unsigned long to_ulong() const
+    RE_STD_CONSTEXPR_CPP14
+    unsigned long to_ulong() const
     {
         const unsigned long long _v = to_ullong();
         if (_v > static_cast<unsigned long long>(
@@ -409,28 +513,51 @@ public:
     // bitwise
     // -----------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 bitset& operator&=(const bitset& _o)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& operator&=(
+        const bitset& _o
+    )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i) { m_w[_i] &= _o.m_w[_i]; }
+        for (std::size_t _i = 0; _i < s_words; ++_i)
+        {
+            m_w[_i] &= _o.m_w[_i];
+        }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& operator|=(const bitset& _o)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& operator|=(
+        const bitset& _o
+    )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i) { m_w[_i] |= _o.m_w[_i]; }
+        for (std::size_t _i = 0; _i < s_words; ++_i)
+        {
+            m_w[_i] |= _o.m_w[_i];
+        }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& operator^=(const bitset& _o)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& operator^=(
+        const bitset& _o
+    )
     {
-        for (std::size_t _i = 0; _i < s_words; ++_i) { m_w[_i] ^= _o.m_w[_i]; }
+        for (std::size_t _i = 0; _i < s_words; ++_i)
+        {
+            m_w[_i] ^= _o.m_w[_i];
+        }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset operator~() const
+    RE_STD_CONSTEXPR_CPP14
+    bitset operator~() const
     {
         bitset _r(*this);
         _r.flip();
+
         return _r;
     }
 
@@ -438,33 +565,59 @@ public:
     //   function: shifts toward higher indices. Implemented bit-wise
     // rather than word-wise: correctness first, and a bitset is rarely
     // the hot path.
-    RE_STD_CONSTEXPR_CPP14 bitset& operator<<=(std::size_t _s)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& operator<<=(
+        std::size_t _s
+    )
     {
-        if (_s >= N) { return reset(); }
+        if (_s >= N)
+        {
+            return reset();
+        }
+
         for (std::size_t _i = N; _i-- > 0; )
         {
-            set(_i, (_i >= _s) ? test_unchecked_(_i - _s) : false);
+            set(_i,
+                (_i >= _s) ? test_unchecked_(_i - _s) : false);
         }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset& operator>>=(std::size_t _s)
+    RE_STD_CONSTEXPR_CPP14
+    bitset& operator>>=(
+        std::size_t _s
+    )
     {
-        if (_s >= N) { return reset(); }
+        if (_s >= N)
+        {
+            return reset();
+        }
+
         for (std::size_t _i = 0; _i < N; ++_i)
         {
-            set(_i, (_i + _s < N) ? test_unchecked_(_i + _s) : false);
+            set(_i,
+                (_i + _s < N) ? test_unchecked_(_i + _s) : false);
         }
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset operator<<(std::size_t _s) const
+    RE_STD_CONSTEXPR_CPP14
+    bitset operator<<(
+        std::size_t _s
+    ) const
     {
+
         bitset _r(*this); _r <<= _s; return _r;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bitset operator>>(std::size_t _s) const
+    RE_STD_CONSTEXPR_CPP14
+    bitset operator>>(
+        std::size_t _s
+    ) const
     {
+
         bitset _r(*this); _r >>= _s; return _r;
     }
 
@@ -472,16 +625,26 @@ public:
     // comparison
     // -----------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 bool operator==(const bitset& _o) const
+    RE_STD_CONSTEXPR_CPP14
+    bool operator==(
+        const bitset& _o
+    ) const
     {
         for (std::size_t _i = 0; _i < s_words; ++_i)
         {
-            if (m_w[_i] != _o.m_w[_i]) { return false; }
+            if (m_w[_i] != _o.m_w[_i])
+            {
+                return false;
+            }
         }
+
         return true;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool operator!=(const bitset& _o) const
+    RE_STD_CONSTEXPR_CPP14
+    bool operator!=(
+        const bitset& _o
+    ) const
     {
         return !(*this == _o);
     }
@@ -493,23 +656,38 @@ public:
 //==============================================================================
 
 template<std::size_t N>
-RE_STD_CONSTEXPR_CPP14 bitset<N>
-operator&(const bitset<N>& _a, const bitset<N>& _b)
+RE_STD_CONSTEXPR_CPP14
+bitset<N>
+operator&(
+    const bitset<N>& _a,
+    const bitset<N>& _b
+)
 {
+
     bitset<N> _r(_a); _r &= _b; return _r;
 }
 
 template<std::size_t N>
-RE_STD_CONSTEXPR_CPP14 bitset<N>
-operator|(const bitset<N>& _a, const bitset<N>& _b)
+RE_STD_CONSTEXPR_CPP14
+bitset<N>
+operator|(
+    const bitset<N>& _a,
+    const bitset<N>& _b
+)
 {
+
     bitset<N> _r(_a); _r |= _b; return _r;
 }
 
 template<std::size_t N>
-RE_STD_CONSTEXPR_CPP14 bitset<N>
-operator^(const bitset<N>& _a, const bitset<N>& _b)
+RE_STD_CONSTEXPR_CPP14
+bitset<N>
+operator^(
+    const bitset<N>& _a,
+    const bitset<N>& _b
+)
 {
+
     bitset<N> _r(_a); _r ^= _b; return _r;
 }
 

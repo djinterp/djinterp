@@ -233,15 +233,59 @@ namespace re_std
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
-        static RE_STD_CONSTEXPR Type min()           RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type max()           RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type lowest()        RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type epsilon()       RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type round_error()   RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type infinity()      RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type quiet_NaN()     RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type signaling_NaN() RE_STD_NOEXCEPT { return Type(); }
-        static RE_STD_CONSTEXPR Type denorm_min()    RE_STD_NOEXCEPT { return Type(); }
+        static RE_STD_CONSTEXPR
+        Type min() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type max() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type lowest() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type epsilon() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type round_error() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type infinity() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type denorm_min() RE_STD_NOEXCEPT
+        {
+            return Type();
+        }
     };
 
 namespace internal
@@ -291,25 +335,63 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
-        static RE_STD_CONSTEXPR Type max() RE_STD_NOEXCEPT
+        static RE_STD_CONSTEXPR
+        Type max() RE_STD_NOEXCEPT
         {
             // all `digits` value-bits set, masked out of an all-ones widest uint.
             return static_cast<Type>(
                 ( ~static_cast<limits_widest_uint>(0) ) >>
                 ( static_cast<int>(sizeof(limits_widest_uint)) * RE_STD_CHAR_BIT - digits ) );
         }
-        static RE_STD_CONSTEXPR Type min() RE_STD_NOEXCEPT
+
+        static RE_STD_CONSTEXPR
+        Type min() RE_STD_NOEXCEPT
         {
             return is_signed ? static_cast<Type>( -max() - 1 )
                              : static_cast<Type>(0);
         }
-        static RE_STD_CONSTEXPR Type lowest()        RE_STD_NOEXCEPT { return min(); }
-        static RE_STD_CONSTEXPR Type epsilon()       RE_STD_NOEXCEPT { return static_cast<Type>(0); }
-        static RE_STD_CONSTEXPR Type round_error()   RE_STD_NOEXCEPT { return static_cast<Type>(0); }
-        static RE_STD_CONSTEXPR Type infinity()      RE_STD_NOEXCEPT { return static_cast<Type>(0); }
-        static RE_STD_CONSTEXPR Type quiet_NaN()     RE_STD_NOEXCEPT { return static_cast<Type>(0); }
-        static RE_STD_CONSTEXPR Type signaling_NaN() RE_STD_NOEXCEPT { return static_cast<Type>(0); }
-        static RE_STD_CONSTEXPR Type denorm_min()    RE_STD_NOEXCEPT { return static_cast<Type>(0); }
+
+        static RE_STD_CONSTEXPR
+        Type lowest() RE_STD_NOEXCEPT
+        {
+            return min();
+        }
+
+        static RE_STD_CONSTEXPR
+        Type epsilon() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        Type round_error() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        Type infinity() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        Type quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        Type signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        Type denorm_min() RE_STD_NOEXCEPT
+        {
+            return static_cast<Type>(0);
+        }
     };
 
 }  // internal
@@ -343,15 +425,59 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
-        static RE_STD_CONSTEXPR bool min()           RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool max()           RE_STD_NOEXCEPT { return true; }
-        static RE_STD_CONSTEXPR bool lowest()        RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool epsilon()       RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool round_error()   RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool infinity()      RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool quiet_NaN()     RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool signaling_NaN() RE_STD_NOEXCEPT { return false; }
-        static RE_STD_CONSTEXPR bool denorm_min()    RE_STD_NOEXCEPT { return false; }
+        static RE_STD_CONSTEXPR
+        bool min() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool max() RE_STD_NOEXCEPT
+        {
+            return true;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool lowest() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool epsilon() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool round_error() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool infinity() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        static RE_STD_CONSTEXPR
+        bool denorm_min() RE_STD_NOEXCEPT
+        {
+            return false;
+        }
     };
     // numeric_limits<char>
     //   trait: specialisation for char (via integer_limits_base).
@@ -482,20 +608,77 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
-        static RE_STD_CONSTEXPR float min()         RE_STD_NOEXCEPT { return RE_STD_FLT_MIN; }
-        static RE_STD_CONSTEXPR float max()         RE_STD_NOEXCEPT { return RE_STD_FLT_MAX; }
-        static RE_STD_CONSTEXPR float lowest()      RE_STD_NOEXCEPT { return -RE_STD_FLT_MAX; }
-        static RE_STD_CONSTEXPR float epsilon()     RE_STD_NOEXCEPT { return RE_STD_FLT_EPSILON; }
-        static RE_STD_CONSTEXPR float round_error() RE_STD_NOEXCEPT { return static_cast<float>(0.5); }
-        static RE_STD_CONSTEXPR float denorm_min()  RE_STD_NOEXCEPT { return RE_STD_FLT_DENORM_MIN; }
+        static RE_STD_CONSTEXPR
+        float min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_FLT_MIN;
+        }
+
+        static RE_STD_CONSTEXPR
+        float max() RE_STD_NOEXCEPT
+        {
+            return RE_STD_FLT_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        float lowest() RE_STD_NOEXCEPT
+        {
+            return -RE_STD_FLT_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        float epsilon() RE_STD_NOEXCEPT
+        {
+            return RE_STD_FLT_EPSILON;
+        }
+
+        static RE_STD_CONSTEXPR
+        float round_error() RE_STD_NOEXCEPT
+        {
+            return static_cast<float>(0.5);
+        }
+
+        static RE_STD_CONSTEXPR
+        float denorm_min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_FLT_DENORM_MIN;
+        }
 #if RE_STD_LIMITS_BUILTINS
-        static RE_STD_CONSTEXPR float infinity()      RE_STD_NOEXCEPT { return __builtin_huge_valf(); }
-        static RE_STD_CONSTEXPR float quiet_NaN()     RE_STD_NOEXCEPT { return __builtin_nanf(""); }
-        static RE_STD_CONSTEXPR float signaling_NaN() RE_STD_NOEXCEPT { return __builtin_nansf(""); }
+        static RE_STD_CONSTEXPR
+        float infinity() RE_STD_NOEXCEPT
+        {
+            return __builtin_huge_valf();
+        }
+
+        static RE_STD_CONSTEXPR
+        float quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nanf("");
+        }
+
+        static RE_STD_CONSTEXPR
+        float signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nansf("");
+        }
 #else
-        static RE_STD_CONSTEXPR float infinity()      RE_STD_NOEXCEPT { return RE_STD_FLT_MAX; }
-        static RE_STD_CONSTEXPR float quiet_NaN()     RE_STD_NOEXCEPT { return static_cast<float>(0); }
-        static RE_STD_CONSTEXPR float signaling_NaN() RE_STD_NOEXCEPT { return static_cast<float>(0); }
+        static RE_STD_CONSTEXPR
+        float infinity() RE_STD_NOEXCEPT
+        {
+            return RE_STD_FLT_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        float quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<float>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        float signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<float>(0);
+        }
 #endif
     };
 
@@ -531,20 +714,77 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
-        static RE_STD_CONSTEXPR double min()         RE_STD_NOEXCEPT { return RE_STD_DBL_MIN; }
-        static RE_STD_CONSTEXPR double max()         RE_STD_NOEXCEPT { return RE_STD_DBL_MAX; }
-        static RE_STD_CONSTEXPR double lowest()      RE_STD_NOEXCEPT { return -RE_STD_DBL_MAX; }
-        static RE_STD_CONSTEXPR double epsilon()     RE_STD_NOEXCEPT { return RE_STD_DBL_EPSILON; }
-        static RE_STD_CONSTEXPR double round_error() RE_STD_NOEXCEPT { return static_cast<double>(0.5); }
-        static RE_STD_CONSTEXPR double denorm_min()  RE_STD_NOEXCEPT { return RE_STD_DBL_DENORM_MIN; }
+        static RE_STD_CONSTEXPR
+        double min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_DBL_MIN;
+        }
+
+        static RE_STD_CONSTEXPR
+        double max() RE_STD_NOEXCEPT
+        {
+            return RE_STD_DBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        double lowest() RE_STD_NOEXCEPT
+        {
+            return -RE_STD_DBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        double epsilon() RE_STD_NOEXCEPT
+        {
+            return RE_STD_DBL_EPSILON;
+        }
+
+        static RE_STD_CONSTEXPR
+        double round_error() RE_STD_NOEXCEPT
+        {
+            return static_cast<double>(0.5);
+        }
+
+        static RE_STD_CONSTEXPR
+        double denorm_min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_DBL_DENORM_MIN;
+        }
 #if RE_STD_LIMITS_BUILTINS
-        static RE_STD_CONSTEXPR double infinity()      RE_STD_NOEXCEPT { return __builtin_huge_val(); }
-        static RE_STD_CONSTEXPR double quiet_NaN()     RE_STD_NOEXCEPT { return __builtin_nan(""); }
-        static RE_STD_CONSTEXPR double signaling_NaN() RE_STD_NOEXCEPT { return __builtin_nans(""); }
+        static RE_STD_CONSTEXPR
+        double infinity() RE_STD_NOEXCEPT
+        {
+            return __builtin_huge_val();
+        }
+
+        static RE_STD_CONSTEXPR
+        double quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nan("");
+        }
+
+        static RE_STD_CONSTEXPR
+        double signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nans("");
+        }
 #else
-        static RE_STD_CONSTEXPR double infinity()      RE_STD_NOEXCEPT { return RE_STD_DBL_MAX; }
-        static RE_STD_CONSTEXPR double quiet_NaN()     RE_STD_NOEXCEPT { return static_cast<double>(0); }
-        static RE_STD_CONSTEXPR double signaling_NaN() RE_STD_NOEXCEPT { return static_cast<double>(0); }
+        static RE_STD_CONSTEXPR
+        double infinity() RE_STD_NOEXCEPT
+        {
+            return RE_STD_DBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        double quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<double>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        double signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<double>(0);
+        }
 #endif
     };
 
@@ -580,20 +820,77 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
-        static RE_STD_CONSTEXPR long double min()         RE_STD_NOEXCEPT { return RE_STD_LDBL_MIN; }
-        static RE_STD_CONSTEXPR long double max()         RE_STD_NOEXCEPT { return RE_STD_LDBL_MAX; }
-        static RE_STD_CONSTEXPR long double lowest()      RE_STD_NOEXCEPT { return -RE_STD_LDBL_MAX; }
-        static RE_STD_CONSTEXPR long double epsilon()     RE_STD_NOEXCEPT { return RE_STD_LDBL_EPSILON; }
-        static RE_STD_CONSTEXPR long double round_error() RE_STD_NOEXCEPT { return static_cast<long double>(0.5); }
-        static RE_STD_CONSTEXPR long double denorm_min()  RE_STD_NOEXCEPT { return RE_STD_LDBL_DENORM_MIN; }
+        static RE_STD_CONSTEXPR
+        long double min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_LDBL_MIN;
+        }
+
+        static RE_STD_CONSTEXPR
+        long double max() RE_STD_NOEXCEPT
+        {
+            return RE_STD_LDBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        long double lowest() RE_STD_NOEXCEPT
+        {
+            return -RE_STD_LDBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        long double epsilon() RE_STD_NOEXCEPT
+        {
+            return RE_STD_LDBL_EPSILON;
+        }
+
+        static RE_STD_CONSTEXPR
+        long double round_error() RE_STD_NOEXCEPT
+        {
+            return static_cast<long double>(0.5);
+        }
+
+        static RE_STD_CONSTEXPR
+        long double denorm_min() RE_STD_NOEXCEPT
+        {
+            return RE_STD_LDBL_DENORM_MIN;
+        }
 #if RE_STD_LIMITS_BUILTINS
-        static RE_STD_CONSTEXPR long double infinity()      RE_STD_NOEXCEPT { return __builtin_huge_vall(); }
-        static RE_STD_CONSTEXPR long double quiet_NaN()     RE_STD_NOEXCEPT { return __builtin_nanl(""); }
-        static RE_STD_CONSTEXPR long double signaling_NaN() RE_STD_NOEXCEPT { return __builtin_nansl(""); }
+        static RE_STD_CONSTEXPR
+        long double infinity() RE_STD_NOEXCEPT
+        {
+            return __builtin_huge_vall();
+        }
+
+        static RE_STD_CONSTEXPR
+        long double quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nanl("");
+        }
+
+        static RE_STD_CONSTEXPR
+        long double signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return __builtin_nansl("");
+        }
 #else
-        static RE_STD_CONSTEXPR long double infinity()      RE_STD_NOEXCEPT { return RE_STD_LDBL_MAX; }
-        static RE_STD_CONSTEXPR long double quiet_NaN()     RE_STD_NOEXCEPT { return static_cast<long double>(0); }
-        static RE_STD_CONSTEXPR long double signaling_NaN() RE_STD_NOEXCEPT { return static_cast<long double>(0); }
+        static RE_STD_CONSTEXPR
+        long double infinity() RE_STD_NOEXCEPT
+        {
+            return RE_STD_LDBL_MAX;
+        }
+
+        static RE_STD_CONSTEXPR
+        long double quiet_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<long double>(0);
+        }
+
+        static RE_STD_CONSTEXPR
+        long double signaling_NaN() RE_STD_NOEXCEPT
+        {
+            return static_cast<long double>(0);
+        }
 #endif
     };
 

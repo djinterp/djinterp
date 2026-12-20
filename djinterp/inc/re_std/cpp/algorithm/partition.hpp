@@ -85,7 +85,8 @@ namespace re_std
 // _last if every element satisfies _pred.
 template<typename BidirIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 BidirIt
+RE_STD_CONSTEXPR_CPP14
+BidirIt
 partition(
     BidirIt _first,
     BidirIt _last,
@@ -117,7 +118,8 @@ partition(
         }
         while (!_pred(*_last));
 
-        iter_swap(_first, _last);
+        iter_swap(_first,
+                  _last);
         ++_first;
     }
 }

@@ -70,7 +70,8 @@ namespace re_std
 // written.
 template<typename InputIt,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 move(
     InputIt  _first,
     InputIt  _last,

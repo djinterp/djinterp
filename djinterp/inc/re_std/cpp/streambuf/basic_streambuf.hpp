@@ -90,7 +90,8 @@ namespace re_std
 
 // basic_streambuf
 //   class: abstract buffer over a character sequence.
-template<typename CharT, typename Traits = char_traits<CharT> >
+template<typename CharT,
+         typename Traits = char_traits<CharT> >
 class basic_streambuf
 {
 public:
@@ -100,29 +101,54 @@ public:
     typedef typename Traits::pos_type pos_type;
     typedef typename Traits::off_type off_type;
 
-    virtual ~basic_streambuf() {}
+    virtual
+    ~basic_streambuf()
+    {}
 
     // ---- buffer management -------------------------------------------
-    basic_streambuf* pubsetbuf(char_type* s, streamsize n)
-    { return setbuf(s, n); }
+    basic_streambuf* pubsetbuf(
+        char_type* s,
+        streamsize n
+    )
+    {
+        return setbuf(s,
+                      n);
+    }
 
-    pos_type pubseekoff(off_type off, ios_base::seekdir way,
-                        ios_base::openmode which
-                            = ios_base::in | ios_base::out)
-    { return seekoff(off, way, which); }
+    pos_type pubseekoff(
+        off_type           off,
+        ios_base::seekdir  way,
+        ios_base::openmode which = ios_base::in | ios_base::out
+    )
+    {
+        return seekoff(off,
+                       way,
+                       which);
+    }
 
-    pos_type pubseekpos(pos_type sp,
-                        ios_base::openmode which
-                            = ios_base::in | ios_base::out)
-    { return seekpos(sp, which); }
+    pos_type pubseekpos(
+        pos_type           sp,
+        ios_base::openmode which = ios_base::in | ios_base::out
+    )
+    {
+        return seekpos(sp,
+                       which);
+    }
 
-    int pubsync() { return sync(); }
+    int pubsync()
+    {
+        return sync();
+    }
 
     // ---- get area ----------------------------------------------------
     //   characters immediately available without calling a virtual.
     streamsize in_avail()
     {
-        if (gptr() < egptr()) { return egptr() - gptr(); }
+        if (gptr() < egptr())
+        {
+            return egptr() - gptr();
+        }
+
         return showmanyc();
     }
 
@@ -145,6 +171,7 @@ public:
         {
             const int_type c = traits_type::to_int_type(*gptr());
             gbump(1);
+
             return c;
         }
 
@@ -162,17 +189,27 @@ public:
         return underflow();
     }
 
-    streamsize sgetn(char_type* s, streamsize n) { return xsgetn(s, n); }
+    streamsize sgetn(
+        char_type* s,
+        streamsize n
+    )
+    {
+        return xsgetn(s,
+                      n);
+    }
 
     // ---- putback -----------------------------------------------------
     //   fails rather than silently discarding when the character does not
     // match what was actually there - the putback area is only guaranteed to
     // hold what was read from it.
-    int_type sputbackc(char_type c)
+    int_type sputbackc(
+        char_type c
+    )
     {
         if (gptr() > eback() && traits_type::eq(c, gptr()[-1]))
         {
             gbump(-1);
+
             return traits_type::to_int_type(*gptr());
         }
 
@@ -184,6 +221,7 @@ public:
         if (gptr() > eback())
         {
             gbump(-1);
+
             return traits_type::to_int_type(*gptr());
         }
 
@@ -191,53 +229,112 @@ public:
     }
 
     // ---- put area ----------------------------------------------------
-    int_type sputc(char_type c)
+    int_type sputc(
+        char_type c
+    )
     {
         if (pptr() < epptr())
         {
             *pptr() = c;
             pbump(1);
+
             return traits_type::to_int_type(c);
         }
 
         return overflow(traits_type::to_int_type(c));
     }
 
-    streamsize sputn(const char_type* s, streamsize n) { return xsputn(s, n); }
+    streamsize sputn(
+        const char_type* s,
+        streamsize       n
+    )
+    {
+        return xsputn(s,
+                      n);
+    }
 
 protected:
     basic_streambuf()
-        : m_gbeg(0), m_gnext(0), m_gend(0),
-          m_pbeg(0), m_pnext(0), m_pend(0)
+        : m_gbeg(0),
+          m_gnext(0),
+          m_gend(0),
+          m_pbeg(0),
+          m_pnext(0),
+          m_pend(0)
     {}
 
     // ---- get area access ---------------------------------------------
-    char_type* eback() const { return m_gbeg; }
-    char_type* gptr()  const { return m_gnext; }
-    char_type* egptr() const { return m_gend; }
+    char_type* eback() const
+    {
+        return m_gbeg;
+    }
 
-    void gbump(int n) { m_gnext += n; return; }
+    char_type* gptr() const
+    {
+        return m_gnext;
+    }
 
-    void setg(char_type* gbeg, char_type* gnext, char_type* gend)
+    char_type* egptr() const
+    {
+        return m_gend;
+    }
+
+    void gbump(
+        int n
+    )
+    {
+        m_gnext += n;
+
+        return;
+    }
+
+    void setg(
+        char_type* gbeg,
+        char_type* gnext,
+        char_type* gend
+    )
     {
         m_gbeg  = gbeg;
         m_gnext = gnext;
         m_gend  = gend;
+
         return;
     }
 
     // ---- put area access ---------------------------------------------
-    char_type* pbase() const { return m_pbeg; }
-    char_type* pptr()  const { return m_pnext; }
-    char_type* epptr() const { return m_pend; }
+    char_type* pbase() const
+    {
+        return m_pbeg;
+    }
 
-    void pbump(int n) { m_pnext += n; return; }
+    char_type* pptr() const
+    {
+        return m_pnext;
+    }
 
-    void setp(char_type* pbeg, char_type* pend)
+    char_type* epptr() const
+    {
+        return m_pend;
+    }
+
+    void pbump(
+        int n
+    )
+    {
+        m_pnext += n;
+
+        return;
+    }
+
+    void setp(
+        char_type* pbeg,
+        char_type* pend
+    )
     {
         m_pbeg  = pbeg;
         m_pnext = pbeg;
         m_pend  = pend;
+
         return;
     }
 
@@ -245,46 +342,84 @@ protected:
     //   A default-constructed basic_streambuf is a valid, permanently empty
     // buffer. See the header note.
 
-    virtual basic_streambuf* setbuf(char_type*, streamsize) { return this; }
+    virtual
+    basic_streambuf* setbuf(
+        char_type*,
+        streamsize
+    )
+    {
+        return this;
+    }
 
-    virtual pos_type seekoff(off_type, ios_base::seekdir,
-                             ios_base::openmode
-                                 = ios_base::in | ios_base::out)
-    { return pos_type(off_type(-1)); }
+    virtual
+    pos_type seekoff(
+        off_type,
+        ios_base::seekdir,
+        ios_base::openmode = ios_base::in | ios_base::out
+    )
+    {
+        return pos_type(off_type(-1));
+    }
 
-    virtual pos_type seekpos(pos_type,
-                             ios_base::openmode
-                                 = ios_base::in | ios_base::out)
-    { return pos_type(off_type(-1)); }
+    virtual
+    pos_type seekpos(
+        pos_type,
+        ios_base::openmode = ios_base::in | ios_base::out
+    )
+    {
+        return pos_type(off_type(-1));
+    }
 
-    virtual int sync() { return 0; }
+    virtual
+    int sync()
+    {
+        return 0;
+    }
 
     //   "How many can I promise without blocking." 0 means "unknown, maybe
     // none"; -1 means "definitely none ever again".
-    virtual streamsize showmanyc() { return 0; }
+    virtual
+    streamsize showmanyc()
+    {
+        return 0;
+    }
 
     //   default loops over sbumpc. A derived class with a contiguous buffer
     // should override this to memcpy - that is the single biggest win
     // available to an implementor.
-    virtual streamsize xsgetn(char_type* s, streamsize n)
+    virtual
+    streamsize xsgetn(
+        char_type* s,
+        streamsize n
+    )
     {
         streamsize count = 0;
         while (count < n)
         {
             const int_type c = sbumpc();
-            if (traits_type::eq_int_type(c, traits_type::eof())) { break; }
+            if (traits_type::eq_int_type(c, traits_type::eof()))
+            {
+                break;
+            }
+
             s[count] = traits_type::to_char_type(c);
             ++count;
         }
+
         return count;
     }
 
     //   peek: make a character available WITHOUT consuming it.
-    virtual int_type underflow() { return traits_type::eof(); }
+    virtual
+    int_type underflow()
+    {
+        return traits_type::eof();
+    }
 
     //   read: make one available AND consume it. Defined in terms of
     // underflow so a derived class need only override that one.
-    virtual int_type uflow()
+    virtual
+    int_type uflow()
     {
         const int_type c = underflow();
         if (traits_type::eq_int_type(c, traits_type::eof()))
@@ -293,13 +428,23 @@ protected:
         }
 
         gbump(1);
+
         return c;
     }
 
-    virtual int_type pbackfail(int_type = Traits::eof())
-    { return traits_type::eof(); }
+    virtual
+    int_type pbackfail(
+        int_type = Traits::eof()
+    )
+    {
+        return traits_type::eof();
+    }
 
-    virtual streamsize xsputn(const char_type* s, streamsize n)
+    virtual
+    streamsize xsputn(
+        const char_type* s,
+        streamsize       n
+    )
     {
         streamsize count = 0;
         while (count < n)
@@ -312,17 +457,28 @@ protected:
 
             ++count;
         }
+
         return count;
     }
 
-    virtual int_type overflow(int_type = Traits::eof())
-    { return traits_type::eof(); }
+    virtual
+    int_type overflow(
+        int_type = Traits::eof()
+    )
+    {
+        return traits_type::eof();
+    }
 
 private:
     //   non-copyable, per std: a buffer's pointers describe storage it does
     // not own, so copying one produces two objects aliasing the same area.
-    basic_streambuf(const basic_streambuf&);
-    basic_streambuf& operator=(const basic_streambuf&);
+    basic_streambuf(
+        const basic_streambuf&
+    );
+
+    basic_streambuf& operator=(
+        const basic_streambuf&
+    );
 
     char_type* m_gbeg;
     char_type* m_gnext;

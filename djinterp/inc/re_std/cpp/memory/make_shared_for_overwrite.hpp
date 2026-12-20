@@ -73,7 +73,9 @@ make_shared_for_overwrite()
 {
     typedef internal::sp_cb_inplace<T> cb_t;
     cb_t* _cb = new cb_t(internal::sp_for_overwrite_t());
-    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
+
+    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(),
+                                               _cb);
 }
 
 // make_shared_for_overwrite<T[]>(_n)  -  array form
@@ -83,7 +85,9 @@ typename enable_if
     is_unbounded_array<T>::value,
     shared_ptr<T>
 >::type
-make_shared_for_overwrite(std::size_t _n)
+make_shared_for_overwrite(
+    std::size_t _n
+)
 {
     typedef typename remove_extent<T>::type _U;
     typedef internal::sp_cb_inplace_array<_U> cb_t;
@@ -130,7 +134,8 @@ make_shared_for_overwrite(std::size_t _n)
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // make_shared_for_overwrite<T[_N]>()  -  bounded array
@@ -165,8 +170,16 @@ make_shared_for_overwrite()
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
             ::operator delete(_mem);
             throw;
         }
@@ -179,7 +192,8 @@ make_shared_for_overwrite()
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 }  // re_std

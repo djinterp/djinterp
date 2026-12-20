@@ -68,7 +68,8 @@ namespace re_std
         /**
          * @brief Destroys the bad_exception.
          */
-        virtual ~bad_exception() RE_STD_NOEXCEPT
+        virtual
+        ~bad_exception() RE_STD_NOEXCEPT
         {}
 
         /**
@@ -76,7 +77,8 @@ namespace re_std
          *
          * @return "bad_exception", a static string.
          */
-        virtual const char* what() const RE_STD_NOEXCEPT
+        virtual
+        const char* what() const RE_STD_NOEXCEPT
         {
             return "bad_exception";
         }

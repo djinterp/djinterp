@@ -95,11 +95,11 @@ namespace re_std
 
         template<typename T>
         typename add_rvalue_reference<T>::type
-            is_nothrow_assign_declval() RE_STD_NOEXCEPT;
+        is_nothrow_assign_declval() RE_STD_NOEXCEPT;
 
         template<typename To,
                  typename From,
-                 bool     IsAssignable>
+                 bool IsAssignable>
         struct is_nothrow_assign_probe
         {
             RE_STD_STATIC_CONSTEXPR bool value = false;

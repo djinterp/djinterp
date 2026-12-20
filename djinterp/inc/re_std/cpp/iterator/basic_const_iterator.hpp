@@ -148,14 +148,14 @@ public:
 
     RE_STD_CONSTEXPR explicit
     basic_const_iterator(
-        I  _it
+        I _it
     )
         : m_it(_it)
     {}
 
     // -------- base accessor --------
-    RE_STD_CONSTEXPR I const&
-    base() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    I const& base() const RE_STD_NOEXCEPT
     {
         return m_it;
     }
@@ -164,81 +164,91 @@ public:
     //   function: routes the underlying deref through the const
     // projection. For lvalue references, this is a const_cast-like
     // upgrade to const; for prvalues, this is a no-op cast.
-    RE_STD_CONSTEXPR reference
-    operator*() const
+    RE_STD_CONSTEXPR
+    reference operator*() const
     {
         return static_cast<reference>(*m_it);
     }
 
     // -------- forward / bidirectional ops --------
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
-    operator++()
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator& operator++()
     {
         ++m_it;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator
-    operator++(int)
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator operator++(
+        int
+    )
     {
         basic_const_iterator tmp = *this;
         ++m_it;
+
         return tmp;
     }
 
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
-    operator--()
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator& operator--()
     {
         --m_it;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator
-    operator--(int)
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator operator--(
+        int
+    )
     {
         basic_const_iterator tmp = *this;
         --m_it;
+
         return tmp;
     }
 
     // -------- random-access ops --------
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
-    operator+=(
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator& operator+=(
         difference_type _n
     )
     {
         m_it += _n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE basic_const_iterator&
-    operator-=(
+    RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+    basic_const_iterator& operator-=(
         difference_type _n
     )
     {
         m_it -= _n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR basic_const_iterator
-    operator+(
+    RE_STD_CONSTEXPR
+    basic_const_iterator operator+(
         difference_type _n
     ) const
     {
         return basic_const_iterator(m_it + _n);
     }
 
-    friend RE_STD_CONSTEXPR basic_const_iterator
-    operator+(
-        difference_type           _n,
-        basic_const_iterator      _it
+    friend RE_STD_CONSTEXPR
+    basic_const_iterator operator+(
+        difference_type      _n,
+        basic_const_iterator _it
     )
     {
         return _it + _n;
     }
 
-    RE_STD_CONSTEXPR basic_const_iterator
-    operator-(
+    RE_STD_CONSTEXPR
+    basic_const_iterator operator-(
         difference_type _n
     ) const
     {
@@ -246,8 +256,7 @@ public:
     }
 
     RE_STD_CONSTEXPR
-    auto
-    operator-(
+    auto operator-(
         basic_const_iterator const& _rhs
     ) const
         -> decltype(m_it - _rhs.m_it)
@@ -255,8 +264,8 @@ public:
         return m_it - _rhs.m_it;
     }
 
-    RE_STD_CONSTEXPR reference
-    operator[](
+    RE_STD_CONSTEXPR
+    reference operator[](
         difference_type _n
     ) const
     {
@@ -264,51 +273,91 @@ public:
     }
 
     // -------- comparisons --------
-    RE_STD_CONSTEXPR bool
-    operator==(basic_const_iterator const& _r) const { return m_it == _r.m_it; }
+    RE_STD_CONSTEXPR
+    bool operator==(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it == _r.m_it;
+    }
 
-    RE_STD_CONSTEXPR bool
-    operator!=(basic_const_iterator const& _r) const { return m_it != _r.m_it; }
+    RE_STD_CONSTEXPR
+    bool operator!=(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it != _r.m_it;
+    }
 
-    RE_STD_CONSTEXPR bool
-    operator<(basic_const_iterator const& _r)  const { return m_it < _r.m_it;  }
+    RE_STD_CONSTEXPR
+    bool operator<(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it < _r.m_it;
+    }
 
-    RE_STD_CONSTEXPR bool
-    operator<=(basic_const_iterator const& _r) const { return m_it <= _r.m_it; }
+    RE_STD_CONSTEXPR
+    bool operator<=(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it <= _r.m_it;
+    }
 
-    RE_STD_CONSTEXPR bool
-    operator>(basic_const_iterator const& _r)  const { return m_it > _r.m_it;  }
+    RE_STD_CONSTEXPR
+    bool operator>(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it > _r.m_it;
+    }
 
-    RE_STD_CONSTEXPR bool
-    operator>=(basic_const_iterator const& _r) const { return m_it >= _r.m_it; }
+    RE_STD_CONSTEXPR
+    bool operator>=(
+        basic_const_iterator const& _r
+    ) const
+    {
+        return m_it >= _r.m_it;
+    }
 
     // -------- cross-comparison with the underlying iterator --------
     //   function: lets basic_const_iterator compare against the
     // wrapped iterator type for sentinel comparisons in as_const_view.
     template<typename S>
-    RE_STD_CONSTEXPR bool
-    operator==(S const& _rhs) const
+    RE_STD_CONSTEXPR
+    bool operator==(
+        S const& _rhs
+    ) const
     {
         return m_it == _rhs;
     }
 
     template<typename S>
-    RE_STD_CONSTEXPR bool
-    operator!=(S const& _rhs) const
+    RE_STD_CONSTEXPR
+    bool operator!=(
+        S const& _rhs
+    ) const
     {
         return m_it != _rhs;
     }
 
     template<typename S>
-    friend RE_STD_CONSTEXPR bool
-    operator==(S const& _lhs, basic_const_iterator const& _rhs)
+    friend RE_STD_CONSTEXPR
+    bool operator==(
+        S const&                    _lhs,
+        basic_const_iterator const& _rhs
+    )
     {
         return _lhs == _rhs.m_it;
     }
 
     template<typename S>
-    friend RE_STD_CONSTEXPR bool
-    operator!=(S const& _lhs, basic_const_iterator const& _rhs)
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
+        S const&                    _lhs,
+        basic_const_iterator const& _rhs
+    )
     {
         return _lhs != _rhs.m_it;
     }

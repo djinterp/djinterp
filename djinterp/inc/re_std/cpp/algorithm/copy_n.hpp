@@ -65,7 +65,8 @@ namespace re_std
 template<typename InputIt,
          typename Size,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 copy_n(
     InputIt  _first,
     Size     _n,

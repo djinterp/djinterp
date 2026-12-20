@@ -79,9 +79,10 @@ namespace internal
              typename Class,
              typename A1,
              typename... Args>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1,
         Args&&...  _args
     ) -> typename enable_if<
@@ -102,9 +103,10 @@ namespace internal
              typename Class,
              typename A1,
              typename... Args>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1,
         Args&&...  _args
     ) -> typename enable_if<
@@ -125,9 +127,10 @@ namespace internal
              typename Class,
              typename A1,
              typename... Args>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1,
         Args&&...  _args
     ) -> typename enable_if<
@@ -148,9 +151,10 @@ namespace internal
     template<typename F,
              typename Class,
              typename A1>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1
     ) -> typename enable_if<
             ( !is_function<F>::value &&
@@ -167,9 +171,10 @@ namespace internal
     template<typename F,
              typename Class,
              typename A1>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1
     ) -> typename enable_if<
             ( !is_function<F>::value &&
@@ -186,9 +191,10 @@ namespace internal
     template<typename F,
              typename Class,
              typename A1>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F Class::*_f,
+        F Class::* _f,
         A1&&       _a1
     ) -> typename enable_if<
             ( !is_function<F>::value                               &&
@@ -210,10 +216,11 @@ namespace internal
     // -------------------------------------------------------------------
     template<typename F,
              typename... Args>
-    RE_STD_CONSTEXPR auto
+    RE_STD_CONSTEXPR
+    auto
     INVOKE(
-        F&&        _f,
-        Args&&...  _args
+        F&&       _f,
+        Args&&... _args
     ) -> decltype(re_std::forward<F>(_f)
                       (re_std::forward<Args>(_args)...))
     {
@@ -228,10 +235,11 @@ namespace internal
 // overload chosen by the rules above.
 template<typename F,
          typename... Args>
-RE_STD_CONSTEXPR auto
+RE_STD_CONSTEXPR
+auto
 invoke(
-    F&&        _f,
-    Args&&...  _args
+    F&&       _f,
+    Args&&... _args
 ) -> decltype(internal::INVOKE(re_std::forward<F>(_f),
                                re_std::forward<Args>(_args)...))
 {

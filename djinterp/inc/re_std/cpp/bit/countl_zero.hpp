@@ -72,7 +72,8 @@ namespace re_std
 // countl_zero
 //   function: leading zero bits. N for a zero operand.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 countl_zero(
     T _v
 ) RE_STD_NOEXCEPT

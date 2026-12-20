@@ -94,28 +94,34 @@ public:
     // =================================================================
 
     // copy / move — defaulted; transitively defaulted on E.
-    unexpected(unexpected const&) = default;
-    unexpected(unexpected&&)      = default;
+    unexpected(
+        unexpected const&
+    ) = default;
+
+    unexpected(
+        unexpected&&
+    ) = default;
 
     // (1) forwarding-from-Err ctor
     //   Selected when Err is something other than unexpected itself
     // and in_place_t, and E is constructible from Err.
     template<typename Err = E,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value &&
-                 !re_std::is_same<typename re_std::decay<Err>::type, in_place_t>::value &&
-                 re_std::is_constructible<E, Err>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit unexpected(Err&& _err)
+             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value && !re_std::is_same<typename re_std::decay<Err>::type, in_place_t>::value && re_std::is_constructible<E, Err>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    unexpected(
+        Err&& _err
+    )
         : m_error(static_cast<Err&&>(_err))
     {}
 
     // (2) in_place ctor — emplaces E from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit unexpected(in_place_t, Args&&... _args)
+             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    unexpected(
+        in_place_t,
+        Args&&... _args
+    )
         : m_error(static_cast<Args&&>(_args)...)
     {}
 
@@ -123,13 +129,12 @@ public:
     // an initializer_list plus optional extra args (e.g. std::vector).
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit unexpected(
+             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+    RE_STD_CONSTEXPR_CPP20 explicit
+    unexpected(
         in_place_t,
         std::initializer_list<U> _il,
-        Args&&... _args
+        Args&&...                _args
     )
         : m_error(_il, static_cast<Args&&>(_args)...)
     {}
@@ -138,33 +143,42 @@ public:
     // ASSIGNMENT
     // =================================================================
 
-    unexpected& operator=(unexpected const&) = default;
-    unexpected& operator=(unexpected&&)      = default;
+    unexpected& operator=(
+        unexpected const&
+    ) = default;
+
+    unexpected& operator=(
+        unexpected&&
+    ) = default;
 
     // =================================================================
     // ACCESSORS
     // =================================================================
 
     // error (lvalue mutable)
-    RE_STD_CONSTEXPR_CPP20 E& error() & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E& error() & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
     // error (lvalue const)
-    RE_STD_CONSTEXPR E const& error() const & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const& error() const & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
     // error (rvalue mutable)
-    RE_STD_CONSTEXPR_CPP20 E&& error() && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP20
+    E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_error);
     }
 
     // error (rvalue const)
-    RE_STD_CONSTEXPR E const&& error() const && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    E const&& error() const && RE_STD_NOEXCEPT
     {
         return static_cast<E const&&>(m_error);
     }
@@ -176,13 +190,14 @@ public:
     // swap
     //   function: exchanges this->m_error with _other.m_error via
     // ADL swap (or std::swap fallback).
-    RE_STD_CONSTEXPR_CPP20 void
-    swap(
+    RE_STD_CONSTEXPR_CPP20
+    void swap(
         unexpected& _other
     ) RE_STD_NOEXCEPT
     {
         using std::swap;
-        swap(m_error, _other.m_error);
+        swap(m_error,
+             _other.m_error);
 
         return;
     }
@@ -200,7 +215,9 @@ private:
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 template<typename E>
-unexpected(E) -> unexpected<E>;
+unexpected(
+    E
+) -> unexpected<E>;
 
 #endif
 
@@ -238,7 +255,8 @@ public:
     //   function: an unexpected holding an E made from _err; explicit, as
     // std's is.
     template<typename Err>
-    explicit unexpected(
+    explicit
+    unexpected(
         const Err& _err
     )
         : m_error(_err)
@@ -254,14 +272,12 @@ public:
 
     // error
     //   function: the error held.
-    E&
-    error() RE_STD_NOEXCEPT
+    E& error() RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    const E&
-    error() const RE_STD_NOEXCEPT
+    const E& error() const RE_STD_NOEXCEPT
     {
         return m_error;
     }
@@ -269,13 +285,13 @@ public:
     // swap
     //   function: exchanges this->m_error with _other.m_error via
     // ADL swap (or std::swap fallback).
-    void
-    swap(
+    void swap(
         unexpected& _other
     )
     {
         using std::swap;
-        swap(m_error, _other.m_error);
+        swap(m_error,
+             _other.m_error);
 
         return;
     }

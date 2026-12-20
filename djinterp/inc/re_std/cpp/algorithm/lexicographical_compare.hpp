@@ -70,7 +70,8 @@ namespace re_std
 //   function: true iff range 1 precedes range 2 in dictionary order.
 template<typename InputIt1,
          typename InputIt2>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 lexicographical_compare(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -108,7 +109,8 @@ lexicographical_compare(
 template<typename InputIt1,
          typename InputIt2,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 lexicographical_compare(
     InputIt1 _first1,
     InputIt1 _last1,

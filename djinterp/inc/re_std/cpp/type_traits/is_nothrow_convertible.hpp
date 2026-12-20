@@ -79,7 +79,10 @@ namespace re_std
         //             call expression's noexceptness equals the noexceptness
         //             of the implicit conversion of the argument to To.
         template<typename To>
-        void implicit_takes(To) RE_STD_NOEXCEPT;
+        void
+        implicit_takes(
+            To
+        ) RE_STD_NOEXCEPT;
 
         // is_nothrow_convertible_helper
         //   trait: primary; gated by the boolean parameter Convertible.
@@ -87,7 +90,7 @@ namespace re_std
         //          instantiating the noexcept probe.
         template<typename From,
                  typename To,
-                 bool     Convertible>
+                 bool Convertible>
         struct is_nothrow_convertible_helper
             : false_type
         {};

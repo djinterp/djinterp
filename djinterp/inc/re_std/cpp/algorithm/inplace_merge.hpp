@@ -120,7 +120,8 @@ _inplace_merge_recurse_(
     {
         if (_comp(*_middle, *_first))
         {
-            iter_swap(_first, _middle);
+            iter_swap(_first,
+                      _middle);
         }
 
         return;
@@ -136,33 +137,48 @@ _inplace_merge_recurse_(
         // split the larger (left) half at its midpoint
         _len11 = _len1 / 2;
         _cut1  = _first;
-        re_std::advance(_cut1, _len11);
+        re_std::advance(_cut1,
+                        _len11);
         // *_cut1 is a left-side element; lower_bound on right preserves
         // left-before-right for equivalents
-        _cut2  = re_std::lower_bound(_middle, _last, *_cut1, _comp);
-        _len22 = re_std::distance(_middle, _cut2);
+        _cut2 = re_std::lower_bound(_middle,
+                                    _last,
+                                    *_cut1,
+                                    _comp);
+        _len22 = re_std::distance(_middle,
+                                  _cut2);
     }
     else
     {
         _len22 = _len2 / 2;
         _cut2  = _middle;
-        re_std::advance(_cut2, _len22);
+        re_std::advance(_cut2,
+                        _len22);
         // *_cut2 is a right-side element; upper_bound on left preserves
         // left-before-right for equivalents
-        _cut1  = re_std::upper_bound(_first, _middle, *_cut2, _comp);
-        _len11 = re_std::distance(_first, _cut1);
+        _cut1 = re_std::upper_bound(_first,
+                                    _middle,
+                                    *_cut2,
+                                    _comp);
+        _len11 = re_std::distance(_first,
+                                  _cut1);
     }
 
     // rotate the inner segment to bring matching halves together
-    re_std::rotate(_cut1, _middle, _cut2);
+    re_std::rotate(_cut1,
+                   _middle,
+                   _cut2);
 
     BidirIt _new_middle = _first;
-    re_std::advance(_new_middle, _len11 + _len22);
+    re_std::advance(_new_middle,
+                    _len11 + _len22);
 
     _inplace_merge_recurse_(_first, _cut1, _new_middle,
                             _len11, _len22, _comp);
     _inplace_merge_recurse_(_new_middle, _cut2, _last,
                             _len1 - _len11, _len2 - _len22, _comp);
+
+    return;
 }
 
 
@@ -185,11 +201,15 @@ inplace_merge(
     typedef typename iterator_traits<BidirIt>::value_type _Value;
     typedef typename iterator_traits<BidirIt>::difference_type _Diff;
 
-    _Diff _len1 = re_std::distance(_first,  _middle);
-    _Diff _len2 = re_std::distance(_middle, _last);
+    _Diff _len1 = re_std::distance(_first,
+                                   _middle);
+    _Diff _len2 = re_std::distance(_middle,
+                                   _last);
 
     _inplace_merge_recurse_(_first, _middle, _last, _len1, _len2,
                             re_std::less<_Value>());
+
+    return;
 }
 
 
@@ -209,10 +229,19 @@ inplace_merge(
 {
     typedef typename iterator_traits<BidirIt>::difference_type _Diff;
 
-    _Diff _len1 = re_std::distance(_first,  _middle);
-    _Diff _len2 = re_std::distance(_middle, _last);
+    _Diff _len1 = re_std::distance(_first,
+                                   _middle);
+    _Diff _len2 = re_std::distance(_middle,
+                                   _last);
 
-    _inplace_merge_recurse_(_first, _middle, _last, _len1, _len2, _comp);
+    _inplace_merge_recurse_(_first,
+                            _middle,
+                            _last,
+                            _len1,
+                            _len2,
+                            _comp);
+
+    return;
 }
 
 }  // re_std

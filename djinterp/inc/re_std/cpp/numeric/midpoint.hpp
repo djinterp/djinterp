@@ -67,15 +67,20 @@ namespace re_std
 // Because we work in the unsigned-of-common-type and only re-cast at
 // the end, no intermediate overflow is possible.
 template<typename T>
-constexpr typename std::enable_if
+constexpr
+typename std::enable_if
 <
-    std::is_integral<T>::value
-    && !std::is_same<typename std::remove_cv<T>::type, bool>::value,
-    T
+std::is_integral<T>::value
+&& !std::is_same<typename std::remove_cv<T>::type, bool>::value,
+T
 >::type
-midpoint(T _a, T _b) RE_STD_NOEXCEPT
+midpoint(
+    T _a,
+    T _b
+) RE_STD_NOEXCEPT
 {
     typedef typename std::make_unsigned<T>::type _U;
+
     return _a > _b
         ? static_cast<T>(_a - static_cast<T>(static_cast<_U>(_a - _b) / 2))
         : static_cast<T>(_a + static_cast<T>(static_cast<_U>(_b - _a) / 2));
@@ -83,7 +88,12 @@ midpoint(T _a, T _b) RE_STD_NOEXCEPT
 
 // pointer overload — pointers into the same array.
 template<typename T>
-constexpr T* midpoint(T* _a, T* _b) RE_STD_NOEXCEPT
+constexpr
+T*
+midpoint(
+    T* _a,
+    T* _b
+) RE_STD_NOEXCEPT
 {
     return _a + (_b - _a) / 2;
 }

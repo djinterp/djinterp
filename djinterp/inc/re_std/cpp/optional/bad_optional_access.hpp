@@ -128,13 +128,17 @@ namespace internal
     // Returning a reference to the disengaged storage would hand the
     // caller an uninitialised object, which is strictly worse than a
     // clean abort.
-    RE_STD_INLINE void throw_bad_optional_access()
+    RE_STD_INLINE
+    void
+    throw_bad_optional_access()
     {
     #if RE_STD_HAS_EXCEPTIONS
         throw bad_optional_access();
     #else
         ::std::abort();
     #endif
+
+        return;
     }
 
 }  // internal

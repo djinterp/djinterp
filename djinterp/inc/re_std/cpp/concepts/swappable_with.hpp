@@ -58,7 +58,8 @@ namespace re_std
 
 // swappable_with
 //   concept: TypeA and TypeB can be swapped with themselves and each other.
-template<typename TypeA, typename TypeB>
+template<typename TypeA,
+         typename TypeB>
 concept swappable_with
     =  common_reference_with<TypeA, TypeB>
     && requires(TypeA&& a, TypeB&& b)

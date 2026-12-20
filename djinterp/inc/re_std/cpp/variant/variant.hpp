@@ -108,17 +108,22 @@ namespace internal
     // variant_storage<Types...> — recursive union of alternatives.
     // ------------------------------------------------------------------
 
-    template<typename... Ts> union variant_storage;
+    template<typename... Ts>
+    union variant_storage;
 
     template<>
     union variant_storage<>
     {
         // empty terminator. ctor/dtor body empty.
-        variant_storage() {}
-        ~variant_storage() {}
+        variant_storage()
+        {}
+
+        ~variant_storage()
+        {}
     };
 
-    template<typename Head, typename... Tail>
+    template<typename Head,
+             typename... Tail>
     union variant_storage<Head, Tail...>
     {
         Head                       m_head;
@@ -126,10 +131,13 @@ namespace internal
 
         // ctor body empty — the surrounding variant placement-news
         // the right member explicitly.
-        variant_storage() {}
+        variant_storage()
+        {}
+
         // dtor body empty — variant destroys the active member
         // explicitly before this union's dtor runs.
-        ~variant_storage() {}
+        ~variant_storage()
+        {}
     };
 
     // ------------------------------------------------------------------
@@ -139,16 +147,22 @@ namespace internal
     template<std::size_t I>
     struct storage_at
     {
-        template<typename Head, typename... Tail>
-        static auto get(variant_storage<Head, Tail...>& _s)
-            -> decltype(storage_at<I - 1>::get(_s.m_tail))
+        template<typename Head,
+                 typename... Tail>
+        static
+        auto get(
+            variant_storage<Head, Tail...>& _s
+        ) -> decltype(storage_at<I - 1>::get(_s.m_tail))
         {
             return storage_at<I - 1>::get(_s.m_tail);
         }
 
-        template<typename Head, typename... Tail>
-        static auto get(variant_storage<Head, Tail...> const& _s)
-            -> decltype(storage_at<I - 1>::get(_s.m_tail))
+        template<typename Head,
+                 typename... Tail>
+        static
+        auto get(
+            variant_storage<Head, Tail...> const& _s
+        ) -> decltype(storage_at<I - 1>::get(_s.m_tail))
         {
             return storage_at<I - 1>::get(_s.m_tail);
         }
@@ -157,14 +171,22 @@ namespace internal
     template<>
     struct storage_at<0>
     {
-        template<typename Head, typename... Tail>
-        static Head& get(variant_storage<Head, Tail...>& _s)
+        template<typename Head,
+                 typename... Tail>
+        static
+        Head& get(
+            variant_storage<Head, Tail...>& _s
+        )
         {
             return _s.m_head;
         }
 
-        template<typename Head, typename... Tail>
-        static Head const& get(variant_storage<Head, Tail...> const& _s)
+        template<typename Head,
+                 typename... Tail>
+        static
+        Head const& get(
+            variant_storage<Head, Tail...> const& _s
+        )
         {
             return _s.m_head;
         }
@@ -176,13 +198,16 @@ namespace internal
     // is self-contained for this commonly-used helper.)
     // ------------------------------------------------------------------
 
-    template<std::size_t I, typename Head, typename... Tail>
+    template<std::size_t I,
+             typename Head,
+             typename... Tail>
     struct va_type_at
     {
         typedef typename va_type_at<I - 1, Tail...>::type type;
     };
 
-    template<typename Head, typename... Tail>
+    template<typename Head,
+             typename... Tail>
     struct va_type_at<0, Head, Tail...>
     {
         typedef Head type;
@@ -193,7 +218,8 @@ namespace internal
     // Returns sizeof...(Types) if not found (out-of-range).
     // ------------------------------------------------------------------
 
-    template<typename T, typename... Types>
+    template<typename T,
+             typename... Types>
     struct index_of;
 
     template<typename T>
@@ -202,7 +228,9 @@ namespace internal
         static const std::size_t value = 0;
     };
 
-    template<typename T, typename Head, typename... Tail>
+    template<typename T,
+             typename Head,
+             typename... Tail>
     struct index_of<T, Head, Tail...>
     {
         static const std::size_t value =
@@ -217,7 +245,8 @@ namespace internal
     // if none match. Used as the fallback layer of best_match below.
     // ------------------------------------------------------------------
 
-    template<typename U, typename... Types>
+    template<typename U,
+             typename... Types>
     struct first_constructible;
 
     template<typename U>
@@ -226,7 +255,9 @@ namespace internal
         static const std::size_t value = 0;
     };
 
-    template<typename U, typename Head, typename... Tail>
+    template<typename U,
+             typename Head,
+             typename... Tail>
     struct first_constructible<U, Head, Tail...>
     {
         static const std::size_t value =
@@ -241,7 +272,8 @@ namespace internal
     // if no exact match exists (caller falls through to first_constructible).
     // ------------------------------------------------------------------
 
-    template<typename U, typename... Types>
+    template<typename U,
+             typename... Types>
     struct exact_match;
 
     template<typename U>
@@ -250,7 +282,9 @@ namespace internal
         static const std::size_t value = 0;
     };
 
-    template<typename U, typename Head, typename... Tail>
+    template<typename U,
+             typename Head,
+             typename... Tail>
     struct exact_match<U, Head, Tail...>
     {
         static const std::size_t value =
@@ -280,7 +314,8 @@ namespace internal
     //   documented in the variant header subtitle.
     // ------------------------------------------------------------------
 
-    template<typename U, typename... Types>
+    template<typename U,
+             typename... Types>
     struct best_match
     {
         static const std::size_t exact = exact_match<U, Types...>::value;
@@ -309,19 +344,21 @@ public:
     // (1) default ctor — value-initialises the FIRST alternative.
     //   Requires the first alternative to be default-constructible.
     template<typename T0 = typename internal::va_type_at<0, Types...>::type,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<T0>::value
-             >::type>
+             typename = typename re_std::enable_if< re_std::is_constructible<T0>::value >::type>
     variant()
-        : m_storage(), m_index(0)
+        : m_storage(),
+          m_index(0)
     {
         typedef T0 _FirstT;
         new (static_cast<void*>(&internal::storage_at<0>::get(m_storage))) _FirstT();
     }
 
     // (2) copy ctor
-    variant(variant const& _other)
-        : m_storage(), m_index(_other.m_index)
+    variant(
+        variant const& _other
+    )
+        : m_storage(),
+          m_index(_other.m_index)
     {
         if (_other.m_index != variant_npos)
         {
@@ -331,8 +368,11 @@ public:
     }
 
     // (3) move ctor
-    variant(variant&& _other)
-        : m_storage(), m_index(_other.m_index)
+    variant(
+        variant&& _other
+    )
+        : m_storage(),
+          m_index(_other.m_index)
     {
         if (_other.m_index != variant_npos)
         {
@@ -346,12 +386,10 @@ public:
     //   preferred, falls back to first-constructible. Documented
     //   divergence from std's full "imaginary function" rule.
     template<typename U,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
-                 (internal::best_match<U, Types...>::value
-                    < sizeof...(Types))
-             >::type>
-    variant(U&& _u)
+             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, variant>::value && (internal::best_match<U, Types...>::value < sizeof...(Types)) >::type>
+    variant(
+        U&& _u
+    )
         : m_storage(),
           m_index(internal::best_match<U, Types...>::value)
     {
@@ -365,11 +403,12 @@ public:
     // (5) in_place_type ctor
     template<typename T,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 (internal::index_of<T, Types...>::value < sizeof...(Types)) &&
-                 re_std::is_constructible<T, Args...>::value
-             >::type>
-    explicit variant(in_place_type_t<T>, Args&&... _args)
+             typename = typename re_std::enable_if< (internal::index_of<T, Types...>::value < sizeof...(Types)) && re_std::is_constructible<T, Args...>::value >::type>
+    explicit
+    variant(
+        in_place_type_t<T>,
+        Args&&... _args
+    )
         : m_storage(),
           m_index(internal::index_of<T, Types...>::value)
     {
@@ -382,12 +421,14 @@ public:
     template<std::size_t I,
              typename... Args,
              typename T = typename internal::va_type_at<I, Types...>::type,
-             typename = typename re_std::enable_if<
-                 (I < sizeof...(Types)) &&
-                 re_std::is_constructible<T, Args...>::value
-             >::type>
-    explicit variant(in_place_index_t<I>, Args&&... _args)
-        : m_storage(), m_index(I)
+             typename = typename re_std::enable_if< (I < sizeof...(Types)) && re_std::is_constructible<T, Args...>::value >::type>
+    explicit
+    variant(
+        in_place_index_t<I>,
+        Args&&... _args
+    )
+        : m_storage(),
+          m_index(I)
     {
         typedef typename internal::va_type_at<I, Types...>::type _Type;
         new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
@@ -407,7 +448,9 @@ public:
     // ASSIGNMENT
     // =================================================================
 
-    variant& operator=(variant const& _other)
+    variant& operator=(
+        variant const& _other
+    )
     {
         if (this != &_other)
         {
@@ -442,12 +485,10 @@ public:
 
     // forwarding-from-U assignment
     template<typename U,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
-                 (internal::best_match<U, Types...>::value
-                    < sizeof...(Types))
-             >::type>
-    variant& operator=(U&& _u)
+             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, variant>::value && (internal::best_match<U, Types...>::value < sizeof...(Types)) >::type>
+    variant& operator=(
+        U&& _u
+    )
     {
         _destroy();
         static const std::size_t _idx =
@@ -456,6 +497,7 @@ public:
         new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
             T(static_cast<U&&>(_u));
         m_index = _idx;
+
         return *this;
     }
 
@@ -464,27 +506,34 @@ public:
     // =================================================================
 
     // emplace<T>(args...) — replaces with T constructed from args.
-    template<typename T, typename... Args>
-    T& emplace(Args&&... _args)
+    template<typename T,
+             typename... Args>
+    T& emplace(
+        Args&&... _args
+    )
     {
         _destroy();
         static const std::size_t _idx = internal::index_of<T, Types...>::value;
         new (static_cast<void*>(&internal::storage_at<_idx>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
         m_index = _idx;
+
         return internal::storage_at<_idx>::get(m_storage);
     }
 
     // emplace<I>(args...) — replaces with the I-th alternative.
-    template<std::size_t I, typename... Args>
-    typename internal::va_type_at<I, Types...>::type&
-    emplace(Args&&... _args)
+    template<std::size_t I,
+             typename... Args>
+    typename internal::va_type_at<I, Types...>::type& emplace(
+        Args&&... _args
+    )
     {
         _destroy();
         typedef typename internal::va_type_at<I, Types...>::type T;
         new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
         m_index = I;
+
         return internal::storage_at<I>::get(m_storage);
     }
 
@@ -492,7 +541,10 @@ public:
     // OBSERVERS
     // =================================================================
 
-    std::size_t index() const RE_STD_NOEXCEPT { return m_index; }
+    std::size_t index() const RE_STD_NOEXCEPT
+    {
+        return m_index;
+    }
 
     bool valueless_by_exception() const RE_STD_NOEXCEPT
     {
@@ -503,7 +555,9 @@ public:
     // SWAP
     // =================================================================
 
-    void swap(variant& _other)
+    void swap(
+        variant& _other
+    )
     {
         if (m_index == _other.m_index)
         {
@@ -520,6 +574,8 @@ public:
             *this  = static_cast<variant&&>(_other);
             _other = static_cast<variant&&>(_tmp);
         }
+
+        return;
     }
 
     // =================================================================
@@ -530,15 +586,13 @@ public:
     // sibling headers reach in through these.
 
     template<std::size_t I>
-    typename internal::va_type_at<I, Types...>::type&
-    _ref()
+    typename internal::va_type_at<I, Types...>::type& _ref()
     {
         return internal::storage_at<I>::get(m_storage);
     }
 
     template<std::size_t I>
-    typename internal::va_type_at<I, Types...>::type const&
-    _ref() const
+    typename internal::va_type_at<I, Types...>::type const& _ref() const
     {
         return internal::storage_at<I>::get(m_storage);
     }
@@ -560,9 +614,11 @@ private:
     // chain over the index range [0, sizeof...(Types)).
 
     // index sequence helper (avoids depending on full integer_sequence).
-    template<std::size_t...> struct _idx_seq {};
+    template<std::size_t...>
+    struct _idx_seq {};
 
-    template<std::size_t N, std::size_t... Acc>
+    template<std::size_t N,
+             std::size_t... Acc>
     struct _make_idx_seq : _make_idx_seq<N - 1, N - 1, Acc...> {};
 
     template<std::size_t... Acc>
@@ -572,52 +628,74 @@ private:
     };
 
     typedef typename _make_idx_seq<sizeof...(Types)>::type _index_seq_type;
-    static _index_seq_type _index_seq() { return _index_seq_type(); }
+    static
+    _index_seq_type _index_seq()
+    {
+        return _index_seq_type();
+    }
 
     // destroy the active alternative.
     void _destroy()
     {
         if (m_index != variant_npos)
         {
-            _destroy_dispatch(m_index, _index_seq());
+            _destroy_dispatch(m_index,
+                              _index_seq());
         }
 
         m_index = variant_npos;
+
+        return;
     }
 
     template<std::size_t... Is>
-    void _destroy_dispatch(std::size_t _i, _idx_seq<Is...>)
+    void _destroy_dispatch(
+        std::size_t _i,
+        _idx_seq<Is...>
+    )
     {
         // evaluate left-to-right; calls _destroy_one<I>() exactly once
         // for the matching I via an initializer-list expansion.
         // Cast to void array to discard the result and ensure ordering.
         using _expander = int[];
         (void)_expander{ 0, (_destroy_one<Is>(_i), 0)... };
+
+        return;
     }
 
     template<std::size_t I>
-    void _destroy_one(std::size_t _active)
+    void _destroy_one(
+        std::size_t _active
+    )
     {
         if (_active == I)
         {
             typedef typename internal::va_type_at<I, Types...>::type T;
             internal::storage_at<I>::get(m_storage).~T();
         }
+
+        return;
     }
 
     // copy-construct from another variant's storage at the active index.
     template<std::size_t... Is>
-    void _copy_construct_from(std::size_t _i,
-                              internal::variant_storage<Types...> const& _src,
-                              _idx_seq<Is...>)
+    void _copy_construct_from(
+        std::size_t                                _i,
+        internal::variant_storage<Types...> const& _src,
+        _idx_seq<Is...>
+    )
     {
         using _expander = int[];
         (void)_expander{ 0, (_copy_one<Is>(_i, _src), 0)... };
+
+        return;
     }
 
     template<std::size_t I>
-    void _copy_one(std::size_t _active,
-                   internal::variant_storage<Types...> const& _src)
+    void _copy_one(
+        std::size_t                                _active,
+        internal::variant_storage<Types...> const& _src
+    )
     {
         if (_active == I)
         {
@@ -625,21 +703,29 @@ private:
             new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
                 T(internal::storage_at<I>::get(_src));
         }
+
+        return;
     }
 
     // move-construct from another variant's storage at the active index.
     template<std::size_t... Is>
-    void _move_construct_from(std::size_t _i,
-                              internal::variant_storage<Types...>& _src,
-                              _idx_seq<Is...>)
+    void _move_construct_from(
+        std::size_t                          _i,
+        internal::variant_storage<Types...>& _src,
+        _idx_seq<Is...>
+    )
     {
         using _expander = int[];
         (void)_expander{ 0, (_move_one<Is>(_i, _src), 0)... };
+
+        return;
     }
 
     template<std::size_t I>
-    void _move_one(std::size_t _active,
-                   internal::variant_storage<Types...>& _src)
+    void _move_one(
+        std::size_t                          _active,
+        internal::variant_storage<Types...>& _src
+    )
     {
         if (_active == I)
         {
@@ -647,24 +733,32 @@ private:
             new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
                 T(static_cast<T&&>(internal::storage_at<I>::get(_src)));
         }
+
+        return;
     }
 
     // swap when both variants hold the SAME alternative — ADL swap on
     // the held alternative.
     template<std::size_t... Is>
-    void _swap_same_index(std::size_t _i,
-                          internal::variant_storage<Types...>& _a,
-                          internal::variant_storage<Types...>& _b,
-                          _idx_seq<Is...>)
+    void _swap_same_index(
+        std::size_t                          _i,
+        internal::variant_storage<Types...>& _a,
+        internal::variant_storage<Types...>& _b,
+        _idx_seq<Is...>
+    )
     {
         using _expander = int[];
         (void)_expander{ 0, (_swap_one<Is>(_i, _a, _b), 0)... };
+
+        return;
     }
 
     template<std::size_t I>
-    void _swap_one(std::size_t _active,
-                   internal::variant_storage<Types...>& _a,
-                   internal::variant_storage<Types...>& _b)
+    void _swap_one(
+        std::size_t                          _active,
+        internal::variant_storage<Types...>& _a,
+        internal::variant_storage<Types...>& _b
+    )
     {
         if (_active == I)
         {
@@ -672,6 +766,8 @@ private:
             swap(internal::storage_at<I>::get(_a),
                  internal::storage_at<I>::get(_b));
         }
+
+        return;
     }
 };
 

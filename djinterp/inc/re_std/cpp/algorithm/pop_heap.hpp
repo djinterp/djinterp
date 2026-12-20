@@ -74,7 +74,8 @@ namespace re_std
 template<typename RandomIt,
          typename Distance,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 _pop_heap_sift_down_(
     RandomIt _first,
     Distance _start,
@@ -102,9 +103,12 @@ _pop_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 
@@ -118,7 +122,8 @@ _pop_heap_sift_down_(
 // has fewer than two elements.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 pop_heap(
     RandomIt _first,
     RandomIt _last,
@@ -133,22 +138,30 @@ pop_heap(
         return;
     }
 
-    iter_swap(_first, _last - 1);
+    iter_swap(_first,
+              _last - 1);
     _pop_heap_sift_down_<RandomIt, _Diff, Compare>(
         _first, static_cast<_Diff>(0), _length - 1, _comp);
+
+    return;
 }
 
 // pop_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 pop_heap(
     RandomIt _first,
     RandomIt _last
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    pop_heap(_first, _last, re_std::less<_Value>());
+    pop_heap(_first,
+             _last,
+             re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

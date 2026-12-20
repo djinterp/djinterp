@@ -82,9 +82,10 @@ namespace internal
     // time hash dependency beyond the re_std::hash primary template.
     template<typename CharT,
              typename Traits>
-    inline std::size_t
+    inline
+    std::size_t
     sv_hash_bytes(
-        basic_string_view<CharT, Traits>  _v
+        basic_string_view<CharT, Traits> _v
     ) RE_STD_NOEXCEPT
     {
         std::size_t  _h = static_cast<std::size_t>(1469598103u);
@@ -93,6 +94,7 @@ namespace internal
             _h = _h * static_cast<std::size_t>(131u)
                  + static_cast<std::size_t>(static_cast<unsigned long>(_v[_i]));
         }
+
         return _h;
     }
 
@@ -107,9 +109,8 @@ namespace internal
 template<>
 struct hash<string_view>
 {
-    std::size_t
-    operator()(
-        string_view  _v
+    std::size_t operator()(
+        string_view _v
     ) const RE_STD_NOEXCEPT
     {
         return internal::sv_hash_bytes(_v);
@@ -120,9 +121,8 @@ struct hash<string_view>
 template<>
 struct hash<wstring_view>
 {
-    std::size_t
-    operator()(
-        wstring_view  _v
+    std::size_t operator()(
+        wstring_view _v
     ) const RE_STD_NOEXCEPT
     {
         return internal::sv_hash_bytes(_v);
@@ -134,9 +134,8 @@ struct hash<wstring_view>
 template<>
 struct hash<u16string_view>
 {
-    std::size_t
-    operator()(
-        u16string_view  _v
+    std::size_t operator()(
+        u16string_view _v
     ) const RE_STD_NOEXCEPT
     {
         return internal::sv_hash_bytes(_v);
@@ -147,9 +146,8 @@ struct hash<u16string_view>
 template<>
 struct hash<u32string_view>
 {
-    std::size_t
-    operator()(
-        u32string_view  _v
+    std::size_t operator()(
+        u32string_view _v
     ) const RE_STD_NOEXCEPT
     {
         return internal::sv_hash_bytes(_v);
@@ -162,9 +160,8 @@ struct hash<u32string_view>
 template<>
 struct hash<u8string_view>
 {
-    std::size_t
-    operator()(
-        u8string_view  _v
+    std::size_t operator()(
+        u8string_view _v
     ) const noexcept
     {
         return internal::sv_hash_bytes(_v);

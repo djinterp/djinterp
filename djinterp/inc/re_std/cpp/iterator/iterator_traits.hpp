@@ -104,7 +104,8 @@ namespace internal
     // user-defined tags pass through too. Both behaviours are
     // intentional.
 
-    template<typename Cat, typename = void>
+    template<typename Cat,
+             typename = void>
     struct translate_tag
     {
         // default: no std base matched. Pass through unchanged.
@@ -218,7 +219,8 @@ namespace internal
         typedef void type;
     };
 
-    template<typename Iter, typename = void>
+    template<typename Iter,
+             typename = void>
     struct iter_traits_impl
     {
         // primary: empty (matches C++17+ std behaviour)

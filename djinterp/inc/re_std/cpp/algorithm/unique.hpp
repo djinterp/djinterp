@@ -73,7 +73,8 @@ namespace re_std
 // the last kept element. The tail [returned, _last) is in
 // valid-but-unspecified state.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 unique(
     ForwardIt _first,
     ForwardIt _last
@@ -105,6 +106,7 @@ unique(
     }
 
     ++_result;
+
     return _result;
 }
 
@@ -118,7 +120,8 @@ unique(
 // user-supplied binary predicate _pred.
 template<typename ForwardIt,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 unique(
     ForwardIt  _first,
     ForwardIt  _last,
@@ -151,6 +154,7 @@ unique(
     }
 
     ++_result;
+
     return _result;
 }
 

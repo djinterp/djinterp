@@ -65,20 +65,22 @@ namespace internal
         MemberPtr m_pm;
 
     public:
-        RE_STD_CONSTEXPR mem_fn_wrapper(
+        RE_STD_CONSTEXPR
+        mem_fn_wrapper(
             MemberPtr _pm
         ) noexcept
             : m_pm(_pm)
         {}
 
         template<typename... Args>
-        RE_STD_CONSTEXPR auto
-        operator()(
+        RE_STD_CONSTEXPR
+        auto operator()(
             Args&&... _args
         ) const -> decltype(re_std::invoke(m_pm,
                                           re_std::forward<Args>(_args)...))
         {
-            return re_std::invoke(m_pm, re_std::forward<Args>(_args)...);
+            return re_std::invoke(m_pm,
+                                  re_std::forward<Args>(_args)...);
         }
 
     };
@@ -90,7 +92,8 @@ namespace internal
 // to-member.
 template<typename M,
          typename T>
-RE_STD_CONSTEXPR internal::mem_fn_wrapper<M T::*>
+RE_STD_CONSTEXPR
+internal::mem_fn_wrapper<M T::*>
 mem_fn(
     M T::* _pm
 ) noexcept

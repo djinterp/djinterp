@@ -91,61 +91,81 @@ namespace chrono
 
     // operator+
     //   function: sum, in the finest period that represents both operands.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     typename common_type< duration<Rep1, Period1>,
                           duration<Rep2, Period2> >::type
-    operator+(const duration<Rep1, Period1>& _lhs,
-              const duration<Rep2, Period2>& _rhs)
+    operator+(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_CD(_lhs).count() + _CD(_rhs).count());
     }
 
     // operator-
     //   function: difference, in the finest period that represents both.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     typename common_type< duration<Rep1, Period1>,
                           duration<Rep2, Period2> >::type
-    operator-(const duration<Rep1, Period1>& _lhs,
-              const duration<Rep2, Period2>& _rhs)
+    operator-(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_CD(_lhs).count() - _CD(_rhs).count());
     }
 
     // operator/
     //   function: how many times _rhs fits into _lhs. Returns the common
     // REPRESENTATION - a dimensionless number, not a duration.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     typename common_type<Rep1, Rep2>::type
-    operator/(const duration<Rep1, Period1>& _lhs,
-              const duration<Rep2, Period2>& _rhs)
+    operator/(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_lhs).count() / _CD(_rhs).count();
     }
 
     // operator%
     //   function: remainder, in the finest period that represents both.
-    template<typename Rep1, typename Period1,
-             typename Rep2, typename Period2>
+    template<typename Rep1,
+             typename Period1,
+             typename Rep2,
+             typename Period2>
     RE_STD_CONSTEXPR
     typename common_type< duration<Rep1, Period1>,
                           duration<Rep2, Period2> >::type
-    operator%(const duration<Rep1, Period1>& _lhs,
-              const duration<Rep2, Period2>& _rhs)
+    operator%(
+        const duration<Rep1, Period1>& _lhs,
+        const duration<Rep2, Period2>& _rhs
+    )
     {
         typedef typename common_type< duration<Rep1, Period1>,
                                       duration<Rep2, Period2> >::type _CD;
+
         return _CD(_CD(_lhs).count() % _CD(_rhs).count());
     }
 
@@ -156,23 +176,34 @@ namespace chrono
 
     // operator*
     //   function: scale up. The period is unchanged; only the count moves.
-    template<typename Rep1, typename Period, typename Rep2>
+    template<typename Rep1,
+             typename Period,
+             typename Rep2>
     RE_STD_CONSTEXPR
     duration<typename common_type<Rep1, Rep2>::type, Period>
-    operator*(const duration<Rep1, Period>& _d, const Rep2& _s)
+    operator*(
+        const duration<Rep1, Period>& _d,
+        const Rep2&                   _s
+    )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
                          Period> _CD;
+
         return _CD(_CD(_d).count() * static_cast<typename _CD::rep>(_s));
     }
 
     // operator*
     //   function: scale up, scalar on the left. Same operation - offered
     // because `3 * d` reads naturally and refusing it would be arbitrary.
-    template<typename Rep1, typename Rep2, typename Period>
+    template<typename Rep1,
+             typename Rep2,
+             typename Period>
     RE_STD_CONSTEXPR
     duration<typename common_type<Rep1, Rep2>::type, Period>
-    operator*(const Rep1& _s, const duration<Rep2, Period>& _d)
+    operator*(
+        const Rep1&                   _s,
+        const duration<Rep2, Period>& _d
+    )
     {
         return _d * _s;
     }
@@ -181,30 +212,42 @@ namespace chrono
     //   function: scale down. Constrained on Rep2 NOT being a duration,
     // which is what keeps duration / duration reaching the dimensional
     // overload above.
-    template<typename Rep1, typename Period, typename Rep2>
+    template<typename Rep1,
+             typename Period,
+             typename Rep2>
     RE_STD_CONSTEXPR
     typename enable_if<
         !internal::is_duration<Rep2>::value,
         duration<typename common_type<Rep1, Rep2>::type, Period> >::type
-    operator/(const duration<Rep1, Period>& _d, const Rep2& _s)
+    operator/(
+        const duration<Rep1, Period>& _d,
+        const Rep2&                   _s
+    )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
                          Period> _CD;
+
         return _CD(_CD(_d).count() / static_cast<typename _CD::rep>(_s));
     }
 
     // operator%
     //   function: remainder against a scalar. Constrained for the same
     // reason as the scalar operator/.
-    template<typename Rep1, typename Period, typename Rep2>
+    template<typename Rep1,
+             typename Period,
+             typename Rep2>
     RE_STD_CONSTEXPR
     typename enable_if<
         !internal::is_duration<Rep2>::value,
         duration<typename common_type<Rep1, Rep2>::type, Period> >::type
-    operator%(const duration<Rep1, Period>& _d, const Rep2& _s)
+    operator%(
+        const duration<Rep1, Period>& _d,
+        const Rep2&                   _s
+    )
     {
         typedef duration<typename common_type<Rep1, Rep2>::type,
                          Period> _CD;
+
         return _CD(_CD(_d).count() % static_cast<typename _CD::rep>(_s));
     }
 

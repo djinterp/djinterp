@@ -93,13 +93,13 @@ namespace internal
     // build_indexed_tuple
     //   function: given a tuple-like _T and an index pack, materialise
     // a new tuple whose elements are get<I>(forwarded _T)... .
-    template<typename       Tup,
+    template<typename Tup,
              std::size_t... Is>
     RE_STD_CONSTEXPR
     tuple<typename tuple_element<Is,
               typename remove_reference<Tup>::type>::type...>
     build_indexed_tuple(
-        Tup&&         _t,
+        Tup&& _t,
         re_std::index_sequence<Is...>
     )
     {
@@ -112,8 +112,8 @@ namespace internal
     //   function: concatenates exactly two tuples. Builds two index
     // sequences - one for each input - and constructs a fresh
     // tuple from get<i>(a)... get<j>(b)... .
-    template<typename       A,
-             typename       B,
+    template<typename A,
+             typename B,
              std::size_t... IA,
              std::size_t... IB>
     RE_STD_CONSTEXPR
@@ -123,10 +123,11 @@ namespace internal
         typename tuple_element<IB,
             typename remove_reference<B>::type>::type...>
     tuple_cat_impl_2(
-        A&&             _a,
-        B&&             _b,
+        A&& _a,
+        B&& _b,
         re_std::index_sequence<IA...>,
-        re_std::index_sequence<IB...>)
+        re_std::index_sequence<IB...>
+    )
     {
         return tuple<
             typename tuple_element<IA,
@@ -161,12 +162,11 @@ RE_STD_CONSTEXPR
 auto
 tuple_cat(
     A&& _a
-)
-    -> decltype(internal::build_indexed_tuple(
-                    static_cast<A&&>(_a),
-                    re_std::make_index_sequence<
-                        tuple_size<typename remove_reference<A>::type>::value
-                    >()))
+) -> decltype(internal::build_indexed_tuple(
+                  static_cast<A&&>(_a),
+                  re_std::make_index_sequence<
+                      tuple_size<typename remove_reference<A>::type>::value
+                  >()))
 {
     return internal::build_indexed_tuple(
         static_cast<A&&>(_a),
@@ -184,16 +184,15 @@ auto
 tuple_cat(
     A&& _a,
     B&& _b
-)
-    -> decltype(internal::tuple_cat_impl_2(
-                    static_cast<A&&>(_a),
-                    static_cast<B&&>(_b),
-                    re_std::make_index_sequence<
-                        tuple_size<typename remove_reference<A>::type>::value
-                    >(),
-                    re_std::make_index_sequence<
-                        tuple_size<typename remove_reference<B>::type>::value
-                    >()))
+) -> decltype(internal::tuple_cat_impl_2(
+                  static_cast<A&&>(_a),
+                  static_cast<B&&>(_b),
+                  re_std::make_index_sequence<
+                      tuple_size<typename remove_reference<A>::type>::value
+                  >(),
+                  re_std::make_index_sequence<
+                      tuple_size<typename remove_reference<B>::type>::value
+                  >()))
 {
     return internal::tuple_cat_impl_2(
         static_cast<A&&>(_a),
@@ -220,22 +219,21 @@ tuple_cat(
 // overload above. A structural fix rather than an enable_if, because
 // the trailing return type is what recurses - an enable_if in the
 // return type would still have to name tuple_cat to compute it.
-template<typename    A,
-         typename    B,
-         typename    C,
+template<typename A,
+         typename B,
+         typename C,
          typename... Rest>
 RE_STD_CONSTEXPR
 auto
 tuple_cat(
-    A&&        _a,
-    B&&        _b,
-    C&&        _c,
-    Rest&&...  _rest
-)
-    -> decltype(tuple_cat(tuple_cat(static_cast<A&&>(_a),
-                                    static_cast<B&&>(_b)),
-                          static_cast<C&&>(_c),
-                          static_cast<Rest&&>(_rest)...))
+    A&&       _a,
+    B&&       _b,
+    C&&       _c,
+    Rest&&... _rest
+) -> decltype(tuple_cat(tuple_cat(static_cast<A&&>(_a),
+                                  static_cast<B&&>(_b)),
+                        static_cast<C&&>(_c),
+                        static_cast<Rest&&>(_rest)...))
 {
     return tuple_cat(tuple_cat(static_cast<A&&>(_a),
                                static_cast<B&&>(_b)),

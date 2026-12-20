@@ -64,12 +64,13 @@
 namespace re_std
 {
 
-template<typename InputIt, typename ForwardIt>
-ForwardIt uninitialized_copy
-(
-    InputIt    _first,
-    InputIt    _last,
-    ForwardIt  _d_first
+template<typename InputIt,
+         typename ForwardIt>
+ForwardIt
+uninitialized_copy(
+    InputIt   _first,
+    InputIt   _last,
+    ForwardIt _d_first
 )
 {
     typedef typename iterator_traits<ForwardIt>::value_type _T;
@@ -84,6 +85,7 @@ ForwardIt uninitialized_copy
                 ::new (static_cast<void*>(re_std::addressof(*_current)))
                     _T(*_first);
             }
+
             return _current;
         }
         catch (...)
@@ -103,6 +105,7 @@ ForwardIt uninitialized_copy
             ::new (static_cast<void*>(re_std::addressof(*_current)))
                 _T(*_first);
         }
+
         return _current;
     #endif
 }

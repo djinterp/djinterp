@@ -52,10 +52,13 @@ namespace re_std
 template<typename Type>
 typename enable_if<   is_move_constructible<Type>::value
                    && is_swappable<Type>::value, void>::type
-swap(optional<Type>& a, optional<Type>& b)
-    RE_STD_NOEXCEPT_IF(noexcept(a.swap(b)))
+swap(
+    optional<Type>& a,
+    optional<Type>& b
+) RE_STD_NOEXCEPT_IF(noexcept(a.swap(b)))
 {
     a.swap(b);
+
     return;
 }
 

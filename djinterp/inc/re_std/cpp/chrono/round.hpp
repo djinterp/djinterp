@@ -82,7 +82,12 @@ namespace internal
     // round_tie
     //   function: resolve an exact tie toward the EVEN tick count.
     template<typename To>
-    RE_STD_CONSTEXPR To round_tie(const To& _lower, const To& _upper)
+    RE_STD_CONSTEXPR
+    To
+    round_tie(
+        const To& _lower,
+        const To& _upper
+    )
     {
         return ((_lower.count() & 1) == 0) ? _lower : _upper;
     }
@@ -92,10 +97,14 @@ namespace internal
     // round_tie.
     template<typename To,
              typename Diff>
-    RE_STD_CONSTEXPR To round_pick(const To&   _lower,
-                               const To&   _upper,
-                               const Diff& _below,
-                               const Diff& _above)
+    RE_STD_CONSTEXPR
+    To
+    round_pick(
+        const To&   _lower,
+        const To&   _upper,
+        const Diff& _below,
+        const Diff& _above
+    )
     {
         return (_below == _above) ? round_tie(_lower, _upper)
                                   : ((_below < _above) ? _lower : _upper);
@@ -107,8 +116,12 @@ namespace internal
     template<typename To,
              typename Rep,
              typename Period>
-    RE_STD_CONSTEXPR To round_from_floor(const To&                     _lower,
-                                     const duration<Rep, Period>& _d)
+    RE_STD_CONSTEXPR
+    To
+    round_from_floor(
+        const To&                    _lower,
+        const duration<Rep, Period>& _d
+    )
     {
         return round_pick(_lower,
                           To(_lower.count() + 1),
@@ -129,9 +142,12 @@ namespace internal
         internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         To>::type
-    round(const duration<Rep, Period>& _d)
+    round(
+        const duration<Rep, Period>& _d
+    )
     {
-        return internal::round_from_floor(floor<To>(_d), _d);
+        return internal::round_from_floor(floor<To>(_d),
+                                          _d);
     }
 
     // round
@@ -144,7 +160,9 @@ namespace internal
         internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         time_point<Clock, To> >::type
-    round(const time_point<Clock, Duration>& _t)
+    round(
+        const time_point<Clock, Duration>& _t
+    )
     {
         return time_point<Clock, To>(round<To>(_t.time_since_epoch()));
     }

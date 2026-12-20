@@ -188,7 +188,8 @@ namespace internal
         // now
         //   function: the current wall-clock time. Resolution depends on
         // which source compiled in - see RE_STD_CLOCK_SOURCE.
-        static time_point now() RE_STD_NOEXCEPT
+        static
+        time_point now() RE_STD_NOEXCEPT
         {
 #if RE_STD_CLOCK_SOURCE == 3
 
@@ -227,7 +228,10 @@ namespace internal
         // to_time_t
         //   function: convert to a C time_t, truncating to whole seconds
         // toward the epoch. Exact because the epochs agree.
-        static ::std::time_t to_time_t(const time_point& _t) RE_STD_NOEXCEPT
+        static
+        ::std::time_t to_time_t(
+            const time_point& _t
+        ) RE_STD_NOEXCEPT
         {
             return static_cast< ::std::time_t >(
                 duration_cast<seconds>(_t.time_since_epoch()).count());
@@ -236,7 +240,10 @@ namespace internal
         // from_time_t
         //   function: convert from a C time_t. Exact; time_t carries no
         // sub-second part to lose.
-        static time_point from_time_t(::std::time_t _t) RE_STD_NOEXCEPT
+        static
+        time_point from_time_t(
+            ::std::time_t _t
+        ) RE_STD_NOEXCEPT
         {
             return time_point(
                 duration_cast<duration>(seconds(static_cast<rep>(_t))));

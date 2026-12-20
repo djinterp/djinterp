@@ -107,11 +107,15 @@ namespace re_std
              typename StructB,
              typename MemberA,
              typename MemberB>
-    RE_STD_NODISCARD RE_STD_CONSTEXPR bool is_corresponding_member(
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    bool
+    is_corresponding_member(
         MemberA StructA::* m1,
-        MemberB StructB::* m2) RE_STD_NOEXCEPT
+        MemberB StructB::* m2
+    ) RE_STD_NOEXCEPT
     {
-        return __builtin_is_corresponding_member(m1, m2);
+        return __builtin_is_corresponding_member(m1,
+                                                 m2);
     }
 
 #else
@@ -124,9 +128,12 @@ namespace re_std
              typename StructB,
              typename MemberA,
              typename MemberB>
-    RE_STD_NODISCARD RE_STD_CONSTEXPR bool is_corresponding_member(
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    bool
+    is_corresponding_member(
         MemberA StructA::*,
-        MemberB StructB::*) RE_STD_NOEXCEPT
+        MemberB StructB::*
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }

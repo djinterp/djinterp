@@ -60,14 +60,19 @@ namespace re_std
     class runtime_error : public exception
     {
     public:
-        explicit runtime_error(const char* _what) RE_STD_NOEXCEPT
+        explicit
+        runtime_error(
+            const char* _what
+        ) RE_STD_NOEXCEPT
             : m_msg(_what)
         {}
 
-        virtual ~runtime_error() RE_STD_NOEXCEPT
+        virtual
+        ~runtime_error() RE_STD_NOEXCEPT
         {}
 
-        virtual const char* what() const RE_STD_NOEXCEPT
+        virtual
+        const char* what() const RE_STD_NOEXCEPT
         {
             return m_msg.c_str();
         }

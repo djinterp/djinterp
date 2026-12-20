@@ -74,10 +74,15 @@ using std::bad_array_new_length;
 class bad_array_new_length : public bad_alloc
 {
 public:
-    bad_array_new_length() throw() {}
-    virtual ~bad_array_new_length() throw() {}
+    bad_array_new_length() throw()
+    {}
 
-    virtual const char* what() const throw()
+    virtual
+    ~bad_array_new_length() throw()
+    {}
+
+    virtual
+    const char* what() const throw()
     {
         return "bad_array_new_length";
     }

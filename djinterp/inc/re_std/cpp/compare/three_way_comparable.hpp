@@ -107,7 +107,8 @@ namespace internal
     // remain the right choice for a hand-written operator<=> return type
     // on a C++11-compatible class; they are simply not what the builtin
     // operator deals in.
-    template<typename Comp, typename Cat>
+    template<typename Comp,
+             typename Cat>
     concept compares_as
         = same_as<::std::common_comparison_category_t<Comp, Cat>, Cat>;
 

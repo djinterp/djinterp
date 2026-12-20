@@ -74,11 +74,15 @@ namespace re_std
         //           explicit constructor.
         struct construct_tag_
         {
-            explicit RE_STD_CONSTEXPR construct_tag_() RE_STD_NOEXCEPT
+            explicit RE_STD_CONSTEXPR
+            construct_tag_() RE_STD_NOEXCEPT
             {}
         };
 
-        explicit RE_STD_CONSTEXPR nullopt_t(construct_tag_) RE_STD_NOEXCEPT
+        explicit RE_STD_CONSTEXPR
+        nullopt_t(
+            construct_tag_
+        ) RE_STD_NOEXCEPT
         {}
     };
 

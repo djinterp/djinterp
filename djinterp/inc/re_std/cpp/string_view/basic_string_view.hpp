@@ -116,9 +116,10 @@ namespace internal
     //   function: raise the out-of-bounds error for at / substr / copy.
     // Throws std::out_of_range when <stdexcept> is available; otherwise
     // aborts (the no-exception fallback).
-    inline void
+    inline
+    void
     sv_throw_out_of_range(
-        const char*  _msg
+        const char* _msg
     )
     {
     #if defined(RE_STD_HAS_EXCEPTIONS) && RE_STD_HAS_EXCEPTIONS
@@ -127,6 +128,8 @@ namespace internal
         (void) _msg;
         std::abort();
     #endif
+
+        return;
     }
 
     // sv_std_traits
@@ -193,8 +196,8 @@ public:
     //   function: an empty view (null data, zero length).
     RE_STD_CONSTEXPR
     basic_string_view() RE_STD_NOEXCEPT
-        : m_data(0)
-        , m_size(0)
+        : m_data(0),
+          m_size(0)
     {}
 
     // basic_string_view(const basic_string_view&)
@@ -203,7 +206,7 @@ public:
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     RE_STD_CONSTEXPR
     basic_string_view(
-        const basic_string_view&  _other
+        const basic_string_view& _other
     ) RE_STD_NOEXCEPT = default;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -211,11 +214,11 @@ public:
     //   function: view the _count characters beginning at _s.
     RE_STD_CONSTEXPR
     basic_string_view(
-        const CharT*  _s,
-        size_type      _count
+        const CharT* _s,
+        size_type    _count
     )
-        : m_data(_s)
-        , m_size(_count)
+        : m_data(_s),
+          m_size(_count)
     {}
 
     // basic_string_view(const CharT*)
@@ -223,10 +226,10 @@ public:
     // traits_type::length.
     RE_STD_CONSTEXPR_CPP14
     basic_string_view(
-        const CharT*  _s
+        const CharT* _s
     )
-        : m_data(_s)
-        , m_size(traits_type::length(_s))
+        : m_data(_s),
+          m_size(traits_type::length(_s))
     {}
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -234,8 +237,9 @@ public:
     //   function: back-port of the C++23 deletion — forbids
     // constructing a view from a null pointer literal. C++11 and up: C++98
     // has no null pointer type to overload on.
-    basic_string_view(decltype(nullptr)
-                  ) = delete;
+    basic_string_view(
+        decltype(nullptr)
+    ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // basic_string_view(const std::basic_string<CharT, Traits, Alloc>&)
@@ -244,10 +248,10 @@ public:
     // is alive and unchanged.
     template<typename Alloc>
     basic_string_view(
-        const std::basic_string<CharT, Traits, Alloc>&  _s
+        const std::basic_string<CharT, Traits, Alloc>& _s
     ) RE_STD_NOEXCEPT
-        : m_data(_s.data())
-        , m_size(_s.size())
+        : m_data(_s.data()),
+          m_size(_s.size())
     {}
 
     // basic_string_view(const std::basic_string<CharT, std's traits, Alloc>&)
@@ -255,13 +259,10 @@ public:
     // when the view has re_std's char_traits<CharT>: a std::string.
     template<typename Alloc>
     basic_string_view(
-        const std::basic_string<CharT,
-                                typename internal::sv_std_traits<CharT,
-                                                                 Traits>::type,
-                                Alloc>&  _s
+        const std::basic_string<CharT, typename internal::sv_std_traits<CharT, Traits>::type, Alloc>& _s
     ) RE_STD_NOEXCEPT
-        : m_data(_s.data())
-        , m_size(_s.size())
+        : m_data(_s.data()),
+          m_size(_s.size())
     {}
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -269,9 +270,9 @@ public:
     // operator=
     //   function: copy assignment — defaulted, trivial. Below C++11 the
     // implicit copy assignment is the same one, undeclared.
-    RE_STD_CONSTEXPR_CPP14 basic_string_view&
-    operator=(
-        const basic_string_view&  _other
+    RE_STD_CONSTEXPR_CPP14
+    basic_string_view& operator=(
+        const basic_string_view& _other
     ) RE_STD_NOEXCEPT = default;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -279,31 +280,50 @@ public:
     // iterators
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR const_iterator begin()  const RE_STD_NOEXCEPT { return m_data; }
-    RE_STD_CONSTEXPR const_iterator end()    const RE_STD_NOEXCEPT { return m_data + m_size; }
-    RE_STD_CONSTEXPR const_iterator cbegin() const RE_STD_NOEXCEPT { return m_data; }
-    RE_STD_CONSTEXPR const_iterator cend()   const RE_STD_NOEXCEPT { return m_data + m_size; }
+    RE_STD_CONSTEXPR
+    const_iterator begin() const RE_STD_NOEXCEPT
+    {
+        return m_data;
+    }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    rbegin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    const_iterator end() const RE_STD_NOEXCEPT
+    {
+        return m_data + m_size;
+    }
+
+    RE_STD_CONSTEXPR
+    const_iterator cbegin() const RE_STD_NOEXCEPT
+    {
+        return m_data;
+    }
+
+    RE_STD_CONSTEXPR
+    const_iterator cend() const RE_STD_NOEXCEPT
+    {
+        return m_data + m_size;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator rbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    rend() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator rend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    crbegin() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator crbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reverse_iterator
-    crend() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    const_reverse_iterator crend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
@@ -312,12 +332,26 @@ public:
     // capacity
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR size_type size()   const RE_STD_NOEXCEPT { return m_size; }
-    RE_STD_CONSTEXPR size_type length() const RE_STD_NOEXCEPT { return m_size; }
-    RE_STD_CONSTEXPR bool      empty()  const RE_STD_NOEXCEPT { return m_size == 0; }
+    RE_STD_CONSTEXPR
+    size_type size() const RE_STD_NOEXCEPT
+    {
+        return m_size;
+    }
 
-    RE_STD_CONSTEXPR size_type
-    max_size() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    size_type length() const RE_STD_NOEXCEPT
+    {
+        return m_size;
+    }
+
+    RE_STD_CONSTEXPR
+    bool empty() const RE_STD_NOEXCEPT
+    {
+        return m_size == 0;
+    }
+
+    RE_STD_CONSTEXPR
+    size_type max_size() const RE_STD_NOEXCEPT
     {
         return static_cast<size_type>(-1) / sizeof(CharT);
     }
@@ -326,17 +360,17 @@ public:
     // element access
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR const_reference
-    operator[](
-        size_type  _pos
+    RE_STD_CONSTEXPR
+    const_reference operator[](
+        size_type _pos
     ) const
     {
         return m_data[_pos];
     }
 
-    RE_STD_CONSTEXPR_CPP14 const_reference
-    at(
-        size_type  _pos
+    RE_STD_CONSTEXPR_CPP14
+    const_reference at(
+        size_type _pos
     ) const
     {
         if (_pos >= m_size)
@@ -347,36 +381,52 @@ public:
         return m_data[_pos];
     }
 
-    RE_STD_CONSTEXPR const_reference front() const { return m_data[0]; }
-    RE_STD_CONSTEXPR const_reference back()  const { return m_data[m_size - 1]; }
-    RE_STD_CONSTEXPR const_pointer   data()  const RE_STD_NOEXCEPT { return m_data; }
+    RE_STD_CONSTEXPR
+    const_reference front() const
+    {
+        return m_data[0];
+    }
+
+    RE_STD_CONSTEXPR
+    const_reference back() const
+    {
+        return m_data[m_size - 1];
+    }
+
+    RE_STD_CONSTEXPR
+    const_pointer data() const RE_STD_NOEXCEPT
+    {
+        return m_data;
+    }
 
     // -------------------------------------------------------------------------
     // modifiers
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 void
-    remove_prefix(
-        size_type  _n
+    RE_STD_CONSTEXPR_CPP14
+    void remove_prefix(
+        size_type _n
     )
     {
         m_data += _n;
         m_size -= _n;
+
         return;
     }
 
-    RE_STD_CONSTEXPR_CPP14 void
-    remove_suffix(
-        size_type  _n
+    RE_STD_CONSTEXPR_CPP14
+    void remove_suffix(
+        size_type _n
     )
     {
         m_size -= _n;
+
         return;
     }
 
-    RE_STD_CONSTEXPR_CPP14 void
-    swap(
-        basic_string_view&  _other
+    RE_STD_CONSTEXPR_CPP14
+    void swap(
+        basic_string_view& _other
     ) RE_STD_NOEXCEPT
     {
         const const_pointer _td = m_data;
@@ -385,6 +435,7 @@ public:
         m_size = _other.m_size;
         _other.m_data = _td;
         _other.m_size = _ts;
+
         return;
     }
 
@@ -395,11 +446,11 @@ public:
     // copy
     //   function: copy at most _count characters starting at _pos into
     // the caller's buffer _dst. Returns the number copied.
-    RE_STD_CONSTEXPR_CPP14 size_type
-    copy(
+    RE_STD_CONSTEXPR_CPP14
+    size_type copy(
         CharT*    _dst,
-        size_type  _count,
-        size_type  _pos = 0
+        size_type _count,
+        size_type _pos = 0
     ) const
     {
         if (_pos > m_size)
@@ -413,16 +464,19 @@ public:
             _rlen = _count;
         }
 
-        traits_type::copy(_dst, m_data + _pos, _rlen);
+        traits_type::copy(_dst,
+                          m_data + _pos,
+                          _rlen);
+
         return _rlen;
     }
 
     // substr
     //   function: a view of at most _count characters starting at _pos.
-    RE_STD_CONSTEXPR_CPP14 basic_string_view
-    substr(
-        size_type  _pos   = 0,
-        size_type  _count = npos
+    RE_STD_CONSTEXPR_CPP14
+    basic_string_view substr(
+        size_type _pos = 0,
+        size_type _count = npos
     ) const
     {
         if (_pos > m_size)
@@ -436,109 +490,127 @@ public:
             _rlen = _count;
         }
 
-        return basic_string_view(m_data + _pos, _rlen);
+        return basic_string_view(m_data + _pos,
+                                 _rlen);
     }
 
     // compare
     //   function: lexicographic three-way comparison against _other.
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        basic_string_view  _other
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        basic_string_view _other
     ) const RE_STD_NOEXCEPT
     {
         size_type _rlen = m_size < _other.m_size ? m_size : _other.m_size;
-        const int _r = traits_type::compare(m_data, _other.m_data, _rlen);
+        const int _r = traits_type::compare(m_data,
+                                            _other.m_data,
+                                            _rlen);
         if (_r != 0)
         {
             return _r;
         }
 
-        if (m_size < _other.m_size) { return -1; }
-        if (m_size > _other.m_size) { return  1; }
+        if (m_size < _other.m_size)
+        {
+            return -1;
+        }
+
+        if (m_size > _other.m_size)
+        {
+            return 1;
+        }
+
         return 0;
     }
 
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        size_type          _pos1,
-        size_type          _count1,
-        basic_string_view  _other
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        size_type         _pos1,
+        size_type         _count1,
+        basic_string_view _other
     ) const
     {
-        return substr(_pos1, _count1).compare(_other);
+        return substr(_pos1,
+                      _count1).compare(_other);
     }
 
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        size_type          _pos1,
-        size_type          _count1,
-        basic_string_view  _other,
-        size_type          _pos2,
-        size_type          _count2
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        size_type         _pos1,
+        size_type         _count1,
+        basic_string_view _other,
+        size_type         _pos2,
+        size_type         _count2
     ) const
     {
-        return substr(_pos1, _count1).compare(_other.substr(_pos2, _count2));
+        return substr(_pos1,
+                      _count1).compare(_other.substr(_pos2,
+                                                     _count2));
     }
 
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        const CharT*  _s
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        const CharT* _s
     ) const
     {
         return compare(basic_string_view(_s));
     }
 
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        size_type      _pos1,
-        size_type      _count1,
-        const CharT*  _s
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        size_type    _pos1,
+        size_type    _count1,
+        const CharT* _s
     ) const
     {
-        return substr(_pos1, _count1).compare(basic_string_view(_s));
+        return substr(_pos1,
+                      _count1).compare(basic_string_view(_s));
     }
 
-    RE_STD_CONSTEXPR_CPP14 int
-    compare(
-        size_type      _pos1,
-        size_type      _count1,
-        const CharT*  _s,
-        size_type      _count2
+    RE_STD_CONSTEXPR_CPP14
+    int compare(
+        size_type    _pos1,
+        size_type    _count1,
+        const CharT* _s,
+        size_type    _count2
     ) const
     {
-        return substr(_pos1, _count1).compare(basic_string_view(_s, _count2));
+        return substr(_pos1,
+                      _count1).compare(basic_string_view(_s,
+                                                         _count2));
     }
 
     // starts_with  (back-port of std C++20)
-    RE_STD_CONSTEXPR_CPP14 bool
-    starts_with(
-        basic_string_view  _x
+    RE_STD_CONSTEXPR_CPP14
+    bool starts_with(
+        basic_string_view _x
     ) const RE_STD_NOEXCEPT
     {
         return m_size >= _x.m_size
                && traits_type::compare(m_data, _x.m_data, _x.m_size) == 0;
     }
 
-    RE_STD_CONSTEXPR bool
-    starts_with(
-        CharT  _c
+    RE_STD_CONSTEXPR
+    bool starts_with(
+        CharT _c
     ) const RE_STD_NOEXCEPT
     {
-        return m_size != 0 && traits_type::eq(m_data[0], _c);
+        return m_size != 0 && traits_type::eq(m_data[0],
+                                              _c);
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool
-    starts_with(
-        const CharT*  _s
+    RE_STD_CONSTEXPR_CPP14
+    bool starts_with(
+        const CharT* _s
     ) const
     {
         return starts_with(basic_string_view(_s));
     }
 
     // ends_with  (back-port of std C++20)
-    RE_STD_CONSTEXPR_CPP14 bool
-    ends_with(
-        basic_string_view  _x
+    RE_STD_CONSTEXPR_CPP14
+    bool ends_with(
+        basic_string_view _x
     ) const RE_STD_NOEXCEPT
     {
         return m_size >= _x.m_size
@@ -546,42 +618,43 @@ public:
                       m_data + (m_size - _x.m_size), _x.m_data, _x.m_size) == 0;
     }
 
-    RE_STD_CONSTEXPR bool
-    ends_with(
-        CharT  _c
+    RE_STD_CONSTEXPR
+    bool ends_with(
+        CharT _c
     ) const RE_STD_NOEXCEPT
     {
-        return m_size != 0 && traits_type::eq(m_data[m_size - 1], _c);
+        return m_size != 0 && traits_type::eq(m_data[m_size - 1],
+                                              _c);
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool
-    ends_with(
-        const CharT*  _s
+    RE_STD_CONSTEXPR_CPP14
+    bool ends_with(
+        const CharT* _s
     ) const
     {
         return ends_with(basic_string_view(_s));
     }
 
     // contains  (back-port of std C++23)
-    RE_STD_CONSTEXPR_CPP14 bool
-    contains(
-        basic_string_view  _x
+    RE_STD_CONSTEXPR_CPP14
+    bool contains(
+        basic_string_view _x
     ) const RE_STD_NOEXCEPT
     {
         return find(_x) != npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool
-    contains(
-        CharT  _c
+    RE_STD_CONSTEXPR_CPP14
+    bool contains(
+        CharT _c
     ) const RE_STD_NOEXCEPT
     {
         return find(_c) != npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 bool
-    contains(
-        const CharT*  _s
+    RE_STD_CONSTEXPR_CPP14
+    bool contains(
+        const CharT* _s
     ) const
     {
         return find(_s) != npos;
@@ -591,10 +664,10 @@ public:
     // search — find
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find(
-        basic_string_view  _x,
-        size_type          _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find(
+        basic_string_view _x,
+        size_type         _pos = 0
     ) const RE_STD_NOEXCEPT
     {
         if (_x.m_size == 0)
@@ -615,13 +688,14 @@ public:
                 return _i;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find(
+    RE_STD_CONSTEXPR_CPP14
+    size_type find(
         CharT     _c,
-        size_type  _pos = 0
+        size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
         for (size_type _i = _pos; _i < m_size; ++_i)
@@ -631,36 +705,40 @@ public:
                 return _i;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type find(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return find(basic_string_view(_s, _count), _pos);
+        return find(basic_string_view(_s,
+                                      _count),
+                    _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find(
-        const CharT*  _s,
-        size_type      _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find(
+        const CharT* _s,
+        size_type    _pos = 0
     ) const
     {
-        return find(basic_string_view(_s), _pos);
+        return find(basic_string_view(_s),
+                    _pos);
     }
 
     // -------------------------------------------------------------------------
     // search — rfind
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    rfind(
-        basic_string_view  _x,
-        size_type          _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type rfind(
+        basic_string_view _x,
+        size_type         _pos = npos
     ) const RE_STD_NOEXCEPT
     {
         if (_x.m_size > m_size)
@@ -681,13 +759,14 @@ public:
                 return _i - 1;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    rfind(
+    RE_STD_CONSTEXPR_CPP14
+    size_type rfind(
         CharT     _c,
-        size_type  _pos = npos
+        size_type _pos = npos
     ) const RE_STD_NOEXCEPT
     {
         if (m_size == 0)
@@ -708,36 +787,40 @@ public:
                 return _i - 1;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    rfind(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type rfind(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return rfind(basic_string_view(_s, _count), _pos);
+        return rfind(basic_string_view(_s,
+                                       _count),
+                     _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    rfind(
-        const CharT*  _s,
-        size_type      _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type rfind(
+        const CharT* _s,
+        size_type    _pos = npos
     ) const
     {
-        return rfind(basic_string_view(_s), _pos);
+        return rfind(basic_string_view(_s),
+                     _pos);
     }
 
     // -------------------------------------------------------------------------
     // search — find_first_of
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_of(
-        basic_string_view  _x,
-        size_type          _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_of(
+        basic_string_view _x,
+        size_type         _pos = 0
     ) const RE_STD_NOEXCEPT
     {
         for (size_type _i = _pos; _i < m_size; ++_i)
@@ -747,45 +830,50 @@ public:
                 return _i;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_of(
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_of(
         CharT     _c,
-        size_type  _pos = 0
+        size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        return find(_c, _pos);
+        return find(_c,
+                    _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_of(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_of(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return find_first_of(basic_string_view(_s, _count), _pos);
+        return find_first_of(basic_string_view(_s,
+                                               _count),
+                             _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_of(
-        const CharT*  _s,
-        size_type      _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_of(
+        const CharT* _s,
+        size_type    _pos = 0
     ) const
     {
-        return find_first_of(basic_string_view(_s), _pos);
+        return find_first_of(basic_string_view(_s),
+                             _pos);
     }
 
     // -------------------------------------------------------------------------
     // search — find_last_of
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_of(
-        basic_string_view  _x,
-        size_type          _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_of(
+        basic_string_view _x,
+        size_type         _pos = npos
     ) const RE_STD_NOEXCEPT
     {
         if (m_size == 0)
@@ -806,45 +894,50 @@ public:
                 return _i - 1;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_of(
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_of(
         CharT     _c,
-        size_type  _pos = npos
+        size_type _pos = npos
     ) const RE_STD_NOEXCEPT
     {
-        return rfind(_c, _pos);
+        return rfind(_c,
+                     _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_of(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_of(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return find_last_of(basic_string_view(_s, _count), _pos);
+        return find_last_of(basic_string_view(_s,
+                                              _count),
+                            _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_of(
-        const CharT*  _s,
-        size_type      _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_of(
+        const CharT* _s,
+        size_type    _pos = npos
     ) const
     {
-        return find_last_of(basic_string_view(_s), _pos);
+        return find_last_of(basic_string_view(_s),
+                            _pos);
     }
 
     // -------------------------------------------------------------------------
     // search — find_first_not_of
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_not_of(
-        basic_string_view  _x,
-        size_type          _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_not_of(
+        basic_string_view _x,
+        size_type         _pos = 0
     ) const RE_STD_NOEXCEPT
     {
         for (size_type _i = _pos; _i < m_size; ++_i)
@@ -854,13 +947,14 @@ public:
                 return _i;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_not_of(
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_not_of(
         CharT     _c,
-        size_type  _pos = 0
+        size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
         for (size_type _i = _pos; _i < m_size; ++_i)
@@ -870,36 +964,40 @@ public:
                 return _i;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_not_of(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_not_of(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return find_first_not_of(basic_string_view(_s, _count), _pos);
+        return find_first_not_of(basic_string_view(_s,
+                                                   _count),
+                                 _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_first_not_of(
-        const CharT*  _s,
-        size_type      _pos = 0
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_first_not_of(
+        const CharT* _s,
+        size_type    _pos = 0
     ) const
     {
-        return find_first_not_of(basic_string_view(_s), _pos);
+        return find_first_not_of(basic_string_view(_s),
+                                 _pos);
     }
 
     // -------------------------------------------------------------------------
     // search — find_last_not_of
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_not_of(
-        basic_string_view  _x,
-        size_type          _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_not_of(
+        basic_string_view _x,
+        size_type         _pos = npos
     ) const RE_STD_NOEXCEPT
     {
         if (m_size == 0)
@@ -920,13 +1018,14 @@ public:
                 return _i - 1;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_not_of(
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_not_of(
         CharT     _c,
-        size_type  _pos = npos
+        size_type _pos = npos
     ) const RE_STD_NOEXCEPT
     {
         if (m_size == 0)
@@ -947,26 +1046,30 @@ public:
                 return _i - 1;
             }
         }
+
         return npos;
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_not_of(
-        const CharT*  _s,
-        size_type      _pos,
-        size_type      _count
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_not_of(
+        const CharT* _s,
+        size_type    _pos,
+        size_type    _count
     ) const
     {
-        return find_last_not_of(basic_string_view(_s, _count), _pos);
+        return find_last_not_of(basic_string_view(_s,
+                                                  _count),
+                                _pos);
     }
 
-    RE_STD_CONSTEXPR_CPP14 size_type
-    find_last_not_of(
-        const CharT*  _s,
-        size_type      _pos = npos
+    RE_STD_CONSTEXPR_CPP14
+    size_type find_last_not_of(
+        const CharT* _s,
+        size_type    _pos = npos
     ) const
     {
-        return find_last_not_of(basic_string_view(_s), _pos);
+        return find_last_not_of(basic_string_view(_s),
+                                _pos);
     }
 
 private:

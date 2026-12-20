@@ -74,7 +74,7 @@ struct rank<Type[]>
 
 // rank<Type[N]>
 //   trait: bounded array; recurse on element type and add 1.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
 struct rank<Type[N]>
     : integral_constant<std::size_t, rank<Type>::value + 1>

@@ -58,7 +58,8 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-template<typename... Types> class variant;
+template<typename... Types>
+class variant;
 
 
 //==============================================================================
@@ -66,7 +67,7 @@ template<typename... Types> class variant;
 //==============================================================================
 
 template<std::size_t I,
-         typename     V>
+         typename V>
 struct variant_alternative;
 
 
@@ -79,13 +80,16 @@ namespace internal
 
     // type_at<I, Types...> — picks the I-th type from a pack.
     // Recursive: peel off the head, decrement I.
-    template<std::size_t I, typename Head, typename... Tail>
+    template<std::size_t I,
+             typename Head,
+             typename... Tail>
     struct type_at
     {
         typedef typename type_at<I - 1, Tail...>::type type;
     };
 
-    template<typename Head, typename... Tail>
+    template<typename Head,
+             typename... Tail>
     struct type_at<0, Head, Tail...>
     {
         typedef Head type;
@@ -108,21 +112,21 @@ struct variant_alternative<I, variant<Types...> >
 //==============================================================================
 
 template<std::size_t I,
-         typename     V>
+         typename V>
 struct variant_alternative<I, V const>
 {
     typedef typename variant_alternative<I, V>::type const type;
 };
 
 template<std::size_t I,
-         typename     V>
+         typename V>
 struct variant_alternative<I, V volatile>
 {
     typedef typename variant_alternative<I, V>::type volatile type;
 };
 
 template<std::size_t I,
-         typename     V>
+         typename V>
 struct variant_alternative<I, V const volatile>
 {
     typedef typename variant_alternative<I, V>::type const volatile type;
@@ -136,7 +140,7 @@ struct variant_alternative<I, V const volatile>
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
 template<std::size_t I,
-         typename     V>
+         typename V>
 using variant_alternative_t = typename variant_alternative<I, V>::type;
 
 #endif

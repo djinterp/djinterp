@@ -69,9 +69,10 @@ namespace re_std
 //   function: exchanges the contents of two array<Type, Size>
 // objects. Delegates to the array::swap member function (element-wise
 // swap).
-template<typename    Type,
+template<typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP20 void
+RE_STD_CONSTEXPR_CPP20
+void
 swap(
     array<Type, Size>& _lhs,
     array<Type, Size>& _rhs

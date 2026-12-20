@@ -105,7 +105,9 @@ namespace internal
     // With exceptions off there is no alternative to hand back, so it aborts,
     // as std's variant does in that mode. [[noreturn]] lets a caller's
     // unreachable tail end without a dummy return or throw.
-    [[noreturn]] RE_STD_INLINE void throw_bad_variant_access()
+    [[noreturn]] RE_STD_INLINE
+    void
+    throw_bad_variant_access()
     {
     #if RE_STD_HAS_EXCEPTIONS
         throw bad_variant_access();

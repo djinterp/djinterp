@@ -55,7 +55,8 @@ namespace re_std
 
 // constructible_from
 //   concept: Type is destructible and constructible from Args...
-template<typename Type, typename... Args>
+template<typename Type,
+         typename... Args>
 concept constructible_from
     = destructible<Type> && is_constructible<Type, Args...>::value;
 

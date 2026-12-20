@@ -78,14 +78,14 @@ struct is_function : false_type
 
     // is_function<R(Args...)>
     //   trait: true for fixed-arity function types.
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...)> : true_type
     {};
 
     // is_function<R(Args..., ...)>
     //   trait: true for ellipsis-variadic function types.
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...)> : true_type
     {};
@@ -99,112 +99,112 @@ struct is_function : false_type
     // on them.  Omitting these makes is_function false for every const member
     // function - and therefore makes re_std::invoke reject it.
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile &> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile &&> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile &&> : true_type
     {};
@@ -213,122 +213,122 @@ struct is_function : false_type
 
     // noexcept became part of the type system in C++17, doubling the set.
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) volatile && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) volatile && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile & noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args...) const volatile && noexcept> : true_type
     {};
 
-    template<typename    R,
+    template<typename R,
              typename... Args>
     struct is_function<R(Args..., ...) const volatile && noexcept> : true_type
     {};
@@ -348,89 +348,179 @@ struct is_function : false_type
     struct is_function<R(...)> : true_type {};
 
     // arity 1
-    template<typename R, typename A1>
+    template<typename R,
+             typename A1>
     struct is_function<R(A1)> : true_type {};
-    template<typename R, typename A1>
+    template<typename R,
+             typename A1>
     struct is_function<R(A1, ...)> : true_type {};
 
     // arity 2
-    template<typename R, typename A1, typename A2>
+    template<typename R,
+             typename A1,
+             typename A2>
     struct is_function<R(A1, A2)> : true_type {};
-    template<typename R, typename A1, typename A2>
+    template<typename R,
+             typename A1,
+             typename A2>
     struct is_function<R(A1, A2, ...)> : true_type {};
 
     // arity 3
-    template<typename R, typename A1, typename A2, typename A3>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3>
     struct is_function<R(A1, A2, A3)> : true_type {};
-    template<typename R, typename A1, typename A2, typename A3>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3>
     struct is_function<R(A1, A2, A3, ...)> : true_type {};
 
     // arity 4
-    template<typename R, typename A1, typename A2, typename A3,
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
              typename A4>
     struct is_function<R(A1, A2, A3, A4)> : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
              typename A4>
     struct is_function<R(A1, A2, A3, A4, ...)> : true_type {};
 
     // arity 5
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5>
     struct is_function<R(A1, A2, A3, A4, A5)> : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5>
     struct is_function<R(A1, A2, A3, A4, A5, ...)> : true_type {};
 
     // arity 6
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6>
     struct is_function<R(A1, A2, A3, A4, A5, A6)> : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6>
     struct is_function<R(A1, A2, A3, A4, A5, A6, ...)> : true_type {};
 
     // arity 7
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7)> : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, ...)>
         : true_type {};
 
     // arity 8
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
              typename A8>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8)>
         : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
              typename A8>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, ...)>
         : true_type {};
 
     // arity 9
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
-             typename A8, typename A9>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
+             typename A8,
+             typename A9>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9)>
         : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
-             typename A8, typename A9>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
+             typename A8,
+             typename A9>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, ...)>
         : true_type {};
 
     // arity 10
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
-             typename A8, typename A9, typename A10>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
+             typename A8,
+             typename A9,
+             typename A10>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10)>
         : true_type {};
-    template<typename R, typename A1, typename A2, typename A3,
-             typename A4, typename A5, typename A6, typename A7,
-             typename A8, typename A9, typename A10>
+    template<typename R,
+             typename A1,
+             typename A2,
+             typename A3,
+             typename A4,
+             typename A5,
+             typename A6,
+             typename A7,
+             typename A8,
+             typename A9,
+             typename A10>
     struct is_function<R(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
                           ...)>
         : true_type {};

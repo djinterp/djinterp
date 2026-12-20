@@ -66,15 +66,21 @@ namespace re_std
 // lexicographical_compare_three_way
 //   function: three-way lexicographical comparison under a supplied
 // comparator.
-template<typename InputIt1, typename InputIt2, typename Compare>
-RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
-                                                   InputIt1 last1,
-                                                   InputIt2 first2,
-                                                   InputIt2 last2,
-                                                   Compare  comp)
-    -> decltype(comp(*first1, *first2))
+template<typename InputIt1,
+         typename InputIt2,
+         typename Compare>
+RE_STD_CONSTEXPR
+auto
+lexicographical_compare_three_way(
+    InputIt1 first1,
+    InputIt1 last1,
+    InputIt2 first2,
+    InputIt2 last2,
+    Compare  comp
+) -> decltype(comp(*first1, *first2))
 {
-    typedef decltype(comp(*first1, *first2)) _Category;
+    typedef decltype(comp(*first1,
+                          *first2)) _Category;
 
     static_assert(is_convertible<_Category, strong_ordering>::value
                       || is_convertible<_Category, weak_ordering>::value
@@ -83,7 +89,8 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
 
     for (; first1 != last1 && first2 != last2; ++first1, ++first2)
     {
-        const _Category result = comp(*first1, *first2);
+        const _Category result = comp(*first1,
+                                      *first2);
         if (result != 0)
         {
             return result;
@@ -99,12 +106,16 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
 
 // lexicographical_compare_three_way
 //   function: as above, comparing elements with compare_three_way.
-template<typename InputIt1, typename InputIt2>
-RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
-                                                   InputIt1 last1,
-                                                   InputIt2 first2,
-                                                   InputIt2 last2)
-    -> decltype(compare_three_way()(*first1, *first2))
+template<typename InputIt1,
+         typename InputIt2>
+RE_STD_CONSTEXPR
+auto
+lexicographical_compare_three_way(
+    InputIt1 first1,
+    InputIt1 last1,
+    InputIt2 first2,
+    InputIt2 last2
+) -> decltype(compare_three_way()(*first1, *first2))
 {
     return re_std::lexicographical_compare_three_way(
         first1, last1, first2, last2, compare_three_way());

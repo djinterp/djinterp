@@ -86,9 +86,10 @@ template<typename T1,
          typename T2,
          typename U1,
          typename U2>
-constexpr common_comparison_category_t<
-              decltype(re_std::declval<const T1&>() <=> re_std::declval<const U1&>()),
-              decltype(re_std::declval<const T2&>() <=> re_std::declval<const U2&>())>
+constexpr
+common_comparison_category_t<
+    decltype(re_std::declval<const T1&>() <=> re_std::declval<const U1&>()),
+    decltype(re_std::declval<const T2&>() <=> re_std::declval<const U2&>())>
 operator<=>(
     const pair<T1, T2>& _lhs,
     const pair<U1, U2>& _rhs

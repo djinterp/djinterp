@@ -86,7 +86,7 @@ namespace re_std
 
 #if RE_STD_HAS_IS_TRIVIALLY_CONSTRUCTIBLE
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_trivially_constructible
         : integral_constant<bool,
@@ -95,7 +95,7 @@ namespace re_std
 
 #else
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     struct is_trivially_constructible : false_type
     {};
@@ -109,7 +109,7 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args>
     RE_STD_CONSTEXPR bool is_trivially_constructible_v =
         is_trivially_constructible<Type, Args...>::value;

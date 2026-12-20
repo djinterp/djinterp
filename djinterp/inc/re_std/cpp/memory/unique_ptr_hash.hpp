@@ -76,12 +76,12 @@ template<typename Type,
          typename Deleter>
 struct hash< unique_ptr<Type, Deleter> >
 {
-    std::size_t
-    operator()(
+    std::size_t operator()(
         const unique_ptr<Type, Deleter>& _p
     ) const
     {
         typedef typename unique_ptr<Type, Deleter>::pointer _Ptr;
+
         return hash<_Ptr>()(_p.get());
     }
 };

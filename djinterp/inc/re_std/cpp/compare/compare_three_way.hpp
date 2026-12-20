@@ -75,8 +75,8 @@ struct compare_three_way
 {
     template<typename T,
              typename U>
-    constexpr auto
-    operator()(
+    constexpr
+    auto operator()(
         T&& _t,
         U&& _u
     ) const

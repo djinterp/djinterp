@@ -48,11 +48,17 @@ namespace re_std
 {
 
 // const-ref overload — always available.
-template<typename T, typename U>
-shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
+template<typename T,
+         typename U>
+shared_ptr<T>
+static_pointer_cast(
+    const shared_ptr<U>& _r
+) RE_STD_NOEXCEPT
 {
     typedef typename shared_ptr<T>::element_type _E;
-    return shared_ptr<T>(_r, static_cast<_E*>(_r.get()));
+
+    return shared_ptr<T>(_r,
+                         static_cast<_E*>(_r.get()));
 }
 
 // rvalue overload — std added in C++20; re_std offers it whenever
@@ -60,12 +66,18 @@ shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
 // (rvalue aliasing ctor) is the same on every C++11+ tier.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    template<typename T, typename U>
-    shared_ptr<T> static_pointer_cast(shared_ptr<U>&& _r) RE_STD_NOEXCEPT
+    template<typename T,
+             typename U>
+    shared_ptr<T>
+    static_pointer_cast(
+        shared_ptr<U>&& _r
+    ) RE_STD_NOEXCEPT
     {
         typedef typename shared_ptr<T>::element_type _E;
         _E* _p = static_cast<_E*>(_r.get());
-        return shared_ptr<T>(re_std::move(_r), _p);
+
+        return shared_ptr<T>(re_std::move(_r),
+                             _p);
     }
 
 #endif

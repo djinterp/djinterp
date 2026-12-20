@@ -64,7 +64,8 @@ namespace re_std
 template<typename RandomIt,
          typename Distance,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 _push_heap_sift_up_(
     RandomIt _first,
     Distance _start,
@@ -80,9 +81,12 @@ _push_heap_sift_up_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _hole);
+        iter_swap(_first + _parent,
+                  _first + _hole);
         _hole = _parent;
     }
+
+    return;
 }
 
 
@@ -96,7 +100,8 @@ _push_heap_sift_up_(
 // valid heap. No-op if the input range has fewer than two elements.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 push_heap(
     RandomIt _first,
     RandomIt _last,
@@ -111,20 +116,29 @@ push_heap(
         return;
     }
 
-    _push_heap_sift_up_<RandomIt, _Diff, Compare>(_first, _length - 1, _comp);
+    _push_heap_sift_up_<RandomIt, _Diff, Compare>(_first,
+                                                  _length - 1,
+                                                  _comp);
+
+    return;
 }
 
 // push_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 push_heap(
     RandomIt _first,
     RandomIt _last
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    push_heap(_first, _last, re_std::less<_Value>());
+    push_heap(_first,
+              _last,
+              re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

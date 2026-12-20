@@ -76,10 +76,11 @@ namespace re_std
 // range. Returns _last when _n <= 0, _first when _n >= the range
 // length.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 shift_left(
-    ForwardIt _first,
-    ForwardIt _last,
+    ForwardIt                                            _first,
+    ForwardIt                                            _last,
     typename iterator_traits<ForwardIt>::difference_type _n
 )
 {

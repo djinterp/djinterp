@@ -65,7 +65,8 @@ namespace re_std
 template<typename RandomIt,
          typename Distance,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 _sort_heap_sift_down_(
     RandomIt _first,
     Distance _start,
@@ -93,9 +94,12 @@ _sort_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + _parent, _first + _child);
+        iter_swap(_first + _parent,
+                  _first + _child);
         _parent = _child;
     }
+
+    return;
 }
 
 
@@ -110,7 +114,8 @@ _sort_heap_sift_down_(
 // range is non-descending under _comp.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 sort_heap(
     RandomIt _first,
     RandomIt _last,
@@ -127,23 +132,31 @@ sort_heap(
 
     for (_Diff _i = _length - 1; _i > 0; --_i)
     {
-        iter_swap(_first, _first + _i);
+        iter_swap(_first,
+                  _first + _i);
         _sort_heap_sift_down_<RandomIt, _Diff, Compare>(
             _first, static_cast<_Diff>(0), _i, _comp);
     }
+
+    return;
 }
 
 // sort_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 sort_heap(
     RandomIt _first,
     RandomIt _last
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    sort_heap(_first, _last, re_std::less<_Value>());
+    sort_heap(_first,
+              _last,
+              re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std

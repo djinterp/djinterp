@@ -81,7 +81,8 @@ namespace internal
     //   if Ptr::element_type is defined, use it. Otherwise extract
     //   the first template argument from Ptr.
 
-    template<typename Ptr, typename = void>
+    template<typename Ptr,
+             typename = void>
     struct ptr_element_type
     {
         // primary: no nested element_type. Fall back to head-arg.
@@ -103,19 +104,17 @@ namespace internal
     struct ptr_head_arg
     {};
 
-    template
-    <
-        template<typename, typename...> class Tmpl,
-        typename Head,
-        typename... Tail
-    >
+    template<template<typename, typename...> class Tmpl,
+             typename Head,
+             typename... Tail>
     struct ptr_head_arg<Tmpl<Head, Tail...> >
     {
         typedef Head type;
     };
 
     // compose: prefer ptr_element_type::type, else ptr_head_arg::type.
-    template<typename Ptr, typename = void>
+    template<typename Ptr,
+             typename = void>
     struct ptr_element_type_or_head
         : ptr_head_arg<Ptr>
     {};
@@ -133,7 +132,8 @@ namespace internal
     // ---------- difference_type detection ----------
     //   if Ptr::difference_type is defined, use it; else ptrdiff_t.
 
-    template<typename Ptr, typename = void>
+    template<typename Ptr,
+             typename = void>
     struct ptr_difference_type
     {
         typedef std::ptrdiff_t type;
@@ -154,38 +154,30 @@ namespace internal
     //   Else: re-instantiate Ptr's class template, substituting U
     //         for the head argument.
 
-    template
-    <
-        typename Ptr,
-        typename U,
-        typename = void
-    >
+    template<typename Ptr,
+             typename U,
+             typename = void>
     struct ptr_rebind_substituted
     {};
 
-    template
-    <
-        template<typename, typename...> class Tmpl,
-        typename Head,
-        typename... Tail,
-        typename U
-    >
+    template<template<typename, typename...> class Tmpl,
+             typename Head,
+             typename... Tail,
+             typename U>
     struct ptr_rebind_substituted<Tmpl<Head, Tail...>, U>
     {
         typedef Tmpl<U, Tail...> type;
     };
 
-    template
-    <
-        typename Ptr,
-        typename U,
-        typename = void
-    >
+    template<typename Ptr,
+             typename U,
+             typename = void>
     struct ptr_rebind
         : ptr_rebind_substituted<Ptr, U>
     {};
 
-    template<typename Ptr, typename U>
+    template<typename Ptr,
+             typename U>
     struct ptr_rebind
     <
         Ptr,
@@ -222,7 +214,10 @@ struct pointer_traits
         using rebind = typename internal::ptr_rebind<Ptr, U>::type;
     #endif
 
-    static pointer pointer_to(element_type& _r)
+    static
+    pointer pointer_to(
+        element_type& _r
+    )
     {
         return Ptr::pointer_to(_r);
     }
@@ -246,7 +241,10 @@ struct pointer_traits<T*>
         using rebind = U*;
     #endif
 
-    static RE_STD_CONSTEXPR pointer pointer_to(element_type& _r) RE_STD_NOEXCEPT
+    static RE_STD_CONSTEXPR
+    pointer pointer_to(
+        element_type& _r
+    ) RE_STD_NOEXCEPT
     {
         return re_std::addressof(_r);
     }

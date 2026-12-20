@@ -82,7 +82,7 @@ namespace re_std
         //          [temp.deduct]/8 substitution failure that is only
         //          reliably SFINAE-eligible in unevaluated contexts on
         //          CWG 1330-conforming compilers).
-        template<bool     IsRVoid,
+        template<bool IsRVoid,
                  typename R,
                  typename F,
                  typename... Args>
@@ -113,7 +113,7 @@ namespace re_std
         //   trait: primary; gated by the boolean parameter InvocableR.
         //          When false, short-circuits to false_type without
         //          instantiating any noexcept probes.
-        template<bool     InvocableR,
+        template<bool InvocableR,
                  typename R,
                  typename F,
                  typename... Args>

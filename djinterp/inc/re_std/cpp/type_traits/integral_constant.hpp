@@ -68,7 +68,7 @@ namespace re_std
 //   trait: wraps a compile-time constant of arithmetic type Type with
 // value Value. Foundation type for all boolean traits.
 template<typename Type,
-         Type    Value>
+         Type Value>
 struct integral_constant
 {
     typedef Type                                value_type;
@@ -83,8 +83,8 @@ struct integral_constant
         return value;
     }
 
-    RE_STD_CONSTEXPR value_type
-    operator()() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    value_type operator()() const RE_STD_NOEXCEPT
     {
         return value;
     }
@@ -109,13 +109,13 @@ struct integral_constant
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     template<typename Type,
-             Type    Value>
+             Type Value>
     RE_STD_CONSTEXPR Type integral_constant<Type, Value>::value;
 
 #else
 
     template<typename Type,
-             Type    Value>
+             Type Value>
     const Type integral_constant<Type, Value>::value = Value;
 
 #endif

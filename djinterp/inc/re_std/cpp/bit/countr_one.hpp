@@ -62,7 +62,8 @@ namespace re_std
 // countr_one
 //   function: trailing one bits.
 template<typename T>
-RE_STD_CONSTEXPR typename internal::bit_enable<T, int>::type
+RE_STD_CONSTEXPR
+typename internal::bit_enable<T, int>::type
 countr_one(
     T _v
 ) RE_STD_NOEXCEPT

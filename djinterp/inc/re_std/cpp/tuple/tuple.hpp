@@ -143,14 +143,13 @@ namespace internal
     // ------------------------------------------------------------------
 
     template<std::size_t I,
-             typename    T,
-             bool        UseEbo =
-                 ( is_empty<T>::value && !is_final<T>::value )>
+             typename T,
+             bool UseEbo = ( is_empty<T>::value && !is_final<T>::value )>
     class tuple_head;
 
     // EBO path: derive from T.
     template<std::size_t I,
-             typename    T>
+             typename T>
     class tuple_head<I, T, true> : private T
     {
     public:
@@ -174,15 +173,13 @@ namespace internal
         {}
 
         RE_STD_CONSTEXPR_CPP14
-        T&
-        head() RE_STD_NOEXCEPT
+        T& head() RE_STD_NOEXCEPT
         {
             return *this;
         }
 
         RE_STD_CONSTEXPR
-        const T&
-        head() const RE_STD_NOEXCEPT
+        const T& head() const RE_STD_NOEXCEPT
         {
             return *this;
         }
@@ -190,7 +187,7 @@ namespace internal
 
     // value-member path: hold T as a member named m_value.
     template<std::size_t I,
-             typename    T>
+             typename T>
     class tuple_head<I, T, false>
     {
     public:
@@ -215,15 +212,13 @@ namespace internal
         {}
 
         RE_STD_CONSTEXPR_CPP14
-        T&
-        head() RE_STD_NOEXCEPT
+        T& head() RE_STD_NOEXCEPT
         {
             return m_value;
         }
 
         RE_STD_CONSTEXPR
-        const T&
-        head() const RE_STD_NOEXCEPT
+        const T& head() const RE_STD_NOEXCEPT
         {
             return m_value;
         }
@@ -256,8 +251,7 @@ public:
     tuple() RE_STD_NOEXCEPT
     {}
 
-    void
-    swap(
+    void swap(
         tuple&
     ) RE_STD_NOEXCEPT
     {
@@ -272,7 +266,7 @@ public:
 // the tail length so tuple_head<I, T> bases are distinct even when
 // element types repeat.
 
-template<typename    Head,
+template<typename Head,
          typename... Tail>
 class tuple<Head, Tail...>
     : private internal::tuple_head<sizeof...(Tail), Head>,
@@ -308,12 +302,9 @@ public:
     {}
 
     // 3) Converting constructor (perfect forwarding).
-    template<typename    UHead,
+    template<typename UHead,
              typename... UTail,
-             typename = typename enable_if<
-                 ( sizeof...(UTail) == sizeof...(Tail) &&
-                   is_constructible<Head, UHead&&>::value )
-             >::type>
+             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, UHead&&>::value ) >::type>
     RE_STD_CONSTEXPR
     tuple(
         UHead&&    _h,
@@ -324,12 +315,9 @@ public:
     {}
 
     // 4) Converting copy constructor.
-    template<typename    UHead,
+    template<typename UHead,
              typename... UTail,
-             typename = typename enable_if<
-                 ( sizeof...(UTail) == sizeof...(Tail) &&
-                   is_constructible<Head, const UHead&>::value )
-             >::type>
+             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, const UHead&>::value ) >::type>
     RE_STD_CONSTEXPR
     tuple(
         const tuple<UHead, UTail...>& _other
@@ -339,12 +327,9 @@ public:
     {}
 
     // 5) Converting move constructor.
-    template<typename    UHead,
+    template<typename UHead,
              typename... UTail,
-             typename = typename enable_if<
-                 ( sizeof...(UTail) == sizeof...(Tail) &&
-                   is_constructible<Head, UHead&&>::value )
-             >::type>
+             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, UHead&&>::value ) >::type>
     RE_STD_CONSTEXPR
     tuple(
         tuple<UHead, UTail...>&& _other
@@ -361,10 +346,7 @@ public:
     // code or via pair_tuple_size.hpp / pair_get.hpp).
     template<typename U1,
              typename U2,
-             typename = typename enable_if<
-                 ( sizeof...(Tail) == 1 &&
-                   is_constructible<Head, const U1&>::value )
-             >::type>
+             typename = typename enable_if< ( sizeof...(Tail) == 1 && is_constructible<Head, const U1&>::value ) >::type>
     RE_STD_CONSTEXPR
     tuple(
         const pair<U1, U2>& _p
@@ -377,10 +359,7 @@ public:
     //    Same shape as (6) but rvalue-extracting pair.first / .second.
     template<typename U1,
              typename U2,
-             typename = typename enable_if<
-                 ( sizeof...(Tail) == 1 &&
-                   is_constructible<Head, U1&&>::value )
-             >::type>
+             typename = typename enable_if< ( sizeof...(Tail) == 1 && is_constructible<Head, U1&&>::value ) >::type>
     RE_STD_CONSTEXPR
     tuple(
         pair<U1, U2>&& _p
@@ -393,23 +372,23 @@ public:
     // assignment
     // ---------------------------------------------------------------
 
-    tuple&
-    operator=(
+    tuple& operator=(
         const tuple& _other
     )
     {
         head_ref() = _other.head_ref();
         tail_ref() = _other.tail_ref();
+
         return *this;
     }
 
-    tuple&
-    operator=(
+    tuple& operator=(
         tuple&& _other
     )
     {
         head_ref() = static_cast<Head&&>(_other.head_ref());
         tail_ref() = static_cast<_tail_base&&>(_other.tail_ref());
+
         return *this;
     }
 
@@ -426,35 +405,37 @@ public:
     //   Defaulting is right here: each base is copyable exactly when its
     // element is, so the generated definition inherits the correct
     // constrained behaviour rather than over-promising.
-    tuple(const tuple&) = default;
+    tuple(
+        const tuple&
+    ) = default;
 
-    template<typename    UHead,
+    template<typename UHead,
              typename... UTail>
     typename enable_if<
         sizeof...(UTail) == sizeof...(Tail),
         tuple&
-    >::type
-    operator=(
+    >::type operator=(
         const tuple<UHead, UTail...>& _other
     )
     {
         head_ref() = _other.head_ref();
         tail_ref() = _other.tail_ref();
+
         return *this;
     }
 
-    template<typename    UHead,
+    template<typename UHead,
              typename... UTail>
     typename enable_if<
         sizeof...(UTail) == sizeof...(Tail),
         tuple&
-    >::type
-    operator=(
+    >::type operator=(
         tuple<UHead, UTail...>&& _other
     )
     {
         head_ref() = static_cast<UHead&&>(_other.head_ref());
         tail_ref() = static_cast<tuple<UTail...>&&>(_other.tail_ref());
+
         return *this;
     }
 
@@ -469,36 +450,36 @@ public:
     // hard error instead of quietly removing the overload - which made
     // every tuple<A,B> ill-formed on instantiation, and took tuple_cat
     // down with it.
-    template<typename    U1,
-             typename    U2,
+    template<typename U1,
+             typename U2,
              std::size_t N = sizeof...(Tail)>
     typename enable_if<
         N == 1,
         tuple&
-    >::type
-    operator=(
+    >::type operator=(
         const pair<U1, U2>& _p
     )
     {
         head_ref() = _p.first;
         tail_ref().head_ref() = _p.second;
+
         return *this;
     }
 
     // pair-converting move assignment (2-element tuples only).
-    template<typename    U1,
-             typename    U2,
+    template<typename U1,
+             typename U2,
              std::size_t N = sizeof...(Tail)>
     typename enable_if<
         N == 1,
         tuple&
-    >::type
-    operator=(
+    >::type operator=(
         pair<U1, U2>&& _p
     )
     {
         head_ref() = static_cast<U1&&>(_p.first);
         tail_ref().head_ref() = static_cast<U2&&>(_p.second);
+
         return *this;
     }
 
@@ -506,8 +487,7 @@ public:
     // swap
     // ---------------------------------------------------------------
 
-    void
-    swap(
+    void swap(
         tuple& _other
     )
     {
@@ -516,6 +496,7 @@ public:
         head_ref()         = static_cast<Head&&>(_other.head_ref());
         _other.head_ref()  = static_cast<Head&&>(tmp);
         tail_ref().swap(_other.tail_ref());
+
         return;
     }
 
@@ -525,29 +506,25 @@ public:
     // ---------------------------------------------------------------
 
     RE_STD_CONSTEXPR_CPP14
-    Head&
-    head_ref() RE_STD_NOEXCEPT
+    Head& head_ref() RE_STD_NOEXCEPT
     {
         return _head_base::head();
     }
 
     RE_STD_CONSTEXPR
-    const Head&
-    head_ref() const RE_STD_NOEXCEPT
+    const Head& head_ref() const RE_STD_NOEXCEPT
     {
         return _head_base::head();
     }
 
     RE_STD_CONSTEXPR_CPP14
-    _tail_base&
-    tail_ref() RE_STD_NOEXCEPT
+    _tail_base& tail_ref() RE_STD_NOEXCEPT
     {
         return *this;
     }
 
     RE_STD_CONSTEXPR
-    const _tail_base&
-    tail_ref() const RE_STD_NOEXCEPT
+    const _tail_base& tail_ref() const RE_STD_NOEXCEPT
     {
         return *this;
     }

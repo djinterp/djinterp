@@ -65,7 +65,8 @@ namespace re_std
 // that *it == *(it + 1). Returns _last for empty or one-element ranges
 // and on no-match.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 adjacent_find(
     ForwardIt _first,
     ForwardIt _last
@@ -100,7 +101,8 @@ adjacent_find(
 // user-supplied binary predicate _pred.
 template<typename ForwardIt,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 adjacent_find(
     ForwardIt  _first,
     ForwardIt  _last,

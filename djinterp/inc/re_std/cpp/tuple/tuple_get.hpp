@@ -89,22 +89,20 @@ namespace internal
     template<std::size_t I>
     struct tuple_get_impl
     {
-        template<typename    Head,
+        template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
-        typename tuple_element<I, tuple<Head, Tail...> >::type&
-        get_lref(
+        typename tuple_element<I, tuple<Head, Tail...> >::type& get_lref(
             tuple<Head, Tail...>& _t
         ) RE_STD_NOEXCEPT
         {
             return tuple_get_impl<I - 1>::get_lref(_t.tail_ref());
         }
 
-        template<typename    Head,
+        template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
-        const typename tuple_element<I, tuple<Head, Tail...> >::type&
-        get_clref(
+        const typename tuple_element<I, tuple<Head, Tail...> >::type& get_clref(
             const tuple<Head, Tail...>& _t
         ) RE_STD_NOEXCEPT
         {
@@ -115,22 +113,20 @@ namespace internal
     template<>
     struct tuple_get_impl<0>
     {
-        template<typename    Head,
+        template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
-        Head&
-        get_lref(
+        Head& get_lref(
             tuple<Head, Tail...>& _t
         ) RE_STD_NOEXCEPT
         {
             return _t.head_ref();
         }
 
-        template<typename    Head,
+        template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
-        const Head&
-        get_clref(
+        const Head& get_clref(
             const tuple<Head, Tail...>& _t
         ) RE_STD_NOEXCEPT
         {
@@ -175,6 +171,7 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename tuple_element<I, tuple<Types...> >::type _E;
+
     return static_cast<_E&&>(internal::tuple_get_impl<I>::get_lref(_t));
 }
 
@@ -188,6 +185,7 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename tuple_element<I, tuple<Types...> >::type _E;
+
     return static_cast<const _E&&>(internal::tuple_get_impl<I>::get_clref(_t));
 }
 
@@ -206,7 +204,7 @@ namespace internal
 
     // count_of
     //   trait: number of times T appears in Pack.
-    template<typename    T,
+    template<typename T,
              typename... Pack>
     struct count_of;
 
@@ -215,8 +213,8 @@ namespace internal
         : integral_constant<std::size_t, 0>
     {};
 
-    template<typename    T,
-             typename    Head,
+    template<typename T,
+             typename Head,
              typename... Tail>
     struct count_of<T, Head, Tail...>
         : integral_constant<std::size_t,
@@ -227,12 +225,12 @@ namespace internal
     // first_index_of
     //   trait: zero-based index of the first occurrence of T in
     // Pack. Caller must ensure T appears.
-    template<typename    T,
+    template<typename T,
              typename... Pack>
     struct first_index_of;
 
-    template<typename    T,
-             typename    Head,
+    template<typename T,
+             typename Head,
              typename... Tail>
     struct first_index_of<T, Head, Tail...>
         : integral_constant<std::size_t,
@@ -244,7 +242,7 @@ namespace internal
 }  // internal
 
 // get<T>(tuple&)
-template<typename    T,
+template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
 typename enable_if<
@@ -259,7 +257,7 @@ get(
 }
 
 // get<T>(const tuple&)
-template<typename    T,
+template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
 typename enable_if<
@@ -274,7 +272,7 @@ get(
 }
 
 // get<T>(tuple&&)
-template<typename    T,
+template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
 typename enable_if<
@@ -290,7 +288,7 @@ get(
 }
 
 // get<T>(const tuple&&)
-template<typename    T,
+template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
 typename enable_if<

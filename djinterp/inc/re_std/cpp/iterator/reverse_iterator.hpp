@@ -90,98 +90,144 @@ protected:
 public:
     // ---- constructors ----
 
-    RE_STD_CONSTEXPR reverse_iterator()
-        : current() {}
+    RE_STD_CONSTEXPR
+    reverse_iterator()
+        : current()
+    {}
 
-    RE_STD_CONSTEXPR explicit reverse_iterator(iterator_type _x)
-        : current(_x) {}
+    RE_STD_CONSTEXPR explicit
+    reverse_iterator(
+        iterator_type _x
+    )
+        : current(_x)
+    {}
 
     template<typename U>
-    RE_STD_CONSTEXPR reverse_iterator(const reverse_iterator<U>& _o)
-        : current(_o.base()) {}
+    RE_STD_CONSTEXPR
+    reverse_iterator(
+        const reverse_iterator<U>& _o
+    )
+        : current(_o.base())
+    {}
 
     template<typename U>
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator&
-    operator=(const reverse_iterator<U>& _o)
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator& operator=(
+        const reverse_iterator<U>& _o
+    )
     {
         current = _o.base();
+
         return *this;
     }
 
     // ---- access ----
 
-    RE_STD_CONSTEXPR iterator_type base() const { return current; }
+    RE_STD_CONSTEXPR
+    iterator_type base() const
+    {
+        return current;
+    }
 
-    RE_STD_CONSTEXPR_CPP14 reference operator*() const
+    RE_STD_CONSTEXPR_CPP14
+    reference operator*() const
     {
         // off-by-one: r.current points one past the logical element.
         Iter _tmp = current;
+
         return *--_tmp;
     }
 
-    RE_STD_CONSTEXPR_CPP14 pointer operator->() const
+    RE_STD_CONSTEXPR_CPP14
+    pointer operator->() const
     {
         Iter _tmp = current;
         --_tmp;
+
         return to_pointer(_tmp);
     }
 
-    RE_STD_CONSTEXPR_CPP14 reference operator[](difference_type _n) const
+    RE_STD_CONSTEXPR_CPP14
+    reference operator[](
+        difference_type _n
+    ) const
     {
         return *(*this + _n);
     }
 
     // ---- arithmetic ----
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator& operator++()
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator& operator++()
     {
         --current;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator operator++(int)
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator operator++(
+        int
+    )
     {
         reverse_iterator _r = *this;
         --current;
+
         return _r;
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator& operator--()
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator& operator--()
     {
         ++current;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator operator--(int)
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator operator--(
+        int
+    )
     {
         reverse_iterator _r = *this;
         ++current;
+
         return _r;
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator
-    operator+(difference_type _n) const
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator operator+(
+        difference_type _n
+    ) const
     {
         return reverse_iterator(current - _n);
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator&
-    operator+=(difference_type _n)
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator& operator+=(
+        difference_type _n
+    )
     {
         current -= _n;
+
         return *this;
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator
-    operator-(difference_type _n) const
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator operator-(
+        difference_type _n
+    ) const
     {
         return reverse_iterator(current + _n);
     }
 
-    RE_STD_CONSTEXPR_CPP14 reverse_iterator&
-    operator-=(difference_type _n)
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator& operator-=(
+        difference_type _n
+    )
     {
         current += _n;
+
         return *this;
     }
 
@@ -189,55 +235,96 @@ private:
     // operator-> helper: raw pointer pass-through, class iterator
     // dispatch via member operator->.
     template<typename T>
-    static RE_STD_CONSTEXPR T* to_pointer(T* _p) { return _p; }
+    static RE_STD_CONSTEXPR
+    T* to_pointer(
+        T* _p
+    )
+    {
+        return _p;
+    }
 
     template<typename It>
-    static RE_STD_CONSTEXPR_CPP14 pointer
-    to_pointer(It _it) { return _it.operator->(); }
+    static RE_STD_CONSTEXPR_CPP14
+    pointer to_pointer(
+        It _it
+    )
+    {
+        return _it.operator->();
+    }
 };
 
 // ---- non-member relational ----
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator==(const reverse_iterator<A>& _x,
-                            const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator==(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() == _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator!=(const reverse_iterator<A>& _x,
-                            const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator!=(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() != _y.base();
 }
 
 // FLIPPED ordering: r1 < r2 iff base(r1) > base(r2). The reverse
 // iterator at the larger base is the "earlier" one in reverse order.
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator<(const reverse_iterator<A>& _x,
-                           const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator<(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() > _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator>(const reverse_iterator<A>& _x,
-                           const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator>(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() < _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator<=(const reverse_iterator<A>& _x,
-                            const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator<=(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() >= _y.base();
 }
 
-template<typename A, typename B>
-RE_STD_CONSTEXPR bool operator>=(const reverse_iterator<A>& _x,
-                            const reverse_iterator<B>& _y)
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+bool
+operator>=(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
 {
     return _x.base() <= _y.base();
 }
@@ -245,9 +332,12 @@ RE_STD_CONSTEXPR bool operator>=(const reverse_iterator<A>& _x,
 // ---- non-member arithmetic ----
 
 template<typename Iter>
-RE_STD_CONSTEXPR reverse_iterator<Iter>
-operator+(typename reverse_iterator<Iter>::difference_type _n,
-          const reverse_iterator<Iter>& _r)
+RE_STD_CONSTEXPR
+reverse_iterator<Iter>
+operator+(
+    typename reverse_iterator<Iter>::difference_type _n,
+    const reverse_iterator<Iter>&                    _r
+)
 {
     return reverse_iterator<Iter>(_r.base() - _n);
 }
@@ -258,18 +348,24 @@ operator+(typename reverse_iterator<Iter>::difference_type _n,
 // subtracting the bases gives; C++98 cannot name that type, so there both
 // have one iterator type, as std's had in C++98.
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-template<typename A, typename B>
-RE_STD_CONSTEXPR auto operator-(const reverse_iterator<A>& _x,
-                           const reverse_iterator<B>& _y)
-    -> decltype(_y.base() - _x.base())
+template<typename A,
+         typename B>
+RE_STD_CONSTEXPR
+auto
+operator-(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+) -> decltype(_y.base() - _x.base())
 {
     return _y.base() - _x.base();
 }
 #else
 template<typename Iter>
 typename reverse_iterator<Iter>::difference_type
-operator-(const reverse_iterator<Iter>& _x,
-          const reverse_iterator<Iter>& _y)
+operator-(
+    const reverse_iterator<Iter>& _x,
+    const reverse_iterator<Iter>& _y
+)
 {
     return _y.base() - _x.base();
 }
@@ -279,7 +375,11 @@ operator-(const reverse_iterator<Iter>& _x,
 // added in C++14 std; provided unconditionally on C++11+.
 
 template<typename Iter>
-RE_STD_CONSTEXPR reverse_iterator<Iter> make_reverse_iterator(Iter _it)
+RE_STD_CONSTEXPR
+reverse_iterator<Iter>
+make_reverse_iterator(
+    Iter _it
+)
 {
     return reverse_iterator<Iter>(_it);
 }

@@ -86,8 +86,8 @@ namespace re_std
 template<typename URBG>
 typename URBG::result_type
 _shuffle_uniform_index_(
-    URBG&                         _g,
-    typename URBG::result_type    _bound
+    URBG&                      _g,
+    typename URBG::result_type _bound
 )
 {
     typedef typename URBG::result_type _R;
@@ -147,9 +147,13 @@ shuffle(
     {
         // _bound = _i + 1 in URBG result_type
         const _R _bound = static_cast<_R>(_i) + static_cast<_R>(1);
-        const _R _j     = _shuffle_uniform_index_(_g, _bound);
-        iter_swap(_first + _i, _first + static_cast<_Diff>(_j));
+        const _R _j = _shuffle_uniform_index_(_g,
+                                              _bound);
+        iter_swap(_first + _i,
+                  _first + static_cast<_Diff>(_j));
     }
+
+    return;
 }
 
 }  // re_std

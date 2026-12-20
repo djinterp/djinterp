@@ -66,7 +66,8 @@ namespace re_std
 //   function: iterator to the first smallest element, or _last when the
 // range is empty.
 template<typename ForwardIt>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 min_element(
     ForwardIt _first,
     ForwardIt _last
@@ -89,6 +90,7 @@ min_element(
             _smallest = _first;
         }
     }
+
     return _smallest;
 }
 
@@ -101,7 +103,8 @@ min_element(
 //   function: as above but ordering is decided by _comp.
 template<typename ForwardIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 ForwardIt
+RE_STD_CONSTEXPR_CPP14
+ForwardIt
 min_element(
     ForwardIt _first,
     ForwardIt _last,
@@ -123,6 +126,7 @@ min_element(
             _smallest = _first;
         }
     }
+
     return _smallest;
 }
 

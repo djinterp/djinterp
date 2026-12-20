@@ -65,23 +65,36 @@ namespace re_std
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename ForwardIt>
-    constexpr void destroy(ForwardIt _first, ForwardIt _last)
+    constexpr
+    void
+    destroy(
+        ForwardIt _first,
+        ForwardIt _last
+    )
     {
         for (; _first != _last; ++_first)
         {
             re_std::destroy_at(re_std::addressof(*_first));
         }
+
+        return;
     }
 
 #else
 
     template<typename ForwardIt>
-    void destroy(ForwardIt _first, ForwardIt _last)
+    void
+    destroy(
+        ForwardIt _first,
+        ForwardIt _last
+    )
     {
         for (; _first != _last; ++_first)
         {
             re_std::destroy_at(re_std::addressof(*_first));
         }
+
+        return;
     }
 
 #endif
@@ -95,25 +108,38 @@ namespace re_std
 //             iterator just past the last destroyed element.
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-    template<typename ForwardIt, typename Size>
-    constexpr ForwardIt destroy_n(ForwardIt _first, Size _n)
+    template<typename ForwardIt,
+             typename Size>
+    constexpr
+    ForwardIt
+    destroy_n(
+        ForwardIt _first,
+        Size      _n
+    )
     {
         for (; _n > 0; (void)++_first, --_n)
         {
             re_std::destroy_at(re_std::addressof(*_first));
         }
+
         return _first;
     }
 
 #else
 
-    template<typename ForwardIt, typename Size>
-    ForwardIt destroy_n(ForwardIt _first, Size _n)
+    template<typename ForwardIt,
+             typename Size>
+    ForwardIt
+    destroy_n(
+        ForwardIt _first,
+        Size      _n
+    )
     {
         for (; _n > 0; (void)++_first, --_n)
         {
             re_std::destroy_at(re_std::addressof(*_first));
         }
+
         return _first;
     }
 

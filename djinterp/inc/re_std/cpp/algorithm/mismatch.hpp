@@ -78,7 +78,8 @@ namespace re_std
 // elements do not compare equal. Second range is assumed long enough.
 template<typename InputIt1,
          typename InputIt2>
-RE_STD_CONSTEXPR_CPP14 pair<InputIt1, InputIt2>
+RE_STD_CONSTEXPR_CPP14
+pair<InputIt1, InputIt2>
 mismatch(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -92,7 +93,8 @@ mismatch(
         ++_first2;
     }
 
-    return pair<InputIt1, InputIt2>(_first1, _first2);
+    return pair<InputIt1, InputIt2>(_first1,
+                                    _first2);
 }
 
 
@@ -106,7 +108,8 @@ mismatch(
 template<typename InputIt1,
          typename InputIt2,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 pair<InputIt1, InputIt2>
+RE_STD_CONSTEXPR_CPP14
+pair<InputIt1, InputIt2>
 mismatch(
     InputIt1   _first1,
     InputIt1   _last1,
@@ -121,7 +124,8 @@ mismatch(
         ++_first2;
     }
 
-    return pair<InputIt1, InputIt2>(_first1, _first2);
+    return pair<InputIt1, InputIt2>(_first1,
+                                    _first2);
 }
 
 
@@ -135,7 +139,8 @@ mismatch(
 // positions whose elements do not compare equal.
 template<typename InputIt1,
          typename InputIt2>
-RE_STD_CONSTEXPR_CPP14 pair<InputIt1, InputIt2>
+RE_STD_CONSTEXPR_CPP14
+pair<InputIt1, InputIt2>
 mismatch(
     InputIt1 _first1,
     InputIt1 _last1,
@@ -151,7 +156,8 @@ mismatch(
         ++_first2;
     }
 
-    return pair<InputIt1, InputIt2>(_first1, _first2);
+    return pair<InputIt1, InputIt2>(_first1,
+                                    _first2);
 }
 
 
@@ -165,7 +171,8 @@ mismatch(
 template<typename InputIt1,
          typename InputIt2,
          typename BinaryPred>
-RE_STD_CONSTEXPR_CPP14 pair<InputIt1, InputIt2>
+RE_STD_CONSTEXPR_CPP14
+pair<InputIt1, InputIt2>
 mismatch(
     InputIt1   _first1,
     InputIt1   _last1,
@@ -182,7 +189,8 @@ mismatch(
         ++_first2;
     }
 
-    return pair<InputIt1, InputIt2>(_first1, _first2);
+    return pair<InputIt1, InputIt2>(_first1,
+                                    _first2);
 }
 
 }  // re_std

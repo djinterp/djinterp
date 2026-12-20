@@ -93,10 +93,11 @@ namespace internal
     // to_array_lvalue
     //   function: index-sequence-expansion helper for the lvalue
     // to_array overload. Copy-initialises each element.
-    template<typename    Type,
+    template<typename Type,
              std::size_t N,
              std::size_t... Is>
-    RE_STD_CONSTEXPR array<typename re_std::remove_cv<Type>::type, N>
+    RE_STD_CONSTEXPR
+    array<typename re_std::remove_cv<Type>::type, N>
     to_array_lvalue(
         Type (&_src)[N],
         re_std::index_sequence<Is...>
@@ -110,10 +111,11 @@ namespace internal
     // to_array_rvalue
     //   function: index-sequence-expansion helper for the rvalue
     // to_array overload. Move-initialises each element.
-    template<typename    Type,
+    template<typename Type,
              std::size_t N,
              std::size_t... Is>
-    RE_STD_CONSTEXPR array<typename re_std::remove_cv<Type>::type, N>
+    RE_STD_CONSTEXPR
+    array<typename re_std::remove_cv<Type>::type, N>
     to_array_rvalue(
         Type (&&_src)[N],
         re_std::index_sequence<Is...>
@@ -134,9 +136,10 @@ namespace internal
 // to_array (lvalue)
 //   function: creates an array<remove_cv_t<Type>, N> from a
 // C-style array, copying each element.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
-RE_STD_CONSTEXPR array<typename re_std::remove_cv<Type>::type, N>
+RE_STD_CONSTEXPR
+array<typename re_std::remove_cv<Type>::type, N>
 to_array(
     Type (&_src)[N]
 )
@@ -157,9 +160,10 @@ to_array(
 // to_array (rvalue)
 //   function: creates an array<remove_cv_t<Type>, N> from a
 // C-style array rvalue, moving each element.
-template<typename    Type,
+template<typename Type,
          std::size_t N>
-RE_STD_CONSTEXPR array<typename re_std::remove_cv<Type>::type, N>
+RE_STD_CONSTEXPR
+array<typename re_std::remove_cv<Type>::type, N>
 to_array(
     Type (&&_src)[N]
 )

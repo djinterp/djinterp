@@ -63,7 +63,7 @@ namespace re_std
 // make_any (forwarding)
 //   function: constructs an any containing a value of type Type,
 // forwarding _args to the Type constructor.
-template<typename    Type,
+template<typename Type,
          typename... Args>
 any
 make_any(
@@ -80,8 +80,8 @@ make_any(
 //   function: constructs an any containing a value of type Type,
 // forwarding an initializer_list and additional _args to the Type
 // constructor.
-template<typename    Type,
-         typename    U,
+template<typename Type,
+         typename U,
          typename... Args>
 any
 make_any(
@@ -90,7 +90,8 @@ make_any(
 )
 {
     any result;
-    result.template emplace<Type>(_il, static_cast<Args&&>(_args)...);
+    result.template emplace<Type>(_il,
+                                  static_cast<Args&&>(_args)...);
 
     return result;
 }

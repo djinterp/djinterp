@@ -66,7 +66,8 @@ namespace re_std
 // which _pred returns true.
 template<typename InputIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 typename iterator_traits<InputIt>::difference_type
+RE_STD_CONSTEXPR_CPP14
+typename iterator_traits<InputIt>::difference_type
 count_if(
     InputIt _first,
     InputIt _last,

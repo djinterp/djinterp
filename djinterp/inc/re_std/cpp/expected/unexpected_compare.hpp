@@ -63,7 +63,8 @@ namespace re_std
 // errors compare equal.
 template<typename E1,
          typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator==(
     unexpected<E1> const& _lhs,
     unexpected<E2> const& _rhs
@@ -83,7 +84,8 @@ operator==(
 //   function: defined as !(lhs == rhs).
 template<typename E1,
          typename E2>
-RE_STD_CONSTEXPR_CPP20 bool
+RE_STD_CONSTEXPR_CPP20
+bool
 operator!=(
     unexpected<E1> const& _lhs,
     unexpected<E2> const& _rhs

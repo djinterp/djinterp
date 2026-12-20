@@ -67,13 +67,15 @@ namespace re_std
 // is_heap
 //   function: returns true if [_first, _last) is a max-heap.
 template<typename RandomIt>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_heap(
     RandomIt _first,
     RandomIt _last
 )
 {
-    return re_std::is_heap_until(_first, _last) == _last;
+    return re_std::is_heap_until(_first,
+                                 _last) == _last;
 }
 
 
@@ -85,14 +87,17 @@ is_heap(
 //   function: as above but using _comp for parent-child comparisons.
 template<typename RandomIt,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 bool
+RE_STD_CONSTEXPR_CPP14
+bool
 is_heap(
     RandomIt _first,
     RandomIt _last,
     Compare  _comp
 )
 {
-    return re_std::is_heap_until(_first, _last, _comp) == _last;
+    return re_std::is_heap_until(_first,
+                                 _last,
+                                 _comp) == _last;
 }
 
 }  // re_std

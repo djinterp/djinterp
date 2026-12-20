@@ -60,7 +60,8 @@ namespace re_std
 //   function: assigns _value to every element in [_first, _last).
 template<typename ForwardIt,
          typename Type>
-RE_STD_CONSTEXPR_CPP14 void
+RE_STD_CONSTEXPR_CPP14
+void
 fill(
     ForwardIt   _first,
     ForwardIt   _last,
@@ -71,6 +72,8 @@ fill(
     {
         *_first = _value;
     }
+
+    return;
 }
 
 }  // re_std

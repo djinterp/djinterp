@@ -107,8 +107,11 @@ namespace re_std
 
     template<typename Struct,
              typename Member>
-    RE_STD_NODISCARD RE_STD_CONSTEXPR bool is_pointer_interconvertible_with_class(
-        Member Struct::* mp) RE_STD_NOEXCEPT
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    bool
+    is_pointer_interconvertible_with_class(
+        Member Struct::* mp
+    ) RE_STD_NOEXCEPT
     {
         return __builtin_is_pointer_interconvertible_with_class(mp);
     }
@@ -121,8 +124,11 @@ namespace re_std
     // -Wunused-parameter clean.
     template<typename Struct,
              typename Member>
-    RE_STD_NODISCARD RE_STD_CONSTEXPR bool is_pointer_interconvertible_with_class(
-        Member Struct::*) RE_STD_NOEXCEPT
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    bool
+    is_pointer_interconvertible_with_class(
+        Member Struct::*
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }

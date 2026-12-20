@@ -72,41 +72,68 @@ protected:
     typename Container::iterator               iter;
 
 public:
-    insert_iterator(Container& _c,
-                    typename Container::iterator _i)
-        : container(&_c), iter(_i) {}
+    insert_iterator(
+        Container&                   _c,
+        typename Container::iterator _i
+    )
+        : container(&_c),
+          iter(_i)
+    {}
 
-    insert_iterator&
-    operator=(const typename Container::value_type& _value)
+    insert_iterator& operator=(
+        const typename Container::value_type& _value
+    )
     {
         // the standard says: iter = container->insert(iter, value);
         // followed by ++iter. The simpler form is to assign to
         // post-increment of insert's return.
-        iter = container->insert(iter, _value);
+        iter = container->insert(iter,
+                                 _value);
         ++iter;
+
         return *this;
     }
 
-    insert_iterator&
-    operator=(typename Container::value_type&& _value)
+    insert_iterator& operator=(
+        typename Container::value_type&& _value
+    )
     {
-        iter = container->insert(iter, re_std::move(_value));
+        iter = container->insert(iter,
+                                 re_std::move(_value));
         ++iter;
+
         return *this;
     }
 
-    insert_iterator& operator*()       { return *this; }
-    insert_iterator& operator++()      { return *this; }
-    insert_iterator& operator++(int)   { return *this; }
+    insert_iterator& operator*()
+    {
+        return *this;
+    }
+
+    insert_iterator& operator++()
+    {
+        return *this;
+    }
+
+    insert_iterator& operator++(
+        int
+    )
+    {
+        return *this;
+    }
 };
 
 // ---- inserter factory ----
 
 template<typename Container>
 insert_iterator<Container>
-inserter(Container& _c, typename Container::iterator _i)
+inserter(
+    Container&                   _c,
+    typename Container::iterator _i
+)
 {
-    return insert_iterator<Container>(_c, _i);
+    return insert_iterator<Container>(_c,
+                                      _i);
 }
 
 }  // re_std

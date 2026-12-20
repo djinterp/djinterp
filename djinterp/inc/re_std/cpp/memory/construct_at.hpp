@@ -70,8 +70,14 @@ namespace re_std
 // contexts is a C++20 feature).
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-    template<typename T, typename... Args>
-    constexpr T* construct_at(T* _p, Args&&... _args)
+    template<typename T,
+             typename... Args>
+    constexpr
+    T*
+    construct_at(
+        T*        _p,
+        Args&&... _args
+    )
     {
         return ::new (static_cast<void*>(_p))
             T(re_std::forward<Args>(_args)...);
@@ -79,8 +85,13 @@ namespace re_std
 
 #else
 
-    template<typename T, typename... Args>
-    T* construct_at(T* _p, Args&&... _args)
+    template<typename T,
+             typename... Args>
+    T*
+    construct_at(
+        T*        _p,
+        Args&&... _args
+    )
     {
         return ::new (static_cast<void*>(_p))
             T(re_std::forward<Args>(_args)...);

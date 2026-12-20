@@ -59,7 +59,10 @@ namespace re_std
 // statement; constexpr-eligible from C++11.
 template<typename Type>
 RE_STD_CONSTEXPR
-typename add_const<Type>::type& as_const(Type& _value) noexcept
+typename add_const<Type>::type&
+as_const(
+    Type& _value
+) noexcept
 {
     return _value;
 }
@@ -69,7 +72,10 @@ typename add_const<Type>::type& as_const(Type& _value) noexcept
 // reference to a soon-to-die temporary. Deletion is part of the
 // standard's interface.
 template<typename Type>
-void as_const(const Type&&) = delete;
+void
+as_const(
+    const Type&&
+) = delete;
 
 }  // re_std
 

@@ -62,7 +62,8 @@ namespace internal
 
     // has_allocator_type<T>
     //   trait: true_type if T::allocator_type is a valid nested type.
-    template<typename T, typename = void>
+    template<typename T,
+             typename = void>
     struct has_allocator_type
         : false_type
     {
@@ -81,18 +82,16 @@ namespace internal
     // uses_allocator_helper<T, Alloc>
     //   trait: the default answer, dispatched on has_allocator_type so that
     // T::allocator_type is named only when it exists.
-    template
-    <
-        typename T,
-        typename Alloc,
-        bool = has_allocator_type<T>::value
-    >
+    template<typename T,
+             typename Alloc,
+             bool = has_allocator_type<T>::value>
     struct uses_allocator_helper
         : false_type
     {
     };
 
-    template<typename T, typename Alloc>
+    template<typename T,
+             typename Alloc>
     struct uses_allocator_helper<T, Alloc, true>
         : integral_constant
           <
@@ -114,7 +113,8 @@ namespace internal
 //          every user's uses_allocator<X, A> partial specialisation into
 //          one whose implicit third argument depends on its parameters,
 //          which is ill-formed. The dispatch lives in an internal helper.
-template<typename T, typename Alloc>
+template<typename T,
+         typename Alloc>
 struct uses_allocator
     : internal::uses_allocator_helper<T, Alloc>
 {
@@ -122,7 +122,8 @@ struct uses_allocator
 
 // uses_allocator_v
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
-    template<typename T, typename Alloc>
+    template<typename T,
+             typename Alloc>
     RE_STD_CONSTEXPR bool uses_allocator_v = uses_allocator<T, Alloc>::value;
 #endif
 

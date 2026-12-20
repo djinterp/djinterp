@@ -56,8 +56,12 @@
 namespace re_std
 {
 
-template<typename D, typename T>
-D* get_deleter(const shared_ptr<T>& _p) RE_STD_NOEXCEPT
+template<typename D,
+         typename T>
+D*
+get_deleter(
+    const shared_ptr<T>& _p
+) RE_STD_NOEXCEPT
 {
     return static_cast<D*>(_p._sp_internal_get_deleter(typeid(D)));
 }

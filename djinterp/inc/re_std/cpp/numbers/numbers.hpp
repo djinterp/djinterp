@@ -109,7 +109,13 @@ namespace internal
             "re_std::numbers: the mathematical constants are defined only "
             "for floating-point types");
 
-        static RE_STD_CONSTEXPR T value(T _v) { return _v; }
+        static RE_STD_CONSTEXPR
+        T value(
+            T _v
+        )
+        {
+            return _v;
+        }
     };
 
 }  // internal

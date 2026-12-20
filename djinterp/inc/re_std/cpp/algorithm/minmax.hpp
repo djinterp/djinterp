@@ -102,11 +102,13 @@ namespace re_std
 //   function: pair(smaller, larger). On a tie returns pair(_a, _b), so
 // the caller's argument order is preserved.
 template<typename Type>
-RE_STD_CONSTEXPR_CPP14 RE_STD_MINMAX_RESULT(Type)
-minmax(
-    const Type& _a,
-    const Type& _b
-)
+RE_STD_CONSTEXPR_CPP14
+RE_STD_MINMAX_RESULT(
+    Type
+) minmax(
+      const Type& _a,
+      const Type& _b
+  )
 {
     return (_b < _a)
         ? RE_STD_MINMAX_RESULT(Type)(_b, _a)
@@ -122,12 +124,14 @@ minmax(
 //   function: as above but ordering is decided by _comp.
 template<typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 RE_STD_MINMAX_RESULT(Type)
-minmax(
-    const Type& _a,
-    const Type& _b,
-    Compare     _comp
-)
+RE_STD_CONSTEXPR_CPP14
+RE_STD_MINMAX_RESULT(
+    Type
+) minmax(
+      const Type& _a,
+      const Type& _b,
+      Compare     _comp
+  )
 {
     return _comp(_b, _a)
         ? RE_STD_MINMAX_RESULT(Type)(_b, _a)
@@ -146,14 +150,17 @@ minmax(
 // minmax_element, so the minimum is the leftmost and the maximum the
 // rightmost of any equal run. The list must not be empty.
 template<typename Type>
-RE_STD_CONSTEXPR_CPP14 pair<Type, Type>
+RE_STD_CONSTEXPR_CPP14
+pair<Type, Type>
 minmax(
     initializer_list<Type> _list
 )
 {
     pair<const Type*, const Type*> _p =
         re_std::minmax_element(_list.begin(), _list.end());
-    return pair<Type, Type>(*_p.first, *_p.second);
+
+    return pair<Type, Type>(*_p.first,
+                            *_p.second);
 }
 
 
@@ -165,7 +172,8 @@ minmax(
 //   function: as above but ordering is decided by _comp.
 template<typename Type,
          typename Compare>
-RE_STD_CONSTEXPR_CPP14 pair<Type, Type>
+RE_STD_CONSTEXPR_CPP14
+pair<Type, Type>
 minmax(
     initializer_list<Type> _list,
     Compare                _comp
@@ -173,7 +181,9 @@ minmax(
 {
     pair<const Type*, const Type*> _p =
         re_std::minmax_element(_list.begin(), _list.end(), _comp);
-    return pair<Type, Type>(*_p.first, *_p.second);
+
+    return pair<Type, Type>(*_p.first,
+                            *_p.second);
 }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

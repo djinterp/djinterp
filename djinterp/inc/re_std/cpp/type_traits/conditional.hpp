@@ -55,9 +55,9 @@ namespace re_std
 
 // conditional
 //   trait: yields IfTrue when Condition is true (primary template).
-template<bool      Condition,
-         typename  IfTrue,
-         typename  IfFalse>
+template<bool Condition,
+         typename IfTrue,
+         typename IfFalse>
 struct conditional
 {
     typedef IfTrue type;
@@ -82,9 +82,9 @@ struct conditional<false, IfTrue, IfFalse>
     // conditional_t
     //   alias: convenience alias for
     // conditional<Condition, IfTrue, IfFalse>::type.
-    template<bool      Condition,
-             typename  IfTrue,
-             typename  IfFalse>
+    template<bool Condition,
+             typename IfTrue,
+             typename IfFalse>
     using conditional_t =
         typename conditional<Condition, IfTrue, IfFalse>::type;
 

@@ -79,8 +79,10 @@ namespace re_std
 {
 
 // forward declarations.
-template<typename T> class weak_ptr;
-template<typename T> class enable_shared_from_this;
+template<typename T>
+class weak_ptr;
+template<typename T>
+class enable_shared_from_this;
 
 // =============================================================================
 // internal: enable_shared_from_this hook
@@ -95,8 +97,13 @@ template<typename T> class enable_shared_from_this;
 // argument's associated class set includes enable_shared_from_this<U>.
 // Overload resolution then picks the more-specific friend over the
 // variadic catch-all.
-inline void sp_esft_link(...) RE_STD_NOEXCEPT
+inline
+void
+sp_esft_link(
+    ...
+) RE_STD_NOEXCEPT
 {
+    return;
 }
 
 // =============================================================================
@@ -110,8 +117,10 @@ public:
     typedef T element_type;
 
     // weak_ptr / shared_ptr / esft can poke at m_ptr / m_ctrl directly.
-    template<typename U> friend class shared_ptr;
-    template<typename U> friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
+    template<typename U>
+    friend class weak_ptr;
 
 private:
     element_type*                    m_ptr;
@@ -127,14 +136,19 @@ public:
     // allocate_shared. Takes ownership of (ptr, cb) without bumping
     // refcount. Not for user code.
     template<typename U>
-    static shared_ptr _sp_internal_from_cb(
-        U* _p,
-        internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
+    static
+    shared_ptr _sp_internal_from_cb(
+        U*                               _p,
+        internal::sp_control_block_base* _cb
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr _r;
         _r.m_ptr  = _p;
         _r.m_ctrl = _cb;
-        sp_esft_link(_cb, _p, _p);
+        sp_esft_link(_cb,
+                     _p,
+                     _p);
+
         return _r;
     }
 
@@ -144,8 +158,10 @@ public:
     // a function template and friending it across the boundary is
     // syntactically painful for the SFINAE form.
     #if RE_STD_HAS_RTTI
-        void* _sp_internal_get_deleter(const std::type_info& _ti) const
-            RE_STD_NOEXCEPT
+        void* _sp_internal_get_deleter(
+            const std::type_info& _ti
+        ) const
+RE_STD_NOEXCEPT
         {
             return m_ctrl ? m_ctrl->get_deleter(_ti) : 0;
         }
@@ -162,60 +178,61 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
-    RE_STD_CONSTEXPR shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    shared_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
-    RE_STD_CONSTEXPR shared_ptr(std::nullptr_t) RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    shared_ptr(
+        std::nullptr_t
+    ) RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
     // from raw pointer with default deleter.
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    explicit shared_ptr(Y* _p)
-        : m_ptr(_p)
-        , m_ctrl(_p
-            ? new internal::sp_cb_pointer<Y, default_delete<Y> >
-                  (_p, default_delete<Y>())
-            : 0)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    explicit
+    shared_ptr(
+        Y* _p
+    )
+        : m_ptr(_p),
+          m_ctrl(_p ? new internal::sp_cb_pointer<Y, default_delete<Y> > (_p, default_delete<Y>()) : 0)
     {
-        sp_esft_link(m_ctrl, _p, _p);
+        sp_esft_link(m_ctrl,
+                     _p,
+                     _p);
     }
 
     // from raw pointer with custom deleter.
-    template
-    <
-        typename Y,
-        typename D,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    shared_ptr(Y* _p, D _d)
-        : m_ptr(_p)
-        , m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
+    template<typename Y,
+             typename D,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    shared_ptr(
+        Y* _p,
+        D  _d
+    )
+        : m_ptr(_p),
+          m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
     {
-        sp_esft_link(m_ctrl, _p, _p);
+        sp_esft_link(m_ctrl,
+                     _p,
+                     _p);
     }
 
     // from nullptr with custom deleter.
     template<typename D>
-    shared_ptr(std::nullptr_t, D _d)
-        : m_ptr(0)
-        , m_ctrl(new internal::sp_cb_pointer<element_type, D>
-                     (0, re_std::move(_d)))
+    shared_ptr(
+        std::nullptr_t,
+        D _d
+    )
+        : m_ptr(0),
+          m_ctrl(new internal::sp_cb_pointer<element_type, D> (0, re_std::move(_d)))
     {
     }
 
@@ -226,19 +243,17 @@ public:
     // Standard semantics ([util.smartptr.shared.const]/9-10): if
     // construction throws, _d(_p) is invoked and the exception
     // propagates. We deallocate the cb storage and re-raise.
-    template
-    <
-        typename Y,
-        typename D,
-        typename A,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    shared_ptr(Y* _p, D _d, A _a)
-        : m_ptr(0)
-        , m_ctrl(0)
+    template<typename Y,
+             typename D,
+             typename A,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    shared_ptr(
+        Y* _p,
+        D  _d,
+        A  _a
+    )
+        : m_ptr(0),
+          m_ctrl(0)
     {
         typedef internal::sp_cb_pointer_alloc<Y, D, A>      cb_t;
         typedef typename allocator_traits<A>
@@ -246,7 +261,8 @@ public:
         typedef allocator_traits<alloc_cb_t>                   cb_traits;
 
         alloc_cb_t _a_cb(_a);
-        cb_t* _cb = cb_traits::allocate(_a_cb, 1);
+        cb_t* _cb = cb_traits::allocate(_a_cb,
+                                        1);
 
         #if RE_STD_HAS_EXCEPTIONS
             try
@@ -257,7 +273,9 @@ public:
             catch (...)
             {
                 _d(_p);
-                cb_traits::deallocate(_a_cb, _cb, 1);
+                cb_traits::deallocate(_a_cb,
+                                      _cb,
+                                      1);
                 throw;
             }
         #else
@@ -267,14 +285,21 @@ public:
 
         m_ptr  = _p;
         m_ctrl = _cb;
-        sp_esft_link(m_ctrl, _p, _p);
+        sp_esft_link(m_ctrl,
+                     _p,
+                     _p);
     }
 
     // from nullptr + custom deleter + allocator.
-    template<typename D, typename A>
-    shared_ptr(std::nullptr_t, D _d, A _a)
-        : m_ptr(0)
-        , m_ctrl(0)
+    template<typename D,
+             typename A>
+    shared_ptr(
+        std::nullptr_t,
+        D _d,
+        A _a
+    )
+        : m_ptr(0),
+          m_ctrl(0)
     {
         typedef internal::sp_cb_pointer_alloc<element_type, D, A>  cb_t;
         typedef typename allocator_traits<A>
@@ -282,7 +307,8 @@ public:
         typedef allocator_traits<alloc_cb_t>                         cb_traits;
 
         alloc_cb_t _a_cb(_a);
-        cb_t* _cb = cb_traits::allocate(_a_cb, 1);
+        cb_t* _cb = cb_traits::allocate(_a_cb,
+                                        1);
 
         #if RE_STD_HAS_EXCEPTIONS
             try
@@ -294,7 +320,9 @@ public:
             catch (...)
             {
                 _d(static_cast<element_type*>(0));
-                cb_traits::deallocate(_a_cb, _cb, 1);
+                cb_traits::deallocate(_a_cb,
+                                      _cb,
+                                      1);
                 throw;
             }
         #else
@@ -308,10 +336,12 @@ public:
 
     // aliasing constructor.
     template<typename U>
-    shared_ptr(const shared_ptr<U>& _r,
-               element_type* _p) RE_STD_NOEXCEPT
-        : m_ptr(_p)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        const shared_ptr<U>& _r,
+        element_type*        _p
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_p),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -321,19 +351,23 @@ public:
 
     // aliasing constructor (rvalue, C++17+ but harmless to ship now).
     template<typename U>
-    shared_ptr(shared_ptr<U>&& _r,
-               element_type* _p) RE_STD_NOEXCEPT
-        : m_ptr(_p)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        shared_ptr<U>&& _r,
+        element_type*   _p
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_p),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
     }
 
     // copy ctor (same type).
-    shared_ptr(const shared_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -342,17 +376,13 @@ public:
     }
 
     // converting copy ctor.
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    shared_ptr(const shared_ptr<Y>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    shared_ptr(
+        const shared_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -361,26 +391,24 @@ public:
     }
 
     // move ctor (same type).
-    shared_ptr(shared_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
     }
 
     // converting move ctor.
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-        >::type
-    >
-    shared_ptr(shared_ptr<Y>&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+    shared_ptr(
+        shared_ptr<Y>&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -388,29 +416,26 @@ public:
 
     // from weak_ptr (declared here, defined in weak_ptr.hpp).
     template<typename Y>
-    explicit shared_ptr(const weak_ptr<Y>& _w);
+    explicit
+    shared_ptr(
+        const weak_ptr<Y>& _w
+    );
 
     // from unique_ptr.
-    template
-    <
-        typename Y,
-        typename D,
-        typename = typename enable_if
-        <
-            is_convertible<Y*, element_type*>::value
-            && !is_array<Y>::value
-        >::type
-    >
-    shared_ptr(unique_ptr<Y, D>&& _u)
-        : m_ptr(_u.get())
-        , m_ctrl(_u.get()
-            ? new internal::sp_cb_pointer<Y, D>
-                  (_u.get(), re_std::move(_u.get_deleter()))
-            : 0)
+    template<typename Y,
+             typename D,
+             typename = typename enable_if < is_convertible<Y*, element_type*>::value && !is_array<Y>::value >::type>
+    shared_ptr(
+        unique_ptr<Y, D>&& _u
+    )
+        : m_ptr(_u.get()),
+          m_ctrl(_u.get() ? new internal::sp_cb_pointer<Y, D> (_u.get(), re_std::move(_u.get_deleter())) : 0)
     {
         if (_u.get())
         {
-            sp_esft_link(m_ctrl, _u.get(), _u.get());
+            sp_esft_link(m_ctrl,
+                         _u.get(),
+                         _u.get());
         }
 
         _u.release();
@@ -432,9 +457,12 @@ public:
     // assignment
     // -------------------------------------------------------------------------
 
-    shared_ptr& operator=(const shared_ptr& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(_r).swap(*this);
+
         return *this;
     }
 
@@ -443,16 +471,21 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         shared_ptr&
-    >::type
-    operator=(const shared_ptr<Y>& _r) RE_STD_NOEXCEPT
+    >::type operator=(
+        const shared_ptr<Y>& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    shared_ptr& operator=(shared_ptr&& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
@@ -461,22 +494,27 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         shared_ptr&
-    >::type
-    operator=(shared_ptr<Y>&& _r) RE_STD_NOEXCEPT
+    >::type operator=(
+        shared_ptr<Y>&& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
-    template<typename Y, typename D>
+    template<typename Y,
+             typename D>
     typename enable_if
     <
         is_convertible<Y*, element_type*>::value && !is_array<Y>::value,
         shared_ptr&
-    >::type
-    operator=(unique_ptr<Y, D>&& _u)
+    >::type operator=(
+        unique_ptr<Y, D>&& _u
+    )
     {
         shared_ptr(re_std::move(_u)).swap(*this);
+
         return *this;
     }
 
@@ -487,6 +525,8 @@ public:
     void reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
+
+        return;
     }
 
     template<typename Y>
@@ -494,24 +534,31 @@ public:
     <
         is_convertible<Y*, element_type*>::value,
         void
-    >::type
-    reset(Y* _p)
+    >::type reset(
+        Y* _p
+    )
     {
         shared_ptr(_p).swap(*this);
     }
 
-    template<typename Y, typename D>
+    template<typename Y,
+             typename D>
     typename enable_if
     <
         is_convertible<Y*, element_type*>::value,
         void
-    >::type
-    reset(Y* _p, D _d)
+    >::type reset(
+        Y* _p,
+        D  _d
+    )
     {
-        shared_ptr(_p, re_std::move(_d)).swap(*this);
+        shared_ptr(_p,
+                   re_std::move(_d)).swap(*this);
     }
 
-    void swap(shared_ptr& _r) RE_STD_NOEXCEPT
+    void swap(
+        shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
@@ -520,6 +567,8 @@ public:
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -552,89 +601,144 @@ public:
         return use_count() == 1;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
     {
         return m_ptr != 0;
     }
 
     // owner_before: ordering by control-block address.
     template<typename Y>
-    bool owner_before(const shared_ptr<Y>& _r) const RE_STD_NOEXCEPT
+    bool owner_before(
+        const shared_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT
     {
         return m_ctrl < _r.m_ctrl;
     }
 
     template<typename Y>
-    bool owner_before(const weak_ptr<Y>& _r) const RE_STD_NOEXCEPT;
+    bool owner_before(
+        const weak_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT;
 };
 
 // =============================================================================
 // comparison operators
 // =============================================================================
 
-template<typename T1, typename T2>
-inline bool operator==(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator==(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return _a.get() == _b.get();
 }
 
-template<typename T1, typename T2>
-inline bool operator!=(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator!=(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return _a.get() != _b.get();
 }
 
-template<typename T1, typename T2>
-inline bool operator<(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator<(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return _a.get() < _b.get();
 }
 
-template<typename T1, typename T2>
-inline bool operator<=(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator<=(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return !(_b < _a);
 }
 
-template<typename T1, typename T2>
-inline bool operator>(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator>(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return _b < _a;
 }
 
-template<typename T1, typename T2>
-inline bool operator>=(const shared_ptr<T1>& _a, const shared_ptr<T2>& _b)
-    RE_STD_NOEXCEPT
+template<typename T1,
+         typename T2>
+inline
+bool
+operator>=(
+    const shared_ptr<T1>& _a,
+    const shared_ptr<T2>& _b
+) RE_STD_NOEXCEPT
 {
     return !(_a < _b);
 }
 
 // nullptr comparisons.
 template<typename T>
-inline bool operator==(const shared_ptr<T>& _a, std::nullptr_t) RE_STD_NOEXCEPT
+inline
+bool
+operator==(
+    const shared_ptr<T>& _a,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
 {
     return !_a;
 }
 
 template<typename T>
-inline bool operator==(std::nullptr_t, const shared_ptr<T>& _a) RE_STD_NOEXCEPT
+inline
+bool
+operator==(
+    std::nullptr_t,
+    const shared_ptr<T>& _a
+) RE_STD_NOEXCEPT
 {
     return !_a;
 }
 
 template<typename T>
-inline bool operator!=(const shared_ptr<T>& _a, std::nullptr_t) RE_STD_NOEXCEPT
+inline
+bool
+operator!=(
+    const shared_ptr<T>& _a,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(_a);
 }
 
 template<typename T>
-inline bool operator!=(std::nullptr_t, const shared_ptr<T>& _a) RE_STD_NOEXCEPT
+inline
+bool
+operator!=(
+    std::nullptr_t,
+    const shared_ptr<T>& _a
+) RE_STD_NOEXCEPT
 {
     return static_cast<bool>(_a);
 }
@@ -661,8 +765,10 @@ class shared_ptr<T[]>
 public:
     typedef T  element_type;
 
-    template<typename U> friend class shared_ptr;
-    template<typename U> friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
+    template<typename U>
+    friend class weak_ptr;
 
 private:
     element_type*                    m_ptr;
@@ -671,13 +777,16 @@ private:
 public:
     // public-but-underscored factory mirroring the primary template's.
     template<typename U>
-    static shared_ptr _sp_internal_from_cb(
-        U* _p,
-        internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
+    static
+    shared_ptr _sp_internal_from_cb(
+        U*                               _p,
+        internal::sp_control_block_base* _cb
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr _r;
         _r.m_ptr  = _p;
         _r.m_ctrl = _cb;
+
         // no esft for arrays — shared_from_this is not meaningful for
         // array element types.
         return _r;
@@ -685,60 +794,57 @@ public:
 
     // ---- ctors ----
 
-    RE_STD_CONSTEXPR shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    shared_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
-    RE_STD_CONSTEXPR shared_ptr(std::nullptr_t) RE_STD_NOEXCEPT
-        : m_ptr(0)
-        , m_ctrl(0)
+    RE_STD_CONSTEXPR
+    shared_ptr(
+        std::nullptr_t
+    ) RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
     {
     }
 
     // from raw pointer with default deleter (default_delete<T[]>,
     // which calls delete[]). Conversion is qualification-only on
     // Y(*)[] -> element_type(*)[].
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y(*)[], element_type(*)[]>::value
-        >::type
-    >
-    explicit shared_ptr(Y* _p)
-        : m_ptr(_p)
-        , m_ctrl(_p
-            ? new internal::sp_cb_pointer<Y, default_delete<Y[]> >
-                  (_p, default_delete<Y[]>())
-            : 0)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+    explicit
+    shared_ptr(
+        Y* _p
+    )
+        : m_ptr(_p),
+          m_ctrl(_p ? new internal::sp_cb_pointer<Y, default_delete<Y[]> > (_p, default_delete<Y[]>()) : 0)
     {
     }
 
     // from raw pointer with custom deleter.
-    template
-    <
-        typename Y,
-        typename D,
-        typename = typename enable_if
-        <
-            is_convertible<Y(*)[], element_type(*)[]>::value
-        >::type
-    >
-    shared_ptr(Y* _p, D _d)
-        : m_ptr(_p)
-        , m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
+    template<typename Y,
+             typename D,
+             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+    shared_ptr(
+        Y* _p,
+        D  _d
+    )
+        : m_ptr(_p),
+          m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
     {
     }
 
     // aliasing ctor.
     template<typename U>
-    shared_ptr(const shared_ptr<U>& _r,
-               element_type* _p) RE_STD_NOEXCEPT
-        : m_ptr(_p)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        const shared_ptr<U>& _r,
+        element_type*        _p
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_p),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -747,19 +853,23 @@ public:
     }
 
     template<typename U>
-    shared_ptr(shared_ptr<U>&& _r,
-               element_type* _p) RE_STD_NOEXCEPT
-        : m_ptr(_p)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        shared_ptr<U>&& _r,
+        element_type*   _p
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_p),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
     }
 
     // copy / move ctors.
-    shared_ptr(const shared_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -767,26 +877,24 @@ public:
         }
     }
 
-    shared_ptr(shared_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
     }
 
     // converting copy/move from another shared_ptr<Y[]>.
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y(*)[], element_type(*)[]>::value
-        >::type
-    >
-    shared_ptr(const shared_ptr<Y[]>& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+    shared_ptr(
+        const shared_ptr<Y[]>& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         if (m_ctrl)
         {
@@ -794,17 +902,13 @@ public:
         }
     }
 
-    template
-    <
-        typename Y,
-        typename = typename enable_if
-        <
-            is_convertible<Y(*)[], element_type(*)[]>::value
-        >::type
-    >
-    shared_ptr(shared_ptr<Y[]>&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr)
-        , m_ctrl(_r.m_ctrl)
+    template<typename Y,
+             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+    shared_ptr(
+        shared_ptr<Y[]>&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -822,15 +926,21 @@ public:
 
     // ---- assignment ----
 
-    shared_ptr& operator=(const shared_ptr& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    shared_ptr& operator=(shared_ptr&& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
@@ -839,9 +949,13 @@ public:
     void reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
+
+        return;
     }
 
-    void swap(shared_ptr& _r) RE_STD_NOEXCEPT
+    void swap(
+        shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
@@ -850,6 +964,8 @@ public:
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
+
+        return;
     }
 
     // ---- observers ----
@@ -859,7 +975,9 @@ public:
         return m_ptr;
     }
 
-    element_type& operator[](std::ptrdiff_t _i) const RE_STD_NOEXCEPT
+    element_type& operator[](
+        std::ptrdiff_t _i
+    ) const RE_STD_NOEXCEPT
     {
         return m_ptr[_i];
     }
@@ -874,13 +992,16 @@ public:
         return use_count() == 1;
     }
 
-    explicit operator bool() const RE_STD_NOEXCEPT
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
     {
         return m_ptr != 0;
     }
 
     template<typename Y>
-    bool owner_before(const shared_ptr<Y>& _r) const RE_STD_NOEXCEPT
+    bool owner_before(
+        const shared_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT
     {
         return m_ctrl < _r.m_ctrl;
     }
@@ -895,14 +1016,17 @@ public:
 //   - shared_ptr<T[N]> <-> shared_ptr<U[N]> with qualification-only
 //     convertibility is NOT YET provided. Add when needed.
 
-template<typename T, std::size_t N>
+template<typename T,
+         std::size_t N>
 class shared_ptr<T[N]>
 {
 public:
     typedef T  element_type;
 
-    template<typename U> friend class shared_ptr;
-    template<typename U> friend class weak_ptr;
+    template<typename U>
+    friend class shared_ptr;
+    template<typename U>
+    friend class weak_ptr;
 
 private:
     element_type*                    m_ptr;
@@ -910,30 +1034,50 @@ private:
 
 public:
     template<typename U>
-    static shared_ptr _sp_internal_from_cb(
-        U* _p,
-        internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
+    static
+    shared_ptr _sp_internal_from_cb(
+        U*                               _p,
+        internal::sp_control_block_base* _cb
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr _r;
         _r.m_ptr  = _p;
         _r.m_ctrl = _cb;
+
         return _r;
     }
 
-    RE_STD_CONSTEXPR shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0), m_ctrl(0) {}
+    RE_STD_CONSTEXPR
+    shared_ptr() RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
+    {}
 
-    RE_STD_CONSTEXPR shared_ptr(std::nullptr_t) RE_STD_NOEXCEPT
-        : m_ptr(0), m_ctrl(0) {}
+    RE_STD_CONSTEXPR
+    shared_ptr(
+        std::nullptr_t
+    ) RE_STD_NOEXCEPT
+        : m_ptr(0),
+          m_ctrl(0)
+    {}
 
-    shared_ptr(const shared_ptr& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr), m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
-        if (m_ctrl) m_ctrl->add_ref();
+        if (m_ctrl)
+        {
+            m_ctrl->add_ref();
+        }
     }
 
-    shared_ptr(shared_ptr&& _r) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr), m_ctrl(_r.m_ctrl)
+    shared_ptr(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
+        : m_ptr(_r.m_ptr),
+          m_ctrl(_r.m_ctrl)
     {
         _r.m_ptr = 0;
         _r.m_ctrl = 0;
@@ -941,33 +1085,56 @@ public:
 
     ~shared_ptr()
     {
-        if (m_ctrl) m_ctrl->release();
+        if (m_ctrl)
+        {
+            m_ctrl->release();
+        }
     }
 
-    shared_ptr& operator=(const shared_ptr& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        const shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(_r).swap(*this);
+
         return *this;
     }
 
-    shared_ptr& operator=(shared_ptr&& _r) RE_STD_NOEXCEPT
+    shared_ptr& operator=(
+        shared_ptr&& _r
+    ) RE_STD_NOEXCEPT
     {
         shared_ptr(re_std::move(_r)).swap(*this);
+
         return *this;
     }
 
-    void reset() RE_STD_NOEXCEPT { shared_ptr().swap(*this); }
+    void reset() RE_STD_NOEXCEPT
+    {
+        shared_ptr().swap(*this);
 
-    void swap(shared_ptr& _r) RE_STD_NOEXCEPT
+        return;
+    }
+
+    void swap(
+        shared_ptr& _r
+    ) RE_STD_NOEXCEPT
     {
         element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
         internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
+
+        return;
     }
 
-    element_type* get() const RE_STD_NOEXCEPT { return m_ptr; }
+    element_type* get() const RE_STD_NOEXCEPT
+    {
+        return m_ptr;
+    }
 
-    element_type& operator[](std::ptrdiff_t _i) const RE_STD_NOEXCEPT
+    element_type& operator[](
+        std::ptrdiff_t _i
+    ) const RE_STD_NOEXCEPT
     {
         return m_ptr[_i];
     }
@@ -977,21 +1144,35 @@ public:
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
-    bool unique() const RE_STD_NOEXCEPT { return use_count() == 1; }
+    bool unique() const RE_STD_NOEXCEPT
+    {
+        return use_count() == 1;
+    }
 
-    explicit operator bool() const RE_STD_NOEXCEPT { return m_ptr != 0; }
+    explicit
+    operator bool() const RE_STD_NOEXCEPT
+    {
+        return m_ptr != 0;
+    }
 
     template<typename Y>
-    bool owner_before(const shared_ptr<Y>& _r) const RE_STD_NOEXCEPT
+    bool owner_before(
+        const shared_ptr<Y>& _r
+    ) const RE_STD_NOEXCEPT
     {
         return m_ctrl < _r.m_ctrl;
     }
 
     // decay conversion: shared_ptr<T[N]> -> shared_ptr<T[]>.
-    operator shared_ptr<T[]>() const RE_STD_NOEXCEPT
+    operator shared_ptr<T[] >() const RE_STD_NOEXCEPT
     {
-        if (m_ctrl) m_ctrl->add_ref();
-        return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr, m_ctrl);
+        if (m_ctrl)
+        {
+            m_ctrl->add_ref();
+        }
+
+        return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr,
+                                                     m_ctrl);
     }
 };
 

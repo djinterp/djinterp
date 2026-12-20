@@ -71,12 +71,65 @@ struct monostate {};
 // all monostates compare equal. Ordering relations are total but
 // trivial.
 
-RE_STD_CONSTEXPR inline bool operator==(monostate, monostate) RE_STD_NOEXCEPT { return true;  }
-RE_STD_CONSTEXPR inline bool operator!=(monostate, monostate) RE_STD_NOEXCEPT { return false; }
-RE_STD_CONSTEXPR inline bool operator< (monostate, monostate) RE_STD_NOEXCEPT { return false; }
-RE_STD_CONSTEXPR inline bool operator> (monostate, monostate) RE_STD_NOEXCEPT { return false; }
-RE_STD_CONSTEXPR inline bool operator<=(monostate, monostate) RE_STD_NOEXCEPT { return true;  }
-RE_STD_CONSTEXPR inline bool operator>=(monostate, monostate) RE_STD_NOEXCEPT { return true;  }
+RE_STD_CONSTEXPR inline
+bool
+operator==(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return true;
+}
+
+RE_STD_CONSTEXPR inline
+bool
+operator!=(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return false;
+}
+
+RE_STD_CONSTEXPR inline
+bool
+operator<(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return false;
+}
+
+RE_STD_CONSTEXPR inline
+bool
+operator>(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return false;
+}
+
+RE_STD_CONSTEXPR inline
+bool
+operator<=(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return true;
+}
+
+RE_STD_CONSTEXPR inline
+bool
+operator>=(
+    monostate,
+    monostate
+) RE_STD_NOEXCEPT
+{
+    return true;
+}
 
 }  // re_std
 

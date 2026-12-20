@@ -60,7 +60,8 @@ namespace re_std
 
 // forward-declare variant so variant_size can specialise on it
 // without including the (much larger) variant.hpp.
-template<typename... Types> class variant;
+template<typename... Types>
+class variant;
 
 
 //==============================================================================

@@ -84,15 +84,17 @@ namespace re_std
 //   function: returns a reference to the Index-th element of _a.
 // static_assert: Index < Size.
 template<std::size_t Index,
-         typename    Type,
+         typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 Type&
+RE_STD_CONSTEXPR_CPP14
+Type&
 get(
     array<Type, Size>& _a
 ) RE_STD_NOEXCEPT
 {
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    static_assert(Index < Size, "re_std::get<I>(array): I out of bounds");
+    static_assert(Index < Size,
+                  "re_std::get<I>(array): I out of bounds");
 #endif
     return array<Type, Size>::_storage::ptr(_a._M_elems)[Index];
 }
@@ -101,15 +103,17 @@ get(
 //   function: returns a const reference to the Index-th element.
 // static_assert: Index < Size.
 template<std::size_t Index,
-         typename    Type,
+         typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 Type const&
+RE_STD_CONSTEXPR_CPP14
+Type const&
 get(
     array<Type, Size> const& _a
 ) RE_STD_NOEXCEPT
 {
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    static_assert(Index < Size, "re_std::get<I>(array): I out of bounds");
+    static_assert(Index < Size,
+                  "re_std::get<I>(array): I out of bounds");
 #endif
     return array<Type, Size>::_storage::ptr(_a._M_elems)[Index];
 }
@@ -128,14 +132,17 @@ get(
 //   function: returns an rvalue reference to the Index-th element
 // of _a — caller may move it out.
 template<std::size_t Index,
-         typename    Type,
+         typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 Type&&
+RE_STD_CONSTEXPR_CPP14
+Type&&
 get(
     array<Type, Size>&& _a
 ) RE_STD_NOEXCEPT
 {
-    static_assert(Index < Size, "re_std::get<I>(array): I out of bounds");
+    static_assert(Index < Size,
+                  "re_std::get<I>(array): I out of bounds");
+
     return static_cast<Type&&>(
         array<Type, Size>::_storage::ptr(_a._M_elems)[Index]);
 }
@@ -144,14 +151,17 @@ get(
 //   function: returns a const rvalue reference to the Index-th
 // element. Standardised by LWG 2485; back-ported to C++11.
 template<std::size_t Index,
-         typename    Type,
+         typename Type,
          std::size_t Size>
-RE_STD_CONSTEXPR_CPP14 Type const&&
+RE_STD_CONSTEXPR_CPP14
+Type const&&
 get(
     array<Type, Size> const&& _a
 ) RE_STD_NOEXCEPT
 {
-    static_assert(Index < Size, "re_std::get<I>(array): I out of bounds");
+    static_assert(Index < Size,
+                  "re_std::get<I>(array): I out of bounds");
+
     return static_cast<Type const&&>(
         array<Type, Size>::_storage::ptr(_a._M_elems)[Index]);
 }

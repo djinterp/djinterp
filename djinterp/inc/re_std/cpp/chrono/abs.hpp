@@ -72,7 +72,9 @@ namespace chrono
     RE_STD_CONSTEXPR
     typename enable_if< numeric_limits<Rep>::is_signed,
                         duration<Rep, Period> >::type
-    abs(const duration<Rep, Period>& _d)
+    abs(
+        const duration<Rep, Period>& _d
+    )
     {
         return (_d < duration<Rep, Period>::zero()) ? -_d : _d;
     }

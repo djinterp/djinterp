@@ -68,7 +68,8 @@ namespace internal
         static RE_STD_CONSTEXPR const std::size_t value = 0;
     };
 
-    template<typename T, std::size_t N>
+    template<typename T,
+             std::size_t N>
     struct array_extent<T[N]>
     {
         static RE_STD_CONSTEXPR const std::size_t value = N;
@@ -78,17 +79,22 @@ namespace internal
 // ---------------------------------------------------------------------
 // make_shared<T>(_args...)  -  non-array form
 // ---------------------------------------------------------------------
-template<typename T, typename... Args>
+template<typename T,
+         typename... Args>
 typename enable_if
 <
     !is_array<T>::value,
     shared_ptr<T>
 >::type
-make_shared(Args&&... _args)
+make_shared(
+    Args&&... _args
+)
 {
     typedef internal::sp_cb_inplace<T> cb_t;
     cb_t* _cb = new cb_t(re_std::forward<Args>(_args)...);
-    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
+
+    return shared_ptr<T>::_sp_internal_from_cb(_cb->get(),
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
@@ -100,7 +106,9 @@ typename enable_if
     is_unbounded_array<T>::value,
     shared_ptr<T>
 >::type
-make_shared(std::size_t _n)
+make_shared(
+    std::size_t _n
+)
 {
     typedef typename remove_extent<T>::type _U;
     typedef internal::sp_cb_inplace_array<_U> cb_t;
@@ -124,8 +132,16 @@ make_shared(std::size_t _n)
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
             ::operator delete(_mem);
             throw;
         }
@@ -138,7 +154,8 @@ make_shared(std::size_t _n)
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
@@ -150,7 +167,10 @@ typename enable_if
     is_unbounded_array<T>::value,
     shared_ptr<T>
 >::type
-make_shared(std::size_t _n, const typename remove_extent<T>::type& _u)
+make_shared(
+    std::size_t                            _n,
+    const typename remove_extent<T>::type& _u
+)
 {
     typedef typename remove_extent<T>::type _U;
     typedef internal::sp_cb_inplace_array<_U> cb_t;
@@ -174,8 +194,16 @@ make_shared(std::size_t _n, const typename remove_extent<T>::type& _u)
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
             ::operator delete(_mem);
             throw;
         }
@@ -188,7 +216,8 @@ make_shared(std::size_t _n, const typename remove_extent<T>::type& _u)
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
@@ -225,8 +254,16 @@ make_shared()
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
             ::operator delete(_mem);
             throw;
         }
@@ -239,7 +276,8 @@ make_shared()
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 // ---------------------------------------------------------------------
@@ -251,7 +289,9 @@ typename enable_if
     is_bounded_array<T>::value,
     shared_ptr<T>
 >::type
-make_shared(const typename remove_extent<T>::type& _u)
+make_shared(
+    const typename remove_extent<T>::type& _u
+)
 {
     typedef typename remove_extent<T>::type _U;
     typedef internal::sp_cb_inplace_array<_U> cb_t;
@@ -276,8 +316,16 @@ make_shared(const typename remove_extent<T>::type& _u)
         }
         catch (...)
         {
-            while (_i > 0) { --_i; _arr[_i].~_U(); }
-            if (_cb) _cb->~cb_t();
+            while (_i > 0)
+            {
+                --_i;
+                _arr[_i].~_U();
+            }
+            if (_cb)
+            {
+                _cb->~cb_t();
+            }
+
             ::operator delete(_mem);
             throw;
         }
@@ -290,7 +338,8 @@ make_shared(const typename remove_extent<T>::type& _u)
         }
     #endif
 
-    return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
+    return shared_ptr<T>::_sp_internal_from_cb(_arr,
+                                               _cb);
 }
 
 }  // re_std

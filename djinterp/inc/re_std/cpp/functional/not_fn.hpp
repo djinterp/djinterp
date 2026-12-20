@@ -66,7 +66,8 @@ namespace internal
 
     public:
         template<typename G>
-        RE_STD_CONSTEXPR explicit not_fn_wrapper(
+        RE_STD_CONSTEXPR explicit
+        not_fn_wrapper(
             G&& _g
         )
             : m_f(re_std::forward<G>(_g))
@@ -77,23 +78,25 @@ namespace internal
         // function implies const, which would make this a redeclaration of
         // the const overload below.
         template<typename... Args>
-        RE_STD_CONSTEXPR_CPP14 auto
-        operator()(
+        RE_STD_CONSTEXPR_CPP14
+        auto operator()(
             Args&&... _args
         ) -> decltype(!re_std::invoke(m_f, re_std::forward<Args>(_args)...))
         {
-            return !re_std::invoke(m_f, re_std::forward<Args>(_args)...);
+            return !re_std::invoke(m_f,
+                                   re_std::forward<Args>(_args)...);
         }
 
         // call: const lvalue this
         template<typename... Args>
-        RE_STD_CONSTEXPR auto
-        operator()(
+        RE_STD_CONSTEXPR
+        auto operator()(
             Args&&... _args
         ) const -> decltype(!re_std::invoke(m_f,
                                            re_std::forward<Args>(_args)...))
         {
-            return !re_std::invoke(m_f, re_std::forward<Args>(_args)...);
+            return !re_std::invoke(m_f,
+                                   re_std::forward<Args>(_args)...);
         }
 
     };
@@ -103,7 +106,8 @@ namespace internal
 // not_fn
 //   function: factory wrapping `F` so its negated result is returned.
 template<typename F>
-RE_STD_CONSTEXPR internal::not_fn_wrapper<typename decay<F>::type>
+RE_STD_CONSTEXPR
+internal::not_fn_wrapper<typename decay<F>::type>
 not_fn(
     F&& _f
 )

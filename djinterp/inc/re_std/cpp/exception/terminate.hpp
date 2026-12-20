@@ -152,6 +152,8 @@ namespace internal
     default_terminate()
     {
         abort();
+
+        return;
     }
 
     /**
@@ -221,6 +223,8 @@ namespace internal
         }
 
         abort();
+
+        return;
     }
 
 }  // re_std

@@ -70,7 +70,8 @@ template<typename T>
 struct default_delete
 {
     // default ctor.
-    RE_STD_CONSTEXPR default_delete() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    default_delete() RE_STD_NOEXCEPT
     {
     }
 
@@ -80,14 +81,9 @@ struct default_delete
         // This is what lets you build a default_delete<Base> from a
         // default_delete<Derived>.
         template<typename U>
-        default_delete
-        (
+        default_delete(
             const default_delete<U>&,
-            typename enable_if
-            <
-                is_convertible<U*, T*>::value,
-                int
-            >::type = 0
+            typename enable_if < is_convertible<U*, T*>::value, int >::type = 0
         ) RE_STD_NOEXCEPT
         {
         }
@@ -96,7 +92,9 @@ struct default_delete
 
     // operator()
     //   function: calls `delete _p`. T must be complete here.
-    void operator()(T* _p) const
+    void operator()(
+        T* _p
+    ) const
     {
         // force a hard error if T is incomplete. The sizeof check
         // is the canonical idiom: incomplete types have no size, so
@@ -105,6 +103,8 @@ struct default_delete
         (void)sizeof(_T_must_be_complete_type);
 
         delete _p;
+
+        return;
     }
 };
 
@@ -122,21 +122,17 @@ struct default_delete
 template<typename T>
 struct default_delete<T[]>
 {
-    RE_STD_CONSTEXPR default_delete() RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR
+    default_delete() RE_STD_NOEXCEPT
     {
     }
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
         template<typename U>
-        default_delete
-        (
+        default_delete(
             const default_delete<U[]>&,
-            typename enable_if
-            <
-                is_convertible<U(*)[], T(*)[]>::value,
-                int
-            >::type = 0
+            typename enable_if < is_convertible<U(*)[], T(*)[]>::value, int >::type = 0
         ) RE_STD_NOEXCEPT
         {
         }
@@ -146,8 +142,9 @@ struct default_delete<T[]>
         <
             is_convertible<U(*)[], T(*)[]>::value,
             void
-        >::type
-        operator()(U* _p) const
+        >::type operator()(
+            U* _p
+        ) const
         {
             typedef char _U_must_be_complete_type[sizeof(U) ? 1 : -1];
             (void)sizeof(_U_must_be_complete_type);
@@ -159,12 +156,16 @@ struct default_delete<T[]>
 
         // C++98/03 fallback: only the same-type operator() is provided.
         // No covariant array delete.
-        void operator()(T* _p) const
+        void operator()(
+            T* _p
+        ) const
         {
             typedef char _T_must_be_complete_type[sizeof(T) ? 1 : -1];
             (void)sizeof(_T_must_be_complete_type);
 
             delete[] _p;
+
+            return;
         }
 
     #endif

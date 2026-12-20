@@ -68,7 +68,8 @@ namespace re_std
 // element written.
 template<typename BidirIt1,
          typename BidirIt2>
-RE_STD_CONSTEXPR_CPP14 BidirIt2
+RE_STD_CONSTEXPR_CPP14
+BidirIt2
 move_backward(
     BidirIt1 _first,
     BidirIt1 _last,

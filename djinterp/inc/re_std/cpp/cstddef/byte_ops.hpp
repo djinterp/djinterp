@@ -86,7 +86,10 @@ namespace re_std
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, byte>::type
-    operator<<(byte _b, IntType _shift) RE_STD_NOEXCEPT
+    operator<<(
+        byte    _b,
+        IntType _shift
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             static_cast<unsigned int>(_b) << _shift));
@@ -99,7 +102,10 @@ namespace re_std
     template<typename IntType>
     RE_STD_CONSTEXPR
     typename enable_if<is_integral<IntType>::value, byte>::type
-    operator>>(byte _b, IntType _shift) RE_STD_NOEXCEPT
+    operator>>(
+        byte    _b,
+        IntType _shift
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             static_cast<unsigned int>(_b) >> _shift));
@@ -110,7 +116,10 @@ namespace re_std
     template<typename IntType>
     RE_STD_CONSTEXPR_CPP14 inline
     typename enable_if<is_integral<IntType>::value, byte&>::type
-    operator<<=(byte& _b, IntType _shift) RE_STD_NOEXCEPT
+    operator<<=(
+        byte&   _b,
+        IntType _shift
+    ) RE_STD_NOEXCEPT
     {
         return _b = _b << _shift;
     }
@@ -120,7 +129,10 @@ namespace re_std
     template<typename IntType>
     RE_STD_CONSTEXPR_CPP14 inline
     typename enable_if<is_integral<IntType>::value, byte&>::type
-    operator>>=(byte& _b, IntType _shift) RE_STD_NOEXCEPT
+    operator>>=(
+        byte&   _b,
+        IntType _shift
+    ) RE_STD_NOEXCEPT
     {
         return _b = _b >> _shift;
     }
@@ -132,7 +144,12 @@ namespace re_std
 
     // operator|
     //   function: bitwise or.
-    RE_STD_CONSTEXPR_INLINE byte operator|(byte _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_INLINE
+    byte
+    operator|(
+        byte _l,
+        byte _r
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             static_cast<unsigned int>(_l) | static_cast<unsigned int>(_r)));
@@ -140,7 +157,12 @@ namespace re_std
 
     // operator&
     //   function: bitwise and.
-    RE_STD_CONSTEXPR_INLINE byte operator&(byte _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_INLINE
+    byte
+    operator&(
+        byte _l,
+        byte _r
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             static_cast<unsigned int>(_l) & static_cast<unsigned int>(_r)));
@@ -148,7 +170,12 @@ namespace re_std
 
     // operator^
     //   function: bitwise exclusive or.
-    RE_STD_CONSTEXPR_INLINE byte operator^(byte _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_INLINE
+    byte
+    operator^(
+        byte _l,
+        byte _r
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             static_cast<unsigned int>(_l) ^ static_cast<unsigned int>(_r)));
@@ -157,7 +184,11 @@ namespace re_std
     // operator~
     //   function: bitwise complement. The mask to unsigned char is what
     // discards the promoted high bits ~ produced above bit 7.
-    RE_STD_CONSTEXPR_INLINE byte operator~(byte _b) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_INLINE
+    byte
+    operator~(
+        byte _b
+    ) RE_STD_NOEXCEPT
     {
         return static_cast<byte>(static_cast<unsigned char>(
             ~static_cast<unsigned int>(_b)));
@@ -165,21 +196,36 @@ namespace re_std
 
     // operator|=
     //   function: bitwise or in place.
-    RE_STD_CONSTEXPR_CPP14 inline byte& operator|=(byte& _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14 inline
+    byte&
+    operator|=(
+        byte& _l,
+        byte  _r
+    ) RE_STD_NOEXCEPT
     {
         return _l = _l | _r;
     }
 
     // operator&=
     //   function: bitwise and in place.
-    RE_STD_CONSTEXPR_CPP14 inline byte& operator&=(byte& _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14 inline
+    byte&
+    operator&=(
+        byte& _l,
+        byte  _r
+    ) RE_STD_NOEXCEPT
     {
         return _l = _l & _r;
     }
 
     // operator^=
     //   function: bitwise exclusive or in place.
-    RE_STD_CONSTEXPR_CPP14 inline byte& operator^=(byte& _l, byte _r) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14 inline
+    byte&
+    operator^=(
+        byte& _l,
+        byte  _r
+    ) RE_STD_NOEXCEPT
     {
         return _l = _l ^ _r;
     }

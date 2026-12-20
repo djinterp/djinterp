@@ -99,17 +99,17 @@ namespace _iter_move_fn
     // poison pill — ensures the unqualified call iter_move(it)
     // inside _impl below is found via ADL on I (rather than via
     // ordinary lookup picking up some unrelated function).
-    void iter_move() = delete;
+    void
+    iter_move() = delete;
 
     // _impl, priority 2: ADL form. SFINAE-detects iter_move(it).
     template<typename I>
     RE_STD_CONSTEXPR_INLINE
     auto
     _impl(
-        I&&             _it,
+        I&& _it,
         priority<2>
-    )
-        -> decltype(iter_move(static_cast<I&&>(_it)))
+    ) -> decltype(iter_move(static_cast<I&&>(_it)))
     {
         return iter_move(static_cast<I&&>(_it));
     }
@@ -121,18 +121,17 @@ namespace _iter_move_fn
     RE_STD_CONSTEXPR_INLINE
     auto
     _impl(
-        I&&             _it,
+        I&& _it,
         priority<1>
-    )
-        -> typename conditional<
-                is_lvalue_reference<decltype(*static_cast<I&&>(_it))>::value,
-                typename add_rvalue_reference<
-                    typename remove_reference<
-                        decltype(*static_cast<I&&>(_it))
-                    >::type
-                >::type,
-                decltype(*static_cast<I&&>(_it))
-           >::type
+    ) -> typename conditional<
+              is_lvalue_reference<decltype(*static_cast<I&&>(_it))>::value,
+              typename add_rvalue_reference<
+                  typename remove_reference<
+                      decltype(*static_cast<I&&>(_it))
+                  >::type
+              >::type,
+              decltype(*static_cast<I&&>(_it))
+         >::type
     {
         typedef decltype(*static_cast<I&&>(_it)) deref_t;
         typedef typename conditional<
@@ -142,6 +141,7 @@ namespace _iter_move_fn
             >::type,
             deref_t
         >::type result_t;
+
         return static_cast<result_t>(*static_cast<I&&>(_it));
     }
 
@@ -151,13 +151,13 @@ namespace _iter_move_fn
     {
         template<typename I>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(
-            I&&  _it
+        auto operator()(
+            I&& _it
         ) const
             -> decltype(_impl(static_cast<I&&>(_it), priority<2>()))
         {
-            return _impl(static_cast<I&&>(_it), priority<2>());
+            return _impl(static_cast<I&&>(_it),
+                         priority<2>());
         }
     };
 }  // namespace _iter_move_fn

@@ -61,7 +61,9 @@ namespace re_std
 template<typename T>
 RE_STD_CONSTEXPR_CPP20
 typename enable_if<!is_array<T>::value, void>::type
-destroy_at(T* _p)
+destroy_at(
+    T* _p
+)
 {
     _p->~T();
 }
@@ -79,7 +81,9 @@ destroy_at(T* _p)
     template<typename T>
     constexpr
     typename enable_if<is_array<T>::value, void>::type
-    destroy_at(T* _p)
+    destroy_at(
+        T* _p
+    )
     {
         for (auto& _elem : *_p)
         {

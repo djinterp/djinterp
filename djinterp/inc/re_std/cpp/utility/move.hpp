@@ -57,7 +57,9 @@ namespace re_std
 template<typename Type>
 RE_STD_CONSTEXPR
 typename remove_reference<Type>::type&&
-move(Type&& _value) noexcept
+move(
+    Type&& _value
+) noexcept
 {
     return static_cast<typename remove_reference<Type>::type&&>(_value);
 }

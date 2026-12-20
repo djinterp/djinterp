@@ -64,7 +64,8 @@ namespace re_std
 // that _pred(*it) is false, or _last on no-match.
 template<typename InputIt,
          typename Pred>
-RE_STD_CONSTEXPR_CPP14 InputIt
+RE_STD_CONSTEXPR_CPP14
+InputIt
 find_if_not(
     InputIt _first,
     InputIt _last,

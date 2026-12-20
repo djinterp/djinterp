@@ -60,7 +60,8 @@ namespace re_std
 
 // uses_allocator<tuple<Types...>, Alloc>
 //   trait: tuple is always allocator-aware.
-template<typename... Types, typename Alloc>
+template<typename... Types,
+         typename Alloc>
 struct uses_allocator<tuple<Types...>, Alloc> : true_type
 {};
 

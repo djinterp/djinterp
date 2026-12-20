@@ -90,13 +90,13 @@ namespace internal
     // make_from_tuple_impl
     //   function: expands the index pack, calling T's ctor with
     // get<I>(_t)... .
-    template<typename       T,
-             typename       Tup,
+    template<typename T,
+             typename Tup,
              std::size_t... Is>
     RE_STD_CONSTEXPR
     T
     make_from_tuple_impl(
-        Tup&&  _t,
+        Tup&& _t,
         mft_index_seq<Is...>
     )
     {

@@ -65,7 +65,8 @@ namespace re_std
     //           accidentally trigger it via brace-initialization.
     struct in_place_t
     {
-        explicit RE_STD_CONSTEXPR in_place_t() RE_STD_NOEXCEPT
+        explicit RE_STD_CONSTEXPR
+        in_place_t() RE_STD_NOEXCEPT
         {}
     };
 

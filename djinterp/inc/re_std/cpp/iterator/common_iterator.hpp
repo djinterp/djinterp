@@ -76,7 +76,8 @@ namespace re_std
 
 // common_iterator
 //   class: holds either an Iter or a Sent, presenting one iterator type.
-template<typename Iter, typename Sent>
+template<typename Iter,
+         typename Sent>
 class common_iterator
 {
     typedef iterator_traits<Iter> _Traits;
@@ -90,16 +91,32 @@ class common_iterator
 
     void destroy()
     {
-        if (m_is_iter) { m_iter.~Iter(); }
-        else           { m_sent.~Sent(); }
+        if (m_is_iter)
+        {
+            m_iter.~Iter();
+        }
+        else
+        {
+            m_sent.~Sent();
+        }
+
         return;
     }
 
-    void construct_from(const common_iterator& other)
+    void construct_from(
+        const common_iterator& other
+    )
     {
         m_is_iter = other.m_is_iter;
-        if (m_is_iter) { ::new (static_cast<void*>(re_std::addressof(m_iter))) Iter(other.m_iter); }
-        else           { ::new (static_cast<void*>(re_std::addressof(m_sent))) Sent(other.m_sent); }
+        if (m_is_iter)
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_iter))) Iter(other.m_iter);
+        }
+        else
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_sent))) Sent(other.m_sent);
+        }
+
         return;
     }
 
@@ -110,15 +127,35 @@ public:
     typedef typename _Traits::pointer           pointer;
     typedef typename _Traits::iterator_category iterator_category;
 
-    common_iterator() : m_iter(), m_is_iter(true) {}
+    common_iterator()
+        : m_iter(),
+          m_is_iter(true)
+    {}
 
-    common_iterator(Iter it) : m_iter(it), m_is_iter(true) {}
+    common_iterator(
+        Iter it
+    )
+        : m_iter(it),
+          m_is_iter(true)
+    {}
 
-    common_iterator(Sent se) : m_sent(se), m_is_iter(false) {}
+    common_iterator(
+        Sent se
+    )
+        : m_sent(se),
+          m_is_iter(false)
+    {}
 
-    common_iterator(const common_iterator& other) { construct_from(other); }
+    common_iterator(
+        const common_iterator& other
+    )
+    {
+        construct_from(other);
+    }
 
-    common_iterator& operator=(const common_iterator& other)
+    common_iterator& operator=(
+        const common_iterator& other
+    )
     {
         if (this != &other)
         {
@@ -129,38 +166,70 @@ public:
         return *this;
     }
 
-    ~common_iterator() { destroy(); }
+    ~common_iterator()
+    {
+        destroy();
+    }
 
     //   undefined while holding the sentinel - see the header note.
-    reference operator*()        { return *m_iter; }
-    reference operator*()  const { return *m_iter; }
-    pointer   operator->() const { return m_iter; }
+    reference operator*()
+    {
+        return *m_iter;
+    }
+
+    reference operator*() const
+    {
+        return *m_iter;
+    }
+
+    pointer operator->() const
+    {
+        return m_iter;
+    }
 
     common_iterator& operator++()
     {
         ++m_iter;
+
         return *this;
     }
 
-    common_iterator operator++(int)
+    common_iterator operator++(
+        int
+    )
     {
         common_iterator tmp = *this;
         ++m_iter;
+
         return tmp;
     }
 
-    bool holds_iterator() const RE_STD_NOEXCEPT { return m_is_iter; }
+    bool holds_iterator() const RE_STD_NOEXCEPT
+    {
+        return m_is_iter;
+    }
 
-    const Iter& iter() const { return m_iter; }
-    const Sent& sent() const { return m_sent; }
+    const Iter& iter() const
+    {
+        return m_iter;
+    }
+
+    const Sent& sent() const
+    {
+        return m_sent;
+    }
 };
 
 // operator==
 //   function: three cases, and the sentinel/sentinel one is unconditionally
 // true - see the header note on why comparing the sentinels would be wrong.
-template<typename Iter, typename Sent>
-bool operator==(const common_iterator<Iter, Sent>& a,
-                const common_iterator<Iter, Sent>& b)
+template<typename Iter,
+         typename Sent>
+bool
+operator==(
+    const common_iterator<Iter, Sent>& a,
+    const common_iterator<Iter, Sent>& b
+)
 {
     if (a.holds_iterator() && b.holds_iterator())
     {
@@ -177,9 +246,13 @@ bool operator==(const common_iterator<Iter, Sent>& a,
                               : (b.iter() == a.sent());
 }
 
-template<typename Iter, typename Sent>
-bool operator!=(const common_iterator<Iter, Sent>& a,
-                const common_iterator<Iter, Sent>& b)
+template<typename Iter,
+         typename Sent>
+bool
+operator!=(
+    const common_iterator<Iter, Sent>& a,
+    const common_iterator<Iter, Sent>& b
+)
 {
     return !(a == b);
 }

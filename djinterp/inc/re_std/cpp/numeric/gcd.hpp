@@ -63,8 +63,11 @@ namespace internal
     // even if _v is the type's minimum (where -_v would overflow as
     // a signed expression). For unsigned T it's identity.
     template<typename T>
-    constexpr typename std::make_unsigned<T>::type
-    gcd_abs_signed(T _v) RE_STD_NOEXCEPT
+    constexpr
+    typename std::make_unsigned<T>::type
+    gcd_abs_signed(
+        T _v
+    ) RE_STD_NOEXCEPT
     {
         return _v < 0
             ? static_cast<typename std::make_unsigned<T>::type>(0)
@@ -75,7 +78,12 @@ namespace internal
     // the Euclidean kernel. Operates entirely in unsigned space so
     // we can't accidentally produce a negative intermediate.
     template<typename U>
-    RE_STD_CONSTEXPR_CPP14 U gcd_kernel(U _a, U _b) RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    U
+    gcd_kernel(
+        U _a,
+        U _b
+    ) RE_STD_NOEXCEPT
     {
         while (_b != 0)
         {
@@ -83,13 +91,19 @@ namespace internal
             _b = _a % _b;
             _a = _t;
         }
+
         return _a;
     }
 
 }  // internal
-template<typename M, typename N>
-RE_STD_CONSTEXPR_CPP14 typename std::common_type<M, N>::type
-gcd(M _a, N _b) RE_STD_NOEXCEPT
+template<typename M,
+         typename N>
+RE_STD_CONSTEXPR_CPP14
+typename std::common_type<M, N>::type
+gcd(
+    M _a,
+    N _b
+) RE_STD_NOEXCEPT
 {
     static_assert(std::is_integral<M>::value && std::is_integral<N>::value,
                   "re_std::gcd requires integer arguments");
@@ -103,7 +117,9 @@ gcd(M _a, N _b) RE_STD_NOEXCEPT
 
     const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
     const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
-    return static_cast<_R>(internal::gcd_kernel(_au, _bu));
+
+    return static_cast<_R>(internal::gcd_kernel(_au,
+                                                _bu));
 }
 
 }  // re_std

@@ -109,14 +109,15 @@ namespace internal
     // function returns identity immediately.
     template<std::size_t I,
              std::size_t N,
-             typename    ResultT,
-             typename    TT,
-             typename    UU>
-    constexpr ResultT
+             typename ResultT,
+             typename TT,
+             typename UU>
+    constexpr
+    ResultT
     tuple_3way_impl(
-        const TT&    _t,
-        const UU&    _u,
-        ResultT      _identity
+        const TT& _t,
+        const UU& _u,
+        ResultT   _identity
     )
     {
         if constexpr (I == N)
@@ -131,7 +132,9 @@ namespace internal
                 return _c;
             }
 
-            return tuple_3way_impl<I + 1, N, ResultT>(_t, _u, _identity);
+            return tuple_3way_impl<I + 1, N, ResultT>(_t,
+                                                      _u,
+                                                      _identity);
         }
     }
 
@@ -150,9 +153,9 @@ namespace internal
 // clear "no matching operator" error.
 template<typename... A,
          typename... B>
-    requires (sizeof...(A) == sizeof...(B))
+requires (sizeof...(A) == sizeof...(B))
 constexpr common_comparison_category_t<
-              decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...>
+          decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...>
 operator<=>(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
@@ -161,6 +164,7 @@ operator<=>(
     typedef common_comparison_category_t<
                 decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...
             > _R;
+
     return internal::tuple_3way_impl<0, sizeof...(A), _R>(
         _lhs,
         _rhs,

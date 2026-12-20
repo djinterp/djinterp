@@ -142,9 +142,7 @@ private:
     // _is_ordered: true when m_value encodes less / equivalent /
     // greater (i.e. one of {-1, 0, +1}), false for unordered.
     RE_STD_CONSTEXPR
-    bool
-    _is_ordered() const
-    RE_STD_NOEXCEPT
+    bool _is_ordered() const RE_STD_NOEXCEPT
     {
         return (m_value != 2);
     }
@@ -165,18 +163,18 @@ public:
     // each operator is provided in both directions (cmp OP 0 and
     // 0 OP cmp) per [cmp.partialord] and [cmp.alg] requirements.
 
-    friend RE_STD_CONSTEXPR bool
-    operator==(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator==(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (_v.m_value == 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
@@ -184,36 +182,36 @@ public:
         return !(_v._is_ordered() && (_v.m_value == 0));
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator<(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (_v.m_value < 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<=(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator<=(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (_v.m_value <= 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator>(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (_v.m_value > 0);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>=(
-        partial_ordering            _v,
+    friend RE_STD_CONSTEXPR
+    bool operator>=(
+        partial_ordering _v,
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
@@ -222,56 +220,56 @@ public:
 
     // reversed-direction overloads.
 
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (0 == _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return !(_v._is_ordered() && (0 == _v.m_value));
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<(
+    friend RE_STD_CONSTEXPR
+    bool operator<(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         // 0 < v  iff  v > 0  iff  v.m_value > 0
         return _v._is_ordered() && (0 < _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator<=(
+    friend RE_STD_CONSTEXPR
+    bool operator<=(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (0 <= _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>(
+    friend RE_STD_CONSTEXPR
+    bool operator>(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (0 > _v.m_value);
     }
 
-    friend RE_STD_CONSTEXPR bool
-    operator>=(
+    friend RE_STD_CONSTEXPR
+    bool operator>=(
         internal::literal_zero_helper,
-        partial_ordering            _v
+        partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
         return _v._is_ordered() && (0 >= _v.m_value);

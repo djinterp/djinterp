@@ -86,7 +86,7 @@ namespace re_std
             //          without instantiating the noexcept probe.
             template<typename T,
                      typename U,
-                     bool     Swappable>
+                     bool Swappable>
             struct is_nothrow_swappable_with_helper
                 : false_type
             {};

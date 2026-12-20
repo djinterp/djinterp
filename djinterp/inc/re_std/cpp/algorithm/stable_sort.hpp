@@ -159,6 +159,8 @@ _stable_insertion_sort_(
 #endif
 
     }
+
+    return;
 }
 
 // _stable_lower_bound_
@@ -195,6 +197,7 @@ _stable_lower_bound_(
             _len = _half;
         }
     }
+
     return _first;
 }
 
@@ -230,6 +233,7 @@ _stable_upper_bound_(
             _len   -= _half + 1;
         }
     }
+
     return _first;
 }
 
@@ -273,7 +277,8 @@ _stable_in_place_merge_(
     {
         if (_comp(*_middle, *_first))
         {
-            iter_swap(_first, _middle);
+            iter_swap(_first,
+                      _middle);
         }
 
         return;
@@ -293,7 +298,10 @@ _stable_in_place_merge_(
         // *_cut1 is a left-side element; lower_bound gives the first
         // position in the right half not less than *_cut1 — left-side
         // elements equal to *_cut1 stay BEFORE right-side equals
-        _cut2  = _stable_lower_bound_(_middle, _last, *_cut1, _comp);
+        _cut2 = _stable_lower_bound_(_middle,
+                                     _last,
+                                     *_cut1,
+                                     _comp);
         _len22 = _cut2 - _middle;
     }
     else
@@ -304,17 +312,30 @@ _stable_in_place_merge_(
         // *_cut2 is a right-side element; upper_bound on the left
         // gives the first position strictly greater than *_cut2 —
         // left-side elements equal to *_cut2 stay BEFORE right-side
-        _cut1  = _stable_upper_bound_(_first, _middle, *_cut2, _comp);
+        _cut1 = _stable_upper_bound_(_first,
+                                     _middle,
+                                     *_cut2,
+                                     _comp);
         _len11 = _cut1 - _first;
     }
 
     // rotate the inner segment [_cut1, _cut2): the new boundary
     // between merged halves moves to _first + _len11 + _len22
-    rotate(_cut1, _middle, _cut2);
+    rotate(_cut1,
+           _middle,
+           _cut2);
     RandomIt _new_middle = _first + (_len11 + _len22);
 
-    _stable_in_place_merge_(_first,       _cut1, _new_middle, _comp);
-    _stable_in_place_merge_(_new_middle,  _cut2, _last,       _comp);
+    _stable_in_place_merge_(_first,
+                            _cut1,
+                            _new_middle,
+                            _comp);
+    _stable_in_place_merge_(_new_middle,
+                            _cut2,
+                            _last,
+                            _comp);
+
+    return;
 }
 
 // _stable_sort_impl_
@@ -349,7 +370,9 @@ _stable_sort_impl_(
             _block_end = _last;
         }
 
-        _stable_insertion_sort_(_it, _block_end, _comp);
+        _stable_insertion_sort_(_it,
+                                _block_end,
+                                _comp);
         _it = _block_end;
     }
 
@@ -374,10 +397,15 @@ _stable_sort_impl_(
                 _end = _last;
             }
 
-            _stable_in_place_merge_(_it, _mid, _end, _comp);
+            _stable_in_place_merge_(_it,
+                                    _mid,
+                                    _end,
+                                    _comp);
             _it = _end;
         }
     }
+
+    return;
 }
 
 }  // re_std
@@ -402,7 +430,11 @@ stable_sort(
     Compare  _comp
 )
 {
-    _stable_sort_impl_(_first, _last, _comp);
+    _stable_sort_impl_(_first,
+                       _last,
+                       _comp);
+
+    return;
 }
 
 // stable_sort (default operator<)
@@ -415,7 +447,11 @@ stable_sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type _Value;
-    stable_sort(_first, _last, re_std::less<_Value>());
+    stable_sort(_first,
+                _last,
+                re_std::less<_Value>());
+
+    return;
 }
 
 }  // re_std   (added 2026-08-25 - was never closed)

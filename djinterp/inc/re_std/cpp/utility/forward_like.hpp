@@ -70,7 +70,8 @@ namespace internal
 //        _U_bare; otherwise leave it. Call this _U_constified.
 //     3. If T is an lvalue reference, the type is _U_constified&;
 //        otherwise _U_constified&&.
-template<typename T, typename U>
+template<typename T,
+         typename U>
 struct forward_like_type_
 {
     typedef typename remove_reference<U>::type _U_bare;
@@ -96,10 +97,13 @@ struct forward_like_type_
 //   function: forwards _value with cv- and value-category determined
 // by T. The return type is computed by internal::forward_like_type_;
 // the body is a single static_cast and is constexpr-eligible.
-template<typename T, typename U>
+template<typename T,
+         typename U>
 RE_STD_CONSTEXPR
 typename internal::forward_like_type_<T, U>::type
-forward_like(U&& _value) noexcept
+forward_like(
+    U&& _value
+) noexcept
 {
     return static_cast<
         typename internal::forward_like_type_<T, U>::type

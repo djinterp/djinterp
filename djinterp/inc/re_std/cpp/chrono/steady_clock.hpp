@@ -116,7 +116,8 @@ namespace chrono
         // now
         //   function: the current reading. Meaningful only as a
         // difference against another reading.
-        static time_point now() RE_STD_NOEXCEPT
+        static
+        time_point now() RE_STD_NOEXCEPT
         {
 #if RE_STD_HAS_MONOTONIC_CLOCK
 

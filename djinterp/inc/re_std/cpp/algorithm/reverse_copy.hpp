@@ -65,7 +65,8 @@ namespace re_std
 // destination must not overlap.
 template<typename BidirIt,
          typename OutputIt>
-RE_STD_CONSTEXPR_CPP14 OutputIt
+RE_STD_CONSTEXPR_CPP14
+OutputIt
 reverse_copy(
     BidirIt  _first,
     BidirIt  _last,

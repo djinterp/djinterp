@@ -90,7 +90,9 @@ namespace internal
     //   trait: implementation hook. The primary is unconstrained
     // (no `type` member). The partial spec, gated below on C++20+,
     // supplies `type` only when (a <=> b) is well-formed.
-    template<typename T, typename U, typename = void>
+    template<typename T,
+             typename U,
+             typename = void>
     struct ctwr_impl
     {};
 
@@ -98,7 +100,8 @@ namespace internal
 
         // on C++20+: detect well-formedness of `a <=> b` where a and b
         // are const lvalues of T and U.
-        template<typename T, typename U>
+        template<typename T,
+                 typename U>
         struct ctwr_impl<T, U,
                          void_t<
                              decltype(

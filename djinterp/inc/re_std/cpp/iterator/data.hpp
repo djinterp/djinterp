@@ -49,25 +49,42 @@ namespace re_std
 {
 
 template<typename C>
-RE_STD_CONSTEXPR auto data(C& _c) -> decltype(_c.data())
+RE_STD_CONSTEXPR
+auto
+data(
+    C& _c
+) -> decltype(_c.data())
 {
     return _c.data();
 }
 
 template<typename C>
-RE_STD_CONSTEXPR auto data(const C& _c) -> decltype(_c.data())
+RE_STD_CONSTEXPR
+auto
+data(
+    const C& _c
+) -> decltype(_c.data())
 {
     return _c.data();
 }
 
-template<typename T, std::size_t N>
-RE_STD_CONSTEXPR T* data(T (&_arr)[N]) RE_STD_NOEXCEPT
+template<typename T,
+         std::size_t N>
+RE_STD_CONSTEXPR
+T*
+data(
+    T (&_arr)[N]
+) RE_STD_NOEXCEPT
 {
     return _arr;
 }
 
 template<typename E>
-RE_STD_CONSTEXPR const E* data(std::initializer_list<E> _il) RE_STD_NOEXCEPT
+RE_STD_CONSTEXPR
+const E*
+data(
+    std::initializer_list<E> _il
+) RE_STD_NOEXCEPT
 {
     return _il.begin();
 }

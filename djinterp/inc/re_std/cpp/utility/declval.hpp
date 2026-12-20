@@ -59,7 +59,8 @@ namespace re_std
 // inside unevaluated operands to obtain a value of type T without
 // requiring T to be default-constructible.
 template<typename Type>
-typename add_rvalue_reference<Type>::type declval() noexcept;
+typename add_rvalue_reference<Type>::type
+declval() noexcept;
 
 }  // re_std
 

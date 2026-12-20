@@ -72,7 +72,8 @@ struct piecewise_construct_t
     // constexpr object at all.  `= default` keeps the default constructor
     // trivial and the type literal, while `explicit` still stops an
     // accidental `{}` converting silently.  std spells it the same way.
-    explicit piecewise_construct_t() = default;
+    explicit
+    piecewise_construct_t() = default;
 };
 
 // piecewise_construct
