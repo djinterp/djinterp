@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -59,6 +59,8 @@
     //   constant: 1 where the locale race can be run (POSIX threads).
     #define D_TESTS_OSTREAM_THREADS  1
 #else
+    // D_TESTS_OSTREAM_THREADS
+    //   constant: 0 where it cannot.
     #define D_TESTS_OSTREAM_THREADS  0
 #endif
 
@@ -231,7 +233,7 @@ static
 struct dj_tests_ostream_sink
 d_tests_ostream_sink_new(void)
 {
-    struct dj_tests_ostream_sink sink;
+    struct dj_tests_ostream_sink sink;  // filled before it is read
 
     memset(&sink,
            0,
@@ -254,10 +256,8 @@ d_tests_ostream_as_pack(
     struct dj_tests_ostream_sink* _sink
 )
 {
-    struct dj_pack_sink sink;
-
-    sink.write   = &d_tests_ostream_sink_write;
-    sink.context = _sink;
+    struct dj_pack_sink sink = { .write   = &d_tests_ostream_sink_write,
+                                 .context = _sink };
 
     return sink;
 }
@@ -304,15 +304,14 @@ static
 bool
 d_tests_ostream_init(void)
 {
-    struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
-    struct dj_ostream            os;
-    struct dj_pack_sink          none;
+    struct dj_tests_ostream_sink sink  = d_tests_ostream_sink_new();
     struct dj_ostream_ops        small = dj_internal_tests_ostream_sink_ops;
 
-    none.write   = NULL;
-    none.context = NULL;
+    struct dj_pack_sink none = { .write   = NULL,
+                                 .context = NULL };
     small.size   = sizeof(size_t);
 
+    struct dj_ostream os;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_init(&os,
                                          d_tests_ostream_as_pack(&sink),
                                          NULL,
@@ -381,9 +380,8 @@ bool
 d_tests_ostream_transport(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
-    struct dj_ostream            os;
-    unsigned char                buffer[8];
 
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init(&os,
                          d_tests_ostream_as_pack(&sink),
                          &dj_internal_tests_ostream_sink_ops,
@@ -393,6 +391,7 @@ d_tests_ostream_transport(void)
     D_TESTS_OSTREAM_CHECK(d_ostream_write_char(&os,
                                                'c') == 1);
     D_TESTS_OSTREAM_CHECK(sink.calls == 2u);
+    unsigned char buffer[8];  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os,
                                                buffer,
                                                sizeof(buffer)));
@@ -458,15 +457,15 @@ bool
 d_tests_ostream_failure(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
-    struct dj_ostream            os;
-    unsigned char                buffer[4];
 
     sink.fail_after = 6u;
     sink.fail_errno = ENOSPC;
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init(&os,
                          d_tests_ostream_as_pack(&sink),
                          &dj_internal_tests_ostream_sink_ops,
                          D_OSTREAM_OWNS_CONTEXT);
+    unsigned char buffer[4];  // filled before it is read
     (void)d_ostream_set_buffer(&os,
                                buffer,
                                sizeof(buffer));
@@ -521,8 +520,6 @@ d_tests_ostream_failure(void)
     // a caller's failure: what the stream had accepted goes first
     {
         struct dj_tests_ostream_sink kept = d_tests_ostream_sink_new();
-        struct dj_ostream_fixed      fixed;
-        char                         text[8];
 
         (void)d_ostream_init(&os,
                              d_tests_ostream_as_pack(&kept),
@@ -545,9 +542,11 @@ d_tests_ostream_failure(void)
         (void)d_ostream_close(&os);
         free(kept.data);
 
+        char text[8];  // filled before it is read
         memset(text,
                'X',
                sizeof(text));
+        struct dj_ostream_fixed fixed;  // filled before it is read
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
                                    text,
@@ -580,13 +579,13 @@ bool
 d_tests_ostream_line_buffering(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
-    struct dj_ostream            os;
-    unsigned char                buffer[32];
 
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init(&os,
                          d_tests_ostream_as_pack(&sink),
                          NULL,
                          D_OSTREAM_LINE_BUFFERED);
+    unsigned char buffer[32];  // filled before it is read
     (void)d_ostream_set_buffer(&os,
                                buffer,
                                sizeof(buffer));
@@ -647,10 +646,10 @@ static
 bool
 d_tests_ostream_fixed(void)
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    array[8];
+    char array[8];  // filled before it is read
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os,
                                                &fixed,
                                                array,
@@ -727,7 +726,7 @@ bool
 d_tests_ostream_string(void)
 {
     struct dj_string* const string = d_string_new_from_cstr("pre:");
-    struct dj_ostream       os;
+    struct dj_ostream       os;  // filled before it is read
 
     D_TESTS_OSTREAM_CHECK(d_ostream_init_string(&os,
                                                 string) == 1);
@@ -795,16 +794,15 @@ bool
 d_tests_ostream_numbers(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
-    char                         expected[256];
-    char                         array[256];
-    struct dj_ostream_fixed      fixed;
+    struct dj_ostream_fixed      fixed;  // filled before it is read
 
+    char expected[256];  // filled before it is read
+    char array[256];  // filled before it is read
     for (int pass = 0; pass < 2; ++pass)
     {
-        struct dj_ostream os;
-
         sink.size = 0u;
 
+        struct dj_ostream os;  // filled before it is read
         if (pass == 0)
         {
             (void)d_ostream_init_fixed(&os,
@@ -887,7 +885,7 @@ d_tests_ostream_numbers(void)
 
         for (size_t i = 0u; i < 5u; ++i)
         {
-            struct dj_ostream os;
+            struct dj_ostream os;  // filled before it is read
 
             (void)d_ostream_init_fixed(&os,
                                        &fixed,
@@ -930,10 +928,6 @@ d_tests_ostream_doubles(void)
 
     for (size_t i = 0u; i < (sizeof(locales) / sizeof(locales[0])); ++i)
     {
-        struct dj_ostream       os;
-        struct dj_ostream_fixed fixed;
-        char                    array[128];
-
         if (setlocale(LC_NUMERIC,
                       locales[i]) == NULL)
         {
@@ -944,6 +938,9 @@ d_tests_ostream_doubles(void)
             continue;
         }
 
+        struct dj_ostream       os;  // filled before it is read
+        struct dj_ostream_fixed fixed;  // filled before it is read
+        char                    array[128];  // filled before it is read
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
                                    array,
@@ -994,10 +991,10 @@ d_tests_ostream_doubles(void)
     (void)setlocale(LC_NUMERIC,
                     "C");
 
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    array[8];
+    char array[8];  // filled before it is read
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                array,
@@ -1028,14 +1025,14 @@ d_tests_ostream_printf(void)
 {
     struct dj_tests_ostream_sink sink   = d_tests_ostream_sink_new();
     struct dj_string* const      string = d_string_new();
-    struct dj_ostream            os;
-    char                         long_text[1001];
+    char                         long_text[1001];  // filled before it is read
 
     memset(long_text,
            'z',
            1000u);
     long_text[1000] = '\0';
 
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init_string(&os,
                                 string);
     (void)d_ostream_printf(&os,
@@ -1067,9 +1064,9 @@ d_tests_ostream_printf(void)
                                    "[ 3.14]zz",
                                    9u) == 0) );
 
-    char                    array[16];
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream_fixed fixed;  // filled before it is read
 
+    char array[16];  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                array,
@@ -1103,15 +1100,13 @@ static
 bool
 d_tests_ostream_fanout(void)
 {
-    struct dj_tests_ostream_sink one = d_tests_ostream_sink_new();
-    struct dj_tests_ostream_sink two = d_tests_ostream_sink_new();
-    struct dj_ostream            first;
-    struct dj_ostream            second;
-    struct dj_ostream            fan;
+    struct dj_tests_ostream_sink one        = d_tests_ostream_sink_new();
+    struct dj_tests_ostream_sink two        = d_tests_ostream_sink_new();
+    struct dj_ostream            first      = { 0 };
+    struct dj_ostream            second     = { 0 };
     struct dj_ostream*           targets[2] = { &first, &second };
-    struct dj_ostream_fanout     fanout = { targets, 2u, D_OSTREAM_FANOUT_ANY,
-                                            0 };
-    unsigned char               buffer[16];
+    struct dj_ostream_fanout fanout = { targets, 2u, D_OSTREAM_FANOUT_ANY,
+                                        0 };
 
     two.fail_after = 3u;
     (void)d_ostream_init(&first,
@@ -1122,8 +1117,10 @@ d_tests_ostream_fanout(void)
                          d_tests_ostream_as_pack(&two),
                          NULL,
                          0);
+    struct dj_ostream fan;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan,
                                                 &fanout) == 1);
+    unsigned char buffer[16];  // filled before it is read
     (void)d_ostream_set_buffer(&fan,
                                buffer,
                                sizeof(buffer));
@@ -1189,15 +1186,13 @@ d_tests_ostream_spans(void)
     const struct dj_pack_bytes none_bytes = D_PACK_BYTES_NONE;
     const char                 ab[3]      = { 'a', '\0', 'b' };
     const char                 ac[3]      = { 'a', '\0', 'c' };
-    struct dj_pack_text        text;
-    struct dj_pack_bytes       bytes;
 
     D_TESTS_OSTREAM_CHECK( (none_text.data == NULL) &&
                            (none_text.length == 0u) );
     D_TESTS_OSTREAM_CHECK( (none_bytes.data == NULL) &&
                            (none_bytes.size == 0u) );
 
-    text = d_pack_text_from_cstr("hello");
+    struct dj_pack_text text = d_pack_text_from_cstr("hello");
     D_TESTS_OSTREAM_CHECK(text.length == 5u);
     text = d_pack_text_from_cstr(NULL);
     D_TESTS_OSTREAM_CHECK( (text.data == NULL) &&
@@ -1210,8 +1205,8 @@ d_tests_ostream_spans(void)
     text = d_pack_text_from_span(NULL,
                                  7u);
     D_TESTS_OSTREAM_CHECK(text.length == 0u);
-    bytes = d_pack_bytes_from_span(ab,
-                                   3u);
+    struct dj_pack_bytes bytes = d_pack_bytes_from_span(ab,
+                                                        3u);
     D_TESTS_OSTREAM_CHECK( (bytes.data == ab) &&
                            (bytes.size == 3u) );
     bytes = d_pack_bytes_from_span(NULL,
@@ -1289,13 +1284,9 @@ static
 bool
 d_tests_ostream_sinks(void)
 {
-    struct dj_pack_counting_sink counter;
-    struct dj_pack_buffer_sink   buffer;
-    struct dj_pack_sink          sink;
-    unsigned char                array[8];
-
+    struct dj_pack_counting_sink counter;  // filled before it is read
     d_pack_counting_sink_init(&counter);
-    sink = d_pack_sink_from_counter(&counter);
+    struct dj_pack_sink sink = d_pack_sink_from_counter(&counter);
     D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
                                       "hello",
                                       5u) == 1);
@@ -1304,9 +1295,11 @@ d_tests_ostream_sinks(void)
                                       1u) == 1);
     D_TESTS_OSTREAM_CHECK(counter.total == 6u);
 
+    unsigned char array[8];  // filled before it is read
     memset(array,
            '.',
            sizeof(array));
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
     d_pack_buffer_sink_init(&buffer,
                             array,
                             sizeof(array));
@@ -1380,10 +1373,10 @@ static
 bool
 d_tests_ostream_sink_bridge(void)
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    array[16];
+    char array[16];  // filled before it is read
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                array,
@@ -1418,14 +1411,13 @@ static
 bool
 d_tests_ostream_file(void)
 {
-    const char* const  path = "t_ostream_file.tmp";
-    struct dj_ostream  os;
-    unsigned char      buffer[8];
-    char               text[64];
+    const char* const path = "t_ostream_file.tmp";
 
+    struct dj_ostream os;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os,
                                               path,
                                               0) == 1);
+    unsigned char buffer[8];  // filled before it is read
     (void)d_ostream_set_buffer(&os,
                                buffer,
                                sizeof(buffer));
@@ -1444,6 +1436,7 @@ d_tests_ostream_file(void)
 
     D_TESTS_OSTREAM_CHECK(file != NULL);
 
+    char text[64];  // filled before it is read
     if (file != NULL)
     {
         const size_t got = fread(text,
@@ -1535,9 +1528,9 @@ d_tests_ostream_append_writer(
     size_t      _size
 )
 {
-    struct dj_ostream os;
     char* const       record = (char*)malloc(_size);
     void* const       buffer = malloc(D_TESTS_OSTREAM_APPEND_BUFFER);
+    struct dj_ostream os;  // filled before it is read
     int               ok     = ( (record != NULL)  &&
                                  (buffer != NULL)  &&
                                  (d_ostream_open_file(&os,
@@ -1662,13 +1655,12 @@ d_tests_ostream_append(void)
 
     for (size_t k = 0u; k < 2u; ++k)
     {
-        pid_t  writer[2];
-        int    status  = 0;
-        int    exited  = 0;
-        size_t torn;
+        int status = 0;
+        int exited = 0;
 
         (void)remove(path);
 
+        pid_t writer[2] = { 0 };
         for (int w = 0; w < 2; ++w)
         {
             writer[w] = fork();
@@ -1696,9 +1688,9 @@ d_tests_ostream_append(void)
         }
 
         D_TESTS_OSTREAM_CHECK(exited == 2);
-        torn = d_tests_ostream_append_torn(path,
-                                           counts[k],
-                                           sizes[k]);
+        size_t torn = d_tests_ostream_append_torn(path,
+                                                  counts[k],
+                                                  sizes[k]);
         D_TESTS_OSTREAM_CHECK(torn == 0u);
 
         if (torn != 0u)
@@ -1734,12 +1726,8 @@ bool
 d_tests_ostream_console(void)
 {
 #if (D_INTERNAL_OSTREAM_CONSOLE ==  D_CFG_OSTREAM_CONSOLE_POSIX)
-    const char* const         path  = "t_ostream_console.tmp";
-    struct dj_ostream         os;
-    struct dj_ostream_console console;
-    struct dj_ostream_info    info;
-    unsigned char             buffer[64];
-    char                      text[64] = "";
+    const char* const path     = "t_ostream_console.tmp";
+    char              text[64] = "";
 
     (void)fflush(stdout);
 
@@ -1754,6 +1742,8 @@ d_tests_ostream_console(void)
                            (dup2(file,
                                  1) == 1) );
     (void)close(file);
+    struct dj_ostream         os;  // filled before it is read
+    struct dj_ostream_console console;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_init_console(&os,
                                                  &console,
                                                  D_OSTREAM_CONSOLE_OUT,
@@ -1763,6 +1753,7 @@ d_tests_ostream_console(void)
     printf("b");
     (void)d_ostream_write_cstr(&os,
                                "c");
+    unsigned char buffer[64];  // filled before it is read
     (void)d_ostream_set_buffer(&os,
                                buffer,
                                sizeof(buffer));
@@ -1770,6 +1761,7 @@ d_tests_ostream_console(void)
                                "d");
     (void)d_ostream_flush(&os);
     printf("e");
+    struct dj_ostream_info info;  // filled before it is read
     (void)d_ostream_query(&os,
                           &info);
     (void)d_ostream_close(&os);
@@ -1816,9 +1808,9 @@ static
 bool
 d_tests_ostream_written64(void)
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream_fixed fixed;  // filled before it is read
 
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                NULL,
@@ -2132,19 +2124,19 @@ static
 bool
 d_tests_ostream_random(void)
 {
-    const size_t   runs    = 400u;
-    const size_t   most    = 200000u;
-    unsigned char* model   = (unsigned char*)malloc(most);
-    char           bytes[300];
-    size_t         before  = dj_internal_tests_ostream_failures;
+    const size_t   runs   = 400u;
+    const size_t   most   = 200000u;
+    unsigned char* model  = (unsigned char*)malloc(most);
+    size_t         before = dj_internal_tests_ostream_failures;
 
+    char bytes[300] = { 0 };
     for (size_t run = 0u; run < runs; ++run)
     {
-        struct dj_tests_ostream_random_state states[5];
-        size_t                               length = 0u;
-        const size_t                         steps  =
+        size_t       length = 0u;
+        const size_t steps  =
             1u + d_tests_ostream_below(400u);
 
+        struct dj_tests_ostream_random_state states[5] = { 0 };
         for (int kind = 0; kind < 5; ++kind)
         {
             d_tests_ostream_random_open(&states[kind],
@@ -2234,10 +2226,10 @@ d_tests_ostream_locale_case(
     const char*                     _expected
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    char                    array[128];
+    char array[128];  // filled before it is read
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                array,
@@ -2298,14 +2290,10 @@ d_tests_ostream_locale_point(
     size_t      _capacity
 )
 {
-    char        saved[64];
-    char        text[16];
-    const char* now;
-    size_t      length;
+    const char* now = setlocale(LC_NUMERIC,
+                                NULL);
 
-    now = setlocale(LC_NUMERIC,
-                    NULL);
-
+    char saved[64] = { 0 };
     if ( (now == NULL) ||
          (strlen(now) >= sizeof(saved)) )
     {
@@ -2322,6 +2310,7 @@ d_tests_ostream_locale_point(
         return false;
     }
 
+    char text[16];  // filled before it is read
     (void)snprintf(text,
                    sizeof(text),
                    "%.1f",
@@ -2330,7 +2319,7 @@ d_tests_ostream_locale_point(
                     saved);
 
     // "1", the point, "5"
-    length = strlen(text);
+    size_t length = strlen(text);
 
     if ( (length < 3u)               ||
          (text[0] != '1')            ||
@@ -2365,11 +2354,10 @@ d_tests_ostream_locales_named(
 )
 {
     static const char* const names[] = { "de_DE.UTF-8", "ps_AF.UTF-8" };
-    struct dj_ostream_locale locale;
-    char                     point[8];
-    char                     expected[64];
-    char                     text[32];
 
+    struct dj_ostream_locale locale;  // filled before it is read
+    char                     point[8];  // filled before it is read
+    char                     expected[64];  // filled before it is read
     for (size_t i = 0u; i < (sizeof(names) / sizeof(names[0])); ++i)
     {
         errno = 0;
@@ -2431,6 +2419,7 @@ d_tests_ostream_locales_named(
                                                       "1.5 -0.125 1.23e+04"));
     D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_case(&locale,
                                                       "1,5 -0,125 1,23e+04"));
+    char text[32];  // filled before it is read
     (void)snprintf(text,
                    sizeof(text),
                    "%g",
@@ -2464,15 +2453,11 @@ static
 bool
 d_tests_ostream_locales(void)
 {
-    struct dj_ostream        os;
-    struct dj_ostream_fixed  fixed;
-    struct dj_ostream_locale c_form;
-    struct dj_ostream_locale other;
-    char                     array[32];
-
+    struct dj_ostream_locale c_form;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&c_form,
                                                 "C") == 1);
     D_TESTS_OSTREAM_CHECK(c_form.is_c == 1);
+    struct dj_ostream_locale other;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&other,
                                                 "POSIX") == 1);
     D_TESTS_OSTREAM_CHECK(other.is_c == 1);
@@ -2493,6 +2478,9 @@ d_tests_ostream_locales(void)
     D_TESTS_OSTREAM_CHECK( (other.handle == NULL) &&
                            (other.is_c == 0) );
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    array[32];  // filled before it is read
     // no locale is refused, and the stream records it
     (void)d_ostream_init_fixed(&os,
                                &fixed,
@@ -2574,11 +2562,9 @@ bool
 d_tests_ostream_locale_race(void)
 {
 #if (D_TESTS_OSTREAM_THREADS == 1)
-    struct dj_ostream_locale probe;
-    pthread_t                other;
-    size_t                   wrong = 0u;
-    int                      started;
+    size_t wrong = 0u;
 
+    struct dj_ostream_locale probe;  // filled before it is read
     if ( (d_ostream_locale_named() == 0) ||
          (d_ostream_locale_init(&probe,
                                 "de_DE.UTF-8") == 0) )
@@ -2591,10 +2577,11 @@ d_tests_ostream_locale_race(void)
 
     d_ostream_locale_close(&probe);
 
-    started = pthread_create(&other,
-                             NULL,
-                             d_tests_ostream_race_switch,
-                             NULL);
+    pthread_t other;  // filled before it is read
+    int       started = pthread_create(&other,
+                                       NULL,
+                                       d_tests_ostream_race_switch,
+                                       NULL);
     D_TESTS_OSTREAM_CHECK(started == 0);
 
     if (started != 0)
@@ -2604,10 +2591,10 @@ d_tests_ostream_locale_race(void)
 
     for (int i = 0; i < D_TESTS_OSTREAM_RACE; ++i)
     {
-        struct dj_ostream       os;
-        struct dj_ostream_fixed fixed;
-        char                    array[16];
+        char array[16];  // filled before it is read
 
+        struct dj_ostream       os;  // filled before it is read
+        struct dj_ostream_fixed fixed;  // filled before it is read
         (void)d_ostream_init_fixed(&os,
                                    &fixed,
                                    array,

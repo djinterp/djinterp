@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_refuse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./ostream_template_refuse_tests.h"  // corresponding header
@@ -123,14 +123,14 @@ d_tests_template_refuse_write(
     size_t*     _written
 )
 {
-    struct dj_ostream             os;
-    struct dj_ostream_fixed       fixed;
-    struct dj_ostream_spec        spec;
     const struct dj_ostream_value value = d_ostream_value_text(_text);
 
+    struct dj_ostream_spec spec;  // filled before it is read
     (void)d_ostream_spec_parse(&spec,
                                _spec,
                                strlen(_spec));
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                _out,
@@ -167,7 +167,6 @@ static
 void
 d_tests_template_refuse_refused(void)
 {
-    char    out[64];
     int32_t status  = 0;
     int32_t error   = 0;
     size_t  written = 0u;
@@ -176,6 +175,7 @@ d_tests_template_refuse_refused(void)
                                  "invalid UTF-8 for JSON or XML writes "
                                  "nothing and fails the stream");
 
+    char out[64];  // filled before it is read
     d_tests_template_refuse_write("x\xFF\xC3y",
                                   "!json",
                                   out,
@@ -228,7 +228,6 @@ static
 void
 d_tests_template_refuse_kept(void)
 {
-    char    out[64];
     int32_t status  = 0;
     int32_t error   = 0;
     size_t  written = 0u;
@@ -237,6 +236,7 @@ d_tests_template_refuse_kept(void)
                                  "valid text, and the conversions that carry "
                                  "any byte, are written");
 
+    char out[64];  // filled before it is read
     d_tests_template_refuse_write("caf\xC3\xA9 \xF0\x9F\x98\x80",
                                   "!json",
                                   out,
@@ -298,11 +298,7 @@ static
 void
 d_tests_template_refuse_overridden(void)
 {
-    struct dj_ostream             os;
-    struct dj_ostream_fixed       fixed;
-    struct dj_ostream_spec        spec;
-    const struct dj_ostream_value value = d_ostream_value_text("x\xFFy");
-    char                          out[64];
+    const struct dj_ostream_value value   = d_ostream_value_text("x\xFFy");
     int32_t                       status  = 0;
     int32_t                       error   = 0;
     size_t                        written = 0u;
@@ -311,6 +307,7 @@ d_tests_template_refuse_overridden(void)
                                  "the value's choice, then the stream's, win "
                                  "over the knob");
 
+    char out[64];  // filled before it is read
     d_tests_template_refuse_write("x\xFFy",
                                   "!json!replace",
                                   out,
@@ -322,6 +319,8 @@ d_tests_template_refuse_overridden(void)
                                            "[\"x\xEF\xBF\xBDy\"") == 0) &&
                                    (status == D_OSTREAM_OK) );
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                out,
@@ -329,6 +328,7 @@ d_tests_template_refuse_overridden(void)
                                1);
     (void)d_ostream_set_utf8(&os,
                              D_OSTREAM_UTF8_REPLACE);
+    struct dj_ostream_spec spec;  // filled before it is read
     (void)d_ostream_spec_parse(&spec,
                                "!xml",
                                4u);

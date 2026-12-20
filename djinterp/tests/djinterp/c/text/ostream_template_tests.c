@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -113,9 +113,7 @@ d_tests_template_format(
     const char*             _spec
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    struct dj_ostream_spec  spec;
+    struct dj_ostream_spec spec;  // filled before it is read
 
     if (d_ostream_spec_parse(&spec,
                              _spec,
@@ -125,6 +123,8 @@ d_tests_template_format(
         return "(bad spec)";
     }
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                _buffer,
@@ -149,7 +149,7 @@ d_tests_template_is(
     const char*             _expected
 )
 {
-    char        buffer[512];
+    char        buffer[512];  // filled before it is read
     const char* got = d_tests_template_format(buffer,
                                               sizeof(buffer),
                                               _value,
@@ -257,12 +257,11 @@ static
 void
 d_tests_template_specs(void)
 {
-    struct dj_ostream_spec spec;
-
     d_tests_template_open("specifications",
                           "a specification's parts parse, and bad ones are "
                           "refused");
 
+    struct dj_ostream_spec spec;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
                                                 "",
                                                 0u)
@@ -581,11 +580,8 @@ d_tests_template_random_integers(void)
         const int      alt   = ( ((flags & 8u) != 0u)  &&
                                  (type != 'o')         &&
                                  (type != 'd') );
-        char           spec[32];
-        char           mine[128];
-        char           theirs[128];
-        char           format[32];
 
+        char spec[32];  // filled before it is read
         // the value: signed for d, unsigned for the rest
         snprintf(spec,
                  sizeof(spec),
@@ -596,6 +592,7 @@ d_tests_template_random_integers(void)
                  zero ? "0" : "",
                  width,
                  type);
+        char format[32];  // filled before it is read
         snprintf(format,
                  sizeof(format),
                  "%%%s%s%s%s%ull%c",
@@ -606,6 +603,8 @@ d_tests_template_random_integers(void)
                  width,
                  type);
 
+        char mine[128];  // filled before it is read
+        char theirs[128];  // filled before it is read
         if (type == 'd')
         {
             const long long value = (long long)(int64_t)(bits >> shift);
@@ -690,10 +689,6 @@ d_tests_template_random_reals(void)
         const int      exponent  = (int)(d_tests_template_next() % 40u) - 20;
         double         value     = (double)(int64_t)(bits >> 11) /
                                    (double)((uint64_t)1u << 40);
-        char           spec[32];
-        char           format[32];
-        char           mine[512];
-        char           theirs[512];
 
         // spread the magnitudes over forty decades
         for (int e = 0; e < ((exponent < 0) ? -exponent : exponent); ++e)
@@ -701,6 +696,7 @@ d_tests_template_random_reals(void)
             value = (exponent < 0) ? (value / 10.0) : (value * 10.0);
         }
 
+        char spec[32];  // filled before it is read
         snprintf(spec,
                  sizeof(spec),
                  ":%s%s%u.%u%c",
@@ -709,6 +705,7 @@ d_tests_template_random_reals(void)
                  width,
                  precision,
                  style);
+        char format[32];  // filled before it is read
         snprintf(format,
                  sizeof(format),
                  "%%%s%s%u.%u%c",
@@ -717,10 +714,12 @@ d_tests_template_random_reals(void)
                  width,
                  precision,
                  style);
+        char theirs[512];  // filled before it is read
         snprintf(theirs,
                  sizeof(theirs),
                  format,
                  value);
+        char mine[512];  // filled before it is read
         (void)d_tests_template_format(mine,
                                       sizeof(mine),
                                       d_ostream_value_real(value),
@@ -860,17 +859,14 @@ d_tests_template_run(
     int         _flag
 )
 {
+    struct dj_tests_template_state state = { .flag    = _flag,
+                                             .stop_at = -1,
+                                             .calls   = 0u };
+
+    // filled before it is read
     struct dj_ostream_template_op    ops[D_TESTS_TEMPLATE_OPS];
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_error error;
-    struct dj_tests_template_state   state;
-    struct dj_ostream                os;
-    struct dj_ostream_fixed          fixed;
-
-    state.flag    = _flag;
-    state.stop_at = -1;
-    state.calls   = 0u;
-
+    struct dj_ostream_template       compiled;  // filled before it is read
+    struct dj_ostream_template_error error;  // filled before it is read
     if (d_ostream_template_compile(&compiled,
                                    ops,
                                    D_TESTS_TEMPLATE_OPS,
@@ -882,6 +878,8 @@ d_tests_template_run(
         return d_ostream_template_status_name(error.status);
     }
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                _buffer,
@@ -912,7 +910,7 @@ d_tests_template_renders(
     const char* _expected
 )
 {
-    char        buffer[512];
+    char        buffer[512];  // filled before it is read
     const char* got = d_tests_template_run(buffer,
                                            sizeof(buffer),
                                            _source,
@@ -950,9 +948,10 @@ d_tests_template_fails(
     size_t      _offset
 )
 {
-    struct dj_ostream_template_op    ops[D_TESTS_TEMPLATE_OPS];
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_error error;
+    struct dj_ostream_template_error error;  // filled before it is read
+    // filled before it is read
+    struct dj_ostream_template_op ops[D_TESTS_TEMPLATE_OPS];
+    struct dj_ostream_template compiled;  // filled before it is read
     const int32_t status = d_ostream_template_compile(&compiled,
                                                       ops,
                                                       D_TESTS_TEMPLATE_OPS,
@@ -1137,18 +1136,13 @@ static
 void
 d_tests_template_limits(void)
 {
-    struct dj_ostream_template_op    ops[4];
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_error error;
-    struct dj_tests_template_state   state;
-    struct dj_ostream                os;
-    struct dj_ostream_fixed          fixed;
-    char                             buffer[64];
-
     d_tests_template_open("template limits",
                           "too large, null source, null template, null "
                           "lookup");
 
+    struct dj_ostream_template_op    ops[4];  // filled before it is read
+    struct dj_ostream_template       compiled;  // filled before it is read
+    struct dj_ostream_template_error error;  // filled before it is read
     // too large: the room it needs is reported
     D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
                                                       ops,
@@ -1195,13 +1189,16 @@ d_tests_template_limits(void)
                                                       NULL,
                                                       &error)
                            == D_OSTREAM_TEMPLATE_OK);
-    state.flag    = 0;
-    state.stop_at = 0;
-    state.calls   = 0u;
+    struct dj_tests_template_state state = { .flag    = 0,
+                                             .stop_at = 0,
+                                             .calls   = 0u };
+    char                           buffer[64];  // filled before it is read
     // filled first, so the text kept is terminated by the stream, not by luck
     memset(buffer,
            'X',
            sizeof(buffer));
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                buffer,

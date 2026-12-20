@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_choices.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -432,15 +432,11 @@ d_tests_template_written(
     const struct dj_ostream_grouping* _grouping
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
-    struct dj_ostream_spec  spec;
-    int32_t                 status;
-
     memset(_buffer,
            'X',
            _size);
 
+    struct dj_ostream_spec spec;  // filled before it is read
     if (d_ostream_spec_parse(&spec,
                              _spec,
                              strlen(_spec)) !=
@@ -451,6 +447,8 @@ d_tests_template_written(
         return -1;
     }
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                _buffer,
@@ -462,7 +460,7 @@ d_tests_template_written(
                                   &_value,
                                   &spec,
                                   _grouping);
-    status = d_ostream_status(&os);
+    int32_t status = d_ostream_status(&os);
     (void)d_ostream_close(&os);
 
     return status;
@@ -486,7 +484,7 @@ d_tests_template_l_is(
     const char*                       _expected
 )
 {
-    char buffer[256];
+    char buffer[256];  // filled before it is read
 
     (void)d_tests_template_written(buffer,
                                    sizeof(buffer),
@@ -549,7 +547,7 @@ d_tests_template_utf8_is(
     int         _replaced
 )
 {
-    char          buffer[64];
+    char          buffer[64];  // filled before it is read
     const int32_t status =
         d_tests_template_written(buffer,
                                  sizeof(buffer),
@@ -592,14 +590,7 @@ d_tests_template_utf8_choices
 void
 d_tests_template_utf8_choices(void)
 {
-    struct dj_ostream_spec           spec;
-    struct dj_ostream                os;
-    struct dj_ostream_fixed          fixed;
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_op    ops[4];
-    struct dj_ostream_template_error error;
-    char                             buffer[16];
-    const int                        knob =
+    const int knob =
         (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) ==
          D_CFG_OSTREAM_TEMPLATE_UTF8_REPLACE) ? 1 : 0;
 
@@ -607,6 +598,7 @@ d_tests_template_utf8_choices(void)
                           "the value's choice, then the stream's, then the "
                           "build's");
 
+    struct dj_ostream_spec spec;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK( (d_ostream_spec_parse(&spec,
                                                   "!json!refuse",
                                                   12u)
@@ -637,6 +629,9 @@ d_tests_template_utf8_choices(void)
                                  "!raw!replace",
                                  12u) == D_OSTREAM_TEMPLATE_BAD_CONVERSION) &&
                             (spec.flags == 0u) );
+    struct dj_ostream_template       compiled;  // filled before it is read
+    struct dj_ostream_template_op    ops[4];  // filled before it is read
+    struct dj_ostream_template_error error;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK( (d_ostream_template_compile(
                                  &compiled,
                                  ops,
@@ -658,6 +653,9 @@ d_tests_template_utf8_choices(void)
                             (compiled.count == 2u)                  &&
                             (ops[1].spec.flags == D_OSTREAM_SPEC_UTF8_REFUSE) );
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    buffer[16];  // filled before it is read
     // the stream's choice, kept; refused when bad, or both at once
     (void)d_ostream_init_fixed(&os,
                                &fixed,
@@ -765,13 +763,7 @@ d_tests_template_grouping_rules
 void
 d_tests_template_grouping_rules(void)
 {
-    struct dj_ostream_spec     spec;
-    struct dj_ostream_grouping german;
-    struct dj_ostream_value    value;
-    struct dj_ostream          os;
-    struct dj_ostream_fixed    fixed;
-    char                       buffer[64];
-
+    struct dj_ostream_grouping german;  // filled before it is read
     (void)d_ostream_grouping_set(&german,
                                  ",",
                                  ".",
@@ -781,6 +773,7 @@ d_tests_template_grouping_rules(void)
                           "refusals, JSON and CSV, and the kinds that take "
                           "no grouping");
 
+    struct dj_ostream_spec spec;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
                                                 "!json:,",
                                                 7u)
@@ -831,7 +824,10 @@ d_tests_template_grouping_rules(void)
     spec.convert = (uint8_t)D_OSTREAM_CONVERT_JSON;
     spec.flags   = (uint8_t)(D_OSTREAM_SPEC_GROUP_COMMA |
                              D_OSTREAM_SPEC_LOCALE);
-    value        = d_ostream_value_real(1234567.5);
+    struct dj_ostream_value value = d_ostream_value_real(1234567.5);
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    buffer[64];  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                buffer,
@@ -906,16 +902,15 @@ d_tests_template_locale_form
 void
 d_tests_template_locale_form(void)
 {
-    struct dj_ostream_grouping india;
-    struct dj_ostream_grouping french;
-    struct dj_ostream_grouping pashto;
-    struct dj_ostream_grouping plain;
-    struct dj_ostream_grouping german;
-
     d_tests_template_open("the L form and its record",
                           "a reader's convention, from a record the caller "
                           "hands to the run");
 
+    struct dj_ostream_grouping india;  // filled before it is read
+    struct dj_ostream_grouping french;  // filled before it is read
+    struct dj_ostream_grouping pashto;  // filled before it is read
+    struct dj_ostream_grouping plain;  // filled before it is read
+    struct dj_ostream_grouping german;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK( (d_ostream_grouping_set(&german,
                                                     ",",
                                                     ".",
@@ -1050,22 +1045,19 @@ d_tests_template_grouping_run
 void
 d_tests_template_grouping_run(void)
 {
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_op    ops[8];
-    struct dj_ostream_template_error error;
-    struct dj_ostream_grouping       german;
-    struct dj_ostream                os;
-    struct dj_ostream_fixed          fixed;
-    char                             buffer[64];
-    double                           n = 1234567.25;
+    double n = 1234567.25;
 
     d_tests_template_open("a template run with a record",
                           "render_l hands its record to every 'L' field");
 
+    struct dj_ostream_grouping german;  // filled before it is read
     (void)d_ostream_grouping_set(&german,
                                  ",",
                                  ".",
                                  "\3");
+    struct dj_ostream_template       compiled;  // filled before it is read
+    struct dj_ostream_template_op    ops[8];  // filled before it is read
+    struct dj_ostream_template_error error;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK(d_ostream_template_compile(&compiled,
                                                       ops,
                                                       8u,
@@ -1075,6 +1067,9 @@ d_tests_template_grouping_run(void)
                                                       &error)
                            == D_OSTREAM_TEMPLATE_OK);
 
+    struct dj_ostream       os;  // filled before it is read
+    struct dj_ostream_fixed fixed;  // filled before it is read
+    char                    buffer[64];  // filled before it is read
     (void)d_ostream_init_fixed(&os,
                                &fixed,
                                buffer,
@@ -1150,15 +1145,13 @@ d_tests_template_grouping_record
 void
 d_tests_template_grouping_record(void)
 {
-    struct dj_ostream_grouping record;
-    struct dj_ostream_grouping copy;
-    int32_t                    status;
-
     d_tests_template_open("the grouping record",
                           "the knobs, the caller's values checked, and a "
                           "locale's conventions");
 
+    struct dj_ostream_grouping record;  // filled before it is read
     d_ostream_grouping_init(&record);
+    struct dj_ostream_grouping copy;  // filled before it is read
     D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_set(&copy,
                                                   record.decimal_point,
                                                   record.separator,
@@ -1258,8 +1251,8 @@ d_tests_template_grouping_record(void)
     D_TESTS_TEMPLATE_CHECK(d_ostream_grouping_from_locale(NULL,
                                                           "C") ==
                            EINVAL);
-    status = d_ostream_grouping_from_locale(&copy,
-                                            "xx_NOWHERE.UTF-8");
+    int32_t status = d_ostream_grouping_from_locale(&copy,
+                                                    "xx_NOWHERE.UTF-8");
     D_TESTS_TEMPLATE_CHECK( (status == ENOENT) ||
                             ( (d_ostream_locale_named() == 0) &&
                               (status != 0) ) );
@@ -1417,11 +1410,11 @@ d_tests_template_table_ok(
     size_t                              _expected
 )
 {
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_op    ops[32];
-    struct dj_ostream_template_error error;
-    int                              ok = (_count == _expected) ? 1 : 0;
+    int ok = (_count == _expected) ? 1 : 0;
 
+    struct dj_ostream_template       compiled;  // filled before it is read
+    struct dj_ostream_template_op    ops[32];  // filled before it is read
+    struct dj_ostream_template_error error;  // filled before it is read
     for (size_t i = 0u;
          ( (ok != 0) &&
            (i < _count) );

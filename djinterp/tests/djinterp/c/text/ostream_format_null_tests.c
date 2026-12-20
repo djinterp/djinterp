@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/text/ostream_format_null_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./ostream_format_null_tests.h"  // corresponding header
@@ -132,12 +132,11 @@ void
 d_tests_format_null_source(void)
 {
     const struct dj_mem_source unset = { NULL, NULL };
-    struct dj_mem_source       source;
 
     d_tests_format_null_open("the default source refuses",
                              "an unset source resolves to the null source");
 
-    source = d_mem_source_resolve(&unset);
+    struct dj_mem_source source = d_mem_source_resolve(&unset);
 
     D_TESTS_FORMAT_NULL_CHECK(d_mem_source_is_valid(&source));
     D_TESTS_FORMAT_NULL_CHECK(d_mem_source_allocate(&source,
@@ -159,19 +158,19 @@ static
 void
 d_tests_format_null_long(void)
 {
-    unsigned char              bytes[D_TESTS_FORMAT_NULL_CAPACITY];
-    char                       text[D_TESTS_FORMAT_NULL_LONG + 1u];
-    struct dj_pack_buffer_sink buffer;
-    struct dj_ostream          os;
-
     d_tests_format_null_open("long output fails without a heap",
                              "an unbuffered transport, an output past the "
                              "stack buffer, and a source that refuses");
 
+    char text[D_TESTS_FORMAT_NULL_LONG + 1u];  // filled before it is read
     d_tests_format_null_fill(text);
+    // filled before it is read
+    unsigned char              bytes[D_TESTS_FORMAT_NULL_CAPACITY];
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
     d_pack_buffer_sink_init(&buffer,
                             bytes,
                             sizeof(bytes));
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init(&os,
                          d_pack_sink_from_buffer(&buffer),
                          NULL,
@@ -206,19 +205,17 @@ static
 void
 d_tests_format_null_no_heap(void)
 {
-    unsigned char              bytes[D_TESTS_FORMAT_NULL_CAPACITY];
-    unsigned char              window[D_TESTS_FORMAT_NULL_CAPACITY];
-    char                       text[D_TESTS_FORMAT_NULL_LONG + 1u];
-    struct dj_pack_buffer_sink buffer;
-    struct dj_ostream          os;
-
     d_tests_format_null_open("output that needs no heap is written",
                              "the stack buffer and the window, which never "
                              "ask the source");
 
+    // filled before it is read
+    unsigned char              bytes[D_TESTS_FORMAT_NULL_CAPACITY];
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
     d_pack_buffer_sink_init(&buffer,
                             bytes,
                             sizeof(bytes));
+    struct dj_ostream os;  // filled before it is read
     (void)d_ostream_init(&os,
                          d_pack_sink_from_buffer(&buffer),
                          NULL,
@@ -234,6 +231,7 @@ d_tests_format_null_no_heap(void)
                                        "x=42;",
                                        5u) == 0) );
 
+    char text[D_TESTS_FORMAT_NULL_LONG + 1u];  // filled before it is read
     d_tests_format_null_fill(text);
     d_pack_buffer_sink_init(&buffer,
                             bytes,
@@ -242,6 +240,8 @@ d_tests_format_null_no_heap(void)
                          d_pack_sink_from_buffer(&buffer),
                          NULL,
                          0);
+    // filled before it is read
+    unsigned char window[D_TESTS_FORMAT_NULL_CAPACITY];
     (void)d_ostream_set_buffer(&os,
                                window,
                                sizeof(window));

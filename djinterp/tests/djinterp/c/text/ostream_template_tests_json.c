@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -185,7 +185,7 @@ d_tests_template_json_write_all(
     while (i < _count)
     {
         const uint64_t bits = d_tests_template_next();
-        double         value;
+        double         value;  // filled before it is read
 
         memcpy(&value,
                &bits,
@@ -238,10 +238,10 @@ d_tests_template_json_bad(
     {
         const char* const text = _texts + (i * D_TESTS_TEMPLATE_JSON_WIDTH);
         char*             end  = NULL;
-        char              longest[40];
         const double      back = strtod(text,
                                         &end);
 
+        char longest[40];  // filled before it is read
         (void)snprintf(longest,
                        sizeof(longest),
                        "%.17g",
