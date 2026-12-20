@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_interp.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -43,25 +43,11 @@ d_tests_str_interp_interp(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx;
-    enum dj_str_interp_error      err;
-    char                         buf[D_TEST_INTERP_BUFFER_SIZE];
-    bool                         test_single;
-    bool                         test_multiple;
-    bool                         test_passthrough;
-    bool                         test_no_specs;
-    bool                         test_empty;
-    bool                         test_longest_match;
-    bool                         test_repeated;
-    bool                         test_null_ctx;
-    bool                         test_null_buf;
-    bool                         test_null_input;
-    bool                         test_buf_small;
-    bool                         test_adjacent;
-
     /* --- single specifier replacement --- */
-    ctx = d_str_interp_context_new();
-    test_single = false;
+    struct dj_str_interp_context* ctx         = d_str_interp_context_new();
+    bool                          test_single = false;
+    enum dj_str_interp_error      err         = D_STR_INTERP_SUCCESS;
+    char buf[D_TEST_INTERP_BUFFER_SIZE];  // filled before it is read
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -82,7 +68,7 @@ d_tests_str_interp_interp(
 
     /* --- multiple specifiers --- */
     ctx = d_str_interp_context_new();
-    test_multiple = false;
+    bool test_multiple = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -106,7 +92,7 @@ d_tests_str_interp_interp(
 
     /* --- non-matching text passes through --- */
     ctx = d_str_interp_context_new();
-    test_passthrough = false;
+    bool test_passthrough = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -127,7 +113,7 @@ d_tests_str_interp_interp(
 
     /* --- input with no specifiers registered --- */
     ctx = d_str_interp_context_new();
-    test_no_specs = false;
+    bool test_no_specs = false;
     if (ctx)
     {
         err = d_str_interp(ctx,
@@ -145,7 +131,7 @@ d_tests_str_interp_interp(
 
     /* --- empty input string --- */
     ctx = d_str_interp_context_new();
-    test_empty = false;
+    bool test_empty = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -162,7 +148,7 @@ d_tests_str_interp_interp(
 
     /* --- longest match wins --- */
     ctx = d_str_interp_context_new();
-    test_longest_match = false;
+    bool test_longest_match = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -187,7 +173,7 @@ d_tests_str_interp_interp(
 
     /* --- repeated occurrences --- */
     ctx = d_str_interp_context_new();
-    test_repeated = false;
+    bool test_repeated = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -211,11 +197,11 @@ d_tests_str_interp_interp(
                        buf,
                        sizeof(buf),
                        "test");
-    test_null_ctx = (err == D_STR_INTERP_ERROR_NULL_PARAM);
+    bool test_null_ctx = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- NULL buffer --- */
     ctx = d_str_interp_context_new();
-    test_null_buf = false;
+    bool test_null_buf = false;
     if (ctx)
     {
         err = d_str_interp(ctx,
@@ -228,7 +214,7 @@ d_tests_str_interp_interp(
 
     /* --- NULL input --- */
     ctx = d_str_interp_context_new();
-    test_null_input = false;
+    bool test_null_input = false;
     if (ctx)
     {
         err = d_str_interp(ctx,
@@ -241,7 +227,7 @@ d_tests_str_interp_interp(
 
     /* --- buffer too small --- */
     ctx = d_str_interp_context_new();
-    test_buf_small = false;
+    bool test_buf_small = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -257,7 +243,7 @@ d_tests_str_interp_interp(
 
     /* --- adjacent specifiers --- */
     ctx = d_str_interp_context_new();
-    test_adjacent = false;
+    bool test_adjacent = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -353,24 +339,13 @@ d_tests_str_interp_alloc(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx;
-    enum dj_str_interp_error      err;
-    char*                        result;
-    bool                         test_correct;
-    bool                         test_null_term;
-    bool                         test_freeable;
-    bool                         test_empty;
-    bool                         test_no_match;
-    bool                         test_null_param;
-    bool                         test_expansion;
-    bool                         test_contraction;
-
     /* --- correct result --- */
-    ctx = d_str_interp_context_new();
-    test_correct  = false;
-    test_null_term = false;
-    test_freeable = false;
-    result = NULL;
+    struct dj_str_interp_context* ctx            = d_str_interp_context_new();
+    bool                          test_correct   = false;
+    bool                          test_null_term = false;
+    bool                          test_freeable  = false;
+    char*                         result         = NULL;
+    enum dj_str_interp_error      err            = D_STR_INTERP_SUCCESS;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -406,7 +381,7 @@ d_tests_str_interp_alloc(
 
     /* --- empty input --- */
     ctx = d_str_interp_context_new();
-    test_empty = false;
+    bool test_empty = false;
     result = NULL;
     if (ctx)
     {
@@ -426,7 +401,7 @@ d_tests_str_interp_alloc(
 
     /* --- no match --- */
     ctx = d_str_interp_context_new();
-    test_no_match = false;
+    bool test_no_match = false;
     result = NULL;
     if (ctx)
     {
@@ -455,11 +430,11 @@ d_tests_str_interp_alloc(
     err = d_str_interp_alloc(NULL,
                              "test",
                              &result);
-    test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- expansion (value longer than name) --- */
     ctx = d_str_interp_context_new();
-    test_expansion = false;
+    bool test_expansion = false;
     result = NULL;
     if (ctx)
     {
@@ -486,7 +461,7 @@ d_tests_str_interp_alloc(
 
     /* --- contraction (value shorter than name) --- */
     ctx = d_str_interp_context_new();
-    test_contraction = false;
+    bool test_contraction = false;
     result = NULL;
     if (ctx)
     {
@@ -568,20 +543,11 @@ d_tests_str_interp_length(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx;
-    enum dj_str_interp_error      err;
-    size_t                       len;
-    bool                         test_simple;
-    bool                         test_empty;
-    bool                         test_no_match;
-    bool                         test_expansion;
-    bool                         test_contraction;
-    bool                         test_null_param;
-    bool                         test_multi;
-
     /* --- simple --- */
-    ctx = d_str_interp_context_new();
-    test_simple = false;
+    struct dj_str_interp_context* ctx         = d_str_interp_context_new();
+    bool                          test_simple = false;
+    enum dj_str_interp_error      err         = D_STR_INTERP_SUCCESS;
+    size_t                        len;  // filled before it is read
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -598,7 +564,7 @@ d_tests_str_interp_length(
 
     /* --- empty --- */
     ctx = d_str_interp_context_new();
-    test_empty = false;
+    bool test_empty = false;
     if (ctx)
     {
         err = d_str_interp_length(ctx,
@@ -611,7 +577,7 @@ d_tests_str_interp_length(
 
     /* --- no match --- */
     ctx = d_str_interp_context_new();
-    test_no_match = false;
+    bool test_no_match = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -627,7 +593,7 @@ d_tests_str_interp_length(
 
     /* --- expansion --- */
     ctx = d_str_interp_context_new();
-    test_expansion = false;
+    bool test_expansion = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -644,7 +610,7 @@ d_tests_str_interp_length(
 
     /* --- contraction --- */
     ctx = d_str_interp_context_new();
-    test_contraction = false;
+    bool test_contraction = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -663,11 +629,11 @@ d_tests_str_interp_length(
     err = d_str_interp_length(NULL,
                               "abc",
                               &len);
-    test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- multiple replacements --- */
     ctx = d_str_interp_context_new();
-    test_multi = false;
+    bool test_multi = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,

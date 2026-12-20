@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_convenience.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -40,20 +40,10 @@ d_tests_str_interp_quick(
     struct dj_test_suite* _suite
 )
 {
-    enum dj_str_interp_error err;
-    char                    buf[D_TEST_INTERP_BUFFER_SIZE];
-    bool                    test_single_pair;
-    bool                    test_multi_pair;
-    bool                    test_empty_arrays;
-    bool                    test_null_buf;
-    bool                    test_null_input;
-    bool                    test_null_names;
-    bool                    test_null_values;
-    bool                    test_buf_small;
-    bool                    test_no_match;
-    bool                    test_result;
-
     /* --- single name-value pair --- */
+    enum dj_str_interp_error err              = D_STR_INTERP_SUCCESS;
+    char buf[D_TEST_INTERP_BUFFER_SIZE];  // filled before it is read
+    bool                     test_single_pair = false;
     {
         const char* names[]  = { "NAME", NULL };
         const char* values[] = { "Bob",  NULL };
@@ -72,6 +62,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- multiple pairs --- */
+    bool test_multi_pair = false;
     {
         const char* names[]  = { "CITY", "YEAR", NULL };
         const char* values[] = { "Paris", "2026", NULL };
@@ -90,6 +81,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- empty arrays (immediate NULL terminator) --- */
+    bool test_empty_arrays = false;
     {
         const char* names[]  = { NULL };
         const char* values[] = { NULL };
@@ -108,6 +100,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- NULL buffer --- */
+    bool test_null_buf = false;
     {
         const char* names[]  = { "K", NULL };
         const char* values[] = { "V", NULL };
@@ -121,6 +114,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- NULL input --- */
+    bool test_null_input = false;
     {
         const char* names[]  = { "K", NULL };
         const char* values[] = { "V", NULL };
@@ -134,6 +128,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- NULL names array --- */
+    bool test_null_names = false;
     {
         const char* values[] = { "V", NULL };
 
@@ -146,6 +141,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- NULL values array --- */
+    bool test_null_values = false;
     {
         const char* names[] = { "K", NULL };
 
@@ -158,6 +154,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- buffer too small --- */
+    bool test_buf_small = false;
     {
         const char* names[]  = { "X", NULL };
         const char* values[] = { "a very long replacement string", NULL };
@@ -171,6 +168,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- no match (keys present but don't appear in input) --- */
+    bool test_no_match = false;
     {
         const char* names[]  = { "ZZZ", NULL };
         const char* values[] = { "nope", NULL };
@@ -189,6 +187,7 @@ d_tests_str_interp_quick(
     }
 
     /* --- verify a more complex interpolation result --- */
+    bool test_result = false;
     {
         const char* names[]  = { "GREETING", "TARGET", NULL };
         const char* values[] = { "Hola",     "Mundo",  NULL };

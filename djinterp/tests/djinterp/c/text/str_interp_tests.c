@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./str_interp_tests.h"  // corresponding header
 // std
@@ -61,10 +61,8 @@ d_tests_str_interp_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool                  setup_ok;
-
     // setup test environment
-    setup_ok = d_tests_str_interp_setup();
+    bool setup_ok = d_tests_str_interp_setup();
 
     if (!setup_ok)
     {

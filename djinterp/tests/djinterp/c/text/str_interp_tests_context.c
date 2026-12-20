@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_context.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -34,28 +34,21 @@ d_tests_str_interp_context_new(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx1;
-    struct dj_str_interp_context* ctx2;
-    bool                         test_not_null;
-    bool                         test_count_zero;
-    bool                         test_independent;
-    bool                         test_usable;
-
     // test 1: returns non-NULL
-    ctx1 = d_str_interp_context_new();
-    test_not_null = (ctx1 != NULL);
+    struct dj_str_interp_context* ctx1          = d_str_interp_context_new();
+    bool                          test_not_null = (ctx1 != NULL);
 
     // test 2: specifier_count is zero
-    test_count_zero = false;
+    bool test_count_zero = false;
     if (ctx1)
     {
         test_count_zero = (ctx1->specifier_count == 0);
     }
 
     // test 3: multiple contexts are independent
-    ctx2 = d_str_interp_context_new();
-    test_independent = ( (ctx2 != NULL) &&
-                         (ctx1 != ctx2) );
+    struct dj_str_interp_context* ctx2             = d_str_interp_context_new();
+    bool                          test_independent = ( (ctx2 != NULL) &&
+                                                       (ctx1 != ctx2) );
     if ( (ctx1) &&
          (ctx2) )
     {
@@ -69,13 +62,12 @@ d_tests_str_interp_context_new(
     }
 
     // test 4: context is immediately usable for add
-    test_usable = false;
+    bool test_usable = false;
     if (ctx1)
     {
-        enum dj_str_interp_error err;
-        err = d_str_interp_add_specifier(ctx1,
-                                         "test",
-                                         "value");
+        enum dj_str_interp_error err = d_str_interp_add_specifier(ctx1,
+                                                                  "test",
+                                                                  "value");
         test_usable = (err == D_STR_INTERP_SUCCESS);
     }
 
@@ -128,21 +120,13 @@ d_tests_str_interp_context_free(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx;
-    bool                         test_null_safe;
-    bool                         test_empty;
-    bool                         test_with_specs;
-    bool                         test_many_specs;
-    size_t                       i;
-    char                         name_buf[32];
-
     // test 1: does not crash on NULL
     d_str_interp_context_free(NULL);
-    test_null_safe = true;  /* if we reach here, it didn't crash */
+    bool test_null_safe = true;  /* if we reach here, it didn't crash */
 
     // test 2: does not crash on empty context
-    ctx = d_str_interp_context_new();
-    test_empty = (ctx != NULL);
+    struct dj_str_interp_context* ctx = d_str_interp_context_new();
+    bool test_empty     = (ctx != NULL);
     if (ctx)
     {
         d_str_interp_context_free(ctx);
@@ -151,7 +135,7 @@ d_tests_str_interp_context_free(
 
     // test 3: frees context with specifiers
     ctx = d_str_interp_context_new();
-    test_with_specs = false;
+    bool test_with_specs = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -170,10 +154,11 @@ d_tests_str_interp_context_free(
     // test 4: frees context with many specifiers, 40, past the table's first
     // size, so that it has grown
     ctx = d_str_interp_context_new();
-    test_many_specs = false;
+    bool test_many_specs = false;
+    char name_buf[32];  // filled before it is read
     if (ctx)
     {
-        for (i = 0; i < 40u; i++)
+        for (size_t i = 0; i < 40u; i++)
         {
             /* build a unique name for each specifier */
             d_memset(name_buf,
@@ -233,21 +218,13 @@ d_tests_str_interp_context_clear(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_str_interp_context* ctx;
-    bool                         test_clears;
-    bool                         test_count_zero;
-    bool                         test_reusable;
-    bool                         test_null_safe;
-    bool                         test_empty_clear;
-    bool                         test_specs_gone;
-
-    ctx = d_str_interp_context_new();
+    struct dj_str_interp_context* ctx = d_str_interp_context_new();
 
     // populate context
-    test_clears    = false;
-    test_count_zero = false;
-    test_reusable  = false;
-    test_specs_gone = false;
+    bool test_clears     = false;
+    bool test_count_zero = false;
+    bool test_reusable   = false;
+    bool test_specs_gone = false;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -269,10 +246,9 @@ d_tests_str_interp_context_clear(
         test_count_zero = (ctx->specifier_count == 0);
 
         // test 3: context is reusable
-        enum dj_str_interp_error err;
-        err = d_str_interp_add_specifier(ctx,
-                                         "delta",
-                                         "four");
+        enum dj_str_interp_error err = d_str_interp_add_specifier(ctx,
+                                                                  "delta",
+                                                                  "four");
         test_reusable = ( (err == D_STR_INTERP_SUCCESS) &&
                           (ctx->specifier_count == 1) );
 
@@ -291,11 +267,11 @@ d_tests_str_interp_context_clear(
 
     // test 4: does not crash on NULL
     d_str_interp_context_clear(NULL);
-    test_null_safe = true;
+    bool test_null_safe = true;
 
     // test 5: does not crash on empty context
     ctx = d_str_interp_context_new();
-    test_empty_clear = false;
+    bool test_empty_clear = false;
     if (ctx)
     {
         d_str_interp_context_clear(ctx);

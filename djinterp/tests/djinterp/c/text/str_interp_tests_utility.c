@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_utility.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -39,58 +39,43 @@ d_tests_str_interp_error_string(
     struct dj_test_suite* _suite
 )
 {
-    const char*           s_success;
-    const char*           s_null;
-    const char*           s_buffer;
-    const char*           s_not_found;
-    const char*           s_too_many;
-    const char*           s_alloc;
-    const char*           s_unknown;
-    bool                  test_not_null;
-    bool                  test_distinct;
-    bool                  test_success_str;
-    bool                  test_null_str;
-    bool                  test_buffer_str;
-    bool                  test_not_found_str;
-    bool                  test_too_many_str;
-    bool                  test_alloc_str;
-    bool                  test_unknown_str;
-
     // gather all error strings
-    s_success   = d_str_interp_error_string(D_STR_INTERP_SUCCESS);
-    s_null      = d_str_interp_error_string(D_STR_INTERP_ERROR_NULL_PARAM);
-    s_buffer    =
+    const char* s_success   = d_str_interp_error_string(D_STR_INTERP_SUCCESS);
+    const char* s_null      =
+        d_str_interp_error_string(D_STR_INTERP_ERROR_NULL_PARAM);
+    const char* s_buffer    =
         d_str_interp_error_string(D_STR_INTERP_ERROR_BUFFER_TOO_SMALL);
-    s_not_found =
+    const char* s_not_found =
         d_str_interp_error_string(D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND);
-    s_too_many  =
+    const char* s_too_many  =
         d_str_interp_error_string(D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS);
-    s_alloc     =
+    const char* s_alloc     =
         d_str_interp_error_string(D_STR_INTERP_ERROR_ALLOCATION_FAILED);
-    s_unknown   = d_str_interp_error_string((enum dj_str_interp_error)999);
+    const char* s_unknown   =
+        d_str_interp_error_string((enum dj_str_interp_error)999);
 
     // test 1: all non-NULL
-    test_not_null = ( (s_success != NULL)    &&
-                      (s_null != NULL)       &&
-                      (s_buffer != NULL)     &&
-                      (s_not_found != NULL)  &&
-                      (s_too_many != NULL)   &&
-                      (s_alloc != NULL)      &&
-                      (s_unknown != NULL) );
+    bool test_not_null = ( (s_success != NULL)    &&
+                           (s_null != NULL)       &&
+                           (s_buffer != NULL)     &&
+                           (s_not_found != NULL)  &&
+                           (s_too_many != NULL)   &&
+                           (s_alloc != NULL)      &&
+                           (s_unknown != NULL) );
 
     // test 2: distinct strings (no two pointers are the same)
-    test_distinct = ( (s_success != s_null)       &&
-                      (s_success != s_buffer)     &&
-                      (s_success != s_not_found)  &&
-                      (s_success != s_too_many)   &&
-                      (s_success != s_alloc)      &&
-                      (s_null != s_buffer)        &&
-                      (s_null != s_not_found)     &&
-                      (s_null != s_too_many)      &&
-                      (s_null != s_alloc) );
+    bool test_distinct = ( (s_success != s_null)       &&
+                           (s_success != s_buffer)     &&
+                           (s_success != s_not_found)  &&
+                           (s_success != s_too_many)   &&
+                           (s_success != s_alloc)      &&
+                           (s_null != s_buffer)        &&
+                           (s_null != s_not_found)     &&
+                           (s_null != s_too_many)      &&
+                           (s_null != s_alloc) );
 
     // test 3: SUCCESS contains "success"
-    test_success_str = false;
+    bool test_success_str = false;
     if (s_success)
     {
         test_success_str = d_strcontains(s_success,
@@ -100,7 +85,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 4: NULL_PARAM contains "null"
-    test_null_str = false;
+    bool test_null_str = false;
     if (s_null)
     {
         test_null_str = d_strcontains(s_null,
@@ -110,7 +95,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 5: BUFFER_TOO_SMALL contains "buffer"
-    test_buffer_str = false;
+    bool test_buffer_str = false;
     if (s_buffer)
     {
         test_buffer_str = d_strcontains(s_buffer,
@@ -120,7 +105,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 6: SPECIFIER_NOT_FOUND contains "not found"
-    test_not_found_str = false;
+    bool test_not_found_str = false;
     if (s_not_found)
     {
         test_not_found_str = d_strcontains(s_not_found,
@@ -130,7 +115,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 7: TOO_MANY contains "too many"
-    test_too_many_str = false;
+    bool test_too_many_str = false;
     if (s_too_many)
     {
         test_too_many_str = d_strcontains(s_too_many,
@@ -140,7 +125,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 8: ALLOCATION_FAILED contains "allocation"
-    test_alloc_str = false;
+    bool test_alloc_str = false;
     if (s_alloc)
     {
         test_alloc_str = d_strcontains(s_alloc,
@@ -150,7 +135,7 @@ d_tests_str_interp_error_string(
     }
 
     // test 9: unknown error returns a non-empty string
-    test_unknown_str = false;
+    bool test_unknown_str = false;
     if (s_unknown)
     {
         test_unknown_str = (d_strnlen(s_unknown,
