@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -642,7 +642,7 @@ d_internal_client_request(
  */
 D_STATIC
 enum dj_ftp_error
-d_internal_client_begin(
+d_internal_ftp_client_begin(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer,
     bool*                                  _out_started
@@ -1096,15 +1096,15 @@ d_internal_client_pump(
  */
 D_STATIC
 enum dj_ftp_error
-d_internal_client_download(
+d_internal_ftp_client_download(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
     bool              started = false;
-    enum dj_ftp_error error   = d_internal_client_begin(_client,
-                                                        _transfer,
-                                                        &started);
+    enum dj_ftp_error error   = d_internal_ftp_client_begin(_client,
+                                                            _transfer,
+                                                            &started);
 
     // the data, to its end
     if (error == D_FTP_OK)
@@ -1197,15 +1197,15 @@ d_internal_client_close_upload(
  */
 D_STATIC
 enum dj_ftp_error
-d_internal_client_upload(
+d_internal_ftp_client_upload(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
     bool              started = false;
-    enum dj_ftp_error error   = d_internal_client_begin(_client,
-                                                        _transfer,
-                                                        &started);
+    enum dj_ftp_error error   = d_internal_ftp_client_begin(_client,
+                                                            _transfer,
+                                                            &started);
 
     // the data, to the source's end
     if (error == D_FTP_OK)
@@ -1273,8 +1273,8 @@ d_ftp_client_retrieve(
         (_client->options.type.data_type == D_FTP_TYPE_ASCII)
     };
 
-    return d_internal_client_download(_client,
-                                      &transfer);
+    return d_internal_ftp_client_download(_client,
+                                          &transfer);
 }
 
 /*
@@ -1314,8 +1314,8 @@ d_ftp_client_store(
         (_client->options.type.data_type == D_FTP_TYPE_ASCII)
     };
 
-    return d_internal_client_upload(_client,
-                                    &transfer);
+    return d_internal_ftp_client_upload(_client,
+                                        &transfer);
 }
 
 /*
@@ -1364,6 +1364,6 @@ d_ftp_client_list(
         *_out_format = (machine) ? D_FTP_LISTING_MLSX : D_FTP_LISTING_AUTO;
     }
 
-    return d_internal_client_download(_client,
-                                      &transfer);
+    return d_internal_ftp_client_download(_client,
+                                          &transfer);
 }

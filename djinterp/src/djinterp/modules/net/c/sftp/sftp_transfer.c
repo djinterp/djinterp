@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -272,7 +272,7 @@ d_internal_upload_fill(
  */
 D_STATIC
 enum dj_sftp_error
-d_internal_client_upload(
+d_internal_sftp_client_upload(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
@@ -394,11 +394,11 @@ d_sftp_client_write(
 
     return (error != D_SFTP_OK)
            ? error
-           : d_internal_client_upload(_client,
-                                      _handle,
-                                      _offset,
-                                      d_internal_memory_source,
-                                      &memory);
+           : d_internal_sftp_client_upload(_client,
+                                           _handle,
+                                           _offset,
+                                           d_internal_memory_source,
+                                           &memory);
 }
 
 /**
@@ -915,7 +915,7 @@ d_internal_download_step(
  */
 D_STATIC
 enum dj_sftp_error
-d_internal_client_download(
+d_internal_sftp_client_download(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_sink_fn              _sink,
@@ -1000,10 +1000,10 @@ d_sftp_client_get(
         return error;
     }
 
-    error = d_internal_client_download(_client,
-                                       &handle,
-                                       _sink,
-                                       _context);
+    error = d_internal_sftp_client_download(_client,
+                                            &handle,
+                                            _sink,
+                                            _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
                                                                 &handle);
@@ -1057,11 +1057,11 @@ d_sftp_client_put(
         return error;
     }
 
-    error = d_internal_client_upload(_client,
-                                     &handle,
-                                     0u,
-                                     _source,
-                                     _context);
+    error = d_internal_sftp_client_upload(_client,
+                                          &handle,
+                                          0u,
+                                          _source,
+                                          _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
                                                                 &handle);

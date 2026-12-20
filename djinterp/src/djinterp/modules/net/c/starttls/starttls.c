@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
@@ -385,7 +385,7 @@ d_internal_read_plain(
  */
 D_STATIC
 enum dj_starttls_error
-d_internal_read(
+d_internal_starttls_read(
     struct dj_starttls_session* _session,
     void*                       _buffer,
     size_t                      _capacity,
@@ -510,10 +510,10 @@ d_internal_fill(
     }
 
     size_t                       received = 0;
-    const enum dj_starttls_error status   = d_internal_read(_session,
-                                                            into,
-                                                            room,
-                                                            &received);
+    const enum dj_starttls_error status   = d_internal_starttls_read(_session,
+                                                                     into,
+                                                                     room,
+                                                                     &received);
 
     if (status == D_STARTTLS_OK)
     {
@@ -1240,10 +1240,10 @@ d_starttls_recv(
         return D_STARTTLS_OK;
     }
 
-    return d_internal_read(_session,
-                           _buffer,
-                           _capacity,
-                           _received);
+    return d_internal_starttls_read(_session,
+                                    _buffer,
+                                    _capacity,
+                                    _received);
 }
 
 /*

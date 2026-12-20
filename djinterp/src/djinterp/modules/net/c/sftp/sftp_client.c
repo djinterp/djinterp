@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -162,14 +162,14 @@ d_sftp_internal_client_receive(
 }
 
 /*
-d_internal_client_begin
+d_internal_sftp_client_begin
   File-local: starts a request in the emptied writer, under the next id.
 Ids run from 1 and wrap back to 1, so a reply can never be mistaken for one
 to a request long gone: no more than a pipeline's worth are outstanding.
 */
 D_STATIC
 bool
-d_internal_client_begin(
+d_internal_sftp_client_begin(
     struct dj_sftp_client* _client,
     uint8_t                _type,
     uint32_t*              _out_id,
@@ -399,10 +399,10 @@ d_internal_client_path(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_internal_client_begin(_client,
-                                                  _type,
-                                                  _out_id,
-                                                  &mark)) &&
+    const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                       _type,
+                                                       _out_id,
+                                                       &mark)) &&
                          (d_ssh_write_cstring(&_client->writer,
                                               _path)) );
 
@@ -437,12 +437,12 @@ d_internal_client_path_attributes(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_internal_client_begin(_client,
-                                                  _type,
-                                                  _out_id,
-                                                  &mark))  &&
+    const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                       _type,
+                                                       _out_id,
+                                                       &mark))  &&
                          (d_ssh_write_cstring(&_client->writer,
-                                              _path))      &&
+                                              _path))           &&
                          (d_sftp_write_attributes(&_client->writer,
                                                   _attributes)) );
 
@@ -478,10 +478,10 @@ d_internal_client_handle_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_internal_client_begin(_client,
-                                                  _type,
-                                                  _out_id,
-                                                  &mark))       &&
+    const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                       _type,
+                                                       _out_id,
+                                                       &mark))  &&
                          ( (!_extension) ||
                            (d_ssh_write_cstring(&_client->writer,
                                                 _extension)) )  &&
@@ -508,10 +508,10 @@ d_sftp_internal_client_read_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_internal_client_begin(_client,
-                                                  D_SFTP_FXP_READ,
-                                                  _out_id,
-                                                  &mark))       &&
+    const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                       D_SFTP_FXP_READ,
+                                                       _out_id,
+                                                       &mark))  &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
                                              _handle->length))  &&
@@ -539,10 +539,10 @@ d_sftp_internal_client_write_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_internal_client_begin(_client,
-                                                  D_SFTP_FXP_WRITE,
-                                                  _out_id,
-                                                  &mark))       &&
+    const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                       D_SFTP_FXP_WRITE,
+                                                       _out_id,
+                                                       &mark))  &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
                                              _handle->length))  &&
@@ -806,10 +806,10 @@ d_internal_client_limits(
     uint32_t              id     = 0u;
     size_t                mark   = 0u;
     const bool            built  =
-        ( (d_internal_client_begin(_client,
-                                   D_SFTP_FXP_EXTENDED,
-                                   &id,
-                                   &mark)) &&
+        ( (d_internal_sftp_client_begin(_client,
+                                        D_SFTP_FXP_EXTENDED,
+                                        &id,
+                                        &mark)) &&
           (d_ssh_write_cstring(&_client->writer,
                                "limits@openssh.com")) );
     enum dj_sftp_error    error  = d_internal_client_send(_client,
@@ -1321,10 +1321,10 @@ d_sftp_client_rename(
         const uint8_t type  = (_replace) ? D_SFTP_FXP_EXTENDED
                                          : D_SFTP_FXP_RENAME;
         const bool    built =
-            ( (d_internal_client_begin(_client,
-                                       type,
-                                       &id,
-                                       &mark))                       &&
+            ( (d_internal_sftp_client_begin(_client,
+                                            type,
+                                            &id,
+                                            &mark))                  &&
               ( (!_replace) ||
                 (d_ssh_write_cstring(&_client->writer,
                                      "posix-rename@openssh.com")) )  &&
@@ -1402,12 +1402,12 @@ d_sftp_client_symlink(
 
     if (error == D_SFTP_OK)
     {
-        const bool built = ( (d_internal_client_begin(_client,
-                                                      D_SFTP_FXP_SYMLINK,
-                                                      &id,
-                                                      &mark))  &&
+        const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                           D_SFTP_FXP_SYMLINK,
+                                                           &id,
+                                                           &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _target))    &&
+                                                  _target))         &&
                              (d_ssh_write_cstring(&_client->writer,
                                                   _link)) );
 
@@ -1671,14 +1671,14 @@ d_sftp_client_open_file(
 
     if (error == D_SFTP_OK)
     {
-        const bool built = ( (d_internal_client_begin(_client,
-                                                      D_SFTP_FXP_OPEN,
-                                                      &id,
-                                                      &mark))  &&
+        const bool built = ( (d_internal_sftp_client_begin(_client,
+                                                           D_SFTP_FXP_OPEN,
+                                                           &id,
+                                                           &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _path))      &&
+                                                  _path))           &&
                              (d_ssh_write_uint32(&_client->writer,
-                                                 _flags))      &&
+                                                 _flags))           &&
                              (d_sftp_write_attributes(&_client->writer,
                                                       _attributes)) );
 

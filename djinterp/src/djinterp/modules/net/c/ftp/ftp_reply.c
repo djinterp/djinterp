@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_reply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // corresponding header
 // std
@@ -728,12 +728,12 @@ d_internal_after_break(
 }
 
 /*
-d_internal_append_line
+d_internal_ftp_append_line
   File-local: appends a lead, a line of text, and CR LF, all or nothing.
 */
 D_STATIC
 bool
-d_internal_append_line(
+d_internal_ftp_append_line(
     struct dj_ftp_buffer* _out,
     const char*           _lead,
     size_t                _lead_length,
@@ -846,11 +846,11 @@ d_ftp_reply_format(
                                   lead);
 
         // a line that does not fit abandons the whole reply
-        if (!d_internal_append_line(_out,
-                                    lead,
-                                    lead_length,
-                                    text + position,
-                                    end - position))
+        if (!d_internal_ftp_append_line(_out,
+                                        lead,
+                                        lead_length,
+                                        text + position,
+                                        end - position))
         {
             d_ftp_internal_rollback(_out,
                                     mark);

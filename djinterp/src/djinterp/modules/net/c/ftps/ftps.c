@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std
@@ -167,12 +167,12 @@ d_internal_secure(
 }
 
 /*
-d_internal_read
+d_internal_ftps_read
   File-local: reads through the connection's session.
 */
 D_STATIC
 enum dj_ftp_io
-d_internal_read(
+d_internal_ftps_read(
     void*                     _layer,
     struct dj_ftp_connection* _connection,
     void*                     _buffer,
@@ -294,7 +294,7 @@ static const struct dj_ftp_security_ops dj_internal_ftps_tls =
     "TLS",
     d_internal_honours,
     d_internal_secure,
-    d_internal_read,
+    d_internal_ftps_read,
     d_internal_write,
     d_internal_shutdown,
     d_internal_drop,

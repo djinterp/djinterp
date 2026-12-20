@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.19
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -890,7 +890,7 @@ d_internal_hosts_field(
  */
 D_STATIC
 enum dj_ssh_error
-d_internal_append_line(
+d_internal_ssh_append_line(
     const char* _path,
     const char* _line,
     size_t      _length
@@ -1070,9 +1070,9 @@ d_internal_write_entry(
 
     if (status == D_SSH_OK)
     {
-        status = d_internal_append_line(_path,
-                                        line,
-                                        length);
+        status = d_internal_ssh_append_line(_path,
+                                            line,
+                                            length);
         free(line);
     }
 
