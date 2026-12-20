@@ -654,3 +654,46 @@ the top is bigger than 5 and between 1 and 9
 the top is between 1 and 5
 is the top between 1 and 5?
 the box is between the door and the wall
+
+## everyday sentences to the stack (DS98 A): its other words for what it
+## does, its questions' other shapes, and requests asked politely. "on top"
+## is written back "onto top", which is not good English: for DS97's sweep
+how many elements are in the stack?
+what's the size of the stack? => what is the size of the stack?
+how many items does the stack have?
+how many things are on the stack?
+how full is the stack?
+count the elements
+how many elements does it contain?
+what is the stack's length?
+how deep is the stack?
+add 5 to the stack
+put 5 on the stack => put 5 onto the stack
+place 5 on top of the stack => place 5 onto top of the stack
+insert 5 into the stack
+add 5
+put 5 on top => put 5 onto top
+push 5 and 6
+can you push 5?
+remove the top
+take 5 off the stack
+remove an element
+pop the stack
+pop two => pop 2
+what is at the top of the stack?
+what is the top of the stack?
+peek at the top
+is anything on the stack?
+is there anything in the stack?
+does the stack have any elements?
+is it empty?
+is 5 one of the numbers?
+does the stack have 5 in it?
+empty the stack
+clear it
+remove everything from the stack
+describe it
+can you push 5?
+could you pop?
+I want you to push 2
+I would like to clear the stack

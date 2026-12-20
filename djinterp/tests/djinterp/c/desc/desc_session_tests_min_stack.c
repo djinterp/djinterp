@@ -341,7 +341,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
     { "is 8 in the top?",         D_TESTS_DESC_CAN_SAY },
     { "what size is the file?",   D_TESTS_DESC_CAN_SAY },
     { "does the file hold 8?",    D_TESTS_DESC_CAN_SAY },
-    { "how full is the stack?",   D_TESTS_DESC_CAN_SAY },
+    { "how full is the stack?",   "There are three numbers on the stack." },
     { "pop two elements",         "I popped 13 and 8; 3 is on top." },
     { "goodbye",                  "Nothing here is for the stack." },
     { NULL, NULL }
@@ -368,6 +368,63 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_owned[] =
     { "what is the file's size?", D_TESTS_DESC_CAN_SAY },
     { "what is the stack's top of the stack?",
                                   D_TESTS_DESC_CAN_SAY },
+    { NULL, NULL }
+};
+
+// the stack's other words for what it does, and requests asked politely
+// (DS98 A): everyday sentences the stack refused before, each answered;
+// "pop two" still asks how many
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
+{
+    { "add 5 to the stack",       "I pushed 5; 5 is on top." },
+    { "add 6",                    "I pushed 6; 6 is on top." },
+    { "put 7 on the stack",       "I pushed 7; 7 is on top." },
+    { "put 8 on top",             "I pushed 8; 8 is on top." },
+    { "place 9 on top of the stack",
+                                  "I pushed 9; 9 is on top." },
+    { "insert 10 into the stack", "I pushed 10; 10 is on top." },
+    { "how many things are on the stack?",
+                                  "There are six numbers on the stack." },
+    { "how full is the stack?",   "There are six numbers on the stack." },
+    { "count the elements",       "There are six numbers on the stack." },
+    { "count them",               "There are six numbers on the stack." },
+    { "what is at the top of the stack?",
+                                  "10 is on top." },
+    { "peek at the top",          "10 is on top." },
+    { "is anything on the stack?",
+                                  "There are six numbers on the stack." },
+    { "is there anything in the stack?",
+                                  "There are six numbers on the stack." },
+    { "are there numbers on the stack?",
+                                  "There are six numbers on the stack." },
+    { "does the stack have any elements?",
+                                  "There are six numbers on the stack." },
+    { "is 5 one of the numbers?", "Yes, 5 is on the stack." },
+    { "is 4 one of the numbers?", "No, 4 is not on the stack." },
+    { "does the stack have 6 in it?",
+                                  "Yes, the stack has 6." },
+    { "what does the stack hold?",
+                                  "The stack holds six numbers: 10, 9, 8, "
+                                  "7, 6, and 5; 10 is on top." },
+    { "remove the top",           "I popped 10; 9 is on top." },
+    { "remove an element",        "I popped 9; 8 is on top." },
+    { "delete the top",           "I popped 8; 7 is on top." },
+    { "take 5 off the stack",     "A stack pops from its top; say how many: "
+                                  "pop 2 numbers." },
+    { "pop two",                  "A stack pops from its top; say how many: "
+                                  "pop 2 numbers." },
+    { "can you push 11?",         "I pushed 11; 11 is on top." },
+    { "could you pop?",           "I popped 11; 7 is on top." },
+    { "would you push 12?",       "I pushed 12; 12 is on top." },
+    { "will you pop?",            "I popped 12; 7 is on top." },
+    { "I want to push 13",        "I pushed 13; 13 is on top." },
+    { "I want you to pop",        "I popped 13; 7 is on top." },
+    { "I would like to push 14",  "I pushed 14; 14 is on top." },
+    { "can I push 15?",           D_TESTS_DESC_CAN_SAY },
+    { "remove everything from the stack",
+                                  "I cleared the stack; it is empty." },
+    { "push 1",                   "I pushed 1; 1 is on top." },
+    { "empty the stack",          "I cleared the stack; it is empty." },
     { NULL, NULL }
 };
 
@@ -1099,6 +1156,14 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_owned,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the stack's other words for what it does, and "
+                            "requests asked politely (DS98 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_other,
                           0);
 
     (void)d_test_suite_test(_suite,

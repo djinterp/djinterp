@@ -42,7 +42,8 @@
 * d_desc_say writes a term; d_desc_converse does all of it for every sentence of
 * a text, putting each reply. d_desc_offer_group and d_desc_converse_group do
 * the same with a group of receivers, asking which is meant where the session
-* asks (section 3.8).
+* asks (section 3.8). A request asked politely, "can you push 5?" or "I want
+* to push 5", reaches every receiver as the command it is (DS98 A).
 *
 * OPTIONS
 * -------

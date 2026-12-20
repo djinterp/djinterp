@@ -1706,6 +1706,11 @@ d_internal_desc_unread(
 // left_out.
 #define D_INTERNAL_DESC_COST(_r) ((unsigned)(_r)->penalty + (_r)->left_out)
 
+// D_INTERNAL_DESC_POLITE_PARTS
+//   constant: the most parts a clause asked politely may have to be made a
+// command (DS98 A); a longer one is left as it is.
+#define D_INTERNAL_DESC_POLITE_PARTS 32u
+
 /**
  * @brief Keeps the readings found, best first: by cost - the penalty and the
  *        filler words left out, each 1 (DS6 A) - then as found. A meaning read
@@ -2749,7 +2754,286 @@ d_desc_scope_meaning(
 }
 
 /**
- * @brief A receiver's operation, given the meaning as its domain takes it.
+ * @brief Whether a term is (NAME WORD), WORD one of _words: (pronoun you),
+ *        (modal can).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the term, or `NULL`.
+ * @param[in] _name     the part's name.
+ * @param[in] _words    the words it may hold, `NULL` after the last.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_polite_is(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char*                _name,
+    const char* const*         _words
+)
+{
+    const struct dj_desc_term* word = d_desc_term_item(_term,
+                                                       1);
+
+    // not (NAME WORD)
+    if ( !d_desc_term_is(_session,
+                         _term,
+                         _name)  ||
+         (_term->count != 2u)    ||
+         (word == NULL)          ||
+         (word->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return 0;
+    }
+
+    // WORD, one of them
+    for (size_t i = 0; _words[i] != NULL; ++i)
+    {
+        if (strcmp(d_desc_symbol_text(_session,
+                                      word->symbol),
+                   _words[i]) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a part holds (pronoun WORD), WORD one of _words: (subj
+ *        (pronoun you)), (obj (pronoun you)).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _part     the part, or `NULL`.
+ * @param[in] _words    the words, `NULL` after the last.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_polite_who(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _part,
+    const char* const*         _words
+)
+{
+    return ( (_part != NULL)       &&
+             (_part->count == 2u)  &&
+             d_internal_desc_polite_is(_session,
+                                       d_desc_term_item(_part,
+                                                        1),
+                                       "pronoun",
+                                       _words) ) ? 1 : 0;
+}
+
+/**
+ * @brief "can you push 5?", and "could you", "will you" and "would you": the
+ *        clause without "you" and its modal, as a command's (DS98 A).
+ *
+ * @param[in,out] _session  the session: the clause is made in its scratch.
+ * @param[in]     _clause   the question's clause.
+ * @return the command's clause, or `NULL` when it is no such request.
+ */
+static const struct dj_desc_term*
+d_internal_desc_polite_asked(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause
+)
+{
+    static const char* const   you[]    = { "you", NULL };
+    static const char* const   asking[] = { "can", "could", "will", "would",
+                                            NULL };
+    const struct dj_desc_term* kept[D_INTERNAL_DESC_POLITE_PARTS];
+    const struct dj_desc_term* subj  = d_desc_term_part(_session,
+                                                        _clause,
+                                                        "subj");
+    const struct dj_desc_term* modal = d_desc_term_part(_session,
+                                                        _clause,
+                                                        "modal");
+    size_t                     n     = 0u;
+
+    // "you" and a modal of asking
+    if ( !d_internal_desc_polite_who(_session,
+                                     subj,
+                                     you)          ||
+         !d_internal_desc_polite_is(_session,
+                                    modal,
+                                    "modal",
+                                    asking) )
+    {
+        return NULL;
+    }
+
+    // each part but those two
+    for (size_t i = 0; i < _clause->count; ++i)
+    {
+        if ( (_clause->items[i] != subj) &&
+             (_clause->items[i] != modal) )
+        {
+            kept[n++] = _clause->items[i];
+        }
+    }
+
+    return d_desc_term_list(_session,
+                            kept,
+                            n);
+}
+
+/**
+ * @brief "I want to push 5", "I want you to push 5" and "I would like to push
+ *        5": the clause wanted, as a command's (DS98 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _clause   the statement's clause.
+ * @return the command's clause, or `NULL` when it is no such request.
+ */
+static const struct dj_desc_term*
+d_internal_desc_polite_said(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _clause
+)
+{
+    static const char* const   you[]   = { "you", NULL };
+    static const char* const   me[]    = { "I", NULL };
+    static const char* const   would[] = { "would", NULL };
+    const struct dj_desc_term* verb    = d_desc_term_item(_clause,
+                                                          1);
+    const struct dj_desc_term* subj    = d_desc_term_part(_session,
+                                                          _clause,
+                                                          "subj");
+    const struct dj_desc_term* modal   = d_desc_term_part(_session,
+                                                          _clause,
+                                                          "modal");
+    const struct dj_desc_term* obj     = d_desc_term_part(_session,
+                                                          _clause,
+                                                          "obj");
+    const struct dj_desc_term* to      = d_desc_term_part(_session,
+                                                          _clause,
+                                                          "to");
+    const struct dj_desc_term* wanted  = d_desc_term_item(to,
+                                                          1);
+    const char*                said    =
+        ( (verb != NULL) &&
+          (verb->kind == D_DESC_TERM_SYMBOL) ) ? d_desc_symbol_text(
+                                                     _session,
+                                                     verb->symbol)
+                                               : "";
+    const int                  wants   = ( (modal == NULL) &&
+                                           (strcmp(said,
+                                                   "want") == 0) ) ? 1 : 0;
+    const int                  likes   = ( (obj == NULL)  &&
+                                           d_internal_desc_polite_is(
+                                               _session,
+                                               modal,
+                                               "modal",
+                                               would)     &&
+                                           (strcmp(said,
+                                                   "like") == 0) ) ? 1 : 0;
+
+    // I, to a clause of no subject, and "you" or nothing besides
+    return ( (wants || likes)                     &&
+             d_internal_desc_polite_who(_session,
+                                        subj,
+                                        me)       &&
+             (to != NULL)                         &&
+             (to->count == 2u)                    &&
+             d_desc_term_is(_session,
+                            wanted,
+                            "clause")             &&
+             (d_desc_term_part(_session,
+                               wanted,
+                               "subj") == NULL)   &&
+             ( (obj == NULL) ||
+               d_internal_desc_polite_who(_session,
+                                          obj,
+                                          you) )  &&
+             ( _clause->count ==
+               4u + ( (modal != NULL) ? 1u : 0u ) +
+               ( (obj != NULL) ? 1u : 0u ) ) ) ? wanted : NULL;
+}
+
+/**
+ * @brief A request asked politely, as the command it is, for every receiver
+ *        (DS98 A). "can you push 5?", and "could you", "will you" and "would
+ *        you", ask (question (clause V (subj (pronoun you)) ... (modal M))):
+ *        (command (clause V ...)). "I want to push 5", "I want you to push 5"
+ *        and "I would like to push 5" say (statement (clause want (subj
+ *        (pronoun I)) (to (clause V ...)))): (command (clause V ...)).
+ *        "please" reads as a command already. "not", a tense, an aspect, the
+ *        passive, how often, or anything else said with them leaves the
+ *        meaning as it is.
+ *
+ * @param[in,out] _session  the session: the command is made in its scratch.
+ * @param[in]     _meaning  the meaning, as the receiver's domain takes it.
+ * @return the command; _meaning when it is no such request, or the scratch
+ *         is spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_polite(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning
+)
+{
+    static const char* const   timed[]    = { "not", "tense", "aspect",
+                                              "voice", "freq", NULL };
+    const struct dj_desc_term* clause     = d_desc_term_item(_meaning,
+                                                             1);
+    const struct dj_desc_term* command[2] = { NULL, NULL };
+
+    // (question CLAUSE) or (statement CLAUSE)
+    if ( (_meaning == NULL)         ||
+         (_meaning->count != 2u)    ||
+         !d_desc_term_is(_session,
+                         clause,
+                         "clause")  ||
+         (clause->count < 2u)       ||
+         (clause->count > D_INTERNAL_DESC_POLITE_PARTS) )
+    {
+        return _meaning;
+    }
+
+    // "not" or a time: as it is
+    for (size_t i = 0; timed[i] != NULL; ++i)
+    {
+        if (d_desc_term_part(_session,
+                             clause,
+                             timed[i]) != NULL)
+        {
+            return _meaning;
+        }
+    }
+
+    command[1] = d_desc_term_is(_session,
+                                _meaning,
+                                "question")
+                     ? d_internal_desc_polite_asked(_session,
+                                                    clause)
+                 : d_desc_term_is(_session,
+                                  _meaning,
+                                  "statement")
+                     ? d_internal_desc_polite_said(_session,
+                                                   clause)
+                     : NULL;
+
+    // no such request
+    if (command[1] == NULL)
+    {
+        return _meaning;
+    }
+
+    command[0] = d_desc_term_symbol(_session,
+                                    "command");
+
+    const struct dj_desc_term* made =
+        (command[0] != NULL) ? d_desc_term_list(_session,
+                                                command,
+                                                2u)
+                             : NULL;
+
+    return (made != NULL) ? made : _meaning;
+}
+
+/**
+ * @brief A receiver's operation, given the meaning as its domain takes it, a
+ *        request asked politely as its command.
  *
  * @param[in,out] _session   the session.
  * @param[in]     _receiver  the receiver.
@@ -2780,9 +3064,11 @@ d_internal_desc_accept(
         return D_DESC_NO_MEMORY;
     }
 
+    // a request asked politely, as its command (DS98 A)
     return _receiver->accept(_receiver->context,
                              _session,
-                             meaning,
+                             d_internal_desc_polite(_session,
+                                                    meaning),
                              _dry,
                              _reply);
 }
