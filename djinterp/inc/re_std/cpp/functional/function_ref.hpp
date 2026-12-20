@@ -96,7 +96,9 @@ class function_ref<Result(Args...)>
 
 public:
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, function_ref>::value,
+                 int>::type = 0>
     function_ref(
         Func& _func
     ) RE_STD_NOEXCEPT
@@ -138,7 +140,9 @@ class function_ref<Result(Args...) const>
 
 public:
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, function_ref>::value,
+                 int>::type = 0>
     function_ref(
         const Func& _func
     ) RE_STD_NOEXCEPT
@@ -180,7 +184,9 @@ class function_ref<Result(Args...) noexcept>
 
 public:
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, function_ref>::value,
+                 int>::type = 0>
     function_ref(
         Func& _func
     ) RE_STD_NOEXCEPT
@@ -219,7 +225,9 @@ class function_ref<Result(Args...) const noexcept>
 
 public:
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, function_ref>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, function_ref>::value,
+                 int>::type = 0>
     function_ref(
         const Func& _func
     ) RE_STD_NOEXCEPT

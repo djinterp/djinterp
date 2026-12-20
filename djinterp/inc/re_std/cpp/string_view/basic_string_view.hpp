@@ -259,7 +259,10 @@ public:
     // when the view has re_std's char_traits<CharT>: a std::string.
     template<typename Alloc>
     basic_string_view(
-        const std::basic_string<CharT, typename internal::sv_std_traits<CharT, Traits>::type, Alloc>& _s
+        const std::basic_string<CharT,
+                                typename internal::sv_std_traits<CharT,
+                                                                 Traits>::type,
+                                Alloc>&  _s
     ) RE_STD_NOEXCEPT
         : m_data(_s.data()),
           m_size(_s.size())

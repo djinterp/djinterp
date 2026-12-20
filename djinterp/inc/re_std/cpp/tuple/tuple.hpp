@@ -304,7 +304,10 @@ public:
     // 3) Converting constructor (perfect forwarding).
     template<typename UHead,
              typename... UTail,
-             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, UHead&&>::value ) >::type>
+             typename = typename enable_if<
+                 ( sizeof...(UTail) == sizeof...(Tail) &&
+                   is_constructible<Head, UHead&&>::value )
+             >::type>
     RE_STD_CONSTEXPR
     tuple(
         UHead&&    _h,
@@ -317,7 +320,10 @@ public:
     // 4) Converting copy constructor.
     template<typename UHead,
              typename... UTail,
-             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, const UHead&>::value ) >::type>
+             typename = typename enable_if<
+                 ( sizeof...(UTail) == sizeof...(Tail) &&
+                   is_constructible<Head, const UHead&>::value )
+             >::type>
     RE_STD_CONSTEXPR
     tuple(
         const tuple<UHead, UTail...>& _other
@@ -329,7 +335,10 @@ public:
     // 5) Converting move constructor.
     template<typename UHead,
              typename... UTail,
-             typename = typename enable_if< ( sizeof...(UTail) == sizeof...(Tail) && is_constructible<Head, UHead&&>::value ) >::type>
+             typename = typename enable_if<
+                 ( sizeof...(UTail) == sizeof...(Tail) &&
+                   is_constructible<Head, UHead&&>::value )
+             >::type>
     RE_STD_CONSTEXPR
     tuple(
         tuple<UHead, UTail...>&& _other
@@ -346,7 +355,10 @@ public:
     // code or via pair_tuple_size.hpp / pair_get.hpp).
     template<typename U1,
              typename U2,
-             typename = typename enable_if< ( sizeof...(Tail) == 1 && is_constructible<Head, const U1&>::value ) >::type>
+             typename = typename enable_if<
+                 ( sizeof...(Tail) == 1 &&
+                   is_constructible<Head, const U1&>::value )
+             >::type>
     RE_STD_CONSTEXPR
     tuple(
         const pair<U1, U2>& _p
@@ -359,7 +371,10 @@ public:
     //    Same shape as (6) but rvalue-extracting pair.first / .second.
     template<typename U1,
              typename U2,
-             typename = typename enable_if< ( sizeof...(Tail) == 1 && is_constructible<Head, U1&&>::value ) >::type>
+             typename = typename enable_if<
+                 ( sizeof...(Tail) == 1 &&
+                   is_constructible<Head, U1&&>::value )
+             >::type>
     RE_STD_CONSTEXPR
     tuple(
         pair<U1, U2>&& _p

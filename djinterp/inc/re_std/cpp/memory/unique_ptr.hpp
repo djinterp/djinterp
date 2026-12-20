@@ -247,7 +247,26 @@ public:
     //     OR D is not a reference => E is convertible to D
     template<typename U,
              typename E,
-             typename = typename enable_if < is_convertible < typename unique_ptr<U, E>::pointer, pointer >::value && !is_array<U>::value && ( ( is_reference<D>::value && is_same<E, D>::value ) || ( !is_reference<D>::value && is_convertible<E, D>::value ) ) >::type>
+             typename = typename enable_if
+             <
+                 is_convertible
+                 <
+                     typename unique_ptr<U, E>::pointer,
+                     pointer
+                 >::value
+                 && !is_array<U>::value
+                 && (
+                     (
+                         is_reference<D>::value
+                         && is_same<E, D>::value
+                     )
+                     || (
+                         !is_reference<D>::value
+                         && is_convertible<E, D>::value
+                     )
+                 )
+             >::type
+         >
     unique_ptr(
         unique_ptr<U, E>&& _other
     ) RE_STD_NOEXCEPT
@@ -443,7 +462,15 @@ public:
     // qualification-conversion rule for arrays. A raw T* always
     // qualifies trivially.
     template<typename U,
-             typename = typename enable_if < is_same<U, pointer>::value || ( is_same<pointer, element_type*>::value && is_convertible<U(*)[], element_type(*)[]>::value ) >::type>
+             typename = typename enable_if
+             <
+                 is_same<U, pointer>::value
+                 || (
+                     is_same<pointer, element_type*>::value
+                     && is_convertible<U(*)[], element_type(*)[]>::value
+                 )
+             >::type
+         >
     explicit
     unique_ptr(
         U _p
@@ -454,7 +481,15 @@ public:
     }
 
     template<typename U,
-             typename = typename enable_if < is_same<U, pointer>::value || ( is_same<pointer, element_type*>::value && is_convertible<U(*)[], element_type(*)[]>::value ) >::type>
+             typename = typename enable_if
+             <
+                 is_same<U, pointer>::value
+                 || (
+                     is_same<pointer, element_type*>::value
+                     && is_convertible<U(*)[], element_type(*)[]>::value
+                 )
+             >::type
+         >
     unique_ptr(
         U                                            _p,
         typename add_lvalue_reference<const D>::type _d
@@ -465,7 +500,15 @@ public:
     }
 
     template<typename U,
-             typename = typename enable_if < is_same<U, pointer>::value || ( is_same<pointer, element_type*>::value && is_convertible<U(*)[], element_type(*)[]>::value ) >::type>
+             typename = typename enable_if
+             <
+                 is_same<U, pointer>::value
+                 || (
+                     is_same<pointer, element_type*>::value
+                     && is_convertible<U(*)[], element_type(*)[]>::value
+                 )
+             >::type
+         >
     unique_ptr(
         U                                    _p,
         typename remove_reference<D>::type&& _d
@@ -486,7 +529,32 @@ public:
     // converting move ctor: stricter rules than the single form.
     template<typename U,
              typename E,
-             typename = typename enable_if < is_array<U>::value && is_same<pointer, element_type*>::value && is_same < typename unique_ptr<U, E>::pointer, typename unique_ptr<U, E>::element_type* >::value && is_convertible < typename unique_ptr<U, E>::element_type(*)[], element_type(*)[] >::value && ( ( is_reference<D>::value && is_same<E, D>::value ) || ( !is_reference<D>::value && is_convertible<E, D>::value ) ) >::type>
+             typename = typename enable_if
+             <
+                 is_array<U>::value
+                 && is_same<pointer, element_type*>::value
+                 && is_same
+                    <
+                        typename unique_ptr<U, E>::pointer,
+                        typename unique_ptr<U, E>::element_type*
+                    >::value
+                 && is_convertible
+                    <
+                        typename unique_ptr<U, E>::element_type(*)[],
+                        element_type(*)[]
+                    >::value
+                 && (
+                     (
+                         is_reference<D>::value
+                         && is_same<E, D>::value
+                     )
+                     || (
+                         !is_reference<D>::value
+                         && is_convertible<E, D>::value
+                     )
+                 )
+             >::type
+         >
     unique_ptr(
         unique_ptr<U, E>&& _other
     ) RE_STD_NOEXCEPT

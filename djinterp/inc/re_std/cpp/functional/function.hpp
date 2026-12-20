@@ -192,7 +192,8 @@ namespace internal
         static
         true_type probe(
             int,
-            decltype((void)re_std::invoke(fn_declval<F&>(), fn_declval<Args>()...))* = 0
+            decltype((void)re_std::invoke(fn_declval<F&>(),
+                                         fn_declval<Args>()...))* = 0
         );
 
         template<typename F>
@@ -263,7 +264,9 @@ namespace internal
     // is the fallback. (Without a supplied argument to discriminate on,
     // an omitted-defaulted parameter and an ellipsis tie.)
     template<typename Fn,
-             typename = typename enable_if< !is_function<typename remove_reference<Fn>::type>::value >::type>
+             typename = typename enable_if<
+                 !is_function<typename remove_reference<Fn>::type>::value
+             >::type>
     bool
     fn_is_null(
         const Fn& _f,
@@ -462,7 +465,11 @@ public:
     // types (SFINAE). A null function/member pointer yields an empty
     // wrapper, matching std.
     template<typename Fn,
-             typename = typename enable_if< ( !is_same<typename decay<Fn>::type, function>::value && internal::fn_invocable_r< Ret, typename decay<Fn>::type, Args...>::value ) >::type>
+             typename = typename enable_if<
+                 ( !is_same<typename decay<Fn>::type, function>::value &&
+                   internal::fn_invocable_r<
+                       Ret, typename decay<Fn>::type, Args...>::value )
+             >::type>
     function(
         Fn&& _f
     )
@@ -1693,7 +1700,10 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call4<A1, A2, A3, A4>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call4<A1,
+                                                                   A2,
+                                                                   A3,
+                                                                   A4>)
     {}
 
     function& operator=(
@@ -1821,7 +1831,11 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call5<A1, A2, A3, A4, A5>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call5<A1,
+                                                                   A2,
+                                                                   A3,
+                                                                   A4,
+                                                                   A5>)
     {}
 
     function& operator=(
@@ -1953,7 +1967,12 @@ public:
         Fn _fn
     )
         : internal::fn98_owner(new internal::fn98_target<Fn>(_fn)),
-          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call6<A1, A2, A3, A4, A5, A6>)
+          m_invoke(&internal::fn98_invoke<Fn, Ret>::template call6<A1,
+                                                                   A2,
+                                                                   A3,
+                                                                   A4,
+                                                                   A5,
+                                                                   A6>)
     {}
 
     function& operator=(

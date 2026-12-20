@@ -90,11 +90,12 @@ namespace internal
         template<typename... Rest>
         auto operator()(
             Rest&&... _rest
-        ) const
--> decltype(re_std::invoke(m_visitor, m_first,
-         static_cast<Rest&&>(_rest)...))
+        ) const -> decltype(re_std::invoke(m_visitor,
+                                           m_first,
+                                           static_cast<Rest&&>(_rest)...))
         {
-            return re_std::invoke(m_visitor, m_first,
+            return re_std::invoke(m_visitor,
+                                  m_first,
                                   static_cast<Rest&&>(_rest)...);
         }
     };
@@ -262,8 +263,9 @@ visit(
         internal::throw_bad_variant_access();
     }
 
-    return internal::visit_multi<Result>(_visitor,
-                                          static_cast<Variants&&>(_variants)...);
+    return internal::visit_multi<Result>(
+               _visitor,
+               static_cast<Variants&&>(_variants)...);
 }
 
 // visit<R>
@@ -283,8 +285,9 @@ visit(
         internal::throw_bad_variant_access();
     }
 
-    return internal::visit_multi<Result>(_visitor,
-                                          static_cast<Variants&&>(_variants)...);
+    return internal::visit_multi<Result>(
+               _visitor,
+               static_cast<Variants&&>(_variants)...);
 }
 
 }  // re_std

@@ -110,11 +110,13 @@ class common_iterator
         m_is_iter = _other.m_is_iter;
         if (m_is_iter)
         {
-            ::new (static_cast<void*>(re_std::addressof(m_iter))) Iter(_other.m_iter);
+            ::new (static_cast<void*>(re_std::addressof(m_iter)))
+                Iter(_other.m_iter);
         }
         else
         {
-            ::new (static_cast<void*>(re_std::addressof(m_sent))) Sent(_other.m_sent);
+            ::new (static_cast<void*>(re_std::addressof(m_sent)))
+                Sent(_other.m_sent);
         }
 
         return;

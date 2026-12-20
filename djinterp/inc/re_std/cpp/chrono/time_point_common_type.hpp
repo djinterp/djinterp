@@ -7,7 +7,8 @@
 *
 *   THE SPECIALISATION IS DELIBERATELY WRITTEN OVER ONE CLOCK PARAMETER:
 *
-*       common_type< time_point<Clock, Duration1>, time_point<Clock, Duration2> >
+*       common_type< time_point<Clock, Duration1>,
+*                    time_point<Clock, Duration2> >
 *
 *   Both arguments name the same Clock, so a pair of time_points from
 * DIFFERENT clocks does not match this specialisation at all. It falls

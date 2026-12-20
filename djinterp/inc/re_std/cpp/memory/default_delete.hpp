@@ -132,7 +132,11 @@ struct default_delete<T[]>
         template<typename U>
         default_delete(
             const default_delete<U[]>&,
-            typename enable_if < is_convertible<U(*)[], T(*)[]>::value, int >::type = 0
+            typename enable_if
+            <
+                is_convertible<U(*)[], T(*)[]>::value,
+                int
+            >::type = 0
         ) RE_STD_NOEXCEPT
         {
         }

@@ -117,8 +117,7 @@ template<typename Ptr>
 auto
 to_address(
     const Ptr& _p
-) RE_STD_NOEXCEPT
--> decltype(internal::to_address_impl(_p, 0))
+) RE_STD_NOEXCEPT -> decltype(internal::to_address_impl(_p, 0))
 {
     return internal::to_address_impl(_p,
                                      0);
@@ -134,8 +133,7 @@ namespace internal
     to_address_impl(
         const Ptr& _p,
         long
-    ) RE_STD_NOEXCEPT
--> decltype(re_std::to_address(_p.operator->()))
+    ) RE_STD_NOEXCEPT -> decltype(re_std::to_address(_p.operator->()))
     {
         return re_std::to_address(_p.operator->());
     }
@@ -145,8 +143,7 @@ namespace internal
     to_address_impl(
         const Ptr& _p,
         int
-    ) RE_STD_NOEXCEPT
--> decltype(pointer_traits<Ptr>::to_address(_p))
+    ) RE_STD_NOEXCEPT -> decltype(pointer_traits<Ptr>::to_address(_p))
     {
         return pointer_traits<Ptr>::to_address(_p);
     }

@@ -106,7 +106,11 @@ public:
     //   Selected when Err is something other than unexpected itself
     // and in_place_t, and E is constructible from Err.
     template<typename Err = E,
-             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value && !re_std::is_same<typename re_std::decay<Err>::type, in_place_t>::value && re_std::is_constructible<E, Err>::value >::type>
+             typename = typename re_std::enable_if<
+                 !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value &&
+                 !re_std::is_same<typename re_std::decay<Err>::type, in_place_t>::value &&
+                 re_std::is_constructible<E, Err>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     unexpected(
         Err&& _err
@@ -116,7 +120,9 @@ public:
 
     // (2) in_place ctor — emplaces E from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     unexpected(
         in_place_t,
@@ -129,7 +135,9 @@ public:
     // an initializer_list plus optional extra args (e.g. std::vector).
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     unexpected(
         in_place_t,

@@ -88,8 +88,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator==(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return _lhs.size() == _rhs.size() && _lhs.compare(_rhs) == 0;
@@ -107,8 +108,9 @@ template<typename CharT,
 constexpr
 std::strong_ordering
 operator<=>(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) noexcept
 {
     return _lhs.compare(_rhs) <=> 0;
@@ -126,8 +128,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator!=(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return !(_lhs == _rhs);
@@ -138,8 +141,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator<(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return _lhs.compare(_rhs) < 0;
@@ -150,8 +154,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator>(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return _lhs.compare(_rhs) > 0;
@@ -162,8 +167,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator<=(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return _lhs.compare(_rhs) <= 0;
@@ -174,8 +180,9 @@ template<typename CharT,
 RE_STD_CONSTEXPR_CPP14
 bool
 operator>=(
-    basic_string_view<CharT, Traits>                                         _lhs,
-    typename internal::sv_identity< basic_string_view<CharT, Traits> >::type _rhs
+    basic_string_view<CharT, Traits> _lhs,
+    typename internal::sv_identity<
+        basic_string_view<CharT, Traits> >::type _rhs
 ) RE_STD_NOEXCEPT
 {
     return _lhs.compare(_rhs) >= 0;

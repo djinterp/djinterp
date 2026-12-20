@@ -344,7 +344,9 @@ public:
     // (1) default ctor — value-initialises the FIRST alternative.
     //   Requires the first alternative to be default-constructible.
     template<typename T0 = typename internal::va_type_at<0, Types...>::type,
-             typename = typename re_std::enable_if< re_std::is_constructible<T0>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<T0>::value
+             >::type>
     variant()
         : m_storage(),
           m_index(0)
@@ -387,7 +389,11 @@ public:
     //   preferred, falls back to first-constructible. Documented
     //   divergence from std's full "imaginary function" rule.
     template<typename U,
-             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, variant>::value && (internal::best_match<U, Types...>::value < sizeof...(Types)) >::type>
+             typename = typename re_std::enable_if<
+                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
+                 (internal::best_match<U, Types...>::value
+                    < sizeof...(Types))
+             >::type>
     variant(
         U&& _u
     )
@@ -404,7 +410,10 @@ public:
     // (5) in_place_type ctor
     template<typename T,
              typename... Args,
-             typename = typename re_std::enable_if< (internal::index_of<T, Types...>::value < sizeof...(Types)) && re_std::is_constructible<T, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 (internal::index_of<T, Types...>::value < sizeof...(Types)) &&
+                 re_std::is_constructible<T, Args...>::value
+             >::type>
     explicit
     variant(
         in_place_type_t<T>,
@@ -422,7 +431,10 @@ public:
     template<std::size_t I,
              typename... Args,
              typename T = typename internal::va_type_at<I, Types...>::type,
-             typename = typename re_std::enable_if< (I < sizeof...(Types)) && re_std::is_constructible<T, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 (I < sizeof...(Types)) &&
+                 re_std::is_constructible<T, Args...>::value
+             >::type>
     explicit
     variant(
         in_place_index_t<I>,
@@ -487,7 +499,11 @@ public:
 
     // forwarding-from-U assignment
     template<typename U,
-             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, variant>::value && (internal::best_match<U, Types...>::value < sizeof...(Types)) >::type>
+             typename = typename re_std::enable_if<
+                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
+                 (internal::best_match<U, Types...>::value
+                    < sizeof...(Types))
+             >::type>
     variant& operator=(
         U&& _u
     )

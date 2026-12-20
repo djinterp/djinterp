@@ -150,16 +150,17 @@ namespace internal
         RE_STD_CONSTEXPR
         auto operator()(
             Args&&... _args
-        ) const
--> decltype(bind_apply(
-m_func, m_bound,
-re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-indices()))
+        ) const -> decltype(bind_apply(
+            m_func,
+            m_bound,
+            re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
+            indices()))
         {
             return bind_apply(
-                m_func, m_bound,
-                re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
-                indices());
+                       m_func,
+                       m_bound,
+                       re_std::forward_as_tuple(static_cast<Args&&>(_args)...),
+                       indices());
         }
     };
 

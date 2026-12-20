@@ -195,13 +195,20 @@ public:
 
     // from raw pointer with default deleter.
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     explicit
     shared_ptr(
         Y* _p
     )
         : m_ptr(_p),
-          m_ctrl(_p ? new internal::sp_cb_pointer<Y, default_delete<Y> > (_p, default_delete<Y>()) : 0)
+          m_ctrl(_p
+            ? new internal::sp_cb_pointer<Y, default_delete<Y> >
+                  (_p, default_delete<Y>())
+            : 0)
     {
         sp_esft_link(m_ctrl,
                      _p,
@@ -211,7 +218,11 @@ public:
     // from raw pointer with custom deleter.
     template<typename Y,
              typename D,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     shared_ptr(
         Y* _p,
         D  _d
@@ -231,7 +242,8 @@ public:
         D _d
     )
         : m_ptr(0),
-          m_ctrl(new internal::sp_cb_pointer<element_type, D> (0, re_std::move(_d)))
+          m_ctrl(new internal::sp_cb_pointer<element_type, D>
+                     (0, re_std::move(_d)))
     {
     }
 
@@ -245,7 +257,11 @@ public:
     template<typename Y,
              typename D,
              typename A,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     shared_ptr(
         Y* _p,
         D  _d,
@@ -376,7 +392,11 @@ public:
 
     // converting copy ctor.
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     shared_ptr(
         const shared_ptr<Y>& _r
     ) RE_STD_NOEXCEPT
@@ -402,7 +422,11 @@ public:
 
     // converting move ctor.
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     shared_ptr(
         shared_ptr<Y>&& _r
     ) RE_STD_NOEXCEPT
@@ -423,12 +447,20 @@ public:
     // from unique_ptr.
     template<typename Y,
              typename D,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value && !is_array<Y>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+                 && !is_array<Y>::value
+             >::type
+         >
     shared_ptr(
         unique_ptr<Y, D>&& _u
     )
         : m_ptr(_u.get()),
-          m_ctrl(_u.get() ? new internal::sp_cb_pointer<Y, D> (_u.get(), re_std::move(_u.get_deleter())) : 0)
+          m_ctrl(_u.get()
+            ? new internal::sp_cb_pointer<Y, D>
+                  (_u.get(), re_std::move(_u.get_deleter()))
+            : 0)
     {
         if (_u.get())
         {
@@ -813,20 +845,31 @@ public:
     // which calls delete[]). Conversion is qualification-only on
     // Y(*)[] -> element_type(*)[].
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y(*)[], element_type(*)[]>::value
+             >::type
+         >
     explicit
     shared_ptr(
         Y* _p
     )
         : m_ptr(_p),
-          m_ctrl(_p ? new internal::sp_cb_pointer<Y, default_delete<Y[]> > (_p, default_delete<Y[]>()) : 0)
+          m_ctrl(_p
+            ? new internal::sp_cb_pointer<Y, default_delete<Y[]> >
+                  (_p, default_delete<Y[]>())
+            : 0)
     {
     }
 
     // from raw pointer with custom deleter.
     template<typename Y,
              typename D,
-             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y(*)[], element_type(*)[]>::value
+             >::type
+         >
     shared_ptr(
         Y* _p,
         D  _d
@@ -888,7 +931,11 @@ public:
 
     // converting copy/move from another shared_ptr<Y[]>.
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y(*)[], element_type(*)[]>::value
+             >::type
+         >
     shared_ptr(
         const shared_ptr<Y[]>& _r
     ) RE_STD_NOEXCEPT
@@ -902,7 +949,11 @@ public:
     }
 
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y(*)[], element_type(*)[]>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y(*)[], element_type(*)[]>::value
+             >::type
+         >
     shared_ptr(
         shared_ptr<Y[]>&& _r
     ) RE_STD_NOEXCEPT

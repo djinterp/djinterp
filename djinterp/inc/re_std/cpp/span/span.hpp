@@ -169,7 +169,8 @@ public:
     //   function: default ctor. Participates only when a zero-length span
     // is representable (Extent == 0 or dynamic_extent), matching std.
     template<std::size_t E = Extent,
-             typename re_std::enable_if<(E == dynamic_extent || E == 0), int>::type = 0>
+             typename re_std::enable_if<(E == dynamic_extent || E == 0),
+                                       int>::type = 0>
     RE_STD_CONSTEXPR
     span() noexcept
         : m_store()
@@ -198,7 +199,9 @@ public:
     // span(Type (&)[N])
     //   function: view of a C array. Extent must match when fixed.
     template<std::size_t N,
-             typename re_std::enable_if<(Extent == dynamic_extent || Extent == N), int>::type = 0>
+             typename re_std::enable_if<(Extent == dynamic_extent
+                                        || Extent == N),
+                                       int>::type = 0>
     RE_STD_CONSTEXPR
     span(
         element_type (&_arr)[N]
@@ -211,7 +214,11 @@ public:
     // element_type(*)[] (the qualification-conversion rule std uses).
     template<typename U,
              std::size_t N,
-             typename re_std::enable_if< (Extent == dynamic_extent || Extent == N) && re_std::is_convertible<U (*)[], element_type (*)[]>::value, int>::type = 0>
+             typename re_std::enable_if<
+                 (Extent == dynamic_extent || Extent == N)
+                 && re_std::is_convertible<U (*)[],
+                                          element_type (*)[]>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
     span(
         array<U, N>& _arr
@@ -223,7 +230,11 @@ public:
     //   function: const overload of the array ctor.
     template<typename U,
              std::size_t N,
-             typename re_std::enable_if< (Extent == dynamic_extent || Extent == N) && re_std::is_convertible<const U (*)[], element_type (*)[]>::value, int>::type = 0>
+             typename re_std::enable_if<
+                 (Extent == dynamic_extent || Extent == N)
+                 && re_std::is_convertible<const U (*)[],
+                                          element_type (*)[]>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
     span(
         const array<U, N>& _arr
@@ -235,7 +246,12 @@ public:
     //   function: converting / extent-erasing copy from another span.
     template<typename U,
              std::size_t N,
-             typename re_std::enable_if< (Extent == dynamic_extent || N == dynamic_extent || Extent == N) && re_std::is_convertible<U (*)[], element_type (*)[]>::value, int>::type = 0>
+             typename re_std::enable_if<
+                 (Extent == dynamic_extent || N == dynamic_extent
+                  || Extent == N)
+                 && re_std::is_convertible<U (*)[],
+                                          element_type (*)[]>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
     span(
         const span<U, N>& _other

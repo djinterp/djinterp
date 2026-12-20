@@ -154,8 +154,9 @@ namespace internal
 template<typename... A,
          typename... B>
 requires (sizeof...(A) == sizeof...(B))
-constexpr common_comparison_category_t<
-          decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...>
+constexpr
+common_comparison_category_t<
+    decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...>
 operator<=>(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs

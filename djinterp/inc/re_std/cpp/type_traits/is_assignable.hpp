@@ -116,7 +116,8 @@ namespace re_std
         private:
             template<typename T,
                      typename F,
-                     typename = decltype( is_assign_declval<T>() = is_assign_declval<F>())>
+                     typename = decltype(
+                         is_assign_declval<T>() = is_assign_declval<F>())>
             static
             true_type test(
                 int

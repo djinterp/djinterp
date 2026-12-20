@@ -120,7 +120,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -273,7 +275,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -425,7 +429,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -578,7 +584,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -730,7 +738,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -883,7 +893,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1038,7 +1050,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1191,7 +1205,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1343,7 +1359,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1496,7 +1514,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1648,7 +1668,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )
@@ -1801,7 +1823,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, move_only_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, move_only_function>::value,
+                 int>::type = 0>
     move_only_function(
         Func&& _func
     )

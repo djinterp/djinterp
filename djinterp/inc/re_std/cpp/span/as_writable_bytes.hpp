@@ -55,7 +55,8 @@ namespace re_std
     // immutable storage). Result extent mirrors as_bytes.
     template<typename Type,
              std::size_t Extent,
-             typename re_std::enable_if<!re_std::is_const<Type>::value, int>::type = 0>
+             typename re_std::enable_if<!re_std::is_const<Type>::value,
+                                       int>::type = 0>
     span<std::byte,
          (Extent == dynamic_extent ? dynamic_extent
                                     : sizeof(Type) * Extent)>

@@ -120,7 +120,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -294,7 +296,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -467,7 +471,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -641,7 +647,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -814,7 +822,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -988,7 +998,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -1164,7 +1176,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -1338,7 +1352,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -1511,7 +1527,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -1685,7 +1703,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -1858,7 +1878,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )
@@ -2032,7 +2054,9 @@ public:
     {}
 
     template<typename Func,
-             typename enable_if< !is_same<typename decay<Func>::type, copyable_function>::value, int>::type = 0>
+             typename enable_if<
+                 !is_same<typename decay<Func>::type, copyable_function>::value,
+                 int>::type = 0>
     copyable_function(
         Func&& _func
     )

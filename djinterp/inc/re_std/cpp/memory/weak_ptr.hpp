@@ -123,7 +123,11 @@ public:
     }
 
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     weak_ptr(
         const weak_ptr<Y>& _r
     ) RE_STD_NOEXCEPT
@@ -138,7 +142,11 @@ public:
 
     // from shared_ptr.
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     weak_ptr(
         const shared_ptr<Y>& _r
     ) RE_STD_NOEXCEPT
@@ -162,7 +170,11 @@ public:
     }
 
     template<typename Y,
-             typename = typename enable_if < is_convertible<Y*, element_type*>::value >::type>
+             typename = typename enable_if
+             <
+                 is_convertible<Y*, element_type*>::value
+             >::type
+         >
     weak_ptr(
         weak_ptr<Y>&& _r
     ) RE_STD_NOEXCEPT

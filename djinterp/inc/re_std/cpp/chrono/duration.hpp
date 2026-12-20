@@ -155,7 +155,10 @@ namespace chrono
         // narrowing a floating-point count into an integral duration:
         // duration<int>(2.5) would silently become 2, so it is refused.
         template<typename Rep2,
-                 typename = typename enable_if< is_convertible<const Rep2&, rep>::value && ( treat_as_floating_point<rep>::value || !treat_as_floating_point<Rep2>::value ) >::type>
+                 typename = typename enable_if<
+                     is_convertible<const Rep2&, rep>::value  &&
+                     ( treat_as_floating_point<rep>::value ||
+                       !treat_as_floating_point<Rep2>::value ) >::type>
         RE_STD_CONSTEXPR explicit
         duration(
             const Rep2& _r
@@ -170,12 +173,21 @@ namespace chrono
         // reason for existing.
         template<typename Rep2,
                  typename Period2,
-                 typename = typename enable_if< treat_as_floating_point<rep>::value || ( ratio_divide<Period2, period>::den == 1 && !treat_as_floating_point<Rep2>::value ) >::type>
+                 typename = typename enable_if<
+                     treat_as_floating_point<rep>::value      ||
+                     ( ratio_divide<Period2, period>::den == 1 &&
+                       !treat_as_floating_point<Rep2>::value ) >::type>
         RE_STD_CONSTEXPR
         duration(
             const duration<Rep2, Period2>& _d
         )
-            : m_rep(internal::duration_cast_helper< duration, typename ratio_divide<Period2, period>::type, typename common_type<rep, Rep2, intmax_t>::type, ratio_divide<Period2, period>::num == 1, ratio_divide<Period2, period>::den == 1 >::cast(_d).count())
+            : m_rep(internal::duration_cast_helper<
+                        duration,
+                        typename ratio_divide<Period2, period>::type,
+                        typename common_type<rep, Rep2, intmax_t>::type,
+                        ratio_divide<Period2, period>::num == 1,
+                        ratio_divide<Period2, period>::den == 1
+                    >::cast(_d).count())
         {}
 
         // operator=

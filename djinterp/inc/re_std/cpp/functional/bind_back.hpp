@@ -85,7 +85,9 @@ namespace internal
             Tup&      _bound,
             index_sequence<I...>,
             Args&&... _args
-        ) -> decltype(re_std::invoke(_f, static_cast<Args&&>(_args)..., re_std::get<I>(_bound)...))
+        ) -> decltype(re_std::invoke(_f,
+                                     static_cast<Args&&>(_args)...,
+                                     re_std::get<I>(_bound)...))
         {
             return re_std::invoke(_f,
                                   static_cast<Args&&>(_args)...,
@@ -119,11 +121,14 @@ namespace internal
         RE_STD_CONSTEXPR
         auto operator()(
             Args&&... _args
-        ) const
--> decltype(m_expand(m_func, m_bound, indices(),
-static_cast<Args&&>(_args)...))
+        ) const -> decltype(m_expand(m_func,
+                                     m_bound,
+                                     indices(),
+                                     static_cast<Args&&>(_args)...))
         {
-            return m_expand(m_func, m_bound, indices(),
+            return m_expand(m_func,
+                            m_bound,
+                            indices(),
                             static_cast<Args&&>(_args)...);
         }
     };

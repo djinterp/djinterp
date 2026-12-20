@@ -125,7 +125,8 @@ namespace chrono
         // exactly when the underlying duration conversion is allowed, so
         // a coarsening conversion is refused here too.
         template<typename Duration2,
-                 typename = typename enable_if< is_convertible<Duration2, duration>::value >::type>
+                 typename = typename enable_if<
+                     is_convertible<Duration2, duration>::value >::type>
         RE_STD_CONSTEXPR
         time_point(
             const time_point<clock, Duration2>& _t

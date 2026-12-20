@@ -87,8 +87,10 @@ namespace internal
     // iter_concept_impl
     //   trait: the three-step fallback, most specific first.
     template<typename Iter,
-             bool HasConcept  = has_iterator_concept< iterator_traits<Iter> >::value,
-             bool HasCategory = has_iterator_category< iterator_traits<Iter> >::value>
+             bool HasConcept  = has_iterator_concept<
+                                     iterator_traits<Iter> >::value,
+             bool HasCategory = has_iterator_category<
+                                     iterator_traits<Iter> >::value>
     struct iter_concept_impl
     { typedef typename iterator_traits<Iter>::iterator_concept type; };
 

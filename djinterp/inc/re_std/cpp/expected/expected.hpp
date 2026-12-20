@@ -159,7 +159,9 @@ public:
     // (1) default ctor — value-initialises T.
     //   Requires T to be default-constructible.
     template<typename U = T,
-             typename = typename re_std::enable_if< re_std::is_default_constructible<U>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_default_constructible<U>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected()
         : m_storage(),
@@ -211,7 +213,12 @@ public:
     //   Constructs the value from a forwarded U; gated to avoid
     // hijacking the copy/move ctors and the unexpected/in_place ctors.
     template<typename U = T,
-             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, expected>::value && !re_std::is_same<typename re_std::decay<U>::type, in_place_t>::value && !re_std::is_same<typename re_std::decay<U>::type, unexpect_t>::value && re_std::is_constructible<T, U>::value >::type>
+             typename = typename re_std::enable_if<
+                 !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
+                 !re_std::is_same<typename re_std::decay<U>::type, in_place_t>::value &&
+                 !re_std::is_same<typename re_std::decay<U>::type, unexpect_t>::value &&
+                 re_std::is_constructible<T, U>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected(
         U&& _v
@@ -225,7 +232,9 @@ public:
 
     // (5) unexpected copy ctor — wrap an error.
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G const&>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected(
         unexpected<G> const& _u
@@ -238,7 +247,9 @@ public:
 
     // (6) unexpected move ctor
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected(
         unexpected<G>&& _u
@@ -252,7 +263,9 @@ public:
 
     // (7) in_place ctor — emplaces value from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<T, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<T, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         in_place_t,
@@ -268,7 +281,9 @@ public:
     // (8) in_place + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<T, std::initializer_list<U>&, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<T, std::initializer_list<U>&, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         in_place_t,
@@ -284,7 +299,9 @@ public:
 
     // (9) unexpect ctor — emplaces error from forwarded args.
     template<typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         unexpect_t,
@@ -300,7 +317,9 @@ public:
     // (10) unexpect + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         unexpect_t,
@@ -383,7 +402,10 @@ public:
 
     // forwarding-from-U assignment
     template<typename U = T,
-             typename = typename re_std::enable_if< !re_std::is_same<typename re_std::decay<U>::type, expected>::value && re_std::is_constructible<T, U>::value >::type>
+             typename = typename re_std::enable_if<
+                 !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
+                 re_std::is_constructible<T, U>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         U&& _v
@@ -399,7 +421,9 @@ public:
 
     // unexpected copy assignment
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G const&>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         unexpected<G> const& _u
@@ -414,7 +438,9 @@ public:
 
     // unexpected move assignment
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         unexpected<G>&& _u
@@ -958,7 +984,9 @@ public:
 
     // (5) unexpected copy ctor
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G const&>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected(
         unexpected<G> const& _u
@@ -971,7 +999,9 @@ public:
 
     // (6) unexpected move ctor
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected(
         unexpected<G>&& _u
@@ -994,7 +1024,9 @@ public:
 
     // (9) unexpect ctor
     template<typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         unexpect_t,
@@ -1010,7 +1042,9 @@ public:
     // (10) unexpect + initializer_list ctor
     template<typename U,
              typename... Args,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20 explicit
     expected(
         unexpect_t,
@@ -1077,7 +1111,9 @@ public:
     }
 
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G const&>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G const&>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         unexpected<G> const& _u
@@ -1091,7 +1127,9 @@ public:
     }
 
     template<typename G,
-             typename = typename re_std::enable_if< re_std::is_constructible<E, G>::value >::type>
+             typename = typename re_std::enable_if<
+                 re_std::is_constructible<E, G>::value
+             >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         unexpected<G>&& _u
