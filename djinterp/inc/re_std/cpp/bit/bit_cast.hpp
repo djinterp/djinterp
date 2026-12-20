@@ -129,8 +129,17 @@ namespace re_std
 
 #if RE_STD_HAS_BUILTIN_BIT_CAST
 
-// bit_cast
-//   function: constexpr object-representation reinterpretation.
+/**
+ * @brief Reinterprets the object representation of _from as a To, in a constant
+ *        expression.
+ *
+ * @note    This overload needs the compiler's bit-cast builtin; without it the
+ *          memcpy overload below is used.
+ *
+ * @param[in] _from  the object whose bytes are read.
+ * @pre    To and From are the same size and both trivially copyable.
+ * @return a To holding the same bytes as _from.
+ */
 template<typename To,
          typename From>
 RE_STD_CONSTEXPR
@@ -152,9 +161,17 @@ bit_cast(
 
 #else
 
-// bit_cast
-//   function: memcpy fallback. Correct, but NOT constexpr - see the
-// header note; this is not a limitation library code can lift.
+/**
+ * @brief Reinterprets the object representation of _from as a To by copying its
+ *        bytes.
+ *
+ * @note    Correct, but not constexpr - see the header note; this is not a
+ *          limitation library code can lift.
+ *
+ * @param[in] _from  the object whose bytes are read.
+ * @pre    To and From are the same size and both trivially copyable.
+ * @return a To holding the same bytes as _from.
+ */
 template<typename To,
          typename From>
 inline

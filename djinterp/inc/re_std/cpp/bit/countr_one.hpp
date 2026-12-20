@@ -59,8 +59,13 @@ namespace re_std
 // 1.  COUNTR_ONE
 //==============================================================================
 
-// countr_one
-//   function: trailing one bits.
+/**
+ * @brief Counts the consecutive one bits from the least significant bit of _v.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return the number of trailing one bits; the width of T when every bit is
+ *         set.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, int>::type

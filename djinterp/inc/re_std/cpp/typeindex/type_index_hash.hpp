@@ -57,9 +57,21 @@ namespace re_std
 template<>
 struct hash<type_index>
 {
+    // argument_type
+    //   type: the type hashed (deprecated in C++17, removed in C++20 for std).
     typedef type_index argument_type;
-    typedef size_t     result_type;
 
+    // result_type
+    //   type: the type of a hash (deprecated in C++17, removed in C++20 for
+    // std).
+    typedef size_t result_type;
+
+    /**
+     * @brief Hashes a type_index.
+     *
+     * @param[in] _value  the type_index.
+     * @return _value.hash_code().
+     */
     size_t operator()(
         const type_index& _value
     ) const RE_STD_NOEXCEPT

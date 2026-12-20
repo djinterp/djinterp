@@ -58,6 +58,13 @@ namespace re_std
     template<>
     struct hash<error_code>
     {
+        /**
+         * @brief Hashes an error_code from its value and the identity of its
+         *        category.
+         *
+         * @param[in] _code  the error code.
+         * @return the hash; equal for codes with the same value and category.
+         */
         std::size_t operator()(
             const error_code& _code
         ) const RE_STD_NOEXCEPT
@@ -79,6 +86,14 @@ namespace re_std
     template<>
     struct hash<error_condition>
     {
+        /**
+         * @brief Hashes an error_condition from its value and the identity of
+         *        its category.
+         *
+         * @param[in] _cond  the error condition.
+         * @return the hash; equal for conditions with the same value and
+         *         category.
+         */
         std::size_t operator()(
             const error_condition& _cond
         ) const RE_STD_NOEXCEPT

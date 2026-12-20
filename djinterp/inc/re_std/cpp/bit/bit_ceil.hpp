@@ -70,9 +70,14 @@ namespace re_std
 // 1.  BIT_CEIL
 //==============================================================================
 
-// bit_ceil
-//   function: least power of two >= _v; 1 for _v of 0 or 1. Undefined
-// when the result is not representable in T - see the header note.
+/**
+ * @brief Returns the least power of two not less than _v.
+ *
+ * @param[in] _v  the unsigned value to round up.
+ * @pre    the result is representable in T; it is undefined otherwise - see the
+ *         header note.
+ * @return the least power of two >= _v; 1 when _v is 0 or 1.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T>::type

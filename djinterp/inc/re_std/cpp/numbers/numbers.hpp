@@ -109,6 +109,13 @@ namespace internal
             "re_std::numbers: the mathematical constants are defined only "
             "for floating-point types");
 
+        /**
+         * @brief Passes _v through unchanged, once instantiating this struct
+         *        has checked that T is a floating-point type.
+         *
+         * @param[in] _v  the constant, already of type T.
+         * @return _v.
+         */
         static RE_STD_CONSTEXPR
         T value(
             T _v

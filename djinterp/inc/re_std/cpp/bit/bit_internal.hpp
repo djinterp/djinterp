@@ -110,10 +110,16 @@ namespace internal
         static const int value = numeric_limits<T>::digits;
     };
 
-    // bit_width_rec
-    //   function: position of the highest set bit, 0 for zero. This is the
-    // primitive the whole module is built on - countl_zero, bit_floor
-    // and bit_ceil are all one step away from it.
+    /**
+     * @brief Returns the position of the highest set bit of _v, counting from
+     *        1.
+     *
+     * @note    The primitive the whole module is built on: countl_zero,
+     *          bit_floor and bit_ceil are each one step away from it.
+     *
+     * @param[in] _v  the unsigned value.
+     * @return the number of bits needed to represent _v; 0 when _v is 0.
+     */
     template<typename T>
     RE_STD_CONSTEXPR
     int
@@ -124,9 +130,14 @@ namespace internal
         return (_v == 0) ? 0 : (1 + bit_width_rec<T>(static_cast<T>(_v >> 1)));
     }
 
-    // bit_ctz_rec
-    //   function: count of trailing zeros. Caller guarantees _v != 0, which
-    // is what keeps the recursion terminating.
+    /**
+     * @brief Counts the trailing zero bits of _v, adding them to _n.
+     *
+     * @param[in] _v  the unsigned value, shifted right one bit per step.
+     * @param[in] _n  the zeros counted so far.
+     * @pre    _v is not 0, which is what keeps the recursion terminating.
+     * @return _n plus the number of trailing zero bits of _v.
+     */
     template<typename T>
     RE_STD_CONSTEXPR
     int
@@ -140,8 +151,13 @@ namespace internal
             : bit_ctz_rec<T>(static_cast<T>(_v >> 1), _n + 1);
     }
 
-    // bit_popcount_rec
-    //   function: population count.
+    /**
+     * @brief Counts the set bits of _v, adding them to _acc.
+     *
+     * @param[in] _v    the unsigned value, shifted right one bit per step.
+     * @param[in] _acc  the set bits counted so far.
+     * @return _acc plus the population count of _v.
+     */
     template<typename T>
     RE_STD_CONSTEXPR
     int

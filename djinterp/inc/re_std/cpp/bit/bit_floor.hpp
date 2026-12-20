@@ -61,9 +61,14 @@ namespace re_std
 // 1.  BIT_FLOOR
 //==============================================================================
 
-// bit_floor
-//   function: greatest power of two <= _v; 0 when _v is 0. Cannot
-// overflow - the result never exceeds the operand.
+/**
+ * @brief Returns the greatest power of two not greater than _v.
+ *
+ * @note    Cannot overflow: the result never exceeds the operand.
+ *
+ * @param[in] _v  the unsigned value to round down.
+ * @return the greatest power of two <= _v; 0 when _v is 0.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T>::type

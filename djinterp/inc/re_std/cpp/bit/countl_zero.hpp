@@ -69,8 +69,12 @@ namespace re_std
 // 1.  COUNTL_ZERO
 //==============================================================================
 
-// countl_zero
-//   function: leading zero bits. N for a zero operand.
+/**
+ * @brief Counts the consecutive zero bits from the most significant bit of _v.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return the number of leading zero bits; the width of T when _v is 0.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, int>::type

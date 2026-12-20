@@ -44,8 +44,12 @@
 namespace re_std
 {
 
-    // begin
-    //   function: pointer to the first element of an initializer_list.
+    /**
+     * @brief Returns a pointer to the first element of an initializer_list.
+     *
+     * @param[in] _il  the list.
+     * @return the pointer _il.begin() gives.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR
     const Type*

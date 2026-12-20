@@ -44,8 +44,13 @@
 namespace re_std
 {
 
-    // end
-    //   function: pointer one past the last element of an initializer_list.
+    /**
+     * @brief Returns a pointer one past the last element of an
+     *        initializer_list.
+     *
+     * @param[in] _il  the list.
+     * @return the pointer _il.end() gives.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR
     const Type*

@@ -62,8 +62,12 @@ namespace re_std
 // 1.  COUNTL_ONE
 //==============================================================================
 
-// countl_one
-//   function: leading one bits.
+/**
+ * @brief Counts the consecutive one bits from the most significant bit of _v.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return the number of leading one bits; the width of T when every bit is set.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, int>::type

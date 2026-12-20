@@ -93,9 +93,11 @@ namespace internal
 namespace swap_cpo
 {
 
-    // swap
-    //   function: the poison pill.  Deleted, and deliberately visible to the
-    // unqualified call below so that only an ADL-found swap can win.
+    /**
+     * @brief The poison pill: deleted, and deliberately visible to the
+     *        unqualified call below, so that only a swap found by
+     *        argument-dependent lookup can win.
+     */
     template<typename Type>
     void
     swap(
@@ -124,16 +126,22 @@ namespace swap_cpo
     //   struct: the callable behind the ranges::swap object.
     struct fn
     {
-        // (1) ADL-found swap
+        /**
+         * @brief Swaps _a and _b through the swap that argument-dependent
+         *        lookup finds for them.
+         *
+         * @param[in,out] _a  the first operand.
+         * @param[in,out] _b  the second operand.
+         */
         template<typename TypeA,
                  typename TypeB>
         requires adl_swappable<TypeA, TypeB>
-    RE_STD_CONSTEXPR void operator()(
+        RE_STD_CONSTEXPR
+        void operator()(
             TypeA&& _a,
             TypeB&& _b
-        ) const
-RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(_a),
-static_cast<TypeB&&>(_b))))
+        ) const RE_STD_NOEXCEPT_IF(noexcept(swap(static_cast<TypeA&&>(_a),
+                                                 static_cast<TypeB&&>(_b))))
         {
             swap(static_cast<TypeA&&>(_a),
                  static_cast<TypeB&&>(_b));
@@ -141,11 +149,18 @@ static_cast<TypeB&&>(_b))))
             return;
         }
 
-        // (2) two arrays of equal extent — swap element-wise, recursing so
-        // that arrays of arrays work and so each element re-enters the CPO
-        //   fn is incomplete here, so the constraint and the noexcept
-        // operand name it only through a reference, as std's own ranges::swap
-        // does; constructing fn() would need a complete type.
+        /**
+         * @brief Swaps two arrays of equal extent element by element.
+         *
+         * @note    Each element re-enters this object, so arrays of arrays
+         *          work.  fn is incomplete here, so the constraint and the
+         *          noexcept operand name it only through a reference, as
+         *          std's own ranges::swap does; constructing fn() would need
+         *          a complete type.
+         *
+         * @param[in,out] _a  the first array.
+         * @param[in,out] _b  the second array.
+         */
         template<typename TypeA,
                  typename TypeB,
                  size_t Size>
@@ -156,35 +171,43 @@ static_cast<TypeB&&>(_b))))
                      }
         RE_STD_CONSTEXPR
         void operator()(
-            TypeA (&a)[Size],
-            TypeB (&b)[Size]
-        ) const
-RE_STD_NOEXCEPT_IF(noexcept(declval<const fn&>()(*a, *b)))
+            TypeA (&_a)[Size],
+            TypeB (&_b)[Size]
+        ) const RE_STD_NOEXCEPT_IF(noexcept(declval<const fn&>()(*_a, *_b)))
         {
+            // swap each pair of elements through this object
             for (size_t i = 0; i < Size; ++i)
             {
-                fn()(a[i],
-                     b[i]);
+                fn()(_a[i],
+                     _b[i]);
             }
 
             return;
         }
 
-        // (3) the three-move exchange fallback
+        /**
+         * @brief Swaps _a and _b by three moves, where no swap is found for
+         *        them by argument-dependent lookup.
+         *
+         * @param[in,out] _a  the first operand.
+         * @param[in,out] _b  the second operand.
+         */
         template<typename Type>
         requires (!adl_swappable<Type&, Type&>)
               && move_constructible<Type>
               && assignable_from<Type&, Type>
-    RE_STD_CONSTEXPR void operator()(
+        RE_STD_CONSTEXPR
+        void operator()(
             Type& _a,
             Type& _b
-        ) const
-RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
-&& is_nothrow_move_assignable<Type>::value)
+        ) const RE_STD_NOEXCEPT_IF(
+                    is_nothrow_move_constructible<Type>::value
+                 && is_nothrow_move_assignable<Type>::value)
         {
             Type tmp = static_cast<Type&&>(_a);
-            _a         = static_cast<Type&&>(_b);
-            _b         = static_cast<Type&&>(tmp);
+
+            _a = static_cast<Type&&>(_b);
+            _b = static_cast<Type&&>(tmp);
 
             return;
         }

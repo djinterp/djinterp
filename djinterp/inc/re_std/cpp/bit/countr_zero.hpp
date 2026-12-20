@@ -65,9 +65,15 @@ namespace re_std
 // 1.  COUNTR_ZERO
 //==============================================================================
 
-// countr_zero
-//   function: trailing zero bits. N for a zero operand, which is checked
-// here because the helper cannot terminate on it.
+/**
+ * @brief Counts the consecutive zero bits from the least significant bit of _v.
+ *
+ * @note    A zero operand is checked here, because the helper cannot terminate
+ *          on it.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return the number of trailing zero bits; the width of T when _v is 0.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, int>::type

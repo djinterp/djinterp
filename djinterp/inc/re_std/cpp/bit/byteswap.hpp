@@ -80,12 +80,14 @@ namespace re_std
 namespace internal
 {
 
-    // bit_byte_bits / bit_byte_mask
+    // bit_byte_bits
     //   constant: a byte is CHAR_BIT bits, taken from numeric_limits
     // rather than assumed to be 8, so the walk is correct on a platform
     // where it is not.
     const int bit_byte_bits = numeric_limits<unsigned char>::digits;
 
+    // bit_byte_mask
+    //   trait: the low byte of a U, all ones: CHAR_BIT one bits.
     template<typename U>
     struct bit_byte_mask
     {
@@ -94,10 +96,18 @@ namespace internal
                              - static_cast<U>(1) );
     };
 
-    // byteswap_rec
-    //   function: pulls the low byte off _v and pushes it onto _acc, so the
-    // first byte out becomes the most significant byte in. Recursive
-    // rather than looped, to stay constexpr at C++11.
+    /**
+     * @brief Moves the low _n bytes of _v onto _acc in reverse order.
+     *
+     * @note    Each step pulls the low byte off _v and pushes it onto _acc, so
+     *          the first byte out becomes the most significant byte in.
+     *          Recursive rather than looped, to stay constexpr at C++11.
+     *
+     * @param[in] _v    the bytes still to move, low byte first.
+     * @param[in] _acc  the bytes moved so far.
+     * @param[in] _n    the number of bytes still to move.
+     * @return _acc with the low _n bytes of _v appended in reverse order.
+     */
     template<typename U>
     RE_STD_CONSTEXPR
     U
@@ -123,9 +133,15 @@ namespace internal
 // 2.  BYTESWAP
 //==============================================================================
 
-// byteswap
-//   function: reverses the bytes of an integral value. Accepts signed
-// and character types too, unlike the rest of this module.
+/**
+ * @brief Reverses the bytes of an integral value.
+ *
+ * @note    Accepts signed and character types too, unlike the rest of this
+ *          module.
+ *
+ * @param[in] _v  the integral value.
+ * @return _v with its bytes in reverse order.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename enable_if<

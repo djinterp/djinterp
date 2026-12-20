@@ -66,8 +66,12 @@ namespace re_std
 // 1.  BIT_WIDTH
 //==============================================================================
 
-// bit_width
-//   function: bits needed to represent _v; 0 when _v is 0.
+/**
+ * @brief Returns the number of bits needed to represent _v.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return one more than the position of the highest set bit; 0 when _v is 0.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, int>::type

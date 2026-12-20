@@ -69,18 +69,27 @@ namespace re_std
     {
     public:
 
-        // type_index(const type_info&)
-        //   function: implicit ctor (matches std — allows
-        // `type_index ti = typeid(T);`). Stores the address of the
-        // referenced type_info, which has static storage duration.
+        /**
+         * @brief Constructs a type_index referring to _tinfo.
+         *
+         * @note    Implicit, as std's is, so that `type_index ti = typeid(T);`
+         *          works. Stores the address of the type_info, which has static
+         *          storage duration.
+         *
+         * @param[in] _tinfo  the type_info, as typeid gives it.
+         */
         type_index(
             const std::type_info& _tinfo
         ) noexcept
             : m_target(&_tinfo)
         {}
 
-        // operator==
-        //   function: equal iff the two type_infos denote the same type.
+        /**
+         * @brief Tells whether two type_indexes denote the same type.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return true when the two type_infos denote the same type.
+         */
         bool operator==(
             const type_index& _rhs
         ) const noexcept
@@ -92,6 +101,12 @@ namespace re_std
         // legacy relational operators (C++11–C++17). On C++20 these are
         // synthesised from operator<=> / operator==, so they are gated out
         // to avoid redundant explicit candidates.
+        /**
+         * @brief Tells whether two type_indexes denote different types.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return true when the two type_infos denote different types.
+         */
         bool operator!=(
             const type_index& _rhs
         ) const noexcept
@@ -99,6 +114,13 @@ namespace re_std
             return *m_target != *_rhs.m_target;
         }
 
+        /**
+         * @brief Tells whether this type comes before _rhs's in the
+         *        implementation's collation order.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return the result of type_info::before.
+         */
         bool operator<(
             const type_index& _rhs
         ) const noexcept
@@ -106,6 +128,13 @@ namespace re_std
             return m_target->before(*_rhs.m_target) != 0;
         }
 
+        /**
+         * @brief Tells whether this type comes after _rhs's in the
+         *        implementation's collation order.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return true when _rhs's type comes before this one.
+         */
         bool operator>(
             const type_index& _rhs
         ) const noexcept
@@ -113,6 +142,13 @@ namespace re_std
             return _rhs.m_target->before(*m_target) != 0;
         }
 
+        /**
+         * @brief Tells whether this type does not come after _rhs's in the
+         *        implementation's collation order.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return true unless _rhs's type comes before this one.
+         */
         bool operator<=(
             const type_index& _rhs
         ) const noexcept
@@ -120,6 +156,13 @@ namespace re_std
             return _rhs.m_target->before(*m_target) == 0;
         }
 
+        /**
+         * @brief Tells whether this type does not come before _rhs's in the
+         *        implementation's collation order.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return true unless this type comes before _rhs's.
+         */
         bool operator>=(
             const type_index& _rhs
         ) const noexcept
@@ -129,10 +172,16 @@ namespace re_std
 #endif  // !C++20
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        // operator<=>
-        //   function: three-way comparison (C++20). Returns
-        // re_std::strong_ordering, built from type_info::before. The
-        // compiler rewrites <, <=, >, >= from this and != from ==.
+        /**
+         * @brief Compares two type_indexes three ways (C++20).
+         *
+         * @note    Built from type_info::before; the compiler rewrites <, <=, >
+         *          and >= from this, and != from ==.
+         *
+         * @param[in] _rhs  the other type_index.
+         * @return equal for the same type, else less or greater by
+         *         type_info::before.
+         */
         re_std::strong_ordering operator<=>(
             const type_index& _rhs
         ) const noexcept
@@ -151,18 +200,24 @@ namespace re_std
         }
 #endif  // C++20
 
-        // hash_code
-        //   function: forwards to type_info::hash_code() (C++11). Equal for
-        // type_indexes denoting the same type; the key used by
-        // hash<type_index>.
+        /**
+         * @brief Returns the hash code of the type, as type_info::hash_code
+         *        gives it (C++11).
+         *
+         * @return a value equal for type_indexes denoting the same type; the
+         *         key hash<type_index> uses.
+         */
         std::size_t hash_code() const noexcept
         {
             return m_target->hash_code();
         }
 
-        // name
-        //   function: implementation-defined type name (forwards to
-        // type_info::name()).
+        /**
+         * @brief Returns the implementation-defined name of the type, as
+         *        type_info::name gives it.
+         *
+         * @return a null-terminated string.
+         */
         const char* name() const noexcept
         {
             return m_target->name();

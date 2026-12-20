@@ -80,11 +80,19 @@ namespace re_std
 namespace internal
 {
 
-    // rotl_reduced
-    //   function: the rotation proper, on an ALREADY-REDUCED count. Split
-    // out because a C++11 constexpr function may contain only a single
-    // return statement - binding N to a local would push this to C++14
-    // for no benefit.
+    /**
+     * @brief Rotates _v left by a count already reduced modulo its width.
+     *
+     * @note    Split out because a C++11 constexpr function may hold only one
+     *          return statement; binding the width to a local would push it to
+     *          C++14 for no benefit.
+     *
+     * @param[in] _v      the unsigned value.
+     * @param[in] _r      the rotation, in (-_width, _width); negative rotates
+     *                    right.
+     * @param[in] _width  the width of T in bits.
+     * @return _v rotated left by _r bits.
+     */
     template<typename T>
     RE_STD_CONSTEXPR
     T
@@ -105,10 +113,16 @@ namespace internal
 
 }  // internal
 
-// rotl
-//   function: bitwise rotation by _s. The count is reduced modulo N
-// first - a raw shift by N or more is undefined behaviour, so this is
-// correctness, not economy.
+/**
+ * @brief Rotates the bits of _v left by _s.
+ *
+ * @note    The count is reduced modulo the width first: a raw shift by the
+ *          width or more is undefined, so this is correctness, not economy.
+ *
+ * @param[in] _v  the unsigned value.
+ * @param[in] _s  the rotation; negative rotates right.
+ * @return _v rotated left by _s bits.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T>::type

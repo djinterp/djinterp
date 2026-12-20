@@ -85,8 +85,10 @@ namespace re_std
     {
     public:
 
-        // default ctor: an empty location (line 0, column 0, "" strings),
-        // matching std's default-constructed source_location.
+        /**
+         * @brief Constructs an empty location: line 0, column 0 and empty
+         *        strings, as std's default-constructed source_location is.
+         */
         constexpr
         source_location() noexcept
             : m_file(""),
@@ -95,11 +97,21 @@ namespace re_std
               m_column(0)
         {}
 
-        // current()
-        //   function: returns a source_location for the call site. The
-        // builtins are default arguments, so they bind to the *caller's*
-        // position (the canonical std technique). constexpr (not consteval)
-        // for portability to C++11.
+        /**
+         * @brief Returns a source_location for the call site.
+         *
+         * @note    The builtins are default arguments, so they bind to the
+         *          caller's position (the canonical std technique). constexpr
+         *          rather than consteval, for portability to C++11. Pass no
+         *          argument.
+         *
+         * @param[in] _file      the caller's file name, from the builtin.
+         * @param[in] _function  the caller's function name, from the builtin.
+         * @param[in] _line      the caller's line, from the builtin.
+         * @param[in] _column    the caller's column where the compiler gives
+         *                       one, else 0.
+         * @return the location of the call.
+         */
         static constexpr
         source_location current(
             const char*    _file = __builtin_FILE(),
@@ -114,24 +126,45 @@ namespace re_std
                                    _column);
         }
 
+        /**
+         * @brief Returns the line number of the location.
+         *
+         * @return the line, from 1; 0 for an empty location.
+         */
         constexpr
         uint_least32_t line() const noexcept
         {
             return m_line;
         }
 
+        /**
+         * @brief Returns the column number of the location.
+         *
+         * @return the column, from 1; 0 when unknown or for an empty location.
+         */
         constexpr
         uint_least32_t column() const noexcept
         {
             return m_column;
         }
 
+        /**
+         * @brief Returns the name of the file of the location.
+         *
+         * @return a null-terminated string with static storage duration.
+         */
         constexpr
         const char* file_name() const noexcept
         {
             return m_file;
         }
 
+        /**
+         * @brief Returns the name of the function of the location.
+         *
+         * @return a null-terminated string with static storage duration; empty
+         *         outside a function.
+         */
         constexpr
         const char* function_name() const noexcept
         {
@@ -140,8 +173,17 @@ namespace re_std
 
     private:
 
-        // private field ctor used by current(); single-expression bodies keep
-        // everything valid as C++11 constexpr.
+        /**
+         * @brief Constructs a location from its four fields; used by current().
+         *
+         * @note    Single-expression bodies keep everything valid as C++11
+         *          constexpr.
+         *
+         * @param[in] _file      the file name.
+         * @param[in] _function  the function name.
+         * @param[in] _line      the line.
+         * @param[in] _column    the column.
+         */
         constexpr
         source_location(
             const char*    _file,

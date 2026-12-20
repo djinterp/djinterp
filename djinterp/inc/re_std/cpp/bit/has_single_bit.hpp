@@ -61,8 +61,12 @@ namespace re_std
 // 1.  HAS_SINGLE_BIT
 //==============================================================================
 
-// has_single_bit
-//   function: whether _v is an integral power of two. False for zero.
+/**
+ * @brief Tells whether _v is an integral power of two.
+ *
+ * @param[in] _v  the unsigned value.
+ * @return true when exactly one bit of _v is set; false for 0.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 typename internal::bit_enable<T, bool>::type
