@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -143,30 +143,55 @@ NS_INTERNAL
         }
     }
 
-    // DConstexprSizeValue
-    //   trait: true when `Type{}.size()` is a constant expression of an
+    // d_constexpr_size_value
+    //   function: true when `Type{}.size()` is a constant expression of an
     // integral type other than bool, and not negative - a size. The rules are
-    // stated here, and the value is never converted: a std::size_t template
-    // argument left the negative and the pointer results to the narrowing
-    // rule, which compilers apply differently. Never an error; false instead.
-    // Every evaluation of `Type{}.size()` stands in the specialization's own
-    // arguments, where a size that is not a constant fails the match; none is
-    // left to the base, where MSVC, having matched std::list<int>, could only
-    // stop on it (C2975).
+    // stated here, and the value is never converted: Size takes the result's
+    // own type, where a std::size_t template argument left the negative and
+    // the pointer results to the narrowing rule, which compilers apply
+    // differently. A result that is not a constant fails the substitution of
+    // Size, in the function template's own parameters, and the overload below
+    // answers false. The test stands here, and not in the arguments of a
+    // class template's specialization, where MSVC took std::list<int>, whose
+    // size is not a constant (C2975), and could not resolve a call (C2672).
+    // It is called, not named in decltype: for an unevaluated operand, GCC
+    // does not define a type's implicit constructor, and a struct holding a
+    // std::string would then read as not constant.
     template<typename Type,
-             typename = void>
-    struct DConstexprSizeValue : std::false_type
-    {};
+             typename Value = std::decay_t<decltype(Type{}.size())>,
+             std::enable_if_t<
+                 ( std::is_integral_v<Value> &&
+                   !std::is_same_v<Value, bool> ),
+                 int> = 0,
+             Value    Size = Type{}.size()>
+    constexpr bool
+    d_constexpr_size_value(
+        int
+    ) noexcept
+    {
+        return d_constexpr_size_nonnegative(Size);
+    }
 
+    // d_constexpr_size_value
+    //   function: false, where the overload above fails: `Type{}.size()` is
+    // not a constant expression of an integral type other than bool.
     template<typename Type>
-    struct DConstexprSizeValue<Type,
-        std::void_t<
-            std::enable_if_t<
-                ( std::is_integral_v<std::decay_t<decltype(Type{}.size())>> &&
-                  !std::is_same_v<std::decay_t<decltype(Type{}.size())>,
-                                  bool> )>,
-            std::enable_if_t<d_constexpr_size_nonnegative(Type{}.size())>>>
-        : std::true_type
+    constexpr bool
+    d_constexpr_size_value(
+        long
+    ) noexcept
+    {
+        return false;
+    }
+
+    // DConstexprSizeValue
+    //   trait: d_constexpr_size_value's answer, as a type. Never an error;
+    // false instead. has_constexpr_size_expression's specialization reads
+    // its value, so that nothing in that specialization's arguments is a
+    // call.
+    template<typename Type>
+    struct DConstexprSizeValue
+        : std::bool_constant<d_constexpr_size_value<Type>(0)>
     {};
 
 NS_END  // internal
