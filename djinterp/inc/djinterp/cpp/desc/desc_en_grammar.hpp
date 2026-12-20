@@ -281,6 +281,10 @@ namespace en {
     static const DConstruction<lang::english> q_whnp_be_where = { "q.whnp.be.where", "Q" };
     // Q q.whnp.be.where.past : {WHNP} {=be.past@1} {ARG} => (question (clause...
     static const DConstruction<lang::english> q_whnp_be_where_past = { "q.whnp.be.where.past", "Q" };
+    // Q q.whnp.be.pronoun : {WHNP} {=be.pres@2} {pronoun.nom} => (question (c...
+    static const DConstruction<lang::english> q_whnp_be_pronoun = { "q.whnp.be.pronoun", "Q" };
+    // Q q.whnp.be.pronoun.past : {WHNP} {=be.past@2} {pronoun.nom} => (questi...
+    static const DConstruction<lang::english> q_whnp_be_pronoun_past = { "q.whnp.be.pronoun.past", "Q" };
     // Q q.whnp.be : {WHNP} {=be.pres@1} {COMP} => (question (clause be (subj ...
     static const DConstruction<lang::english> q_whnp_be = { "q.whnp.be", "Q" };
     // Q q.whnp.be.past : {WHNP} {=be.past@1} {COMP} => (question (clause be (...
@@ -571,6 +575,8 @@ namespace en {
     static const DConstruction<lang::english> ci_adj_very = { "ci.adj.very", "CITEM" };
     // CITEM ci.adj.non : non - {adj.base} => (adj $1 non)
     static const DConstruction<lang::english> ci_adj_non = { "ci.adj.non", "CITEM" };
+    // CITEM ci.adj.nonempty read : nonempty => (adj empty non)
+    static const DConstruction<lang::english> ci_adj_nonempty = { "ci.adj.nonempty", "CITEM" };
     // CITEM ci.adj.cmp : {adj.cmp} than {ITEM} => (adj $1 (more) (than $2))
     static const DConstruction<lang::english> ci_adj_cmp = { "ci.adj.cmp", "CITEM" };
     // CITEM ci.adj.more : more {adj.base} than {ITEM} => (adj $1 (more) (than...
@@ -625,6 +631,8 @@ namespace en {
     static const DConstruction<lang::english> np_mass_of = { "np.mass.of", "NP" };
     // OF of : of {COORD} => $1
     static const DConstruction<lang::english> of = { "of", "OF" };
+    // OF of.pronoun : of {pronoun.acc} => (pronoun $1)
+    static const DConstruction<lang::english> of_pronoun = { "of.pronoun", "OF" };
     // NPC npc.count : {number} {many PRE} {noun.new@1} ":" {COORD} => (np $3 ...
     static const DConstruction<lang::english> npc_count = { "npc.count", "NPC" };
     // NPC npc.pl : {DETS} {many PRE} {noun.new.pl} ":" {COORD} => (np $3 $1 (...
@@ -695,12 +703,20 @@ namespace en {
     static const DConstruction<lang::english> poss_our = { "poss.our", "POSS" };
     // POSS poss.their : their => (poss they)
     static const DConstruction<lang::english> poss_their = { "poss.their", "POSS" };
+    // POSS poss.the : the {many PRE} {noun.new.sg} 's => (poss (np $2 (det th...
+    static const DConstruction<lang::english> poss_the = { "poss.the", "POSS" };
+    // POSS poss.this : this {many PRE} {noun.new.sg} 's => (poss (np $2 (det ...
+    static const DConstruction<lang::english> poss_this = { "poss.this", "POSS" };
+    // POSS poss.that : that {many PRE} {noun.new.sg} 's => (poss (np $2 (det ...
+    static const DConstruction<lang::english> poss_that = { "poss.that", "POSS" };
     // PRE pre.adj : {adj.base} => (adj $1)
     static const DConstruction<lang::english> pre_adj = { "pre.adj", "PRE" };
     // PRE pre.adj.very : very {adj.base} => (adj $1 very)
     static const DConstruction<lang::english> pre_adj_very = { "pre.adj.very", "PRE" };
     // PRE pre.adj.non : non - {adj.base} => (adj $1 non)
     static const DConstruction<lang::english> pre_adj_non = { "pre.adj.non", "PRE" };
+    // PRE pre.adj.nonempty read : nonempty => (adj empty non)
+    static const DConstruction<lang::english> pre_adj_nonempty = { "pre.adj.nonempty", "PRE" };
     // PRE pre.adj.sup : {adj.sup} => (adj $1 (most))
     static const DConstruction<lang::english> pre_adj_sup = { "pre.adj.sup", "PRE" };
     // PRE pre.adj.most : most {adj.base} => (adj $1 (most))

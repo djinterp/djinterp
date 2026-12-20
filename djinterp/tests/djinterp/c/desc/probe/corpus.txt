@@ -152,6 +152,7 @@ is 5 on the stack?
 is 5 not on the stack?
 is 5 in the stack?
 is the stack non-empty?
+is the stack nonempty? => is the stack non-empty?
 was 5 on the stack?
 can the stack be empty?
 is there a number on the stack?
@@ -193,6 +194,11 @@ what number is on top?
 what is in the stack?
 what size is the stack?
 what is the size of the stack?
+what is the stack's size?
+what is the length of it?
+what size is it?
+what size are they?
+what size was it?
 which file did you open?
 what file is open?
 how many numbers are on the stack?
@@ -222,6 +228,9 @@ how can I read the file?
 
 ## noun phrases
 the top of the stack is 5
+the stack's top is 5
+the big stack's numbers are 3 and 4
+the top of it is 5
 my stack is empty
 your file is open
 their tests passed

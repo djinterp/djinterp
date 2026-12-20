@@ -437,10 +437,11 @@ d_tests_desc_lr_core(
     }
 
     // 29 groups, 12 more where a phrase may go with a relative clause's verb
-    // with frames (L32 B), and 2 where "the" is a superlative's (DS62 A)
+    // with frames (L32 B), 2 where "the" is a superlative's (DS62 A), and 4
+    // where "the", "this" or "that" begins a thing's possessive (DS91 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 43u) ));
+                   (declared == 47u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

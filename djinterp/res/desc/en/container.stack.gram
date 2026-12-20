@@ -9,6 +9,8 @@ CL    cl.called   : {SUBJ} {=call.past} {OBJ} {NAMED}  => (clause call (subj $1)
 CL    cl.named    : {SUBJ} {=name.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
 NAMED named       : {name.new}                         => $1
 ITEM  i.name      : {name}                             => $1
+# a name's possessive (DS91 A): "todo's size"
+POSS  poss.name   : {name} 's                          => (poss $1)
 
 # a name begins an item (i.name), as a noun or a number may, so the conflicts
 # the core grammar declares on a word that begins a thing are on a name too

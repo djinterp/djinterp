@@ -1128,6 +1128,38 @@ d_internal_min_stack_is_it(
 }
 
 /**
+ * @brief Whether a noun phrase is the stack's, by its possessive: its (poss
+ *        it), or the stack's, todo's (poss THE-STACK) (DS91 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the noun phrase, or `NULL`.
+ * @return 1 when its determiner is the stack's possessive, else 0.
+ */
+static int
+d_internal_min_stack_owned(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term
+)
+{
+    const struct dj_desc_term* det = d_desc_term_item(
+        d_desc_term_part(_session,
+                         _term,
+                         "det"),
+        1);
+    const struct dj_desc_term* owner = d_desc_term_item(det,
+                                                        1);
+
+    return ( d_desc_term_is(_session,
+                            det,
+                            "poss")                      &&
+             ( d_internal_min_stack_symbol(_session,
+                                           owner,
+                                           "it")  ||
+               d_internal_min_stack_is_it(_session,
+                                          owner) ) ) ? 1 : 0;
+}
+
+/**
  * @brief The stack's top: top, the top, the top of the stack.
  *
  * @param[in] _session  the session.
@@ -1141,13 +1173,17 @@ d_internal_min_stack_is_top(
 )
 {
     static const char* const     parts[] = { "det", "of", NULL };
-    static const char* const     dets[]  = { "the", NULL };
+    static const char* const     dets[]  = { "the", "poss", NULL };
     const struct dj_desc_term*   of = NULL;
+    const int                    owned = d_internal_min_stack_owned(_session,
+                                                                    _term);
 
     of = d_desc_term_part(_session,
                           _term,
                           "of");
 
+    // the top, the top of the stack, or the stack's top, its top (DS91 A);
+    // another's top is not the stack's
     return ( d_internal_min_stack_np(_session,
                                      _term,
                                      "top",
@@ -1157,10 +1193,19 @@ d_internal_min_stack_is_top(
                                          2,
                                          parts,
                                          dets) == NULL)  &&
+             ( owned ||
+               !d_desc_term_is(_session,
+                               d_desc_term_item(
+                                   d_desc_term_part(_session,
+                                                    _term,
+                                                    "det"),
+                                   1),
+                               "poss") )                 &&
              ( (of == NULL) ||
-               d_internal_min_stack_is_it(_session,
-                                          d_desc_term_item(of,
-                                                           1)) ) )
+               ( !owned &&
+                 d_internal_min_stack_is_it(_session,
+                                            d_desc_term_item(of,
+                                                             1)) ) ) )
                ? 1 : 0;
 }
 
@@ -3131,9 +3176,9 @@ d_internal_min_stack_asks_size(
         return 1;
     }
 
-    // what is the size of the stack? what is its size? (subj (np size (det
-    // the) (of THE-STACK))), or (subj (np size (det (poss it)))), and (comp
-    // (wh what))
+    // what is the size of the stack? what is its size, the stack's size?
+    // (subj (np size (det the) (of THE-STACK))), or (subj (np size (det
+    // (poss THE-STACK)))) (DS91 A), and (comp (wh what))
     if ( d_internal_min_stack_np_of(_session,
                                     _subj,
                                     sizes,
@@ -3146,13 +3191,8 @@ d_internal_min_stack_asks_size(
              d_internal_min_stack_is_it(_session,
                                         d_desc_term_item(of,
                                                          1)) )  ||
-           ( d_desc_term_is(_session,
-                            det,
-                            "poss")             &&
-             d_internal_min_stack_symbol(_session,
-                                         d_desc_term_item(det,
-                                                          1),
-                                         "it")  &&
+           ( d_internal_min_stack_owned(_session,
+                                        _subj)  &&
              (of == NULL) ) )              &&
          d_desc_term_is(_session,
                         _comp,

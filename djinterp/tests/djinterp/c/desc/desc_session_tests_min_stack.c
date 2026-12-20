@@ -347,6 +347,30 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
     { NULL, NULL }
 };
 
+// the stack's size and top asked by its possessive, by a pronoun after "of"
+// or after be, and "nonempty" as one word (DS91 A); another's possessive,
+// and its top asked with "of" too, refused
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_owned[] =
+{
+    { "is the stack nonempty?",   "No, the stack is empty." },
+    { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
+    { "what is the stack's size?",
+                                  "There are three numbers on the stack." },
+    { "what size is it?",         "There are three numbers on the stack." },
+    { "what is the length of it?",
+                                  "There are three numbers on the stack." },
+    { "what is the stack's top?", "13 is on top." },
+    { "what is the top of it?",   "13 is on top." },
+    { "is it nonempty?",          "Yes, the stack is non-empty." },
+    { "call the stack todo",      "I called the stack todo." },
+    { "what is todo's size?",     "There are three numbers on the stack." },
+    { "what is todo's top?",      "13 is on top." },
+    { "what is the file's size?", D_TESTS_DESC_CAN_SAY },
+    { "what is the stack's top of the stack?",
+                                  D_TESTS_DESC_CAN_SAY },
+    { NULL, NULL }
+};
+
 struct dj_tests_desc_heard
 {
     char   text[1024];
@@ -756,6 +780,8 @@ d_tests_desc_min_stack
   - the top compared with a number or a sum, yes or no (DS64 A)
   - how many, how big, what is on top and whether it holds a number, asked
     the ways English asks them (DS88 A, DS89 A, DS90 A)
+  - the stack's size and top by its possessive, "of it", "what size is it?"
+    and "nonempty" (DS91 A)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -805,6 +831,15 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_asked,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the stack's size and top by its possessive, "
+                            "\"of it\", \"what size is it?\" and "
+                            "\"nonempty\" (DS91 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_owned,
                           0);
 
     (void)d_test_suite_test(_suite,

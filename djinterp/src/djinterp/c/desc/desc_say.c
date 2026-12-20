@@ -442,8 +442,9 @@ d_internal_desc_put(
 }
 
 /**
- * @brief A pattern's literal said: one of ,.:;?!) a mark, "(" an opening, "-" a
- *        join, anything else a word.
+ * @brief A pattern's literal said: one of ,.:;?!) a mark, and so one that
+ *        starts with an apostrophe (a possessive's 's: DS91 A); "(" an
+ *        opening, "-" a join, anything else a word.
  *
  * @param[in,out] _w       the writer.
  * @param[in]     _symbol  the literal.
@@ -460,10 +461,12 @@ d_internal_desc_put_literal(
     size_t      size = strlen(text);
     unsigned    kind = D_INTERNAL_DESC_SAY_WORD;
 
-    // a mark that sticks to the word before it
-    if ( (size == 1u) &&
-         (strchr(",.:;?!)",
-                 text[0]) != NULL) )
+    // a mark that sticks to the word before it: a stop, or 's
+    if ( ( (size == 1u) &&
+           (strchr(",.:;?!)",
+                   text[0]) != NULL) )  ||
+         ( (size > 1u) &&
+           (text[0] == '\'') ) )
     {
         kind = D_INTERNAL_DESC_SAY_MARK;
     }
