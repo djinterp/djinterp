@@ -80,17 +80,33 @@ namespace internal
     //   trait: the standard's "unsigned integer type" set, spelled out.
     // A trait-derived test would wrongly admit bool and the char types.
     template<typename T>
-    struct bit_uint            : false_type {};
+    struct bit_uint : false_type {};
+
+    // bit_uint<unsigned char>
+    //   trait: unsigned char is one of the standard's unsigned integer types.
     template<>
-    struct bit_uint<unsigned char>        : true_type  {};
+    struct bit_uint<unsigned char> : true_type {};
+
+    // bit_uint<unsigned short>
+    //   trait: unsigned short is one of the standard's unsigned integer types.
     template<>
-    struct bit_uint<unsigned short>       : true_type  {};
+    struct bit_uint<unsigned short> : true_type {};
+
+    // bit_uint<unsigned int>
+    //   trait: unsigned int is one of the standard's unsigned integer types.
     template<>
-    struct bit_uint<unsigned int>         : true_type  {};
+    struct bit_uint<unsigned int> : true_type {};
+
+    // bit_uint<unsigned long>
+    //   trait: unsigned long is one of the standard's unsigned integer types.
     template<>
-    struct bit_uint<unsigned long>        : true_type  {};
+    struct bit_uint<unsigned long> : true_type {};
+
+    // bit_uint<unsigned long long>
+    //   trait: unsigned long long is one of the standard's unsigned integer
+    // types.
     template<>
-    struct bit_uint<unsigned long long>   : true_type  {};
+    struct bit_uint<unsigned long long> : true_type {};
 
     // bit_enable
     //   struct: alias hook: SFINAE guard used by every public function here.
