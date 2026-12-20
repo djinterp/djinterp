@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -34,18 +34,17 @@ bool                                                                          \
 d_tests_timer_ref_make_##SFX(void)                                            \
 {                                                                             \
     struct dj_timer_##SFX         plain = { 0 };                              \
-    struct dj_timer_mutex_##SFX   guarded;                                    \
-    struct dj_timer_ref           ref;                                        \
                                                                               \
+    struct dj_timer_mutex_##SFX guarded;  /* filled before it is read */      \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&guarded));                     \
                                                                               \
-    ref = d_timer_##SFX##_ref(&plain);                                        \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)   &&                      \
+    struct dj_timer_ref ref = d_timer_##SFX##_ref(&plain);                    \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)   &&                     \
                     (ref.timer == &plain)              &&                     \
                     (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
     ref = d_timer_mutex_##SFX##_ref(&guarded);                                \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops)   &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops)   &&                     \
                     (ref.timer == &guarded)            &&                     \
                     (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
@@ -65,12 +64,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_ref_make_atomic_##SFX(void)                                     \
 {                                                                             \
-    struct dj_timer_atomic_##SFX shared;                                      \
-    struct dj_timer_ref          ref;                                         \
-                                                                              \
+    struct dj_timer_atomic_##SFX shared;  /* filled before it is read */      \
     d_timer_atomic_##SFX##_init(&shared);                                     \
-    ref = d_timer_atomic_##SFX##_ref(&shared);                                \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops)  &&                      \
+    struct dj_timer_ref ref = d_timer_atomic_##SFX##_ref(&shared);            \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops)  &&                     \
                     (ref.timer == &shared)             &&                     \
                     (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
@@ -164,14 +161,14 @@ d_tests_timer_ref_operations
 bool
 d_tests_timer_ref_operations(void)
 {
-    struct dj_timer_us32        plain_small = { 0 };
-    struct dj_timer_ns64        plain_large = { 0 };
-    struct dj_timer_atomic_us32 shared;
-    struct dj_timer_mutex_us32  guarded_small;
-    struct dj_timer_mutex_ns64  guarded_large;
+    struct dj_timer_us32 plain_small = { 0 };
+    struct dj_timer_ns64 plain_large = { 0 };
 
+    struct dj_timer_atomic_us32 shared;  // filled before it is read
     d_timer_atomic_us32_init(&shared);
+    struct dj_timer_mutex_us32 guarded_small;  // filled before it is read
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&guarded_small));
+    struct dj_timer_mutex_ns64 guarded_large;  // filled before it is read
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&guarded_large));
 
     D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
@@ -187,7 +184,7 @@ d_tests_timer_ref_operations(void)
 
 #if D_ENV_HAS_LONG_LONG
     {
-        struct dj_timer_atomic_ns64 shared_large;
+        struct dj_timer_atomic_ns64 shared_large;  // filled before it is read
 
         d_timer_atomic_ns64_init(&shared_large);
         D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
@@ -213,12 +210,12 @@ d_tests_timer_ref_amounts
 bool
 d_tests_timer_ref_amounts(void)
 {
-    struct dj_timer_us32        plain = { 0 };
-    struct dj_timer_atomic_us32 shared;
-    struct dj_timer_mutex_us32  guarded;
-    const uint64_t              big   = (uint64_t)1 << 40;
+    struct dj_timer_us32 plain = { 0 };
+    const uint64_t       big   = (uint64_t)1 << 40;
 
+    struct dj_timer_atomic_us32 shared;  // filled before it is read
     d_timer_atomic_us32_init(&shared);
+    struct dj_timer_mutex_us32 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&guarded));
 
     D_TEST_REQUIRE(!d_timer_ref_add(d_timer_us32_ref(&plain),
@@ -259,13 +256,10 @@ d_tests_timer_ref_clock(void)
 {
     struct dj_timer_us32 small = { 0 };
     struct dj_timer_ns64 large = { 0 };
-    uint64_t             before;
-    uint64_t             reading;
-    uint64_t             after;
 
-    before  = d_clock_us();
-    reading = d_timer_ref_clock(d_timer_us32_ref(&small));
-    after   = d_clock_us();
+    uint64_t before  = d_clock_us();
+    uint64_t reading = d_timer_ref_clock(d_timer_us32_ref(&small));
+    uint64_t after   = d_clock_us();
     D_TEST_REQUIRE( (reading >= before) &&
                     (reading <= after) );
 
@@ -300,10 +294,9 @@ bool
 d_tests_timer_ref_none(void)
 {
     struct dj_timer_ref  none  = D_TIMER_REF_NONE;
-    struct dj_timer_ref  odd;
     struct dj_timer_us32 timer = { 0 };
 
-    odd      = d_timer_us32_ref(&timer);
+    struct dj_timer_ref odd = d_timer_us32_ref(&timer);
     odd.type = (unsigned char)D_COUNTER_U16;
 
     D_TEST_REQUIRE(!d_timer_ref_is_valid(none));

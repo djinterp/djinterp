@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -33,8 +33,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_mutex_lifetime_##SFX(void)                                      \
 {                                                                             \
-    struct dj_timer_mutex_##SFX timer;                                        \
-                                                                              \
+    struct dj_timer_mutex_##SFX timer;  /* filled before it is read */        \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
     D_TEST_REQUIRE(timer.ready);                                              \
     D_TEST_REQUIRE(!d_timer_mutex_##SFX##_running(&timer));                   \
@@ -92,9 +91,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_mutex_operations_##SFX(void)                                    \
 {                                                                             \
-    struct dj_timer_mutex_##SFX timer;                                        \
-    struct dj_timer_##SFX       copy;                                         \
-                                                                              \
+    struct dj_timer_mutex_##SFX timer;  /* filled before it is read */        \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&timer,                          \
                                              (U)10));                         \
@@ -109,6 +106,7 @@ d_tests_timer_mutex_operations_##SFX(void)                                    \
                                                     (U)200)                   \
                    == 100u);                                                  \
                                                                               \
+    struct dj_timer_##SFX copy;  /* filled before it is read */               \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_snapshot(&timer,                     \
                                                   &copy));                    \
     D_TEST_REQUIRE(d_timer_##SFX##_running(&copy));                           \
@@ -150,7 +148,7 @@ d_tests_timer_mutex_operations
 bool
 d_tests_timer_mutex_operations(void)
 {
-    struct dj_timer_mutex_us32 small;
+    struct dj_timer_mutex_us32 small;  // filled before it is read
 
     // a us32 interval across the wrap, as timer.h measures it
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&small));
@@ -181,11 +179,11 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_mutex_merge_##SFX(void)                                         \
 {                                                                             \
-    struct dj_timer_mutex_##SFX total;                                        \
-    struct dj_timer_mutex_##SFX part;                                         \
     struct dj_timer_##SFX       mine = { 0 };                                 \
                                                                               \
+    struct dj_timer_mutex_##SFX total;  /* filled before it is read */        \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&total));                       \
+    struct dj_timer_mutex_##SFX part;  /* filled before it is read */         \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&part));                        \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&total,                          \
                                              (U)3));                          \
@@ -276,9 +274,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_mutex_limited_##SFX(void)                                       \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_timer_mutex_##SFX##_limited timer;                              \
-    struct dj_timer_ref                   ref;                                \
-                                                                              \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_init(&timer,                 \
                                                       (U)100));               \
     D_TEST_REQUIRE(timer.base.ready);                                         \
@@ -297,8 +294,8 @@ d_tests_timer_mutex_limited_##SFX(void)                                       \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_expired(&timer));            \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_remaining(&timer) == 0u);    \
                                                                               \
-    ref = d_timer_mutex_##SFX##_limited_ref(&timer);                          \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops) &&                        \
+    struct dj_timer_ref ref = d_timer_mutex_##SFX##_limited_ref(&timer);      \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops) &&                       \
                     (ref.timer == &timer.base) );                             \
                                                                               \
     d_timer_mutex_##SFX##_limited_destroy(&timer);                            \
@@ -360,9 +357,8 @@ d_internal_tests_timer_mutex_worker(
 {
     struct dj_tests_timer_mutex_shared* shared =
         (struct dj_tests_timer_mutex_shared*)_shared;
-    int i;
 
-    for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
+    for (int i = 0; i < D_TESTS_TIMER_STEPS; ++i)
     {
         (void)d_timer_mutex_ns64_add(&shared->sum,
                                      1u);
@@ -397,8 +393,6 @@ bool
 d_tests_timer_mutex_threads(void)
 {
     static struct dj_tests_timer_mutex_shared shared;
-    uint32_t                                  starts;
-    uint32_t                                  stops;
 
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.sum));
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.toggled));
@@ -415,8 +409,8 @@ d_tests_timer_mutex_threads(void)
                    (uint64_t)D_TESTS_TIMER_THREADS *
                    (uint64_t)D_TESTS_TIMER_STEPS);
 
-    starts = d_counter_atomic_u32_value(&shared.starts);
-    stops  = d_counter_atomic_u32_value(&shared.stops);
+    uint32_t starts = d_counter_atomic_u32_value(&shared.starts);
+    uint32_t stops  = d_counter_atomic_u32_value(&shared.stops);
     D_TEST_REQUIRE(starts > 0u);
     D_TEST_REQUIRE(starts - stops ==
                    (d_timer_mutex_ns64_running(&shared.toggled) ? 1u : 0u));
@@ -435,9 +429,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_mutex_null_##SFX(void)                                          \
 {                                                                             \
-    struct dj_timer_mutex_##SFX timer;                                        \
-    struct dj_timer_##SFX       copy;                                         \
-                                                                              \
+    struct dj_timer_mutex_##SFX timer;  /* filled before it is read */        \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
     D_TEST_REQUIRE(!d_timer_mutex_##SFX##_init(NULL));                        \
     d_timer_mutex_##SFX##_destroy(NULL);                                      \
@@ -457,6 +449,7 @@ d_tests_timer_mutex_null_##SFX(void)                                          \
                                                       NULL));                 \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(NULL) == 0u);                \
     D_TEST_REQUIRE(!d_timer_mutex_##SFX##_running(NULL));                     \
+    struct dj_timer_##SFX copy;  /* filled before it is read */               \
     D_TEST_REQUIRE(!d_timer_mutex_##SFX##_snapshot(NULL,                      \
                                                    &copy));                   \
     D_TEST_REQUIRE( (!copy.running) &&                                        \

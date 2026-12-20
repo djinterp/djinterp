@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_limited.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -28,8 +28,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_limited_zero_##SFX(void)                                        \
 {                                                                             \
-    struct dj_timer_##SFX##_limited timer;                                    \
-                                                                              \
+    struct dj_timer_##SFX##_limited timer;  /* filled before it is read */    \
     memset(&timer,                                                            \
            0,                                                                 \
            sizeof(timer));                                                    \
@@ -77,8 +76,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_limited_expiry_##SFX(void)                                      \
 {                                                                             \
-    struct dj_timer_##SFX##_limited timer;                                    \
-                                                                              \
+    struct dj_timer_##SFX##_limited timer;  /* filled before it is read */    \
     d_timer_##SFX##_limited_init(&timer,                                      \
                                  (U)100);                                     \
     D_TEST_REQUIRE(d_timer_##SFX##_limited_limit(&timer) == 100u);            \
@@ -141,9 +139,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_limited_base_##SFX(void)                                        \
 {                                                                             \
-    struct dj_timer_##SFX##_limited timer;                                    \
-    struct dj_timer_ref             ref;                                      \
-                                                                              \
+    struct dj_timer_##SFX##_limited timer;  /* filled before it is read */    \
     d_timer_##SFX##_limited_init(&timer,                                      \
                                  (U)10);                                      \
     D_TEST_REQUIRE(d_timer_##SFX##_add(&timer.base,                           \
@@ -156,8 +152,8 @@ d_tests_timer_limited_base_##SFX(void)                                        \
     D_TEST_REQUIRE(d_timer_##SFX##_limited_remaining(&timer) == 10u);         \
     D_TEST_REQUIRE(d_timer_##SFX##_limited_limit(&timer) == 10u);             \
                                                                               \
-    ref = d_timer_##SFX##_limited_ref(&timer);                                \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)  &&                       \
+    struct dj_timer_ref ref = d_timer_##SFX##_limited_ref(&timer);            \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)  &&                      \
                     (ref.timer == &timer.base)        &&                      \
                     (ref.type == (unsigned char)TYPE) );                      \
                                                                               \

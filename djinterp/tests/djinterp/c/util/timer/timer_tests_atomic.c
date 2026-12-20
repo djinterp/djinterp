@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -41,12 +41,11 @@ d_tests_timer_run_threads(
     void*            _shared
 )
 {
-    dj_thread_t threads[D_TESTS_TIMER_THREADS];
-    int         started = 0;
-    bool        ok      = true;
-    int         i;
+    int  started = 0;
+    bool ok      = true;
 
-    for (i = 0; i < D_TESTS_TIMER_THREADS; ++i)
+    dj_thread_t threads[D_TESTS_TIMER_THREADS] = { 0 };
+    for (int i = 0; i < D_TESTS_TIMER_THREADS; ++i)
     {
         if (d_thread_create(&threads[i],
                             _work,
@@ -60,7 +59,7 @@ d_tests_timer_run_threads(
         ++started;
     }
 
-    for (i = 0; i < started; ++i)
+    for (int i = 0; i < started; ++i)
     {
         if (d_thread_join(threads[i],
                           NULL) != D_MUTEX_SUCCESS)
@@ -81,11 +80,11 @@ bool                                                                          \
 d_tests_timer_atomic_init_##SFX(void)                                         \
 {                                                                             \
     static struct dj_timer_atomic_##SFX blank;                                \
-    struct dj_timer_atomic_##SFX        timer;                                \
                                                                               \
     D_TEST_REQUIRE(!d_timer_atomic_##SFX##_running(&blank));                  \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_elapsed(&blank) == 0u);             \
                                                                               \
+    struct dj_timer_atomic_##SFX timer;  /* filled before it is read */       \
     d_timer_atomic_##SFX##_init(&timer);                                      \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_start_at(&timer,                    \
                                                    (U)5));                    \
@@ -132,8 +131,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_atomic_start_stop_##SFX(void)                                   \
 {                                                                             \
-    struct dj_timer_atomic_##SFX timer;                                       \
-                                                                              \
+    struct dj_timer_atomic_##SFX timer;  /* filled before it is read */       \
     d_timer_atomic_##SFX##_init(&timer);                                      \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_start_at(&timer,                    \
                                                    (U)100));                  \
@@ -205,8 +203,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_atomic_fold_##SFX(void)                                         \
 {                                                                             \
-    struct dj_timer_atomic_##SFX timer;                                       \
-                                                                              \
+    struct dj_timer_atomic_##SFX timer;  /* filled before it is read */       \
     d_timer_atomic_##SFX##_init(&timer);                                      \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_add(&timer,                         \
                                               (U)((MOST) - 5u)));             \
@@ -275,11 +272,11 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_atomic_merge_##SFX(void)                                        \
 {                                                                             \
-    struct dj_timer_atomic_##SFX total;                                       \
-    struct dj_timer_atomic_##SFX part;                                        \
     struct dj_timer_##SFX        mine = { 0 };                                \
                                                                               \
+    struct dj_timer_atomic_##SFX total;  /* filled before it is read */       \
     d_timer_atomic_##SFX##_init(&total);                                      \
+    struct dj_timer_atomic_##SFX part;  /* filled before it is read */        \
     d_timer_atomic_##SFX##_init(&part);                                       \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_add(&total,                         \
                                               (U)3));                         \
@@ -367,9 +364,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_atomic_limited_##SFX(void)                                      \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_timer_atomic_##SFX##_limited timer;                             \
-    struct dj_timer_ref                    ref;                               \
-                                                                              \
     d_timer_atomic_##SFX##_limited_init(&timer,                               \
                                         (U)~(U)0);                            \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_limited_limit(&timer) == (MOST));   \
@@ -391,8 +387,8 @@ d_tests_timer_atomic_limited_##SFX(void)                                      \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_limited_expired(&timer));           \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_limited_remaining(&timer) == 0u);   \
                                                                               \
-    ref = d_timer_atomic_##SFX##_limited_ref(&timer);                         \
-    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops) &&                       \
+    struct dj_timer_ref ref = d_timer_atomic_##SFX##_limited_ref(&timer);     \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops) &&                      \
                     (ref.timer == &timer.base) );                             \
                                                                               \
     return true;                                                              \
@@ -449,9 +445,8 @@ d_internal_tests_timer_atomic_worker(
 {
     struct dj_tests_timer_atomic_shared* shared =
         (struct dj_tests_timer_atomic_shared*)_shared;
-    int i;
 
-    for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
+    for (int i = 0; i < D_TESTS_TIMER_STEPS; ++i)
     {
         (void)d_timer_atomic_us32_add(&shared->sum,
                                       1u);
@@ -486,8 +481,6 @@ bool
 d_tests_timer_atomic_threads(void)
 {
     static struct dj_tests_timer_atomic_shared shared;
-    uint32_t                                   starts;
-    uint32_t                                   stops;
 
     d_timer_atomic_us32_init(&shared.sum);
     d_timer_atomic_us32_init(&shared.toggled);
@@ -504,8 +497,8 @@ d_tests_timer_atomic_threads(void)
                    (uint32_t)D_TESTS_TIMER_THREADS *
                    (uint32_t)D_TESTS_TIMER_STEPS);
 
-    starts = d_counter_atomic_u32_value(&shared.starts);
-    stops  = d_counter_atomic_u32_value(&shared.stops);
+    uint32_t starts = d_counter_atomic_u32_value(&shared.starts);
+    uint32_t stops  = d_counter_atomic_u32_value(&shared.stops);
     D_TEST_REQUIRE(starts > 0u);
     D_TEST_REQUIRE(starts - stops ==
                    (d_timer_atomic_us32_running(&shared.toggled) ? 1u : 0u));
@@ -568,10 +561,8 @@ d_internal_tests_timer_wall_worker(
 {
     struct dj_tests_timer_wall_shared* shared =
         (struct dj_tests_timer_wall_shared*)_shared;
-    int    i;
-    size_t r;
 
-    for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
+    for (int i = 0; i < D_TESTS_TIMER_STEPS; ++i)
     {
         (void)d_timer_atomic_us32_start(&shared->atomic);
         (void)d_timer_atomic_us32_stop(&shared->atomic);
@@ -583,7 +574,7 @@ d_internal_tests_timer_wall_worker(
                                            1u);
         }
 
-        for (r = 0; r < shared->ref_count; ++r)
+        for (size_t r = 0; r < shared->ref_count; ++r)
         {
             (void)d_timer_ref_start(shared->refs[r]);
             (void)d_timer_ref_stop(shared->refs[r]);
@@ -651,8 +642,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_atomic_null_##SFX(void)                                         \
 {                                                                             \
-    struct dj_timer_atomic_##SFX timer;                                       \
-                                                                              \
+    struct dj_timer_atomic_##SFX timer;  /* filled before it is read */       \
     d_timer_atomic_##SFX##_init(&timer);                                      \
     d_timer_atomic_##SFX##_init(NULL);                                        \
     d_timer_atomic_##SFX##_reset(NULL);                                       \

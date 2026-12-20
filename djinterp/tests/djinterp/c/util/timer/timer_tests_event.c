@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -58,12 +58,12 @@ d_tests_timer_event_init
 bool
 d_tests_timer_event_init(void)
 {
-    struct dj_timer_us32         plain   = { 0 };
-    struct dj_timer_atomic_us32  shared;
-    struct dj_timer_mutex_ns64   guarded;
-    struct dj_timer_event        binding = { 0 };
+    struct dj_timer_us32  plain   = { 0 };
+    struct dj_timer_event binding = { 0 };
 
+    struct dj_timer_atomic_us32 shared;  // filled before it is read
     d_timer_atomic_us32_init(&shared);
+    struct dj_timer_mutex_ns64 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&guarded));
 
     d_timer_event_init(&binding,
@@ -310,17 +310,15 @@ d_tests_timer_event_kinds
 bool
 d_tests_timer_event_kinds(void)
 {
-    struct dj_event_dispatcher  dispatcher = { 0 };
-    struct dj_timer_us32        plain      = { 0 };
-    struct dj_timer_atomic_us32 shared;
-    struct dj_timer_mutex_ns64  guarded;
-    struct dj_timer_event       plain_on   = { 0 };
-    struct dj_timer_event       shared_on  = { 0 };
-    struct dj_timer_event       guard_on   = { 0 };
-    struct dj_timer_event       plain_off  = { 0 };
-    struct dj_timer_event       shared_off = { 0 };
-    struct dj_timer_event       guard_off  = { 0 };
-    uint64_t                    now        = 1000;
+    struct dj_event_dispatcher dispatcher = { 0 };
+    struct dj_timer_us32       plain      = { 0 };
+    struct dj_timer_event      plain_on   = { 0 };
+    struct dj_timer_event      shared_on  = { 0 };
+    struct dj_timer_event      guard_on   = { 0 };
+    struct dj_timer_event      plain_off  = { 0 };
+    struct dj_timer_event      shared_off = { 0 };
+    struct dj_timer_event      guard_off  = { 0 };
+    uint64_t                   now        = 1000;
 
     D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher,
                                            0,
@@ -328,7 +326,9 @@ d_tests_timer_event_kinds(void)
                                            0,
                                            0) ==
                    D_EVENT_OK);
+    struct dj_timer_atomic_us32 shared;  // filled before it is read
     d_timer_atomic_us32_init(&shared);
+    struct dj_timer_mutex_ns64 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&guarded));
     D_TEST_REQUIRE(d_timer_us32_start_at(&plain,
                                          900u));
@@ -421,7 +421,6 @@ d_tests_timer_event_null(void)
 {
     struct dj_timer_ns64  timer   = { 0 };
     struct dj_timer_event binding = { 0 };
-    struct dj_event_step  step;
     uint64_t              now     = 5;
 
     d_timer_event_init(&binding,
@@ -443,7 +442,7 @@ d_tests_timer_event_null(void)
     D_TEST_REQUIRE(!d_timer_ns64_running(&timer));
     D_TEST_REQUIRE(d_timer_ns64_elapsed(&timer) == 0u);
 
-    step = d_timer_event_step(&binding);
+    struct dj_event_step step = d_timer_event_step(&binding);
     D_TEST_REQUIRE(step.fn == d_timer_event_apply);
     D_TEST_REQUIRE(step.state == &binding);
 

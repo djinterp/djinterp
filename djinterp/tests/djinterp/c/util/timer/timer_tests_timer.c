@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -30,8 +30,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_timer_zero_##SFX(void)                                                \
 {                                                                             \
-    struct dj_timer_##SFX timer;                                              \
-                                                                              \
+    struct dj_timer_##SFX timer;  /* filled before it is read */              \
     memset(&timer,                                                            \
            0,                                                                 \
            sizeof(timer));                                                    \
@@ -358,15 +357,11 @@ d_tests_timer_clock(void)
 {
     struct dj_timer_ns64 fine   = { 0 };
     struct dj_timer_us32 coarse = { 0 };
-    uint64_t             before;
-    uint64_t             now;
-    uint64_t             micro;
-    uint64_t             first;
-    int                  i;
 
-    before = d_clock_ns();
+    uint64_t before = d_clock_ns();
 
-    for (i = 0; i < 1000; ++i)
+    uint64_t now = 0u;
+    for (int i = 0; i < 1000; ++i)
     {
         now = d_clock_ns();
         D_TEST_REQUIRE(now >= before);
@@ -374,14 +369,14 @@ d_tests_timer_clock(void)
     }
 
     before = d_clock_ns();
-    micro  = d_clock_us();
+    uint64_t micro = d_clock_us();
     now    = d_clock_ns();
     D_TEST_REQUIRE( (micro >= before / 1000u) &&
                     (micro <= now / 1000u) );
 
     D_TEST_REQUIRE(d_timer_ns64_start(&fine));
     D_TEST_REQUIRE(d_timer_us32_start(&coarse));
-    first = d_timer_ns64_elapsed(&fine);
+    uint64_t first = d_timer_ns64_elapsed(&fine);
     D_TEST_REQUIRE(d_timer_ns64_elapsed(&fine) >= first);
     D_TEST_REQUIRE(d_timer_ns64_stop(&fine));
     D_TEST_REQUIRE(d_timer_us32_stop(&coarse));
