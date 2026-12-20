@@ -85,7 +85,7 @@ class function_ref<Result(Args...)>
 
     template<typename Func>
     static
-    Result call(
+    Result m_call(
         void*     _target,
         Args&&... _args
     )
@@ -101,7 +101,7 @@ public:
         Func& _func
     ) RE_STD_NOEXCEPT
         : m_target(static_cast<void*>(re_std::addressof(_func))),
-          m_thunk(&call<Func>)
+          m_thunk(&m_call<Func>)
     {}
 
     Result operator()(
@@ -126,7 +126,7 @@ class function_ref<Result(Args...) const>
 
     template<typename Func>
     static
-    Result call(
+    Result m_call(
         const void* _target,
         Args&&...   _args
     )
@@ -143,7 +143,7 @@ public:
         const Func& _func
     ) RE_STD_NOEXCEPT
         : m_target(static_cast<const void*>(re_std::addressof(_func))),
-          m_thunk(&call<Func>)
+          m_thunk(&m_call<Func>)
     {}
 
     Result operator()(
@@ -169,7 +169,7 @@ class function_ref<Result(Args...) noexcept>
 
     template<typename Func>
     static
-    Result call(
+    Result m_call(
         void*     _target,
         Args&&... _args
     ) RE_STD_NOEXCEPT
@@ -185,7 +185,7 @@ public:
         Func& _func
     ) RE_STD_NOEXCEPT
         : m_target(static_cast<void*>(re_std::addressof(_func))),
-          m_thunk(&call<Func>)
+          m_thunk(&m_call<Func>)
     {}
 
     Result operator()(
@@ -207,7 +207,7 @@ class function_ref<Result(Args...) const noexcept>
 
     template<typename Func>
     static
-    Result call(
+    Result m_call(
         const void* _target,
         Args&&...   _args
     ) RE_STD_NOEXCEPT
@@ -224,7 +224,7 @@ public:
         const Func& _func
     ) RE_STD_NOEXCEPT
         : m_target(static_cast<const void*>(re_std::addressof(_func))),
-          m_thunk(&call<Func>)
+          m_thunk(&m_call<Func>)
     {}
 
     Result operator()(

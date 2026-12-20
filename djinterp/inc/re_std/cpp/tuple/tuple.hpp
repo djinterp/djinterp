@@ -273,8 +273,8 @@ class tuple<Head, Tail...>
       private tuple<Tail...>
 {
 private:
-    typedef internal::tuple_head<sizeof...(Tail), Head> _head_base;
-    typedef tuple<Tail...>                                _tail_base;
+    typedef internal::tuple_head<sizeof...(Tail), Head> head_base;
+    typedef tuple<Tail...>                                tail_base;
 
 public:
     // ---------------------------------------------------------------
@@ -286,8 +286,8 @@ public:
     //    to be default-constructible.
     RE_STD_CONSTEXPR
     tuple()
-        : _head_base(),
-          _tail_base()
+        : head_base(),
+          tail_base()
     {}
 
     // 2) Direct constructor.
@@ -297,8 +297,8 @@ public:
         const Head&    _h,
         const Tail&... _t
     )
-        : _head_base(_h),
-          _tail_base(_t...)
+        : head_base(_h),
+          tail_base(_t...)
     {}
 
     // 3) Converting constructor (perfect forwarding).
@@ -310,8 +310,8 @@ public:
         UHead&&    _h,
         UTail&&... _t
     )
-        : _head_base(static_cast<UHead&&>(_h)),
-          _tail_base(static_cast<UTail&&>(_t)...)
+        : head_base(static_cast<UHead&&>(_h)),
+          tail_base(static_cast<UTail&&>(_t)...)
     {}
 
     // 4) Converting copy constructor.
@@ -322,8 +322,8 @@ public:
     tuple(
         const tuple<UHead, UTail...>& _other
     )
-        : _head_base(_other.head_ref()),
-          _tail_base(_other.tail_ref())
+        : head_base(_other.head_ref()),
+          tail_base(_other.tail_ref())
     {}
 
     // 5) Converting move constructor.
@@ -334,8 +334,8 @@ public:
     tuple(
         tuple<UHead, UTail...>&& _other
     )
-        : _head_base(static_cast<UHead&&>(_other.head_ref())),
-          _tail_base(static_cast<tuple<UTail...>&&>(_other.tail_ref()))
+        : head_base(static_cast<UHead&&>(_other.head_ref())),
+          tail_base(static_cast<tuple<UTail...>&&>(_other.tail_ref()))
     {}
 
     // 6) Pair-converting copy constructor (2-element tuples only).
@@ -351,8 +351,8 @@ public:
     tuple(
         const pair<U1, U2>& _p
     )
-        : _head_base(_p.first),
-          _tail_base(_p.second)
+        : head_base(_p.first),
+          tail_base(_p.second)
     {}
 
     // 7) Pair-converting move constructor (2-element tuples only).
@@ -364,8 +364,8 @@ public:
     tuple(
         pair<U1, U2>&& _p
     )
-        : _head_base(static_cast<U1&&>(_p.first)),
-          _tail_base(static_cast<U2&&>(_p.second))
+        : head_base(static_cast<U1&&>(_p.first)),
+          tail_base(static_cast<U2&&>(_p.second))
     {}
 
     // ---------------------------------------------------------------
@@ -387,7 +387,7 @@ public:
     )
     {
         head_ref() = static_cast<Head&&>(_other.head_ref());
-        tail_ref() = static_cast<_tail_base&&>(_other.tail_ref());
+        tail_ref() = static_cast<tail_base&&>(_other.tail_ref());
 
         return *this;
     }
@@ -508,23 +508,23 @@ public:
     RE_STD_CONSTEXPR_CPP14
     Head& head_ref() RE_STD_NOEXCEPT
     {
-        return _head_base::head();
+        return head_base::head();
     }
 
     RE_STD_CONSTEXPR
     const Head& head_ref() const RE_STD_NOEXCEPT
     {
-        return _head_base::head();
+        return head_base::head();
     }
 
     RE_STD_CONSTEXPR_CPP14
-    _tail_base& tail_ref() RE_STD_NOEXCEPT
+    tail_base& tail_ref() RE_STD_NOEXCEPT
     {
         return *this;
     }
 
     RE_STD_CONSTEXPR
-    const _tail_base& tail_ref() const RE_STD_NOEXCEPT
+    const tail_base& tail_ref() const RE_STD_NOEXCEPT
     {
         return *this;
     }

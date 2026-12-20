@@ -487,16 +487,16 @@ namespace internal
     // member, satisfying constexpr union rules (C++14+).
     union any_sbo
     {
-        bool               v_bool;
-        long long          v_signed;
-        unsigned long long v_unsigned;
-        double             v_floating;
-        void*              v_pointer;
-        const void*        v_cpointer;
+        bool               m_bool;
+        long long          m_signed;
+        unsigned long long m_unsigned;
+        double             m_floating;
+        void*              m_pointer;
+        const void*        m_cpointer;
 
         // default: zero-initialized unsigned
         RE_STD_CONSTEXPR any_sbo() RE_STD_NOEXCEPT
-            : v_unsigned(0)
+            : m_unsigned(0)
         {}
 
         // per-category constructors (the DAnyCategory::Value tag
@@ -506,7 +506,7 @@ namespace internal
             bool                _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_bool(_v)
+            : m_bool(_v)
         {}
 
         RE_STD_CONSTEXPR explicit
@@ -514,7 +514,7 @@ namespace internal
             long long           _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_signed(_v)
+            : m_signed(_v)
         {}
 
         RE_STD_CONSTEXPR explicit
@@ -522,7 +522,7 @@ namespace internal
             unsigned long long  _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_unsigned(_v)
+            : m_unsigned(_v)
         {}
 
         RE_STD_CONSTEXPR explicit
@@ -530,7 +530,7 @@ namespace internal
             double              _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_floating(_v)
+            : m_floating(_v)
         {}
 
         RE_STD_CONSTEXPR explicit
@@ -538,7 +538,7 @@ namespace internal
             void*               _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_pointer(_v)
+            : m_pointer(_v)
         {}
 
         RE_STD_CONSTEXPR explicit
@@ -546,7 +546,7 @@ namespace internal
             const void*         _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
-            : v_cpointer(_v)
+            : m_cpointer(_v)
         {}
     };
 
@@ -565,8 +565,8 @@ namespace internal
     //   struct: type-erased operations table for heap storage.
     struct any_heap_ops
     {
-        void  (*destroy)(void*);
-        void* (*clone)(const void*);
+        void  (*m_destroy)(void*);
+        void* (*m_clone)(const void*);
     };
 
     // heap_destroy
@@ -636,10 +636,10 @@ private:
     // boolean contexts.
     typedef void (any::*safe_bool_type)() const;
 
-    // safe_bool_fn
+    // m_safe_bool_fn
     //   function: dummy member function whose address is the
     // "true" value for the safe-bool idiom.
-    void safe_bool_fn() const
+    void m_safe_bool_fn() const
     {
         return;
     }
@@ -1221,7 +1221,7 @@ public:
              (_other.m_heap != RE_STD_NULLPTR)              &&
              (_other.m_heap_ops != RE_STD_NULLPTR) )
         {
-            m_heap = m_heap_ops->clone(_other.m_heap);
+            m_heap = m_heap_ops->m_clone(_other.m_heap);
         }
 #endif
     }
@@ -1279,7 +1279,7 @@ public:
                  (_other.m_heap != RE_STD_NULLPTR)              &&
                  (_other.m_heap_ops != RE_STD_NULLPTR) )
             {
-                m_heap = m_heap_ops->clone(_other.m_heap);
+                m_heap = m_heap_ops->m_clone(_other.m_heap);
             }
 #endif
         }
@@ -1362,7 +1362,7 @@ public:
     // while allowing use in boolean contexts (if, while, &&, etc.).
     operator safe_bool_type() const
     {
-        return has_value() ? &any::safe_bool_fn : RE_STD_NULLPTR;
+        return has_value() ? &any::m_safe_bool_fn : RE_STD_NULLPTR;
     }
 #endif
 
@@ -1405,7 +1405,7 @@ public:
     //         plus heap const/mutable overloads.
     //
     // C++98:  Tag-dispatched via internal::get_tag. A single
-    //         public get<T>() delegates to private get_impl<T>()
+    //         public get<T>() delegates to private m_get_impl<T>()
     //         overloads keyed by the type's SBO category.
 
     // =================================================================
@@ -1426,7 +1426,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return m_sbo.v_bool;
+        return m_sbo.m_bool;
     }
 
     // -----------------------------------------------------------------
@@ -1443,7 +1443,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return static_cast<Type>(m_sbo.v_signed);
+        return static_cast<Type>(m_sbo.m_signed);
     }
 
     // -----------------------------------------------------------------
@@ -1460,7 +1460,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return static_cast<Type>(m_sbo.v_unsigned);
+        return static_cast<Type>(m_sbo.m_unsigned);
     }
 
     // -----------------------------------------------------------------
@@ -1475,7 +1475,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return static_cast<Type>(m_sbo.v_floating);
+        return static_cast<Type>(m_sbo.m_floating);
     }
 
     // -----------------------------------------------------------------
@@ -1493,7 +1493,7 @@ public:
     {
         return static_cast<Type>(
             static_cast<
-                typename underlying_type<Type>::type>(m_sbo.v_unsigned));
+                typename underlying_type<Type>::type>(m_sbo.m_unsigned));
     }
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
@@ -1515,7 +1515,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return static_cast<Type>(m_sbo.v_pointer);
+        return static_cast<Type>(m_sbo.m_pointer);
     }
 
     // -----------------------------------------------------------------
@@ -1536,7 +1536,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 Type
     get() const RE_STD_NOEXCEPT
     {
-        return static_cast<Type>(m_sbo.v_cpointer);
+        return static_cast<Type>(m_sbo.m_cpointer);
     }
 
     // -----------------------------------------------------------------
@@ -1587,7 +1587,7 @@ public:
     Type
     get() const
     {
-        return get_impl<Type>(internal::get_tag<
+        return m_get_impl<Type>(internal::get_tag<
                                   internal::any_category_of<Type>::value>());
     }
 
@@ -1603,74 +1603,74 @@ public:
 
 private:
     // -----------------------------------------------------------------
-    //  get_impl: tag-dispatched overloads
+    //  m_get_impl: tag-dispatched overloads
     // -----------------------------------------------------------------
 
     // bool
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_bool>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_bool);
+        return static_cast<Type>(m_sbo.m_bool);
     }
 
     // signed integral
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_signed>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_signed);
+        return static_cast<Type>(m_sbo.m_signed);
     }
 
     // unsigned integral
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_unsigned>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_unsigned);
+        return static_cast<Type>(m_sbo.m_unsigned);
     }
 
     // floating point
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_floating>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_floating);
+        return static_cast<Type>(m_sbo.m_floating);
     }
 
     // non-const pointer
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_pointer>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_pointer);
+        return static_cast<Type>(m_sbo.m_pointer);
     }
 
     // const pointer
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_cpointer>
     ) const
     {
-        return static_cast<Type>(m_sbo.v_cpointer);
+        return static_cast<Type>(m_sbo.m_cpointer);
     }
 
     // heap
 #if RE_STD_HAS_HEADER_NEW
     template<typename Type>
     Type
-    get_impl(
+    m_get_impl(
         internal::get_tag<DAnyCategory::cat_heap>
     ) const
     {
@@ -1804,7 +1804,7 @@ public:
              (m_heap != RE_STD_NULLPTR)              &&
              (m_heap_ops != RE_STD_NULLPTR) )
         {
-            m_heap_ops->destroy(m_heap);
+            m_heap_ops->m_destroy(m_heap);
             m_heap     = RE_STD_NULLPTR;
             m_heap_ops = RE_STD_NULLPTR;
         }

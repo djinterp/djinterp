@@ -29,7 +29,8 @@
 * HOW TO USE
 * ----------
 *   Include this header for re_std::nullopt, re_std::nullopt_t and
-* re_std::construct_tag_, part of re_std's <optional>; it needs C++11 or later.
+* re_std::nullopt_t::construct_tag, part of re_std's <optional>; it needs
+* C++11 or later.
 *
 * OPTIONS
 * -------
@@ -64,24 +65,24 @@ namespace re_std
     //           Has an explicit constructor taking an internal tag
     //           struct, so that the only ways to obtain a nullopt_t
     //           value are (a) the global `nullopt`, or (b) explicit
-    //           construction `nullopt_t{nullopt_t::construct_tag_{}}`.
+    //           construction `nullopt_t{nullopt_t::construct_tag{}}`.
     //           This prevents `optional<T> o = {}` from accidentally
     //           selecting an overload taking nullopt_t.
     struct nullopt_t
     {
-        // construct_tag_
+        // construct_tag
         //   struct: empty internal tag, used to gate nullopt_t's
         //           explicit constructor.
-        struct construct_tag_
+        struct construct_tag
         {
             explicit RE_STD_CONSTEXPR
-            construct_tag_() RE_STD_NOEXCEPT
+            construct_tag() RE_STD_NOEXCEPT
             {}
         };
 
         explicit RE_STD_CONSTEXPR
         nullopt_t(
-            construct_tag_
+            construct_tag
         ) RE_STD_NOEXCEPT
         {}
     };
@@ -94,7 +95,7 @@ namespace re_std
     #if RE_STD_LANG_IS_CPP17_OR_HIGHER
         inline
     #endif
-    RE_STD_CONSTEXPR nullopt_t nullopt{nullopt_t::construct_tag_{}};
+    RE_STD_CONSTEXPR nullopt_t nullopt{nullopt_t::construct_tag{}};
 
 }  // re_std
 

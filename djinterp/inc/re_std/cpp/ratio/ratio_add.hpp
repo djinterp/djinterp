@@ -83,13 +83,13 @@ namespace internal
     struct ratio_add_impl
     {
     private:
-        static const intmax_t _s_g =
+        static const intmax_t m_g =
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
         typedef ratio<
-            R1::num * (R2::den / _s_g) + R2::num * (R1::den / _s_g),
-            R1::den * (R2::den / _s_g) > type;
+            R1::num * (R2::den / m_g) + R2::num * (R1::den / m_g),
+            R1::den * (R2::den / m_g) > type;
     };
 
 }  // internal

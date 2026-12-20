@@ -111,10 +111,10 @@ class boyer_moore_searcher
     table_type                           m_bad;
     internal::searcher_buffer<ptrdiff_t> m_good;
 
-    // build_good_suffix
+    // m_build_good_suffix
     //   function: fill m_good, the shift to apply when a mismatch occurs
     // having already matched the pattern's last (m - 1 - j) characters.
-    void build_good_suffix()
+    void m_build_good_suffix()
     {
         const ptrdiff_t m = m_size;
         if (m == 0)
@@ -207,7 +207,7 @@ public:
             m_bad.set(m_first[i],
                       i);
         }
-        build_good_suffix();
+        m_build_good_suffix();
 
         return;
     }

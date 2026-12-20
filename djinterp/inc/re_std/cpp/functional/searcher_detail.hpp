@@ -221,7 +221,7 @@ class bad_char_table
     Hash                       m_hash;
     Pred                       m_pred;
 
-    size_t slot_for(
+    size_t m_slot_for(
         const Value& _key
     ) const
     {
@@ -250,7 +250,7 @@ public:
         //   capacity is the next power of two at least twice the pattern
         // length, so the load factor stays under 0.5 and linear probing does
         // not degrade.  A pattern of length 0 still needs one slot so that
-        // slot_for has somewhere to land.
+        // m_slot_for has somewhere to land.
         size_t cap = 8;
         while (cap < (_pattern_size * 2 + 1))
         {
@@ -271,7 +271,7 @@ public:
         ptrdiff_t    _index
     )
     {
-        const size_t i = slot_for(_key);
+        const size_t i = m_slot_for(_key);
         m_keys[i] = _key;
         m_vals[i] = _index;
         m_used[i] = 1;
@@ -283,7 +283,7 @@ public:
         const Value& _key
     ) const
     {
-        const size_t i = slot_for(_key);
+        const size_t i = m_slot_for(_key);
 
         return m_used[i] ? m_vals[i] : static_cast<ptrdiff_t>(-1);
     }
@@ -303,7 +303,7 @@ class bad_char_table<Value, Hash, Pred, true>
     // [0,256) rather than out of bounds - the classic char-signedness bug in
     // hand-written Boyer-Moore.
     static
-    size_t index_of(
+    size_t m_index_of(
         const Value& _v
     )
     {
@@ -331,7 +331,7 @@ public:
         ptrdiff_t    _index
     )
     {
-        m_table[index_of(_key)] = _index;
+        m_table[m_index_of(_key)] = _index;
 
         return;
     }
@@ -340,7 +340,7 @@ public:
         const Value& _key
     ) const
     {
-        return m_table[index_of(_key)];
+        return m_table[m_index_of(_key)];
     }
 };
 

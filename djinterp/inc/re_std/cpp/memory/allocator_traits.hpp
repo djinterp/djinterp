@@ -429,7 +429,7 @@ namespace internal
                  typename P1,
                  typename... A1rgs>
         static
-        auto try_call(
+        auto m_try_call(
             int
         ) -> decltype
              (
@@ -445,12 +445,12 @@ namespace internal
                  typename,
                  typename...>
         static
-        false_type try_call(
+        false_type m_try_call(
             ...
         );
 
     public:
-        typedef decltype(try_call<A, P, Args...>(0)) type;
+        typedef decltype(m_try_call<A, P, Args...>(0)) type;
         static const bool value = type::value;
     };
 

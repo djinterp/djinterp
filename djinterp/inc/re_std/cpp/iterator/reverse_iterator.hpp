@@ -144,7 +144,7 @@ public:
         Iter tmp = current;
         --tmp;
 
-        return to_pointer(tmp);
+        return m_to_pointer(tmp);
     }
 
     RE_STD_CONSTEXPR_CPP14
@@ -236,7 +236,7 @@ private:
     // dispatch via member operator->.
     template<typename T>
     static RE_STD_CONSTEXPR
-    T* to_pointer(
+    T* m_to_pointer(
         T* _p
     )
     {
@@ -245,7 +245,7 @@ private:
 
     template<typename It>
     static RE_STD_CONSTEXPR_CPP14
-    pointer to_pointer(
+    pointer m_to_pointer(
         It _it
     )
     {

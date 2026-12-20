@@ -80,7 +80,7 @@ namespace internal
                  typename... Args,
                  size_t... I>
         static RE_STD_CONSTEXPR_CPP14
-        auto expand(
+        auto m_expand(
             F&        _f,
             Tup&      _bound,
             index_sequence<I...>,
@@ -108,11 +108,11 @@ namespace internal
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
             Args&&... _args
-        ) -> decltype(expand(m_func, m_bound, indices(),
-                             static_cast<Args&&>(_args)...))
+        ) -> decltype(m_expand(m_func, m_bound, indices(),
+                               static_cast<Args&&>(_args)...))
         {
-            return expand(m_func, m_bound, indices(),
-                          static_cast<Args&&>(_args)...);
+            return m_expand(m_func, m_bound, indices(),
+                            static_cast<Args&&>(_args)...);
         }
 
         template<typename... Args>
@@ -120,11 +120,11 @@ namespace internal
         auto operator()(
             Args&&... _args
         ) const
--> decltype(expand(m_func, m_bound, indices(),
+-> decltype(m_expand(m_func, m_bound, indices(),
 static_cast<Args&&>(_args)...))
         {
-            return expand(m_func, m_bound, indices(),
-                          static_cast<Args&&>(_args)...);
+            return m_expand(m_func, m_bound, indices(),
+                            static_cast<Args&&>(_args)...);
         }
     };
 

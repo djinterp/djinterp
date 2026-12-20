@@ -323,7 +323,7 @@ public:
     RE_STD_CONSTEXPR_CPP20
     ~expected()
     {
-        _destroy();
+        m_destroy();
     }
 
     // =================================================================
@@ -338,7 +338,7 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_has_value = _other.m_has_value;
             if (_other.m_has_value)
             {
@@ -364,7 +364,7 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_has_value = _other.m_has_value;
             if (_other.m_has_value)
             {
@@ -389,7 +389,7 @@ public:
         U&& _v
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<U&&>(_v));
         m_has_value = true;
@@ -405,7 +405,7 @@ public:
         unexpected<G> const& _u
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
         m_has_value = false;
 
@@ -420,7 +420,7 @@ public:
         unexpected<G>&& _u
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
         m_has_value = false;
@@ -441,7 +441,7 @@ public:
         Args&&... _args
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<Args&&>(_args)...);
         m_has_value = true;
@@ -458,7 +458,7 @@ public:
         Args&&...                _args
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_val))
             T(_il, static_cast<Args&&>(_args)...);
         m_has_value = true;
@@ -573,7 +573,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return m_storage.m_val;
@@ -584,7 +584,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return m_storage.m_val;
@@ -595,7 +595,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return static_cast<T&&>(m_storage.m_val);
@@ -606,7 +606,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return static_cast<T const&&>(m_storage.m_val);
@@ -833,7 +833,7 @@ private:
     // STORAGE
     // =================================================================
 
-    union _storage
+    union storage_type
     {
         T m_val;
         E m_err;
@@ -841,28 +841,28 @@ private:
         // empty ctor leaves union with no active member; the
         // surrounding expected ctor immediately placement-news the
         // right one.
-        _storage()
+        storage_type()
         {}
 
         // user-provided dtor — required when T or E is non-trivially
         // destructible. Body is empty; expected's dtor destroys the
         // active member manually before the union's dtor runs.
-        ~_storage()
+        ~storage_type()
         {}
     };
 
-    _storage m_storage;
-    bool     m_has_value;
+    storage_type m_storage;
+    bool         m_has_value;
 
     // =================================================================
     // INTERNAL HELPERS
     // =================================================================
 
-    // _destroy
+    // m_destroy
     //   function: destroys whichever union member is active.
     // Called by dtor, op=, and emplace.
     RE_STD_CONSTEXPR_CPP20
-    void _destroy() RE_STD_NOEXCEPT
+    void m_destroy() RE_STD_NOEXCEPT
     {
         if (m_has_value)
         {
@@ -876,11 +876,11 @@ private:
         return;
     }
 
-    // _throw_bad_access
+    // m_throw_bad_access
     //   function: throws bad_expected_access<E> carrying a copy of
     // the error. Out-of-line to keep the constexpr value() bodies
     // happy on tiers where exception machinery isn't constexpr.
-    void _throw_bad_access() const
+    void m_throw_bad_access() const
     {
 #if RE_STD_HAS_EXCEPTIONS
         throw bad_expected_access<E>(m_storage.m_err);
@@ -1031,7 +1031,7 @@ public:
     RE_STD_CONSTEXPR_CPP20
     ~expected()
     {
-        _destroy();
+        m_destroy();
     }
 
     // =================================================================
@@ -1045,7 +1045,7 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_has_value = _other.m_has_value;
             if (!_other.m_has_value)
             {
@@ -1064,7 +1064,7 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_has_value = _other.m_has_value;
             if (!_other.m_has_value)
             {
@@ -1083,7 +1083,7 @@ public:
         unexpected<G> const& _u
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
         m_has_value = false;
 
@@ -1097,7 +1097,7 @@ public:
         unexpected<G>&& _u
     )
     {
-        _destroy();
+        m_destroy();
         new (static_cast<void*>(&m_storage.m_err))
             E(static_cast<G&&>(_u.error()));
         m_has_value = false;
@@ -1113,7 +1113,7 @@ public:
     RE_STD_CONSTEXPR_CPP20
     void emplace() RE_STD_NOEXCEPT
     {
-        _destroy();
+        m_destroy();
         m_has_value = true;
 
         return;
@@ -1184,7 +1184,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return;
@@ -1195,7 +1195,7 @@ public:
     {
         if (!m_has_value)
         {
-            _throw_bad_access();
+            m_throw_bad_access();
         }
 
         return;
@@ -1321,24 +1321,24 @@ public:
 
 private:
 
-    union _storage
+    union storage_type
     {
         char m_dummy;
         E    m_err;
 
-        _storage()
+        storage_type()
             : m_dummy()
         {}
 
-        ~_storage()
+        ~storage_type()
         {}
     };
 
-    _storage m_storage;
-    bool     m_has_value;
+    storage_type m_storage;
+    bool         m_has_value;
 
     RE_STD_CONSTEXPR_CPP20
-    void _destroy() RE_STD_NOEXCEPT
+    void m_destroy() RE_STD_NOEXCEPT
     {
         if (!m_has_value)
         {
@@ -1348,7 +1348,7 @@ private:
         return;
     }
 
-    void _throw_bad_access() const
+    void m_throw_bad_access() const
     {
 #if RE_STD_HAS_EXCEPTIONS
         throw bad_expected_access<E>(m_storage.m_err);
@@ -1445,10 +1445,10 @@ namespace internal
              typename B>
     union exp98_storage
     {
-        unsigned char bytes[exp98_max<sizeof(A), sizeof(B)>::value];
+        unsigned char m_bytes[exp98_max<sizeof(A), sizeof(B)>::value];
         typename exp98_aligner<
             exp98_max<alignment_of<A>::value,
-                      alignment_of<B>::value>::value>::type align;
+                      alignment_of<B>::value>::value>::type m_align;
     };
 
     // exp98_bad_access
@@ -1760,12 +1760,12 @@ public:
 private:
     void* m_raw() RE_STD_NOEXCEPT
     {
-        return static_cast<void*>(m_storage.bytes);
+        return static_cast<void*>(m_storage.m_bytes);
     }
 
     const void* m_raw() const RE_STD_NOEXCEPT
     {
-        return static_cast<const void*>(m_storage.bytes);
+        return static_cast<const void*>(m_storage.m_bytes);
     }
 
     T* m_value() RE_STD_NOEXCEPT
@@ -1999,7 +1999,7 @@ public:
 private:
     void* m_raw() RE_STD_NOEXCEPT
     {
-        return static_cast<void*>(m_storage.bytes);
+        return static_cast<void*>(m_storage.m_bytes);
     }
 
     E* m_error() RE_STD_NOEXCEPT
@@ -2009,7 +2009,8 @@ private:
 
     const E* m_error() const RE_STD_NOEXCEPT
     {
-        return static_cast<const E*>(static_cast<const void*>(m_storage.bytes));
+        return static_cast<const E*>(
+                   static_cast<const void*>(m_storage.m_bytes));
     }
 
     // m_destroy -- ends the error's lifetime, if one lives

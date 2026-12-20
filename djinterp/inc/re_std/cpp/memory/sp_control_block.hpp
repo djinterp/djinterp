@@ -397,7 +397,7 @@ class sp_cb_inplace : public sp_control_block_base
 {
     alignas(U) char m_storage[sizeof(U)];
 
-    U* obj_ptr() RE_STD_NOEXCEPT
+    U* m_obj_ptr() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(&m_storage[0]);
     }
@@ -424,12 +424,12 @@ public:
 
     U* get() RE_STD_NOEXCEPT
     {
-        return obj_ptr();
+        return m_obj_ptr();
     }
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        obj_ptr()->~U();
+        m_obj_ptr()->~U();
 
         return;
     }
@@ -455,7 +455,7 @@ class sp_cb_alloc_inplace : public sp_control_block_base
     alignas(U) char m_storage[sizeof(U)];
     Alloc m_alloc;
 
-    U* obj_ptr() RE_STD_NOEXCEPT
+    U* m_obj_ptr() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(&m_storage[0]);
     }
@@ -484,12 +484,12 @@ public:
 
     U* get() RE_STD_NOEXCEPT
     {
-        return obj_ptr();
+        return m_obj_ptr();
     }
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        obj_ptr()->~U();
+        m_obj_ptr()->~U();
 
         return;
     }

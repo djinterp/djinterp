@@ -242,8 +242,8 @@ struct array
     // Equivalent to libstdc++'s _M_elems and libc++'s __elems_.
     // User code should access via the methods below, never directly.
 
-    typedef internal::array_storage<Type, Size> _storage;
-    typename _storage::type m_elems;
+    typedef internal::array_storage<Type, Size> storage_type;
+    typename storage_type::type m_elems;
 
     // =================================================================
     // ELEMENT ACCESS
@@ -263,10 +263,10 @@ struct array
     {
         if (_pos >= Size)
         {
-            _throw_out_of_range();
+            m_throw_out_of_range();
         }
 
-        return _storage::ptr(m_elems)[_pos];
+        return storage_type::ptr(m_elems)[_pos];
     }
 
     // at (const)
@@ -279,10 +279,10 @@ struct array
     {
         if (_pos >= Size)
         {
-            _throw_out_of_range();
+            m_throw_out_of_range();
         }
 
-        return _storage::ptr(m_elems)[_pos];
+        return storage_type::ptr(m_elems)[_pos];
     }
 
     // operator[] (mutable)
@@ -292,7 +292,7 @@ struct array
         size_type _pos
     ) RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[_pos];
+        return storage_type::ptr(m_elems)[_pos];
     }
 
     // operator[] (const)
@@ -301,7 +301,7 @@ struct array
         size_type _pos
     ) const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[_pos];
+        return storage_type::ptr(m_elems)[_pos];
     }
 
     // front (mutable)
@@ -310,14 +310,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     reference front() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[0];
+        return storage_type::ptr(m_elems)[0];
     }
 
     // front (const)
     RE_STD_CONSTEXPR_CPP14
     const_reference front() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[0];
+        return storage_type::ptr(m_elems)[0];
     }
 
     // back (mutable)
@@ -326,14 +326,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     reference back() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[Size - 1];
+        return storage_type::ptr(m_elems)[Size - 1];
     }
 
     // back (const)
     RE_STD_CONSTEXPR_CPP14
     const_reference back() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems)[Size - 1];
+        return storage_type::ptr(m_elems)[Size - 1];
     }
 
     // data (mutable)
@@ -342,14 +342,14 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     pointer data() RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems);
+        return storage_type::ptr(m_elems);
     }
 
     // data (const)
     RE_STD_CONSTEXPR_CPP14
     const_pointer data() const RE_STD_NOEXCEPT
     {
-        return _storage::ptr(m_elems);
+        return storage_type::ptr(m_elems);
     }
 
     // =================================================================
@@ -359,37 +359,37 @@ struct array
     RE_STD_CONSTEXPR_CPP17
     iterator begin() RE_STD_NOEXCEPT
     {
-        return iterator(_storage::ptr(m_elems));
+        return iterator(storage_type::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator begin() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(m_elems));
+        return const_iterator(storage_type::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP17
     iterator end() RE_STD_NOEXCEPT
     {
-        return iterator(_storage::ptr(m_elems) + Size);
+        return iterator(storage_type::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator end() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(m_elems) + Size);
+        return const_iterator(storage_type::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator cbegin() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(m_elems));
+        return const_iterator(storage_type::ptr(m_elems));
     }
 
     RE_STD_CONSTEXPR_CPP14
     const_iterator cend() const RE_STD_NOEXCEPT
     {
-        return const_iterator(_storage::ptr(m_elems) + Size);
+        return const_iterator(storage_type::ptr(m_elems) + Size);
     }
 
     RE_STD_CONSTEXPR_CPP17
@@ -470,7 +470,7 @@ struct array
     {
         for (size_type i = 0; i < Size; ++i)
         {
-            _storage::ptr(m_elems)[i] = _value;
+            storage_type::ptr(m_elems)[i] = _value;
         }
 
         return;
@@ -488,9 +488,10 @@ struct array
     {
         for (size_type i = 0; i < Size; ++i)
         {
-            Type tmp = _storage::ptr(m_elems)[i];
-            _storage::ptr(m_elems)[i]        = _storage::ptr(_other.m_elems)[i];
-            _storage::ptr(_other.m_elems)[i] = tmp;
+            Type tmp = storage_type::ptr(m_elems)[i];
+            storage_type::ptr(m_elems)[i] =
+                storage_type::ptr(_other.m_elems)[i];
+            storage_type::ptr(_other.m_elems)[i] = tmp;
         }
 
         return;
@@ -498,14 +499,14 @@ struct array
 
 private:
 
-    // _throw_out_of_range
+    // m_throw_out_of_range
     //   function: helper used by at(). Throws std::out_of_range when
     // exceptions are available, otherwise aborts. Placed in a
     // non-constexpr context so at()'s constexpr path is only
     // exercised when _pos is in range — the standard's "throwing
     // call is not part of a constant expression" trick.
     static
-    void _throw_out_of_range();
+    void m_throw_out_of_range();
 };
 
 // out-of-line definition for the at() helper.
@@ -513,7 +514,7 @@ private:
 template<typename Type,
          std::size_t Size>
 void
-array<Type, Size>::_throw_out_of_range()
+array<Type, Size>::m_throw_out_of_range()
 {
 #if RE_STD_HAS_EXCEPTIONS
     throw std::out_of_range("re_std::array::at: index out of range");

@@ -147,7 +147,7 @@ template<intmax_t Num,
 class ratio
 {
 private:
-    static const intmax_t _s_gcd =
+    static const intmax_t m_gcd =
         internal::ratio_gcd< internal::ratio_abs<Num>::value,
                              internal::ratio_abs<Den>::value >::value;
 
@@ -164,10 +164,10 @@ public:
         "re_std::ratio: numerator and denominator must be negatable");
 
     static const intmax_t num =
-        Num * internal::ratio_sign<Den>::value / _s_gcd;
+        Num * internal::ratio_sign<Den>::value / m_gcd;
 
     static const intmax_t den =
-        internal::ratio_abs<Den>::value / _s_gcd;
+        internal::ratio_abs<Den>::value / m_gcd;
 
     typedef ratio<num, den> type;
 };

@@ -79,16 +79,16 @@ namespace internal
     struct duration_common_ratio
     {
     private:
-        static const intmax_t s_gcd_num =
+        static const intmax_t m_gcd_num =
             ratio_gcd< ratio_abs<R1::num>::value,
                        ratio_abs<R2::num>::value >::value;
 
-        static const intmax_t s_gcd_den =
+        static const intmax_t m_gcd_den =
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
         // divide before multiplying - see the header comment.
-        typedef ratio<s_gcd_num, (R1::den / s_gcd_den) * R2::den> type;
+        typedef ratio<m_gcd_num, (R1::den / m_gcd_den) * R2::den> type;
     };
 
 }  // internal

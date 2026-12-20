@@ -36,7 +36,7 @@
 *   Every mutating operation re-trims them. This is load-bearing, not
 * tidiness: count(), any() and operator== all read whole words, so a
 * stray bit above position N-1 would make a bitset compare unequal to
-* itself after a flip, or report a count that is too high. trim_() is
+* itself after a flip, or report a count that is too high. m_trim() is
 * called at the end of flip, <<=, >>= and set().
 *
 *   reference:
@@ -134,45 +134,45 @@ template<std::size_t N>
 class bitset
 {
 private:
-    typedef unsigned long long _word_t;
+    typedef unsigned long long word_type;
 
-    static const std::size_t s_word_bits = 64;
+    static const std::size_t m_word_bits = 64;
     // ceil division; the max(...,1) keeps a zero-length bitset legal
-    static const std::size_t s_words =
-        (N + s_word_bits - 1) / s_word_bits > 0
-            ? (N + s_word_bits - 1) / s_word_bits
+    static const std::size_t m_words =
+        (N + m_word_bits - 1) / m_word_bits > 0
+            ? (N + m_word_bits - 1) / m_word_bits
             : 1;
 
-    _word_t m_w[s_words];
+    word_type m_w[m_words];
 
-    // trim_
+    // m_trim
     //   function: clears the bits above position N-1 in the top word.
     // Every mutator ends with this - count(), any() and operator==
     // read whole words, so a stray high bit corrupts all three.
     RE_STD_CONSTEXPR_CPP14
-    void trim_()
+    void m_trim()
     {
-        const std::size_t used = N % s_word_bits;
+        const std::size_t used = N % m_word_bits;
         if (used != 0)
         {
-            m_w[s_words - 1] &=
-                static_cast<_word_t>( (static_cast<_word_t>(1) << used)
-                                      - static_cast<_word_t>(1) );
+            m_w[m_words - 1] &=
+                static_cast<word_type>( (static_cast<word_type>(1) << used)
+                                        - static_cast<word_type>(1) );
         }
 
         return;
     }
 
     static RE_STD_CONSTEXPR
-    int popcount_(
-        _word_t _v,
-        int     _acc = 0
+    int m_popcount(
+        word_type _v,
+        int       _acc = 0
     )
     {
         return (_v == 0)
             ? _acc
-            : popcount_(static_cast<_word_t>(_v >> 1),
-                        _acc + static_cast<int>(_v & 1ull));
+            : m_popcount(static_cast<word_type>(_v >> 1),
+                         _acc + static_cast<int>(_v & 1ull));
     }
 
 public:
@@ -251,7 +251,7 @@ public:
         std::size_t _pos
     ) const
     {
-        return ( (m_w[_pos / s_word_bits] >> (_pos % s_word_bits)) & 1ull )
+        return ( (m_w[_pos / m_word_bits] >> (_pos % m_word_bits)) & 1ull )
                != 0ull;
     }
 
@@ -273,8 +273,8 @@ public:
     )
         : m_w()
     {
-        m_w[0] = static_cast<_word_t>(_v);
-        trim_();
+        m_w[0] = static_cast<word_type>(_v);
+        m_trim();
     }
 
     // bitset(const char*)
@@ -356,9 +356,9 @@ public:
     std::size_t count() const
     {
         std::size_t n = 0;
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
-            n += static_cast<std::size_t>(popcount_(m_w[i]));
+            n += static_cast<std::size_t>(m_popcount(m_w[i]));
         }
 
         return n;
@@ -367,7 +367,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bool any() const
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             if (m_w[i] != 0)
             {
@@ -397,11 +397,11 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& set()
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
-            m_w[i] = ~static_cast<_word_t>(0);
+            m_w[i] = ~static_cast<word_type>(0);
         }
-        trim_();
+        m_trim();
 
         return *this;
     }
@@ -418,15 +418,15 @@ public:
                                     "re_std::bitset::set: position out of range");
         }
 
-        const _word_t bit =
-            static_cast<_word_t>(static_cast<_word_t>(1) << (_pos % s_word_bits));
+        const word_type bit = static_cast<word_type>(
+            static_cast<word_type>(1) << (_pos % m_word_bits));
         if (_v)
         {
-            m_w[_pos / s_word_bits] |= bit;
+            m_w[_pos / m_word_bits] |= bit;
         }
         else
         {
-            m_w[_pos / s_word_bits] &= static_cast<_word_t>(~bit);
+            m_w[_pos / m_word_bits] &= static_cast<word_type>(~bit);
         }
 
         return *this;
@@ -435,7 +435,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& reset()
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             m_w[i] = 0;
         }
@@ -455,11 +455,11 @@ public:
     RE_STD_CONSTEXPR_CPP14
     bitset& flip()
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
-            m_w[i] = static_cast<_word_t>(~m_w[i]);
+            m_w[i] = static_cast<word_type>(~m_w[i]);
         }
-        trim_();
+        m_trim();
 
         return *this;
     }
@@ -483,7 +483,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     unsigned long long to_ullong() const
     {
-        for (std::size_t i = 1; i < s_words; ++i)
+        for (std::size_t i = 1; i < m_words; ++i)
         {
             if (m_w[i] != 0)
             {
@@ -518,7 +518,7 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             m_w[i] &= _o.m_w[i];
         }
@@ -531,7 +531,7 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             m_w[i] |= _o.m_w[i];
         }
@@ -544,7 +544,7 @@ public:
         const bitset& _o
     )
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             m_w[i] ^= _o.m_w[i];
         }
@@ -630,7 +630,7 @@ public:
         const bitset& _o
     ) const
     {
-        for (std::size_t i = 0; i < s_words; ++i)
+        for (std::size_t i = 0; i < m_words; ++i)
         {
             if (m_w[i] != _o.m_w[i])
             {

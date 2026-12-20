@@ -82,16 +82,16 @@ namespace internal
     struct ratio_multiply_impl
     {
     private:
-        static const intmax_t _s_g1 =
+        static const intmax_t m_g1 =
             ratio_gcd< ratio_abs<R1::num>::value,
                        ratio_abs<R2::den>::value >::value;
-        static const intmax_t _s_g2 =
+        static const intmax_t m_g2 =
             ratio_gcd< ratio_abs<R2::num>::value,
                        ratio_abs<R1::den>::value >::value;
 
     public:
-        typedef ratio< (R1::num / _s_g1) * (R2::num / _s_g2),
-                       (R1::den / _s_g2) * (R2::den / _s_g1) > type;
+        typedef ratio< (R1::num / m_g1) * (R2::num / m_g2),
+                       (R1::den / m_g2) * (R2::den / m_g1) > type;
     };
 
 }  // internal

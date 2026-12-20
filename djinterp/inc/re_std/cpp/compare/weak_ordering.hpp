@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "./literal_zero_helper.hpp"  // literal_zero_helper
-#include "./partial_ordering.hpp"     // partial_ordering, internal, _value_type
+#include "./partial_ordering.hpp"     // partial_ordering, internal
 
 
 namespace re_std
@@ -118,19 +118,19 @@ class weak_ordering
 #endif
 
 private:
-    typedef signed char _value_type;
+    typedef signed char value_type;
 
     // m_value encoding:
     //   -1: less
     //    0: equivalent
     //   +1: greater
-    _value_type m_value;
+    value_type m_value;
 
     // private ctor — instances are produced only via the three
     // static const members.
     explicit RE_STD_CONSTEXPR
     weak_ordering(
-        _value_type _v
+        value_type _v
     ) RE_STD_NOEXCEPT
         : m_value(_v)
     {}

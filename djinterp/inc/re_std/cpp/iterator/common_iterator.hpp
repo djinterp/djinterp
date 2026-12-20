@@ -89,7 +89,7 @@ class common_iterator
     };
     bool m_is_iter;
 
-    void destroy()
+    void m_destroy()
     {
         if (m_is_iter)
         {
@@ -103,7 +103,7 @@ class common_iterator
         return;
     }
 
-    void construct_from(
+    void m_construct_from(
         const common_iterator& _other
     )
     {
@@ -150,7 +150,7 @@ public:
         const common_iterator& _other
     )
     {
-        construct_from(_other);
+        m_construct_from(_other);
     }
 
     common_iterator& operator=(
@@ -159,8 +159,8 @@ public:
     {
         if (this != &_other)
         {
-            destroy();
-            construct_from(_other);
+            m_destroy();
+            m_construct_from(_other);
         }
 
         return *this;
@@ -168,7 +168,7 @@ public:
 
     ~common_iterator()
     {
-        destroy();
+        m_destroy();
     }
 
     //   undefined while holding the sentinel - see the header note.

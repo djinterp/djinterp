@@ -30,8 +30,8 @@
 * words of state plus the buffer, and makes an empty wrapper exactly "ops is
 * null" with no other bookkeeping.
 *
-*   `copy` IS NULL FOR MOVE-ONLY TARGETS and is simply never called by
-* move_only_function.  Sharing one table shape between the copyable and
+*   `m_copy` IS NULL FOR MOVE-ONLY TARGETS and is simply never called by
+* move_only_function.    Sharing one table shape between the copyable and
 * move-only wrappers is what lets them share this entire file.
 *
 * HOW TO USE
@@ -98,13 +98,13 @@ struct func_fits
 };
 
 // func_ops
-//   struct: the lifetime operations for one target type.  `copy` is null when
-// the target is not copy-constructible.
+//   struct: the lifetime operations for one target type.  `m_copy` is null
+// when the target is not copy-constructible.
 struct func_ops
 {
-    void (*destroy)(func_buffer&);
-    void (*move)(func_buffer&, func_buffer&);
-    void (*copy)(func_buffer&, const func_buffer&);
+    void (*m_destroy)(func_buffer&);
+    void (*m_move)(func_buffer&, func_buffer&);
+    void (*m_copy)(func_buffer&, const func_buffer&);
 };
 
 // func_manager

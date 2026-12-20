@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"  // array, _storage, ptr
+#include "./array.hpp"  // array, storage_type, ptr
 
 
 namespace re_std
@@ -96,7 +96,7 @@ get(
     static_assert(Index < Size,
                   "re_std::get<I>(array): I out of bounds");
 #endif
-    return array<Type, Size>::_storage::ptr(_a.m_elems)[Index];
+    return array<Type, Size>::storage_type::ptr(_a.m_elems)[Index];
 }
 
 // get<I>(const array&)
@@ -115,7 +115,7 @@ get(
     static_assert(Index < Size,
                   "re_std::get<I>(array): I out of bounds");
 #endif
-    return array<Type, Size>::_storage::ptr(_a.m_elems)[Index];
+    return array<Type, Size>::storage_type::ptr(_a.m_elems)[Index];
 }
 
 
@@ -144,7 +144,7 @@ get(
                   "re_std::get<I>(array): I out of bounds");
 
     return static_cast<Type&&>(
-        array<Type, Size>::_storage::ptr(_a.m_elems)[Index]);
+        array<Type, Size>::storage_type::ptr(_a.m_elems)[Index]);
 }
 
 // get<I>(const array&&)
@@ -163,7 +163,7 @@ get(
                   "re_std::get<I>(array): I out of bounds");
 
     return static_cast<Type const&&>(
-        array<Type, Size>::_storage::ptr(_a.m_elems)[Index]);
+        array<Type, Size>::storage_type::ptr(_a.m_elems)[Index]);
 }
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES

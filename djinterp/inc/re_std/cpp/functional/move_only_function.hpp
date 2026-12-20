@@ -92,7 +92,7 @@ class move_only_function<Result(Args...)>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -132,7 +132,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -146,8 +146,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -167,8 +167,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -195,7 +195,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -244,7 +244,7 @@ class move_only_function<Result(Args...) const>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -285,7 +285,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -299,8 +299,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -320,8 +320,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -348,7 +348,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -397,7 +397,7 @@ class move_only_function<Result(Args...) &>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -437,7 +437,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -451,8 +451,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -472,8 +472,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -500,7 +500,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -549,7 +549,7 @@ class move_only_function<Result(Args...) const &>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -590,7 +590,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -604,8 +604,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -625,8 +625,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -653,7 +653,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -702,7 +702,7 @@ class move_only_function<Result(Args...) &&>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -742,7 +742,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -756,8 +756,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -777,8 +777,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -805,7 +805,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -854,7 +854,7 @@ class move_only_function<Result(Args...) const &&>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -895,7 +895,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -909,8 +909,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -930,8 +930,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -958,7 +958,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1010,7 +1010,7 @@ class move_only_function<Result(Args...) noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1050,7 +1050,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1064,8 +1064,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1085,8 +1085,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1113,7 +1113,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1162,7 +1162,7 @@ class move_only_function<Result(Args...) const noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1203,7 +1203,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1217,8 +1217,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1238,8 +1238,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1266,7 +1266,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1315,7 +1315,7 @@ class move_only_function<Result(Args...) & noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1355,7 +1355,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1369,8 +1369,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1390,8 +1390,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1418,7 +1418,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1467,7 +1467,7 @@ class move_only_function<Result(Args...) const & noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1508,7 +1508,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1522,8 +1522,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1543,8 +1543,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1571,7 +1571,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1620,7 +1620,7 @@ class move_only_function<Result(Args...) && noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1660,7 +1660,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1674,8 +1674,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1695,8 +1695,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1723,7 +1723,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }
@@ -1772,7 +1772,7 @@ class move_only_function<Result(Args...) const && noexcept>
 
     template<typename Target>
     static
-    Result invoke_target(
+    Result m_invoke_target(
         internal::func_buffer& _buffer,
         Args&&...              _args
     )
@@ -1813,7 +1813,7 @@ public:
         internal::func_manager<Target>::construct(
             m_buffer, static_cast<Func&&>(_func));
         m_ops    = &internal::func_ops_holder<Target, false>::value;
-        m_invoke = &invoke_target<Target>;
+        m_invoke = &m_invoke_target<Target>;
 
         return;
     }
@@ -1827,8 +1827,8 @@ public:
     {
         if (m_ops)
         {
-            m_ops->move(m_buffer,
-                        _other.m_buffer);
+            m_ops->m_move(m_buffer,
+                          _other.m_buffer);
         }
 
         _other.m_ops    = 0;
@@ -1848,8 +1848,8 @@ public:
             m_invoke = _other.m_invoke;
             if (m_ops)
             {
-                m_ops->move(m_buffer,
-                            _other.m_buffer);
+                m_ops->m_move(m_buffer,
+                              _other.m_buffer);
             }
 
             _other.m_ops    = 0;
@@ -1876,7 +1876,7 @@ public:
     {
         if (m_ops)
         {
-            m_ops->destroy(m_buffer);
+            m_ops->m_destroy(m_buffer);
             m_ops = 0;
             m_invoke = 0;
         }

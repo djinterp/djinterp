@@ -121,28 +121,28 @@ class partial_ordering
 #endif
 
 private:
-    typedef signed char _value_type;
+    typedef signed char value_type;
 
     // m_value encoding:
     //   -1: less
     //    0: equivalent
     //   +1: greater
     //   +2: unordered (sentinel)
-    _value_type m_value;
+    value_type m_value;
 
     // private ctor — instances are produced only via the four
     // static const members.
     explicit RE_STD_CONSTEXPR
     partial_ordering(
-        _value_type _v
+        value_type _v
     ) RE_STD_NOEXCEPT
         : m_value(_v)
     {}
 
-    // _is_ordered: true when m_value encodes less / equivalent /
+    // m_is_ordered: true when m_value encodes less / equivalent /
     // greater (i.e. one of {-1, 0, +1}), false for unordered.
     RE_STD_CONSTEXPR
-    bool _is_ordered() const RE_STD_NOEXCEPT
+    bool m_is_ordered() const RE_STD_NOEXCEPT
     {
         return (m_value != 2);
     }
@@ -169,7 +169,7 @@ public:
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (_v.m_value == 0);
+        return _v.m_is_ordered() && (_v.m_value == 0);
     }
 
     friend RE_STD_CONSTEXPR
@@ -179,7 +179,7 @@ public:
     ) RE_STD_NOEXCEPT
     {
         // !(v == 0): true if v is less / greater / unordered.
-        return !(_v._is_ordered() && (_v.m_value == 0));
+        return !(_v.m_is_ordered() && (_v.m_value == 0));
     }
 
     friend RE_STD_CONSTEXPR
@@ -188,7 +188,7 @@ public:
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (_v.m_value < 0);
+        return _v.m_is_ordered() && (_v.m_value < 0);
     }
 
     friend RE_STD_CONSTEXPR
@@ -197,7 +197,7 @@ public:
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (_v.m_value <= 0);
+        return _v.m_is_ordered() && (_v.m_value <= 0);
     }
 
     friend RE_STD_CONSTEXPR
@@ -206,7 +206,7 @@ public:
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (_v.m_value > 0);
+        return _v.m_is_ordered() && (_v.m_value > 0);
     }
 
     friend RE_STD_CONSTEXPR
@@ -215,7 +215,7 @@ public:
         internal::literal_zero_helper
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (_v.m_value >= 0);
+        return _v.m_is_ordered() && (_v.m_value >= 0);
     }
 
     // reversed-direction overloads.
@@ -226,7 +226,7 @@ public:
         partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (0 == _v.m_value);
+        return _v.m_is_ordered() && (0 == _v.m_value);
     }
 
     friend RE_STD_CONSTEXPR
@@ -235,7 +235,7 @@ public:
         partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
-        return !(_v._is_ordered() && (0 == _v.m_value));
+        return !(_v.m_is_ordered() && (0 == _v.m_value));
     }
 
     friend RE_STD_CONSTEXPR
@@ -245,7 +245,7 @@ public:
     ) RE_STD_NOEXCEPT
     {
         // 0 < v  iff  v > 0  iff  v.m_value > 0
-        return _v._is_ordered() && (0 < _v.m_value);
+        return _v.m_is_ordered() && (0 < _v.m_value);
     }
 
     friend RE_STD_CONSTEXPR
@@ -254,7 +254,7 @@ public:
         partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (0 <= _v.m_value);
+        return _v.m_is_ordered() && (0 <= _v.m_value);
     }
 
     friend RE_STD_CONSTEXPR
@@ -263,7 +263,7 @@ public:
         partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (0 > _v.m_value);
+        return _v.m_is_ordered() && (0 > _v.m_value);
     }
 
     friend RE_STD_CONSTEXPR
@@ -272,7 +272,7 @@ public:
         partial_ordering _v
     ) RE_STD_NOEXCEPT
     {
-        return _v._is_ordered() && (0 >= _v.m_value);
+        return _v.m_is_ordered() && (0 >= _v.m_value);
     }
 };
 

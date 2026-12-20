@@ -363,8 +363,8 @@ public:
     {
         if (_other.m_index != variant_npos)
         {
-            _copy_construct_from(_other.m_index, _other.m_storage,
-                                 _index_seq());
+            m_copy_construct_from(_other.m_index, _other.m_storage,
+                                  m_index_seq());
         }
     }
 
@@ -377,8 +377,8 @@ public:
     {
         if (_other.m_index != variant_npos)
         {
-            _move_construct_from(_other.m_index, _other.m_storage,
-                                 _index_seq());
+            m_move_construct_from(_other.m_index, _other.m_storage,
+                                  m_index_seq());
         }
     }
 
@@ -443,7 +443,7 @@ public:
 
     ~variant()
     {
-        _destroy();
+        m_destroy();
     }
 
     // =================================================================
@@ -456,12 +456,12 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_index = _other.m_index;
             if (_other.m_index != variant_npos)
             {
-                _copy_construct_from(_other.m_index, _other.m_storage,
-                                     _index_seq());
+                m_copy_construct_from(_other.m_index, _other.m_storage,
+                                      m_index_seq());
             }
         }
 
@@ -473,12 +473,12 @@ public:
     {
         if (this != &_other)
         {
-            _destroy();
+            m_destroy();
             m_index = _other.m_index;
             if (_other.m_index != variant_npos)
             {
-                _move_construct_from(_other.m_index, _other.m_storage,
-                                     _index_seq());
+                m_move_construct_from(_other.m_index, _other.m_storage,
+                                      m_index_seq());
             }
         }
 
@@ -492,7 +492,7 @@ public:
         U&& _u
     )
     {
-        _destroy();
+        m_destroy();
         static const std::size_t idx =
             internal::best_match<U, Types...>::value;
         typedef typename internal::va_type_at<idx, Types...>::type T;
@@ -514,7 +514,7 @@ public:
         Args&&... _args
     )
     {
-        _destroy();
+        m_destroy();
         static const std::size_t idx = internal::index_of<T, Types...>::value;
         new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
@@ -530,7 +530,7 @@ public:
         Args&&... _args
     )
     {
-        _destroy();
+        m_destroy();
         typedef typename internal::va_type_at<I, Types...>::type T;
         new (static_cast<void*>(&internal::storage_at<I>::get(m_storage)))
             T(static_cast<Args&&>(_args)...);
@@ -565,8 +565,8 @@ public:
         {
             if (m_index != variant_npos)
             {
-                _swap_same_index(_other.m_index, m_storage, _other.m_storage,
-                                 _index_seq());
+                m_swap_same_index(_other.m_index, m_storage, _other.m_storage,
+                                  m_index_seq());
             }
         }
         else
@@ -617,32 +617,32 @@ private:
 
     // index sequence helper (avoids depending on full integer_sequence).
     template<std::size_t...>
-    struct _idx_seq {};
+    struct index_seq {};
 
     template<std::size_t N,
              std::size_t... Acc>
-    struct _make_idx_seq : _make_idx_seq<N - 1, N - 1, Acc...> {};
+    struct make_index_seq : make_index_seq<N - 1, N - 1, Acc...> {};
 
     template<std::size_t... Acc>
-    struct _make_idx_seq<0, Acc...>
+    struct make_index_seq<0, Acc...>
     {
-        typedef _idx_seq<Acc...> type;
+        typedef index_seq<Acc...> type;
     };
 
-    typedef typename _make_idx_seq<sizeof...(Types)>::type _index_seq_type;
+    typedef typename make_index_seq<sizeof...(Types)>::type index_seq_type;
     static
-    _index_seq_type _index_seq()
+    index_seq_type m_index_seq()
     {
-        return _index_seq_type();
+        return index_seq_type();
     }
 
     // destroy the active alternative.
-    void _destroy()
+    void m_destroy()
     {
         if (m_index != variant_npos)
         {
-            _destroy_dispatch(m_index,
-                              _index_seq());
+            m_destroy_dispatch(m_index,
+                               m_index_seq());
         }
 
         m_index = variant_npos;
@@ -651,22 +651,22 @@ private:
     }
 
     template<std::size_t... Is>
-    void _destroy_dispatch(
+    void m_destroy_dispatch(
         std::size_t _i,
-        _idx_seq<Is...>
+        index_seq<Is...>
     )
     {
-        // evaluate left-to-right; calls _destroy_one<I>() exactly once
+        // evaluate left-to-right; calls m_destroy_one<I>() exactly once
         // for the matching I via an initializer-list expansion.
         // Cast to void array to discard the result and ensure ordering.
         using expander = int[];
-        (void)expander{ 0, (_destroy_one<Is>(_i), 0)... };
+        (void)expander{ 0, (m_destroy_one<Is>(_i), 0)... };
 
         return;
     }
 
     template<std::size_t I>
-    void _destroy_one(
+    void m_destroy_one(
         std::size_t _active
     )
     {
@@ -681,20 +681,20 @@ private:
 
     // copy-construct from another variant's storage at the active index.
     template<std::size_t... Is>
-    void _copy_construct_from(
+    void m_copy_construct_from(
         std::size_t                                _i,
         internal::variant_storage<Types...> const& _src,
-        _idx_seq<Is...>
+        index_seq<Is...>
     )
     {
         using expander = int[];
-        (void)expander{ 0, (_copy_one<Is>(_i, _src), 0)... };
+        (void)expander{ 0, (m_copy_one<Is>(_i, _src), 0)... };
 
         return;
     }
 
     template<std::size_t I>
-    void _copy_one(
+    void m_copy_one(
         std::size_t                                _active,
         internal::variant_storage<Types...> const& _src
     )
@@ -711,20 +711,20 @@ private:
 
     // move-construct from another variant's storage at the active index.
     template<std::size_t... Is>
-    void _move_construct_from(
+    void m_move_construct_from(
         std::size_t                          _i,
         internal::variant_storage<Types...>& _src,
-        _idx_seq<Is...>
+        index_seq<Is...>
     )
     {
         using expander = int[];
-        (void)expander{ 0, (_move_one<Is>(_i, _src), 0)... };
+        (void)expander{ 0, (m_move_one<Is>(_i, _src), 0)... };
 
         return;
     }
 
     template<std::size_t I>
-    void _move_one(
+    void m_move_one(
         std::size_t                          _active,
         internal::variant_storage<Types...>& _src
     )
@@ -742,21 +742,21 @@ private:
     // swap when both variants hold the SAME alternative — ADL swap on
     // the held alternative.
     template<std::size_t... Is>
-    void _swap_same_index(
+    void m_swap_same_index(
         std::size_t                          _i,
         internal::variant_storage<Types...>& _a,
         internal::variant_storage<Types...>& _b,
-        _idx_seq<Is...>
+        index_seq<Is...>
     )
     {
         using expander = int[];
-        (void)expander{ 0, (_swap_one<Is>(_i, _a, _b), 0)... };
+        (void)expander{ 0, (m_swap_one<Is>(_i, _a, _b), 0)... };
 
         return;
     }
 
     template<std::size_t I>
-    void _swap_one(
+    void m_swap_one(
         std::size_t                          _active,
         internal::variant_storage<Types...>& _a,
         internal::variant_storage<Types...>& _b

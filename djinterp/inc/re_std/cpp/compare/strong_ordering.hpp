@@ -71,8 +71,8 @@ TABLE OF CONTENTS
 
 // re_std
 #include "./literal_zero_helper.hpp"  // literal_zero_helper
-#include "./partial_ordering.hpp"     // partial_ordering, internal, _value_type
-#include "./weak_ordering.hpp"        // weak_ordering, internal, _value_type
+#include "./partial_ordering.hpp"     // partial_ordering, internal
+#include "./weak_ordering.hpp"        // weak_ordering, internal
 
 
 namespace re_std
@@ -123,17 +123,17 @@ class strong_ordering
 #endif
 
 private:
-    typedef signed char _value_type;
+    typedef signed char value_type;
 
     // m_value encoding:
     //   -1: less
     //    0: equal / equivalent (same outcome for strong ordering)
     //   +1: greater
-    _value_type m_value;
+    value_type m_value;
 
     explicit RE_STD_CONSTEXPR
     strong_ordering(
-        _value_type _v
+        value_type _v
     ) RE_STD_NOEXCEPT
         : m_value(_v)
     {}
