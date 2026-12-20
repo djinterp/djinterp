@@ -105,13 +105,20 @@ inline namespace chrono_literals
     // operator""h
     //   function: hours. `2h` is hours(2); `1.5h` is a floating-point
     // duration of ninety minutes.
-    RE_STD_CONSTEXPR chrono::hours operator"" h(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::hours
+    operator"" h(
+        unsigned long long _v
+    )
     {
         return chrono::hours(static_cast<chrono::hours::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, ratio<3600> >
-    operator"" h(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, ratio<3600> >
+    operator"" h(
+        long double _v
+    )
     {
         return chrono::duration<long double, ratio<3600> >(_v);
     }
@@ -119,13 +126,20 @@ inline namespace chrono_literals
     // operator""min
     //   function: minutes. Spelled `min` rather than `m` because `m`
     // would collide with a metres suffix in any program that has one.
-    RE_STD_CONSTEXPR chrono::minutes operator"" min(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::minutes
+    operator"" min(
+        unsigned long long _v
+    )
     {
         return chrono::minutes(static_cast<chrono::minutes::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, ratio<60> >
-    operator"" min(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, ratio<60> >
+    operator"" min(
+        long double _v
+    )
     {
         return chrono::duration<long double, ratio<60> >(_v);
     }
@@ -134,51 +148,80 @@ inline namespace chrono_literals
     //   function: seconds. Note this suffix is also used by
     // basic_string's literal in std; the two live in different nested
     // namespaces and are distinguished by the operand type.
-    RE_STD_CONSTEXPR chrono::seconds operator"" s(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::seconds
+    operator"" s(
+        unsigned long long _v
+    )
     {
         return chrono::seconds(static_cast<chrono::seconds::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double> operator"" s(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double>
+    operator"" s(
+        long double _v
+    )
     {
         return chrono::duration<long double>(_v);
     }
 
     // operator""ms
     //   function: milliseconds.
-    RE_STD_CONSTEXPR chrono::milliseconds operator"" ms(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::milliseconds
+    operator"" ms(
+        unsigned long long _v
+    )
     {
         return chrono::milliseconds(static_cast<chrono::milliseconds::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, milli>
-    operator"" ms(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, milli>
+    operator"" ms(
+        long double _v
+    )
     {
         return chrono::duration<long double, milli>(_v);
     }
 
     // operator""us
     //   function: microseconds.
-    RE_STD_CONSTEXPR chrono::microseconds operator"" us(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::microseconds
+    operator"" us(
+        unsigned long long _v
+    )
     {
         return chrono::microseconds(static_cast<chrono::microseconds::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, micro>
-    operator"" us(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, micro>
+    operator"" us(
+        long double _v
+    )
     {
         return chrono::duration<long double, micro>(_v);
     }
 
     // operator""ns
     //   function: nanoseconds.
-    RE_STD_CONSTEXPR chrono::nanoseconds operator"" ns(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::nanoseconds
+    operator"" ns(
+        unsigned long long _v
+    )
     {
         return chrono::nanoseconds(static_cast<chrono::nanoseconds::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, nano>
-    operator"" ns(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, nano>
+    operator"" ns(
+        long double _v
+    )
     {
         return chrono::duration<long double, nano>(_v);
     }
@@ -187,13 +230,20 @@ inline namespace chrono_literals
     //   function: days, the DURATION. See the header comment - in C++20
     // this suffix also has a calendar meaning re_std does not yet
     // implement.
-    RE_STD_CONSTEXPR chrono::days operator"" d(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::days
+    operator"" d(
+        unsigned long long _v
+    )
     {
         return chrono::days(static_cast<chrono::days::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, ratio<86400> >
-    operator"" d(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, ratio<86400> >
+    operator"" d(
+        long double _v
+    )
     {
         return chrono::duration<long double, ratio<86400> >(_v);
     }
@@ -201,13 +251,20 @@ inline namespace chrono_literals
     // operator""y
     //   function: years, the DURATION - the average Gregorian year, not
     // a calendar year. Same caveat as `d`.
-    RE_STD_CONSTEXPR chrono::years operator"" y(unsigned long long _v)
+    RE_STD_CONSTEXPR
+    chrono::years
+    operator"" y(
+        unsigned long long _v
+    )
     {
         return chrono::years(static_cast<chrono::years::rep>(_v));
     }
 
-    RE_STD_CONSTEXPR chrono::duration<long double, ratio<31556952> >
-    operator"" y(long double _v)
+    RE_STD_CONSTEXPR
+    chrono::duration<long double, ratio<31556952> >
+    operator"" y(
+        long double _v
+    )
     {
         return chrono::duration<long double, ratio<31556952> >(_v);
     }

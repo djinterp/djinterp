@@ -160,8 +160,7 @@ public:
     #if RE_STD_HAS_RTTI
         void* _sp_internal_get_deleter(
             const std::type_info& _ti
-        ) const
-RE_STD_NOEXCEPT
+        ) const RE_STD_NOEXCEPT
         {
             return m_ctrl ? m_ctrl->get_deleter(_ti) : 0;
         }

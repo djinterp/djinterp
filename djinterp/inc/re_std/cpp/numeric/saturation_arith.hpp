@@ -117,7 +117,8 @@ namespace internal
     // config.hpp's shared pair suppresses it where it applies.
     RE_STD_LONG_LONG_DIAG_PUSH
 
-    template<> struct is_sat_integer_base<long long>               { enum { value = 1 }; };
+    template<>
+    struct is_sat_integer_base<long long>               { enum { value = 1 }; };
     template<>
     struct is_sat_integer_base<unsigned long long>      { enum { value = 1 }; };
 

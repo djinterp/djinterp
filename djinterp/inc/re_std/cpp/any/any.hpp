@@ -358,39 +358,50 @@ namespace internal
     };
 
     // signed integrals
-    template<> struct any_category_of<signed char>
+    template<>
+    struct any_category_of<signed char>
     { static const int value = DAnyCategory::cat_signed; };
 
-    template<> struct any_category_of<short>
+    template<>
+    struct any_category_of<short>
     { static const int value = DAnyCategory::cat_signed; };
 
-    template<> struct any_category_of<int>
+    template<>
+    struct any_category_of<int>
     { static const int value = DAnyCategory::cat_signed; };
 
-    template<> struct any_category_of<long>
+    template<>
+    struct any_category_of<long>
     { static const int value = DAnyCategory::cat_signed; };
 
-    template<> struct any_category_of<long long>
+    template<>
+    struct any_category_of<long long>
     { static const int value = DAnyCategory::cat_signed; };
 
     // unsigned integrals
-    template<> struct any_category_of<unsigned char>
+    template<>
+    struct any_category_of<unsigned char>
     { static const int value = DAnyCategory::cat_unsigned; };
 
-    template<> struct any_category_of<unsigned short>
+    template<>
+    struct any_category_of<unsigned short>
     { static const int value = DAnyCategory::cat_unsigned; };
 
-    template<> struct any_category_of<unsigned int>
+    template<>
+    struct any_category_of<unsigned int>
     { static const int value = DAnyCategory::cat_unsigned; };
 
-    template<> struct any_category_of<unsigned long>
+    template<>
+    struct any_category_of<unsigned long>
     { static const int value = DAnyCategory::cat_unsigned; };
 
-    template<> struct any_category_of<unsigned long long>
+    template<>
+    struct any_category_of<unsigned long long>
     { static const int value = DAnyCategory::cat_unsigned; };
 
     // char: signedness is implementation-defined
-    template<> struct any_category_of<char>
+    template<>
+    struct any_category_of<char>
     {
         static const int value =
             ( is_signed<char>::value
@@ -399,7 +410,8 @@ namespace internal
     };
 
     // wchar_t
-    template<> struct any_category_of<wchar_t>
+    template<>
+    struct any_category_of<wchar_t>
     {
         static const int value =
             ( is_signed<wchar_t>::value
@@ -408,13 +420,16 @@ namespace internal
     };
 
     // floating point
-    template<> struct any_category_of<float>
+    template<>
+    struct any_category_of<float>
     { static const int value = DAnyCategory::cat_floating; };
 
-    template<> struct any_category_of<double>
+    template<>
+    struct any_category_of<double>
     { static const int value = DAnyCategory::cat_floating; };
 
-    template<> struct any_category_of<long double>
+    template<>
+    struct any_category_of<long double>
     { static const int value = DAnyCategory::cat_floating; };
 
     // enum types (stored via underlying integral), as at C++11
@@ -495,7 +510,8 @@ namespace internal
         const void*        m_cpointer;
 
         // default: zero-initialized unsigned
-        RE_STD_CONSTEXPR any_sbo() RE_STD_NOEXCEPT
+        RE_STD_CONSTEXPR
+        any_sbo() RE_STD_NOEXCEPT
             : m_unsigned(0)
         {}
 
@@ -503,7 +519,7 @@ namespace internal
         // parameter disambiguates overloads)
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            bool                _v,
+            bool _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_bool(_v)
@@ -511,7 +527,7 @@ namespace internal
 
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            long long           _v,
+            long long _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_signed(_v)
@@ -519,7 +535,7 @@ namespace internal
 
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            unsigned long long  _v,
+            unsigned long long _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_unsigned(_v)
@@ -527,7 +543,7 @@ namespace internal
 
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            double              _v,
+            double _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_floating(_v)
@@ -535,7 +551,7 @@ namespace internal
 
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            void*               _v,
+            void* _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_pointer(_v)
@@ -543,7 +559,7 @@ namespace internal
 
         RE_STD_CONSTEXPR explicit
         any_sbo(
-            const void*         _v,
+            const void* _v,
             DAnyCategory::Value
         ) RE_STD_NOEXCEPT
             : m_cpointer(_v)
@@ -572,7 +588,8 @@ namespace internal
     // heap_destroy
     //   function: typed destroy operation for heap storage.
     template<typename Type>
-    static void
+    static
+    void
     heap_destroy(
         void* _p
     )
@@ -585,7 +602,8 @@ namespace internal
     // heap_clone
     //   function: typed clone operation for heap storage.
     template<typename Type>
-    static void*
+    static
+    void*
     heap_clone(
         const void* _p
     )
@@ -1259,8 +1277,7 @@ public:
     // -----------------------------------------------------------------
 
     RE_STD_CONSTEXPR_CPP20
-    any&
-    operator=(
+    any& operator=(
         const any& _other
     )
     {
@@ -1294,8 +1311,7 @@ public:
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
     RE_STD_CONSTEXPR_CPP20
-    any&
-    operator=(
+    any& operator=(
         any&& _other
     ) RE_STD_NOEXCEPT
     {
@@ -1343,15 +1359,16 @@ public:
     // to be one; C++14 dropped that rule.
 
     // has_value
-    RE_STD_CONSTEXPR_CPP14 bool
-    has_value() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return (m_category != DAnyCategory::cat_empty);
     }
 
     // operator bool
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    RE_STD_CONSTEXPR_CPP14 explicit operator bool() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14 explicit
+    operator bool() const RE_STD_NOEXCEPT
     {
         return has_value();
     }
@@ -1367,15 +1384,15 @@ public:
 #endif
 
     // category
-    RE_STD_CONSTEXPR_CPP14 DAnyCategory::Value
-    category() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    DAnyCategory::Value category() const RE_STD_NOEXCEPT
     {
         return m_category;
     }
 
     // type
-    RE_STD_CONSTEXPR_CPP14 any_type_id
-    type() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    any_type_id type() const RE_STD_NOEXCEPT
     {
         return m_type_id;
     }
@@ -1383,15 +1400,15 @@ public:
     // holds
     //   returns true if the stored value was originally of type Type.
     template<typename Type>
-    RE_STD_CONSTEXPR_CPP14 bool
-    holds() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    bool holds() const RE_STD_NOEXCEPT
     {
         return (m_type_id == any_type_id_of<Type>::value);
     }
 
     // is_sbo
-    RE_STD_CONSTEXPR_CPP14 bool
-    is_sbo() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    bool is_sbo() const RE_STD_NOEXCEPT
     {
         return ( (m_category != DAnyCategory::cat_empty) &&
                  (m_category != DAnyCategory::cat_heap) );
@@ -1423,8 +1440,8 @@ public:
                  is_same<Type, bool>::value,
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return m_sbo.m_bool;
     }
@@ -1440,8 +1457,8 @@ public:
                    !is_same<Type, bool>::value ),
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(m_sbo.m_signed);
     }
@@ -1457,8 +1474,8 @@ public:
                    !is_same<Type, bool>::value ),
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(m_sbo.m_unsigned);
     }
@@ -1472,8 +1489,8 @@ public:
                  is_floating_point<Type>::value,
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(m_sbo.m_floating);
     }
@@ -1488,8 +1505,8 @@ public:
                  is_enum<Type>::value,
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(
             static_cast<
@@ -1512,8 +1529,8 @@ public:
                    >::value ),
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(m_sbo.m_pointer);
     }
@@ -1533,8 +1550,8 @@ public:
                    >::value ),
                  int
              >::type = 0>
-    RE_STD_CONSTEXPR_CPP14 Type
-    get() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Type get() const RE_STD_NOEXCEPT
     {
         return static_cast<Type>(m_sbo.m_cpointer);
     }
@@ -1552,8 +1569,7 @@ public:
                    !is_enum<Type>::value            &&
                    !is_pointer<Type>::value ),
                  int>::type = 0>
-    const Type&
-    get() const
+    const Type& get() const
     {
         return *static_cast<const Type*>(m_heap);
     }
@@ -1565,8 +1581,7 @@ public:
                    !is_enum<Type>::value            &&
                    !is_pointer<Type>::value ),
                  int>::type = 0>
-    Type&
-    get()
+    Type& get()
     {
         return *static_cast<Type*>(m_heap);
     }
@@ -1584,8 +1599,7 @@ public:
     // the appropriate SBO member or heap pointer based on the
     // type's storage category.
     template<typename Type>
-    Type
-    get() const
+    Type get() const
     {
         return m_get_impl<Type>(internal::get_tag<
                                   internal::any_category_of<Type>::value>());
@@ -1594,8 +1608,7 @@ public:
     // get (mutable reference - heap only)
 #if RE_STD_HAS_HEADER_NEW
     template<typename Type>
-    Type&
-    get_mut()
+    Type& get_mut()
     {
         return *static_cast<Type*>(m_heap);
     }
@@ -1608,8 +1621,7 @@ private:
 
     // bool
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_bool>
     ) const
     {
@@ -1618,8 +1630,7 @@ private:
 
     // signed integral
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_signed>
     ) const
     {
@@ -1628,8 +1639,7 @@ private:
 
     // unsigned integral
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_unsigned>
     ) const
     {
@@ -1638,8 +1648,7 @@ private:
 
     // floating point
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_floating>
     ) const
     {
@@ -1648,8 +1657,7 @@ private:
 
     // non-const pointer
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_pointer>
     ) const
     {
@@ -1658,8 +1666,7 @@ private:
 
     // const pointer
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_cpointer>
     ) const
     {
@@ -1669,8 +1676,7 @@ private:
     // heap
 #if RE_STD_HAS_HEADER_NEW
     template<typename Type>
-    Type
-    m_get_impl(
+    Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_heap>
     ) const
     {
@@ -1692,15 +1698,13 @@ public:
 #if RE_STD_HAS_HEADER_NEW
 
     template<typename Type>
-    Type&
-    get_ref()
+    Type& get_ref()
     {
         return *static_cast<Type*>(m_heap);
     }
 
     template<typename Type>
-    const Type&
-    get_ref() const
+    const Type& get_ref() const
     {
         return *static_cast<const Type*>(m_heap);
     }
@@ -1717,14 +1721,13 @@ public:
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args,
              typename enable_if<
                  ( internal::any_category_of<Type>::value !=
                    DAnyCategory::cat_heap ),
                  int>::type = 0>
-    void
-    emplace(
+    void emplace(
         Args&&... _args
     )
     {
@@ -1739,14 +1742,13 @@ public:
 
 #if RE_STD_HAS_HEADER_NEW
 
-    template<typename    Type,
+    template<typename Type,
              typename... Args,
              typename enable_if<
                  ( internal::any_category_of<Type>::value ==
                    DAnyCategory::cat_heap ),
                  int>::type = 0>
-    void
-    emplace(
+    void emplace(
         Args&&... _args
     )
     {
@@ -1764,22 +1766,22 @@ public:
     //  function: heap path (initializer_list)
     // -----------------------------------------------------------------
 
-    template<typename    Type,
-             typename    U,
+    template<typename Type,
+             typename U,
              typename... Args,
              typename enable_if<
                  ( internal::any_category_of<Type>::value ==
                    DAnyCategory::cat_heap ),
                  int>::type = 0>
-    void
-    emplace(
+    void emplace(
         std::initializer_list<U> _il,
         Args&&...                _args
     )
     {
         reset();
 
-        m_heap     = new Type(_il, static_cast<Args&&>(_args)...);
+        m_heap = new Type(_il,
+                          static_cast<Args&&>(_args)...);
         m_heap_ops = internal::any_heap_ops_for<Type>();
         m_category = DAnyCategory::cat_heap;
         m_type_id  = any_type_id_of<Type>::value;
@@ -1796,8 +1798,7 @@ public:
     // -----------------------------------------------------------------
 
     RE_STD_CONSTEXPR_CPP20
-    void
-    reset() RE_STD_NOEXCEPT
+    void reset() RE_STD_NOEXCEPT
     {
 #if RE_STD_HAS_HEADER_NEW
         if ( (m_category == DAnyCategory::cat_heap)  &&
@@ -1821,8 +1822,7 @@ public:
     // -----------------------------------------------------------------
 
     RE_STD_CONSTEXPR_CPP20
-    void
-    swap(
+    void swap(
         any& _other
     ) RE_STD_NOEXCEPT
     {

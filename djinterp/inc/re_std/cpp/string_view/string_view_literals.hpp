@@ -77,58 +77,68 @@ inline namespace string_view_literals
 
 // operator"" sv(const char*, size_t)
 //   function: a string_view over the char literal.
-inline RE_STD_CONSTEXPR string_view
+inline RE_STD_CONSTEXPR
+string_view
 operator"" sv(
-    const char*  _s,
-    std::size_t  _len
+    const char* _s,
+    std::size_t _len
 ) RE_STD_NOEXCEPT
 {
-    return string_view(_s, _len);
+    return string_view(_s,
+                       _len);
 }
 
 // operator"" sv(const wchar_t*, size_t)
 //   function: a wstring_view over the wide literal.
-inline RE_STD_CONSTEXPR wstring_view
+inline RE_STD_CONSTEXPR
+wstring_view
 operator"" sv(
-    const wchar_t*  _s,
-    std::size_t     _len
+    const wchar_t* _s,
+    std::size_t    _len
 ) RE_STD_NOEXCEPT
 {
-    return wstring_view(_s, _len);
+    return wstring_view(_s,
+                        _len);
 }
 
 // operator"" sv(const char16_t*, size_t)
 //   function: a u16string_view over the char16_t literal.
-inline RE_STD_CONSTEXPR u16string_view
+inline RE_STD_CONSTEXPR
+u16string_view
 operator"" sv(
-    const char16_t*  _s,
-    std::size_t      _len
+    const char16_t* _s,
+    std::size_t     _len
 ) RE_STD_NOEXCEPT
 {
-    return u16string_view(_s, _len);
+    return u16string_view(_s,
+                          _len);
 }
 
 // operator"" sv(const char32_t*, size_t)
 //   function: a u32string_view over the char32_t literal.
-inline RE_STD_CONSTEXPR u32string_view
+inline RE_STD_CONSTEXPR
+u32string_view
 operator"" sv(
-    const char32_t*  _s,
-    std::size_t      _len
+    const char32_t* _s,
+    std::size_t     _len
 ) RE_STD_NOEXCEPT
 {
-    return u32string_view(_s, _len);
+    return u32string_view(_s,
+                          _len);
 }
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 // operator"" sv(const char8_t*, size_t)
 //   function: a u8string_view over the char8_t literal (C++20).
-inline constexpr u8string_view
+inline constexpr
+u8string_view
 operator"" sv(
-    const char8_t*  _s,
-    std::size_t     _len
+    const char8_t* _s,
+    std::size_t    _len
 ) noexcept
 {
-    return u8string_view(_s, _len);
+    return u8string_view(_s,
+                         _len);
 }
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
