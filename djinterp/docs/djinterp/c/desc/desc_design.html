@@ -287,33 +287,37 @@ contents, such as a container's elements.</p>
 <tbody>
 <tr class="odd">
 <td><code>inc/djinterp/c/desc/desc.h</code></td>
-<td>facts, machines, sinks, both describer forms</td>
+<td>the front door: includes desc_facts.h and desc_session.h (DS84 A)</td>
 </tr>
 <tr class="even">
+<td><code>inc/djinterp/c/desc/desc_facts.h</code></td>
+<td>facts, machines, sinks, both describer forms</td>
+</tr>
+<tr class="odd">
 <td><code>inc/djinterp/c/desc/desc_units.h</code></td>
 <td>rings, slots, op arrays, units, fields, the type</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>inc/djinterp/c/desc/desc_options.h</code></td>
 <td>desc's djin, <code>desc</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>inc/djinterp/c/desc/desc_macro.h</code></td>
 <td>the macro layer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>inc/djinterp/cpp/desc/desc_units.hpp</code></td>
 <td>the C++ face</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>inc/djinterp/config/c/desc/cfg_desc.h</code></td>
 <td>the knobs</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>src/djinterp/c/desc/desc_units.c</code></td>
 <td>the units engine, and the derived facts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>src/djinterp/c/desc/desc_options.c</code></td>
 <td>the djin</td>
 </tr>
@@ -389,7 +393,7 @@ Emma.</td>
 says; a ring past the last built is the last built; a unit whose ring is
 <code>D_DESC_RING_NEVER</code> is never shown.</p>
 <h3 id="layers">Layers</h3>
-<p>A unit is on one of desc.h's nine layers - identity, type, state,
+<p>A unit is on one of desc_facts.h's nine layers - identity, type, state,
 intent, policy, health, provenance, contents, cost - so units and facts
 are selected the same way. A reader hides the layers it does not want;
 the noun, which names the type, is always written.</p>
@@ -512,7 +516,7 @@ plan has every bit of <code>on</code> and none of <code>off</code>.
 <code>D_DESC_BUILT(ring, layer)</code>, with the names unprefixed, tells
 <code>#if</code> whether the build has a ring and a layer, so a row the
 knobs leave out is not compiled and its text is not in the binary.
-(desc.h's layers are enum constants, which <code>#if</code> cannot read;
+(desc_facts.h's layers are enum constants, which <code>#if</code> cannot read;
 the names map to numbers in <code>desc_units.h</code>, and a misspelt
 one is reported by <code>-Wundef</code>.)</p>
 <h3 id="write-once-front-to-back">Write once, front to back</h3>
@@ -534,7 +538,7 @@ out.</li>
 <div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> d_desc_units_say<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> dj_desc_type<span class="op">*</span> type<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> object<span class="op">,</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>               <span class="dt">uint32_t</span> ring<span class="op">,</span> <span class="dt">uint32_t</span> layers<span class="op">,</span> <span class="dt">uint32_t</span> flags<span class="op">,</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>               fn_desc_put put<span class="op">,</span> <span class="dt">void</span><span class="op">*</span> context<span class="op">);</span></span></code></pre></div>
-<p>The text goes to desc.h's <code>fn_desc_put</code>, only ever
+<p>The text goes to desc_facts.h's <code>fn_desc_put</code>, only ever
 appended to. It returns 0 when written, 1 when the put asked to stop
 (the put is not called again), and -1 for a null argument or a build
 without units. desc gives two puts: <code>d_desc_put_buffer</code>, into
@@ -545,7 +549,7 @@ a NUL after it and stops when full; and <code>d_desc_put_ostream</code>
 take the same bytes. The <code>FILE*</code> put is gone (decision 86): a
 program with a <code>FILE*</code> wraps it with
 <code>d_ostream_init_file</code>.</p>
-<h2 id="2-the-facts-desch">2. The facts (<code>desc.h</code>)</h2>
+<h2 id="2-the-facts-desch">2. The facts (<code>desc_facts.h</code>)</h2>
 <h3 id="a-fact">A fact</h3>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_desc_fact</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
@@ -1045,13 +1049,13 @@ the containers' module (decision 31).</li>
 </ul>
 <h2 id="settled">Settled</h2>
 <ol type="1">
-<li>The fact record's members: as <code>desc.h</code> has them, a byte
+<li>The fact record's members: as <code>desc_facts.h</code> has them, a byte
 each for importance and truth, since sharing one would not make the
 record smaller (64 bytes either way on x86-64). A djin's
 <code>describe</code> slot takes the sink; it came with djin ABI 2
 (option_env's decision 55), and the ABI is 3 since a djin's command
 may take blocks (2026-12-13).</li>
-<li>The layers: desc.h's nine, and no others; a module adds keys.</li>
+<li>The layers: desc_facts.h's nine, and no others; a module adds keys.</li>
 <li>Where a describer is found: decision 33 (c), above.</li>
 <li>Which modules get describers first: decision 34 (a), above.</li>
 <li>Where other modules' describers live, and how they keep up with

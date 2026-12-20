@@ -2,7 +2,7 @@
 * djinterp [desc]                                            desc_tests_runner.c
 *
 * The runner for c/desc's suite: options, then its six sections,
-* d_tests_desc over desc.h's core, d_tests_desc_units over the units
+* d_tests_desc over desc_facts.h's core, d_tests_desc_units over the units
 * engine, d_tests_desc_machines over the machines, and d_tests_desc_of_mem,
 * d_tests_desc_of_filesys and d_tests_desc_of_test over the describers of
 * memory's, filesys's and DTest's types, each building desc's module call

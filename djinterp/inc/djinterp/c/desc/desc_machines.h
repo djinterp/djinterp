@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [desc]                                                desc_machines.h
 *
-*   desc's own machines (desc.h's struct dj_desc_machine), and what describe
-* writes with. A machine turns facts into output; these three are desc's:
+*   desc's own machines (desc_facts.h's struct dj_desc_machine), and what
+* describe writes with. A machine turns facts into output; these three are
+* desc's:
 *     text        for people: a report, a line per fact, the label padded and
 *                 a level per indent; or a line, key=value pairs on one line,
 *                 a nested key dotted - what a log line carries.
@@ -122,7 +123,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "./desc.h"                            // machines, sinks
+#include "./desc_facts.h"                      // machines, sinks
 #include "./desc_units.h"                      // types, d_desc_units_say
 #include "../util/ostream/ostream.h"           // struct dj_ostream
 #include "../../config/c/desc/cfg_desc.h"      // D_CFG_DESC_*

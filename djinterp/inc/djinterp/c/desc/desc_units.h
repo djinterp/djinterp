@@ -10,12 +10,12 @@
 * key, label, layer, importance and truth - one reader for those fields, a
 * plan, and units that name the fields. Prose comes from the units
 * (d_desc_units_say); facts come from the field list (d_desc_facts), through
-* desc.h's sink to any machine. Both read the same reader, so they cannot
+* desc_facts.h's sink to any machine. Both read the same reader, so they cannot
 * disagree, and a field nobody asked for is never read.
 *
 *   A description is concentric. A ring says how much is said, each including
 * the ones inside it: a name, a line, a sentence, the detail. A layer says
-* what a unit is about (desc.h's layers), and a reader hides the layers it
+* what a unit is about (desc_facts.h's layers), and a reader hides the layers it
 * does not want; the noun, which names the type, is always written. A unit
 * goes in a slot, and the slots are in the order a person says the parts:
 * the adjectives by kind, the noun, what completes it, what the object has,
@@ -135,7 +135,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // memcpy
 // djinterp
-#include "./desc.h"                                // facts, sinks, puts
+#include "./desc_facts.h"                          // facts, sinks, puts
 #include "../../config/c/desc/cfg_desc.h"          // D_CFG_DESC_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
@@ -193,7 +193,7 @@ D_EXTERN_C_BEGIN
 // D_DESC_BUILT
 //   macro: whether this build has the units of a ring and a layer, each
 // named without its prefix - D_DESC_BUILT(LINE, STATE) - for #if around a
-// unit table's row. desc.h's layers are enum constants, which #if cannot
+// unit table's row. desc_facts.h's layers are enum constants, which #if cannot
 // read, so the names map to numbers here; a misspelt name is an undefined
 // macro, which -Wundef reports.
 // A macro, so that #if can read it.

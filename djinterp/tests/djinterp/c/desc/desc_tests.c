@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [desc]                                                   desc_tests.c
 *
-*   The suite of c/desc's core (desc.h), in DTest's C face. A collecting
+*   The suite of c/desc's core (desc_facts.h), in DTest's C face. A collecting
 * machine keeps every fact, level and word it is sent, so each test can read
 * back what a describer did: the fact's members, the sink's filters, its
 * stop, its levels, a describer that meets itself again ending at the sink's
@@ -19,7 +19,7 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp, memcpy, memset, strcmp
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc.h"  // the core under test
+#include "../../../../inc/djinterp/c/desc/desc_facts.h"  // the core under test
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -994,7 +994,8 @@ d_tests_desc_no_ops(
 
 /*
 d_tests_desc
-  The suite's one section: desc's module, the block of desc.h, and its tests.
+  The suite's one section: desc's module, the block of desc_facts.h, and its
+  tests.
 */
 void
 d_tests_desc(

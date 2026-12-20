@@ -4,7 +4,7 @@
 #   Test leaf for c/desc's suite, in DTest's C face
 # (modules/test/c/test_suite.h), a CTest test with its runner in this
 # directory:
-#     - c_desc_tests: desc.h's core, which is header-only; the units
+#     - c_desc_tests: desc_facts.h's core, which is header-only; the units
 #       engine, its derived facts, its djin and its macro layer; desc's
 #       machines; and the describers of memory's, filesys's and DTest's
 #       types. They link desc's three units, option_env's, and the

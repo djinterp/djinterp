@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include "./desc_lexicon.h"     // lexicons
 #include "./desc_language.h"    // languages
 #include "./desc_style.h"       // styles, evidence
-#include "./desc.h"             // fn_desc_put
+#include "./desc_facts.h"       // fn_desc_put
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t
 
@@ -711,7 +711,8 @@ d_desc_say(
 
 // 3.6    Running a text
 //------------------------------------------------------------------------------
-//   fn_desc_put (desc.h) takes each line of output; nonzero stops the run.
+//   fn_desc_put (desc_facts.h) takes each line of output; nonzero stops the
+// run.
 
 /**
  * @brief Reads every sentence of a text, offers each to a receiver, and puts
@@ -726,7 +727,7 @@ d_desc_say(
  * @param[in]     _size      its size, in bytes.
  * @param[in]     _receiver  the receiver.
  * @param[in]     _style     the style, or `NULL` for the defaults.
- * @param[in]     _put       takes each line of output (desc.h).
+ * @param[in]     _put       takes each line of output (desc_facts.h).
  * @param[in,out] _context   _put's own.
  * @return how many sentences were not accepted, or -1 for a missing argument.
  */
