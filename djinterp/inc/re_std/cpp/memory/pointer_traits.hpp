@@ -232,9 +232,9 @@ struct pointer_traits
 template<typename T>
 struct pointer_traits<T*>
 {
-    typedef T*               pointer;
-    typedef T                element_type;
-    typedef std::ptrdiff_t    difference_type;
+    typedef T*             pointer;
+    typedef T              element_type;
+    typedef std::ptrdiff_t difference_type;
 
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
         template<typename U>

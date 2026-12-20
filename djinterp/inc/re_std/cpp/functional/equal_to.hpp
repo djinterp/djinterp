@@ -50,7 +50,7 @@ struct equal_to
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
     typedef Type first_argument_type;
     typedef Type second_argument_type;
-    typedef bool  result_type;
+    typedef bool result_type;
 #endif
 
     RE_STD_CONSTEXPR

@@ -255,10 +255,10 @@ public:
         : m_ptr(0),
           m_ctrl(0)
     {
-        typedef internal::sp_cb_pointer_alloc<Y, D, A>      cb_t;
+        typedef internal::sp_cb_pointer_alloc<Y, D, A> cb_t;
         typedef typename allocator_traits<A>
             ::template rebind_alloc<cb_t>                      alloc_cb_t;
-        typedef allocator_traits<alloc_cb_t>                   cb_traits;
+        typedef allocator_traits<alloc_cb_t> cb_traits;
 
         alloc_cb_t a_cb(_a);
         cb_t* cb = cb_traits::allocate(a_cb,
@@ -301,10 +301,10 @@ public:
         : m_ptr(0),
           m_ctrl(0)
     {
-        typedef internal::sp_cb_pointer_alloc<element_type, D, A>  cb_t;
+        typedef internal::sp_cb_pointer_alloc<element_type, D, A> cb_t;
         typedef typename allocator_traits<A>
             ::template rebind_alloc<cb_t>                            alloc_cb_t;
-        typedef allocator_traits<alloc_cb_t>                         cb_traits;
+        typedef allocator_traits<alloc_cb_t> cb_traits;
 
         alloc_cb_t a_cb(_a);
         cb_t* cb = cb_traits::allocate(a_cb,
@@ -763,7 +763,7 @@ template<typename T>
 class shared_ptr<T[]>
 {
 public:
-    typedef T  element_type;
+    typedef T element_type;
 
     template<typename U>
     friend class shared_ptr;
@@ -1021,7 +1021,7 @@ template<typename T,
 class shared_ptr<T[N]>
 {
 public:
-    typedef T  element_type;
+    typedef T element_type;
 
     template<typename U>
     friend class shared_ptr;

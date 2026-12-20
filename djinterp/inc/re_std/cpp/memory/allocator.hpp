@@ -114,19 +114,19 @@ public:
     // member types
     // -------------------------------------------------------------------------
     typedef T              value_type;
-    typedef std::size_t     size_type;
-    typedef std::ptrdiff_t  difference_type;
+    typedef std::size_t    size_type;
+    typedef std::ptrdiff_t difference_type;
 
     // deprecated in std C++17, removed in std C++20. Re_std retains for
     // portability with code that names them directly.
-    typedef T*             pointer;
-    typedef const T*       const_pointer;
-    typedef T&             reference;
-    typedef const T&       const_reference;
+    typedef T*       pointer;
+    typedef const T* const_pointer;
+    typedef T&       reference;
+    typedef const T& const_reference;
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        typedef true_type   propagate_on_container_move_assignment;
-        typedef true_type   is_always_equal;
+        typedef true_type propagate_on_container_move_assignment;
+        typedef true_type is_always_equal;
     #endif
 
     // c++98-style rebind nested struct. Retained on every tier so that

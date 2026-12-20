@@ -60,16 +60,16 @@ template<typename Container>
 class insert_iterator
 {
 public:
-    typedef output_iterator_tag                 iterator_category;
-    typedef void                                value_type;
-    typedef void                                difference_type;
-    typedef void                                pointer;
-    typedef void                                reference;
-    typedef Container                          container_type;
+    typedef output_iterator_tag iterator_category;
+    typedef void                value_type;
+    typedef void                difference_type;
+    typedef void                pointer;
+    typedef void                reference;
+    typedef Container           container_type;
 
 protected:
-    Container*                                 container;
-    typename Container::iterator               iter;
+    Container*                   container;
+    typename Container::iterator iter;
 
 public:
     insert_iterator(

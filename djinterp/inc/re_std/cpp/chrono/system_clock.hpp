@@ -260,8 +260,8 @@ namespace internal
     using sys_time = time_point<system_clock, Duration>;
 #endif
 
-    typedef time_point<system_clock, seconds>   sys_seconds;
-    typedef time_point<system_clock, days>      sys_days;
+    typedef time_point<system_clock, seconds> sys_seconds;
+    typedef time_point<system_clock, days>    sys_days;
 
 }  // namespace chrono
 

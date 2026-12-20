@@ -92,9 +92,9 @@ namespace re_std
         // union's alignment and size matter.
         union max_align_union
         {
-            long double     m_ld;
-            long long       m_ll;
-            void*           m_p;
+            long double m_ld;
+            long long   m_ll;
+            void*       m_p;
             void (*m_pf)();
         };
 

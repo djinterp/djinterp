@@ -73,7 +73,7 @@ namespace internal
     template<typename Type>
     struct sv_identity
     {
-        typedef Type  type;
+        typedef Type type;
     };
 
 }  // internal

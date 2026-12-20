@@ -95,8 +95,8 @@ template<typename CharT,
 class basic_streambuf
 {
 public:
-    typedef CharT                    char_type;
-    typedef Traits                   traits_type;
+    typedef CharT                     char_type;
+    typedef Traits                    traits_type;
     typedef typename Traits::int_type int_type;
     typedef typename Traits::pos_type pos_type;
     typedef typename Traits::off_type off_type;

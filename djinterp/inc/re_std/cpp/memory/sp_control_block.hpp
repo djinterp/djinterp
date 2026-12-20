@@ -527,9 +527,9 @@ template<typename U,
          typename Alloc>
 class sp_cb_pointer_alloc : public sp_control_block_base
 {
-    U*     m_ptr;
-    D      m_del;
-    Alloc  m_alloc;
+    U*    m_ptr;
+    D     m_del;
+    Alloc m_alloc;
 
 public:
     sp_cb_pointer_alloc(
@@ -670,7 +670,7 @@ template<typename U,
 class sp_cb_alloc_inplace_array : public sp_control_block_base
 {
     std::size_t m_count;
-    Alloc      m_alloc;
+    Alloc       m_alloc;
 
 public:
     static

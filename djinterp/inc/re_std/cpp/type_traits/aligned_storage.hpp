@@ -85,15 +85,15 @@ namespace re_std
         //          default for aligned_storage's Align parameter.
         union max_align_helper
         {
-            char         m_char;
-            short        m_short;
-            int          m_int;
-            long         m_long;
-            long long    m_long_long;
-            float        m_float;
-            double       m_double;
-            long double  m_long_double;
-            void*        m_void_ptr;
+            char        m_char;
+            short       m_short;
+            int         m_int;
+            long        m_long;
+            long long   m_long_long;
+            float       m_float;
+            double      m_double;
+            long double m_long_double;
+            void*       m_void_ptr;
             void       (*m_func_ptr)();
         };
 

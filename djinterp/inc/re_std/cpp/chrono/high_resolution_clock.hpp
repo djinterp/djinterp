@@ -71,7 +71,7 @@ namespace chrono
     // high_resolution_clock
     //   typedef: steady_clock. A steady source is available, so the
     // steady clock is strictly the better answer.
-    typedef steady_clock            high_resolution_clock;
+    typedef steady_clock high_resolution_clock;
 
 #else
 
@@ -79,7 +79,7 @@ namespace chrono
     //   typedef: system_clock. No monotonic source, so steady_clock is
     // already a re-tagged wall clock and naming it here would add a layer
     // of indirection without adding a guarantee.
-    typedef system_clock            high_resolution_clock;
+    typedef system_clock high_resolution_clock;
 
 #endif
 

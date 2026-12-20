@@ -126,7 +126,7 @@ namespace internal
              typename... Tail>
     union variant_storage<Head, Tail...>
     {
-        Head                       m_head;
+        Head m_head;
         variant_storage<Tail...>   m_tail;
 
         // ctor body empty — the surrounding variant placement-news
@@ -318,7 +318,7 @@ namespace internal
              typename... Types>
     struct best_match
     {
-        static const std::size_t exact = exact_match<U, Types...>::value;
+        static const std::size_t exact    = exact_match<U, Types...>::value;
         static const std::size_t fallback = first_constructible<U, Types...>::value;
         static const std::size_t value =
             (exact < sizeof...(Types)) ? exact : fallback;
@@ -606,7 +606,7 @@ private:
     // =================================================================
 
     internal::variant_storage<Types...>    m_storage;
-    std::size_t                             m_index;
+    std::size_t m_index;
 
     // =================================================================
     // INTERNAL HELPERS — index-dispatched lifetime ops

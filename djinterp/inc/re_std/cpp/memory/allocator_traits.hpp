@@ -621,8 +621,8 @@ struct allocator_traits
     // member types
     // -------------------------------------------------------------------------
 
-    typedef Alloc                              allocator_type;
-    typedef typename Alloc::value_type         value_type;
+    typedef Alloc                      allocator_type;
+    typedef typename Alloc::value_type value_type;
 
     typedef typename internal::alloc_pointer<Alloc>::type
         pointer;

@@ -80,7 +80,7 @@ namespace re_std
     typedef long long streamoff;
     RE_STD_LONG_LONG_DIAG_POP
 #else
-    typedef long      streamoff;
+    typedef long streamoff;
 #endif
 
 // streamsize
@@ -95,7 +95,7 @@ template<typename StateT>
 class fpos
 {
     streamoff m_offset;
-    StateT   m_state;
+    StateT    m_state;
 
 public:
     fpos()

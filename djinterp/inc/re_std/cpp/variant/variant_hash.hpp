@@ -116,7 +116,7 @@ template<typename... Types>
 struct hash<variant<Types...> >
 {
     typedef variant<Types...> argument_type;
-    typedef size_t             result_type;
+    typedef size_t result_type;
 
     //   arbitrary; chosen only to be unlikely to collide with a small hash.
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);

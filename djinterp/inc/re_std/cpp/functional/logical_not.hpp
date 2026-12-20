@@ -49,7 +49,7 @@ struct logical_not
 {
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
     typedef Type argument_type;
-    typedef bool  result_type;
+    typedef bool result_type;
 #endif
 
     RE_STD_CONSTEXPR

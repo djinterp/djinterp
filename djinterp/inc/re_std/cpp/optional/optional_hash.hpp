@@ -59,7 +59,7 @@ template<typename Type>
 struct hash<optional<Type> >
 {
     typedef optional<Type> argument_type;
-    typedef size_t          result_type;
+    typedef size_t         result_type;
 
     //   the disengaged sentinel. Any fixed value works; this one is simply
     // unlikely to be produced by hashing a small integer.

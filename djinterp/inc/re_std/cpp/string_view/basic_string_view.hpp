@@ -502,9 +502,9 @@ public:
     ) const RE_STD_NOEXCEPT
     {
         size_type rlen = m_size < _other.m_size ? m_size : _other.m_size;
-        const int r = traits_type::compare(m_data,
-                                           _other.m_data,
-                                           rlen);
+        const int r    = traits_type::compare(m_data,
+                                              _other.m_data,
+                                              rlen);
         if (r != 0)
         {
             return r;
@@ -1075,8 +1075,8 @@ public:
     }
 
 private:
-    const_pointer  m_data;
-    size_type      m_size;
+    const_pointer m_data;
+    size_type     m_size;
 };
 
 // out-of-class definition of npos for pre-C++17 (where a constexpr

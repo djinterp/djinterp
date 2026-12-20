@@ -142,9 +142,9 @@ public:
     // MEMBER TYPES
     // =================================================================
 
-    typedef T              value_type;
-    typedef E              error_type;
-    typedef unexpected<E>  unexpected_type;
+    typedef T             value_type;
+    typedef E             error_type;
+    typedef unexpected<E> unexpected_type;
 
     template<typename U>
     struct rebind
@@ -835,8 +835,8 @@ private:
 
     union _storage
     {
-        T   m_val;
-        E   m_err;
+        T m_val;
+        E m_err;
 
         // empty ctor leaves union with no active member; the
         // surrounding expected ctor immediately placement-news the
@@ -851,8 +851,8 @@ private:
         {}
     };
 
-    _storage    m_storage;
-    bool        m_has_value;
+    _storage m_storage;
+    bool     m_has_value;
 
     // =================================================================
     // INTERNAL HELPERS
@@ -906,9 +906,9 @@ template<typename E>
 class expected<void, E>
 {
 public:
-    typedef void            value_type;
-    typedef E              error_type;
-    typedef unexpected<E>  unexpected_type;
+    typedef void          value_type;
+    typedef E             error_type;
+    typedef unexpected<E> unexpected_type;
 
     template<typename U>
     struct rebind
@@ -1324,7 +1324,7 @@ private:
     union _storage
     {
         char m_dummy;
-        E   m_err;
+        E    m_err;
 
         _storage()
             : m_dummy()
@@ -1334,8 +1334,8 @@ private:
         {}
     };
 
-    _storage    m_storage;
-    bool        m_has_value;
+    _storage m_storage;
+    bool     m_has_value;
 
     RE_STD_CONSTEXPR_CPP20
     void _destroy() RE_STD_NOEXCEPT

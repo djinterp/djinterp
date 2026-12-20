@@ -380,7 +380,7 @@ template<typename T>
 class weak_ptr<T[]>
 {
 public:
-    typedef T  element_type;
+    typedef T element_type;
 
     template<typename U>
     friend class weak_ptr;
@@ -536,7 +536,7 @@ template<typename T,
 class weak_ptr<T[N]>
 {
 public:
-    typedef T  element_type;
+    typedef T element_type;
 
     template<typename U>
     friend class weak_ptr;

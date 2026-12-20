@@ -106,7 +106,7 @@ namespace internal
     template<typename Type>
     struct span_storage<Type, dynamic_extent>
     {
-        Type*      m_ptr;
+        Type*       m_ptr;
         std::size_t m_size;
 
         RE_STD_CONSTEXPR

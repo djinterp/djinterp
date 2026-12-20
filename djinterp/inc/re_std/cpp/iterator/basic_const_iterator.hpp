@@ -87,8 +87,8 @@ namespace internal
     struct const_ref_projection
     {
     private:
-        typedef typename remove_reference<R>::type   referent;
-        typedef typename add_const<referent>::type    const_referent;
+        typedef typename remove_reference<R>::type referent;
+        typedef typename add_const<referent>::type const_referent;
 
     public:
         typedef typename conditional<
@@ -137,7 +137,7 @@ public:
     typedef void                                            pointer;
 
 private:
-    I  m_it;
+    I m_it;
 
 public:
     // -------- ctors --------

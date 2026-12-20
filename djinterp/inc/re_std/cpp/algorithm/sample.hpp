@@ -160,8 +160,8 @@ _sample_impl_(
     while (_n > 0)
     {
         const result_type bound = static_cast<result_type>(remaining);
-        const result_type pick = _sample_uniform_index_(_g,
-                                                        bound);
+        const result_type pick  = _sample_uniform_index_(_g,
+                                                         bound);
         if (pick < static_cast<result_type>(_n))
         {
             *_out = *_first;
@@ -225,8 +225,8 @@ _sample_impl_(
     {
         ++i;
         const result_type bound = static_cast<result_type>(i);
-        const result_type pick = _sample_uniform_index_(_g,
-                                                        bound);
+        const result_type pick  = _sample_uniform_index_(_g,
+                                                         bound);
         if (pick < static_cast<result_type>(_n))
         {
             _out[static_cast<Distance>(pick)] = *_first;

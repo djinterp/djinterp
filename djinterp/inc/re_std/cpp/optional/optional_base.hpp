@@ -99,7 +99,7 @@ struct optional_storage
 {
     union
     {
-        char  m_empty;
+        char m_empty;
         Type m_value;
     };
     bool m_engaged;
@@ -180,7 +180,7 @@ struct optional_storage<Type, true>
 {
     union
     {
-        char  m_empty;
+        char m_empty;
         Type m_value;
     };
     bool m_engaged;

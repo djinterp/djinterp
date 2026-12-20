@@ -78,7 +78,7 @@ namespace internal
 template<typename Type>
 class searcher_buffer
 {
-    Type* m_data;
+    Type*  m_data;
     size_t m_size;
 
 public:
@@ -214,12 +214,12 @@ class bad_char_table
 {
     //   open-addressed, linear-probed, power-of-two capacity.  Built once and
     // then read-only, so there is no erase and no tombstone handling.
-    searcher_buffer<Value>    m_keys;
+    searcher_buffer<Value>     m_keys;
     searcher_buffer<ptrdiff_t> m_vals;
     searcher_buffer<char>      m_used;
     size_t                     m_mask;
-    Hash                      m_hash;
-    Pred                      m_pred;
+    Hash                       m_hash;
+    Pred                       m_pred;
 
     size_t slot_for(
         const Value& _key

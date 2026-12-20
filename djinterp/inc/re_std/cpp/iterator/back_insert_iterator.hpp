@@ -67,12 +67,12 @@ class back_insert_iterator
 {
 public:
     // the standard's six required member typedefs.
-    typedef output_iterator_tag         iterator_category;
-    typedef void                        value_type;
-    typedef void                        difference_type;
-    typedef void                        pointer;
-    typedef void                        reference;
-    typedef Container                  container_type;
+    typedef output_iterator_tag iterator_category;
+    typedef void                value_type;
+    typedef void                difference_type;
+    typedef void                pointer;
+    typedef void                reference;
+    typedef Container           container_type;
 
 protected:
     Container* container;

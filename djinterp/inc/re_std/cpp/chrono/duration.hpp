@@ -101,16 +101,16 @@ namespace chrono
     public:
         // rep
         //   typedef: the arithmetic type holding the tick count.
-        typedef Rep                            rep;
+        typedef Rep rep;
 
         // period
         //   typedef: seconds per tick, reduced. ratio normalises at
         // definition, so duration<int, ratio<2,4> >::period is ratio<1,2>
         // and the two spellings name the same specialisation.
-        typedef typename Period::type          period;
+        typedef typename Period::type period;
 
     private:
-        rep     m_rep;
+        rep m_rep;
 
         // A duration whose rep is itself a duration would nest without
         // limit, and a negative or zero period would invert or collapse

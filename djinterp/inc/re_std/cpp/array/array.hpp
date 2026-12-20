@@ -242,7 +242,7 @@ struct array
     // Equivalent to libstdc++'s _M_elems and libc++'s __elems_.
     // User code should access via the methods below, never directly.
 
-    typedef internal::array_storage<Type, Size>           _storage;
+    typedef internal::array_storage<Type, Size> _storage;
     typename _storage::type m_elems;
 
     // =================================================================

@@ -240,10 +240,10 @@ namespace internal
         >::type
     >
     {
-        typedef typename Iter::value_type        value_type;
-        typedef typename Iter::difference_type   difference_type;
-        typedef typename Iter::pointer           pointer;
-        typedef typename Iter::reference         reference;
+        typedef typename Iter::value_type      value_type;
+        typedef typename Iter::difference_type difference_type;
+        typedef typename Iter::pointer         pointer;
+        typedef typename Iter::reference       reference;
 
         // tag translation happens here.
         typedef typename translate_tag

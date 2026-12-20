@@ -82,47 +82,47 @@ namespace chrono
 
     // nanoseconds
     //   typedef: 1/1000000000 second. Range at least +/-292 years.
-    typedef duration<int_least64_t, nano>                   nanoseconds;
+    typedef duration<int_least64_t, nano> nanoseconds;
 
     // microseconds
     //   typedef: 1/1000000 second. Range at least +/-292000 years.
-    typedef duration<int_least64_t, micro>                  microseconds;
+    typedef duration<int_least64_t, micro> microseconds;
 
     // milliseconds
     //   typedef: 1/1000 second. Range at least +/-292000000 years.
-    typedef duration<int_least64_t, milli>                  milliseconds;
+    typedef duration<int_least64_t, milli> milliseconds;
 
     // seconds
     //   typedef: one second. Range at least +/-292000000000 years.
-    typedef duration<int_least64_t>                         seconds;
+    typedef duration<int_least64_t> seconds;
 
     // minutes
     //   typedef: 60 seconds. A 32-bit rep suffices for the required range.
-    typedef duration<int_least32_t, ratio<60> >             minutes;
+    typedef duration<int_least32_t, ratio<60> > minutes;
 
     // hours
     //   typedef: 3600 seconds.
-    typedef duration<int_least32_t, ratio<3600> >           hours;
+    typedef duration<int_least32_t, ratio<3600> > hours;
 
     // days
     //   typedef: exactly 86400 seconds. C++20, back-ported. Not a
     // calendar day - leap seconds are not modelled.
-    typedef duration<int_least32_t, ratio<86400> >          days;
+    typedef duration<int_least32_t, ratio<86400> > days;
 
     // weeks
     //   typedef: exactly 7 days. C++20, back-ported.
-    typedef duration<int_least32_t, ratio<604800> >         weeks;
+    typedef duration<int_least32_t, ratio<604800> > weeks;
 
     // months
     //   typedef: the AVERAGE Gregorian month, 2629746 seconds - exactly
     // years/12. C++20, back-ported. See the header comment before using
     // this for date arithmetic.
-    typedef duration<int_least32_t, ratio<2629746> >        months;
+    typedef duration<int_least32_t, ratio<2629746> > months;
 
     // years
     //   typedef: the AVERAGE Gregorian year, 31556952 seconds
     // (365.2425 days). C++20, back-ported. Not a calendar year.
-    typedef duration<int_least32_t, ratio<31556952> >       years;
+    typedef duration<int_least32_t, ratio<31556952> > years;
 
 }  // namespace chrono
 

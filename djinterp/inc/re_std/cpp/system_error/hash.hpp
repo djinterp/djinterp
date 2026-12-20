@@ -64,7 +64,7 @@ namespace re_std
         {
             const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_code.value()));
-            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash   = reinterpret_cast<std::size_t>(
                 &_code.category());
 
             return ( value_hash ^
@@ -85,7 +85,7 @@ namespace re_std
         {
             const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_cond.value()));
-            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash   = reinterpret_cast<std::size_t>(
                 &_cond.category());
 
             return ( value_hash ^

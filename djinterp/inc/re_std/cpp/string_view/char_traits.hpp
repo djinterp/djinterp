@@ -100,8 +100,8 @@ namespace internal
              typename IntT>
     struct char_traits_base
     {
-        typedef CharT  char_type;
-        typedef IntT   int_type;
+        typedef CharT char_type;
+        typedef IntT  int_type;
 
         // assign
         //   function: write _c into _r.
@@ -325,8 +325,8 @@ template<typename CharT>
 struct char_traits
     : internal::char_traits_base<CharT, long>
 {
-    typedef CharT  char_type;
-    typedef long    int_type;
+    typedef CharT char_type;
+    typedef long  int_type;
 
     // eof
     //   function: the end-of-file sentinel for the generic primary.

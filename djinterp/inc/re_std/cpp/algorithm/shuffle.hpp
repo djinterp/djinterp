@@ -148,8 +148,8 @@ shuffle(
         // _bound = _i + 1 in URBG result_type
         const result_type bound = static_cast<result_type>(i) +
                                   static_cast<result_type>(1);
-        const result_type j = _shuffle_uniform_index_(_g,
-                                                      bound);
+        const result_type j     = _shuffle_uniform_index_(_g,
+                                                          bound);
         iter_swap(_first + i,
                   _first + static_cast<difference_type>(j));
     }

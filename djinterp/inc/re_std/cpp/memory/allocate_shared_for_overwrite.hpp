@@ -70,10 +70,10 @@ allocate_shared_for_overwrite(
     const Alloc& _alloc
 )
 {
-    typedef internal::sp_cb_alloc_inplace<T, Alloc>     cb_t;
+    typedef internal::sp_cb_alloc_inplace<T, Alloc> cb_t;
     typedef typename allocator_traits<Alloc>
         ::template rebind_alloc<cb_t>                     alloc_cb_t;
-    typedef allocator_traits<alloc_cb_t>                  cb_traits;
+    typedef allocator_traits<alloc_cb_t> cb_traits;
 
     alloc_cb_t a_cb(_alloc);
     cb_t* cb = cb_traits::allocate(a_cb,
@@ -118,12 +118,12 @@ allocate_shared_for_overwrite(
     typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
     typedef typename allocator_traits<Alloc>
         ::template rebind_alloc<unsigned char>                     byte_alloc_t;
-    typedef allocator_traits<byte_alloc_t>                         byte_traits;
+    typedef allocator_traits<byte_alloc_t> byte_traits;
 
     byte_alloc_t      ba(_alloc);
     const std::size_t bytes = cb_t::total_bytes(_n);
-    unsigned char* mem = byte_traits::allocate(ba,
-                                               bytes);
+    unsigned char*    mem   = byte_traits::allocate(ba,
+                                                    bytes);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -188,13 +188,13 @@ allocate_shared_for_overwrite(
     typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
     typedef typename allocator_traits<Alloc>
         ::template rebind_alloc<unsigned char>                     byte_alloc_t;
-    typedef allocator_traits<byte_alloc_t>                         byte_traits;
+    typedef allocator_traits<byte_alloc_t> byte_traits;
 
     const std::size_t n = internal::array_extent<T>::value;
     byte_alloc_t      ba(_alloc);
     const std::size_t bytes = cb_t::total_bytes(n);
-    unsigned char* mem = byte_traits::allocate(ba,
-                                               bytes);
+    unsigned char*    mem   = byte_traits::allocate(ba,
+                                                    bytes);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;

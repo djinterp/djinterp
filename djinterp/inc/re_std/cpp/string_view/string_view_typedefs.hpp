@@ -50,26 +50,26 @@ namespace re_std
 
 // string_view
 //   typedef: view over char.
-typedef basic_string_view<char>      string_view;
+typedef basic_string_view<char> string_view;
 
 // wstring_view
 //   typedef: view over wchar_t.
-typedef basic_string_view<wchar_t>   wstring_view;
+typedef basic_string_view<wchar_t> wstring_view;
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 // u16string_view
 //   typedef: view over char16_t (C++11: the type is C++11's).
-typedef basic_string_view<char16_t>  u16string_view;
+typedef basic_string_view<char16_t> u16string_view;
 
 // u32string_view
 //   typedef: view over char32_t (C++11: the type is C++11's).
-typedef basic_string_view<char32_t>  u32string_view;
+typedef basic_string_view<char32_t> u32string_view;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 // u8string_view
 //   typedef: view over char8_t (C++20).
-typedef basic_string_view<char8_t>   u8string_view;
+typedef basic_string_view<char8_t> u8string_view;
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 }  // re_std

@@ -1834,13 +1834,13 @@ public:
     }
 
 private:
-    DAnyCategory::Value            m_category;
-    any_type_id                    m_type_id;
-    internal::any_sbo              m_sbo;
+    DAnyCategory::Value m_category;
+    any_type_id         m_type_id;
+    internal::any_sbo   m_sbo;
 
 #if RE_STD_HAS_HEADER_NEW
-    void*                          m_heap;
-    const internal::any_heap_ops*  m_heap_ops;
+    void*                         m_heap;
+    const internal::any_heap_ops* m_heap_ops;
 #endif
 };
 

@@ -70,7 +70,7 @@ namespace internal
     {
         typedef make_index_sequence<sizeof...(Bound)> indices;
 
-        Func            m_func;
+        Func m_func;
         tuple<Bound...> m_bound;
 
         //   static so the const and non-const operator() overloads share one

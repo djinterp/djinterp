@@ -164,8 +164,8 @@ public:
     typedef D                                          deleter_type;
 
 private:
-    pointer       m_ptr;
-    deleter_type  m_del;
+    pointer      m_ptr;
+    deleter_type m_del;
 
     // copy operations are deleted (unique ownership).
     RE_STD_DELETED_FN(unique_ptr(const unique_ptr&))
@@ -415,8 +415,8 @@ public:
     typedef D                                          deleter_type;
 
 private:
-    pointer       m_ptr;
-    deleter_type  m_del;
+    pointer      m_ptr;
+    deleter_type m_del;
 
     RE_STD_DELETED_FN(unique_ptr(const unique_ptr&))
     RE_STD_DELETED_FN(unique_ptr& operator=(const unique_ptr&))

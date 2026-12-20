@@ -120,7 +120,7 @@ public:
         // is always input_iterator_tag (move iterators don't qualify
         // as forward — moving consumes the source).
         // We expose iterator_concept conditionally.
-        typedef input_iterator_tag                             iterator_concept;
+        typedef input_iterator_tag iterator_concept;
     #endif
 
 protected:
