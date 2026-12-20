@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -338,9 +338,20 @@ struct dj_desc_orthography
 //   constant: what a thing is called, as a part: "a name with 'as'".
 #define D_DESC_MESSAGE_FRAME_AS        37u
 
+// D_DESC_MESSAGE_ABOUT_ONES
+//   constant: a sentence offered to a group that could be about more than one
+// of them, where the session does not ask (DS92 A): "That could be about %s;
+// say which.", the ones it could be about joined.
+#define D_DESC_MESSAGE_ABOUT_ONES      38u
+
+// D_DESC_MESSAGE_SAY_WHICH
+//   constant: "both" or "all" said to a question about a command (DS93 A):
+// "I do that to one at a time; say which."
+#define D_DESC_MESSAGE_SAY_WHICH       39u
+
 // D_DESC_MESSAGES
 //   constant: how many messages a language gives.
-#define D_DESC_MESSAGES                38u
+#define D_DESC_MESSAGES                40u
 
 
 //==============================================================================

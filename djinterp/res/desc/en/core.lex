@@ -176,6 +176,7 @@ particle goodbye function
 particle farewell function
 particle non function
 particle nonempty function
+particle none function
 particle most function
 particle less function
 particle least function
@@ -357,6 +358,7 @@ noun night gloss="the time of a day when there is no light"
 noun note gloss="a short piece of writing"
 noun number gloss="a count or a measure; a value like 5"
 noun object gloss="a thing; a value with its own data"
+noun one gloss="a thing of a kind just named"
 noun order gloss="the way things follow each other"
 noun owner gloss="who or what owns something"
 noun page gloss="one side of what a document is printed on; a screen of text"
@@ -616,6 +618,7 @@ adj real more gloss="true; not only thought of"
 adj recent gloss="of a time not long before now"
 adj red gloss="of the color of blood"
 adj safe gloss="where nothing bad can happen to one; not bad for anyone"
+adj second ungraded gloss="after the first"
 adj separate gloss="not together; not joined"
 adj similar gloss="the same in many ways"
 adj simple comparative=simpler superlative=simplest gloss="easy; with few parts"
@@ -625,6 +628,7 @@ adj special gloss="not usual; for one purpose"
 adj strong gloss="having power"
 adj sure gloss="certain"
 adj tall gloss="of more than usual height"
+adj third ungraded gloss="after the second"
 adj unknown ungraded gloss="not known"
 adj useful gloss="of use"
 adj usual gloss="normal; as it often is"

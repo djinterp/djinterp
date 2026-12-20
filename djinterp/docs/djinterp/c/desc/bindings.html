@@ -1260,7 +1260,10 @@ are read from the module as it stands; and
 <li><strong>Fill the receiver:</strong>
 <code>{ .name = "{domain-short}", .context = x, .accept = {prefix}_accept,
 .domain = "{domain}" }</code>. Its domain says which of a word's senses
-it takes (L21 A).</li>
+it takes (L21 A). Its optional <code>.call</code>, given the context and
+the session, returns the term a question calls it by, such as
+<code>(name todo)</code>, or <code>NULL</code> where the session should
+call it by its kind or place (DS92 A; M11).</li>
 <li><strong>On any failure</strong>, free what was made and return
 <code>NULL</code>. The session MUST outlive the binding. Freeing it
 undoes each step: <code>d_desc_unuse</code> its own words, then
@@ -1362,6 +1365,19 @@ word, with the message <code>known-word</code>.</td>
 <td><strong>Numbers are exact.</strong> Take
 <code>struct dj_desc_number</code> and never convert one to a
 <code>double</code> to store it.</td>
+</tr>
+<tr class="odd">
+<td>M11</td>
+<td><strong>Several of you.</strong> Several bindings of one module
+can share a session, offered together with
+<code>d_desc_offer_group</code> (DS92 A). Each MUST take only what is
+its own: its own name, not every <code>(name ...)</code>; "it", "this"
+and "that" as itself; "these", "those", "they" and "them" as including
+it. The session asks which is meant, or refuses, when more than one
+would take a sentence; it does not choose for you. Fill
+<code>.call</code> so its question can name you. The stack's
+<code>d_internal_min_stack_is_it</code> and
+<code>_called</code> are the pattern.</td>
 </tr>
 </tbody>
 </table>

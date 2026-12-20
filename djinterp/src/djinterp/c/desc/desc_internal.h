@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -64,6 +64,7 @@ TABLE OF CONTENTS
     4.  Composing
     5.  Packs
     6.  Writing
+    7.  Offering
 */
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -2342,7 +2343,36 @@ struct dj_desc
     // have the same stamp
     uint64_t                         seen_stamp;
     struct dj_internal_desc_seen     seen[D_INTERNAL_DESC_FRAMES_SEEN];
+    // asking which is meant (DS92 A; desc_clarify.c): whether it asks
+    // (D_DESC_CLARIFY_*) and the list's bound; the question it holds for the
+    // next sentence (D_INTERNAL_DESC_ASKED_*), and the sentence it asked
+    // about, copied; and the receivers the last sentence done was about,
+    // and how many, for "it", "they" and "which one?" (DS94 A, DS95 A)
+    uint8_t                          clarify;
+    uint8_t                          clarify_list;
+    uint8_t                          asked;
+    uint8_t                          about_count;
+    uint16_t                         asked_size;
+    char                             asked_text[D_CFG_DESC_REPORT_TEXT];
+    const struct dj_desc_receiver*   about[D_CFG_DESC_GROUP];
 };
+
+// D_INTERNAL_DESC_ASKED_NONE
+//   constant: no question held.
+#define D_INTERNAL_DESC_ASKED_NONE     0u
+
+// D_INTERNAL_DESC_ASKED_WHICH
+//   constant: which of several receivers is meant.
+#define D_INTERNAL_DESC_ASKED_WHICH    1u
+
+// D_INTERNAL_DESC_ASKED_EACH
+//   constant: whether a command is meant for each of several ("Do you mean
+// todo and chores?").
+#define D_INTERNAL_DESC_ASKED_EACH     2u
+
+// D_INTERNAL_DESC_ASKED_READING
+//   constant: which of a tie's readings is meant.
+#define D_INTERNAL_DESC_ASKED_READING  3u
 
 // 7.2    Words through the layers
 //------------------------------------------------------------------------------
@@ -2530,6 +2560,111 @@ d_desc_internal_say_in(
     const struct dj_desc_style* _style,
     char*                       _out,
     size_t                      _capacity
+);
+
+// 7.7    Offering
+//------------------------------------------------------------------------------
+//   what d_desc_offer does with one receiver, for d_desc_offer_group to do with
+// each of a group's (desc_clarify.c).
+
+/**
+ * @brief A reading's meaning given to a receiver, as its domain takes it
+ *        (d_desc_scope_meaning).
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver.
+ * @param[in]     _meaning   the meaning.
+ * @param[in]     _dry       nonzero to ask whether it would, else to do it.
+ * @param[out]    _reply     its reply.
+ * @return what the receiver answers, or D_DESC_NO_MEMORY.
+ */
+int
+d_desc_internal_accept(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_term*     _meaning,
+    int                            _dry,
+    struct dj_desc_reply*          _reply
+);
+
+/**
+ * @brief A report's reading done by a receiver, as d_desc_offer does the one
+ *        it accepts: said back where it saw past a slip, and the report's
+ *        status and message its outcome.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver.
+ * @param[in,out] _report    the report.
+ * @param[in]     _index     the reading's.
+ * @param[out]    _reply     what the receiver says back.
+ * @return the report's status.
+ */
+int
+d_desc_internal_offer_one(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _index,
+    struct dj_desc_reply*          _reply
+);
+
+/**
+ * @brief A refused reading's suggestion, as d_desc_offer gives one: the text
+ *        with a word no lexicon had replaced by a near one the receiver would
+ *        take, or understand; nothing where suggestions are not built
+ *        (D_CFG_DESC_SUGGEST 0).
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[in]     _size      its size in bytes.
+ * @param[in]     _receiver  the receiver that refused it.
+ * @param[in,out] _report    the report: its suggestion.
+ * @param[in]     _refused   the reading it refused.
+ */
+void
+d_desc_internal_suggest(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _refused
+);
+
+// fn_desc_internal_offer
+//   function pointer: what offers a sentence read, in a conversation: to one
+// receiver (d_desc_offer), or to a group (d_desc_offer_group).
+typedef int (*fn_desc_internal_offer)(const void*            _with,
+                                      struct dj_desc*        _session,
+                                      const char*            _text,
+                                      size_t                 _size,
+                                      struct dj_desc_report* _report,
+                                      struct dj_desc_reply*  _reply);
+
+/**
+ * @brief d_desc_converse's run, its sentences offered as _offer offers them:
+ *        each read, offered and its reply put.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the text.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _offer    what offers each sentence.
+ * @param[in]     _with     its own.
+ * @param[in]     _style    how to write the replies, or `NULL`.
+ * @param[in]     _put      takes each line of output.
+ * @param[in,out] _context  the put's own.
+ * @return how many sentences failed; -1 for an argument missing.
+ */
+int
+d_desc_internal_converse(
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    fn_desc_internal_offer      _offer,
+    const void*                 _with,
+    const struct dj_desc_style* _style,
+    fn_desc_put                 _put,
+    void*                       _context
 );
 
 D_EXTERN_C_END

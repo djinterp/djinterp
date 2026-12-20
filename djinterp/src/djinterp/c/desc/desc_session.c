@@ -18,10 +18,11 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
+#include <ctype.h>   // toupper
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free
@@ -271,11 +272,32 @@ d_internal_desc_join(
     return text;
 }
 
+/**
+ * @brief A new session's ties, reader and asking, as the knobs say: the ties
+ *        the build names (a chain it names wrongly is near alone), the GLR
+ *        reader, and the asking of DS92 A, with no question held.
+ *
+ * @param[in,out] _session  the new session.
+ */
+static void
+d_internal_desc_knobs(
+    struct dj_desc* _session
+)
+{
+    (void)d_desc_ties_default(&_session->ties);
+    _session->reader       = (uint8_t)D_DESC_READER_GLR;
+    _session->read_with    = _session->reader;
+    _session->clarify      = (uint8_t)D_CFG_DESC_CLARIFY;
+    _session->clarify_list = (uint8_t)D_CFG_DESC_CLARIFY_LIST;
+
+    return;
+}
+
 /*
 d_desc_new
   A language with no layout is refused: the engine reads no features without
 one. The session's names, its keep, its two budgeted scratches, its own lexicon
-and its core's, the knobs' ties and the GLR reader; symbol 0 the empty name, S
+and its core's, the knobs' ties, reader and asking; symbol 0 the empty name, S
 and Q its first two categories; then the language's core lexicon and grammar
 loaded. Anything that fails frees what was made: `NULL`.
 Long as it makes each of those parts in turn, with its check.
@@ -315,10 +337,8 @@ d_desc_new(
                                        "own");
     session->core = d_desc_lexicon_new(_language,
                                        "core");
-    // the knobs' ties; a chain the build names wrongly is near alone
-    (void)d_desc_ties_default(&session->ties);
-    session->reader    = (uint8_t)D_DESC_READER_GLR;
-    session->read_with = session->reader;
+    // the knobs' ties, reader and asking
+    d_internal_desc_knobs(session);
 
     if ( (session->names == NULL)  ||
          (session->own == NULL)    ||
@@ -3861,6 +3881,80 @@ d_desc_offer(
     return _report->status;
 }
 
+/*
+d_desc_internal_accept
+  d_internal_desc_accept, for desc_clarify.c.
+*/
+int
+d_desc_internal_accept(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_term*     _meaning,
+    int                            _dry,
+    struct dj_desc_reply*          _reply
+)
+{
+    return d_internal_desc_accept(_session,
+                                  _receiver,
+                                  _meaning,
+                                  _dry,
+                                  _reply);
+}
+
+/*
+d_desc_internal_offer_one
+  d_internal_desc_offer_one, for desc_clarify.c.
+*/
+int
+d_desc_internal_offer_one(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _index,
+    struct dj_desc_reply*          _reply
+)
+{
+    return d_internal_desc_offer_one(_session,
+                                     _receiver,
+                                     _report,
+                                     _index,
+                                     _reply);
+}
+
+/*
+d_desc_internal_suggest
+  d_internal_desc_suggest_near, for desc_clarify.c; nothing where suggestions
+are not built.
+*/
+void
+d_desc_internal_suggest(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _refused
+)
+{
+#if D_CFG_DESC_SUGGEST
+    d_internal_desc_suggest_near(_session,
+                                 _text,
+                                 _size,
+                                 _receiver,
+                                 _report,
+                                 _refused);
+#else
+    (void)_session;
+    (void)_text;
+    (void)_size;
+    (void)_receiver;
+    (void)_report;
+    (void)_refused;
+#endif
+
+    return;
+}
+
 
 //==============================================================================
 // 5.  RUNNING A TEXT
@@ -3979,15 +4073,17 @@ d_internal_desc_sentence_end(
 
 /**
  * @brief One sentence of a conversation, read and offered: one that fails
- *        puts its message, and its suggestion as a question; one that is done
- *        puts what was understood where it saw past a slip, and each reply in
- *        the style given, or the session's, echoing what it has heard where
- *        the style asks.
+ *        puts its message, and its suggestion as a question; one that is done,
+ *        or asked about (DS92 A), puts what was understood where it saw past a
+ *        slip, and each reply in the style given, or the session's, after its
+ *        lead where it has one, echoing what it has heard where the style
+ *        asks.
  *
  * @param[in,out] _session   the session.
  * @param[in]     _text      the sentence.
  * @param[in]     _size      its size in bytes.
- * @param[in]     _receiver  the receiver.
+ * @param[in]     _offer     what offers it: to a receiver, or to a group.
+ * @param[in]     _with      the offer's own: the receiver, or the group.
  * @param[in]     _style     the style, or `NULL` for the session's.
  * @param[in]     _put       where each line goes.
  * @param[in,out] _context   the put's own.
@@ -3996,14 +4092,15 @@ d_internal_desc_sentence_end(
  */
 static int
 d_internal_desc_converse_one(
-    struct dj_desc*                _session,
-    const char*                    _text,
-    size_t                         _size,
-    const struct dj_desc_receiver* _receiver,
-    const struct dj_desc_style*    _style,
-    fn_desc_put                    _put,
-    void*                          _context,
-    int*                           _failed
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    fn_desc_internal_offer      _offer,
+    const void*                 _with,
+    const struct dj_desc_style* _style,
+    fn_desc_put                 _put,
+    void*                       _context,
+    int*                        _failed
 )
 {
     struct dj_desc_report   report = { 0 };
@@ -4019,16 +4116,17 @@ d_internal_desc_converse_one(
     // a reading: offered
     if (status == D_DESC_OK)
     {
-        status = d_desc_offer(_session,
-                              _text,
-                              _size,
-                              _receiver,
-                              &report,
-                              &reply);
+        status = _offer(_with,
+                        _session,
+                        _text,
+                        _size,
+                        &report,
+                        &reply);
     }
 
-    // a sentence not done: counted, and why written
-    if (status != D_DESC_OK)
+    // a sentence not done, and not asked about: counted, and why written
+    if ( (status != D_DESC_OK) &&
+         (status != D_DESC_ASKED) )
     {
         ++*_failed;
 
@@ -4078,15 +4176,16 @@ d_internal_desc_converse_one(
         return 1;
     }
 
-    // each term of the reply, said
+    // each term of the reply, said after its lead
     for (size_t i = 0; i < reply.count; ++i)
     {
         // a line the caller stopped at
-        if ( (d_desc_say(_session,
-                         reply.say[i],
-                         &style,
-                         said,
-                         sizeof(said)) != 0u) &&
+        if ( (d_desc_say_led(_session,
+                             &reply,
+                             i,
+                             &style,
+                             said,
+                             sizeof(said)) != 0u) &&
              (d_internal_desc_put_line(_put,
                                        _context,
                                        said,
@@ -4100,22 +4199,52 @@ d_internal_desc_converse_one(
     return 0;
 }
 
+/**
+ * @brief d_desc_offer, as a conversation's offering: to the one receiver.
+ *
+ * @param[in]     _with     the receiver.
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the sentence.
+ * @param[in]     _size     its size in bytes.
+ * @param[in,out] _report   its report.
+ * @param[out]    _reply    what was said back.
+ * @return as d_desc_offer.
+ */
+static int
+d_internal_desc_offer_to_one(
+    const void*            _with,
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report,
+    struct dj_desc_reply*  _reply
+)
+{
+    return d_desc_offer(_session,
+                        _text,
+                        _size,
+                        (const struct dj_desc_receiver*)_with,
+                        _report,
+                        _reply);
+}
+
 /*
-d_desc_converse
+d_desc_internal_converse
   Line by line, a blank line or a comment passed by, sentence by sentence
 (d_internal_desc_sentence_end): each read and offered, and what it says put
 (d_internal_desc_converse_one). A put that asks to stop ends it. It answers how
 many sentences failed.
 */
 int
-d_desc_converse(
-    struct dj_desc*                _session,
-    const char*                    _text,
-    size_t                         _size,
-    const struct dj_desc_receiver* _receiver,
-    const struct dj_desc_style*    _style,
-    fn_desc_put                    _put,
-    void*                          _context
+d_desc_internal_converse(
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    fn_desc_internal_offer      _offer,
+    const void*                 _with,
+    const struct dj_desc_style* _style,
+    fn_desc_put                 _put,
+    void*                       _context
 )
 {
     size_t   end = 0u;
@@ -4123,10 +4252,11 @@ d_desc_converse(
     size_t   stop = 0u;
     int      failed = 0;
 
-    // a session, a text, a receiver and a line writer
-    if ( (_session == NULL)   ||
-         (_text == NULL)      ||
-         (_receiver == NULL)  ||
+    // a session, a text, an offering and a line writer
+    if ( (_session == NULL)  ||
+         (_text == NULL)     ||
+         (_offer == NULL)    ||
+         (_with == NULL)     ||
          (_put == NULL) )
     {
         return -1;
@@ -4185,7 +4315,8 @@ d_desc_converse(
             if (d_internal_desc_converse_one(_session,
                                              _text + at,
                                              stop - at,
-                                             _receiver,
+                                             _offer,
+                                             _with,
                                              _style,
                                              _put,
                                              _context,
@@ -4197,4 +4328,97 @@ d_desc_converse(
     }
 
     return failed;
+}
+
+/*
+d_desc_converse
+  d_desc_internal_converse, each sentence offered to the receiver.
+*/
+int
+d_desc_converse(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_style*    _style,
+    fn_desc_put                    _put,
+    void*                          _context
+)
+{
+    return d_desc_internal_converse(_session,
+                                    _text,
+                                    _size,
+                                    d_internal_desc_offer_to_one,
+                                    _receiver,
+                                    _style,
+                                    _put,
+                                    _context);
+}
+
+/*
+d_desc_say_led
+  The lead written as a part of a sentence - no capital, no mark - then its
+first letter a capital, then ": ", then the term as d_desc_say writes it.
+*/
+size_t
+d_desc_say_led(
+    struct dj_desc*             _session,
+    const struct dj_desc_reply* _reply,
+    size_t                      _index,
+    const struct dj_desc_style* _style,
+    char*                       _out,
+    size_t                      _capacity
+)
+{
+    struct dj_desc_style part;
+    size_t               at = 0u;
+
+    // a reply's term, and room
+    if ( (_session == NULL)         ||
+         (_reply == NULL)           ||
+         (_index >= _reply->count)  ||
+         (_out == NULL)             ||
+         (_capacity == 0u) )
+    {
+        return 0u;
+    }
+
+    _out[0] = '\0';
+
+    // its lead as a part of a sentence, a capital first, and ": "
+    if (_reply->lead[_index] != NULL)
+    {
+        d_desc_internal_style_default(_session,
+                                      &part);
+        part.capitals = 0u;
+        part.marks    = 0u;
+        at = d_desc_say(_session,
+                        _reply->lead[_index],
+                        &part,
+                        _out,
+                        _capacity);
+
+        // nothing said, or no room for more: no lead
+        if ( (at == 0u) ||
+             (at + 3u >= _capacity) )
+        {
+            at      = 0u;
+            _out[0] = '\0';
+        }
+        else
+        {
+            _out[0]    = (char)toupper((unsigned char)_out[0]);
+            _out[at++] = ':';
+            _out[at++] = ' ';
+            _out[at]   = '\0';
+        }
+    }
+
+    const size_t said = d_desc_say(_session,
+                                   _reply->say[_index],
+                                   _style,
+                                   _out + at,
+                                   _capacity - at);
+
+    return (said != 0u) ? at + said : 0u;
 }

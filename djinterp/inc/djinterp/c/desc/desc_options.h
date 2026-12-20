@@ -26,7 +26,10 @@
 * word to them with --tree. `frame_phrases` is the most phrases a verb's frame
 * may list in the lexicons a program reads from files, a tree's and the line
 * the form writes into one (DS67 A): 1 to D_CFG_DESC_FRAME_PHRASES, which it
-* is by default.
+* is by default. `clarify` says whether a session asks which is meant when a
+* sentence offered to several receivers could mean more than one thing (off,
+* or ask; DS92 A), and `clarify_list` below how many possibilities a question
+* is answered for each instead (DS93 A); a program gives them to its session.
 *
 * HOW TO USE
 * ----------
@@ -39,21 +42,23 @@
 *   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
 * desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
 * desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
-* desc.tie_offer, desc.tree and desc.frame_phrases, for the run alone.
+* desc.tie_offer, desc.tree, desc.frame_phrases, desc.clarify and
+* desc.clarify_list, for the run alone.
 *
 * CONFIGURATION
 * -------------
 *   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
 * D_CFG_DESC_SCOPES: how many types it can declare; each variable's knob; and
 * D_CFG_DESC_TIE_TEXT and D_CFG_DESC_TREE_TEXT, the room it keeps for its
-* texts, and D_CFG_DESC_FRAME_PHRASES, desc.frame_phrases' default and most
-* (cfg_desc_session.h).
+* texts, and D_CFG_DESC_FRAME_PHRASES, desc.frame_phrases' default and most;
+* D_CFG_DESC_CLARIFY and D_CFG_DESC_CLARIFY_LIST, desc.clarify's and
+* desc.clarify_list's defaults (cfg_desc_session.h).
 *
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -78,7 +83,9 @@ TABLE OF CONTENTS
               12. D_DESC_VAR_TIE_OFFER
               13. D_DESC_VAR_TREE
               14. D_DESC_VAR_FRAME_PHRASES
-              15. D_DESC_VARS
+              15. D_DESC_VAR_CLARIFY
+              16. D_DESC_VAR_CLARIFY_LIST
+              17. D_DESC_VARS
     2.  Registering
 2.  THE TIES
     --------
@@ -91,6 +98,10 @@ TABLE OF CONTENTS
 4.  THE FRAMES
     ----------
     1.  d_desc_option_frame_phrases
+5.  ASKING WHICH IS MEANT
+    ---------------------
+    1.  d_desc_option_clarify
+    2.  d_desc_option_clarify_list
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -202,9 +213,20 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_FRAME_PHRASES  13u
 
 // 1.1.2.15
+// D_DESC_VAR_CLARIFY
+//   constant: desc.clarify's place among the djin's declarations (DS92 A).
+#define D_DESC_VAR_CLARIFY       14u
+
+// 1.1.2.16
+// D_DESC_VAR_CLARIFY_LIST
+//   constant: desc.clarify_list's place among the djin's declarations (DS93
+// A).
+#define D_DESC_VAR_CLARIFY_LIST  15u
+
+// 1.1.2.17
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS           14u
+#define D_DESC_VARS           16u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
@@ -308,6 +330,36 @@ d_desc_option_tree(void);
  */
 uint32_t
 d_desc_option_frame_phrases(void);
+
+
+//==============================================================================
+// 5.  ASKING WHICH IS MEANT
+//==============================================================================
+
+// 5.1    d_desc_option_clarify
+//------------------------------------------------------------------------------
+/**
+ * @brief What a session does with a sentence offered to several receivers that
+ *        could mean more than one thing, as the djin holds it: desc.clarify,
+ *        else D_CFG_DESC_CLARIFY (DS92 A). A program gives it to
+ *        d_desc_set_clarify.
+ *
+ * @return D_DESC_CLARIFY_OFF (0) or D_DESC_CLARIFY_ASK (1).
+ */
+uint32_t
+d_desc_option_clarify(void);
+
+// 5.2    d_desc_option_clarify_list
+//------------------------------------------------------------------------------
+/**
+ * @brief The list's bound, as the djin holds it: desc.clarify_list, else
+ *        D_CFG_DESC_CLARIFY_LIST (DS93 A). A program gives it to
+ *        d_desc_set_clarify_list.
+ *
+ * @return 0 to 255; 0 never lists.
+ */
+uint32_t
+d_desc_option_clarify_list(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 

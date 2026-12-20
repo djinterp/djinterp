@@ -30,6 +30,11 @@
 * d_min_stack_desc_receiver to d_desc_offer or d_desc_converse. The stack is
 * the receiver's: push and pop it only through words, or through
 * d_min_stack_desc_stack's nodes if their values are left as numbers.
+*   Several stacks can share a session: give their receivers together to
+* d_desc_offer_group or d_desc_converse_group (DS92 A). Each takes only its
+* own name, "it", "this" and "that" as itself, and "these", "those", "they"
+* and "them" as including it; its receiver's call names it in the session's
+* question ("Do you mean todo or chores?").
 *
 * OPTIONS
 * -------
@@ -45,7 +50,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*

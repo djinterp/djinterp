@@ -40,7 +40,9 @@
 * grammar; d_desc_use adds a lexicon as a layer; d_desc_read reads one sentence
 * into a report of its readings; d_desc_offer offers them to a receiver;
 * d_desc_say writes a term; d_desc_converse does all of it for every sentence of
-* a text, putting each reply.
+* a text, putting each reply. d_desc_offer_group and d_desc_converse_group do
+* the same with a group of receivers, asking which is meant where the session
+* asks (section 3.8).
 *
 * OPTIONS
 * -------
@@ -52,7 +54,11 @@
 * them; desc's djin holds the same three for a run to set (desc_options.h).
 * And the reader a session reads with (d_desc_set_reader, section 3.3):
 * step 5's parser, which reads every grammar desc loads, or the chart reader
-* it replaced, kept only as the oracle the parser is checked against.
+* it replaced, kept only as the oracle the parser is checked against. And
+* what a session does when a sentence offered to a group could mean more
+* than one thing (d_desc_set_clarify, d_desc_set_clarify_list, section 3.8),
+* made as D_CFG_DESC_CLARIFY and D_CFG_DESC_CLARIFY_LIST give it; desc's djin
+* holds the same two (desc.clarify, desc.clarify_list).
 *
 * CONFIGURATION
 * -------------
@@ -62,7 +68,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -88,6 +94,7 @@ TABLE OF CONTENTS
     5.  Writing
     6.  Running a text
     7.  Ties
+    8.  Several receivers, and asking which is meant
 */
 
 #ifndef DJINTERP_C_DESC_SESSION_H
@@ -157,6 +164,11 @@ D_EXTERN_C_BEGIN
 // D_DESC_BAD_ARGUMENT
 //   constant: an argument missing, or not one the call takes.
 #define D_DESC_BAD_ARGUMENT    9
+
+// D_DESC_ASKED
+//   constant: not done yet: offered to several receivers, the session asked
+// which is meant, and holds the sentence for the answer (DS92 A).
+#define D_DESC_ASKED           10
 
 // 1.2    Parts
 //------------------------------------------------------------------------------
@@ -259,15 +271,20 @@ struct dj_desc;
 
 // dj_desc_reply
 //   struct: what a receiver says back: terms to write, in order, and when it
-// refuses, why, and the part of the reading it refused.
+// refuses, why, and the part of the reading it refused. A reply a group gives
+// may lead a term with what it is about, where two of one kind answer
+// ("Todo: there are two numbers on the stack."; DS93 A); a receiver leaves
+// its leads NULL.
 struct dj_desc_reply
 {
-    const struct dj_desc_term* say[D_DESC_REPLY_TERMS];  // the terms
-    uint8_t                    count;                    // how many
+    const struct dj_desc_term* say[D_DESC_REPLY_TERMS];   // the terms
+    uint8_t                    count;                     // how many
     uint8_t                    reserved[3];
-    const struct dj_desc_term* about;                    // refused: the
-                                                         // part, or NULL
-    char                       why[D_DESC_REPORT_TEXT];  // refused: why
+    const struct dj_desc_term* about;                     // refused: the
+                                                          // part, or NULL
+    char                       why[D_DESC_REPORT_TEXT];   // refused: why
+    const struct dj_desc_term* lead[D_DESC_REPLY_TERMS];  // each term's
+                                                          // lead, or NULL
 };
 
 // 2.2    Accepting
@@ -285,6 +302,14 @@ typedef int (*fn_desc_accept)(void*                          _context,
                               int                            _dry,
                               struct dj_desc_reply*          _reply);
 
+// fn_desc_call
+//   function pointer: what a receiver is called, for a question that asks
+// which of several is meant (DS92 A): a term the session writes, such as
+// (name todo), or NULL to be called as the session calls it - its name, and
+// its place among those of its kind ("the second stack").
+typedef const struct dj_desc_term* (*fn_desc_call)(void*           _context,
+                                                   struct dj_desc* _session);
+
 // 2.3    The receiver
 //------------------------------------------------------------------------------
 // dj_desc_receiver
@@ -301,15 +326,24 @@ struct dj_desc_receiver
     void*                  context;  // its own, given to accept
     fn_desc_accept         accept;   // its operation
     const char*            domain;   // whose senses it takes
+    fn_desc_call           call;     // what a question calls it, or NULL
 };
 
 // D_DESC_RECEIVER_INIT
 //   macro: a receiver's initialiser: its root of dj_desc_receiver_meta, then
-// its name, context, operation and domain.
+// its name, context, operation and domain; a question calls it as the session
+// does.
 // A macro, so that it can initialise a static object.
 #define D_DESC_RECEIVER_INIT(_name, _context, _accept, _domain)                \
     { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
-      (_accept), (_domain) }
+      (_accept), (_domain), NULL }
+
+// D_DESC_RECEIVER_INIT_CALLED
+//   macro: as D_DESC_RECEIVER_INIT, with what a question calls it (DS92 A).
+// A macro, so that it can initialise a static object.
+#define D_DESC_RECEIVER_INIT_CALLED(_name, _context, _accept, _domain, _call)  \
+    { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
+      (_accept), (_domain), (_call) }
 
 
 //==============================================================================
@@ -988,6 +1022,178 @@ unsigned
 d_desc_tie_find(
     const char* _name,
     size_t      _size
+);
+
+// 3.8    Several receivers, and asking which is meant
+//------------------------------------------------------------------------------
+//   a sentence offered to a group of receivers, each as d_desc_offer offers a
+// reading to one (DS92 A). Where one reading is taken by one receiver, it is
+// done; where more than one would take it, or its readings tie and the tie
+// rules leave the tie, the sentence could mean more than one thing. With
+// asking off, as by default, that is refused, the message naming what it
+// could be about. With asking on, the session asks which is meant, in its
+// language ("Do you mean todo or chores?"; for a tie, each reading said back),
+// and holds the sentence for the next one alone: an answer (a name; what it
+// is, "the stack todo", "the second stack", "the second one"; its place, "the
+// first", "2"; "both" or "all"; "neither" or "never mind") acts on the
+// sentence it answers, and a sentence that is no answer drops the question
+// and is read as new. Where asking is on, a question about fewer things than
+// the list's bound is answered for each (DS93 A), each answer led by what it
+// is about where two are of one kind; a command is always asked about.
+//   The words that point (DS95 A): "it" means the one the last sentence was
+// about, where one was and it would take the sentence; "this" and "that" are
+// asked about; "these", "those", "they" and "them" mean the ones the last
+// sentence was about where it was about more than one, else every one that
+// would take the sentence: a question about them is answered for each, and a
+// command to them is asked once ("Do you mean todo and chores?"), yes doing
+// it to each. And asked which it meant (DS94 A), "which one?", "which stack
+// do you mean?", "what do you mean?", the session says what its last reply
+// was about: "I mean chores."
+
+// D_DESC_CLARIFY_OFF
+//   constant: a sentence that could mean more than one thing is refused.
+#define D_DESC_CLARIFY_OFF 0u
+
+// D_DESC_CLARIFY_ASK
+//   constant: the session asks which is meant.
+#define D_DESC_CLARIFY_ASK 1u
+
+/**
+ * @brief Sets what a session does with a sentence that could mean more than
+ *        one thing, offered to a group.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _mode     D_DESC_CLARIFY_OFF or D_DESC_CLARIFY_ASK.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or another mode.
+ */
+int
+d_desc_set_clarify(
+    struct dj_desc* _session,
+    unsigned        _mode
+);
+
+/**
+ * @brief What a session does with a sentence that could mean more than one
+ *        thing (D_CFG_DESC_CLARIFY until set).
+ *
+ * @param[in] _session  the session.
+ * @return D_DESC_CLARIFY_*; D_DESC_CLARIFY_OFF with no session.
+ */
+unsigned
+d_desc_clarify(
+    const struct dj_desc* _session
+);
+
+/**
+ * @brief Sets the list's bound: where the session asks, a question about fewer
+ *        things than this is answered for each instead (DS93 A).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _below    the bound, 0 to 255; 0 never lists.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or a bound past
+ *         255.
+ */
+int
+d_desc_set_clarify_list(
+    struct dj_desc* _session,
+    unsigned        _below
+);
+
+/**
+ * @brief The list's bound (D_CFG_DESC_CLARIFY_LIST until set).
+ *
+ * @param[in] _session  the session.
+ * @return the bound; 0 with no session.
+ */
+unsigned
+d_desc_clarify_list(
+    const struct dj_desc* _session
+);
+
+/**
+ * @brief Offers a sentence's readings to a group of receivers, as d_desc_offer
+ *        offers them to one, and asks which is meant where the session asks;
+ *        or, where it holds a question, takes the sentence as its answer.
+ *
+ * @note The report is the sentence's, read with d_desc_read. Receivers past
+ *       D_CFG_DESC_GROUP are offered nothing. The group need not be the same
+ *       between a question and its answer, but its order should be: an answer
+ *       by place counts in the order the question named.
+ *
+ * @param[in,out] _session    the session.
+ * @param[in]     _text       the sentence, as read.
+ * @param[in]     _size       its size in bytes.
+ * @param[in]     _receivers  the group, in order.
+ * @param[in]     _count      how many.
+ * @param[in,out] _report     its report, as for d_desc_offer.
+ * @param[out]    _reply      what was said back: what was done, a question, or
+ *                            a list's answers, led where two are of a kind.
+ * @return D_DESC_OK when done or answered; D_DESC_ASKED when the session asked
+ *         which is meant, the question in _reply; D_DESC_AMBIGUOUS where it
+ *         does not ask; D_DESC_REFUSED; D_DESC_NOT_MINE when no receiver reads
+ *         it; the report's status where it holds no reading; or
+ *         D_DESC_BAD_ARGUMENT.
+ */
+int
+d_desc_offer_group(
+    struct dj_desc*                       _session,
+    const char*                           _text,
+    size_t                                _size,
+    const struct dj_desc_receiver* const* _receivers,
+    size_t                                _count,
+    struct dj_desc_report*                _report,
+    struct dj_desc_reply*                 _reply
+);
+
+/**
+ * @brief As d_desc_converse, to a group: each sentence read and offered with
+ *        d_desc_offer_group, and its reply put, each term after its lead.
+ *
+ * @param[in,out] _session    the session.
+ * @param[in]     _text       the text.
+ * @param[in]     _size       its size in bytes.
+ * @param[in]     _receivers  the group, in order.
+ * @param[in]     _count      how many.
+ * @param[in]     _style      how to write the replies, or NULL for the
+ *                            session's default.
+ * @param[in]     _put        takes each line of output (desc_facts.h).
+ * @param[in,out] _context    the put's own.
+ * @return how many sentences failed: a question asked is not a failure; -1
+ *         for an argument missing.
+ */
+int
+d_desc_converse_group(
+    struct dj_desc*                       _session,
+    const char*                           _text,
+    size_t                                _size,
+    const struct dj_desc_receiver* const* _receivers,
+    size_t                                _count,
+    const struct dj_desc_style*           _style,
+    fn_desc_put                           _put,
+    void*                                 _context
+);
+
+/**
+ * @brief Writes a reply's term after its lead, where it has one: "Todo: There
+ *        are two numbers on the stack."
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _reply     the reply.
+ * @param[in]     _index     the term's.
+ * @param[in]     _style     how to write it, or NULL for the session's
+ *                           default.
+ * @param[out]    _out       where to write.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @return the text's length, 0 for no term or no room.
+ */
+size_t
+d_desc_say_led(
+    struct dj_desc*             _session,
+    const struct dj_desc_reply* _reply,
+    size_t                      _index,
+    const struct dj_desc_style* _style,
+    char*                       _out,
+    size_t                      _capacity
 );
 
 D_EXTERN_C_END

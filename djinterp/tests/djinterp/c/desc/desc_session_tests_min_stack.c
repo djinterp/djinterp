@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -371,6 +371,100 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_owned[] =
     { NULL, NULL }
 };
 
+// two stacks in one session, offered each sentence together (DS92 A to DS95
+// A); "@1 " or "@2 " offers a sentence to the first or second alone, to set
+// the scene. Where the session does not ask: what both would take refused,
+// naming them; each name its own stack's alone
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_off[] =
+{
+    { "@1 call the stack todo",   "I called the stack todo." },
+    { "@2 call the stack chores", "I called the stack chores." },
+    { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
+    { "@2 push 5",                "I pushed 5; 5 is on top." },
+    { "how big is todo?",         "There are two numbers on the stack." },
+    { "how big is chores?",       "There is one number on the stack." },
+    { "pop 2 nubmers from todo",  "I don't know the word 'nubmers'.\n"
+                                  "Did you mean: pop 2 numbers from todo?" },
+    { "how big is that?",         "That could be about todo or chores; say "
+                                  "which." },
+    { "pop it",                   "That could be about todo or chores; say "
+                                  "which." },
+    { "the second",               "Nothing here is for the stack." },
+    { NULL, NULL }
+};
+
+// where it asks: which is meant, and the answer acting on the sentence asked
+// about, by its place, its name or its kind; "which one?" answered; "it" the
+// one just talked about; these, those, they and them every one, a question
+// answered for each and a command asked once; a command never done to both
+// by "both"; a sentence that is no answer read as new
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_ask[] =
+{
+    { "@1 call the stack todo",   "I called the stack todo." },
+    { "@2 call the stack chores", "I called the stack chores." },
+    { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
+    { "@2 push 5",                "I pushed 5; 5 is on top." },
+    { "how big is that?",         "Do you mean todo or chores?" },
+    { "the second",               "There is one number on the stack." },
+    { "which one?",               "I mean chores." },
+    { "how big is it?",           "There is one number on the stack." },
+    { "is this empty?",           "Do you mean todo or chores?" },
+    { "todo",                     "No, the stack is not empty." },
+    { "pop that",                 "Do you mean todo or chores?" },
+    { "both",                     "I do that to one at a time; say which." },
+    { "chores",                   "I popped 5; the stack is empty." },
+    { "how big are they?",        "Todo: There are two numbers on the "
+                                  "stack.\nChores: There are no numbers on "
+                                  "the stack." },
+    { "clear them",               "Do you mean todo and chores?" },
+    { "no",                       "I left it." },
+    { "push 8 onto them",         "Do you mean todo and chores?" },
+    { "yes",                      "Todo: I pushed 8; 8 is on top.\nChores: I "
+                                  "pushed 8; 8 is on top." },
+    { "what do you mean?",        "I mean todo and chores." },
+    { "is the stack empty?",      "Do you mean todo or chores?" },
+    { "never mind",               "I left it." },
+    { "what is on top of that?",  "Do you mean todo or chores?" },
+    { "the third",                "Nothing here is for the stack." },
+    { "what is on top of that?",  "Do you mean todo or chores?" },
+    { "pop",                      "Do you mean todo or chores?" },
+    { "the first",                "I popped 8; 4 is on top." },
+    { NULL, NULL }
+};
+
+// where it asks, below a list's bound of 3: a question about two answered
+// for each; a command still asked about
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_list[] =
+{
+    { "@1 call the stack todo",   "I called the stack todo." },
+    { "@2 call the stack chores", "I called the stack chores." },
+    { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
+    { "@2 push 5",                "I pushed 5; 5 is on top." },
+    { "how big is that?",         "Todo: There are two numbers on the "
+                                  "stack.\nChores: There is one number on "
+                                  "the stack." },
+    { "pop that",                 "Do you mean todo or chores?" },
+    { "the first stack",          "I popped 4; 3 is on top." },
+    { NULL, NULL }
+};
+
+// two stacks with no names: called by their place, and answered by it
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_unnamed[] =
+{
+    { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
+    { "@2 push 5",                "I pushed 5; 5 is on top." },
+    { "how big is the stack?",    "Do you mean the first stack or the "
+                                  "second stack?" },
+    { "the second stack",         "There is one number on the stack." },
+    { "what is on top of that?",  "Do you mean the first stack or the "
+                                  "second stack?" },
+    { "the first one",            "4 is on top." },
+    { "what is on top of this?",  "Do you mean the first stack or the "
+                                  "second stack?" },
+    { "2",                        "5 is on top." },
+    { NULL, NULL }
+};
+
 struct dj_tests_desc_heard
 {
     char   text[1024];
@@ -469,6 +563,167 @@ d_tests_desc_converse(
                           _exchanges[i].said,
                           d_test_text_cstr(heard.text),
                           d_test_text_cstr(_exchanges[i].replied));
+    }
+
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    return;
+}
+
+/**
+ * @brief A conversation with two minimum stacks in one session, offered each
+ *        sentence together (d_desc_converse_group), each line checked against
+ *        what it should be; a line said as "@1 ..." or "@2 ..." is offered to
+ *        that stack alone.
+ *
+ * @param[in,out] _suite      the suite the checks are counted in.
+ * @param[in]     _exchanges  each line said and its reply, until one said is
+ *                            NULL.
+ * @param[in]     _clarify    D_DESC_CLARIFY_*.
+ * @param[in]     _list       the list's bound.
+ */
+static void
+d_tests_desc_converse_two(
+    struct dj_test_suite*                _suite,
+    const struct dj_tests_desc_exchange* _exchanges,
+    unsigned                             _clarify,
+    unsigned                             _list
+)
+{
+    struct dj_tests_desc_heard     heard = { 0 };
+    const struct dj_desc_receiver* group[2] = { NULL, NULL };
+
+    struct dj_desc*           session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* first   = d_min_stack_desc_new(session);
+    struct dj_min_stack_desc* second  = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 ( (session != NULL)                            &&
+                   (first != NULL)                              &&
+                   (second != NULL)                             &&
+                   (d_desc_set_clarify(session,
+                                       _clarify) == D_DESC_OK)  &&
+                   (d_desc_set_clarify_list(session,
+                                            _list) == D_DESC_OK) ));
+
+    // no stacks
+    if ( (first == NULL) ||
+         (second == NULL) )
+    {
+        d_min_stack_desc_free(second);
+        d_min_stack_desc_free(first);
+        d_desc_free(session);
+
+        return;
+    }
+
+    group[0] = d_min_stack_desc_receiver(first);
+    group[1] = d_min_stack_desc_receiver(second);
+
+    // each exchange: to one stack, or to both
+    for (size_t i = 0; _exchanges[i].said != NULL; ++i)
+    {
+        const char* said = _exchanges[i].said;
+
+        heard.size    = 0;
+        heard.text[0] = '\0';
+
+        // to one alone
+        if ( (said[0] == '@') &&
+             (said[1] != '\0') )
+        {
+            (void)d_desc_converse(session,
+                                  said + 3,
+                                  strlen(said + 3),
+                                  group[(said[1] == '2') ? 1 : 0],
+                                  NULL,
+                                  d_internal_tests_desc_hear,
+                                  &heard);
+        }
+        else
+        {
+            (void)d_desc_converse_group(session,
+                                        said,
+                                        strlen(said),
+                                        group,
+                                        2u,
+                                        NULL,
+                                        d_internal_tests_desc_hear,
+                                        &heard);
+        }
+
+        D_TEST_CHECK_TEXT(_suite,
+                          said,
+                          d_test_text_cstr(heard.text),
+                          d_test_text_cstr(_exchanges[i].replied));
+    }
+
+    d_min_stack_desc_free(second);
+    d_min_stack_desc_free(first);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_clarify_set
+  A session asks as the knobs say until set; asking is off or on, and the
+list's bound 0 to 255; a group of one stack takes a plural as that stack.
+  Tests the following:
+  - a new session's asking and bound are D_CFG_DESC_CLARIFY's and
+    D_CFG_DESC_CLARIFY_LIST's
+  - a mode it does not know, or a bound past 255, is refused
+  - "how big are they?" offered to one stack is that stack's
+*/
+static void
+d_tests_desc_clarify_set(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const       said = "how big are they?";
+    struct dj_desc_report          report = { 0 };
+    struct dj_desc_reply           reply = { 0 };
+    const struct dj_desc_receiver* group[1] = { NULL };
+
+    (void)d_test_suite_test(_suite,
+                            "asking which is meant set, and a plural one "
+                            "stack would take (DS92 A, DS95 A)");
+
+    struct dj_desc*           session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* stack   = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 ( (stack != NULL)                                  &&
+                   (d_desc_clarify(session) ==
+                    (unsigned)D_CFG_DESC_CLARIFY)                   &&
+                   (d_desc_clarify_list(session) ==
+                    (unsigned)D_CFG_DESC_CLARIFY_LIST)              &&
+                   (d_desc_set_clarify(session,
+                                       2u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_clarify_list(session,
+                                            256u) ==
+                    D_DESC_BAD_ARGUMENT)                            &&
+                   (d_desc_set_clarify(NULL,
+                                       D_DESC_CLARIFY_ASK) ==
+                    D_DESC_BAD_ARGUMENT)                            &&
+                   (d_desc_clarify(NULL) == D_DESC_CLARIFY_OFF) ));
+
+    // one stack, a plural: that stack's
+    if (stack != NULL)
+    {
+        group[0] = d_min_stack_desc_receiver(stack);
+        D_TEST_CHECK(_suite,
+                     ( (d_desc_read(session,
+                                    said,
+                                    strlen(said),
+                                    &report) == D_DESC_OK)        &&
+                       (d_desc_offer_group(session,
+                                           said,
+                                           strlen(said),
+                                           group,
+                                           1u,
+                                           &report,
+                                           &reply) == D_DESC_OK)  &&
+                       (reply.count == 1u) ));
     }
 
     d_min_stack_desc_free(stack);
@@ -782,6 +1037,10 @@ d_tests_desc_min_stack
     the ways English asks them (DS88 A, DS89 A, DS90 A)
   - the stack's size and top by its possessive, "of it", "what size is it?"
     and "nonempty" (DS91 A)
+  - two stacks offered each sentence together: refused and named where the
+    session does not ask, asked about where it does, answered by place, name
+    or kind; "which one?"; it, this, that, they and them; a list's bound
+    (DS92 A to DS95 A)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -841,6 +1100,39 @@ d_tests_desc_min_stack(
                           &dj_desc_en,
                           dj_internal_tests_desc_owned,
                           0);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks offered each sentence together, the "
+                            "session not asking: refused, named (DS92 A)");
+    d_tests_desc_converse_two(_suite,
+                              dj_internal_tests_desc_two_off,
+                              D_DESC_CLARIFY_OFF,
+                              0u);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks, the session asking which is meant "
+                            "(DS92 A, DS94 A, DS95 A)");
+    d_tests_desc_converse_two(_suite,
+                              dj_internal_tests_desc_two_ask,
+                              D_DESC_CLARIFY_ASK,
+                              0u);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks, a question about fewer than the "
+                            "list's bound answered for each (DS93 A)");
+    d_tests_desc_converse_two(_suite,
+                              dj_internal_tests_desc_two_list,
+                              D_DESC_CLARIFY_ASK,
+                              3u);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks with no names, called and answered "
+                            "by their place (DS92 A)");
+    d_tests_desc_converse_two(_suite,
+                              dj_internal_tests_desc_unnamed,
+                              D_DESC_CLARIFY_ASK,
+                              0u);
+    d_tests_desc_clarify_set(_suite);
 
     (void)d_test_suite_test(_suite,
                             "the stack named, its name a live word");

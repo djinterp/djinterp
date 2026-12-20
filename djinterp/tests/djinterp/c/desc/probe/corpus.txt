@@ -143,6 +143,23 @@ hello
 hi => hello
 goodbye
 farewell => goodbye
+the second stack
+the first one
+the first => the first one
+2
+both
+both of them => both
+all => both
+all of them => both
+neither
+none => neither
+never mind => neither
+yes
+no
+which one? => which one is there?
+what do you mean?
+which stack do you mean?
+do you mean the first stack or the second stack?
 
 ## questions: yes or no
 is the stack empty?

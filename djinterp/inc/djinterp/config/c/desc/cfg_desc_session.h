@@ -50,13 +50,15 @@
 * D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules' text.
 * The tree's: D_CFG_DESC_TREE ("", none), the tree whose lexicons the djin's
 * sessions read over the built-in ones (DS51 B), and D_CFG_DESC_TREE_TEXT
-* (2,048), the room the djin keeps for its path.
+* (2,048), the room the djin keeps for its path. Asking which is meant (DS92
+* A): D_CFG_DESC_CLARIFY (0, off), D_CFG_DESC_CLARIFY_LIST (0, never) and
+* D_CFG_DESC_GROUP (16), the most receivers a question names.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -116,12 +118,17 @@ TABLE OF CONTENTS
     6.  The tree
          1.  D_CFG_DESC_TREE
          2.  D_CFG_DESC_TREE_TEXT
+    7.  Asking which is meant
+         1.  D_CFG_DESC_CLARIFY
+         2.  D_CFG_DESC_CLARIFY_LIST
+         3.  D_CFG_DESC_GROUP
 2.  VALIDATION
     ----------
     1.  Ranges
     2.  The style's defaults
     3.  The ties' defaults
     4.  The tree
+    5.  Asking which is meant
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -607,6 +614,40 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_TREE_TEXT 2048
 #endif  // D_CFG_DESC_TREE_TEXT
 
+// 1.7    Asking which is meant
+//------------------------------------------------------------------------------
+//   what a session does when a sentence offered to several receivers could be
+// about more than one of them, or reads two ways the tie rules leave (DS92 A;
+// desc_session.h, 3.8). Each is the default its djin's variable (desc.clarify,
+// desc.clarify_list) and its setter change.
+
+// 1.7.1
+// D_CFG_DESC_CLARIFY
+//   configuration: 1 for a session to ask which is meant ("Do you mean todo or
+// chores?") and take the next sentence as the answer; 0 to refuse, as a tie is
+// refused, naming the possibilities. 0 by default: asking is chosen.
+#ifndef D_CFG_DESC_CLARIFY
+    #define D_CFG_DESC_CLARIFY 0
+#endif  // D_CFG_DESC_CLARIFY
+
+// 1.7.2
+// D_CFG_DESC_CLARIFY_LIST
+//   configuration: where a session asks, a question about fewer than this many
+// is answered for each instead (DS93 A); a command is always asked about. 0
+// by default: never.
+#ifndef D_CFG_DESC_CLARIFY_LIST
+    #define D_CFG_DESC_CLARIFY_LIST 0
+#endif  // D_CFG_DESC_CLARIFY_LIST
+
+// 1.7.3
+// D_CFG_DESC_GROUP
+//   configuration: the most receivers a question names, or a list answers for,
+// and the most a sentence is remembered to have been about (DS95 A); a group's
+// receivers past it are offered nothing. 16 by default.
+#ifndef D_CFG_DESC_GROUP
+    #define D_CFG_DESC_GROUP 16
+#endif  // D_CFG_DESC_GROUP
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -772,6 +813,21 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_TREE_TEXT < 16) ||                                           \
       (D_CFG_DESC_TREE_TEXT > 65535) )
     #error "D_CFG_DESC_TREE_TEXT must be 16 to 65535"
+#endif
+
+// 2.5    Asking which is meant
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_CLARIFY != 0) &&                                             \
+      (D_CFG_DESC_CLARIFY != 1) )
+    #error "D_CFG_DESC_CLARIFY must be 0 or 1"
+#endif
+#if ( (D_CFG_DESC_CLARIFY_LIST < 0) ||                                         \
+      (D_CFG_DESC_CLARIFY_LIST > 255) )
+    #error "D_CFG_DESC_CLARIFY_LIST must be 0 to 255"
+#endif
+#if ( (D_CFG_DESC_GROUP < 2) ||                                                \
+      (D_CFG_DESC_GROUP > 255) )
+    #error "D_CFG_DESC_GROUP must be 2 to 255"
 #endif
 
 #endif  // DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H

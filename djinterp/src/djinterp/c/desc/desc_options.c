@@ -2,15 +2,15 @@
 * djinterp [desc]                                                 desc_options.c
 *
 *   desc's djin, "desc", and what the units engine asks of it: the ring and
-* the layers in force; what a session asks of it, how ties are parted; and
-* the tree desc's djin reads lexicons from (DS51 B). Without the djin, the
-* knobs answer.
+* the layers in force; what a session asks of it, how ties are parted and
+* whether it asks which is meant (DS92 A); and the tree desc's djin reads
+* lexicons from (DS51 B). Without the djin, the knobs answer.
 *
 *
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -128,6 +128,11 @@ static const struct dj_option_env_name dj_internal_desc_ties[] =
 static const struct dj_option_env_name dj_internal_desc_tie_offers[] =
 {
     { "chosen", 0 }, { "all", 1 }
+};
+
+static const struct dj_option_env_name dj_internal_desc_clarifies[] =
+{
+    { "off", 0 }, { "ask", 1 }
 };
 
 // D_INTERNAL_DESC_STYLES_BUILT
@@ -267,7 +272,21 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                                 D_CFG_DESC_FRAME_PHRASES,
                                 "the most phrases a verb's frame may list in "
                                 "the lexicons read from files, a tree's and "
-                                "the form's line; the build's most by default")
+                                "the form's line; the build's most by default"),
+    D_OPTION_ENV_CHOICE_KNOB("clarify",
+                             dj_internal_desc_clarifies,
+                             D_CFG_DESC_CLARIFY,
+                             "what a session does with a sentence offered to "
+                             "several receivers that could mean more than "
+                             "one thing: refuse it (off), or ask which is "
+                             "meant"),
+    D_OPTION_ENV_INT_RANGE_KNOB("clarify_list",
+                                D_CFG_DESC_CLARIFY_LIST,
+                                0,
+                                255,
+                                "where a session asks, a question about "
+                                "fewer things than this is answered for "
+                                "each instead; 0, never, by default")
 };
 
 
@@ -343,7 +362,9 @@ static struct dj_internal_desc_djin_state dj_internal_desc_djin =
             &dj_internal_desc_schema[D_DESC_VAR_TIE_RULES],
             &dj_internal_desc_schema[D_DESC_VAR_TIE_OFFER],
             &dj_internal_desc_schema[D_DESC_VAR_TREE],
-            &dj_internal_desc_schema[D_DESC_VAR_FRAME_PHRASES]
+            &dj_internal_desc_schema[D_DESC_VAR_FRAME_PHRASES],
+            &dj_internal_desc_schema[D_DESC_VAR_CLARIFY],
+            &dj_internal_desc_schema[D_DESC_VAR_CLARIFY_LIST]
         }
     }
 };
@@ -740,6 +761,40 @@ d_desc_option_frame_phrases(void)
                : (uint32_t)D_CFG_DESC_FRAME_PHRASES;
 }
 
+/*
+d_desc_option_clarify
+  desc.clarify, in the global scope, else D_CFG_DESC_CLARIFY.
+*/
+uint32_t
+d_desc_option_clarify(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_CLARIFY,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_CLARIFY);
+}
+
+/*
+d_desc_option_clarify_list
+  desc.clarify_list, in the global scope; D_CFG_DESC_CLARIFY_LIST for a value
+outside 0 to 255, which its row does not let be set.
+*/
+uint32_t
+d_desc_option_clarify_list(void)
+{
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
+    const int64_t               value =
+        d_option_env_int(frame,
+                         D_OPTION_ENV_GLOBAL,
+                         D_OPTION_ENV_ID(frame->depth,
+                                         D_DESC_VAR_CLARIFY_LIST));
+
+    return ( (value >= 0) &&
+             (value <= 255) )
+               ? (uint32_t)value
+               : (uint32_t)D_CFG_DESC_CLARIFY_LIST;
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
@@ -930,6 +985,26 @@ const char*
 d_desc_option_tree(void)
 {
     return D_CFG_DESC_TREE;
+}
+
+/*
+d_desc_option_clarify
+  Without desc's djin: D_CFG_DESC_CLARIFY.
+*/
+uint32_t
+d_desc_option_clarify(void)
+{
+    return (uint32_t)D_CFG_DESC_CLARIFY;
+}
+
+/*
+d_desc_option_clarify_list
+  Without desc's djin: D_CFG_DESC_CLARIFY_LIST.
+*/
+uint32_t
+d_desc_option_clarify_list(void)
+{
+    return (uint32_t)D_CFG_DESC_CLARIFY_LIST;
 }
 
 #endif  // D_DESC_OPTIONS_BUILT

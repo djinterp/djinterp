@@ -139,6 +139,7 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_elicit.c"
     "${_djinterp_sources}/c/desc/desc_en_elicit_data.c"
     "${_djinterp_sources}/c/desc/desc_session.c"
+    "${_djinterp_sources}/c/desc/desc_clarify.c"
     "${_djinterp_sources}/c/desc/desc_en.c"
     "${_djinterp_sources}/c/desc/desc_en_data.c"
     "${_djinterp_sources}/c/desc/desc_grammar.c"
