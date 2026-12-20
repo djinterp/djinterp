@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -107,22 +107,21 @@ d_tests_ak_reads(
 )
 {
     struct dj_archive_entry* got = NULL;
-    struct dj_archive_layout layout;
-    enum dj_pack_status       status;
-    int                      ok;
 
-    ok = ( (d_tests_ak_read(D_FORMAT_ID_TAR,
-                            _t->bytes,
-                            _t->size,
-                            &got,
-                            &layout,
-                            &status)) &&
-           (d_tests_ak_has(got,
-                           layout.entry_count,
-                           _name,
-                           strlen(_name),
-                           _data,
-                           strlen(_data))) );
+    struct dj_archive_layout layout;  // filled before it is read
+    enum dj_pack_status      status;  // filled before it is read
+    int                      ok = ( (d_tests_ak_read(D_FORMAT_ID_TAR,
+                                                     _t->bytes,
+                                                     _t->size,
+                                                     &got,
+                                                     &layout,
+                                                     &status)) &&
+                                    (d_tests_ak_has(got,
+                                                    layout.entry_count,
+                                                    _name,
+                                                    strlen(_name),
+                                                    _data,
+                                                    strlen(_data))) );
     *_out_count = ok ? layout.entry_count : 0u;
     free(got);
 
@@ -143,8 +142,6 @@ void
 d_tests_ak_reader_extensions(void)
 {
     static struct dj_tests_ak_tar t;
-    char                          longname[201];
-    unsigned char                 one[8];
     size_t                        count = 0u;
     size_t                        n     = 0u;
 
@@ -152,6 +149,7 @@ d_tests_ak_reader_extensions(void)
                     "GNU long names, pax global and size records, unknown "
                     "typeflags");
 
+    char longname[201];  // filled before it is read
     memset(longname,
            'L',
            200);
@@ -185,6 +183,7 @@ d_tests_ak_reader_extensions(void)
                                       "gnu",
                                       &count));
     D_TESTS_AK_CHECK(count == 2u);
+    unsigned char one[8];  // filled before it is read
     D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR,
                                                t.bytes,
                                                t.size,
@@ -249,7 +248,6 @@ void
 d_tests_ak_reader_damage(void)
 {
     static struct dj_tests_ak_tar t;
-    struct dj_archive_layout      layout;
 
     d_tests_ak_open("reader_damage",
                     "malformed records, checksums and cuts are reported");
@@ -266,6 +264,7 @@ d_tests_ak_reader_damage(void)
                    "x",
                    1u);
     d_tests_ak_end(&t);
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR,
                                        t.bytes,
                                        t.size,
@@ -347,15 +346,11 @@ void
 d_tests_ak_reader_regions(void)
 {
     static struct dj_tests_ak_tar t;
-    struct dj_archive_entry       slots[3];
-    unsigned char                 arena[256];
-    struct dj_archive_layout      need;
-    struct dj_archive_layout      used;
-    char                          longname[201];
 
     d_tests_ak_open("reader_regions",
                     "short regions report the full requirement");
 
+    char longname[201];  // filled before it is read
     memset(longname,
            'n',
            200);
@@ -378,6 +373,7 @@ d_tests_ak_reader_regions(void)
                    3u);
     d_tests_ak_end(&t);
 
+    struct dj_archive_layout need;  // filled before it is read
     D_TESTS_AK_CHECK( (d_archive_measure(D_FORMAT_ID_TAR,
                                          t.bytes,
                                          t.size,
@@ -385,6 +381,9 @@ d_tests_ak_reader_regions(void)
                                          &need) == D_PACK_STATUS_OK)  &&
                       (need.entry_count == 2u)                        &&
                       (need.arena_size == 200u + 5u + 6u + 3u) );
+    struct dj_archive_entry  slots[3];  // filled before it is read
+    unsigned char            arena[256];  // filled before it is read
+    struct dj_archive_layout used;  // filled before it is read
     D_TESTS_AK_CHECK( (d_archive_extract(
                            D_FORMAT_ID_TAR,
                            t.bytes,

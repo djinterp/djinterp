@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_zip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -39,9 +39,7 @@ d_tests_ak_zip_find(
     size_t               _size
 )
 {
-    size_t i;
-
-    for (i = 0; (i + 4u) <= _size; ++i)
+    for (size_t i = 0; (i + 4u) <= _size; ++i)
     {
         if (memcmp(_zip + i,
                    "PK\001\002",
@@ -67,31 +65,26 @@ static
 void
 d_tests_ak_zip_damage(void)
 {
-    struct dj_archive_entry   e;
-    struct dj_archive_options opt;
-    struct dj_archive_entry*  got = NULL;
-    struct dj_archive_layout  layout;
-    unsigned char             one[16];
-    unsigned char*            zip;
-    size_t                    size = 0u;
-    size_t                    n    = 0u;
-    size_t                    cd;
-    enum dj_pack_status        status;
+    struct dj_archive_entry* got  = NULL;
+    size_t                   size = 0u;
+    size_t                   n    = 0u;
 
     d_tests_ak_open("zip_damage",
                     "damage a codec cannot see, and offsets out of range");
 
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
     opt.store_only = 1;
-    e   = d_tests_ak_file("stored.txt",
-                          "stored bytes",
-                          12u);
-    zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
-                            &e,
-                            1u,
-                            &opt,
-                            &size,
-                            &status);
+    struct dj_archive_entry e   = d_tests_ak_file("stored.txt",
+                                                  "stored bytes",
+                                                  12u);
+    enum dj_pack_status     status;  // filled before it is read
+    unsigned char*          zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                                                    &e,
+                                                    1u,
+                                                    &opt,
+                                                    &size,
+                                                    &status);
     D_TESTS_AK_CHECK(zip != NULL);
 
     if (zip == NULL)
@@ -101,6 +94,7 @@ d_tests_ak_zip_damage(void)
 
     // the payload follows the 30-byte local header and the 10-byte name
     zip[30 + 10 + 3] ^= 0x01u;
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK( (!d_tests_ak_read(D_FORMAT_ID_ZIP,
                                         zip,
                                         size,
@@ -108,6 +102,7 @@ d_tests_ak_zip_damage(void)
                                         &layout,
                                         &status)) &&
                       (status == D_PACK_STATUS_CORRUPT_INPUT) );
+    unsigned char one[16];  // filled before it is read
     D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP,
                                              zip,
                                              size,
@@ -127,8 +122,8 @@ d_tests_ak_zip_damage(void)
     free(got);
 
     // the local header offset, 42 bytes into the central record
-    cd = d_tests_ak_zip_find(zip,
-                             size);
+    size_t cd = d_tests_ak_zip_find(zip,
+                                    size);
     D_TESTS_AK_CHECK(cd != 0u);
     zip[cd + 42] = 0xFFu;
     zip[cd + 43] = 0xFFu;
@@ -167,40 +162,37 @@ static
 void
 d_tests_ak_zip_methods(void)
 {
-    static const int32_t      methods[4] = { D_ZIP_METHOD_DEFLATE,
-                                             D_ZIP_METHOD_BZIP2,
-                                             D_ZIP_METHOD_ZSTD,
-                                             D_ZIP_METHOD_XZ };
-    static const int32_t      codecs[4]  = { D_CODEC_ID_DEFLATE,
-                                             D_CODEC_ID_BZIP2,
-                                             D_CODEC_ID_ZSTD,
-                                             D_CODEC_ID_XZ };
-    char                      body[2000];
-    struct dj_archive_entry   e;
-    struct dj_archive_options opt;
-    struct dj_archive_entry*  got = NULL;
-    struct dj_archive_layout  layout;
-    enum dj_archive_knob      offender = D_ARCHIVE_KNOB_LEVEL;
-    unsigned char*            zip;
-    size_t                    size = 0u;
-    size_t                    cd;
-    size_t                    i;
-    enum dj_pack_status        status;
+    static const int32_t     methods[4] = { D_ZIP_METHOD_DEFLATE,
+                                            D_ZIP_METHOD_BZIP2,
+                                            D_ZIP_METHOD_ZSTD,
+                                            D_ZIP_METHOD_XZ };
+    static const int32_t     codecs[4]  = { D_CODEC_ID_DEFLATE,
+                                            D_CODEC_ID_BZIP2,
+                                            D_CODEC_ID_ZSTD,
+                                            D_CODEC_ID_XZ };
+    struct dj_archive_entry* got        = NULL;
+    enum dj_archive_knob     offender   = D_ARCHIVE_KNOB_LEVEL;
+    size_t                   size       = 0u;
 
     d_tests_ak_open("zip_methods",
                     "the methods written and read, and lzma refused");
 
-    for (i = 0; i < sizeof(body); ++i)
+    char body[2000] = { 0 };
+    for (size_t i = 0; i < sizeof(body); ++i)
     {
         body[i] = "abcabcabd"[i % 9u];
     }
 
-    e = d_tests_ak_file("m.txt",
-                        body,
-                        sizeof(body));
+    struct dj_archive_entry   e = d_tests_ak_file("m.txt",
+                                                  body,
+                                                  sizeof(body));
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
 
-    for (i = 0; i < 4u; ++i)
+    struct dj_archive_layout layout;  // filled before it is read
+    size_t                   cd = 0u;
+    enum dj_pack_status      status;  // filled before it is read
+    for (size_t i = 0; i < 4u; ++i)
     {
         if (!d_codec_can_compress((enum dj_codec_id)codecs[i]))
         {
@@ -208,12 +200,12 @@ d_tests_ak_zip_methods(void)
         }
 
         opt.zip.method = methods[i];
-        zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
-                                &e,
-                                1u,
-                                &opt,
-                                &size,
-                                &status);
+        unsigned char* zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                                               &e,
+                                               1u,
+                                               &opt,
+                                               &size,
+                                               &status);
         D_TESTS_AK_CHECK( (zip != NULL)                          &&
                           (zip[8] == (unsigned char)methods[i])  &&
                           (d_tests_ak_read(D_FORMAT_ID_ZIP,
@@ -288,13 +280,12 @@ static
 void
 d_tests_ak_zip_limits(void)
 {
-    struct dj_archive_entry* many;
-    size_t                   size = 0u;
-    size_t                   i;
+    size_t size = 0u;
 
     d_tests_ak_open("zip_limits",
                     "what the classic records cannot hold is refused");
 
+    struct dj_archive_entry* many = NULL;
     many = (struct dj_archive_entry*)calloc(65536u,
                                             sizeof(*many));
 
@@ -303,7 +294,7 @@ d_tests_ak_zip_limits(void)
         return;
     }
 
-    for (i = 0; i < 65536u; ++i)
+    for (size_t i = 0; i < 65536u; ++i)
     {
         many[i] = d_tests_ak_file("m",
                                   NULL,

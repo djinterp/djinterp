@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -97,11 +97,9 @@ static
 struct dj_pack_sink
 d_tests_ak_gzip_sink(void)
 {
-    struct dj_pack_sink sink;
-
     dj_internal_tests_ak_gzip_size = 0u;
-    sink.write           = &d_tests_ak_gzip_collect;
-    sink.context         = NULL;
+    struct dj_pack_sink sink = { .write   = &d_tests_ak_gzip_collect,
+                                 .context = NULL };
 
     return sink;
 }
@@ -169,13 +167,11 @@ static
 void
 d_tests_ak_gzip_codec(void)
 {
-    struct dj_gzip_header header = D_GZIP_HEADER_NONE;
-    struct dj_gzip_header read   = D_GZIP_HEADER_NONE;
-    struct dj_gzip_header bad    = D_GZIP_HEADER_NONE;
-    unsigned char         plain[512];
+    struct dj_gzip_header header     = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header read       = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header bad        = D_GZIP_HEADER_NONE;
     size_t                plain_size = 0u;
-    char                  name[64];
-    size_t                n = strlen(dj_internal_tests_ak_gzip_text);
+    size_t                n          = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gzip_header_codec",
                     "the gzip pair writes and reads FNAME, MTIME and OS; with "
@@ -213,6 +209,7 @@ d_tests_ak_gzip_codec(void)
                                         d_tests_ak_gzip_sink(),
                                         NULL) == D_PACK_STATUS_OK);
     plain_size = dj_internal_tests_ak_gzip_size;
+    unsigned char plain[512];  // filled before it is read
     memcpy(plain,
            dj_internal_tests_ak_gzip_bytes,
            plain_size);
@@ -248,10 +245,11 @@ d_tests_ak_gzip_codec(void)
                                              d_tests_ak_gzip_sink(),
                                              NULL) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK(dj_internal_tests_ak_gzip_bytes[9] == plain[9]);
+    char name[64];  // filled before it is read
     {
-        unsigned char stream[512];
-        size_t        size = dj_internal_tests_ak_gzip_size;
+        size_t size = dj_internal_tests_ak_gzip_size;
 
+        unsigned char stream[512];  // filled before it is read
         memcpy(stream,
                dj_internal_tests_ak_gzip_bytes,
                size);
@@ -356,14 +354,9 @@ static
 void
 d_tests_ak_gzip_gz(void)
 {
-    struct dj_archive_entry   entry;
-    struct dj_archive_entry*  got = NULL;
-    struct dj_archive_layout  layout;
-    struct dj_archive_options opt;
-    enum dj_pack_status       status;
-    unsigned char*            gz;
-    size_t                    gz_size = 0u;
-    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
+    struct dj_archive_entry* got     = NULL;
+    size_t                   gz_size = 0u;
+    size_t                   n       = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gz_names_and_times",
                     "a .gz stores its entry's name and time only when asked, "
@@ -374,19 +367,22 @@ d_tests_ak_gzip_gz(void)
         return;
     }
 
-    entry       = d_tests_ak_file("docs/notes.txt",
-                                  dj_internal_tests_ak_gzip_text,
-                                  n);
+    struct dj_archive_entry entry =
+        d_tests_ak_file("docs/notes.txt",
+                        dj_internal_tests_ak_gzip_text,
+                        n);
     entry.mtime = 1700000000;
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
 
+    enum dj_pack_status status;  // filled before it is read
     // the defaults
-    gz = d_tests_ak_create(D_FORMAT_ID_GZ,
-                           &entry,
-                           1u,
-                           &opt,
-                           &gz_size,
-                           &status);
+    unsigned char* gz = d_tests_ak_create(D_FORMAT_ID_GZ,
+                                          &entry,
+                                          1u,
+                                          &opt,
+                                          &gz_size,
+                                          &status);
     D_TESTS_AK_CHECK(status == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK(d_compress_to_sink(D_CODEC_ID_GZIP,
                                         dj_internal_tests_ak_gzip_text,
@@ -399,6 +395,7 @@ d_tests_ak_gzip_gz(void)
                       (memcmp(gz,
                               dj_internal_tests_ak_gzip_bytes,
                               gz_size) == 0) );
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_GZ,
                                      gz,
                                      gz_size,
@@ -493,20 +490,12 @@ static
 void
 d_tests_ak_gzip_tar_gz(void)
 {
-    struct dj_archive_entry   entries[2];
-    struct dj_archive_entry*  got = NULL;
-    struct dj_archive_layout  layout;
-    struct dj_archive_options opt;
-    struct dj_gzip_header     read;
-    enum dj_pack_status       status;
-    unsigned char*            tgz;
-    size_t                    tgz_size = 0u;
-    struct dj_pack_sink       drop;
-    char                      name[64];
-    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
+    struct dj_archive_entry* got      = NULL;
+    size_t                   tgz_size = 0u;
+    size_t                   n        = strlen(dj_internal_tests_ak_gzip_text);
 
-    drop.write   = &d_tests_ak_gzip_drop;
-    drop.context = NULL;
+    struct dj_pack_sink drop = { .write   = &d_tests_ak_gzip_drop,
+                                 .context = NULL };
 
     d_tests_ak_open("tar_gz_header",
                     "a .tar.gz's stream carries gz.original_name and its "
@@ -517,6 +506,7 @@ d_tests_ak_gzip_tar_gz(void)
         return;
     }
 
+    struct dj_archive_entry entries[2] = { 0 };
     entries[0]       = d_tests_ak_file("a.txt",
                                        dj_internal_tests_ak_gzip_text,
                                        n);
@@ -525,16 +515,20 @@ d_tests_ak_gzip_tar_gz(void)
                                        dj_internal_tests_ak_gzip_text,
                                        n);
     entries[1].mtime = 1700000000;
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
 
-    tgz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
-                            entries,
-                            2u,
-                            &opt,
-                            &tgz_size,
-                            &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      tgz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
+                                                entries,
+                                                2u,
+                                                &opt,
+                                                &tgz_size,
+                                                &status);
     D_TESTS_AK_CHECK( (status == D_PACK_STATUS_OK) &&
                       (tgz != NULL) );
+    struct dj_gzip_header read;  // filled before it is read
+    char                  name[64];  // filled before it is read
     D_TESTS_AK_CHECK(d_decompress_gzip_to_sink(tgz,
                                                tgz_size,
                                                &read,
@@ -567,6 +561,7 @@ d_tests_ak_gzip_tar_gz(void)
     D_TESTS_AK_CHECK( (d_tests_ak_gzip_is(read.name,
                                           "bundle.tar")) &&
                       (read.mtime == 1700000000u) );
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR_GZ,
                                      tgz,
                                      tgz_size,
@@ -600,13 +595,13 @@ d_tests_ak_gzip_zlib_os(void)
 {
     int os = D_GZIP_OS_UNKNOWN;
 #if D_INTERNAL_COMPRESS_DEFLATE
-    unsigned char out[32];
-    z_stream      zs;
+    z_stream zs;  // filled before it is read
 
     memset(&zs,
            0,
            sizeof(zs));
 
+    unsigned char out[32] = { 0 };
     if (deflateInit2(&zs,
                      Z_DEFAULT_COMPRESSION,
                      Z_DEFLATED,
@@ -677,17 +672,16 @@ static
 void
 d_tests_ak_gzip_os_codec(void)
 {
-    struct dj_compress_options opt;
-    struct dj_compress_options res;
-    struct dj_gzip_header      header = D_GZIP_HEADER_NONE;
-    struct dj_gzip_header      bad    = D_GZIP_HEADER_NONE;
-    enum dj_compress_knob      knob   = D_COMPRESS_KNOB_LEVEL;
-    const int                  zlib_os = d_tests_ak_gzip_zlib_os();
+    struct dj_gzip_header header  = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header bad     = D_GZIP_HEADER_NONE;
+    enum dj_compress_knob knob    = D_COMPRESS_KNOB_LEVEL;
+    const int             zlib_os = d_tests_ak_gzip_zlib_os();
 
     d_tests_ak_open("gzip_os_codec",
                     "the GZIP codec's OS byte is 255 by default, and gzip.os "
                     "or a header chooses another, zlib's included");
 
+    struct dj_compress_options res;  // filled before it is read
     // resolution
     D_TESTS_AK_CHECK( (d_compress_options_resolve(D_CODEC_ID_GZIP,
                                                   NULL,
@@ -709,6 +703,7 @@ d_tests_ak_gzip_os_codec(void)
     D_TESTS_AK_CHECK(d_compress_knob_codec(D_COMPRESS_KNOB_GZIP_OS) ==
                      D_CODEC_ID_GZIP);
 
+    struct dj_compress_options opt;  // filled before it is read
     // refusals
     d_compress_options_init(&opt);
     opt.gzip.os = 256;
@@ -789,21 +784,19 @@ static
 void
 d_tests_ak_gzip_os_archive(void)
 {
-    struct dj_archive_entry   entry;
-    struct dj_archive_options opt;
-    enum dj_archive_knob      offender = D_ARCHIVE_KNOB_LEVEL;
-    enum dj_pack_status       status;
-    unsigned char*            out;
-    size_t                    size = 0u;
-    size_t                    n = strlen(dj_internal_tests_ak_gzip_text);
+    enum dj_archive_knob offender = D_ARCHIVE_KNOB_LEVEL;
+    size_t               size     = 0u;
+    size_t               n        = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gzip_os_archive",
                     "a .gz and a .tar.gz carry OS 255 by default; gz.os wins "
                     "over the codec block's gzip.os");
 
-    entry = d_tests_ak_file("a.txt",
-                            dj_internal_tests_ak_gzip_text,
-                            n);
+    struct dj_archive_entry   entry =
+        d_tests_ak_file("a.txt",
+                        dj_internal_tests_ak_gzip_text,
+                        n);
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
 
     // the reproducible preset, the index, and a refusal
@@ -827,12 +820,13 @@ d_tests_ak_gzip_os_archive(void)
 
     // the defaults
     d_archive_options_init(&opt);
-    out = d_tests_ak_create(D_FORMAT_ID_GZ,
-                            &entry,
-                            1u,
-                            &opt,
-                            &size,
-                            &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      out = d_tests_ak_create(D_FORMAT_ID_GZ,
+                                                &entry,
+                                                1u,
+                                                &opt,
+                                                &size,
+                                                &status);
     D_TESTS_AK_CHECK( (out != NULL)  &&
                       (size > 9u)    &&
                       (out[9] == 255u) );

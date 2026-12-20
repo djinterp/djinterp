@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_staged.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -89,14 +89,12 @@ static
 void
 d_tests_ak_staged_macros(void)
 {
-    static unsigned char      stage[8192];
-    static unsigned char      out[8192];
-    size_t                    tar_size = 0u;
-    size_t                    measured = 0u;
-    size_t                    written  = 0u;
-    struct dj_archive_entry*  got      = NULL;
-    struct dj_archive_layout  layout;
-    enum dj_pack_status        status;
+    static unsigned char     stage[8192];
+    static unsigned char     out[8192];
+    size_t                   tar_size = 0u;
+    size_t                   measured = 0u;
+    size_t                   written  = 0u;
+    struct dj_archive_entry* got      = NULL;
 
     d_tests_ak_open("staged_macros",
                     "the tar.gz macros: measure the stage, create into "
@@ -124,6 +122,8 @@ d_tests_ak_staged_macros(void)
                       (out[0] == 0x1Fu)  &&
                       (out[1] == 0x8Bu)  &&
                       (out[2] == 0x08u) );
+    struct dj_archive_layout layout;  // filled before it is read
+    enum dj_pack_status      status;  // filled before it is read
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR_GZ,
                                      out,
                                      written,
@@ -170,19 +170,17 @@ void
 d_tests_ak_staged_regions(void)
 {
     static unsigned char stage[8192];
-    unsigned char        small[16];
     size_t               need = 0u;
     size_t               size = 0u;
     size_t               full = 0u;
-    struct dj_pack_sink  none;
-    enum dj_pack_status  built;
 
     d_tests_ak_open("staged_regions",
                     "the stage and the output answer separately");
 
     // what a well-formed call answers here: gzip's absence, said last
-    built = d_tests_ak_has_gzip() ? D_PACK_STATUS_OK
-                                  : D_PACK_STATUS_UNAVAILABLE;
+    enum dj_pack_status built =
+        d_tests_ak_has_gzip() ? D_PACK_STATUS_OK
+                              : D_PACK_STATUS_UNAVAILABLE;
 
     // the stage's size needs no codec, and the short stage and the null one
     // are malformed on every build; a build without gzip says so after
@@ -214,6 +212,7 @@ d_tests_ak_staged_regions(void)
                                              &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
 
+    unsigned char small[16];  // filled before it is read
     if (d_tests_ak_need_gzip("a tar.gz through its stage, measured and "
                              "short"))
     {
@@ -241,6 +240,7 @@ d_tests_ak_staged_regions(void)
                           (full > sizeof(small)) );
     }
 
+    struct dj_pack_sink none = { 0 };
     // no stage: the unstaged calls
     none.write   = &d_tests_ak_discard;
     none.context = NULL;
@@ -298,12 +298,9 @@ static
 void
 d_tests_ak_staged_zip(void)
 {
-    unsigned char*      staged;
-    unsigned char*      plain;
-    size_t              staged_size = 0u;
-    size_t              plain_size  = 0u;
-    size_t              need        = 0u;
-    enum dj_pack_status  status;
+    size_t staged_size = 0u;
+    size_t plain_size  = 0u;
+    size_t need        = 0u;
 
     d_tests_ak_open("staged_zip",
                     "a ZIP through a stage is the same ZIP");
@@ -315,12 +312,13 @@ d_tests_ak_staged_zip(void)
                                             &need) == D_PACK_STATUS_OK) &&
                       (need >= 3u * sizeof(size_t)) );
 
-    staged = d_tests_ak_create(D_FORMAT_ID_ZIP,
-                               dj_internal_tests_ak_list,
-                               3u,
-                               NULL,
-                               &staged_size,
-                               &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      staged = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                                                   dj_internal_tests_ak_list,
+                                                   3u,
+                                                   NULL,
+                                                   &staged_size,
+                                                   &status);
 
     D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
                                       dj_internal_tests_ak_list,
@@ -331,7 +329,7 @@ d_tests_ak_staged_zip(void)
                                       &plain_size) ==
                      D_PACK_STATUS_OK);
 
-    plain = (unsigned char*)malloc(plain_size);
+    unsigned char* plain = (unsigned char*)malloc(plain_size);
 
     D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
                                       dj_internal_tests_ak_list,
@@ -365,16 +363,9 @@ static
 void
 d_tests_ak_tar_gz_read(void)
 {
-    unsigned char           noise[3000];
-    unsigned char           one[64];
-    struct dj_archive_entry e;
-    struct dj_archive_layout layout;
-    unsigned char*          gz;
-    size_t                  size  = 0u;
-    size_t                  got   = 0u;
-    size_t                  bound = 0u;
-    size_t                  i;
-    enum dj_pack_status      status;
+    size_t size  = 0u;
+    size_t got   = 0u;
+    size_t bound = 0u;
 
     d_tests_ak_open("tar_gz_read",
                     "tar.gz read with nothing staged, and its failures");
@@ -384,12 +375,13 @@ d_tests_ak_tar_gz_read(void)
         return;
     }
 
-    gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
-                           dj_internal_tests_ak_list,
-                           3u,
-                           NULL,
-                           &size,
-                           &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
+                                               dj_internal_tests_ak_list,
+                                               3u,
+                                               NULL,
+                                               &size,
+                                               &status);
     D_TESTS_AK_CHECK(gz != NULL);
 
     if (gz == NULL)
@@ -406,6 +398,7 @@ d_tests_ak_tar_gz_read(void)
                                                0u,
                                                &got) == D_PACK_STATUS_OK) &&
                       (got == 3u) );
+    unsigned char one[64];  // filled before it is read
     D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR_GZ,
                                                gz,
                                                size,
@@ -419,6 +412,7 @@ d_tests_ak_tar_gz_read(void)
                               3) == 0) );
 
     gz[size / 2u] ^= 0x5Au;
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR_GZ,
                                        gz,
                                        size,
@@ -432,15 +426,16 @@ d_tests_ak_tar_gz_read(void)
                                        &layout) != D_PACK_STATUS_OK);
     free(gz);
 
+    unsigned char noise[3000] = { 0 };
     // the bound covers the stream around an incompressible tar
-    for (i = 0; i < sizeof(noise); ++i)
+    for (size_t i = 0; i < sizeof(noise); ++i)
     {
         noise[i] = (unsigned char)((i * 2654435761u) >> 13);
     }
 
-    e  = d_tests_ak_file("noise.bin",
-                         noise,
-                         sizeof(noise));
+    struct dj_archive_entry e = d_tests_ak_file("noise.bin",
+                                                noise,
+                                                sizeof(noise));
     gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
                            &e,
                            1u,

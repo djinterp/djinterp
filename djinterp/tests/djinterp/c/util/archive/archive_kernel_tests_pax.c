@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_pax.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -36,36 +36,32 @@ static
 void
 d_tests_ak_pax_names(void)
 {
-    char                     path300[301];
-    char                     comp120[121];
-    char                     dir150[151];
-    struct dj_archive_entry  e[3];
-    struct dj_archive_entry* got = NULL;
-    struct dj_archive_layout layout;
-    unsigned char*           tar;
-    unsigned char            one[8];
+    struct dj_archive_entry* got  = NULL;
     size_t                   size = 0u;
     size_t                   n    = 0u;
-    enum dj_pack_status       status;
 
     d_tests_ak_open("pax_names",
                     "names ustar cannot hold, in pax records");
 
+    char path300[301];  // filled before it is read
     memset(path300,
            'p',
            300);
     path300[120] = '/';
     path300[240] = '/';
     path300[300] = '\0';
+    char comp120[121];  // filled before it is read
     memset(comp120,
            'c',
            120);
     comp120[120] = '\0';
+    char dir150[151];  // filled before it is read
     memset(dir150,
            'd',
            150);
     dir150[150] = '\0';
 
+    struct dj_archive_entry e[3] = { 0 };
     e[0] = d_tests_ak_file(path300,
                            "one",
                            3u);
@@ -77,12 +73,13 @@ d_tests_ak_pax_names(void)
                            0u);
     e[2].is_directory = 1;
 
-    tar = d_tests_ak_create(D_FORMAT_ID_TAR,
-                            e,
-                            3u,
-                            NULL,
-                            &size,
-                            &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      tar = d_tests_ak_create(D_FORMAT_ID_TAR,
+                                                e,
+                                                3u,
+                                                NULL,
+                                                &size,
+                                                &status);
     D_TESTS_AK_CHECK(status == D_PACK_STATUS_OK);
 
     if (tar == NULL)
@@ -94,6 +91,7 @@ d_tests_ak_pax_names(void)
                               "PaxHeader/",
                               10) == 0) &&
                       (tar[156] == 'x') );
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR,
                                      tar,
                                      size,
@@ -121,6 +119,7 @@ d_tests_ak_pax_names(void)
                                       NULL,
                                       0u))        &&
                       (got[2].is_directory) );
+    unsigned char one[8];  // filled before it is read
     D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR,
                                                tar,
                                                size,
@@ -178,16 +177,13 @@ static
 void
 d_tests_ak_pax_times(void)
 {
-    struct dj_archive_entry  e[2];
-    struct dj_archive_entry* got = NULL;
-    struct dj_archive_layout layout;
-    unsigned char*           tar;
+    struct dj_archive_entry* got  = NULL;
     size_t                   size = 0u;
-    enum dj_pack_status       status;
 
     d_tests_ak_open("pax_times",
                     "timestamps outside the ustar field, in pax records");
 
+    struct dj_archive_entry e[2] = { 0 };
     e[0]       = d_tests_ak_file("before",
                                  "b",
                                  1u);
@@ -197,12 +193,14 @@ d_tests_ak_pax_times(void)
                                  1u);
     e[1].mtime = (int64_t)8589934592 + 100;
 
-    tar = d_tests_ak_create(D_FORMAT_ID_TAR,
-                            e,
-                            2u,
-                            NULL,
-                            &size,
-                            &status);
+    enum dj_pack_status      status;  // filled before it is read
+    unsigned char*           tar = d_tests_ak_create(D_FORMAT_ID_TAR,
+                                                     e,
+                                                     2u,
+                                                     NULL,
+                                                     &size,
+                                                     &status);
+    struct dj_archive_layout layout;  // filled before it is read
     D_TESTS_AK_CHECK( (tar != NULL)               &&
                       (d_tests_ak_read(D_FORMAT_ID_TAR,
                                        tar,
@@ -238,37 +236,33 @@ static
 void
 d_tests_ak_pax_formats(void)
 {
-    char                      comp120[121];
-    struct dj_archive_entry   e;
-    struct dj_archive_options opt;
-    enum dj_archive_knob      offender = D_ARCHIVE_KNOB_LEVEL;
-    unsigned char*            pax;
-    unsigned char*            ustar;
-    size_t                    pax_size   = 0u;
-    size_t                    ustar_size = 0u;
-    enum dj_pack_status        status;
+    enum dj_archive_knob offender   = D_ARCHIVE_KNOB_LEVEL;
+    size_t               pax_size   = 0u;
+    size_t               ustar_size = 0u;
 
     d_tests_ak_open("pax_formats",
                     "pax by default, strict ustar on request, no gnu or v7");
 
-    e = d_tests_ak_file("dir/short.txt",
-                        "short",
-                        5u);
+    struct dj_archive_entry   e = d_tests_ak_file("dir/short.txt",
+                                                  "short",
+                                                  5u);
+    struct dj_archive_options opt;  // filled before it is read
     d_archive_options_init(&opt);
     opt.tar.format = D_TAR_FORMAT_USTAR;
 
-    pax   = d_tests_ak_create(D_FORMAT_ID_TAR,
-                              &e,
-                              1u,
-                              NULL,
-                              &pax_size,
-                              &status);
-    ustar = d_tests_ak_create(D_FORMAT_ID_TAR,
-                              &e,
-                              1u,
-                              &opt,
-                              &ustar_size,
-                              &status);
+    enum dj_pack_status status;  // filled before it is read
+    unsigned char*      pax   = d_tests_ak_create(D_FORMAT_ID_TAR,
+                                                  &e,
+                                                  1u,
+                                                  NULL,
+                                                  &pax_size,
+                                                  &status);
+    unsigned char*      ustar = d_tests_ak_create(D_FORMAT_ID_TAR,
+                                                  &e,
+                                                  1u,
+                                                  &opt,
+                                                  &ustar_size,
+                                                  &status);
     D_TESTS_AK_CHECK( (pax != NULL)             &&
                       (ustar != NULL)           &&
                       (pax_size == ustar_size)  &&
@@ -278,6 +272,7 @@ d_tests_ak_pax_formats(void)
     free(pax);
     free(ustar);
 
+    char comp120[121];  // filled before it is read
     memset(comp120,
            'c',
            120);

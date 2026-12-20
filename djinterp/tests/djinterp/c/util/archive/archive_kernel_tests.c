@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -76,10 +76,8 @@ d_tests_ak_text(
     const char* _s
 )
 {
-    struct dj_pack_text t;
-
-    t.data   = _s;
-    t.length = strlen(_s);
+    struct dj_pack_text t = { .data   = _s,
+                              .length = strlen(_s) };
 
     return t;
 }
@@ -95,7 +93,7 @@ d_tests_ak_file(
     size_t      _size
 )
 {
-    struct dj_archive_entry e;
+    struct dj_archive_entry e;  // filled before it is read
 
     memset(&e,
            0,
@@ -123,7 +121,6 @@ d_tests_ak_tar_header(
 )
 {
     unsigned long sum = 0u;
-    size_t        i;
 
     memset(_block,
            0,
@@ -141,7 +138,7 @@ d_tests_ak_tar_header(
            "0000000",
            7);
 
-    for (i = 0; i < 11u; ++i)
+    for (size_t i = 0; i < 11u; ++i)
     {
         _block[124 + 10 - i] =
             (unsigned char)('0' + ((_size >> (3u * i)) & 7u));
@@ -161,12 +158,12 @@ d_tests_ak_tar_header(
            ' ',
            8);
 
-    for (i = 0; i < 512u; ++i)
+    for (size_t i = 0; i < 512u; ++i)
     {
         sum += _block[i];
     }
 
-    for (i = 0; i < 6u; ++i)
+    for (size_t i = 0; i < 6u; ++i)
     {
         _block[148 + 5 - i] = (unsigned char)('0' + ((sum >> (3u * i)) & 7u));
     }
@@ -266,9 +263,6 @@ d_tests_ak_read(
     enum dj_pack_status*      _out_status
 )
 {
-    struct dj_archive_entry* entries;
-    size_t                   head;
-
     *_out_entries = NULL;
     *_out_status  = d_archive_measure(_format,
                                       _in,
@@ -281,7 +275,8 @@ d_tests_ak_read(
         return 0;
     }
 
-    head    = (_out_layout->entry_count + 1u) * sizeof(*entries);
+    struct dj_archive_entry* entries = NULL;
+    size_t head = (_out_layout->entry_count + 1u) * sizeof(*entries);
     entries = (struct dj_archive_entry*)malloc(head +
                                                _out_layout->arena_size + 1u);
     *_out_status = d_archive_extract(_format,
@@ -320,9 +315,7 @@ d_tests_ak_has(
     size_t                         _size
 )
 {
-    size_t i;
-
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if ( (_entries[i].name.length == _name_len) &&
              (memcmp(_entries[i].name.data,
