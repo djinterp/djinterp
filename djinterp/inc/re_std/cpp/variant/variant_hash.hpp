@@ -94,6 +94,8 @@ namespace internal
         }
     };
 
+    // variant_hash_dispatch<Size, Size>
+    //   struct: the end of the dispatch: no index matched.
     template<size_t Size>
     struct variant_hash_dispatch<Size, Size>
     {
@@ -115,7 +117,12 @@ namespace internal
 template<typename... Types>
 struct hash<variant<Types...> >
 {
+    // argument_type
+    //   type: variant<Types...>.
     typedef variant<Types...> argument_type;
+
+    // result_type
+    //   type: size_t.
     typedef size_t result_type;
 
     //   arbitrary; chosen only to be unlikely to collide with a small hash.

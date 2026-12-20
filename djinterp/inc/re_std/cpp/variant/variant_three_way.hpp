@@ -66,6 +66,8 @@ namespace re_std
 namespace internal
 {
 
+    // variant_cmp_dispatch
+    //   struct: orders the alternatives at Index, else steps to Index + 1.
     template<typename Category,
              size_t Index,
              size_t Size>
@@ -90,6 +92,8 @@ namespace internal
         }
     };
 
+    // variant_cmp_dispatch<Category, Size, Size>
+    //   struct: the end of the dispatch: no index matched.
     template<typename Category,
              size_t Size>
     struct variant_cmp_dispatch<Category, Size, Size>

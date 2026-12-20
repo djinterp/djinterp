@@ -96,6 +96,9 @@ namespace internal
         }
     };
 
+    // tuple_eq_impl<N, N>
+    //   struct: the end of the element-wise comparison: every element compared
+    // equal.
     template<std::size_t N>
     struct tuple_eq_impl<N, N>
     {
@@ -177,6 +180,9 @@ namespace internal
         }
     };
 
+    // tuple_lt_impl<N, N>
+    //   struct: the end of the lexicographic comparison: no element compared
+    // less.
     template<std::size_t N>
     struct tuple_lt_impl<N, N>
     {

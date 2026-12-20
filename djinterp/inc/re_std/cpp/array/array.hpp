@@ -156,6 +156,8 @@ namespace internal
              std::size_t Size>
     struct array_storage
     {
+        // Size
+        //   type: Type[Size], the C array an array of Size > 0 holds.
         typedef Type type[Size];
 
         static RE_STD_CONSTEXPR_CPP14
@@ -182,6 +184,9 @@ namespace internal
     template<typename Type>
     struct array_storage<Type, 0>
     {
+        // type
+        //   struct: one placeholder element standing in for a zero-size C
+        // array, which C++ forbids.
         struct type
         {
             Type m_placeholder;
@@ -222,17 +227,49 @@ struct array
     // MEMBER TYPES
     // =================================================================
 
-    typedef Type                                       value_type;
-    typedef Type&                                      reference;
-    typedef Type const&                                const_reference;
-    typedef Type*                                      pointer;
-    typedef Type const*                                const_pointer;
-    typedef Type*                                      iterator;
-    typedef Type const*                                const_iterator;
-    typedef std::size_t                                 size_type;
-    typedef std::ptrdiff_t                              difference_type;
-    typedef re_std::reverse_iterator<iterator>           reverse_iterator;
-    typedef re_std::reverse_iterator<const_iterator>     const_reverse_iterator;
+    // value_type
+    //   type: Type, the element type.
+    typedef Type value_type;
+
+    // reference
+    //   type: Type&.
+    typedef Type& reference;
+
+    // const_reference
+    //   type: Type const&.
+    typedef Type const& const_reference;
+
+    // pointer
+    //   type: Type*.
+    typedef Type* pointer;
+
+    // const_pointer
+    //   type: Type const*.
+    typedef Type const* const_pointer;
+
+    // iterator
+    //   type: Type*: the iterator is a raw pointer.
+    typedef Type* iterator;
+
+    // const_iterator
+    //   type: Type const*.
+    typedef Type const* const_iterator;
+
+    // size_type
+    //   type: std::size_t.
+    typedef std::size_t size_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
+    typedef std::ptrdiff_t difference_type;
+
+    // reverse_iterator
+    //   type: reverse_iterator over iterator.
+    typedef re_std::reverse_iterator<iterator> reverse_iterator;
+
+    // const_reverse_iterator
+    //   type: reverse_iterator over const_iterator.
+    typedef re_std::reverse_iterator<const_iterator> const_reverse_iterator;
 
     // =================================================================
     // STORAGE
@@ -242,6 +279,9 @@ struct array
     // Equivalent to libstdc++'s _M_elems and libc++'s __elems_.
     // User code should access via the methods below, never directly.
 
+    // storage_type
+    //   type: array_storage<Type, Size>, which gives m_elems its type: a C
+    // array, or the placeholder struct when Size is 0.
     typedef internal::array_storage<Type, Size> storage_type;
     typename storage_type::type m_elems;
 

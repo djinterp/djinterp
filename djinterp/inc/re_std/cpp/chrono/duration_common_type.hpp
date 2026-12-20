@@ -87,7 +87,10 @@ namespace internal
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
-        // divide before multiplying - see the header comment.
+        // type
+        //   type: the common period: the gcd of the numerators over the lcm of
+        // the denominators, dividing before multiplying (see the header
+        // comment).
         typedef ratio<m_gcd_num, (R1::den / m_gcd_den) * R2::den> type;
     };
 
@@ -103,6 +106,9 @@ namespace internal
     struct common_type< chrono::duration<Rep1, Period1>,
                         chrono::duration<Rep2, Period2> >
     {
+        // type
+        //   type: a duration of the common rep and the common period, so that
+        // either converts to it without loss.
         typedef chrono::duration<
                     typename common_type<Rep1, Rep2>::type,
                     typename internal::duration_common_ratio<
@@ -121,6 +127,8 @@ namespace internal
              typename Period>
     struct common_type< chrono::duration<Rep, Period> >
     {
+        // type
+        //   type: a duration of common_type<Rep> and the reduced period.
         typedef chrono::duration<
                     typename common_type<Rep>::type,
                     typename Period::type > type;

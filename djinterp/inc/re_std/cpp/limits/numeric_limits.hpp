@@ -295,8 +295,12 @@ namespace internal
     //   typedef: the widest unsigned integer available at this tier; used to
     // build the all-value-bits mask for max() without per-type constants.
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // limits_widest_uint
+    //   type: unsigned long long, the widest at C++11 and later.
     typedef unsigned long long limits_widest_uint;
 #else
+    // limits_widest_uint
+    //   type: unsigned long, the widest before C++11.
     typedef unsigned long limits_widest_uint;
 #endif
 
@@ -894,18 +898,22 @@ namespace internal
 #endif
     };
 
-    // numeric_limits<const Type> / <volatile Type> / <const volatile Type>
-    //   trait: cv-qualified passthroughs (inherit the unqualified specialisation).
+    // numeric_limits<const Type>
+    //   trait: a const type has the limits of the unqualified one.
     template<typename Type>
     struct numeric_limits<const Type> : numeric_limits<Type>
     {
     };
 
+    // numeric_limits<volatile Type>
+    //   trait: a volatile type has the limits of the unqualified one.
     template<typename Type>
     struct numeric_limits<volatile Type> : numeric_limits<Type>
     {
     };
 
+    // numeric_limits<const volatile Type>
+    //   trait: a const volatile type has the limits of the unqualified one.
     template<typename Type>
     struct numeric_limits<const volatile Type> : numeric_limits<Type>
     {

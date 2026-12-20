@@ -66,12 +66,16 @@ namespace internal
              typename... Types>
     struct va_count_of;
 
+    // va_count_of<T>
+    //   trait: an empty pack holds T no times.
     template<typename T>
     struct va_count_of<T>
     {
         static const std::size_t value = 0;
     };
 
+    // va_count_of<T, Head, Tail...>
+    //   trait: the times T appears in Head and Tail....
     template<typename T,
              typename Head,
              typename... Tail>

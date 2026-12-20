@@ -58,8 +58,13 @@ namespace re_std
 template<typename Type>
 struct hash<optional<Type> >
 {
+    // argument_type
+    //   type: optional<Type>.
     typedef optional<Type> argument_type;
-    typedef size_t         result_type;
+
+    // result_type
+    //   type: size_t.
+    typedef size_t result_type;
 
     //   the disengaged sentinel. Any fixed value works; this one is simply
     // unlikely to be produced by hashing a small integer.

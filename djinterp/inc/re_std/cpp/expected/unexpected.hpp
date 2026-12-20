@@ -87,6 +87,8 @@ public:
     // MEMBER TYPES
     // =================================================================
 
+    // error_type
+    //   type: E, the error type.
     typedef E error_type;
 
     // =================================================================
@@ -257,6 +259,8 @@ template<typename E>
 class unexpected
 {
 public:
+    // error_type
+    //   type: E, the error type.
     typedef E error_type;
 
     // unexpected(const Err&)

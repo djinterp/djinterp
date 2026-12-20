@@ -88,6 +88,8 @@ namespace internal
     template<typename T>
     struct make_tuple_decay
     {
+        // type
+        //   type: T decayed, with a reference_wrapper unwrapped to a reference.
         typedef typename re_std::unwrap_ref_decay<T>::type type;
     };
 

@@ -89,27 +89,34 @@ namespace internal
         : false_type
     {};
 
+    // is_duration<duration<Rep, Period> >
+    //   trait: true: a duration is a duration.
     template<typename Rep,
              typename Period>
     struct is_duration< duration<Rep, Period> >
         : true_type
     {};
 
-    // the cv-qualified forms matter: duration_cast's target is written by
-    // the caller, and `duration_cast<const milliseconds>(d)` should be
-    // constrained in, not rejected on a technicality.
+    // is_duration<const duration<Rep, Period> >
+    //   trait: true for a const duration too: duration_cast's target is written
+    // by the caller, and duration_cast<const milliseconds>(d) should be
+    // admitted, not rejected on a technicality.
     template<typename Rep,
              typename Period>
     struct is_duration< const duration<Rep, Period> >
         : true_type
     {};
 
+    // is_duration<volatile duration<Rep, Period> >
+    //   trait: true for a volatile duration.
     template<typename Rep,
              typename Period>
     struct is_duration< volatile duration<Rep, Period> >
         : true_type
     {};
 
+    // is_duration<const volatile duration<Rep, Period> >
+    //   trait: true for a const volatile duration.
     template<typename Rep,
              typename Period>
     struct is_duration< const volatile duration<Rep, Period> >

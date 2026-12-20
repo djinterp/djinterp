@@ -142,13 +142,24 @@ namespace internal
              typename Traits>
     struct sv_std_traits
     {
+        // none
+        //   struct: stands for "no std traits": Traits is not
+        // char_traits<CharT>.
         struct none {};
+
+        // type
+        //   type: none.
         typedef none type;
     };
 
+    // sv_std_traits<CharT, char_traits<CharT> >
+    //   trait: std::char_traits<CharT>, where Traits is re_std's
+    // char_traits<CharT>.
     template<typename CharT>
     struct sv_std_traits<CharT, char_traits<CharT> >
     {
+        // type
+        //   type: std::char_traits<CharT>.
         typedef std::char_traits<CharT> type;
     };
 
@@ -170,18 +181,54 @@ class basic_string_view
 {
 public:
     // member types
-    typedef Traits                                  traits_type;
-    typedef CharT                                   value_type;
-    typedef CharT*                                  pointer;
-    typedef const CharT*                            const_pointer;
-    typedef CharT&                                  reference;
-    typedef const CharT&                            const_reference;
-    typedef const CharT*                            const_iterator;
-    typedef const_iterator                           iterator;
-    typedef re_std::reverse_iterator<const_iterator>  const_reverse_iterator;
-    typedef const_reverse_iterator                   reverse_iterator;
-    typedef std::size_t                              size_type;
-    typedef std::ptrdiff_t                           difference_type;
+
+    // traits_type
+    //   type: Traits, the character traits.
+    typedef Traits traits_type;
+
+    // value_type
+    //   type: CharT, the character type.
+    typedef CharT value_type;
+
+    // pointer
+    //   type: CharT*.
+    typedef CharT* pointer;
+
+    // const_pointer
+    //   type: const CharT*.
+    typedef const CharT* const_pointer;
+
+    // reference
+    //   type: CharT&.
+    typedef CharT& reference;
+
+    // const_reference
+    //   type: const CharT&.
+    typedef const CharT& const_reference;
+
+    // const_iterator
+    //   type: const CharT*: the iterator is a raw pointer.
+    typedef const CharT* const_iterator;
+
+    // iterator
+    //   type: const_iterator: a view never writes.
+    typedef const_iterator iterator;
+
+    // const_reverse_iterator
+    //   type: reverse_iterator over const_iterator.
+    typedef re_std::reverse_iterator<const_iterator> const_reverse_iterator;
+
+    // reverse_iterator
+    //   type: const_reverse_iterator: a view never writes.
+    typedef const_reverse_iterator reverse_iterator;
+
+    // size_type
+    //   type: std::size_t.
+    typedef std::size_t size_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
+    typedef std::ptrdiff_t difference_type;
 
     // npos
     //   constant: returned by the search operations to signal "not

@@ -114,16 +114,22 @@ namespace internal
     template<typename T>
     struct cmp_rank;
 
+    // cmp_rank<strong_ordering>
+    //   trait: strong_ordering ranks 0, the strongest.
     template<>
     struct cmp_rank<strong_ordering>
         : integral_constant<int, 0>
     {};
 
+    // cmp_rank<weak_ordering>
+    //   trait: weak_ordering ranks 1.
     template<>
     struct cmp_rank<weak_ordering>
         : integral_constant<int, 1>
     {};
 
+    // cmp_rank<partial_ordering>
+    //   trait: partial_ordering ranks 2, the weakest.
     template<>
     struct cmp_rank<partial_ordering>
         : integral_constant<int, 2>
@@ -136,6 +142,8 @@ namespace internal
              typename U>
     struct pick_weaker
     {
+        // type
+        //   type: whichever of T and U ranks higher, that is, is weaker.
         typedef typename conditional<
                               (cmp_rank<T>::value >= cmp_rank<U>::value),
                               T,
@@ -143,22 +151,33 @@ namespace internal
                           >::type type;
     };
 
-    // void as either operand: result is void.
+    // pick_weaker<void, T>
+    //   trait: void as the first operand: the result is void.
     template<typename T>
     struct pick_weaker<void, T>
     {
+        // type
+        //   type: void.
         typedef void type;
     };
 
+    // pick_weaker<T, void>
+    //   trait: void as the second operand: the result is void.
     template<typename T>
     struct pick_weaker<T, void>
     {
+        // type
+        //   type: void.
         typedef void type;
     };
 
+    // pick_weaker<void, void>
+    //   trait: void as both operands: the result is void.
     template<>
     struct pick_weaker<void, void>
     {
+        // type
+        //   type: void.
         typedef void type;
     };
 
@@ -173,17 +192,23 @@ namespace internal
 template<typename... Ts>
 struct common_comparison_category;
 
-// empty pack: result is strong_ordering per [cmp.common]/3.
+// common_comparison_category<>
+//   trait: the empty pack: strong_ordering, per [cmp.common]/3.
 template<>
 struct common_comparison_category<>
 {
+    // type
+    //   type: strong_ordering.
     typedef strong_ordering type;
 };
 
-// one-arg: result is T iff T is a category, else void.
+// common_comparison_category<T>
+//   trait: one type: T where T is a comparison category, else void.
 template<typename T>
 struct common_comparison_category<T>
 {
+    // type
+    //   type: T where T is a comparison category, else void.
     typedef typename conditional<
                           internal::is_cmp_category<T>::value,
                           T,
@@ -191,11 +216,15 @@ struct common_comparison_category<T>
                       >::type type;
 };
 
-// n-arg (N >= 2): recursive fold via pick_weaker.
+// common_comparison_category<T, Rest...>
+//   trait: two or more types: folded with pick_weaker, so the weakest wins and
+// any void makes the result void.
 template<typename T,
          typename... Rest>
 struct common_comparison_category<T, Rest...>
 {
+    // type
+    //   type: the weaker of T's category and the rest's.
     typedef typename internal::pick_weaker<
                           typename common_comparison_category<T>::type,
                           typename common_comparison_category<Rest...>::type

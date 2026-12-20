@@ -91,23 +91,92 @@ namespace internal
     // integral but NOT integer types for this purpose, so they are excluded
     // by listing what is allowed rather than by negating what is not.
     template<typename Type>
-    struct is_sat_integer_base            { enum { value = 0 }; };
+    struct is_sat_integer_base
+    {
+        // value
+        //   constant: 0: an arbitrary type is not admitted.
+        enum { value = 0 };
+    };
+
+    // is_sat_integer_base<signed char>
+    //   trait: signed char is a standard integer type.
     template<>
-    struct is_sat_integer_base<signed char>             { enum { value = 1 }; };
+    struct is_sat_integer_base<signed char>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<short>
+    //   trait: short is a standard integer type.
     template<>
-    struct is_sat_integer_base<short>                   { enum { value = 1 }; };
+    struct is_sat_integer_base<short>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<int>
+    //   trait: int is a standard integer type.
     template<>
-    struct is_sat_integer_base<int>                     { enum { value = 1 }; };
+    struct is_sat_integer_base<int>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<long>
+    //   trait: long is a standard integer type.
     template<>
-    struct is_sat_integer_base<long>                    { enum { value = 1 }; };
+    struct is_sat_integer_base<long>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<unsigned char>
+    //   trait: unsigned char is a standard integer type.
     template<>
-    struct is_sat_integer_base<unsigned char>           { enum { value = 1 }; };
+    struct is_sat_integer_base<unsigned char>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<unsigned short>
+    //   trait: unsigned short is a standard integer type.
     template<>
-    struct is_sat_integer_base<unsigned short>          { enum { value = 1 }; };
+    struct is_sat_integer_base<unsigned short>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<unsigned int>
+    //   trait: unsigned int is a standard integer type.
     template<>
-    struct is_sat_integer_base<unsigned int>            { enum { value = 1 }; };
+    struct is_sat_integer_base<unsigned int>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<unsigned long>
+    //   trait: unsigned long is a standard integer type.
     template<>
-    struct is_sat_integer_base<unsigned long>           { enum { value = 1 }; };
+    struct is_sat_integer_base<unsigned long>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
 #if RE_STD_HAS_LONG_LONG
     //   RE_STD_HAS_LONG_LONG is 1 on every mainstream compiler even at C++98,
     // where `long long` is a documented extension rather than a standard type.
@@ -117,14 +186,32 @@ namespace internal
     // config.hpp's shared pair suppresses it where it applies.
     RE_STD_LONG_LONG_DIAG_PUSH
 
+    // is_sat_integer_base<long long>
+    //   trait: long long is a standard integer type.
     template<>
-    struct is_sat_integer_base<long long>               { enum { value = 1 }; };
+    struct is_sat_integer_base<long long>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
+
+    // is_sat_integer_base<unsigned long long>
+    //   trait: unsigned long long is a standard integer type.
     template<>
-    struct is_sat_integer_base<unsigned long long>      { enum { value = 1 }; };
+    struct is_sat_integer_base<unsigned long long>
+    {
+        // value
+        //   constant: 1.
+        enum { value = 1 };
+    };
 
     RE_STD_LONG_LONG_DIAG_POP
 #endif
 
+    // is_sat_integer
+    //   trait: whether Type, its cv-qualifiers removed, is a standard signed or
+    // unsigned integer type.
     template<typename Type>
     struct is_sat_integer
         : is_sat_integer_base<typename remove_cv<Type>::type>

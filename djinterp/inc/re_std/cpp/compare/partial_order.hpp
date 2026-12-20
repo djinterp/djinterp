@@ -66,8 +66,15 @@ namespace re_std
 namespace _partial_order_cpo
 {
 
+    // priority
+    //   struct: overload priority: priority<N> derives from priority<N - 1>, so
+    // a call passing priority<N>() prefers the most specific overload that
+    // compiles.
     template<int N>
     struct priority : priority<N - 1> {};
+
+    // priority<0>
+    //   struct: the lowest priority, where the chain of bases ends.
     template<>
     struct priority<0> {};
 
@@ -115,6 +122,8 @@ namespace _partial_order_cpo
 namespace _partial_order_cpo_obj
 {
 
+    // partial_order_fn
+    //   struct: the type of the partial_order customization point object.
     struct partial_order_fn
     {
         template<typename T,

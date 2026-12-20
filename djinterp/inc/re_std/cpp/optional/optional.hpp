@@ -85,15 +85,19 @@ namespace re_std
 template<typename Type>
 class optional : private internal::optional_base<Type>
 {
+    // base_type
+    //   type: optional_base<Type>, which holds the storage.
     typedef internal::optional_base<Type> base_type;
 
-    //   guard for the perfect-forwarding value constructor.  Without it that
-    // template is a better match than the copy constructor for a non-const
-    // optional lvalue, and optional<T> b(a) would try to build a T from an
-    // optional<T>.  This is the classic greedy-forwarding-constructor trap.
+    // allows_value_ctor
+    //   trait: guards the perfect-forwarding value constructor: without it,
+    // that template would beat the copy constructor for a non-const optional
+    // lvalue, and optional<T> b(a) would try to build a T from an optional<T>.
     template<typename Other>
     struct allows_value_ctor
     {
+        // bare_type
+        //   type: Other without its reference and cv-qualifiers.
         typedef typename remove_cv<
             typename remove_reference<Other>::type>::type bare_type;
         static const bool value =
@@ -104,6 +108,8 @@ class optional : private internal::optional_base<Type>
     };
 
 public:
+    // value_type
+    //   type: Type, the type held.
     typedef Type value_type;
 
     // ---- construction ------------------------------------------------

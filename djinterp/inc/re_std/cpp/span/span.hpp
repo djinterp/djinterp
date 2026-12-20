@@ -146,16 +146,46 @@ class span
 public:
 
     // member types
-    typedef Type                                  element_type;
-    typedef typename remove_cv<Type>::type        value_type;
-    typedef std::size_t                            size_type;
-    typedef std::ptrdiff_t                         difference_type;
-    typedef Type*                                 pointer;
-    typedef const Type*                           const_pointer;
-    typedef Type&                                 reference;
-    typedef const Type&                           const_reference;
-    typedef Type*                                 iterator;
-    typedef re_std::reverse_iterator<iterator>      reverse_iterator;
+
+    // element_type
+    //   type: Type, the element type, cv-qualifiers kept.
+    typedef Type element_type;
+
+    // value_type
+    //   type: Type without its cv-qualifiers.
+    typedef typename remove_cv<Type>::type value_type;
+
+    // size_type
+    //   type: std::size_t.
+    typedef std::size_t size_type;
+
+    // difference_type
+    //   type: std::ptrdiff_t.
+    typedef std::ptrdiff_t difference_type;
+
+    // pointer
+    //   type: Type*.
+    typedef Type* pointer;
+
+    // const_pointer
+    //   type: const Type*.
+    typedef const Type* const_pointer;
+
+    // reference
+    //   type: Type&.
+    typedef Type& reference;
+
+    // const_reference
+    //   type: const Type&.
+    typedef const Type& const_reference;
+
+    // iterator
+    //   type: Type*: the iterator is a raw pointer.
+    typedef Type* iterator;
+
+    // reverse_iterator
+    //   type: reverse_iterator over iterator.
+    typedef re_std::reverse_iterator<iterator> reverse_iterator;
 
     // extent
     //   constant: the compile-time extent (dynamic_extent when run-time).

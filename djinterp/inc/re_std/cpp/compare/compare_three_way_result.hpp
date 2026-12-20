@@ -98,8 +98,9 @@ namespace internal
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-        // on C++20+: detect well-formedness of `a <=> b` where a and b
-        // are const lvalues of T and U.
+        // ctwr_impl<T, U, void_t<...>>
+        //   trait: the result of a <=> b, where a and b are const lvalues of T
+        // and U and the expression is well-formed (C++20).
         template<typename T,
                  typename U>
         struct ctwr_impl<T, U,
@@ -115,6 +116,8 @@ namespace internal
                              )
                          >>
         {
+            // type
+            //   type: the type of a <=> b.
             typedef decltype(
                         re_std::declval<
                             const typename remove_reference<T>::type&

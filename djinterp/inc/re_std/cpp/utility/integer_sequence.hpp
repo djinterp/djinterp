@@ -70,6 +70,8 @@ template<typename Type,
          Type... Values>
 struct integer_sequence
 {
+    // value_type
+    //   type: Type, the type of the integers.
     typedef Type value_type;
 
     // size: number of values in the pack.

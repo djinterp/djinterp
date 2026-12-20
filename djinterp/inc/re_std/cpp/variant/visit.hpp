@@ -92,10 +92,15 @@ namespace internal
              typename Variant>
     struct visit_result;
 
+    // visit_result<Visitor, variant<Types...> >
+    //   trait: the visitor's return type, taken from its call on the first
+    // alternative; all must agree.
     template<typename Visitor,
              typename... Types>
     struct visit_result<Visitor, variant<Types...> >
     {
+        // type
+        //   type: the type of the visitor called with the first alternative.
         typedef decltype(std::declval<Visitor>()(
                             std::declval<
                                 typename va_type_at<0, Types...>::type&
@@ -109,6 +114,8 @@ namespace internal
     // well-formed for any expression. So a single template handles
     // both paths.
 
+    // visit_at_impl
+    //   struct: calls the visitor on alternative I, else steps to I + 1.
     template<std::size_t I,
              std::size_t N>
     struct visit_at_impl
@@ -133,10 +140,10 @@ namespace internal
         }
     };
 
-    // terminator: all indices exhausted. Only reachable for a
-    // valueless variant — the public visit guards against that,
-    // so this branch is dead in well-formed callers. Defensive
-    // throw covers the dead path on builds with exceptions.
+    // visit_at_impl<N, N>
+    //   struct: the end of the dispatch, reached only by a valueless variant,
+    // which the public visit rules out; it throws, where exceptions are on, to
+    // cover the dead path.
     template<std::size_t N>
     struct visit_at_impl<N, N>
     {

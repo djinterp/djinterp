@@ -134,6 +134,8 @@ template<std::size_t N>
 class bitset
 {
 private:
+    // word_type
+    //   type: unsigned long long, the word the bits are packed into.
     typedef unsigned long long word_type;
 
     static const std::size_t m_word_bits = 64;

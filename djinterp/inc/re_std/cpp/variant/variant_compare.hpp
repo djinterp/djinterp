@@ -77,6 +77,8 @@ namespace re_std
 namespace internal
 {
 
+    // compare_at_impl
+    //   struct: compares the alternatives at index I, else steps to I + 1.
     template<std::size_t I,
              std::size_t N>
     struct compare_at_impl
@@ -114,6 +116,8 @@ namespace internal
         }
     };
 
+    // compare_at_impl<N, N>
+    //   struct: the end of the dispatch: no index matched.
     template<std::size_t N>
     struct compare_at_impl<N, N>
     {

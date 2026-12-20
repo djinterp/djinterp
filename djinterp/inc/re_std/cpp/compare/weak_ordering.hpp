@@ -106,6 +106,8 @@ namespace internal
 
 #endif  // !RE_STD_LANG_IS_CPP17_OR_HIGHER
 
+// weak_ordering
+//   class: the result of a three-way comparison: less, equivalent or greater.
 class weak_ordering
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
     : public internal::weak_ordering_values<>
@@ -118,6 +120,8 @@ class weak_ordering
 #endif
 
 private:
+    // value_type
+    //   type: signed char, the type of the stored value.
     typedef signed char value_type;
 
     // m_value encoding:

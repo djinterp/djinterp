@@ -68,19 +68,25 @@ namespace re_std
 // 1.  TUPLE_ELEMENT<I, PAIR>
 //==============================================================================
 
-// tuple_element<0, pair<T1, T2>>
+// tuple_element<0, pair<T1, T2> >
+//   trait: element 0 of a pair: T1.
 template<typename T1,
          typename T2>
 struct tuple_element<0, pair<T1, T2> >
 {
+    // type
+    //   type: T1.
     typedef T1 type;
 };
 
-// tuple_element<1, pair<T1, T2>>
+// tuple_element<1, pair<T1, T2> >
+//   trait: element 1 of a pair: T2.
 template<typename T1,
          typename T2>
 struct tuple_element<1, pair<T1, T2> >
 {
+    // type
+    //   type: T2.
     typedef T2 type;
 };
 

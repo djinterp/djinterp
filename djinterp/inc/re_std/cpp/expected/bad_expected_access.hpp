@@ -83,6 +83,9 @@ namespace re_std
 template<typename E = void>
 class bad_expected_access;
 
+// bad_expected_access<void>
+//   class: the base of every bad_expected_access<E>: an exception whose what()
+// names the access.
 template<>
 class bad_expected_access<void> : public std::exception
 {
@@ -126,6 +129,9 @@ public:
 template<typename E = void>
 class bad_expected_access;
 
+// bad_expected_access<void>
+//   class: the base of every bad_expected_access<E>, where exceptions are off:
+// not derived from std::exception.
 template<>
 class bad_expected_access<void>
 {

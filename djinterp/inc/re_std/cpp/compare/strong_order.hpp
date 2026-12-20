@@ -86,14 +86,17 @@ namespace re_std
 namespace _strong_order_cpo
 {
 
-    // priority — same pattern as the ranges:: CPOs in Phase R24.
-    // Higher N = more-specific overload preferred via the cast
-    // priority<N>{} → priority<N-1>{} chain.
+    // priority
+    //   struct: overload priority: priority<N> derives from priority<N - 1>, so
+    // a call passing priority<N>() prefers the most specific overload that
+    // compiles.
     template<int N>
     struct priority
         : priority<N - 1>
     {};
 
+    // priority<0>
+    //   struct: the lowest priority, where the chain of bases ends.
     template<>
     struct priority<0>
     {};
@@ -150,6 +153,8 @@ namespace _strong_order_cpo
 namespace _strong_order_cpo_obj
 {
 
+    // strong_order_fn
+    //   struct: the type of the strong_order customization point object.
     struct strong_order_fn
     {
         template<typename T,

@@ -133,6 +133,8 @@ namespace re_std
 ///                I.   EXPECTED<T, E>                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
+// expected
+//   class: holds either a value of type T or an error of type E.
 template<typename T,
          typename E>
 class expected
@@ -142,13 +144,25 @@ public:
     // MEMBER TYPES
     // =================================================================
 
-    typedef T             value_type;
-    typedef E             error_type;
+    // value_type
+    //   type: T, the value type.
+    typedef T value_type;
+
+    // error_type
+    //   type: E, the error type.
+    typedef E error_type;
+
+    // unexpected_type
+    //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
+    // rebind
+    //   struct: names this expected with another value type.
     template<typename U>
     struct rebind
     {
+        // type
+        //   type: expected<U, E>.
         typedef expected<U, E> type;
     };
 
@@ -859,6 +873,8 @@ private:
     // STORAGE
     // =================================================================
 
+    // storage_type
+    //   union: the value or the error, whichever m_has_val says is live.
     union storage_type
     {
         T m_val;
@@ -928,17 +944,31 @@ private:
 // Partial specialisation for the no-value-payload case. There is no
 // m_val; the union becomes a single-member union of just E.
 
+// expected<void, E>
+//   class: holds either nothing, for success, or an error of type E.
 template<typename E>
 class expected<void, E>
 {
 public:
-    typedef void          value_type;
-    typedef E             error_type;
+    // value_type
+    //   type: void: success carries no value.
+    typedef void value_type;
+
+    // error_type
+    //   type: E, the error type.
+    typedef E error_type;
+
+    // unexpected_type
+    //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
+    // rebind
+    //   struct: names this expected with another value type.
     template<typename U>
     struct rebind
     {
+        // type
+        //   type: expected<U, E>.
         typedef expected<U, E> type;
     };
 
@@ -1359,6 +1389,8 @@ public:
 
 private:
 
+    // storage_type
+    //   union: the error, or nothing while the expected holds success.
     union storage_type
     {
         char m_dummy;
@@ -1454,6 +1486,9 @@ namespace internal
     template<std::size_t Align>
     struct exp98_aligner
     {
+        // type
+        //   type: the first of char, short, int, long, float, double and long
+        // double whose alignment is Align; long double when none is.
         typedef typename conditional<
             alignment_of<char>::value == Align, char,
             typename conditional<
@@ -1519,8 +1554,16 @@ template<typename T,
 class expected
 {
 public:
-    typedef T             value_type;
-    typedef E             error_type;
+    // value_type
+    //   type: T, the value type.
+    typedef T value_type;
+
+    // error_type
+    //   type: E, the error type.
+    typedef E error_type;
+
+    // unexpected_type
+    //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
     // expected()
@@ -1871,8 +1914,16 @@ template<typename E>
 class expected<void, E>
 {
 public:
-    typedef void          value_type;
-    typedef E             error_type;
+    // value_type
+    //   type: void: success carries no value.
+    typedef void value_type;
+
+    // error_type
+    //   type: E, the error type.
+    typedef E error_type;
+
+    // unexpected_type
+    //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
     expected()

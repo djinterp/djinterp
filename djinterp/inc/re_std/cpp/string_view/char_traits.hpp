@@ -100,8 +100,13 @@ namespace internal
              typename IntT>
     struct char_traits_base
     {
+        // char_type
+        //   type: CharT, the character type.
         typedef CharT char_type;
-        typedef IntT  int_type;
+
+        // int_type
+        //   type: IntT, a type that holds every character and eof.
+        typedef IntT int_type;
 
         // assign
         //   function: write _c into _r.
@@ -325,8 +330,13 @@ template<typename CharT>
 struct char_traits
     : internal::char_traits_base<CharT, long>
 {
+    // char_type
+    //   type: CharT, the character type.
     typedef CharT char_type;
-    typedef long  int_type;
+
+    // int_type
+    //   type: long, a type that holds every character and eof.
+    typedef long int_type;
 
     // eof
     //   function: the end-of-file sentinel for the generic primary.

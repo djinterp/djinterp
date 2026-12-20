@@ -106,11 +106,20 @@ namespace chrono
         : public internal::clock_steadiness<(RE_STD_HAS_MONOTONIC_CLOCK != 0)>
     {
     public:
-        // rep / period / duration / time_point
-        //   typedef: the clock's fixed precision.
-        typedef int_least64_t                   rep;
-        typedef nano                            period;
-        typedef chrono::duration<rep, period>   duration;
+        // rep
+        //   type: int_least64_t, the type of a tick count.
+        typedef int_least64_t rep;
+
+        // period
+        //   type: nano: the clock's fixed precision is a nanosecond.
+        typedef nano period;
+
+        // duration
+        //   type: a duration of rep ticks of period.
+        typedef chrono::duration<rep, period> duration;
+
+        // time_point
+        //   type: a point on this clock.
         typedef chrono::time_point<steady_clock> time_point;
 
         // now

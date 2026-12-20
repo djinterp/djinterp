@@ -111,6 +111,9 @@ namespace internal
 
 #endif  // !RE_STD_LANG_IS_CPP17_OR_HIGHER
 
+// strong_ordering
+//   class: the result of a three-way comparison: less, equal or greater, where
+// equal values are substitutable.
 class strong_ordering
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
     : public internal::strong_ordering_values<>
@@ -123,6 +126,8 @@ class strong_ordering
 #endif
 
 private:
+    // value_type
+    //   type: signed char, the type of the stored value.
     typedef signed char value_type;
 
     // m_value encoding:

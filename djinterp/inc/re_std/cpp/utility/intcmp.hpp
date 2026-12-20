@@ -74,9 +74,9 @@ namespace re_std
 namespace internal
 {
 
-    // ------------------------------------------------------------
-    // primary template: same signedness - direct comparison.
-    // ------------------------------------------------------------
+    // intcmp_eq
+    //   trait: equality of two integers of the same signedness: a direct
+    // comparison.
     template<typename T,
              typename U,
              bool TSigned = std::is_signed<T>::value,
@@ -93,7 +93,9 @@ namespace internal
         }
     };
 
-    // signed-vs-unsigned: never equal if signed is negative.
+    // intcmp_eq<T, U, true, false>
+    //   trait: equality of a signed T and an unsigned U: never equal while T is
+    // negative.
     template<typename T,
              typename U>
     struct intcmp_eq<T, U, true, false>
@@ -109,7 +111,9 @@ namespace internal
         }
     };
 
-    // unsigned-vs-signed: mirror.
+    // intcmp_eq<T, U, false, true>
+    //   trait: equality of an unsigned T and a signed U: the mirror of the case
+    // above.
     template<typename T,
              typename U>
     struct intcmp_eq<T, U, false, true>
@@ -125,9 +129,9 @@ namespace internal
         }
     };
 
-    // ------------------------------------------------------------
-    // intcmp_lt: same shape, less-than.
-    // ------------------------------------------------------------
+    // intcmp_lt
+    //   trait: less-than of two integers of the same signedness: a direct
+    // comparison.
     template<typename T,
              typename U,
              bool TSigned = std::is_signed<T>::value,
@@ -144,8 +148,9 @@ namespace internal
         }
     };
 
-    // signed-vs-unsigned: signed is < unsigned iff signed is negative
-    //   (any negative int < any unsigned), or its unsigned-cast is <.
+    // intcmp_lt<T, U, true, false>
+    //   trait: less-than of a signed T and an unsigned U: true when T is
+    // negative, else when its unsigned value is less.
     template<typename T,
              typename U>
     struct intcmp_lt<T, U, true, false>
@@ -161,8 +166,9 @@ namespace internal
         }
     };
 
-    // unsigned-vs-signed: unsigned < signed only if signed > 0 AND
-    //   unsigned < unsigned_cast_of_signed.
+    // intcmp_lt<T, U, false, true>
+    //   trait: less-than of an unsigned T and a signed U: true only when U is
+    // positive and T is less than its unsigned value.
     template<typename T,
              typename U>
     struct intcmp_lt<T, U, false, true>

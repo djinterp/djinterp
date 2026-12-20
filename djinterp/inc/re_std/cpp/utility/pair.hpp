@@ -85,7 +85,12 @@ struct pair
     //  member typedefs
     // -----------------------------------------------------------------
 
+    // first_type
+    //   type: T1, the type of first.
     typedef T1 first_type;
+
+    // second_type
+    //   type: T2, the type of second.
     typedef T2 second_type;
 
     // -----------------------------------------------------------------

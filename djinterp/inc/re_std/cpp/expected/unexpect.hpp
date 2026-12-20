@@ -100,6 +100,10 @@ inline RE_STD_CONSTEXPR unexpect_t unexpect{};
 namespace internal
 {
 
+    // unexpect_holder
+    //   struct: holds the unexpect constant before C++17, a template so that
+    // its static member may be defined in the header without breaking the
+    // one-definition rule.
     template<typename Dummy>
     struct unexpect_holder
     {

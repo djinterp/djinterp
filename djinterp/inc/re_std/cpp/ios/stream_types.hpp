@@ -77,9 +77,13 @@ namespace re_std
     // -Wpedantic emits "ISO C++ 1998 does not support 'long long'" here.
     // config.hpp's shared pair suppresses it where it applies.
     RE_STD_LONG_LONG_DIAG_PUSH
+    // streamoff
+    //   type: long long, where the platform has it.
     typedef long long streamoff;
     RE_STD_LONG_LONG_DIAG_POP
 #else
+    // streamoff
+    //   type: long, where the platform has no long long.
     typedef long streamoff;
 #endif
 
@@ -208,9 +212,20 @@ operator!=(
     return !(_a == _b);
 }
 
+// streampos
+//   type: a position in a char stream.
 typedef fpos<std::mbstate_t> streampos;
+
+// wstreampos
+//   type: a position in a wchar_t stream.
 typedef fpos<std::mbstate_t> wstreampos;
+
+// u16streampos
+//   type: a position in a char16_t stream.
 typedef fpos<std::mbstate_t> u16streampos;
+
+// u32streampos
+//   type: a position in a char32_t stream.
 typedef fpos<std::mbstate_t> u32streampos;
 
 }

@@ -147,7 +147,9 @@ namespace internal
              bool UseEbo = ( is_empty<T>::value && !is_final<T>::value )>
     class tuple_head;
 
-    // EBO path: derive from T.
+    // tuple_head<I, T, true>
+    //   class: holds an element of empty class type by deriving from it, so
+    // that it takes no space.
     template<std::size_t I,
              typename T>
     class tuple_head<I, T, true> : private T
@@ -185,7 +187,8 @@ namespace internal
         }
     };
 
-    // value-member path: hold T as a member named m_value.
+    // tuple_head<I, T, false>
+    //   class: holds an element as the member m_value.
     template<std::size_t I,
              typename T>
     class tuple_head<I, T, false>
@@ -243,6 +246,8 @@ class tuple;
 // i-a. EMPTY TUPLE: tuple<>
 // -----------------------------------------------------------------------------
 
+// tuple<>
+//   class: the empty tuple.
 template<>
 class tuple<>
 {
@@ -266,6 +271,9 @@ public:
 // the tail length so tuple_head<I, T> bases are distinct even when
 // element types repeat.
 
+// tuple<Head, Tail...>
+//   class: a tuple of Head and Tail...: Head in its own base, Tail... in a
+// tuple base.
 template<typename Head,
          typename... Tail>
 class tuple<Head, Tail...>
@@ -273,7 +281,12 @@ class tuple<Head, Tail...>
       private tuple<Tail...>
 {
 private:
+    // head_base
+    //   type: the base holding Head.
     typedef internal::tuple_head<sizeof...(Tail), Head> head_base;
+
+    // tail_base
+    //   type: tuple<Tail...>, the base holding the rest.
     typedef tuple<Tail...>                                tail_base;
 
 public:

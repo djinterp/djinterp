@@ -86,9 +86,9 @@ struct compare_three_way
         return static_cast<T&&>(_t) <=> static_cast<U&&>(_u);
     }
 
-    // is_transparent — marker presence allows compare_three_way to
-    // be used as a heterogeneous comparator with associative
-    // containers (per the standard).
+    // is_transparent
+    //   type: marks the object transparent: associative containers may use it
+    // as a heterogeneous comparator.
     typedef void is_transparent;
 };
 

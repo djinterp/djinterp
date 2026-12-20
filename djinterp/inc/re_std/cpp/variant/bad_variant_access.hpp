@@ -74,6 +74,8 @@ namespace re_std
 
 #if RE_STD_HAS_EXCEPTIONS
 
+// bad_variant_access
+//   class: thrown when a variant is read as an alternative it does not hold.
 class bad_variant_access : public std::exception
 {
 public:
@@ -85,6 +87,8 @@ public:
 
 #else
 
+// bad_variant_access
+//   class: the same, where exceptions are off: not derived from std::exception.
 class bad_variant_access
 {
 public:

@@ -96,17 +96,23 @@ struct tuple_size<tuple<Types...> >
     : integral_constant<std::size_t, sizeof...(Types)>
 {};
 
-// cv-qualified passthrough specializations (LWG 2762).
+// tuple_size<const Tuple>
+//   trait: a const tuple has the size of the unqualified one (LWG 2762).
 template<typename Tuple>
 struct tuple_size<const Tuple>
     : integral_constant<std::size_t, tuple_size<Tuple>::value>
 {};
 
+// tuple_size<volatile Tuple>
+//   trait: a volatile tuple has the size of the unqualified one (LWG 2762).
 template<typename Tuple>
 struct tuple_size<volatile Tuple>
     : integral_constant<std::size_t, tuple_size<Tuple>::value>
 {};
 
+// tuple_size<const volatile Tuple>
+//   trait: a const volatile tuple has the size of the unqualified one (LWG
+// 2762).
 template<typename Tuple>
 struct tuple_size<const volatile Tuple>
     : integral_constant<std::size_t, tuple_size<Tuple>::value>

@@ -133,6 +133,8 @@ namespace re_std
                  std::size_t Offset>
         struct make_int_seq_concat_;
 
+        // make_int_seq_concat_<integer_sequence<...>, ..., Offset>
+        //   trait: joins two index sequences, the second shifted by Offset.
         template<std::size_t... LhsVals,
                  std::size_t... RhsVals,
                  std::size_t Offset>
@@ -141,6 +143,8 @@ namespace re_std
             integer_sequence<std::size_t, RhsVals...>,
             Offset>
         {
+            // type
+            //   type: the left indices, then the right ones plus Offset.
             typedef integer_sequence<
                 std::size_t, LhsVals..., (RhsVals + Offset)... > type;
         };
@@ -151,21 +155,32 @@ namespace re_std
         template<std::size_t Count>
         struct make_int_seq_helper_
         {
+            // type
+            //   type: the sequence for Count / 2 joined to the one for the
+            // rest: logarithmic depth.
             typedef typename make_int_seq_concat_<
                 typename make_int_seq_helper_<Count / 2>::type,
                 typename make_int_seq_helper_<Count - Count / 2>::type,
                 Count / 2 >::type type;
         };
 
+        // make_int_seq_helper_<0>
+        //   trait: the sequence of no indices.
         template<>
         struct make_int_seq_helper_<0>
         {
+            // type
+            //   type: integer_sequence<std::size_t>.
             typedef integer_sequence<std::size_t> type;
         };
 
+        // make_int_seq_helper_<1>
+        //   trait: the sequence of the one index 0.
         template<>
         struct make_int_seq_helper_<1>
         {
+            // type
+            //   type: integer_sequence<std::size_t, 0>.
             typedef integer_sequence<std::size_t, 0> type;
         };
 
@@ -176,11 +191,15 @@ namespace re_std
                  typename Seq>
         struct make_int_seq_cast_;
 
+        // make_int_seq_cast_<Type, integer_sequence<std::size_t, Vals...> >
+        //   trait: converts a std::size_t sequence to one of Type.
         template<typename Type,
                  std::size_t... Vals>
         struct make_int_seq_cast_<Type,
                                   integer_sequence<std::size_t, Vals...> >
         {
+            // type
+            //   type: the same values, as Type.
             typedef integer_sequence<Type, static_cast<Type>(Vals)...> type;
         };
 

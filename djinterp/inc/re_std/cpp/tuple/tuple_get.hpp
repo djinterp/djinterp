@@ -86,6 +86,8 @@ namespace internal
     // locate the I-th element. The base case (I == 0) returns the
     // current head.
 
+    // tuple_get_impl
+    //   struct: reaches element I, one tail at a time.
     template<std::size_t I>
     struct tuple_get_impl
     {
@@ -110,6 +112,8 @@ namespace internal
         }
     };
 
+    // tuple_get_impl<0>
+    //   struct: reaches element 0: the head.
     template<>
     struct tuple_get_impl<0>
     {
@@ -210,11 +214,15 @@ namespace internal
              typename... Pack>
     struct count_of;
 
+    // count_of<T>
+    //   trait: an empty pack holds T no times.
     template<typename T>
     struct count_of<T>
         : integral_constant<std::size_t, 0>
     {};
 
+    // count_of<T, Head, Tail...>
+    //   trait: the times T appears in Head and Tail....
     template<typename T,
              typename Head,
              typename... Tail>
@@ -231,6 +239,9 @@ namespace internal
              typename... Pack>
     struct first_index_of;
 
+    // first_index_of<T, Head, Tail...>
+    //   trait: the index of T in Head and Tail...: 0 where Head is T, else one
+    // more than its index in Tail....
     template<typename T,
              typename Head,
              typename... Tail>

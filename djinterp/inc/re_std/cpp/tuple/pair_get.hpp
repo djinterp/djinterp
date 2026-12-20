@@ -96,6 +96,8 @@ namespace internal
     template<std::size_t I>
     struct pair_get_helper;
 
+    // pair_get_helper<0>
+    //   struct: reaches a pair's first.
     template<>
     struct pair_get_helper<0>
     {
@@ -120,6 +122,8 @@ namespace internal
         }
     };
 
+    // pair_get_helper<1>
+    //   struct: reaches a pair's second.
     template<>
     struct pair_get_helper<1>
     {
@@ -155,17 +159,25 @@ namespace internal
              typename T2>
     struct pair_element_for_index;
 
+    // pair_element_for_index<0, T1, T2>
+    //   trait: element 0 of a pair: T1.
     template<typename T1,
              typename T2>
     struct pair_element_for_index<0, T1, T2>
     {
+        // type
+        //   type: T1.
         typedef T1 type;
     };
 
+    // pair_element_for_index<1, T1, T2>
+    //   trait: element 1 of a pair: T2.
     template<typename T1,
              typename T2>
     struct pair_element_for_index<1, T1, T2>
     {
+        // type
+        //   type: T2.
         typedef T2 type;
     };
 

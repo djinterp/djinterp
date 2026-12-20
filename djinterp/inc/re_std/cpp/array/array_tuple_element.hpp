@@ -82,6 +82,8 @@ struct tuple_element<Index, array<Type, Size> >
         "re_std::tuple_element<I, array<T, N>>: I must be less than N");
 #endif
 
+    // type
+    //   type: Type: every element of an array has the element type.
     typedef Type type;
 };
 

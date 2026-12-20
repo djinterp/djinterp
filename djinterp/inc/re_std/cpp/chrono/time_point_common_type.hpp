@@ -65,6 +65,9 @@ namespace re_std
     struct common_type< chrono::time_point<Clock, Duration1>,
                         chrono::time_point<Clock, Duration2> >
     {
+        // type
+        //   type: a time point on Clock whose duration is the common type of
+        // the two.
         typedef chrono::time_point<
                     Clock,
                     typename common_type<Duration1, Duration2>::type > type;
@@ -77,6 +80,9 @@ namespace re_std
              typename Duration>
     struct common_type< chrono::time_point<Clock, Duration> >
     {
+        // type
+        //   type: a time point on Clock whose duration is
+        // common_type<Duration>.
         typedef chrono::time_point<
                     Clock,
                     typename common_type<Duration>::type > type;

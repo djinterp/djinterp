@@ -60,8 +60,15 @@ namespace re_std
 namespace _weak_order_cpo
 {
 
+    // priority
+    //   struct: overload priority: priority<N> derives from priority<N - 1>, so
+    // a call passing priority<N>() prefers the most specific overload that
+    // compiles.
     template<int N>
     struct priority : priority<N - 1> {};
+
+    // priority<0>
+    //   struct: the lowest priority, where the chain of bases ends.
     template<>
     struct priority<0> {};
 
@@ -109,6 +116,8 @@ namespace _weak_order_cpo
 namespace _weak_order_cpo_obj
 {
 
+    // weak_order_fn
+    //   struct: the type of the weak_order customization point object.
     struct weak_order_fn
     {
         template<typename T,

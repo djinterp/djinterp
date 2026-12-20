@@ -89,10 +89,16 @@ namespace chrono
         // generic code can name it; the class never calls into it.
         typedef Clock clock;
 
-        // duration / rep / period
-        //   typedef: the offset from the epoch, and its parts.
-        typedef Duration                  duration;
-        typedef typename duration::rep    rep;
+        // duration
+        //   type: Duration, the offset from the epoch.
+        typedef Duration duration;
+
+        // rep
+        //   type: the duration's rep.
+        typedef typename duration::rep rep;
+
+        // period
+        //   type: the duration's period.
         typedef typename duration::period period;
 
     private:

@@ -111,6 +111,8 @@ namespace internal
     template<typename... Ts>
     union variant_storage;
 
+    // variant_storage<>
+    //   union: the empty storage, ending the recursion.
     template<>
     union variant_storage<>
     {
@@ -122,6 +124,8 @@ namespace internal
         {}
     };
 
+    // variant_storage<Head, Tail...>
+    //   union: Head, or the storage for Tail..., overlaid.
     template<typename Head,
              typename... Tail>
     union variant_storage<Head, Tail...>
@@ -144,6 +148,8 @@ namespace internal
     // storage_at<I> — walks the head/tail chain to find element I.
     // ------------------------------------------------------------------
 
+    // storage_at
+    //   struct: reaches alternative I, one tail at a time.
     template<std::size_t I>
     struct storage_at
     {
@@ -168,6 +174,8 @@ namespace internal
         }
     };
 
+    // storage_at<0>
+    //   struct: reaches alternative 0: the head.
     template<>
     struct storage_at<0>
     {
@@ -198,18 +206,26 @@ namespace internal
     // is self-contained for this commonly-used helper.)
     // ------------------------------------------------------------------
 
+    // va_type_at
+    //   trait: the I-th type of Head and Tail....
     template<std::size_t I,
              typename Head,
              typename... Tail>
     struct va_type_at
     {
+        // type
+        //   type: the (I - 1)-th type of Tail....
         typedef typename va_type_at<I - 1, Tail...>::type type;
     };
 
+    // va_type_at<0, Head, Tail...>
+    //   trait: type 0 is Head.
     template<typename Head,
              typename... Tail>
     struct va_type_at<0, Head, Tail...>
     {
+        // type
+        //   type: Head.
         typedef Head type;
     };
 
@@ -222,12 +238,16 @@ namespace internal
              typename... Types>
     struct index_of;
 
+    // index_of<T>
+    //   trait: T is not in an empty pack: its index is past the end.
     template<typename T>
     struct index_of<T>
     {
         static const std::size_t value = 0;
     };
 
+    // index_of<T, Head, Tail...>
+    //   trait: the index of T in Head and Tail....
     template<typename T,
              typename Head,
              typename... Tail>
@@ -249,12 +269,16 @@ namespace internal
              typename... Types>
     struct first_constructible;
 
+    // first_constructible<U>
+    //   trait: no alternative constructible from U: the index is past the end.
     template<typename U>
     struct first_constructible<U>
     {
         static const std::size_t value = 0;
     };
 
+    // first_constructible<U, Head, Tail...>
+    //   trait: the first alternative constructible from U.
     template<typename U,
              typename Head,
              typename... Tail>
@@ -276,12 +300,16 @@ namespace internal
              typename... Types>
     struct exact_match;
 
+    // exact_match<U>
+    //   trait: no alternative is U decayed: the index is past the end.
     template<typename U>
     struct exact_match<U>
     {
         static const std::size_t value = 0;
     };
 
+    // exact_match<U, Head, Tail...>
+    //   trait: the alternative that is U decayed.
     template<typename U,
              typename Head,
              typename... Tail>
@@ -314,6 +342,9 @@ namespace internal
     //   documented in the variant header subtitle.
     // ------------------------------------------------------------------
 
+    // best_match
+    //   trait: the alternative a forwarding constructor picks: the exact match,
+    // else the first constructible.
     template<typename U,
              typename... Types>
     struct best_match
@@ -330,6 +361,8 @@ namespace internal
 // I.   VARIANT<Types...>
 // ===========================================================================
 
+// variant
+//   class: holds one value of one of Types..., and knows which.
 template<typename... Types>
 class variant
 {
@@ -631,20 +664,29 @@ private:
     // RUNTIME index. The dispatch is a compile-time unrolled if-else
     // chain over the index range [0, sizeof...(Types)).
 
-    // index sequence helper (avoids depending on full integer_sequence).
+    // index_seq
+    //   struct: a pack of indices, so that variant needs no integer_sequence.
     template<std::size_t...>
     struct index_seq {};
 
+    // make_index_seq
+    //   trait: builds index_seq<0, ..., N - 1>, one index at a time.
     template<std::size_t N,
              std::size_t... Acc>
     struct make_index_seq : make_index_seq<N - 1, N - 1, Acc...> {};
 
+    // make_index_seq<0, Acc...>
+    //   trait: the end of the recursion: the indices gathered.
     template<std::size_t... Acc>
     struct make_index_seq<0, Acc...>
     {
+        // type
+        //   type: index_seq<Acc...>.
         typedef index_seq<Acc...> type;
     };
 
+    // index_seq_type
+    //   type: the indices of the alternatives.
     typedef typename make_index_seq<sizeof...(Types)>::type index_seq_type;
     static
     index_seq_type m_index_seq()

@@ -78,31 +78,42 @@ struct variant_alternative;
 namespace internal
 {
 
-    // type_at<I, Types...> — picks the I-th type from a pack.
-    // Recursive: peel off the head, decrement I.
+    // type_at
+    //   trait: the I-th type of a pack: peel off the head and decrement I.
     template<std::size_t I,
              typename Head,
              typename... Tail>
     struct type_at
     {
+        // type
+        //   type: the (I - 1)-th type of Tail....
         typedef typename type_at<I - 1, Tail...>::type type;
     };
 
+    // type_at<0, Head, Tail...>
+    //   trait: type 0 is Head.
     template<typename Head,
              typename... Tail>
     struct type_at<0, Head, Tail...>
     {
+        // type
+        //   type: Head.
         typedef Head type;
     };
 
 }  // internal
 
+// variant_alternative<I, variant<Types...> >
+//   trait: alternative I of a variant.
 template<std::size_t I,
          typename... Types>
 struct variant_alternative<I, variant<Types...> >
 {
     static_assert(I < sizeof...(Types),
                   "re_std::variant_alternative: index out of bounds");
+
+    // type
+    //   type: the I-th of Types....
     typedef typename internal::type_at<I, Types...>::type type;
 };
 
@@ -111,24 +122,36 @@ struct variant_alternative<I, variant<Types...> >
 // 3.  CV-QUALIFIED PASSTHROUGH (LWG-style)
 //==============================================================================
 
+// variant_alternative<I, V const>
+//   trait: an alternative of a const variant is const.
 template<std::size_t I,
          typename V>
 struct variant_alternative<I, V const>
 {
+    // type
+    //   type: the alternative's type, made const.
     typedef typename variant_alternative<I, V>::type const type;
 };
 
+// variant_alternative<I, V volatile>
+//   trait: an alternative of a volatile variant is volatile.
 template<std::size_t I,
          typename V>
 struct variant_alternative<I, V volatile>
 {
+    // type
+    //   type: the alternative's type, made volatile.
     typedef typename variant_alternative<I, V>::type volatile type;
 };
 
+// variant_alternative<I, V const volatile>
+//   trait: an alternative of a const volatile variant is const volatile.
 template<std::size_t I,
          typename V>
 struct variant_alternative<I, V const volatile>
 {
+    // type
+    //   type: the alternative's type, made const volatile.
     typedef typename variant_alternative<I, V>::type const volatile type;
 };
 

@@ -95,10 +95,24 @@ template<typename CharT,
 class basic_streambuf
 {
 public:
-    typedef CharT                     char_type;
-    typedef Traits                    traits_type;
+    // char_type
+    //   type: CharT, the character type.
+    typedef CharT char_type;
+
+    // traits_type
+    //   type: Traits, the character traits.
+    typedef Traits traits_type;
+
+    // int_type
+    //   type: Traits::int_type.
     typedef typename Traits::int_type int_type;
+
+    // pos_type
+    //   type: Traits::pos_type.
     typedef typename Traits::pos_type pos_type;
+
+    // off_type
+    //   type: Traits::off_type.
     typedef typename Traits::off_type off_type;
 
     virtual
@@ -488,7 +502,12 @@ private:
     char_type* m_pend;
 };
 
-typedef basic_streambuf<char>    streambuf;
+// streambuf
+//   type: basic_streambuf<char>.
+typedef basic_streambuf<char> streambuf;
+
+// wstreambuf
+//   type: basic_streambuf<wchar_t>.
 typedef basic_streambuf<wchar_t> wstreambuf;
 
 }  // re_std

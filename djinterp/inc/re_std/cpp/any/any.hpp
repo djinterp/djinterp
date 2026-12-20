@@ -221,6 +221,9 @@ struct any_type_id_of
 // implementation path.
 struct DAnyCategory
 {
+    // Value
+    //   enum: the categories: which union member holds the value, or cat_heap
+    // when it lives on the heap.
     enum Value
     {
         cat_empty    = 0,
@@ -247,7 +250,9 @@ namespace internal
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // primary template: heap fallback
+    // any_category_of
+    //   trait: cat_heap, the fallback: a type the small buffer does not hold is
+    // stored on the heap.
     template<typename Type,
              typename = void>
     struct any_category_of
@@ -255,14 +260,17 @@ namespace internal
         static const int value = DAnyCategory::cat_heap;
     };
 
-    // bool
+    // any_category_of<bool>
+    //   trait: cat_bool: a bool is held inline.
     template<>
     struct any_category_of<bool>
     {
         static const int value = DAnyCategory::cat_bool;
     };
 
-    // signed integrals (not bool)
+    // any_category_of<Type, enable_if<...>>
+    //   trait: cat_signed: a signed integral type other than bool is held
+    // inline.
     template<typename Type>
     struct any_category_of<Type,
         typename enable_if<
@@ -274,7 +282,9 @@ namespace internal
         static const int value = DAnyCategory::cat_signed;
     };
 
-    // unsigned integrals (not bool)
+    // any_category_of<Type, enable_if<...>>
+    //   trait: cat_unsigned: an unsigned integral type other than bool is held
+    // inline.
     template<typename Type>
     struct any_category_of<Type,
         typename enable_if<
@@ -286,7 +296,8 @@ namespace internal
         static const int value = DAnyCategory::cat_unsigned;
     };
 
-    // floating point
+    // any_category_of<Type, enable_if<...>>
+    //   trait: cat_floating: a floating-point type is held inline.
     template<typename Type>
     struct any_category_of<Type,
         typename enable_if<
@@ -298,6 +309,9 @@ namespace internal
 
     // enum types (stored via underlying integral)
 #if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    // any_category_of<Type, enable_if<...>>
+    //   trait: cat_signed or cat_unsigned, as the enum's underlying type is: an
+    // enum is held as its underlying integer.
     template<typename Type>
     struct any_category_of<Type,
         typename enable_if<
@@ -313,7 +327,9 @@ namespace internal
     };
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
-    // non-const pointer (not function pointer)
+    // any_category_of<Type*, enable_if<...>>
+    //   trait: cat_pointer: a pointer to a non-const object is held inline; a
+    // function pointer goes to the heap.
     template<typename Type>
     struct any_category_of<Type*,
         typename enable_if<
@@ -324,7 +340,9 @@ namespace internal
         static const int value = DAnyCategory::cat_pointer;
     };
 
-    // const pointer (not function pointer)
+    // any_category_of<const Type*, enable_if<...>>
+    //   trait: cat_cpointer: a pointer to a const object is held inline; a
+    // function pointer goes to the heap.
     template<typename Type>
     struct any_category_of<const Type*,
         typename enable_if<
@@ -340,9 +358,10 @@ namespace internal
 
 #else  // C++98/03
 
-    // primary template: heap fallback
-    //   The second parameter, defaulted as class templates' may be in C++98,
-    // lets the enum and pointer specializations below exclude by trait.
+    // any_category_of
+    //   trait: cat_heap, the fallback before C++11. Its second parameter, which
+    // C++98 allows a class template to default, lets the enum and pointer
+    // specializations below exclude by trait.
     template<typename Type,
              typename Enable = void>
     struct any_category_of
@@ -350,56 +369,97 @@ namespace internal
         static const int value = DAnyCategory::cat_heap;
     };
 
-    // bool
+    // any_category_of<bool>
+    //   trait: cat_bool: a bool is held inline.
     template<>
     struct any_category_of<bool>
     {
         static const int value = DAnyCategory::cat_bool;
     };
 
-    // signed integrals
+    // any_category_of<signed char>
+    //   trait: cat_signed: signed char is held inline.
     template<>
     struct any_category_of<signed char>
-    { static const int value = DAnyCategory::cat_signed; };
+    {
+        static const int value = DAnyCategory::cat_signed;
+    };
 
+    // any_category_of<short>
+    //   trait: cat_signed: short is held inline.
     template<>
     struct any_category_of<short>
-    { static const int value = DAnyCategory::cat_signed; };
+    {
+        static const int value = DAnyCategory::cat_signed;
+    };
 
+    // any_category_of<int>
+    //   trait: cat_signed: int is held inline.
     template<>
     struct any_category_of<int>
-    { static const int value = DAnyCategory::cat_signed; };
+    {
+        static const int value = DAnyCategory::cat_signed;
+    };
 
+    // any_category_of<long>
+    //   trait: cat_signed: long is held inline.
     template<>
     struct any_category_of<long>
-    { static const int value = DAnyCategory::cat_signed; };
+    {
+        static const int value = DAnyCategory::cat_signed;
+    };
 
+    // any_category_of<long long>
+    //   trait: cat_signed: long long is held inline.
     template<>
     struct any_category_of<long long>
-    { static const int value = DAnyCategory::cat_signed; };
+    {
+        static const int value = DAnyCategory::cat_signed;
+    };
 
-    // unsigned integrals
+    // any_category_of<unsigned char>
+    //   trait: cat_unsigned: unsigned char is held inline.
     template<>
     struct any_category_of<unsigned char>
-    { static const int value = DAnyCategory::cat_unsigned; };
+    {
+        static const int value = DAnyCategory::cat_unsigned;
+    };
 
+    // any_category_of<unsigned short>
+    //   trait: cat_unsigned: unsigned short is held inline.
     template<>
     struct any_category_of<unsigned short>
-    { static const int value = DAnyCategory::cat_unsigned; };
+    {
+        static const int value = DAnyCategory::cat_unsigned;
+    };
 
+    // any_category_of<unsigned int>
+    //   trait: cat_unsigned: unsigned int is held inline.
     template<>
     struct any_category_of<unsigned int>
-    { static const int value = DAnyCategory::cat_unsigned; };
+    {
+        static const int value = DAnyCategory::cat_unsigned;
+    };
 
+    // any_category_of<unsigned long>
+    //   trait: cat_unsigned: unsigned long is held inline.
     template<>
     struct any_category_of<unsigned long>
-    { static const int value = DAnyCategory::cat_unsigned; };
+    {
+        static const int value = DAnyCategory::cat_unsigned;
+    };
 
+    // any_category_of<unsigned long long>
+    //   trait: cat_unsigned: unsigned long long is held inline.
     template<>
     struct any_category_of<unsigned long long>
-    { static const int value = DAnyCategory::cat_unsigned; };
+    {
+        static const int value = DAnyCategory::cat_unsigned;
+    };
 
-    // char: signedness is implementation-defined
+    // any_category_of<char>
+    //   trait: cat_signed or cat_unsigned, as char's signedness is, which the
+    // implementation defines.
     template<>
     struct any_category_of<char>
     {
@@ -409,7 +469,8 @@ namespace internal
               : DAnyCategory::cat_unsigned );
     };
 
-    // wchar_t
+    // any_category_of<wchar_t>
+    //   trait: cat_signed or cat_unsigned, as wchar_t's signedness is.
     template<>
     struct any_category_of<wchar_t>
     {
@@ -419,21 +480,35 @@ namespace internal
               : DAnyCategory::cat_unsigned );
     };
 
-    // floating point
+    // any_category_of<float>
+    //   trait: cat_floating: float is held inline.
     template<>
     struct any_category_of<float>
-    { static const int value = DAnyCategory::cat_floating; };
+    {
+        static const int value = DAnyCategory::cat_floating;
+    };
 
+    // any_category_of<double>
+    //   trait: cat_floating: double is held inline.
     template<>
     struct any_category_of<double>
-    { static const int value = DAnyCategory::cat_floating; };
+    {
+        static const int value = DAnyCategory::cat_floating;
+    };
 
+    // any_category_of<long double>
+    //   trait: cat_floating: long double is held inline.
     template<>
     struct any_category_of<long double>
-    { static const int value = DAnyCategory::cat_floating; };
+    {
+        static const int value = DAnyCategory::cat_floating;
+    };
 
     // enum types (stored via underlying integral), as at C++11
 #if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    // any_category_of<Type, enable_if<...>>
+    //   trait: cat_signed or cat_unsigned, as the enum's underlying type is, as
+    // at C++11.
     template<typename Type>
     struct any_category_of<Type,
         typename enable_if<
@@ -449,8 +524,10 @@ namespace internal
     };
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
-    // pointers (partial specialization - works in C++98), not function
-    // pointers, which are heap-stored as at C++11
+    // any_category_of<Type*, enable_if<...>>
+    //   trait: cat_pointer: a pointer to a non-const object, by partial
+    // specialization, which C++98 has; a function pointer goes to the heap, as
+    // at C++11.
     template<typename Type>
     struct any_category_of<Type*,
         typename enable_if<
@@ -461,6 +538,9 @@ namespace internal
         static const int value = DAnyCategory::cat_pointer;
     };
 
+    // any_category_of<const Type*, enable_if<...>>
+    //   trait: cat_cpointer: a pointer to a const object; a function pointer
+    // goes to the heap.
     template<typename Type>
     struct any_category_of<const Type*,
         typename enable_if<

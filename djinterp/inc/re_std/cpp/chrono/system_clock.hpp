@@ -177,12 +177,21 @@ namespace internal
     class system_clock : public internal::clock_steadiness<false>
     {
     public:
-        // rep / period / duration / time_point
-        //   typedef: the clock's fixed precision. Microseconds; see the
-        // header comment for why not nanoseconds.
-        typedef int_least64_t                   rep;
-        typedef micro                           period;
-        typedef chrono::duration<rep, period>   duration;
+        // rep
+        //   type: int_least64_t, the type of a tick count.
+        typedef int_least64_t rep;
+
+        // period
+        //   type: micro: the clock's fixed precision is a microsecond; the
+        // header comment says why not a nanosecond.
+        typedef micro period;
+
+        // duration
+        //   type: a duration of rep ticks of period.
+        typedef chrono::duration<rep, period> duration;
+
+        // time_point
+        //   type: a point on this clock.
         typedef chrono::time_point<system_clock> time_point;
 
         // now
@@ -260,8 +269,14 @@ namespace internal
     using sys_time = time_point<system_clock, Duration>;
 #endif
 
+    // sys_seconds
+    //   type: a system_clock time point in seconds.
     typedef time_point<system_clock, seconds> sys_seconds;
-    typedef time_point<system_clock, days>    sys_days;
+
+    // sys_days
+    //   type: a system_clock time point in days: the type the calendar is built
+    // on.
+    typedef time_point<system_clock, days> sys_days;
 
 }  // namespace chrono
 

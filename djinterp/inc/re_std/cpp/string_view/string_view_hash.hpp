@@ -106,6 +106,7 @@ namespace internal
 //==============================================================================
 
 // hash<string_view>
+//   struct: hashes a string_view by its characters.
 template<>
 struct hash<string_view>
 {
@@ -118,6 +119,7 @@ struct hash<string_view>
 };
 
 // hash<wstring_view>
+//   struct: hashes a wstring_view by its characters.
 template<>
 struct hash<wstring_view>
 {
@@ -131,6 +133,7 @@ struct hash<wstring_view>
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 // hash<u16string_view>
+//   struct: hashes a u16string_view by its characters.
 template<>
 struct hash<u16string_view>
 {
@@ -143,6 +146,7 @@ struct hash<u16string_view>
 };
 
 // hash<u32string_view>
+//   struct: hashes a u32string_view by its characters.
 template<>
 struct hash<u32string_view>
 {
@@ -156,7 +160,8 @@ struct hash<u32string_view>
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-// hash<u8string_view>  (C++20)
+// hash<u8string_view>
+//   struct: hashes a u8string_view by its characters (C++20).
 template<>
 struct hash<u8string_view>
 {

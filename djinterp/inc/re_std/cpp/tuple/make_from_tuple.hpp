@@ -72,18 +72,26 @@ namespace internal
     // mft_index_seq + mft_make_index_seq
     //   trait: local index_seq machinery (parallels apply.hpp's).
 
+    // mft_index_seq
+    //   struct: a pack of indices, carried as template arguments.
     template<std::size_t... Is>
     struct mft_index_seq {};
 
+    // mft_make_index_seq
+    //   trait: builds mft_index_seq<0, ..., N - 1>, one index at a time.
     template<std::size_t N,
              std::size_t... Is>
     struct mft_make_index_seq
         : mft_make_index_seq<N - 1, N - 1, Is...>
     {};
 
+    // mft_make_index_seq<0, Is...>
+    //   trait: the end of the recursion: the indices gathered.
     template<std::size_t... Is>
     struct mft_make_index_seq<0, Is...>
     {
+        // type
+        //   type: mft_index_seq<Is...>.
         typedef mft_index_seq<Is...> type;
     };
 

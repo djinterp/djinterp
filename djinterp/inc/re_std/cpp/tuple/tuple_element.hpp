@@ -96,6 +96,8 @@ template<typename Head,
          typename... Tail>
 struct tuple_element<0, tuple<Head, Tail...> >
 {
+    // type
+    //   type: Head.
     typedef Head type;
 };
 
@@ -111,28 +113,40 @@ struct tuple_element<I, tuple<Head, Tail...> >
 // cv-qualified passthrough specializations (LWG 2762): the resulting
 // element type carries the tuple's cv-qualification.
 
+// tuple_element<I, const Tuple>
+//   trait: an element of a const tuple is const.
 template<std::size_t I,
          typename Tuple>
 struct tuple_element<I, const Tuple>
 {
+    // type
+    //   type: the element's type, made const.
     typedef typename add_const<
                 typename tuple_element<I, Tuple>::type
             >::type type;
 };
 
+// tuple_element<I, volatile Tuple>
+//   trait: an element of a volatile tuple is volatile.
 template<std::size_t I,
          typename Tuple>
 struct tuple_element<I, volatile Tuple>
 {
+    // type
+    //   type: the element's type, made volatile.
     typedef typename add_volatile<
                 typename tuple_element<I, Tuple>::type
             >::type type;
 };
 
+// tuple_element<I, const volatile Tuple>
+//   trait: an element of a const volatile tuple is const volatile.
 template<std::size_t I,
          typename Tuple>
 struct tuple_element<I, const volatile Tuple>
 {
+    // type
+    //   type: the element's type, made const volatile.
     typedef typename add_cv<
                 typename tuple_element<I, Tuple>::type
             >::type type;

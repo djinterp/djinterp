@@ -109,6 +109,9 @@ namespace internal
 
 #endif  // !RE_STD_LANG_IS_CPP17_OR_HIGHER
 
+// partial_ordering
+//   class: the result of a three-way comparison: less, equivalent, greater or
+// unordered.
 class partial_ordering
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
     : public internal::partial_ordering_values<>
@@ -121,6 +124,8 @@ class partial_ordering
 #endif
 
 private:
+    // value_type
+    //   type: signed char, the type of the stored value.
     typedef signed char value_type;
 
     // m_value encoding:

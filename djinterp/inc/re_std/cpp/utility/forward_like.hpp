@@ -74,12 +74,21 @@ template<typename T,
          typename U>
 struct forward_like_type_
 {
+    // bare_type
+    //   type: U without its reference.
     typedef typename remove_reference<U>::type bare_type;
+
+    // constified_type
+    //   type: the bare type, made const where T's referent is const.
     typedef typename conditional<
         is_const<typename remove_reference<T>::type>::value,
         const bare_type,
         bare_type
     >::type constified_type;
+
+    // type
+    //   type: the result: an lvalue reference where T is one, else an rvalue
+    // reference.
     typedef typename conditional<
         is_lvalue_reference<T>::value,
         constified_type&,

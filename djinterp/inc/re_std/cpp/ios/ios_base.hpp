@@ -87,9 +87,20 @@ public:
     //   each is a distinct type with a full operator set, so that
     // `ios_base::in | ios_base::binary` yields an openmode rather than an int.
 
+    // fmtflags
+    //   type: unsigned int, the bitmask of format flags.
     typedef unsigned int fmtflags;
+
+    // iostate
+    //   type: unsigned int, the bitmask of stream state bits.
     typedef unsigned int iostate;
+
+    // openmode
+    //   type: unsigned int, the bitmask of open modes.
     typedef unsigned int openmode;
+
+    // seekdir
+    //   type: unsigned int, the seek direction.
     typedef unsigned int seekdir;
 
     // format flags

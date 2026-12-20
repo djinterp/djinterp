@@ -97,6 +97,8 @@ template<typename Type,
          bool TriviallyDestructible = is_trivially_destructible<Type>::value>
 struct optional_storage
 {
+    // anonymous union
+    //   union: the value, or an empty char while disengaged.
     union
     {
         char m_empty;
@@ -178,6 +180,8 @@ struct optional_storage
 template<typename Type>
 struct optional_storage<Type, true>
 {
+    // anonymous union
+    //   union: the value, or an empty char while disengaged.
     union
     {
         char m_empty;
@@ -237,6 +241,8 @@ template<typename Type,
          bool TriviallyCopyable = is_trivially_copyable<Type>::value>
 struct optional_base : optional_storage<Type>
 {
+    // storage_type
+    //   type: optional_storage<Type>.
     typedef optional_storage<Type> storage_type;
 
     using storage_type::storage_type;
@@ -323,6 +329,8 @@ struct optional_base : optional_storage<Type>
 template<typename Type>
 struct optional_base<Type, true> : optional_storage<Type>
 {
+    // storage_type
+    //   type: optional_storage<Type>.
     typedef optional_storage<Type> storage_type;
 
     using storage_type::storage_type;

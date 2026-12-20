@@ -80,6 +80,8 @@ struct variant_size;
 // 2.  SPECIALISATION FOR VARIANT
 //==============================================================================
 
+// variant_size<variant<Types...> >
+//   trait: the number of alternatives.
 template<typename... Types>
 struct variant_size<variant<Types...> >
     : re_std::integral_constant<std::size_t, sizeof...(Types)>
@@ -90,16 +92,22 @@ struct variant_size<variant<Types...> >
 // 3.  CV-QUALIFIED PASSTHROUGH (LWG-style)
 //==============================================================================
 
+// variant_size<V const>
+//   trait: a const variant has the size of the unqualified one.
 template<typename V>
 struct variant_size<V const>
     : re_std::integral_constant<std::size_t, variant_size<V>::value>
 {};
 
+// variant_size<V volatile>
+//   trait: a volatile variant has the size of the unqualified one.
 template<typename V>
 struct variant_size<V volatile>
     : re_std::integral_constant<std::size_t, variant_size<V>::value>
 {};
 
+// variant_size<V const volatile>
+//   trait: a const volatile variant has the size of the unqualified one.
 template<typename V>
 struct variant_size<V const volatile>
     : re_std::integral_constant<std::size_t, variant_size<V>::value>
