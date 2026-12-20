@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_wrap.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -42,25 +42,12 @@ d_tests_text_template_wrap_keys(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    char                        buf[D_TEST_TMPL_BUFFER_SIZE];
-    bool                        test_single;
-    bool                        test_multiple;
-    bool                        test_passthrough;
-    bool                        test_no_match;
-    bool                        test_empty;
-    bool                        test_longest;
-    bool                        test_custom;
-    bool                        test_null_tmpl;
-    bool                        test_null_input;
-    bool                        test_null_buf;
-    bool                        test_buf_small;
-
     /* --- single key with default markers (% / %) --- */
     /* input: "Hello name" => "Hello %name%" */
-    tmpl = d_text_template_new();
-    test_single = false;
+    struct dj_text_template*    tmpl        = d_text_template_new();
+    bool                        test_single = false;
+    enum dj_text_template_error err         = D_TEXT_TEMPLATE_SUCCESS;
+    char buf[D_TEST_TMPL_BUFFER_SIZE];  // filled before it is read
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -82,7 +69,7 @@ d_tests_text_template_wrap_keys(
     /* --- multiple keys --- */
     /* input: "first and last" => "%first% and %last%" */
     tmpl = d_text_template_new();
-    test_multiple = false;
+    bool test_multiple = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -106,7 +93,7 @@ d_tests_text_template_wrap_keys(
 
     /* --- non-matching text passes through --- */
     tmpl = d_text_template_new();
-    test_passthrough = false;
+    bool test_passthrough = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -127,7 +114,7 @@ d_tests_text_template_wrap_keys(
 
     /* --- no bindings at all --- */
     tmpl = d_text_template_new();
-    test_no_match = false;
+    bool test_no_match = false;
     if (tmpl)
     {
         err = d_text_template_wrap_keys(tmpl,
@@ -145,7 +132,7 @@ d_tests_text_template_wrap_keys(
 
     /* --- empty input --- */
     tmpl = d_text_template_new();
-    test_empty = false;
+    bool test_empty = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -164,7 +151,7 @@ d_tests_text_template_wrap_keys(
     /* keys: "var" and "variable" */
     /* input: "variable" => "%variable%" (not "%var%iable") */
     tmpl = d_text_template_new();
-    test_longest = false;
+    bool test_longest = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -189,7 +176,7 @@ d_tests_text_template_wrap_keys(
     /* --- custom markers ({{ / }}) --- */
     tmpl = d_text_template_new_with_markers("{{",
                                             "}}");
-    test_custom = false;
+    bool test_custom = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -213,11 +200,11 @@ d_tests_text_template_wrap_keys(
                                     "test",
                                     buf,
                                     sizeof(buf));
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL input --- */
     tmpl = d_text_template_new();
-    test_null_input = false;
+    bool test_null_input = false;
     if (tmpl)
     {
         err = d_text_template_wrap_keys(tmpl,
@@ -230,7 +217,7 @@ d_tests_text_template_wrap_keys(
 
     /* --- NULL buffer --- */
     tmpl = d_text_template_new();
-    test_null_buf = false;
+    bool test_null_buf = false;
     if (tmpl)
     {
         err = d_text_template_wrap_keys(tmpl,
@@ -243,7 +230,7 @@ d_tests_text_template_wrap_keys(
 
     /* --- buffer too small --- */
     tmpl = d_text_template_new();
-    test_buf_small = false;
+    bool test_buf_small = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -325,22 +312,13 @@ d_tests_text_template_wrap_keys_alloc(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    char*                       result;
-    bool                        test_correct;
-    bool                        test_null_term;
-    bool                        test_freeable;
-    bool                        test_no_match;
-    bool                        test_null_param;
-    bool                        test_empty;
-
     /* --- correct result --- */
-    tmpl = d_text_template_new();
-    test_correct   = false;
-    test_null_term = false;
-    test_freeable  = false;
-    result = NULL;
+    struct dj_text_template*    tmpl           = d_text_template_new();
+    bool                        test_correct   = false;
+    bool                        test_null_term = false;
+    bool                        test_freeable  = false;
+    char*                       result         = NULL;
+    enum dj_text_template_error err            = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -376,7 +354,7 @@ d_tests_text_template_wrap_keys_alloc(
 
     /* --- no match passthrough --- */
     tmpl = d_text_template_new();
-    test_no_match = false;
+    bool test_no_match = false;
     result = NULL;
     if (tmpl)
     {
@@ -405,11 +383,11 @@ d_tests_text_template_wrap_keys_alloc(
     err = d_text_template_wrap_keys_alloc(NULL,
                                           "test",
                                           &result);
-    test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- empty input --- */
     tmpl = d_text_template_new();
-    test_empty = false;
+    bool test_empty = false;
     result = NULL;
     if (tmpl)
     {

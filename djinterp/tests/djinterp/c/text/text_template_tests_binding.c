@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_binding.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -127,29 +127,17 @@ d_tests_text_template_bind_string(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    bool                        test_success;
-    bool                        test_count;
-    bool                        test_key_match;
-    bool                        test_value_match;
-    bool                        test_duplicate;
-    bool                        test_null_tmpl;
-    bool                        test_null_key;
-    bool                        test_null_val;
-    bool                        test_grows;
-    size_t                      i;
-    char                        key_buf[32];
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_success     = false;
+    bool test_count       = false;
+    bool test_key_match   = false;
+    bool test_value_match = false;
+    bool test_duplicate   = false;
+    bool test_grows       = false;
 
-    test_success   = false;
-    test_count     = false;
-    test_key_match = false;
-    test_value_match = false;
-    test_duplicate = false;
-    test_grows     = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
+    char                        key_buf[32];  // filled before it is read
     if (tmpl)
     {
         // test 1: add succeeds
@@ -190,7 +178,7 @@ d_tests_text_template_bind_string(
         d_text_template_clear(tmpl);
         test_grows = true;
 
-        for (i = 0; i < 100u; i++)
+        for (size_t i = 0; i < 100u; i++)
         {
             d_memset(key_buf,
                      0,
@@ -224,11 +212,11 @@ d_tests_text_template_bind_string(
     err = d_text_template_bind_string(NULL,
                                       "k",
                                       "v");
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL key
     tmpl = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if (tmpl)
     {
         err = d_text_template_bind_string(tmpl,
@@ -240,7 +228,7 @@ d_tests_text_template_bind_string(
 
     // test 8: NULL value
     tmpl = d_text_template_new();
-    test_null_val = false;
+    bool test_null_val = false;
     if (tmpl)
     {
         err = d_text_template_bind_string(tmpl,
@@ -310,23 +298,15 @@ d_tests_text_template_bind_string_n(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    bool                        test_success;
-    bool                        test_key_len;
-    bool                        test_val_len;
-    bool                        test_substring;
-    bool                        test_empty_val;
-    bool                        test_null_param;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_success   = false;
+    bool test_key_len   = false;
+    bool test_val_len   = false;
+    bool test_substring = false;
+    bool test_empty_val = false;
 
-    test_success   = false;
-    test_key_len   = false;
-    test_val_len   = false;
-    test_substring = false;
-    test_empty_val = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         // test 1: add with explicit lengths
@@ -374,7 +354,7 @@ d_tests_text_template_bind_string_n(
                                         1,
                                         "b",
                                         1);
-    test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // build result tree
     d_test_suite_test(_suite,
@@ -426,27 +406,16 @@ d_tests_text_template_bind_template(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     parent;
-    struct dj_text_template*     child;
-    enum dj_text_template_error  err;
-    bool                        test_success;
-    bool                        test_type;
-    bool                        test_count;
-    bool                        test_ptr;
-    bool                        test_null_tmpl;
-    bool                        test_null_key;
-    bool                        test_null_nested;
-    bool                        test_replaces;
+    struct dj_text_template* parent = d_text_template_new();
+    struct dj_text_template* child  = d_text_template_new();
 
-    parent = d_text_template_new();
-    child  = d_text_template_new();
+    bool test_success  = false;
+    bool test_type     = false;
+    bool test_count    = false;
+    bool test_ptr      = false;
+    bool test_replaces = false;
 
-    test_success  = false;
-    test_type     = false;
-    test_count    = false;
-    test_ptr      = false;
-    test_replaces = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if ( (parent) &&
          (child) )
     {
@@ -494,12 +463,12 @@ d_tests_text_template_bind_template(
     err = d_text_template_bind_template(NULL,
                                         "k",
                                         child);
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 6: NULL key
     parent = d_text_template_new();
     child  = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if ( (parent) &&
          (child) )
     {
@@ -521,7 +490,7 @@ d_tests_text_template_bind_template(
 
     // test 7: NULL nested
     parent = d_text_template_new();
-    test_null_nested = false;
+    bool test_null_nested = false;
     if (parent)
     {
         err = d_text_template_bind_template(parent,
@@ -591,31 +560,18 @@ d_tests_text_template_bind_function(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    bool                        test_success;
-    bool                        test_type;
-    bool                        test_count;
-    bool                        test_fn_ptr;
-    bool                        test_ctx_ptr;
-    bool                        test_null_ctx;
-    bool                        test_null_tmpl;
-    bool                        test_null_key;
-    bool                        test_null_fn;
-    bool                        test_replaces;
-    int                         dummy_ctx;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_success  = false;
+    bool test_type     = false;
+    bool test_count    = false;
+    bool test_fn_ptr   = false;
+    bool test_ctx_ptr  = false;
+    bool test_null_ctx = false;
+    bool test_replaces = false;
+    int  dummy_ctx     = 42;
 
-    test_success  = false;
-    test_type     = false;
-    test_count    = false;
-    test_fn_ptr   = false;
-    test_ctx_ptr  = false;
-    test_null_ctx = false;
-    test_replaces = false;
-    dummy_ctx     = 42;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         // test 1: bind succeeds
@@ -671,11 +627,11 @@ d_tests_text_template_bind_function(
                                         "k",
                                         d_internal_dummy_template_fn,
                                         NULL);
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 8: NULL key
     tmpl = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if (tmpl)
     {
         err = d_text_template_bind_function(tmpl,
@@ -688,7 +644,7 @@ d_tests_text_template_bind_function(
 
     // test 9: NULL fn
     tmpl = d_text_template_new();
-    test_null_fn = false;
+    bool test_null_fn = false;
     if (tmpl)
     {
         err = d_text_template_bind_function(tmpl,
@@ -770,39 +726,22 @@ d_tests_text_template_bind_list(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*              tmpl;
-    struct dj_text_template*              item_tmpl;
-    enum dj_text_template_error           err;
-    struct dj_text_template_list_options   opts;
-    bool                                 test_success;
-    bool                                 test_type;
-    bool                                 test_count;
-    bool                                 test_item_ptr;
-    bool                                 test_bind_fn;
-    bool                                 test_list_count;
-    bool                                 test_null_opts;
-    bool                                 test_opts_copied;
-    bool                                 test_null_tmpl;
-    bool                                 test_null_key;
-    bool                                 test_null_item;
-    bool                                 test_null_fn;
-    bool                                 test_replaces;
-    int                                  dummy_ctx;
+    struct dj_text_template* tmpl      = d_text_template_new();
+    struct dj_text_template* item_tmpl = d_text_template_new();
 
-    tmpl      = d_text_template_new();
-    item_tmpl = d_text_template_new();
+    bool test_success     = false;
+    bool test_type        = false;
+    bool test_count       = false;
+    bool test_item_ptr    = false;
+    bool test_bind_fn     = false;
+    bool test_list_count  = false;
+    bool test_null_opts   = false;
+    bool test_opts_copied = false;
+    bool test_replaces    = false;
+    int  dummy_ctx        = 99;
 
-    test_success     = false;
-    test_type        = false;
-    test_count       = false;
-    test_item_ptr    = false;
-    test_bind_fn     = false;
-    test_list_count  = false;
-    test_null_opts   = false;
-    test_opts_copied = false;
-    test_replaces    = false;
-    dummy_ctx        = 99;
-
+    enum dj_text_template_error          err = D_TEXT_TEMPLATE_SUCCESS;
+    struct dj_text_template_list_options opts;  // filled before it is read
     if ( (tmpl) &&
          (item_tmpl) )
     {
@@ -918,7 +857,7 @@ d_tests_text_template_bind_list(
                                     d_internal_dummy_list_fn,
                                     NULL,
                                     NULL);
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     if (item_tmpl)
     {
@@ -928,7 +867,7 @@ d_tests_text_template_bind_list(
     // test 10: NULL key
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if ( (tmpl) &&
          (item_tmpl) )
     {
@@ -954,7 +893,7 @@ d_tests_text_template_bind_list(
 
     // test 11: NULL item_template
     tmpl = d_text_template_new();
-    test_null_item = false;
+    bool test_null_item = false;
     if (tmpl)
     {
         err = d_text_template_bind_list(tmpl,
@@ -972,7 +911,7 @@ d_tests_text_template_bind_list(
     // test 12: NULL bind_fn
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
-    test_null_fn = false;
+    bool test_null_fn = false;
     if ( (tmpl) &&
          (item_tmpl) )
     {
@@ -1075,26 +1014,16 @@ d_tests_text_template_unbind(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    bool                        test_remove;
-    bool                        test_count;
-    bool                        test_gone;
-    bool                        test_remain;
-    bool                        test_not_found;
-    bool                        test_null_tmpl;
-    bool                        test_null_key;
-    bool                        test_empty;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_remove    = false;
+    bool test_count     = false;
+    bool test_gone      = false;
+    bool test_remain    = false;
+    bool test_not_found = false;
+    bool test_empty     = false;
 
-    test_remove    = false;
-    test_count     = false;
-    test_gone      = false;
-    test_remain    = false;
-    test_not_found = false;
-    test_empty     = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -1144,11 +1073,11 @@ d_tests_text_template_unbind(
     // test 6: NULL template
     err = d_text_template_unbind(NULL,
                                  "key");
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL key
     tmpl = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if (tmpl)
     {
         err = d_text_template_unbind(tmpl,
@@ -1213,23 +1142,15 @@ d_tests_text_template_update_string(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    bool                        test_update;
-    bool                        test_length;
-    bool                        test_count;
-    bool                        test_not_found;
-    bool                        test_null_param;
-    bool                        test_shorter;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_update    = false;
+    bool test_length    = false;
+    bool test_count     = false;
+    bool test_not_found = false;
+    bool test_shorter   = false;
 
-    test_update    = false;
-    test_length    = false;
-    test_count     = false;
-    test_not_found = false;
-    test_shorter   = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -1272,7 +1193,7 @@ d_tests_text_template_update_string(
     err = d_text_template_update_string(NULL,
                                         "k",
                                         "v");
-    test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // build result tree
     d_test_suite_test(_suite,
@@ -1451,20 +1372,12 @@ d_tests_text_template_has_binding(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    bool                    test_exists;
-    bool                    test_unknown;
-    bool                    test_null_tmpl;
-    bool                    test_null_key;
-    bool                    test_after_unbind;
-    bool                    test_rebind;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
-
-    test_exists       = false;
-    test_unknown      = false;
-    test_after_unbind = false;
-    test_rebind       = false;
+    bool test_exists       = false;
+    bool test_unknown      = false;
+    bool test_after_unbind = false;
+    bool test_rebind       = false;
 
     if (tmpl)
     {
@@ -1497,12 +1410,12 @@ d_tests_text_template_has_binding(
     }
 
     // test 3: NULL template
-    test_null_tmpl = (!d_text_template_has_binding(NULL,
-                                                   "key"));
+    bool test_null_tmpl = (!d_text_template_has_binding(NULL,
+                                                        "key"));
 
     // test 4: NULL key
     tmpl = d_text_template_new();
-    test_null_key = false;
+    bool test_null_key = false;
     if (tmpl)
     {
         test_null_key = (!d_text_template_has_binding(tmpl,
@@ -1558,21 +1471,13 @@ d_tests_text_template_binding_count(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    bool                    test_zero;
-    bool                    test_one;
-    bool                    test_multi;
-    bool                    test_unbind;
-    bool                    test_clear;
-    bool                    test_null;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
-
-    test_zero    = false;
-    test_one     = false;
-    test_multi   = false;
-    test_unbind  = false;
-    test_clear   = false;
+    bool test_zero   = false;
+    bool test_one    = false;
+    bool test_multi  = false;
+    bool test_unbind = false;
+    bool test_clear  = false;
 
     if (tmpl)
     {
@@ -1607,7 +1512,7 @@ d_tests_text_template_binding_count(
     }
 
     // test 6: NULL template
-    test_null = (d_text_template_binding_count(NULL) == 0);
+    bool test_null = (d_text_template_binding_count(NULL) == 0);
 
     // build result tree
     d_test_suite_test(_suite,

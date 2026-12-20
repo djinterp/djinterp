@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/text/text_template_overflow_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_template_overflow_tests.h"  // corresponding header
 // std
@@ -154,11 +154,7 @@ d_tests_tt_overflow_growth(void)
 
     for (size_t i = 0u; i < count; ++i)
     {
-        char key[8];
-
-        key[0] = 'k';
-        key[1] = (char)('a' + (int)i);
-        key[2] = '\0';
+        const char key[8] = { 'k', (char)('a' + (int)i), '\0' };
 
         D_TESTS_TT_OVERFLOW_CHECK(d_text_template_bind_string(tmpl,
                                                               key,

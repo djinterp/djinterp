@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_marker.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -43,32 +43,17 @@ d_tests_text_template_set_markers(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    const char*                 pfx;
-    const char*                 sfx;
-    bool                        test_success;
-    bool                        test_prefix;
-    bool                        test_suffix;
-    bool                        test_pfx_len;
-    bool                        test_sfx_len;
-    bool                        test_null_tmpl;
-    bool                        test_null_pfx;
-    bool                        test_null_sfx;
-    bool                        test_empty_pfx;
-    bool                        test_empty_sfx;
-    bool                        test_single_char;
-    bool                        test_repeated;
-    bool                        test_bindings_kept;
+    struct dj_text_template* tmpl = d_text_template_new();
 
-    tmpl = d_text_template_new();
+    bool test_success = false;
+    bool test_prefix  = false;
+    bool test_suffix  = false;
+    bool test_pfx_len = false;
+    bool test_sfx_len = false;
 
-    test_success   = false;
-    test_prefix    = false;
-    test_suffix    = false;
-    test_pfx_len   = false;
-    test_sfx_len   = false;
-
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
+    const char*                 pfx = NULL;
+    const char*                 sfx = NULL;
     if (tmpl)
     {
         // test 1: set markers succeeds
@@ -108,11 +93,11 @@ d_tests_text_template_set_markers(
     err = d_text_template_set_markers(NULL,
                                       "a",
                                       "b");
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL prefix
     tmpl = d_text_template_new();
-    test_null_pfx = false;
+    bool test_null_pfx = false;
     if (tmpl)
     {
         err = d_text_template_set_markers(tmpl,
@@ -125,7 +110,7 @@ d_tests_text_template_set_markers(
 
     // test 8: NULL suffix
     tmpl = d_text_template_new();
-    test_null_sfx = false;
+    bool test_null_sfx = false;
     if (tmpl)
     {
         err = d_text_template_set_markers(tmpl,
@@ -138,7 +123,7 @@ d_tests_text_template_set_markers(
 
     // test 9: empty prefix
     tmpl = d_text_template_new();
-    test_empty_pfx = false;
+    bool test_empty_pfx = false;
     if (tmpl)
     {
         err = d_text_template_set_markers(tmpl,
@@ -151,7 +136,7 @@ d_tests_text_template_set_markers(
 
     // test 10: empty suffix
     tmpl = d_text_template_new();
-    test_empty_sfx = false;
+    bool test_empty_sfx = false;
     if (tmpl)
     {
         err = d_text_template_set_markers(tmpl,
@@ -164,7 +149,7 @@ d_tests_text_template_set_markers(
 
     // test 11: single-char markers accepted
     tmpl = d_text_template_new();
-    test_single_char = false;
+    bool test_single_char = false;
     if (tmpl)
     {
         err = d_text_template_set_markers(tmpl,
@@ -178,7 +163,7 @@ d_tests_text_template_set_markers(
 
     // test 12: repeated set_markers replaces old markers
     tmpl = d_text_template_new();
-    test_repeated = false;
+    bool test_repeated = false;
     if (tmpl)
     {
         d_text_template_set_markers(tmpl,
@@ -208,7 +193,7 @@ d_tests_text_template_set_markers(
 
     // test 13: existing bindings survive marker change
     tmpl = d_text_template_new();
-    test_bindings_kept = false;
+    bool test_bindings_kept = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -297,15 +282,10 @@ d_tests_text_template_get_prefix(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    const char*             pfx;
-    bool                    test_default;
-    bool                    test_after_set;
-    bool                    test_null;
-
     // test 1: default
-    tmpl = d_text_template_new();
-    test_default = false;
+    struct dj_text_template* tmpl         = d_text_template_new();
+    bool                     test_default = false;
+    const char*              pfx          = NULL;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
@@ -319,7 +299,7 @@ d_tests_text_template_get_prefix(
     }
 
     // test 2: after set_markers
-    test_after_set = false;
+    bool test_after_set = false;
     if (tmpl)
     {
         d_text_template_set_markers(tmpl,
@@ -337,7 +317,7 @@ d_tests_text_template_get_prefix(
 
     // test 3: NULL template
     pfx = d_text_template_get_prefix(NULL);
-    test_null = (pfx == NULL);
+    bool test_null = (pfx == NULL);
 
     // build result tree
     d_test_suite_test(_suite,
@@ -372,15 +352,10 @@ d_tests_text_template_get_suffix(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    const char*             sfx;
-    bool                    test_default;
-    bool                    test_after_set;
-    bool                    test_null;
-
     // test 1: default
-    tmpl = d_text_template_new();
-    test_default = false;
+    struct dj_text_template* tmpl         = d_text_template_new();
+    bool                     test_default = false;
+    const char*              sfx          = NULL;
     if (tmpl)
     {
         sfx = d_text_template_get_suffix(tmpl);
@@ -394,7 +369,7 @@ d_tests_text_template_get_suffix(
     }
 
     // test 2: after set_markers
-    test_after_set = false;
+    bool test_after_set = false;
     if (tmpl)
     {
         d_text_template_set_markers(tmpl,
@@ -412,7 +387,7 @@ d_tests_text_template_get_suffix(
 
     // test 3: NULL template
     sfx = d_text_template_get_suffix(NULL);
-    test_null = (sfx == NULL);
+    bool test_null = (sfx == NULL);
 
     // build result tree
     d_test_suite_test(_suite,

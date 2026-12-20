@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_render.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -113,29 +113,11 @@ d_tests_text_template_render(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    struct dj_text_template*     item_tmpl;
-    enum dj_text_template_error  err;
-    char                        buf[D_TEST_TMPL_BUFFER_SIZE];
-    bool                        test_single;
-    bool                        test_multiple;
-    bool                        test_passthrough;
-    bool                        test_no_markers;
-    bool                        test_empty;
-    bool                        test_default_markers;
-    bool                        test_custom_markers;
-    bool                        test_null_tmpl;
-    bool                        test_null_fmt;
-    bool                        test_null_buf;
-    bool                        test_buf_small;
-    bool                        test_adjacent;
-    bool                        test_fn_binding;
-    bool                        test_list_binding;
-    bool                        test_depth_limit;
-
     /* --- single substitution with default markers --- */
-    tmpl = d_text_template_new();
-    test_single = false;
+    struct dj_text_template*    tmpl        = d_text_template_new();
+    bool                        test_single = false;
+    enum dj_text_template_error err         = D_TEXT_TEMPLATE_SUCCESS;
+    char buf[D_TEST_TMPL_BUFFER_SIZE];  // filled before it is read
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -156,7 +138,7 @@ d_tests_text_template_render(
 
     /* --- multiple substitutions --- */
     tmpl = d_text_template_new();
-    test_multiple = false;
+    bool test_multiple = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -180,7 +162,7 @@ d_tests_text_template_render(
 
     /* --- non-matching text --- */
     tmpl = d_text_template_new();
-    test_passthrough = false;
+    bool test_passthrough = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -201,7 +183,7 @@ d_tests_text_template_render(
 
     /* --- format with no markers and no bindings --- */
     tmpl = d_text_template_new();
-    test_no_markers = false;
+    bool test_no_markers = false;
     if (tmpl)
     {
         err = d_text_template_render(tmpl,
@@ -219,7 +201,7 @@ d_tests_text_template_render(
 
     /* --- empty format string --- */
     tmpl = d_text_template_new();
-    test_empty = false;
+    bool test_empty = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -236,7 +218,7 @@ d_tests_text_template_render(
 
     /* --- default markers (%...%) --- */
     tmpl = d_text_template_new();
-    test_default_markers = false;
+    bool test_default_markers = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -258,7 +240,7 @@ d_tests_text_template_render(
     /* --- custom markers ({{...}}) --- */
     tmpl = d_text_template_new_with_markers("{{",
                                             "}}");
-    test_custom_markers = false;
+    bool test_custom_markers = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -282,11 +264,11 @@ d_tests_text_template_render(
                                  "test",
                                  buf,
                                  sizeof(buf));
-    test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL format --- */
     tmpl = d_text_template_new();
-    test_null_fmt = false;
+    bool test_null_fmt = false;
     if (tmpl)
     {
         err = d_text_template_render(tmpl,
@@ -299,7 +281,7 @@ d_tests_text_template_render(
 
     /* --- NULL buffer --- */
     tmpl = d_text_template_new();
-    test_null_buf = false;
+    bool test_null_buf = false;
     if (tmpl)
     {
         err = d_text_template_render(tmpl,
@@ -312,7 +294,7 @@ d_tests_text_template_render(
 
     /* --- buffer too small --- */
     tmpl = d_text_template_new();
-    test_buf_small = false;
+    bool test_buf_small = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -328,7 +310,7 @@ d_tests_text_template_render(
 
     /* --- adjacent markers --- */
     tmpl = d_text_template_new();
-    test_adjacent = false;
+    bool test_adjacent = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -352,7 +334,7 @@ d_tests_text_template_render(
 
     /* --- function binding --- */
     tmpl = d_text_template_new();
-    test_fn_binding = false;
+    bool test_fn_binding = false;
     if (tmpl)
     {
         d_text_template_bind_function(
@@ -375,12 +357,12 @@ d_tests_text_template_render(
 
     /* --- list binding with separator --- */
     tmpl      = d_text_template_new();
-    item_tmpl = d_text_template_new();
-    test_list_binding = false;
+    struct dj_text_template* item_tmpl         = d_text_template_new();
+    bool                     test_list_binding = false;
     if ( (tmpl) &&
          (item_tmpl) )
     {
-        struct dj_text_template_list_options opts;
+        struct dj_text_template_list_options opts;  // filled before it is read
 
         d_memset(&opts,
                  0,
@@ -431,19 +413,15 @@ d_tests_text_template_render(
 
     /* --- nesting depth overflow --- */
     tmpl = d_text_template_new();
-    test_depth_limit = false;
+    bool test_depth_limit = false;
     if (tmpl)
     {
-        struct dj_text_template* deep;
-
         d_text_template_set_max_depth(tmpl,
                                       1);
-        deep = d_text_template_new();
+        struct dj_text_template* deep = d_text_template_new();
         if (deep)
         {
-            struct dj_text_template* deeper;
-
-            deeper = d_text_template_new();
+            struct dj_text_template* deeper = d_text_template_new();
             if (deeper)
             {
                 d_text_template_bind_string(deeper,
@@ -570,30 +548,13 @@ d_tests_text_template_render_alloc(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    char*                       result;
-    bool                        test_correct;
-    bool                        test_null_term;
-    bool                        test_freeable;
-    bool                        test_empty;
-    bool                        test_no_match;
-    bool                        test_null_param;
-    bool                        test_expansion;
-    bool                        test_contraction;
-    bool                        test_null_result;
-    bool                        test_fn_alloc;
-    bool                        test_many;
-    size_t                      i;
-    char                        key[4];
-    char                        value[3];
-
     /* --- correct result --- */
-    tmpl = d_text_template_new();
-    test_correct   = false;
-    test_null_term = false;
-    test_freeable  = false;
-    result = NULL;
+    struct dj_text_template*    tmpl           = d_text_template_new();
+    bool                        test_correct   = false;
+    bool                        test_null_term = false;
+    bool                        test_freeable  = false;
+    char*                       result         = NULL;
+    enum dj_text_template_error err            = D_TEXT_TEMPLATE_SUCCESS;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -629,7 +590,7 @@ d_tests_text_template_render_alloc(
 
     /* --- empty format --- */
     tmpl = d_text_template_new();
-    test_empty = false;
+    bool test_empty = false;
     result = NULL;
     if (tmpl)
     {
@@ -649,7 +610,7 @@ d_tests_text_template_render_alloc(
 
     /* --- no match --- */
     tmpl = d_text_template_new();
-    test_no_match = false;
+    bool test_no_match = false;
     result = NULL;
     if (tmpl)
     {
@@ -678,11 +639,11 @@ d_tests_text_template_render_alloc(
     err = d_text_template_render_alloc(NULL,
                                        "test",
                                        &result);
-    test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- expansion --- */
     tmpl = d_text_template_new();
-    test_expansion = false;
+    bool test_expansion = false;
     result = NULL;
     if (tmpl)
     {
@@ -709,7 +670,7 @@ d_tests_text_template_render_alloc(
 
     /* --- contraction --- */
     tmpl = d_text_template_new();
-    test_contraction = false;
+    bool test_contraction = false;
     result = NULL;
     if (tmpl)
     {
@@ -736,7 +697,7 @@ d_tests_text_template_render_alloc(
 
     /* --- NULL result pointer --- */
     tmpl = d_text_template_new();
-    test_null_result = false;
+    bool test_null_result = false;
     if (tmpl)
     {
         err = d_text_template_render_alloc(tmpl,
@@ -749,7 +710,7 @@ d_tests_text_template_render_alloc(
 
     /* --- function binding via alloc --- */
     tmpl = d_text_template_new();
-    test_fn_alloc = false;
+    bool test_fn_alloc = false;
     result = NULL;
     if (tmpl)
     {
@@ -778,11 +739,13 @@ d_tests_text_template_render_alloc(
 
     /* --- 40 bindings, K00 to K39, each bound to its number --- */
     tmpl = d_text_template_new();
-    test_many = (tmpl != NULL);
+    bool test_many = (tmpl != NULL);
     result = NULL;
+    char key[4]   = { 0 };
+    char value[3] = { 0 };
     if (tmpl)
     {
-        for (i = 0; i < 40u; i++)
+        for (size_t i = 0; i < 40u; i++)
         {
             key[0]   = 'K';
             key[1]   = (char)('0' + (i / 10));
@@ -888,21 +851,11 @@ d_tests_text_template_render_length(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     tmpl;
-    enum dj_text_template_error  err;
-    size_t                      len;
-    bool                        test_simple;
-    bool                        test_empty;
-    bool                        test_no_match;
-    bool                        test_expansion;
-    bool                        test_contraction;
-    bool                        test_null_param;
-    bool                        test_null_len;
-    bool                        test_multi;
-
     /* --- simple: "a%XY%b" with XY->"12" => "a12b" = 4 --- */
-    tmpl = d_text_template_new();
-    test_simple = false;
+    struct dj_text_template*    tmpl        = d_text_template_new();
+    bool                        test_simple = false;
+    enum dj_text_template_error err         = D_TEXT_TEMPLATE_SUCCESS;
+    size_t                      len;  // filled before it is read
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -918,7 +871,7 @@ d_tests_text_template_render_length(
 
     /* --- empty --- */
     tmpl = d_text_template_new();
-    test_empty = false;
+    bool test_empty = false;
     if (tmpl)
     {
         err = d_text_template_render_length(tmpl,
@@ -931,7 +884,7 @@ d_tests_text_template_render_length(
 
     /* --- no match: "abcdef" stays 6 --- */
     tmpl = d_text_template_new();
-    test_no_match = false;
+    bool test_no_match = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -947,7 +900,7 @@ d_tests_text_template_render_length(
 
     /* --- expansion: "a%X%b" with X->"HUGE" => "aHUGEb" = 6 --- */
     tmpl = d_text_template_new();
-    test_expansion = false;
+    bool test_expansion = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -963,7 +916,7 @@ d_tests_text_template_render_length(
 
     /* --- contraction: "%LONGKEY%" with LONGKEY->"s" => "s" = 1 --- */
     tmpl = d_text_template_new();
-    test_contraction = false;
+    bool test_contraction = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -981,11 +934,11 @@ d_tests_text_template_render_length(
     err = d_text_template_render_length(NULL,
                                         "abc",
                                         &len);
-    test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    bool test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL length pointer --- */
     tmpl = d_text_template_new();
-    test_null_len = false;
+    bool test_null_len = false;
     if (tmpl)
     {
         err = d_text_template_render_length(tmpl,
@@ -998,7 +951,7 @@ d_tests_text_template_render_length(
 
     /* --- multiple: "%A%z%B%" with A->"xx", B->"yy" => "xxzyy" = 5 --- */
     tmpl = d_text_template_new();
-    test_multi = false;
+    bool test_multi = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -1071,27 +1024,16 @@ d_tests_text_template_render_nested(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*     parent;
-    struct dj_text_template*     child;
-    struct dj_text_template*     grandchild;
-    enum dj_text_template_error  err;
-    char                        buf[D_TEST_TMPL_BUFFER_SIZE];
-    char*                       result;
-    bool                        test_single_nest;
-    bool                        test_two_level;
-    bool                        test_diff_markers;
-    bool                        test_multi_bind;
-    bool                        test_unbound_pass;
-    bool                        test_contributes;
-
     /* --- single-level nesting --- */
     /* parent: "Hello %greeting%!"  with greeting -> child */
     /* child bindings: msg -> "World"  */
     /* child renders "Dear %msg%" -> "Dear World" */
     /* parent result: "Hello Dear World!" */
-    parent = d_text_template_new();
-    child  = d_text_template_new();
-    test_single_nest = false;
+    struct dj_text_template*    parent           = d_text_template_new();
+    struct dj_text_template*    child            = d_text_template_new();
+    bool                        test_single_nest = false;
+    enum dj_text_template_error err              = D_TEXT_TEMPLATE_SUCCESS;
+    char buf[D_TEST_TMPL_BUFFER_SIZE];  // filled before it is read
     if ( (parent) &&
          (child) )
     {
@@ -1133,8 +1075,8 @@ d_tests_text_template_render_nested(
     /* --- two-level nesting --- */
     parent     = d_text_template_new();
     child      = d_text_template_new();
-    grandchild = d_text_template_new();
-    test_two_level = false;
+    struct dj_text_template* grandchild     = d_text_template_new();
+    bool                     test_two_level = false;
     if ( (parent)  &&
          (child)   &&
          (grandchild) )
@@ -1180,7 +1122,7 @@ d_tests_text_template_render_nested(
     // {{...}}
     child  = d_text_template_new_with_markers("{{",
                                               "}}");
-    test_diff_markers = false;
+    bool test_diff_markers = false;
     if ( (parent) &&
          (child) )
     {
@@ -1210,7 +1152,7 @@ d_tests_text_template_render_nested(
     /* --- nested template with multiple bindings --- */
     parent = d_text_template_new();
     child  = d_text_template_new();
-    test_multi_bind = false;
+    bool test_multi_bind = false;
     if ( (parent) &&
          (child) )
     {
@@ -1245,7 +1187,7 @@ d_tests_text_template_render_nested(
 
     /* --- unbound marker in format passes through --- */
     parent = d_text_template_new();
-    test_unbound_pass = false;
+    bool test_unbound_pass = false;
     if (parent)
     {
         d_text_template_bind_string(parent,
@@ -1271,8 +1213,8 @@ d_tests_text_template_render_nested(
     /* --- nested contributes alongside string bindings --- */
     parent = d_text_template_new();
     child  = d_text_template_new();
-    test_contributes = false;
-    result = NULL;
+    bool  test_contributes = false;
+    char* result           = NULL;
     if ( (parent) &&
          (child) )
     {

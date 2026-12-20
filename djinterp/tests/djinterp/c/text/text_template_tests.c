@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./text_template_tests.h"  // corresponding header
 // std
@@ -63,10 +63,8 @@ d_tests_text_template_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool                  setup_ok;
-
     // setup test environment
-    setup_ok = d_tests_text_template_setup();
+    bool setup_ok = d_tests_text_template_setup();
 
     if (!setup_ok)
     {

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_lifecycle.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -99,29 +99,15 @@ d_tests_text_template_new(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    struct dj_text_template* tmpl2;
-    const char*             pfx;
-    const char*             sfx;
-    bool                    test_not_null;
-    bool                    test_count_zero;
-    bool                    test_bindings_ptr;
-    bool                    test_capacity;
-    bool                    test_depth;
-    bool                    test_default_prefix;
-    bool                    test_default_suffix;
-    bool                    test_usable;
-    bool                    test_independent;
-
     // test 1: returns non-NULL
-    tmpl = d_text_template_new();
-    test_not_null = (tmpl != NULL);
+    struct dj_text_template* tmpl          = d_text_template_new();
+    bool                     test_not_null = (tmpl != NULL);
 
     // test 2: binding_count is zero
-    test_count_zero    = false;
-    test_bindings_ptr  = false;
-    test_capacity      = false;
-    test_depth         = false;
+    bool test_count_zero   = false;
+    bool test_bindings_ptr = false;
+    bool test_capacity     = false;
+    bool test_depth        = false;
     if (tmpl)
     {
         test_count_zero = (tmpl->binding_count == 0);
@@ -141,10 +127,10 @@ d_tests_text_template_new(
     }
 
     // test 6: default prefix
-    test_default_prefix = false;
+    bool test_default_prefix = false;
     if (tmpl)
     {
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_default_prefix = ( (pfx != NULL) &&
                                 (d_strequals(pfx,
                                              d_strnlen(pfx,
@@ -156,10 +142,10 @@ d_tests_text_template_new(
     }
 
     // test 7: default suffix
-    test_default_suffix = false;
+    bool test_default_suffix = false;
     if (tmpl)
     {
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_default_suffix = ( (sfx != NULL) &&
                                 (d_strequals(sfx,
                                              d_strnlen(sfx,
@@ -171,19 +157,18 @@ d_tests_text_template_new(
     }
 
     // test 8: immediately usable
-    test_usable = false;
+    bool test_usable = false;
     if (tmpl)
     {
-        enum dj_text_template_error err;
-        err = d_text_template_bind_string(tmpl,
-                                          "key",
-                                          "val");
+        enum dj_text_template_error err = d_text_template_bind_string(tmpl,
+                                                                      "key",
+                                                                      "val");
         test_usable = (err == D_TEXT_TEMPLATE_SUCCESS);
     }
 
     // test 9: multiple templates are independent
-    tmpl2 = d_text_template_new();
-    test_independent = false;
+    struct dj_text_template* tmpl2            = d_text_template_new();
+    bool                     test_independent = false;
     if ( (tmpl) &&
          (tmpl2) )
     {
@@ -266,26 +251,14 @@ d_tests_text_template_new_with_markers(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    const char*             pfx;
-    const char*             sfx;
-    bool                    test_not_null;
-    bool                    test_prefix;
-    bool                    test_suffix;
-    bool                    test_asymmetric;
-    bool                    test_multi_char;
-    bool                    test_null_prefix;
-    bool                    test_null_suffix;
-    bool                    test_empty_prefix;
-    bool                    test_empty_suffix;
-
     // test 1: valid markers
-    tmpl = d_text_template_new_with_markers("<<",
-                                            ">>");
-    test_not_null = (tmpl != NULL);
+    struct dj_text_template* tmpl = d_text_template_new_with_markers("<<",
+                                                                     ">>");
+    bool test_not_null = (tmpl != NULL);
 
     // test 2: prefix stored
-    test_prefix = false;
+    bool        test_prefix = false;
+    const char* pfx         = NULL;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
@@ -298,7 +271,8 @@ d_tests_text_template_new_with_markers(
     }
 
     // test 3: suffix stored
-    test_suffix = false;
+    bool        test_suffix = false;
+    const char* sfx         = NULL;
     if (tmpl)
     {
         sfx = d_text_template_get_suffix(tmpl);
@@ -314,7 +288,7 @@ d_tests_text_template_new_with_markers(
     // test 4: asymmetric markers
     tmpl = d_text_template_new_with_markers("${",
                                             "}");
-    test_asymmetric = false;
+    bool test_asymmetric = false;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
@@ -337,7 +311,7 @@ d_tests_text_template_new_with_markers(
     // test 5: multi-char markers
     tmpl = d_text_template_new_with_markers("{{",
                                             "}}");
-    test_multi_char = false;
+    bool test_multi_char = false;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
@@ -360,22 +334,22 @@ d_tests_text_template_new_with_markers(
     // test 6: NULL prefix
     tmpl = d_text_template_new_with_markers(NULL,
                                             "}");
-    test_null_prefix = (tmpl == NULL);
+    bool test_null_prefix = (tmpl == NULL);
 
     // test 7: NULL suffix
     tmpl = d_text_template_new_with_markers("{",
                                             NULL);
-    test_null_suffix = (tmpl == NULL);
+    bool test_null_suffix = (tmpl == NULL);
 
     // test 8: empty prefix
     tmpl = d_text_template_new_with_markers("",
                                             "}");
-    test_empty_prefix = (tmpl == NULL);
+    bool test_empty_prefix = (tmpl == NULL);
 
     // test 9: empty suffix
     tmpl = d_text_template_new_with_markers("{",
                                             "");
-    test_empty_suffix = (tmpl == NULL);
+    bool test_empty_suffix = (tmpl == NULL);
 
     // build result tree
     d_test_suite_test(_suite,
@@ -437,27 +411,15 @@ d_tests_text_template_free(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template*              tmpl;
-    struct dj_text_template*              nested;
-    struct dj_text_template*              item_tmpl;
-    struct dj_text_template_list_options   opts;
-    bool                                 test_null_safe;
-    bool                                 test_empty;
-    bool                                 test_with_strings;
-    bool                                 test_with_nested;
-    bool                                 test_with_function;
-    bool                                 test_with_list;
-    int                                  dummy_ctx;
-
-    dummy_ctx = 77;
+    int dummy_ctx = 77;
 
     // test 1: does not crash on NULL
     d_text_template_free(NULL);
-    test_null_safe = true;
+    bool test_null_safe = true;
 
     // test 2: frees empty template
-    tmpl = d_text_template_new();
-    test_empty = (tmpl != NULL);
+    struct dj_text_template* tmpl       = d_text_template_new();
+    bool                     test_empty = (tmpl != NULL);
     if (tmpl)
     {
         d_text_template_free(tmpl);
@@ -465,7 +427,7 @@ d_tests_text_template_free(
 
     // test 3: frees template with string bindings
     tmpl = d_text_template_new();
-    test_with_strings = false;
+    bool test_with_strings = false;
     if (tmpl)
     {
         d_text_template_bind_string(tmpl,
@@ -483,8 +445,8 @@ d_tests_text_template_free(
 
     // test 4: frees template with template binding
     tmpl   = d_text_template_new();
-    nested = d_text_template_new();
-    test_with_nested = false;
+    struct dj_text_template* nested           = d_text_template_new();
+    bool                     test_with_nested = false;
     if ( (tmpl) &&
          (nested) )
     {
@@ -515,7 +477,7 @@ d_tests_text_template_free(
 
     // test 5: frees template with function binding
     tmpl = d_text_template_new();
-    test_with_function = false;
+    bool test_with_function = false;
     if (tmpl)
     {
         d_text_template_bind_function(
@@ -531,8 +493,9 @@ d_tests_text_template_free(
 
     // test 6: frees template with list binding (with options)
     tmpl      = d_text_template_new();
-    item_tmpl = d_text_template_new();
-    test_with_list = false;
+    struct dj_text_template*             item_tmpl      = d_text_template_new();
+    bool                                 test_with_list = false;
+    struct dj_text_template_list_options opts;  // filled before it is read
     if ( (tmpl) &&
          (item_tmpl) )
     {
@@ -621,27 +584,15 @@ d_tests_text_template_clear(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_text_template* tmpl;
-    const char*             pfx;
-    bool                    test_clears;
-    bool                    test_count_zero;
-    bool                    test_reusable;
-    bool                    test_null_safe;
-    bool                    test_empty_clear;
-    bool                    test_markers_kept;
-    bool                    test_depth_kept;
-    bool                    test_capacity_kept;
-    size_t                  saved_capacity;
+    struct dj_text_template* tmpl = d_text_template_new_with_markers("{{",
+                                                                     "}}");
 
-    tmpl = d_text_template_new_with_markers("{{",
-                                            "}}");
-
-    test_clears        = false;
-    test_count_zero    = false;
-    test_reusable      = false;
-    test_markers_kept  = false;
-    test_depth_kept    = false;
-    test_capacity_kept = false;
+    bool test_clears        = false;
+    bool test_count_zero    = false;
+    bool test_reusable      = false;
+    bool test_markers_kept  = false;
+    bool test_depth_kept    = false;
+    bool test_capacity_kept = false;
 
     if (tmpl)
     {
@@ -663,7 +614,7 @@ d_tests_text_template_clear(
         test_clears = (tmpl->binding_count == 3);
 
         // snapshot capacity before clear
-        saved_capacity = tmpl->binding_capacity;
+        size_t saved_capacity = tmpl->binding_capacity;
 
         d_text_template_clear(tmpl);
 
@@ -671,15 +622,14 @@ d_tests_text_template_clear(
         test_count_zero = (tmpl->binding_count == 0);
 
         // test 3: reusable
-        enum dj_text_template_error err;
-        err = d_text_template_bind_string(tmpl,
-                                          "w",
-                                          "4");
+        enum dj_text_template_error err = d_text_template_bind_string(tmpl,
+                                                                      "w",
+                                                                      "4");
         test_reusable = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (tmpl->binding_count == 1) );
 
         // test 6: markers preserved
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_markers_kept = ( (pfx != NULL) &&
                               (d_strequals(pfx,
                                            d_strnlen(pfx,
@@ -700,11 +650,11 @@ d_tests_text_template_clear(
 
     // test 4: does not crash on NULL
     d_text_template_clear(NULL);
-    test_null_safe = true;
+    bool test_null_safe = true;
 
     // test 5: does not crash on empty template
     tmpl = d_text_template_new();
-    test_empty_clear = false;
+    bool test_empty_clear = false;
     if (tmpl)
     {
         d_text_template_clear(tmpl);
