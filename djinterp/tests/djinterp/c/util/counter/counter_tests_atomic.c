@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -40,12 +40,11 @@ d_tests_counter_run_threads(
     void*            _shared
 )
 {
-    dj_thread_t threads[D_TESTS_COUNTER_THREADS];
-    int         started = 0;
-    bool        ok      = true;
-    int         i;
+    int  started = 0;
+    bool ok      = true;
 
-    for (i = 0; i < D_TESTS_COUNTER_THREADS; ++i)
+    dj_thread_t threads[D_TESTS_COUNTER_THREADS] = { 0 };
+    for (int i = 0; i < D_TESTS_COUNTER_THREADS; ++i)
     {
         if (d_thread_create(&threads[i],
                             _work,
@@ -59,7 +58,7 @@ d_tests_counter_run_threads(
         ++started;
     }
 
-    for (i = 0; i < started; ++i)
+    for (int i = 0; i < started; ++i)
     {
         if (d_thread_join(threads[i],
                           NULL) != D_MUTEX_SUCCESS)
@@ -80,12 +79,11 @@ bool                                                                          \
 d_tests_counter_atomic_init_##SFX(void)                                       \
 {                                                                             \
     static struct dj_counter_atomic_##SFX blank;                              \
-    struct dj_counter_atomic_##SFX        counter;                            \
-    struct dj_counter_##SFX               copy;                               \
                                                                               \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&blank) == (T)0);           \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_delta(&blank) == 0);              \
                                                                               \
+    struct dj_counter_atomic_##SFX counter;  /* filled before it is read */   \
     d_counter_atomic_##SFX##_init(&counter,                                   \
                                   (T)(MIN));                                  \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&counter) == (T)(MIN));     \
@@ -97,6 +95,7 @@ d_tests_counter_atomic_init_##SFX(void)                                       \
                                   (T)5);                                      \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_add(&counter,                     \
                                                 (U)2));                       \
+    struct dj_counter_##SFX copy;  /* filled before it is read */             \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_snapshot(&counter,                \
                                                      &copy));                 \
     D_TEST_REQUIRE(copy.initial == (T)5);                                     \
@@ -138,9 +137,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_atomic_steps_##SFX(void)                                      \
 {                                                                             \
-    struct dj_counter_atomic_##SFX counter;                                   \
-    struct dj_counter_atomic_##SFX other;                                     \
-                                                                              \
+    struct dj_counter_atomic_##SFX counter;  /* filled before it is read */   \
     d_counter_atomic_##SFX##_init(&counter,                                   \
                                   (T)1);                                      \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_add(&counter,                     \
@@ -175,6 +172,7 @@ d_tests_counter_atomic_steps_##SFX(void)                                      \
                                                 D_INTERNAL_TESTS_UMAX(U)));   \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&counter) == (T)(MIN));     \
                                                                               \
+    struct dj_counter_atomic_##SFX other;  /* filled before it is read */     \
     d_counter_atomic_##SFX##_init(&other,                                     \
                                   (T)(MAX));                                  \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_compare(&counter,                 \
@@ -225,9 +223,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_atomic_bounded_##SFX(void)                                    \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_atomic_##SFX##_bounded counter;                         \
-    struct dj_counter_##SFX##_bounded        copy;                            \
-                                                                              \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_init(&counter,            \
                                                          (T)5,                \
                                                          (T)2,                \
@@ -249,6 +246,7 @@ d_tests_counter_atomic_bounded_##SFX(void)                                    \
                    == (T)2);                                                  \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_at_min(&counter));        \
                                                                               \
+    struct dj_counter_##SFX##_bounded copy;  /* filled before it is read */   \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_snapshot(&counter,        \
                                                              &copy));         \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_lower(&copy) == (T)2);           \
@@ -307,14 +305,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_atomic_merge_##SFX(void)                                      \
 {                                                                             \
-    struct dj_counter_atomic_##SFX           total;                           \
-    struct dj_counter_atomic_##SFX           part;                            \
-    struct dj_counter_atomic_##SFX##_bounded held;                            \
-    struct dj_counter_atomic_##SFX##_bounded other;                           \
-    struct dj_counter_##SFX                  mine;                            \
-                                                                              \
+    struct dj_counter_atomic_##SFX total;  /* filled before it is read */     \
     d_counter_atomic_##SFX##_init(&total,                                     \
                                   (T)1);                                      \
+    struct dj_counter_atomic_##SFX part;  /* filled before it is read */      \
     d_counter_atomic_##SFX##_init(&part,                                      \
                                   (T)3);                                      \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_add(&part,                        \
@@ -323,6 +317,7 @@ d_tests_counter_atomic_merge_##SFX(void)                                      \
                                                   &part));                    \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&total) == (T)5);           \
                                                                               \
+    struct dj_counter_##SFX mine;  /* filled before it is read */             \
     d_counter_##SFX##_init(&mine,                                             \
                            (T)9);                                             \
     D_TEST_REQUIRE(d_counter_##SFX##_sub(&mine,                               \
@@ -331,6 +326,8 @@ d_tests_counter_atomic_merge_##SFX(void)                                      \
                                                           &mine));            \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&total) == (T)2);           \
                                                                               \
+    /* filled before it is read */                                            \
+    struct dj_counter_atomic_##SFX##_bounded held;                            \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_init(&held,               \
                                                          (T)5,                \
                                                          (T)0,                \
@@ -345,6 +342,8 @@ d_tests_counter_atomic_merge_##SFX(void)                                      \
                                                   &total));                   \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_value(&total) == (T)15);          \
                                                                               \
+    /* filled before it is read */                                            \
+    struct dj_counter_atomic_##SFX##_bounded other;                           \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_init(&other,              \
                                                          (T)1,                \
                                                          (T)0,                \
@@ -421,9 +420,8 @@ d_internal_tests_counter_atomic_worker(
     const bool is_up = (d_atomic_fetch_add_uint32(&shared->turn,
                                                   1u) % 2u)
                        == 0u;
-    int        i;
 
-    for (i = 0; i < D_TESTS_COUNTER_STEPS; ++i)
+    for (int i = 0; i < D_TESTS_COUNTER_STEPS; ++i)
     {
         (void)d_counter_atomic_u32_add(&shared->sum,
                                        1);
@@ -512,12 +510,11 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_atomic_null_##SFX(void)                                       \
 {                                                                             \
-    struct dj_counter_atomic_##SFX           counter;                         \
-    struct dj_counter_atomic_##SFX##_bounded held;                            \
-    struct dj_counter_##SFX                  copy;                            \
-                                                                              \
+    struct dj_counter_atomic_##SFX counter;  /* filled before it is read */   \
     d_counter_atomic_##SFX##_init(&counter,                                   \
                                   (T)1);                                      \
+    /* filled before it is read */                                            \
+    struct dj_counter_atomic_##SFX##_bounded held;                            \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_init(&held,               \
                                                          (T)1,                \
                                                          (T)0,                \
@@ -552,6 +549,7 @@ d_tests_counter_atomic_null_##SFX(void)                                       \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_delta(NULL) == 0);                \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_upper(NULL)               \
                    == (T)(MAX));                                              \
+    struct dj_counter_##SFX copy;  /* filled before it is read */             \
     D_TEST_REQUIRE(!d_counter_atomic_##SFX##_snapshot(NULL,                   \
                                                       &copy));                \
     D_TEST_REQUIRE( (copy.initial == (T)0) &&                                 \

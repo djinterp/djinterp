@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_bounded.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -32,8 +32,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_zero_##SFX(void)                                      \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_##SFX##_bounded counter;                                \
-                                                                              \
     memset(&counter,                                                          \
            0,                                                                 \
            sizeof(counter));                                                  \
@@ -87,8 +87,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_init_##SFX(void)                                      \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_##SFX##_bounded counter;                                \
-                                                                              \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&counter,                   \
                                                   (T)5,                       \
                                                   (T)2,                       \
@@ -172,9 +172,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_steps_##SFX(void)                                     \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_##SFX##_bounded counter;                                \
-    struct dj_counter_##SFX##_bounded other;                                  \
-                                                                              \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&counter,                   \
                                                   (T)5,                       \
                                                   (T)2,                       \
@@ -196,6 +195,7 @@ d_tests_counter_bounded_steps_##SFX(void)                                     \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_at_min(&counter));               \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_delta(&counter) == -3);          \
                                                                               \
+    struct dj_counter_##SFX##_bounded other;  /* filled before it is read */  \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&other,                     \
                                                   (T)2,                       \
                                                   (T)0,                       \
@@ -250,8 +250,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_outside_##SFX(void)                                   \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_##SFX##_bounded counter;                                \
-                                                                              \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&counter,                   \
                                                   (T)5,                       \
                                                   (T)2,                       \
@@ -304,14 +304,12 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_merge_##SFX(void)                                     \
 {                                                                             \
-    struct dj_counter_##SFX##_bounded total;                                  \
-    struct dj_counter_##SFX##_bounded part;                                   \
-    struct dj_counter_##SFX           loose;                                  \
-                                                                              \
+    struct dj_counter_##SFX##_bounded total;  /* filled before it is read */  \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&total,                     \
                                                   (T)5,                       \
                                                   (T)0,                       \
                                                   (T)20));                    \
+    struct dj_counter_##SFX##_bounded part;  /* filled before it is read */   \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&part,                      \
                                                   (T)50,                      \
                                                   (T)40,                      \
@@ -322,6 +320,7 @@ d_tests_counter_bounded_merge_##SFX(void)                                     \
                                                    &part));                   \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_value(&total) == (T)9);          \
                                                                               \
+    struct dj_counter_##SFX loose;  /* filled before it is read */            \
     d_counter_##SFX##_init(&loose,                                            \
                            (T)3);                                             \
     D_TEST_REQUIRE(d_counter_##SFX##_sub(&loose,                              \
@@ -382,8 +381,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_bounded_null_##SFX(void)                                      \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_##SFX##_bounded counter;                                \
-                                                                              \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&counter,                   \
                                                   (T)5,                       \
                                                   (T)2,                       \

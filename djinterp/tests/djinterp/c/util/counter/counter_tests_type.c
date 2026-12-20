@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -131,12 +131,11 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_type_zero_##SFX(void)                                         \
 {                                                                             \
-    struct dj_counter_##SFX         plain;                                    \
-    struct dj_counter_##SFX##_bounded held;                                   \
-                                                                              \
+    struct dj_counter_##SFX plain;  /* filled before it is read */            \
     memset(&plain,                                                            \
            0,                                                                 \
            sizeof(plain));                                                    \
+    struct dj_counter_##SFX##_bounded held;  /* filled before it is read */   \
     memset(&held,                                                             \
            0,                                                                 \
            sizeof(held));                                                     \

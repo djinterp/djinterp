@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -36,9 +36,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_mutex_lifetime_##SFX(void)                                    \
 {                                                                             \
-    struct dj_counter_mutex_##SFX           counter;                          \
-    struct dj_counter_mutex_##SFX##_bounded held;                             \
-                                                                              \
+    struct dj_counter_mutex_##SFX counter;  /* filled before it is read */    \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&counter,                     \
                                                 (T)4));                       \
     D_TEST_REQUIRE(counter.ready);                                            \
@@ -58,6 +56,8 @@ d_tests_counter_mutex_lifetime_##SFX(void)                                    \
     D_TEST_REQUIRE(!d_counter_ref_add(d_counter_mutex_##SFX##_ref(&counter),  \
                                       1u));                                   \
                                                                               \
+    /* filled before it is read */                                            \
+    struct dj_counter_mutex_##SFX##_bounded held;                             \
     D_TEST_REQUIRE(!d_counter_mutex_##SFX##_bounded_init(&held,               \
                                                          (T)1,                \
                                                          (T)2,                \
@@ -113,12 +113,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_mutex_steps_##SFX(void)                                       \
 {                                                                             \
-    struct dj_counter_mutex_##SFX counter;                                    \
-    struct dj_counter_mutex_##SFX other;                                      \
-    struct dj_counter_##SFX       copy;                                       \
-                                                                              \
+    struct dj_counter_mutex_##SFX counter;  /* filled before it is read */    \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&counter,                     \
                                                 (T)1));                       \
+    struct dj_counter_mutex_##SFX other;  /* filled before it is read */      \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&other,                       \
                                                 (T)(MAX)));                   \
                                                                               \
@@ -128,6 +126,7 @@ d_tests_counter_mutex_steps_##SFX(void)                                       \
                                                (U)1));                        \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(&counter) == (T)2);          \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_delta(&counter) == 1);             \
+    struct dj_counter_##SFX copy;  /* filled before it is read */             \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_snapshot(&counter,                 \
                                                     &copy));                  \
     D_TEST_REQUIRE( (copy.initial == (T)1) &&                                 \
@@ -191,9 +190,8 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_mutex_bounded_##SFX(void)                                     \
 {                                                                             \
+    /* filled before it is read */                                            \
     struct dj_counter_mutex_##SFX##_bounded counter;                          \
-    struct dj_counter_##SFX##_bounded       copy;                             \
-                                                                              \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_init(&counter,             \
                                                         (T)5,                 \
                                                         (T)2,                 \
@@ -213,6 +211,7 @@ d_tests_counter_mutex_bounded_##SFX(void)                                     \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_compare(&counter,          \
                                                            &counter) == 0);   \
                                                                               \
+    struct dj_counter_##SFX##_bounded copy;  /* filled before it is read */   \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_snapshot(&counter,         \
                                                             &copy));          \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_lower(&copy) == (T)2);           \
@@ -259,14 +258,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_mutex_merge_##SFX(void)                                       \
 {                                                                             \
-    struct dj_counter_mutex_##SFX           total;                            \
-    struct dj_counter_mutex_##SFX           part;                             \
-    struct dj_counter_mutex_##SFX##_bounded held;                             \
-    struct dj_counter_mutex_##SFX##_bounded other;                            \
-    struct dj_counter_##SFX                 mine;                             \
-                                                                              \
+    struct dj_counter_mutex_##SFX total;  /* filled before it is read */      \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&total,                       \
                                                 (T)1));                       \
+    struct dj_counter_mutex_##SFX part;  /* filled before it is read */       \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&part,                        \
                                                 (T)3));                       \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_add(&part,                         \
@@ -275,6 +270,7 @@ d_tests_counter_mutex_merge_##SFX(void)                                       \
                                                  &part));                     \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(&total) == (T)5);            \
                                                                               \
+    struct dj_counter_##SFX mine;  /* filled before it is read */             \
     d_counter_##SFX##_init(&mine,                                             \
                            (T)9);                                             \
     D_TEST_REQUIRE(d_counter_##SFX##_sub(&mine,                               \
@@ -283,6 +279,8 @@ d_tests_counter_mutex_merge_##SFX(void)                                       \
                                                          &mine));             \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(&total) == (T)2);            \
                                                                               \
+    /* filled before it is read */                                            \
+    struct dj_counter_mutex_##SFX##_bounded held;                             \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_init(&held,                \
                                                         (T)5,                 \
                                                         (T)0,                 \
@@ -304,6 +302,8 @@ d_tests_counter_mutex_merge_##SFX(void)                                       \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(&part) == (T)21);            \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(&total) == (T)33);           \
                                                                               \
+    /* filled before it is read */                                            \
+    struct dj_counter_mutex_##SFX##_bounded other;                            \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_init(&other,               \
                                                         (T)1,                 \
                                                         (T)0,                 \
@@ -379,9 +379,8 @@ d_internal_tests_counter_mutex_worker(
 {
     struct dj_tests_counter_mutex_shared* shared =
         (struct dj_tests_counter_mutex_shared*)_shared;
-    int i;
 
-    for (i = 0; i < D_TESTS_COUNTER_STEPS; ++i)
+    for (int i = 0; i < D_TESTS_COUNTER_STEPS; ++i)
     {
         (void)d_counter_mutex_i64_add(&shared->sum,
                                       1);
@@ -417,7 +416,6 @@ bool
 d_tests_counter_mutex_threads(void)
 {
     static struct dj_tests_counter_mutex_shared shared;
-    bool                                        ok;
 
     D_TEST_REQUIRE(d_counter_mutex_i64_init(&shared.sum,
                                             0));
@@ -432,8 +430,8 @@ d_tests_counter_mutex_threads(void)
     D_TEST_REQUIRE(d_counter_mutex_u32_init(&shared.held_whole,
                                             0));
 
-    ok = d_tests_counter_run_threads(d_internal_tests_counter_mutex_worker,
-                                     &shared);
+    bool ok = d_tests_counter_run_threads(d_internal_tests_counter_mutex_worker,
+                                          &shared);
 
     D_TEST_REQUIRE(ok);
     D_TEST_REQUIRE(d_counter_mutex_i64_value(&shared.sum) ==
@@ -462,9 +460,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_mutex_null_##SFX(void)                                        \
 {                                                                             \
-    struct dj_counter_mutex_##SFX counter;                                    \
-    struct dj_counter_##SFX       copy;                                       \
-                                                                              \
+    struct dj_counter_mutex_##SFX counter;  /* filled before it is read */    \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&counter,                     \
                                                 (T)1));                       \
     D_TEST_REQUIRE(!d_counter_mutex_##SFX##_init(NULL,                        \
@@ -494,6 +490,7 @@ d_tests_counter_mutex_null_##SFX(void)                                        \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_value(NULL) == (T)0);              \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_delta(NULL) == 0);                 \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_lower(NULL) == (T)(MIN));  \
+    struct dj_counter_##SFX copy;  /* filled before it is read */             \
     D_TEST_REQUIRE(!d_counter_mutex_##SFX##_snapshot(NULL,                    \
                                                      &copy));                 \
     D_TEST_REQUIRE( (copy.initial == (T)0) &&                                 \

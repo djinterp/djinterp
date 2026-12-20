@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -57,13 +57,13 @@ d_tests_counter_event_init
 bool
 d_tests_counter_event_init(void)
 {
-    struct dj_counter_u8                plain   = { 0 };
-    struct dj_counter_atomic_i64        shared;
-    struct dj_counter_mutex_u16_bounded guarded;
-    struct dj_counter_event             binding = { 0 };
+    struct dj_counter_u8    plain   = { 0 };
+    struct dj_counter_event binding = { 0 };
 
+    struct dj_counter_atomic_i64 shared;  // filled before it is read
     d_counter_atomic_i64_init(&shared,
                               0);
+    struct dj_counter_mutex_u16_bounded guarded;  // filled before it is read
     D_TEST_REQUIRE(d_counter_mutex_u16_bounded_init(&guarded,
                                                     1,
                                                     0,
@@ -171,7 +171,6 @@ bool
 d_tests_counter_event_operations(void)
 {
     struct dj_event_dispatcher dispatcher = { 0 };
-    struct dj_counter_i32      tally;
     struct dj_counter_event    undo       = { 0 };
     struct dj_counter_event    back       = { 0 };
     struct dj_counter_event    bytes      = { 0 };
@@ -185,6 +184,7 @@ d_tests_counter_event_operations(void)
                                            0) ==
                    D_EVENT_OK);
 
+    struct dj_counter_i32 tally;  // filled before it is read
     d_counter_i32_init(&tally,
                        10);
     d_counter_event_init(&undo,
@@ -271,7 +271,6 @@ bool
 d_tests_counter_event_extremes(void)
 {
     struct dj_counter_i64   wide    = { 0 };
-    struct dj_counter_u64   high;
     struct dj_counter_event binding = { 0 };
     int64_t                 lowest  = INT64_MIN;
 
@@ -291,6 +290,7 @@ d_tests_counter_event_extremes(void)
                                 &binding);
     D_TEST_REQUIRE(d_counter_i64_value(&wide) == -1);
 
+    struct dj_counter_u64 high;  // filled before it is read
     d_counter_u64_init(&high,
                        UINT64_MAX);
     d_counter_event_init(&binding,
@@ -315,13 +315,10 @@ d_tests_counter_event_kinds
 bool
 d_tests_counter_event_kinds(void)
 {
-    struct dj_event_dispatcher           dispatcher = { 0 };
-    struct dj_counter_u8_bounded         capped;
-    struct dj_counter_atomic_i16         shared;
-    struct dj_counter_mutex_u32          guarded;
-    struct dj_counter_event              cap_hit    = { 0 };
-    struct dj_counter_event              shared_hit = { 0 };
-    struct dj_counter_event              guard_hit  = { 0 };
+    struct dj_event_dispatcher dispatcher = { 0 };
+    struct dj_counter_event    cap_hit    = { 0 };
+    struct dj_counter_event    shared_hit = { 0 };
+    struct dj_counter_event    guard_hit  = { 0 };
 
     D_TEST_REQUIRE(d_event_dispatcher_init(&dispatcher,
                                            0,
@@ -329,12 +326,15 @@ d_tests_counter_event_kinds(void)
                                            0,
                                            0) ==
                    D_EVENT_OK);
+    struct dj_counter_u8_bounded capped;  // filled before it is read
     D_TEST_REQUIRE(d_counter_u8_bounded_init(&capped,
                                              0,
                                              0,
                                              1));
+    struct dj_counter_atomic_i16 shared;  // filled before it is read
     d_counter_atomic_i16_init(&shared,
                               0);
+    struct dj_counter_mutex_u32 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_counter_mutex_u32_init(&guarded,
                                             0));
 
@@ -400,7 +400,6 @@ d_tests_counter_event_null(void)
 {
     struct dj_counter_u32   counter = { 0 };
     struct dj_counter_event binding = { 0 };
-    struct dj_event_step    step;
 
     d_counter_event_init(&binding,
                          d_counter_u32_ref(NULL),
@@ -420,7 +419,7 @@ d_tests_counter_event_null(void)
                                          &binding) == D_VERDICT_PASS);
     D_TEST_REQUIRE(d_counter_u32_value(&counter) == 0u);
 
-    step = d_counter_event_step(&binding);
+    struct dj_event_step step = d_counter_event_step(&binding);
     D_TEST_REQUIRE(step.fn == d_counter_event_apply);
     D_TEST_REQUIRE(step.state == &binding);
 

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -35,33 +35,33 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_ref_make_##SFX(void)                                          \
 {                                                                             \
-    struct dj_counter_##SFX                 plain   = { 0 };                  \
-    struct dj_counter_##SFX##_bounded       held    = { 0 };                  \
-    struct dj_counter_mutex_##SFX           guarded;                          \
-    struct dj_counter_mutex_##SFX##_bounded guarded_held;                     \
-    struct dj_counter_ref                   ref;                              \
+    struct dj_counter_##SFX           plain = { 0 };                          \
+    struct dj_counter_##SFX##_bounded held  = { 0 };                          \
                                                                               \
+    struct dj_counter_mutex_##SFX guarded;  /* filled before it is read */    \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&guarded,                     \
                                                 (T)0));                       \
+    /* filled before it is read */                                            \
+    struct dj_counter_mutex_##SFX##_bounded guarded_held;                     \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_bounded_init(&guarded_held,        \
                                                         (T)0,                 \
                                                         (T)0,                 \
                                                         (T)9));               \
                                                                               \
-    ref = d_counter_##SFX##_ref(&plain);                                      \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_plain_ops)  &&                     \
+    struct dj_counter_ref ref = d_counter_##SFX##_ref(&plain);                \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_plain_ops)  &&                    \
                     (ref.counter == &plain)             &&                    \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_##SFX##_bounded_ref(&held);                               \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_bounded_ops)  &&                   \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_bounded_ops)  &&                  \
                     (ref.counter == &held)                &&                  \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_mutex_##SFX##_ref(&guarded);                              \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_ops)  &&                     \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_ops)  &&                    \
                     (ref.counter == &guarded)           &&                    \
                     (d_counter_ref_is_valid(ref)) );                          \
     ref = d_counter_mutex_##SFX##_bounded_ref(&guarded_held);                 \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_bounded_ops) &&              \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_bounded_ops) &&             \
                     (d_counter_ref_is_valid(ref)) );                          \
                                                                               \
     d_counter_mutex_##SFX##_destroy(&guarded);                                \
@@ -80,23 +80,22 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_ref_make_atomic_##SFX(void)                                   \
 {                                                                             \
-    struct dj_counter_atomic_##SFX           shared;                          \
-    struct dj_counter_atomic_##SFX##_bounded held;                            \
-    struct dj_counter_ref                    ref;                             \
-                                                                              \
+    struct dj_counter_atomic_##SFX shared;  /* filled before it is read */    \
     d_counter_atomic_##SFX##_init(&shared,                                    \
                                   (T)0);                                      \
+    /* filled before it is read */                                            \
+    struct dj_counter_atomic_##SFX##_bounded held;                            \
     D_TEST_REQUIRE(d_counter_atomic_##SFX##_bounded_init(&held,               \
                                                          (T)0,                \
                                                          (T)0,                \
                                                          (T)9));              \
                                                                               \
-    ref = d_counter_atomic_##SFX##_ref(&shared);                              \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_ops)  &&                    \
+    struct dj_counter_ref ref = d_counter_atomic_##SFX##_ref(&shared);        \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_ops)  &&                   \
                     (ref.counter == &shared)             &&                   \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_atomic_##SFX##_bounded_ref(&held);                        \
-    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_bounded_ops) &&             \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_bounded_ops) &&            \
                     (d_counter_ref_is_valid(ref)) );                          \
                                                                               \
     return true;                                                              \
@@ -179,27 +178,28 @@ d_tests_counter_ref_operations
 bool
 d_tests_counter_ref_operations(void)
 {
-    struct dj_counter_i16                plain;
-    struct dj_counter_i16_bounded        held;
-    struct dj_counter_atomic_i16         shared;
-    struct dj_counter_atomic_i16_bounded shared_held;
-    struct dj_counter_mutex_i16          guarded;
-    struct dj_counter_mutex_i16_bounded  guarded_held;
-
+    struct dj_counter_i16 plain;  // filled before it is read
     d_counter_i16_init(&plain,
                        10);
+    struct dj_counter_i16_bounded held;  // filled before it is read
     D_TEST_REQUIRE(d_counter_i16_bounded_init(&held,
                                               10,
                                               0,
                                               100));
+    struct dj_counter_atomic_i16 shared;  // filled before it is read
     d_counter_atomic_i16_init(&shared,
                               10);
+    // filled before it is read
+    struct dj_counter_atomic_i16_bounded shared_held;
     D_TEST_REQUIRE(d_counter_atomic_i16_bounded_init(&shared_held,
                                                      10,
                                                      0,
                                                      100));
+    struct dj_counter_mutex_i16 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_counter_mutex_i16_init(&guarded,
                                             10));
+    // filled before it is read
+    struct dj_counter_mutex_i16_bounded guarded_held;
     D_TEST_REQUIRE(d_counter_mutex_i16_bounded_init(&guarded_held,
                                                     10,
                                                     0,
@@ -245,16 +245,16 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_ref_amounts_##SFX(void)                                       \
 {                                                                             \
-    struct dj_counter_##SFX       plain;                                      \
-    struct dj_counter_mutex_##SFX guarded;                                    \
     const uint64_t                most = (uint64_t)D_INTERNAL_TESTS_UMAX(U);  \
                                                                               \
+    struct dj_counter_##SFX plain;  /* filled before it is read */            \
     d_counter_##SFX##_init(&plain,                                            \
                            (T)(MIN));                                         \
     D_TEST_REQUIRE(d_counter_ref_add(d_counter_##SFX##_ref(&plain),           \
                                      most));                                  \
     D_TEST_REQUIRE(d_counter_##SFX##_value(&plain) == (T)(MAX));              \
                                                                               \
+    struct dj_counter_mutex_##SFX guarded;  /* filled before it is read */    \
     D_TEST_REQUIRE(d_counter_mutex_##SFX##_init(&guarded,                     \
                                                 (T)0));                       \
                                                                               \
@@ -287,9 +287,9 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_ref_amounts_atomic_##SFX(void)                                \
 {                                                                             \
-    struct dj_counter_atomic_##SFX shared;                                    \
     const uint64_t most = (uint64_t)D_INTERNAL_TESTS_UMAX(U);                 \
                                                                               \
+    struct dj_counter_atomic_##SFX shared;  /* filled before it is read */    \
     d_counter_atomic_##SFX##_init(&shared,                                    \
                                   (T)(MAX));                                  \
     D_TEST_REQUIRE(d_counter_ref_sub(d_counter_atomic_##SFX##_ref(&shared),   \
@@ -350,12 +350,11 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_ref_counts_##SFX(void)                                        \
 {                                                                             \
-    struct dj_counter_##SFX counter;                                          \
-    struct dj_count         count;                                            \
-                                                                              \
+    struct dj_counter_##SFX counter;  /* filled before it is read */          \
     d_counter_##SFX##_init(&counter,                                          \
                            (T)(MIN));                                         \
-    count = d_counter_ref_value(d_counter_##SFX##_ref(&counter));             \
+    struct dj_count count =                                                   \
+        d_counter_ref_value(d_counter_##SFX##_ref(&counter));                 \
     D_TEST_REQUIRE(count.negative == ((MIN) < 0));                            \
     D_TEST_REQUIRE(count.magnitude                                            \
                    == ( ((MIN) < 0)                                           \
@@ -392,10 +391,6 @@ d_tests_counter_ref_counts
 bool
 d_tests_counter_ref_counts(void)
 {
-    struct dj_counter_u64 high;
-    struct dj_counter_i64 low;
-    struct dj_count       count;
-
 // D_INTERNAL_CALL
 //   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, T, U, TYPE, CLASS, MIN, MAX)                     \
@@ -405,8 +400,10 @@ d_tests_counter_ref_counts(void)
 
 #undef D_INTERNAL_CALL
 
+    struct dj_counter_u64 high;  // filled before it is read
     d_counter_u64_init(&high,
                        UINT64_MAX);
+    struct dj_counter_i64 low;  // filled before it is read
     d_counter_i64_init(&low,
                        INT64_MIN);
     D_TEST_REQUIRE(d_counter_ref_value_i64(d_counter_u64_ref(&high)) ==
@@ -414,7 +411,7 @@ d_tests_counter_ref_counts(void)
     D_TEST_REQUIRE(d_counter_ref_value_i64(d_counter_i64_ref(&low)) ==
                    INT64_MIN);
 
-    count = d_count_of_i64(INT64_MIN);
+    struct dj_count count = d_count_of_i64(INT64_MIN);
     D_TEST_REQUIRE(count.negative);
     D_TEST_REQUIRE(count.magnitude == ((uint64_t)1 << 63));
     count = d_count_of_i64(0);
@@ -449,18 +446,15 @@ d_tests_counter_ref_merge
 bool
 d_tests_counter_ref_merge(void)
 {
-    struct dj_counter_u64               wide;
-    struct dj_counter_i8                small;
-    struct dj_counter_i64               total     = { 0 };
-    struct dj_counter_u8                narrow    = { 0 };
-    struct dj_counter_atomic_i32        shared;
-    struct dj_counter_mutex_u16         guarded;
-    struct dj_counter_i16_bounded       held;
+    struct dj_counter_i64 total  = { 0 };
+    struct dj_counter_u8  narrow = { 0 };
 
+    struct dj_counter_u64 wide;  // filled before it is read
     d_counter_u64_init(&wide,
                        0);
     (void)d_counter_u64_add(&wide,
                             UINT64_MAX);
+    struct dj_counter_i8 small;  // filled before it is read
     d_counter_i8_init(&small,
                       100);
     (void)d_counter_i8_sub(&small,
@@ -480,10 +474,12 @@ d_tests_counter_ref_merge(void)
                                         d_counter_u64_ref(&wide)));
     D_TEST_REQUIRE(d_counter_u8_value(&narrow) == UINT8_MAX);
 
+    struct dj_counter_atomic_i32 shared;  // filled before it is read
     d_counter_atomic_i32_init(&shared,
                               -10);
     (void)d_counter_atomic_i32_add(&shared,
                                    25);
+    struct dj_counter_mutex_u16 guarded;  // filled before it is read
     D_TEST_REQUIRE(d_counter_mutex_u16_init(&guarded,
                                             5));
     D_TEST_REQUIRE(d_counter_ref_merge(d_counter_mutex_u16_ref(&guarded),
@@ -494,6 +490,7 @@ d_tests_counter_ref_merge(void)
                                        d_counter_mutex_u16_ref(&guarded)));
     D_TEST_REQUIRE(d_counter_mutex_u16_value(&guarded) == 55);
 
+    struct dj_counter_i16_bounded held;  // filled before it is read
     D_TEST_REQUIRE(d_counter_i16_bounded_init(&held,
                                               0,
                                               -10,
@@ -521,11 +518,9 @@ bool
 d_tests_counter_ref_none(void)
 {
     struct dj_counter_ref none    = D_COUNTER_REF_NONE;
-    struct dj_counter_ref odd;
     struct dj_counter_u32 counter = { 0 };
-    struct dj_count       count;
 
-    odd      = d_counter_u32_ref(&counter);
+    struct dj_counter_ref odd = d_counter_u32_ref(&counter);
     odd.type = 9;
 
     D_TEST_REQUIRE(!d_counter_ref_is_valid(none));
@@ -539,7 +534,7 @@ d_tests_counter_ref_none(void)
     D_TEST_REQUIRE(!d_counter_ref_step(none,
                                        -1));
     d_counter_ref_reset(none);
-    count = d_counter_ref_value(none);
+    struct dj_count count = d_counter_ref_value(none);
     D_TEST_REQUIRE( (count.magnitude == 0u) &&
                     (!count.negative) );
     count = d_counter_ref_initial(odd);

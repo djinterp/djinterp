@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_unbounded.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -33,8 +33,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_init_##SFX(void)                                    \
 {                                                                             \
-    struct dj_counter_##SFX counter;                                          \
-                                                                              \
+    struct dj_counter_##SFX counter;  /* filled before it is read */          \
     d_counter_##SFX##_init(&counter,                                          \
                            (T)5);                                             \
     D_TEST_REQUIRE(counter.initial == (T)5);                                  \
@@ -88,8 +87,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_limits_##SFX(void)                                  \
 {                                                                             \
-    struct dj_counter_##SFX counter;                                          \
-                                                                              \
+    struct dj_counter_##SFX counter;  /* filled before it is read */          \
     d_counter_##SFX##_init(&counter,                                          \
                            (T)1);                                             \
     D_TEST_REQUIRE(d_counter_##SFX##_add(&counter,                            \
@@ -167,9 +165,9 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_delta_##SFX(void)                                   \
 {                                                                             \
-    struct dj_counter_##SFX counter;                                          \
     const uint64_t          span = (uint64_t)D_INTERNAL_TESTS_UMAX(U);        \
                                                                               \
+    struct dj_counter_##SFX counter;  /* filled before it is read */          \
     d_counter_##SFX##_init(&counter,                                          \
                            (T)10);                                            \
     D_TEST_REQUIRE(d_counter_##SFX##_add(&counter,                            \
@@ -231,11 +229,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_compare_##SFX(void)                                 \
 {                                                                             \
-    struct dj_counter_##SFX low;                                              \
-    struct dj_counter_##SFX high;                                             \
-                                                                              \
+    struct dj_counter_##SFX low;  /* filled before it is read */              \
     d_counter_##SFX##_init(&low,                                              \
                            (T)(MIN));                                         \
+    struct dj_counter_##SFX high;  /* filled before it is read */             \
     d_counter_##SFX##_init(&high,                                             \
                            (T)(MAX));                                         \
     D_TEST_REQUIRE(d_counter_##SFX##_compare(&low,                            \
@@ -296,12 +293,10 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_merge_##SFX(void)                                   \
 {                                                                             \
-    struct dj_counter_##SFX           total;                                  \
-    struct dj_counter_##SFX           part;                                   \
-    struct dj_counter_##SFX##_bounded held;                                   \
-                                                                              \
+    struct dj_counter_##SFX total;  /* filled before it is read */            \
     d_counter_##SFX##_init(&total,                                            \
                            (T)1);                                             \
+    struct dj_counter_##SFX part;  /* filled before it is read */             \
     d_counter_##SFX##_init(&part,                                             \
                            (T)3);                                             \
     D_TEST_REQUIRE(d_counter_##SFX##_add(&part,                               \
@@ -326,6 +321,7 @@ d_tests_counter_unbounded_merge_##SFX(void)                                   \
                                            &part));                           \
     D_TEST_REQUIRE(d_counter_##SFX##_value(&part) == (T)8);                   \
                                                                               \
+    struct dj_counter_##SFX##_bounded held;  /* filled before it is read */   \
     D_TEST_REQUIRE(d_counter_##SFX##_bounded_init(&held,                      \
                                                   (T)5,                       \
                                                   (T)0,                       \
@@ -380,8 +376,7 @@ static                                                                        \
 bool                                                                          \
 d_tests_counter_unbounded_null_##SFX(void)                                    \
 {                                                                             \
-    struct dj_counter_##SFX counter;                                          \
-                                                                              \
+    struct dj_counter_##SFX counter;  /* filled before it is read */          \
     d_counter_##SFX##_init(&counter,                                          \
                            (T)1);                                             \
     d_counter_##SFX##_init(NULL,                                              \
