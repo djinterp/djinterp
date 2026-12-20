@@ -84,28 +84,74 @@ namespace re_std
 // 1.  SUB-UNIT PREFIXES (always available)
 //==============================================================================
 
+// atto
+//   type: the SI prefix atto: 10^-18.
 typedef ratio<1, 1000000000000000000> atto;
-typedef ratio<1,    1000000000000000> femto;
-typedef ratio<1,       1000000000000> pico;
-typedef ratio<1,          1000000000> nano;
-typedef ratio<1,             1000000> micro;
-typedef ratio<1,                1000> milli;
-typedef ratio<1,                 100> centi;
-typedef ratio<1,                  10> deci;
+
+// femto
+//   type: the SI prefix femto: 10^-15.
+typedef ratio<1, 1000000000000000> femto;
+
+// pico
+//   type: the SI prefix pico: 10^-12.
+typedef ratio<1, 1000000000000> pico;
+
+// nano
+//   type: the SI prefix nano: 10^-9.
+typedef ratio<1, 1000000000> nano;
+
+// micro
+//   type: the SI prefix micro: 10^-6.
+typedef ratio<1, 1000000> micro;
+
+// milli
+//   type: the SI prefix milli: 10^-3.
+typedef ratio<1, 1000> milli;
+
+// centi
+//   type: the SI prefix centi: 10^-2.
+typedef ratio<1, 100> centi;
+
+// deci
+//   type: the SI prefix deci: 10^-1.
+typedef ratio<1, 10> deci;
 
 
 //==============================================================================
 // 2.  MULTIPLE PREFIXES (always available)
 //==============================================================================
 
-typedef ratio<                  10, 1> deca;
-typedef ratio<                 100, 1> hecto;
-typedef ratio<                1000, 1> kilo;
-typedef ratio<             1000000, 1> mega;
-typedef ratio<          1000000000, 1> giga;
-typedef ratio<       1000000000000, 1> tera;
-typedef ratio<    1000000000000000, 1> peta;
-typedef ratio< 1000000000000000000, 1> exa;
+// deca
+//   type: the SI prefix deca: 10^1.
+typedef ratio<10, 1> deca;
+
+// hecto
+//   type: the SI prefix hecto: 10^2.
+typedef ratio<100, 1> hecto;
+
+// kilo
+//   type: the SI prefix kilo: 10^3.
+typedef ratio<1000, 1> kilo;
+
+// mega
+//   type: the SI prefix mega: 10^6.
+typedef ratio<1000000, 1> mega;
+
+// giga
+//   type: the SI prefix giga: 10^9.
+typedef ratio<1000000000, 1> giga;
+
+// tera
+//   type: the SI prefix tera: 10^12.
+typedef ratio<1000000000000, 1> tera;
+
+// peta
+//   type: the SI prefix peta: 10^15.
+typedef ratio<1000000000000000, 1> peta;
+
+// exa
+//   type: the SI prefix exa: 10^18.
+typedef ratio<1000000000000000000, 1> exa;
 
 
 //==============================================================================
@@ -117,10 +163,24 @@ typedef ratio< 1000000000000000000, 1> exa;
 // being defined with clamped values.
 #if defined(INTMAX_MAX) && (INTMAX_MAX / 1000000000000000000) >= 1000
 
-    typedef ratio<1, 1000000000000000000000>    zepto;
+    // zepto
+    //   type: the SI prefix zepto: 10^-21. Declared only where intmax_t can
+    // hold it.
+    typedef ratio<1, 1000000000000000000000> zepto;
+
+    // yocto
+    //   type: the SI prefix yocto: 10^-24. Declared only where intmax_t can
+    // hold it.
     typedef ratio<1, 1000000000000000000000000> yocto;
 
-    typedef ratio<1000000000000000000000,    1> zetta;
+    // zetta
+    //   type: the SI prefix zetta: 10^21. Declared only where intmax_t can hold
+    // it.
+    typedef ratio<1000000000000000000000, 1> zetta;
+
+    // yotta
+    //   type: the SI prefix yotta: 10^24. Declared only where intmax_t can hold
+    // it.
     typedef ratio<1000000000000000000000000, 1> yotta;
 
     #define RE_STD_HAS_WIDE_SI_PREFIXES 1

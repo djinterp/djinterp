@@ -87,6 +87,9 @@ namespace internal
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
+        // type
+        //   type: R1 + R2, over the smallest common denominator that keeps the
+        // products in range.
         typedef ratio<
             R1::num * (R2::den / m_g) + R2::num * (R1::den / m_g),
             R1::den * (R2::den / m_g) > type;

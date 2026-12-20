@@ -127,9 +127,10 @@ namespace internal
                                : ( _s_r1 == 0 ? ( _s_r2 != 0 ) : false );
     };
 
-    // recursive step: integer parts agree and both remainders are
-    // non-zero, so compare the inverted fractional parts - which swaps
-    // the operand order, because inverting reverses the comparison.
+    // ratio_less_step<N1, D1, N2, D2, true>
+    //   trait: the recursive step: the integer parts agree and both remainders
+    // are non-zero, so the inverted fractional parts are compared, the operands
+    // swapped because inverting reverses the comparison.
     template<intmax_t N1,
              intmax_t D1,
              intmax_t N2,
@@ -140,6 +141,9 @@ namespace internal
             ratio_less_walk<D2, N2 % D2, D1, N1 % D1>::value;
     };
 
+    // ratio_less_walk
+    //   trait: compares N1/D1 with N2/D2 by their continued fractions, so that
+    // no product can overflow.
     template<intmax_t N1,
              intmax_t D1,
              intmax_t N2,
@@ -162,7 +166,8 @@ namespace internal
              bool S2 = (R2::num < 0)>
     struct ratio_less_signed;
 
-    // negative < non-negative
+    // ratio_less_signed<R1, R2, true, false>
+    //   trait: a negative R1 is less than a non-negative R2.
     template<typename R1,
              typename R2>
     struct ratio_less_signed<R1, R2, true, false>
@@ -170,7 +175,8 @@ namespace internal
         static const bool value = true;
     };
 
-    // non-negative < negative is never true
+    // ratio_less_signed<R1, R2, false, true>
+    //   trait: a non-negative R1 is never less than a negative R2.
     template<typename R1,
              typename R2>
     struct ratio_less_signed<R1, R2, false, true>
@@ -178,7 +184,8 @@ namespace internal
         static const bool value = false;
     };
 
-    // both non-negative: walk directly
+    // ratio_less_signed<R1, R2, false, false>
+    //   trait: both non-negative: the walk compares them directly.
     template<typename R1,
              typename R2>
     struct ratio_less_signed<R1, R2, false, false>
@@ -188,7 +195,9 @@ namespace internal
                             R2::num, R2::den>::value;
     };
 
-    // both negative: -a < -b is b < a, so negate and swap
+    // ratio_less_signed<R1, R2, true, true>
+    //   trait: both negative: -a < -b is b < a, so the walk takes them negated
+    // and swapped.
     template<typename R1,
              typename R2>
     struct ratio_less_signed<R1, R2, true, true>

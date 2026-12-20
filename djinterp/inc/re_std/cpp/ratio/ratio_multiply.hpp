@@ -90,6 +90,9 @@ namespace internal
                        ratio_abs<R1::den>::value >::value;
 
     public:
+        // type
+        //   type: R1 * R2, each pair cross-reduced first so that the products
+        // stay in range.
         typedef ratio< (R1::num / m_g1) * (R2::num / m_g2),
                        (R1::den / m_g2) * (R2::den / m_g1) > type;
     };

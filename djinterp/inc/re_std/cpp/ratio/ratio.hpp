@@ -125,6 +125,8 @@ namespace internal
         static const intmax_t value = ratio_gcd<B, A % B>::value;
     };
 
+    // ratio_gcd<A, 0>
+    //   trait: gcd(A, 0) is A: where Euclid's recursion stops.
     template<intmax_t A>
     struct ratio_gcd<A, 0>
     {
@@ -169,6 +171,8 @@ public:
     static const intmax_t den =
         internal::ratio_abs<Den>::value / m_gcd;
 
+    // type
+    //   type: the ratio in lowest terms, its sign on the numerator.
     typedef ratio<num, den> type;
 };
 
