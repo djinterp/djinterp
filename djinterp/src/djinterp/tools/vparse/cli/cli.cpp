@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -35,8 +35,8 @@
 #include <vector>   // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
-#include "djinterp/tools/cli/c/cli_program.h"            // D_CLI_PROGRAM_*
-#include "djinterp/tools/cli/cli_program.hpp"            // kit::program
+#include "djinterp/tools/cli/c/cli_program.h"  // D_CLI_PROGRAM_*
+#include "djinterp/tools/cli/cli_program.hpp"                    // kit::program
 // vparse
 #include "./commands.hpp"  // DCommandLine, the records, subcommand::*
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // DSettings

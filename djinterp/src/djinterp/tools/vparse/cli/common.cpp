@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./common.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -28,14 +28,13 @@
 #include <vector>     // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values,
-                                                         // DSinks
+                                                                 // DSinks
 #include "djinterp/tools/cli/c/cli_program.h"  // d_cli_report,
                                                // d_cli_usage_error,
                                                // d_cli_file_error
 // vparse
-#include "./report.hpp"  // clipped
-#include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // files by
-                                                               // name
+#include "./report.hpp"                                        // clipped
+#include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // files by name
 
 
 namespace vparse

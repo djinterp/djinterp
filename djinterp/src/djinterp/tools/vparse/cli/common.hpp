@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -80,13 +80,14 @@ TABLE OF CONTENTS
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option,
-                                                         // dj_arg_command
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the C parser
 // vparse
-#include "./cli.hpp"       // DContext, DExitStatus
+#include "./cli.hpp"                                         // DContext,
+                                                             // DExitStatus
 #include "./commands.hpp"  // the option records
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // DRunRequest,
                                                              // DRunRecord
+
 
 namespace vparse
 {

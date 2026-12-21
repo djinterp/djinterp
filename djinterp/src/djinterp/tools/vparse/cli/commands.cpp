@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./commands.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -42,13 +42,19 @@
 #include <vector>        // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values
-#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // DSession, DFrontend
-#include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
-#include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"      // DSession,
+                                                                 // DFrontend
+#include "djinterp/tools/cli/c/cli_io.h"  // d_cli_write_file
+#include "djinterp/tools/cli/c/cli_program.h"  // d_cli_file_error
 // vparse
-#include "./common.hpp"  // options, reading, endings, requests
-#include "./report.hpp"  // DJsonObject, DJsonArray, json_listing,
-                         // parts_text
+#include "./common.hpp"                                        // options,
+                                                               // reading,
+                                                               // endings,
+                                                               // requests
+#include "./report.hpp"                                        // DJsonObject,
+                                                               // DJsonArray,
+                                                               // json_listing,
+                                                               // parts_text
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,
                                                                // headline,
                                                                // part_names

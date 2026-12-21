@@ -31,7 +31,7 @@
 * path:      /src/djinterp/tools/vparse/cli/main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli.hpp"  // run, DContext
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -43,8 +43,8 @@
 // djinterp
 #include "djinterp/tools/cli/c/cli_io.h"       // d_cli_sink_output,
                                                // d_cli_sink_error
-#include "djinterp/tools/cli/c/cli_program.h"  // D_CLI_EXIT_TROUBLE, and
-                                               // through the parser,
+#include "djinterp/tools/cli/c/cli_program.h"  // D_CLI_EXIT_TROUBLE,
+                                               // and through the parser,
                                                // D_ENV_ARG_PARSER_CPP_*
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     // windows

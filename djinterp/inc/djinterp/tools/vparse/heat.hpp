@@ -13,11 +13,24 @@
 * stack at any step is kept as parent links, so the derivation in progress -
 * the trail drawn over the map - costs its depth to recover, not a replay.
 *
+* HOW TO USE
+* ----------
+*   Make the heat space of a recorded run and hand its visit sources to the
+* heatmap lens; the listing gives the same cells as rows.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/tools/vparse/heat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -53,7 +66,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/tools/ui/draw.hpp"                  // field_overlay, field_cell
+#include "djinterp/tools/ui/draw.hpp"                  // field_overlay,
+                                                       // field_cell
 #include "djinterp/tools/ui/sources/visit_source.hpp"  // visit_source
 // vparse
 #include "./run.hpp"  // DRunRecord, DListing

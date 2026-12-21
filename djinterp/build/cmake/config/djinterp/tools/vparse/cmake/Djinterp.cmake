@@ -5,10 +5,11 @@
 #
 #     djinterp::headers            its include path alone, for a consumer that
 #                                  needs its headers and none of its objects
-#     djinterp::c_base             the two C sources of the root the libraries
+#     djinterp::c_base             the C sources of the root the libraries
 #                                  below share: re_std's dstdint.c, what the
-#                                  fixed-width integer header declares, and
-#                                  c/util/sink_common.c, the byte sinks
+#                                  fixed-width integer header declares;
+#                                  c/util/sink_common.c, the byte sinks; and
+#                                  the core the argument parser stands on
 #     djinterp::parse_foundation   the parse/parsegen C foundation, compiled as
 #                                  C at the C99 floor; the C++ faces above it
 #                                  are headers
@@ -37,7 +38,7 @@
 # path:      /build/cmake/config/djinterp/tools/vparse/cmake/Djinterp.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-#                                                            revised: 2026.10.16
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -207,9 +208,21 @@ if(NOT EXISTS "${_djinterp_sinks}")
         "sinks there, which the argument parser writes through.")
 endif()
 
+# the core the argument parser stands on: formatting onto the heap, the
+# terminal's width, ASCII classes, command-line rules, text distance and
+# wrapping, floating-point text, and UTF-8
 add_library(djinterp_c_base STATIC
     "${_djinterp_dstdint}"
-    "${_djinterp_sinks}")
+    "${_djinterp_sinks}"
+    "${_djinterp_src}/c/dio.c"
+    "${_djinterp_src}/c/dstdlib.c"
+    "${_djinterp_src}/c/filesys/file_desc.c"
+    "${_djinterp_src}/c/text/command_line.c"
+    "${_djinterp_src}/c/text/float_text.c"
+    "${_djinterp_src}/c/text/symbol/ascii.c"
+    "${_djinterp_src}/c/text/text_distance.c"
+    "${_djinterp_src}/c/text/text_wrap.c"
+    "${_djinterp_src}/c/text/unicode/utf.c")
 add_library(djinterp::c_base ALIAS djinterp_c_base)
 
 target_link_libraries(djinterp_c_base PUBLIC djinterp::headers)

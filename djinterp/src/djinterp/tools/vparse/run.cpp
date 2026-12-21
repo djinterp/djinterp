@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -34,16 +34,21 @@
 #include <sstream>     // std::istringstream
 #include <utility>     // std::make_pair, std::pair
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // ebnf::parse, compile
-#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // DMachine, DOpSet
-#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // meta_grammar, reader,
-                                                  // read_limit
-#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"   // DSession, DFrontend,
-                                                  // DCompileResult
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // ebnf::parse,
+                                                              // compile
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // DMachine,
+                                                              // DOpSet
+#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // meta_grammar,
+                                                              // reader,
+                                                              // read_limit
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"   // DSession,
+                                                              // DFrontend,
+                                                              // DCompileResult
 // vparse
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // build_heat,
                                                            // heat_listing,
                                                            // heat_summary
+
 
 namespace vparse
 {
@@ -437,6 +442,401 @@ std::string expectation(
     return _in_gate ? "the end of the input" : "something else";
 }
 
+// DReplayFrame
+//   struct: a call a replay has open: the rule's address, where it began,
+// how many spans had closed before it, and whether a MEMO entered it.
+struct DReplayFrame
+{
+    int         m_target;
+    int         m_start;
+    std::size_t m_first;
+    bool        m_memo;
+};
+
+// DReplay
+//   struct: what a replay of a trace keeps: the calls open, the span counts
+// each open CHOICE would restore, the spans closed, and the spans each
+// MEMO's match closed, by rule and position, for the MEMOs answered later.
+struct DReplay
+{
+    std::vector<DReplayFrame>                         m_frames;
+    std::vector<std::size_t>                          m_checkpoints;
+    std::vector<DSpan>                                 m_closed;
+    std::map<std::pair<int, int>, std::vector<DSpan>>  m_remembered;
+};
+
+// DReplayStep
+//   struct: how a replay reads one step: whether a MEMO entered its rule or
+// the memo answered it, whether a test failed, whether the step is the
+// trace's last, and whether it ran inside the end-of-input gate.
+struct DReplayStep
+{
+    bool m_entered;
+    bool m_answered;
+    bool m_failed;
+    bool m_last;
+    bool m_in_gate;
+};
+
+// stack_names
+//   function: the rules open in a replay, outermost first.
+std::vector<std::string> stack_names(
+    const DReplay&                  _replay,
+    const std::vector<std::string>& _entry
+)
+{
+    std::vector<std::string> names;
+
+    // each open call
+    for (const DReplayFrame& f : _replay.m_frames)
+    {
+        names.push_back(entry_name(_entry, f.m_target));
+    }
+
+    return names;
+}
+
+// expect
+//   function: adds what was wanted at the frontier, once.
+void expect(
+    DParsePass&        _pass,
+    const std::string& _want
+)
+{
+    // a want not heard before
+    if (std::find(_pass.m_far.m_expected.begin(),
+                  _pass.m_far.m_expected.end(),
+                  _want) == _pass.m_far.m_expected.end())
+    {
+        _pass.m_far.m_expected.push_back(_want);
+    }
+
+    return;
+}
+
+// read_step
+//   function: how a replay reads step `_k`. A MEMO entered its rule when the
+// next line is one call deeper; otherwise the memo answered it. A test
+// failed when the next line has one backtrack point fewer, or when it is the
+// last line of a run that did not match.
+DReplayStep read_step(
+    const DParsePass&      _pass,
+    const vp::peg::DInstr& _ins,
+    std::size_t            _k,
+    std::size_t            _gate
+)
+{
+    const DTraceStep& step  = _pass.m_trace[_k];
+    DReplayStep       out;
+
+    out.m_last     = ((_k + 1) == _pass.m_trace.size());
+    out.m_entered  = ( (_ins.m_op == vp::peg::MEMO)  &&
+                       (!out.m_last)                 &&
+                       (_pass.m_trace[_k + 1].m_calls ==
+                        (step.m_calls + 1)) );
+    out.m_answered = ( (_ins.m_op == vp::peg::MEMO) &&
+                       (!out.m_entered) );
+
+    const bool test = ( (_ins.m_op == vp::peg::CHAR)  ||
+                        (_ins.m_op == vp::peg::ANY)   ||
+                        (_ins.m_op == vp::peg::SET)   ||
+                        (_ins.m_op == vp::peg::FAIL)  ||
+                        (out.m_answered) );
+
+    out.m_failed  =
+        ( (test) &&
+          ( ( (!out.m_last) &&
+              (_pass.m_trace[_k + 1].m_back == (step.m_back - 1)) ) ||
+            ( (out.m_last) &&
+              (!_pass.m_matched) ) ) );
+    out.m_in_gate = (static_cast<std::size_t>(step.m_ip) < _gate);
+
+    return out;
+}
+
+// note_frontier
+//   function: moves the frontier forward to a step past it, and notes what
+// was wanted there: a rule's failure at the frontier, and the gate's ANY
+// succeeding, which means the end of the input was expected.
+void note_frontier(
+    DParsePass&                     _pass,
+    const DReplay&                  _replay,
+    const std::vector<std::string>& _entry,
+    const vp::peg::DInstr&          _ins,
+    std::size_t                     _k,
+    const DReplayStep&              _read
+)
+{
+    const DTraceStep& step      = _pass.m_trace[_k];
+    // the gate's ANY consumes a character before its COMMIT and FAIL run,
+    // so those two say nothing about where parsing stopped
+    const bool        gate_tail = ( (_read.m_in_gate) &&
+                                    ( (_ins.m_op == vp::peg::COMMIT) ||
+                                      (_ins.m_op == vp::peg::FAIL) ) );
+
+    // the frontier moves only forward
+    if ( (!gate_tail) &&
+         (step.m_off > _pass.m_far.m_offset) )
+    {
+        _pass.m_far.m_offset = step.m_off;
+        _pass.m_far.m_stack  = stack_names(_replay,
+                                           _entry);
+        _pass.m_far.m_expected.clear();
+    }
+
+    // a rule's failure at the frontier says what it wanted there; the
+    // memo's answer says it again, and was heard the first time
+    if ( (_read.m_failed)     &&
+         (!_read.m_in_gate)   &&
+         (!_read.m_answered)  &&
+         (step.m_off == _pass.m_far.m_offset) )
+    {
+        _pass.m_far.m_stack = stack_names(_replay,
+                                          _entry);
+        _pass.m_far.m_step  = static_cast<int>(_k);
+        expect(_pass,
+               expectation(_ins, false));
+    }
+
+    // the gate's ANY succeeding means input remained where the match
+    // ended: the end of the input was expected there
+    if ( (_read.m_in_gate)            &&
+         (_ins.m_op == vp::peg::ANY)  &&
+         (!_read.m_failed)            &&
+         (step.m_off == _pass.m_far.m_offset) )
+    {
+        // the first want here: the stack is the match's, which has ended
+        if (_pass.m_far.m_expected.empty())
+        {
+            _pass.m_far.m_stack.clear();
+            _pass.m_far.m_step = static_cast<int>(_k);
+        }
+
+        expect(_pass,
+               "the end of the input");
+    }
+
+    return;
+}
+
+// close_call
+//   function: a RETURN: the innermost call closed into a span; a MEMO's
+// spans, the rule's own last, kept for the MEMOs the memo answers later.
+void close_call(
+    DReplay&                        _replay,
+    const std::vector<std::string>& _entry,
+    int                             _off
+)
+{
+    const DReplayFrame done = _replay.m_frames.back();
+
+    _replay.m_frames.pop_back();
+    _replay.m_closed.push_back(
+        DSpan{ entry_name(_entry, done.m_target),
+               done.m_start,
+               _off,
+               static_cast<int>(_replay.m_frames.size()) });
+
+    // a CALL's spans are never asked for again
+    if (done.m_memo)
+    {
+        const std::vector<DSpan>& closed = _replay.m_closed;
+
+        _replay.m_remembered[std::make_pair(done.m_target,
+                                            done.m_start)] =
+            std::vector<DSpan>(closed.begin() +
+                                   static_cast<std::ptrdiff_t>(
+                                       std::min(done.m_first,
+                                                closed.size())),
+                               closed.end());
+    }
+
+    return;
+}
+
+// replay_answer
+//   function: a MEMO the memo answered with a match: the spans the rule
+// closed the first time it matched there, moved to this depth, since the
+// rule did not run again to close them; one span for the rule, where none
+// were kept.
+void replay_answer(
+    DReplay&                        _replay,
+    const DParsePass&               _pass,
+    const std::vector<std::string>& _entry,
+    const vp::peg::DInstr&          _ins,
+    std::size_t                     _k,
+    bool                            _last
+)
+{
+    const DTraceStep& step  = _pass.m_trace[_k];
+    const auto        found =
+        _replay.m_remembered.find(std::make_pair(_ins.m_arg,
+                                                 step.m_off));
+    const int         depth = static_cast<int>(_replay.m_frames.size());
+
+    // the first match's spans, moved to this depth
+    if ( (found != _replay.m_remembered.end()) &&
+         (!found->second.empty()) )
+    {
+        const int shift = depth - found->second.back().m_depth;
+
+        // each, in the order it closed
+        for (DSpan each : found->second)
+        {
+            each.m_depth += shift;
+            _replay.m_closed.push_back(each);
+        }
+
+        return;
+    }
+
+    _replay.m_closed.push_back(DSpan{ entry_name(_entry,
+                                                 _ins.m_arg),
+                                      step.m_off,
+                                      _last ? step.m_off
+                                            : _pass.m_trace[_k + 1].m_off,
+                                      depth });
+
+    return;
+}
+
+// replay_step
+//   function: the analysis's own reading of one instruction - not a
+// dispatch: CALL opens a frame and RETURN closes it into a span; CHOICE
+// remembers how many spans existed, and COMMIT forgets it; a failed test
+// that backtracks discards the spans closed since that CHOICE and the frames
+// above the restored depth.
+void replay_step(
+    DReplay&                        _replay,
+    const DParsePass&               _pass,
+    const std::vector<std::string>& _entry,
+    const vp::peg::DInstr&          _ins,
+    std::size_t                     _k,
+    const DReplayStep&              _read
+)
+{
+    const DTraceStep& step = _pass.m_trace[_k];
+
+    // a call opens; a return closes; a memo's match replays; a choice
+    // remembers; a commit forgets
+    if ( (_ins.m_op == vp::peg::CALL) ||
+         (_read.m_entered) )
+    {
+        _replay.m_frames.push_back(DReplayFrame{ _ins.m_arg,
+                                                 step.m_off,
+                                                 _replay.m_closed.size(),
+                                                 _read.m_entered });
+    }
+    else if ( (_ins.m_op == vp::peg::RETURN) &&
+              (!_replay.m_frames.empty()) )
+    {
+        close_call(_replay,
+                   _entry,
+                   step.m_off);
+    }
+    else if ( (_read.m_answered) &&
+              (!_read.m_failed) )
+    {
+        replay_answer(_replay,
+                      _pass,
+                      _entry,
+                      _ins,
+                      _k,
+                      _read.m_last);
+    }
+    else if (_ins.m_op == vp::peg::CHOICE)
+    {
+        _replay.m_checkpoints.push_back(_replay.m_closed.size());
+    }
+    else if ( (_ins.m_op == vp::peg::COMMIT) &&
+              (!_replay.m_checkpoints.empty()) )
+    {
+        _replay.m_checkpoints.pop_back();
+    }
+
+    // a backtrack unwinds spans and frames to the CHOICE it resumes
+    if ( (_read.m_failed) &&
+         (!_read.m_last) )
+    {
+        const std::size_t keep = _replay.m_checkpoints.empty()
+                                 ? 0
+                                 : _replay.m_checkpoints.back();
+
+        // the CHOICE resumed is spent
+        if (!_replay.m_checkpoints.empty())
+        {
+            _replay.m_checkpoints.pop_back();
+        }
+
+        _replay.m_closed.resize(std::min(_replay.m_closed.size(),
+                                         keep));
+        _replay.m_frames.resize(std::min(_replay.m_frames.size(),
+                                         static_cast<std::size_t>(
+                                             _pass.m_trace[_k + 1].m_calls)));
+    }
+
+    return;
+}
+
+// emit_matches
+//   function: spans closed in post-order become a tree, emitted parents
+// first. After a failure these are what had matched, and not been undone,
+// when the machine stopped.
+void emit_matches(
+    DParsePass&               _pass,
+    const std::vector<DSpan>& _closed
+)
+{
+    struct node
+    {
+        std::size_t              m_at;
+        std::vector<std::size_t> m_kids;
+    };
+
+    std::vector<node>        nodes;
+    std::vector<std::size_t> pending;
+
+    // each span, adopting the pending ones deeper than it as its children
+    for (std::size_t i = 0; i < _closed.size(); ++i)
+    {
+        node      here{ i, {} };
+        const int depth = _closed[i].m_depth;
+
+        // every pending node deeper than this one is one of its children
+        while ( (!pending.empty()) &&
+                (_closed[nodes[pending.back()].m_at].m_depth > depth) )
+        {
+            here.m_kids.push_back(pending.back());
+            pending.pop_back();
+        }
+
+        std::reverse(here.m_kids.begin(), here.m_kids.end());
+        nodes.push_back(here);
+        pending.push_back(nodes.size() - 1);
+    }
+
+    std::function<void(std::size_t)> walk = [&](std::size_t _node)
+    {
+        _pass.m_matches.push_back(_closed[nodes[_node].m_at]);
+
+        // each child, in order
+        for (std::size_t kid : nodes[_node].m_kids)
+        {
+            walk(kid);
+        }
+
+        return;
+    };
+
+    // each root, in order
+    for (std::size_t root : pending)
+    {
+        walk(root);
+    }
+
+    return;
+}
+
 // analyse
 //   replays a trace to recover the rules that matched and, for a failure, the
 // frontier. CALL opens a frame and RETURN closes it into a span; CHOICE
@@ -454,33 +854,10 @@ void analyse(
     const std::vector<std::string>& _entry
 )
 {
-    struct frame
-    {
-        int         m_target;
-        int         m_start;
-        std::size_t m_first;
-        bool        m_memo;
-    };
+    DReplay           replay;
+    const std::size_t gate = preamble_end(_program);
 
-    std::vector<frame>                                frames;
-    std::vector<std::size_t>                          checkpoints;
-    std::vector<DSpan>                                 closed;
-    std::map<std::pair<int, int>, std::vector<DSpan>>  remembered;
-    const std::size_t                                 gate =
-        preamble_end(_program);
-
-    const auto stack_names = [&frames, &_entry]()
-    {
-        std::vector<std::string> names;
-
-        for (const frame& f : frames)
-        {
-            names.push_back(entry_name(_entry, f.m_target));
-        }
-
-        return names;
-    };
-
+    // each step of the trace
     for (std::size_t k = 0; k < _pass.m_trace.size(); ++k)
     {
         const DTraceStep& step = _pass.m_trace[k];
@@ -492,219 +869,29 @@ void analyse(
             break;
         }
 
-        const vp::peg::DInstr& ins      =
+        const vp::peg::DInstr& ins  =
             _program[static_cast<std::size_t>(step.m_ip)];
-        const bool            last     = ((k + 1) == _pass.m_trace.size());
-        const bool            entered  =
-            ( (ins.m_op == vp::peg::MEMO)  &&
-              (!last)                      &&
-              (_pass.m_trace[k + 1].m_calls == (step.m_calls + 1)) );
-        const bool            answered = ( (ins.m_op == vp::peg::MEMO) &&
-                                           (!entered) );
-        const bool            test     = ( (ins.m_op == vp::peg::CHAR)  ||
-                                           (ins.m_op == vp::peg::ANY)   ||
-                                           (ins.m_op == vp::peg::SET)   ||
-                                           (ins.m_op == vp::peg::FAIL)  ||
-                                           (answered) );
-        const bool            failed =
-            ( (test) &&
-              ( ( (!last) &&
-                  (_pass.m_trace[k + 1].m_back == (step.m_back - 1)) ) ||
-                ( (last) &&
-                  (!_pass.m_matched) ) ) );
+        const DReplayStep      read = read_step(_pass,
+                                                ins,
+                                                k,
+                                                gate);
 
-        // the gate's ANY consumes a character before its COMMIT and FAIL
-        // run, so those two say nothing about where parsing stopped
-        const bool in_gate   = (static_cast<std::size_t>(step.m_ip) < gate);
-        const bool gate_tail = ( (in_gate) &&
-                                 ( (ins.m_op == vp::peg::COMMIT) ||
-                                   (ins.m_op == vp::peg::FAIL) ) );
-
-        // the frontier moves only forward
-        if ( (!gate_tail) &&
-             (step.m_off > _pass.m_far.m_offset) )
-        {
-            _pass.m_far.m_offset = step.m_off;
-            _pass.m_far.m_stack  = stack_names();
-            _pass.m_far.m_expected.clear();
-        }
-
-        const auto expect = [&_pass](const std::string& _want)
-        {
-            if (std::find(_pass.m_far.m_expected.begin(),
-                          _pass.m_far.m_expected.end(),
-                          _want) == _pass.m_far.m_expected.end())
-            {
-                _pass.m_far.m_expected.push_back(_want);
-            }
-
-            return;
-        };
-
-        // a rule's failure at the frontier says what it wanted there; the
-        // memo's answer says it again, and was heard the first time
-        if ( (failed)     &&
-             (!in_gate)   &&
-             (!answered)  &&
-             (step.m_off == _pass.m_far.m_offset) )
-        {
-            _pass.m_far.m_stack = stack_names();
-            _pass.m_far.m_step  = static_cast<int>(k);
-            expect(expectation(ins, false));
-        }
-
-        // the gate's ANY succeeding means input remained where the match
-        // ended: the end of the input was expected there
-        if ( (in_gate)                   &&
-             (ins.m_op == vp::peg::ANY)  &&
-             (!failed)                   &&
-             (step.m_off == _pass.m_far.m_offset) )
-        {
-            if (_pass.m_far.m_expected.empty())
-            {
-                _pass.m_far.m_stack.clear();
-                _pass.m_far.m_step = static_cast<int>(k);
-            }
-
-            expect("the end of the input");
-        }
-
-        // the analysis's own reading of the instruction - not a dispatch
-        if ( (ins.m_op == vp::peg::CALL) ||
-             (entered) )
-        {
-            frames.push_back(frame{ ins.m_arg,
-                                    step.m_off,
-                                    closed.size(),
-                                    entered });
-        }
-        else if ( (ins.m_op == vp::peg::RETURN) &&
-                  (!frames.empty()) )
-        {
-            const frame done = frames.back();
-            frames.pop_back();
-            closed.push_back(DSpan{ entry_name(_entry, done.m_target),
-                                   done.m_start,
-                                   step.m_off,
-                                   static_cast<int>(frames.size()) });
-
-            // the spans a MEMO's match closed, the rule's own last, for the
-            // MEMOs the memo answers later; a CALL's are never asked for
-            if (done.m_memo)
-            {
-                remembered[std::make_pair(done.m_target,
-                                          done.m_start)] =
-                    std::vector<DSpan>(closed.begin() +
-                                          static_cast<std::ptrdiff_t>(
-                                              std::min(done.m_first,
-                                                       closed.size())),
-                                      closed.end());
-            }
-        }
-        else if ( (answered) &&
-                  (!failed) )
-        {
-            const auto found = remembered.find(std::make_pair(ins.m_arg,
-                                                              step.m_off));
-            const int  depth = static_cast<int>(frames.size());
-
-            // the first match's spans, moved to this depth
-            if ( (found != remembered.end()) &&
-                 (!found->second.empty()) )
-            {
-                const int shift = depth - found->second.back().m_depth;
-
-                // each, in the order it closed
-                for (DSpan each : found->second)
-                {
-                    each.m_depth += shift;
-                    closed.push_back(each);
-                }
-            }
-            else
-            {
-                closed.push_back(DSpan{ entry_name(_entry,
-                                                  ins.m_arg),
-                                       step.m_off,
-                                       last ? step.m_off
-                                            : _pass.m_trace[k + 1].m_off,
-                                       depth });
-            }
-        }
-        else if (ins.m_op == vp::peg::CHOICE)
-        {
-            checkpoints.push_back(closed.size());
-        }
-        else if ( (ins.m_op == vp::peg::COMMIT) &&
-                  (!checkpoints.empty()) )
-        {
-            checkpoints.pop_back();
-        }
-
-        // a backtrack unwinds spans and frames to the CHOICE it resumes
-        if ( (failed) &&
-             (!last) )
-        {
-            const std::size_t keep = checkpoints.empty() ? 0
-                                                         : checkpoints.back();
-
-            if (!checkpoints.empty())
-            {
-                checkpoints.pop_back();
-            }
-
-            closed.resize(std::min(closed.size(), keep));
-            frames.resize(std::min(frames.size(),
-                                   static_cast<std::size_t>(
-                                       _pass.m_trace[k + 1].m_calls)));
-        }
+        note_frontier(_pass,
+                      replay,
+                      _entry,
+                      ins,
+                      k,
+                      read);
+        replay_step(replay,
+                    _pass,
+                    _entry,
+                    ins,
+                    k,
+                    read);
     }
 
-    // spans closed in post-order become a tree, emitted parents first. After
-    // a failure these are what had matched, and not been undone, when the
-    // machine stopped.
-    struct node
-    {
-        std::size_t              m_at;
-        std::vector<std::size_t> m_kids;
-    };
-
-    std::vector<node>        nodes;
-    std::vector<std::size_t> pending;
-
-    for (std::size_t i = 0; i < closed.size(); ++i)
-    {
-        node here{ i, {} };
-
-        // every pending node deeper than this one is one of its children
-        while ( (!pending.empty()) &&
-                (closed[nodes[pending.back()].m_at].m_depth > closed[i].m_depth) )
-        {
-            here.m_kids.push_back(pending.back());
-            pending.pop_back();
-        }
-
-        std::reverse(here.m_kids.begin(), here.m_kids.end());
-        nodes.push_back(here);
-        pending.push_back(nodes.size() - 1);
-    }
-
-    std::function<void(std::size_t)> walk = [&](std::size_t _node)
-    {
-        _pass.m_matches.push_back(closed[nodes[_node].m_at]);
-
-        for (std::size_t kid : nodes[_node].m_kids)
-        {
-            walk(kid);
-        }
-
-        return;
-    };
-
-    for (std::size_t root : pending)
-    {
-        walk(root);
-    }
+    emit_matches(_pass,
+                 replay.m_closed);
 
     return;
 }
@@ -864,7 +1051,8 @@ void read_notation(
     // reads it: the request's limit is for the run over the input
     DRunRequest reading = _run.m_request;
 
-    reading.m_step_limit = vp::notation::read_limit(_run.m_request.m_grammar.size());
+    reading.m_step_limit =
+        vp::notation::read_limit(_run.m_request.m_grammar.size());
 
     _run.m_reader       = reader;
     _run.m_reader_entry = label_entries(reader, meta_names);
@@ -886,7 +1074,8 @@ void read_notation(
             (_run.m_reading.m_error == "step limit")
                 ? "the reader hit the step limit"
                 : "the reader stopped at " +
-                      frontier_text(_run.m_reading.m_far, _run.m_request.m_grammar);
+                      frontier_text(_run.m_reading.m_far,
+                                    _run.m_request.m_grammar);
 
         return;
     }
@@ -967,7 +1156,10 @@ void build_ebnf(
     const std::pair<vp::ebnf::DRules, std::string> parsed =
         vp::ebnf::parse(_run.m_request.m_grammar, &ok, &error);
 
-    _run.m_program = vp::ebnf::compile(parsed.first, parsed.second, &ok, &error);
+    _run.m_program = vp::ebnf::compile(parsed.first,
+                                       parsed.second,
+                                       &ok,
+                                       &error);
 
     if (!ok)
     {
@@ -1144,7 +1336,8 @@ DListing summary_listing(
     rows.push_back({ "time", "read " + ms_text(_run.m_read_ms) +
                              ", build " + ms_text(_run.m_build_ms) +
                              ", run " + ms_text(rec.m_ms) });
-    rows.push_back({ "origin", req.m_origin.empty() ? "typed in" : req.m_origin });
+    rows.push_back({ "origin",
+                     req.m_origin.empty() ? "typed in" : req.m_origin });
     rows.push_back({ "when", _run.m_when });
 
     for (const auto& row : rows)
@@ -1284,8 +1477,9 @@ DListing reading_listing(
     {
         const vp::peg::DCapture& c   = _run.m_reading.m_captures[i];
         const std::string       tag = ( (c.m_tag >= 1) &&
-                                        (c.m_tag <= 7) ) ? tags[c.m_tag]
-                                                       : std::to_string(c.m_tag);
+                                        (c.m_tag <= 7) )
+                                      ? tags[c.m_tag]
+                                      : std::to_string(c.m_tag);
         const std::pair<int, int> at = line_col_at(starts,
                                                    c.m_start);
         const std::string body = escape(text.substr(
@@ -1346,7 +1540,8 @@ DListing rules_listing(
             const std::string head = (a == 0) ? r.m_name + " =" : "    |";
 
             out.m_rows.push_back({ head, body.empty() ? "(empty)" : body });
-            out.m_keys.push_back(r.m_name + " " + std::to_string(a) + " " + body);
+            out.m_keys.push_back(r.m_name + " " + std::to_string(a) + " " +
+                                 body);
             out.m_marks.push_back((a == 0) ? 3 : 0);
         }
     }
@@ -1509,7 +1704,8 @@ DListing matches_listing(
     for (const DSpan& s : rec.m_matches)
     {
         const std::string rule =
-            std::string(static_cast<std::size_t>(s.m_depth) * 2, ' ') + s.m_rule;
+            std::string(static_cast<std::size_t>(s.m_depth) * 2,
+                        ' ') + s.m_rule;
         const std::string body = escape(text.substr(
             static_cast<std::size_t>(s.m_start),
             static_cast<std::size_t>(s.m_end - s.m_start)));
@@ -1724,6 +1920,37 @@ void memoize(
     return;
 }
 
+/**
+ * @brief Builds every listing of a run, whatever happened, so a failed run
+ *        is as inspectable as a good one.
+ *
+ * @param[in,out] _run  the run, whose parts are filled.
+ */
+void fill_parts(
+    DRunRecord& _run
+)
+{
+    _run.m_parts["summary"]  = summary_listing(_run);
+    _run.m_parts["grammar"]  = text_listing(_run.m_request.m_grammar,
+                                            "The grammar is empty.");
+    _run.m_parts["reading"]  = reading_listing(_run);
+    _run.m_parts["rules"]    = rules_listing(_run);
+    _run.m_parts["plan"]     = plan_listing(_run);
+    _run.m_parts["program"]  = program_listing(
+        _run.m_program,
+        _run.m_entry,
+        _run.m_build_error.empty() ? "No program: the grammar was not read."
+                                   : "No program: " + _run.m_build_error +
+                                         ".");
+    _run.m_parts["matches"]  = matches_listing(_run);
+    _run.m_parts["heat"]     = _run.m_heat
+                                   ? heat_listing(*_run.m_heat, _run)
+                                   : heat_listing(build_heat(_run), _run);
+    _run.m_parts["profile"]  = profile_listing(_run);
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -1810,8 +2037,10 @@ DRunRecord execute(
     // a program, memoized or not, to run
     if (run.m_built)
     {
-        run.m_recognition = run_pass(run.m_program, run.m_entry, _request.m_input,
-                                   _request);
+        run.m_recognition = run_pass(run.m_program,
+                                     run.m_entry,
+                                     _request.m_input,
+                                     _request);
     }
 
     // where the work went: only a traced pass can say
@@ -1820,21 +2049,7 @@ DRunRecord execute(
         run.m_heat = std::make_shared<const DHeatSpace>(build_heat(run));
     }
 
-    run.m_parts["summary"]  = summary_listing(run);
-    run.m_parts["grammar"]  = text_listing(_request.m_grammar,
-                                         "The grammar is empty.");
-    run.m_parts["reading"]  = reading_listing(run);
-    run.m_parts["rules"]    = rules_listing(run);
-    run.m_parts["plan"]     = plan_listing(run);
-    run.m_parts["program"]  = program_listing(
-        run.m_program,
-        run.m_entry,
-        run.m_build_error.empty() ? "No program: the grammar was not read."
-                                : "No program: " + run.m_build_error + ".");
-    run.m_parts["matches"]  = matches_listing(run);
-    run.m_parts["heat"]     = run.m_heat ? heat_listing(*run.m_heat, run)
-                                     : heat_listing(build_heat(run), run);
-    run.m_parts["profile"]  = profile_listing(run);
+    fill_parts(run);
 
     return run;
 }
@@ -2066,11 +2281,13 @@ std::vector<std::string> trace_row(
     std::size_t        _row
 )
 {
-    const bool              reading = (_part == "reading_trace");
-    const DParsePass&       pass    = reading ? _run.m_reading : _run.m_recognition;
-    const vp::peg::DProgram& program = reading ? _run.m_reader : _run.m_program;
-    const std::string&      text    = reading ? _run.m_request.m_grammar
-                                              : _run.m_request.m_input;
+    const bool               reading = (_part == "reading_trace");
+    const DParsePass&        pass    = reading ? _run.m_reading
+                                               : _run.m_recognition;
+    const vp::peg::DProgram& program = reading ? _run.m_reader
+                                               : _run.m_program;
+    const std::string&       text    = reading ? _run.m_request.m_grammar
+                                               : _run.m_request.m_input;
 
     if (_row >= pass.m_trace.size())
     {

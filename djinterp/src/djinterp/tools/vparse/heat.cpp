@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/vparse/heat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -59,7 +59,8 @@ std::vector<int> owner_rows(
     const DRunRecord& _run
 )
 {
-    const int                  rules = static_cast<int>(_run.m_rule_names.size());
+    const int                  rules =
+        static_cast<int>(_run.m_rule_names.size());
     std::map<std::string, int> index;
 
     for (int i = 0; i < rules; ++i)
@@ -72,8 +73,9 @@ std::vector<int> owner_rows(
 
     for (std::size_t at = 0; at < _run.m_program.size(); ++at)
     {
-        const auto hit = (at < _run.m_entry.size()) ? index.find(_run.m_entry[at])
-                                                  : index.end();
+        const auto hit = (at < _run.m_entry.size())
+                         ? index.find(_run.m_entry[at])
+                         : index.end();
 
         // a rule's first address starts its rows; the start rule is on top
         if (hit != index.end())
@@ -106,7 +108,8 @@ std::string where(
         return std::to_string(at.first) + ":" + std::to_string(at.second);
     }
 
-    const std::size_t to = std::min(from + _space.m_bucket, input.size() + 1) - 1;
+    const std::size_t to = std::min(from + _space.m_bucket,
+                                    input.size() + 1) - 1;
 
     return "chars " + std::to_string(from) + "-" + std::to_string(to);
 }
@@ -173,6 +176,156 @@ void add_frontier(
     return;
 }
 
+// row_of
+//   function: the row of the rule whose code holds an address; -1 for an
+// address no rule owns.
+int row_of(
+    const std::vector<int>& _owner,
+    int                     _ip
+)
+{
+    return ( (_ip >= 0) &&
+             (static_cast<std::size_t>(_ip) < _owner.size()) )
+           ? _owner[static_cast<std::size_t>(_ip)]
+           : -1;
+}
+
+// position_axis
+//   function: the input position axis, a column a bucket of positions; one
+// character a column reads as the character itself.
+ui::DAxis position_axis(
+    const std::string& _input,
+    std::size_t        _bucket,
+    std::size_t        _cols
+)
+{
+    const std::size_t positions = _input.size() + 1;
+    ui::DAxis         x;
+
+    x.name = "input position";
+    x.kind = ui::DAxisKind::discrete;
+
+    // each column's label
+    for (std::size_t c = 0; c < _cols; ++c)
+    {
+        const std::size_t from = c * _bucket;
+        const std::size_t to   = std::min(from + _bucket, positions) - 1;
+
+        // one character per column reads as the character itself
+        if (_bucket == 1)
+        {
+            x.labels.push_back((from < _input.size())
+                                   ? escape(_input.substr(from, 1))
+                                   : std::string("end"));
+        }
+        else
+        {
+            x.labels.push_back(std::to_string(from) + "-" +
+                               std::to_string(to));
+        }
+    }
+
+    return x;
+}
+
+// next_top
+//   function: the innermost frame open after step `_k`: a CALL opens a
+// frame, and so does a MEMO the memo did not answer, which the next step
+// shows a call deeper; a RETURN closes one, and a backtrack drops the calls
+// made since its choice point.
+int next_top(
+    DHeatSpace&             _space,
+    const DRunRecord&       _run,
+    const std::vector<int>& _owner,
+    std::size_t             _k,
+    int                     _top,
+    int                     _col
+)
+{
+    const DParsePass&      rec   = _run.m_recognition;
+    const std::size_t      n     = rec.m_trace.size();
+    const DTraceStep&      t     = rec.m_trace[_k];
+    const vp::peg::DInstr& ins   =
+        _run.m_program[static_cast<std::size_t>(t.m_ip)];
+    const bool             opens =
+        ( (ins.m_op == vp::peg::CALL) ||
+          ( (ins.m_op == vp::peg::MEMO)  &&
+            ((_k + 1) < n)               &&
+            (rec.m_trace[_k + 1].m_calls > t.m_calls) ) );
+    int                    top   = _top;
+
+    // a call opens a frame; a return closes one
+    if (opens)
+    {
+        const int depth = (top >= 0)
+            ? (_space.m_frames[static_cast<std::size_t>(top)].m_depth + 1)
+            : 1;
+
+        _space.m_frames.push_back(
+            DHeatSpace::DFrame{ row_of(_owner, ins.m_arg), _col, top, depth });
+        top = static_cast<int>(_space.m_frames.size()) - 1;
+    }
+    else if ( (ins.m_op == vp::peg::RETURN) &&
+              (top >= 0) )
+    {
+        top = _space.m_frames[static_cast<std::size_t>(top)].m_parent;
+    }
+
+    // a backtrack drops the calls made since its choice point
+    if ((_k + 1) < n)
+    {
+        // each frame deeper than the next step's calls
+        while ( (top >= 0) &&
+                (_space.m_frames[static_cast<std::size_t>(top)].m_depth >
+                 rec.m_trace[_k + 1].m_calls) )
+        {
+            top = _space.m_frames[static_cast<std::size_t>(top)].m_parent;
+        }
+    }
+
+    return top;
+}
+
+// tally
+//   function: the totals over the whole run: the cells touched, the
+// revisits, the most steps in a cell, and the hottest cell by arrivals.
+void tally(
+    DHeatSpace& _space,
+    std::size_t _cols
+)
+{
+    // each column
+    for (std::size_t c = 0; c < _cols; ++c)
+    {
+        // each row of it
+        for (std::size_t r = 0; r < _space.m_rows.size(); ++r)
+        {
+            const std::size_t s = _space.m_steps.total({ c, r });
+            const std::size_t e = _space.m_entries.total({ c, r });
+
+            // a cell no step touched
+            if (s == 0)
+            {
+                continue;
+            }
+
+            ++_space.m_touched;
+            _space.m_revisits  += (e > 0) ? (e - 1) : 0;
+            _space.m_max_steps  = std::max(_space.m_max_steps, s);
+
+            // the most arrivals so far
+            if (e > _space.m_max_entries)
+            {
+                _space.m_max_entries = e;
+                _space.m_hot_col     = static_cast<int>(c);
+                _space.m_hot_row     = static_cast<int>(r);
+            }
+        }
+    }
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -191,28 +344,9 @@ DHeatSpace build_heat(
     const std::size_t  bucket    = (positions + max_columns - 1) / max_columns;
     const std::size_t  cols      = (positions + bucket - 1) / bucket;
 
-    ui::DAxis x;
-    x.name = "input position";
-    x.kind = ui::DAxisKind::discrete;
-
-    for (std::size_t c = 0; c < cols; ++c)
-    {
-        const std::size_t from = c * bucket;
-        const std::size_t to   = std::min(from + bucket, positions) - 1;
-
-        // one character per column reads as the character itself
-        if (bucket == 1)
-        {
-            x.labels.push_back((from < input.size())
-                                   ? escape(input.substr(from, 1))
-                                   : std::string("end"));
-        }
-        else
-        {
-            x.labels.push_back(std::to_string(from) + "-" +
-                               std::to_string(to));
-        }
-    }
+    const ui::DAxis x = position_axis(input,
+                                      bucket,
+                                      cols);
 
     ui::DAxis y;
     y.name   = "rule";
@@ -234,12 +368,6 @@ DHeatSpace build_heat(
 
     const std::vector<int> owner = owner_rows(_run);
     const std::size_t      n     = rec.m_trace.size();
-    const auto             row_of = [&owner](int _ip)
-    {
-        return ( (_ip >= 0) &&
-                 (static_cast<std::size_t>(_ip) < owner.size()) )
-                   ? owner[static_cast<std::size_t>(_ip)] : -1;
-    };
 
     space.m_step_col.assign(n, -1);
     space.m_step_row.assign(n, -1);
@@ -252,7 +380,8 @@ DHeatSpace build_heat(
     for (std::size_t k = 0; k < n; ++k)
     {
         const DTraceStep& t   = rec.m_trace[k];
-        const int         row = row_of(t.m_ip);
+        const int         row = row_of(owner,
+                                       t.m_ip);
         const int         col = static_cast<int>(
             std::min(static_cast<std::size_t>(t.m_off), positions - 1) /
             bucket);
@@ -280,71 +409,16 @@ DHeatSpace build_heat(
         prev_col = (row >= 0) ? col : -1;
         prev_row = row;
 
-        // the stack after this instruction: a CALL opens a frame, and so
-        // does a MEMO the memo did not answer, which the next step shows a
-        // call deeper
-        const vp::peg::DInstr& ins   =
-            _run.m_program[static_cast<std::size_t>(t.m_ip)];
-        const bool            opens =
-            ( (ins.m_op == vp::peg::CALL) ||
-              ( (ins.m_op == vp::peg::MEMO)  &&
-                ((k + 1) < n)                &&
-                (rec.m_trace[k + 1].m_calls > t.m_calls) ) );
-
-        // a call opens a frame; a return closes one
-        if (opens)
-        {
-            const int depth = (top >= 0)
-                ? (space.m_frames[static_cast<std::size_t>(top)].m_depth + 1)
-                : 1;
-
-            space.m_frames.push_back(
-                DHeatSpace::DFrame{ row_of(ins.m_arg), col, top, depth });
-            top = static_cast<int>(space.m_frames.size()) - 1;
-        }
-        else if ( (ins.m_op == vp::peg::RETURN) &&
-                  (top >= 0) )
-        {
-            top = space.m_frames[static_cast<std::size_t>(top)].m_parent;
-        }
-
-        // a backtrack drops the calls made since its choice point
-        if ((k + 1) < n)
-        {
-            while ( (top >= 0) &&
-                    (space.m_frames[static_cast<std::size_t>(top)].m_depth >
-                     rec.m_trace[k + 1].m_calls) )
-            {
-                top = space.m_frames[static_cast<std::size_t>(top)].m_parent;
-            }
-        }
+        top = next_top(space,
+                       _run,
+                       owner,
+                       k,
+                       top,
+                       col);
     }
 
-    // totals over the whole run
-    for (std::size_t c = 0; c < cols; ++c)
-    {
-        for (std::size_t r = 0; r < space.m_rows.size(); ++r)
-        {
-            const std::size_t s = space.m_steps.total({ c, r });
-            const std::size_t e = space.m_entries.total({ c, r });
-
-            if (s == 0)
-            {
-                continue;
-            }
-
-            ++space.m_touched;
-            space.m_revisits  += (e > 0) ? (e - 1) : 0;
-            space.m_max_steps  = std::max(space.m_max_steps, s);
-
-            if (e > space.m_max_entries)
-            {
-                space.m_max_entries = e;
-                space.m_hot_col     = static_cast<int>(c);
-                space.m_hot_row     = static_cast<int>(r);
-            }
-        }
-    }
+    tally(space,
+          cols);
 
     return space;
 }
@@ -376,7 +450,8 @@ ui::DScene heat_scene(
     std::size_t       _step
 )
 {
-    const ui::DVisitSource& source = _entries ? _space.m_entries : _space.m_steps;
+    const ui::DVisitSource& source = _entries ? _space.m_entries
+                                              : _space.m_steps;
 
     // an empty space draws nothing
     if (source.frame_count() == 0)
@@ -542,10 +617,21 @@ DListing heat_listing(
     std::sort(cells.begin(), cells.end(),
               [](const cell& _a, const cell& _b)
               {
-                  return (_a.m_entries != _b.m_entries) ? (_a.m_entries > _b.m_entries)
-                       : (_a.m_steps != _b.m_steps)     ? (_a.m_steps > _b.m_steps)
-                       : (_a.m_col != _b.m_col)         ? (_a.m_col < _b.m_col)
-                                                    : (_a.m_row < _b.m_row);
+                  // the most arrivals first, then the most steps, then
+                  // left to right and top to bottom
+                  if (_a.m_entries != _b.m_entries)
+                  {
+                      return (_a.m_entries > _b.m_entries);
+                  }
+
+                  // equal arrivals: the most steps
+                  if (_a.m_steps != _b.m_steps)
+                  {
+                      return (_a.m_steps > _b.m_steps);
+                  }
+
+                  return (_a.m_col != _b.m_col) ? (_a.m_col < _b.m_col)
+                                                : (_a.m_row < _b.m_row);
               });
 
     DListing out;
@@ -557,14 +643,16 @@ DListing heat_listing(
 
     for (const cell& c : cells)
     {
-        const std::string rule = _space.m_rows[static_cast<std::size_t>(c.m_row)];
+        const std::string rule =
+            _space.m_rows[static_cast<std::size_t>(c.m_row)];
         const std::string at   = where(_space, _run, c.m_col);
         const std::string text = text_at(_space, _run, c.m_col);
 
         out.m_rows.push_back({ rule, at, text, std::to_string(c.m_entries),
                              std::to_string(c.m_steps) });
-        out.m_keys.push_back(rule + " " + at + " " + std::to_string(c.m_entries) +
-                           "/" + std::to_string(c.m_steps));
+        out.m_keys.push_back(rule + " " + at + " " +
+                             std::to_string(c.m_entries) + "/" +
+                             std::to_string(c.m_steps));
         out.m_marks.push_back((c.m_entries > 1) ? 2 : 0);
     }
 

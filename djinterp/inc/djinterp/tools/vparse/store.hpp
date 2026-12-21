@@ -20,11 +20,23 @@
 * and a Dear ImGui text field both give them; section 2.4 turns such a name
 * into a path, and reads the file whole.
 *
+* HOW TO USE
+* ----------
+*   Save a run into a session folder, and load a saved run back from its folder.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/tools/vparse/store.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*

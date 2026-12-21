@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -71,10 +71,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_command,
-                                                         // dj_arg_option
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the C parser
 // vparse
 #include "./cli.hpp"  // DContext
+
 
 namespace vparse
 {

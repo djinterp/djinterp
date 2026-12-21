@@ -23,11 +23,25 @@
 * rules through the memo: every rule, the rules it names, or the rules a run
 * without the memo says the memo pays for.
 *
+* HOW TO USE
+* ----------
+*   Fill in a DRunRequest and execute it; the run that comes back keeps every
+* stage, its trace and what the trace says.
+*
+* OPTIONS
+* -------
+*   DRunRequest: the grammar, the input, the front end and the trace and
+* step-limit settings, chosen at run time for each run.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/tools/vparse/run.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -76,8 +90,10 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // DGenProgram, plan
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // DProgram, DCapture
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // DGenProgram,
+                                                             // plan
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // DProgram,
+                                                             // DCapture
 #include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"  // DRuleset
 
 

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/store.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -28,8 +28,7 @@
 #include <iterator>      // std::istreambuf_iterator
 #include <map>           // std::map
 #include <sstream>       // std::ostringstream
-#include <system_error>  // std::error_code, std::errc,
-                         // std::generic_category
+#include <system_error>  // std::error_code, std::errc, std::generic_category
 #include <utility>       // std::move
 // vparse
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // heat_svg

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/vparse/cli/measures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./commands.hpp"  // the records, subcommand::*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -39,15 +39,23 @@
 #include <vector>        // std::vector
 // djinterp
 #include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option
-#include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"           // generate, compare
-#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"             // ebnf::parse
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"              // run, DProfile,
-                                                         // memoized
-#include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
-#include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error
+#include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"       // generate,
+                                                                 // compare
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"         // ebnf::parse
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"          // run,
+                                                                 // DProfile,
+                                                                 // memoized
+#include "djinterp/tools/cli/c/cli_io.h"  // d_cli_write_file
+#include "djinterp/tools/cli/c/cli_program.h"  // d_cli_file_error
 // vparse
-#include "./common.hpp"  // options, reading, endings, requests
-#include "./report.hpp"  // DJsonObject, DJsonArray, json_strings, clipped
+#include "./common.hpp"                                        // options,
+                                                               // reading,
+                                                               // endings,
+                                                               // requests
+#include "./report.hpp"                                        // DJsonObject,
+                                                               // DJsonArray,
+                                                               // json_strings,
+                                                               // clipped
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,
                                                                // memo_rules
 #include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // listing_text,
@@ -654,25 +662,21 @@ std::string bench_text(
 }
 
 /**
- * @brief Says what bench found, as JSON.
+ * @brief Writes bench's counts a rule, as JSON records.
  *
- * @param[in] _report  what bench found.
- * @param[in] _built   the run that built the program.
- * @return the JSON document, and a newline.
+ * @param[in] _built  the run that built the program, which names the rules.
+ * @param[in] _total  the counts over every input.
+ * @return a record a rule.
  */
-std::string bench_json(
-    const DBenchReport&   _report,
-    const wb::DRunRecord& _built
+DJsonArray bench_rules(
+    const wb::DRunRecord&    _built,
+    const vp::peg::DProfile& _total
 )
 {
-    const vp::peg::DProfile& total = _report.m_total;
-    DJsonArray              rules;
-    DJsonArray              runs;
-    DJsonObject             peaks;
-    DJsonObject             memo;
+    DJsonArray rules;
 
     // a record a rule
-    for (const vp::peg::DProfile::DRuleCounts& each : total.m_rules)
+    for (const vp::peg::DProfile::DRuleCounts& each : _total.m_rules)
     {
         DJsonObject rule;
 
@@ -696,11 +700,28 @@ std::string bench_json(
         rules.add(rule.line());
     }
 
+    return rules;
+}
+
+/**
+ * @brief Writes bench's measure of each input, as JSON records.
+ *
+ * @param[in] _report  what bench found.
+ * @return a record an input.
+ */
+DJsonArray bench_runs(
+    const DBenchReport& _report
+)
+{
+    DJsonArray runs;
+
     // a record an input
     for (std::size_t at = 0u; at < _report.m_items.size(); at++)
     {
-        const DMeasured& one = _report.m_runs[at];
-        DJsonObject     run;
+        const DMeasured& one   = _report.m_runs[at];
+        const long       steps = std::max(0L,
+                                          one.m_verdict.m_steps);
+        DJsonObject      run;
 
         run.add_string("input",
                        _report.m_items[at].m_argument)
@@ -711,8 +732,7 @@ std::string bench_json(
            .add_count("consumed",
                       one.m_verdict.m_consumed)
            .add_count("steps",
-                      static_cast<std::size_t>(std::max(0L,
-                                                        one.m_verdict.m_steps)))
+                      static_cast<std::size_t>(steps))
            .add_bool("finished",
                      one.m_verdict.m_finished)
            .add_count("revisits",
@@ -721,6 +741,28 @@ std::string bench_json(
                 ms_of(one.m_ms));
         runs.add(run.line());
     }
+
+    return runs;
+}
+
+/**
+ * @brief Says what bench found, as JSON.
+ *
+ * @param[in] _report  what bench found.
+ * @param[in] _built   the run that built the program.
+ * @return the JSON document, and a newline.
+ */
+std::string bench_json(
+    const DBenchReport&   _report,
+    const wb::DRunRecord& _built
+)
+{
+    const vp::peg::DProfile& total = _report.m_total;
+    const DJsonArray         rules = bench_rules(_built,
+                                                 total);
+    const DJsonArray         runs  = bench_runs(_report);
+    DJsonObject              peaks;
+    DJsonObject              memo;
 
     peaks.add_count("calls",
                     total.m_peak_calls)
@@ -1306,6 +1348,27 @@ int read_compared(
     return DExitStatus::PASSED;
 }
 
+/**
+ * @brief Gives the inputs' bytes, in order.
+ *
+ * @param[in] _items  the inputs.
+ * @return their bytes, an input a text.
+ */
+std::vector<std::string> texts_of(
+    const std::vector<DItem>& _items
+)
+{
+    std::vector<std::string> texts;
+
+    // each input, in order
+    for (const DItem& each : _items)
+    {
+        texts.push_back(each.m_bytes);
+    }
+
+    return texts;
+}
+
 }  // anonymous namespace
 
 namespace subcommand
@@ -1521,12 +1584,13 @@ int compare(
     report.m_memo            = memo_of(_command.m_run.m_memoize);
 
     const long           limit = step_limit_of(_command.m_run);
-    const wb::DRunRecord one   = wb::execute(1,
-                                             request_for(report.m_first_frontend,
-                                                         read.m_grammar,
-                                                         DSource(),
-                                                         false,
-                                                         limit));
+    const wb::DRunRecord one   =
+        wb::execute(1,
+                    request_for(report.m_first_frontend,
+                                read.m_grammar,
+                                DSource(),
+                                false,
+                                limit));
     const wb::DRunRecord other =
         wb::execute(1,
                     request_for(report.m_second_frontend,
@@ -1575,13 +1639,7 @@ int compare(
                         ", to be called through the memo");
     }
 
-    std::vector<std::string> texts;
-
-    // the inputs' bytes, in order
-    for (const DItem& each : report.m_items)
-    {
-        texts.push_back(each.m_bytes);
-    }
+    const std::vector<std::string> texts = texts_of(report.m_items);
 
     report.m_memoized = names_of(other,
                                starts);
@@ -1595,16 +1653,13 @@ int compare(
                             ? DExitStatus::PASSED
                             : DExitStatus::NO_MATCH;
 
-    // the status says it all
-    if (quiet(_context))
-    {
-        return verdict;
-    }
-
-    return emit(_context,
-                wants_json(_command.m_output) ? compare_json(report)
-                                            : compare_text(report),
-                verdict);
+    // quiet, the status says it all
+    return quiet(_context)
+           ? verdict
+           : emit(_context,
+                  wants_json(_command.m_output) ? compare_json(report)
+                                                : compare_text(report),
+                  verdict);
 }
 
 }  // namespace subcommand
