@@ -233,8 +233,10 @@ modal might function
 modal must function
 modal shall function
 modal should function
-modal will function
 modal would function
+# "will" before a verb is the future, (tense future), not a modal (L26 B):
+# the grammar reads it as itself
+particle will function
 
 # ---- fillers: words a sentence can lose and mean the same
 filler please

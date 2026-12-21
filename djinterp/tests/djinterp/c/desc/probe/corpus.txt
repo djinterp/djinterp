@@ -766,3 +766,18 @@ what is left on the stack?
 what remains?
 any numbers on the stack? => are there any numbers on the stack?
 push the numbers 5 and 6
+
+## the future (L26 B): "will" before a verb, (tense future), as a language
+## that inflects one says it; "would", "could" and "might" are modals
+I will push 5
+the stack will be empty
+the stack will not be empty
+there will be two numbers on the stack
+what will be on top?
+how many numbers will be on the stack?
+will the stack be empty?
+will you push 5?
+you will not pop
+the number will be pushed
+I would push 5
+you might pop

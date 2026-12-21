@@ -2856,6 +2856,7 @@ d_internal_desc_polite_asked(
     static const char* const   you[]    = { "you", NULL };
     static const char* const   asking[] = { "can", "could", "will", "would",
                                             NULL };
+    static const char* const   future[] = { "future", NULL };
     const struct dj_desc_term* kept[D_INTERNAL_DESC_POLITE_PARTS];
     const struct dj_desc_term* subj  = d_desc_term_part(_session,
                                                         _clause,
@@ -2865,14 +2866,27 @@ d_internal_desc_polite_asked(
                                                         "modal");
     size_t                     n     = 0u;
 
-    // "you" and a modal of asking
+    // "will you", which says (tense future) where a modal would stand (L26
+    // B), asks as "would you" does
+    if (modal == NULL)
+    {
+        modal = d_desc_term_part(_session,
+                                 _clause,
+                                 "tense");
+    }
+
+    // "you" and a modal of asking, or the future
     if ( !d_internal_desc_polite_who(_session,
                                      subj,
-                                     you)          ||
-         !d_internal_desc_polite_is(_session,
-                                    modal,
-                                    "modal",
-                                    asking) )
+                                     you)                      ||
+         ( !d_internal_desc_polite_is(_session,
+                                      modal,
+                                      "modal",
+                                      asking)  &&
+           !d_internal_desc_polite_is(_session,
+                                      modal,
+                                      "tense",
+                                      future) ) )
     {
         return NULL;
     }
@@ -3124,6 +3138,7 @@ d_internal_desc_polite(
 {
     static const char* const   timed[]    = { "not", "tense", "aspect",
                                               "voice", "freq", NULL };
+    static const char* const   future[]   = { "future", NULL };
     const struct dj_desc_term* clause     = d_desc_term_item(_meaning,
                                                              1);
     const struct dj_desc_term* command[2] = { NULL, NULL };
@@ -3140,12 +3155,23 @@ d_internal_desc_polite(
         return _meaning;
     }
 
-    // "not" or a time: as it is
+    // "not" or a time: as it is; but the future asked, which "will you"
+    // says (L26 B)
     for (size_t i = 0; timed[i] != NULL; ++i)
     {
-        if (d_desc_term_part(_session,
-                             clause,
-                             timed[i]) != NULL)
+        const struct dj_desc_term* part = d_desc_term_part(_session,
+                                                           clause,
+                                                           timed[i]);
+
+        if ( (part != NULL)                         &&
+             !( (i == 1u)                   &&
+                d_desc_term_is(_session,
+                               _meaning,
+                               "question")  &&
+                d_internal_desc_polite_is(_session,
+                                          part,
+                                          "tense",
+                                          future) ) )
         {
             return _meaning;
         }
