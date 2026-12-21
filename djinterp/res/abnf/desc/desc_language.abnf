@@ -22,13 +22,14 @@
 ; path:      /res/abnf/desc/desc_language.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.11
+;                                                            revised: 2026.12.21
 ;*******************************************************************************
 
 language-file = *( skip-line / language-line )
 language-line = language-item line-end
 language-item = lang-name / lang-profile / lang-features / lang-form
               / lang-ordinals / lang-spacing / lang-contraction / lang-hook
+              / lang-variant
 
 ; language en English
 lang-name    = %s"language" fsp lang-tag 1*( fsp gen-token )
@@ -69,6 +70,18 @@ lang-contraction = %s"contraction" fsp lang-cform 1*( fsp lang-cways )
 lang-cform   = DQUOTE 1*( LCALPHA / "'" / %x80-D7FF / %xE000-10FFFF ) DQUOTE
 lang-cways   = DQUOTE lang-cword *( SP lang-cword ) DQUOTE
 lang-cword   = 1*( LCALPHA / "'" / %x80-D7FF / %xE000-10FFFF )
+
+; a variant, which shares the language's grammar and all else but its
+; spelling (L34 B): variant en-GB British English, its tag the language's
+; and a subtag, declared before its other lines; spell en-GB color colour, a
+; word it spells otherwise, the language's spelling first; flag en-GB cancel
+; double, a flag its lexicon adds to the lemma's entry; variant-flags en-GB
+; hyphens and, its number flags where they are not the language's
+lang-variant = %s"variant" fsp lang-tag 1*( fsp gen-token )
+             / %s"spell" fsp lang-tag fsp lang-sword fsp lang-sword
+             / %s"flag" fsp lang-tag fsp lang-sword fsp lang-flag
+             / %s"variant-flags" fsp lang-tag 1*( fsp lang-flag )
+lang-sword   = 1*( LCALPHA / %x80-D7FF / %xE000-10FFFF )
 
 ; hook article d_internal_desc_en_article
 lang-hook    = %s"hook" fsp lang-hook-name fsp c-name

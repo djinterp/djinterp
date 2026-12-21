@@ -1688,6 +1688,176 @@ d_internal_desc_gen_hook(
 }
 
 /**
+ * @brief Reads a variant's first line (L34 B): "variant" TAG NAME, its tag
+ *        the language's and a subtag.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _texts  the line's words' texts, the key's first.
+ * @param[in]     _where  the line's place, for a fault.
+ * @param[in,out] _lang   the language, the variant put among its own.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant_new(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _texts,
+    const char*                     _where,
+    struct dj_desc_gen_lang*        _lang
+)
+{
+    const char* const           tag     = (_texts->count > 1u)
+                                              ? d_desc_gen_str(_texts,
+                                                               1u)
+                                              : "";
+    struct dj_desc_gen_variant* variant = NULL;
+
+    // too few words, or a tag not the language's: said
+    if ( (_texts->count < 3u)                ||
+         (strncmp(tag,
+                  _lang->tag,
+                  strlen(_lang->tag)) != 0)  ||
+         (tag[strlen(_lang->tag)] != '-') )
+    {
+        return d_desc_gen_fail(_gen,
+                               "%s: variant TAG NAME, TAG the language's and "
+                               "a subtag",
+                               _where);
+    }
+
+    variant = (struct dj_desc_gen_variant*)d_desc_gen_push(_gen,
+                                                           &_lang->variants);
+
+    // no memory: said
+    if (variant == NULL)
+    {
+        return -1;
+    }
+
+    variant->tag  = tag;
+    variant->name = d_internal_desc_gen_join(_gen,
+                                             _texts,
+                                             2u);
+    d_desc_gen_array_init(&variant->spellings,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&variant->flags,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&variant->number_flags,
+                          sizeof(const char*));
+
+    return (variant->name != NULL) ? 0 : -1;
+}
+
+/**
+ * @brief Reads a variant's line (L34 B): "variant" TAG NAME, which comes
+ *        first; "spell" TAG WORD WORD, a word the variant spells otherwise;
+ *        "flag" TAG LEMMA FLAG, a flag its lexicon adds to the lemma's entry;
+ *        or "variant-flags" TAG FLAG ..., its number flags.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _texts  the line's words' texts, the key's first.
+ * @param[in]     _where  the line's place, for a fault.
+ * @param[in,out] _lang   the language.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _texts,
+    const char*                     _where,
+    struct dj_desc_gen_lang*        _lang
+)
+{
+    const char* const           key     = d_desc_gen_str(_texts,
+                                                         0u);
+    const char* const           tag     = (_texts->count > 1u)
+                                              ? d_desc_gen_str(_texts,
+                                                               1u)
+                                              : "";
+    struct dj_desc_gen_variant* variant = NULL;
+    size_t                      i       = 0u;
+    int                         held    = 0;
+
+    // variant TAG NAME: a new one
+    if (strcmp(key,
+               "variant") == 0)
+    {
+        return d_internal_desc_gen_variant_new(_gen,
+                                               _texts,
+                                               _where,
+                                               _lang);
+    }
+
+    // the variant the line names
+    for (i = 0u; i < _lang->variants.count; ++i)
+    {
+        struct dj_desc_gen_variant* const v =
+            (struct dj_desc_gen_variant*)d_desc_gen_at(&_lang->variants,
+                                                       i);
+
+        if (strcmp(v->tag,
+                   tag) == 0)
+        {
+            variant = v;
+        }
+    }
+
+    // none, or the wrong count of words: said
+    if ( (variant == NULL)                          ||
+         ( (strcmp(key,
+                   "variant-flags") == 0)  ?
+           (_texts->count < 3u)            :
+           (_texts->count != 4u) ) )
+    {
+        return d_desc_gen_fail(_gen,
+                               "%s: %s takes a variant's tag, declared "
+                               "before it, and %s",
+                               _where,
+                               key,
+                               (strcmp(key,
+                                       "variant-flags") == 0)
+                                   ? "its flags"
+                                   : "two words");
+    }
+
+    // its number flags
+    if (strcmp(key,
+               "variant-flags") == 0)
+    {
+        variant->own_flags = 1;
+
+        for (i = 2u;
+             ( (held == 0) &&
+               (i < _texts->count) );
+             ++i)
+        {
+            held = d_desc_gen_push_str(_gen,
+                                       &variant->number_flags,
+                                       d_desc_gen_str(_texts,
+                                                      i));
+        }
+
+        return held;
+    }
+
+    // a spelling, or a flag: two words
+    held = d_desc_gen_push_str(_gen,
+                               (key[0] == 's') ? &variant->spellings
+                                               : &variant->flags,
+                               d_desc_gen_str(_texts,
+                                              2u));
+
+    return (held == 0) ? d_desc_gen_push_str(_gen,
+                                             (key[0] == 's')
+                                                 ? &variant->spellings
+                                                 : &variant->flags,
+                                             d_desc_gen_str(_texts,
+                                                            3u))
+                       : -1;
+}
+
+/**
  * @brief Reads one of language.def's lines but its contractions', by its
  *        key.
  *
@@ -1735,6 +1905,23 @@ d_internal_desc_gen_key(
                                                2u);
 
         return (_lang->name != NULL) ? 0 : -1;
+    }
+
+    // variant TAG NAME, spell TAG WORD WORD, flag TAG LEMMA FLAG,
+    // variant-flags TAG FLAG ... (L34 B)
+    if ( (strcmp(key,
+                 "variant") == 0)  ||
+         (strcmp(key,
+                 "spell") == 0)    ||
+         (strcmp(key,
+                 "flag") == 0)     ||
+         (strcmp(key,
+                 "variant-flags") == 0) )
+    {
+        return d_internal_desc_gen_variant(_gen,
+                                           _texts,
+                                           _where,
+                                           _lang);
     }
 
     // a profile's key
@@ -1961,6 +2148,8 @@ d_internal_desc_gen_lang_init(
                           sizeof(const char*));
     d_desc_gen_array_init(&_lang->contractions,
                           sizeof(struct dj_desc_gen_contraction));
+    d_desc_gen_array_init(&_lang->variants,
+                          sizeof(struct dj_desc_gen_variant));
     _lang->space_before = "";
     _lang->space        = " ";
     _lang->features     = (struct dj_desc_gen_array*)d_desc_gen_alloc(

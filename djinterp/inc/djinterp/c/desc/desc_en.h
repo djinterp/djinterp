@@ -18,7 +18,10 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_new(&dj_desc_en) makes an English session. d_desc_en_cardinal
+*   d_desc_new(&dj_desc_en) makes an English session, d_desc_new(&dj_desc_en_gb)
+* a British one (L34 B): the same grammar and words, but those British English
+* spells otherwise ("colour", "centre", "initialise", "cancelled") and its
+* numbers' "and"; each reads the other's spelling. d_desc_en_cardinal
 * and d_desc_en_ordinal write a number in words; d_desc_en_article gives a
 * word's article. The language's hooks (section 3) are its data's to name; a
 * caller uses the functions above.
@@ -107,6 +110,20 @@ extern const struct dj_desc_language dj_desc_en;
 // (desc_object.h): a variant of English is a language whose class is based
 // on this one.
 extern const struct dj_desc_meta dj_desc_en_meta;
+
+// dj_desc_en_gb
+//   constant: British English (L34 B), English's variant: English's grammar
+// and all else, but the words it spells otherwise ("colour", "centre",
+// "initialise", "cancelled") and its numbers' "and" ("one hundred and
+// five"), as language.def's variant lines say; its entries keep English's
+// senses, so that a sentence means alike in both. Each reads the other's
+// spelling. Its grammar is English's, so a pack checked for English is
+// checked for it.
+extern const struct dj_desc_language dj_desc_en_gb;
+
+// dj_desc_en_gb_meta
+//   constant: British English's class, "dj_desc_en_gb", based on English's.
+extern const struct dj_desc_meta dj_desc_en_gb_meta;
 
 // dj_desc_en_elicit
 //   constant: the word form's questions in English, elicit.def's lines,

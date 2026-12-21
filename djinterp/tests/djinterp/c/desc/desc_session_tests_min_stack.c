@@ -578,6 +578,19 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked_q[] =
     { NULL, NULL }
 };
 
+// the stack spoken to in British English (L34 B): its pack English's, which
+// a British session loads, as "en-GB" speaks as "en"
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_british[] =
+{
+    { "push 5",                   "I pushed 5; 5 is on top." },
+    { "push 8",                   "I pushed 8; 8 is on top." },
+    { "show me the stack",        "The stack holds two numbers: 8 and 5; 8 is "
+                                  "on top." },
+    { "what is on top?",          "8 is on top." },
+    { "pop",                      "I popped 8; 5 is on top." },
+    { NULL, NULL }
+};
+
 // two stacks in one session, offered each sentence together (DS92 A to DS95
 // A); "@1 " or "@2 " offers a sentence to the first or second alone, to set
 // the scene. Where the session does not ask: what both would take refused,
@@ -1314,6 +1327,13 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_other,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the stack spoken to in British English (L34 B)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en_gb,
+                          dj_internal_tests_desc_british,
                           0);
 
     (void)d_test_suite_test(_suite,

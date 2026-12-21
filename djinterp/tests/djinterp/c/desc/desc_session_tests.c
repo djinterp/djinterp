@@ -622,6 +622,123 @@ d_tests_desc_root(
 }
 
 /*
+d_tests_desc_british
+  British English, English's variant (L34 B).
+  Tests the following:
+  - its tag, name and class, based on English's; English's grammar
+  - each reads the other's spelling, meaning alike
+  - each writes its own spelling
+  (the stack, spoken to in British English, is desc_session_tests_min_stack's)
+*/
+static void
+d_tests_desc_british(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const both[] =
+    {
+        "the box is in the centre",  "the box is in the center",
+        "the colour is red",         "the color is red",
+        "initialise the stack",      "initialize the stack",
+        "the server cancelled it",   "the server canceled it",
+        NULL
+    };
+    struct dj_desc* const        gb   = d_desc_new(&dj_desc_en_gb);
+    struct dj_desc* const        us   = d_desc_new(&dj_desc_en);
+    struct dj_desc_report        report = { 0 };
+    char                         meant[1024] = { 0 };
+    char                         said[256] = { 0 };
+    int                          alike = 1;
+    int                          own   = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "its tag, name and class, based on English's; "
+                            "English's grammar");
+    D_TEST_CHECK(_suite,
+                 ( (gb != NULL)                                   &&
+                   (us != NULL)                                   &&
+                   (strcmp(dj_desc_en_gb.tag,
+                           "en-GB") == 0)                         &&
+                   (strcmp(dj_desc_en_gb.name,
+                           "British English") == 0)               &&
+                   (d_desc_meta_inherits(&dj_desc_en_gb_meta,
+                                         &dj_desc_en_meta) == 1)  &&
+                   (dj_desc_en_gb.grammar == dj_desc_en.grammar)  &&
+                   ((dj_desc_en_gb.number_flags & D_DESC_EN_AND) != 0u) ));
+
+    (void)d_test_suite_test(_suite,
+                            "each reads the other's spelling, meaning alike");
+
+    // each pair: both sessions read both alike
+    for (size_t i = 0;
+         ( (gb != NULL)  &&
+           (us != NULL)  &&
+           (both[i] != NULL) );
+         i += 2u)
+    {
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       d_internal_tests_desc_meaning(gb,
+                                                     both[i]));
+        alike = alike                                                       &&
+                (meant[0] != '\0')                                          &&
+                (strcmp(meant,
+                        d_internal_tests_desc_meaning(gb,
+                                                      both[i + 1u])) == 0)  &&
+                (strcmp(meant,
+                        d_internal_tests_desc_meaning(us,
+                                                      both[i])) == 0)       &&
+                (strcmp(meant,
+                        d_internal_tests_desc_meaning(us,
+                                                      both[i + 1u])) == 0);
+    }
+
+    D_TEST_CHECK(_suite,
+                 alike);
+
+    (void)d_test_suite_test(_suite,
+                            "each writes its own spelling");
+
+    // each pair: the British session writes the first, English the second
+    for (size_t i = 0;
+         ( (gb != NULL)  &&
+           (us != NULL)  &&
+           (both[i] != NULL) );
+         i += 2u)
+    {
+        for (int k = 0; k < 2; ++k)
+        {
+            struct dj_desc* const session = (k == 0) ? gb : us;
+            const char* const     want    = both[i + (size_t)k];
+
+            own = own                                  &&
+                  (d_desc_read(session,
+                               want,
+                               strlen(want),
+                               &report) == D_DESC_OK)  &&
+                  (report.count != 0u)                 &&
+                  (d_desc_say(session,
+                              report.readings[0].meaning,
+                              NULL,
+                              said,
+                              sizeof(said)) > 0u)      &&
+                  (strncmp(said + 1,
+                           want + 1,
+                           strlen(want) - 1u) == 0);
+        }
+    }
+
+    D_TEST_CHECK(_suite,
+                 own);
+
+    d_desc_free(us);
+    d_desc_free(gb);
+
+    return;
+}
+
+/*
 d_tests_desc_place
   A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
   Tests the following:
@@ -2161,6 +2278,7 @@ d_tests_desc(
     d_tests_desc_lexicons(_suite);
     d_tests_desc_place(_suite);
     d_tests_desc_root(_suite);
+    d_tests_desc_british(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

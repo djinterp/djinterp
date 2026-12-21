@@ -124,3 +124,23 @@ contraction "let's"     "let us"
 hook article      d_internal_desc_en_article
 hook number-read  d_internal_desc_en_number_read
 hook number-write d_internal_desc_en_number_write
+
+# a variant, British English (L34 B): English's grammar and all else, but the
+# words it spells otherwise, its number words' "and" ("one hundred and
+# five"), and the flags its lexicon adds. Each spells as it does, and reads
+# the other's spelling too: an English session reads "colour" as "color",
+# and a British one "color" as "colour". The words spelled otherwise are
+# core.lex's; "-ise" is British's, as most British writing has it
+variant en-GB British English
+variant-flags en-GB hyphens and
+spell en-GB color colour
+spell en-GB colors colours
+spell en-GB center centre
+spell en-GB centers centres
+spell en-GB initialize initialise
+spell en-GB initializes initialises
+spell en-GB initialized initialised
+spell en-GB initializing initialising
+spell en-GB canceled cancelled
+spell en-GB canceling cancelling
+flag en-GB cancel double

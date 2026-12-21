@@ -91,7 +91,20 @@ english() D_NOEXCEPT
     return ::dj_desc_en;
 }
 
-// 1.2    DEnglish
+// 1.2    british_english
+//------------------------------------------------------------------------------
+/**
+ * @brief British English, the C language (L34 B).
+ *
+ * @return dj_desc_en_gb.
+ */
+inline const ::dj_desc_language&
+british_english() D_NOEXCEPT
+{
+    return ::dj_desc_en_gb;
+}
+
+// 1.3    DEnglish
 //------------------------------------------------------------------------------
 // DEnglish
 //   class: English as a language object, hook for hook its own.
@@ -112,13 +125,28 @@ public:
     DEnglish()
         : DLanguage(::dj_desc_en)
     {}
+
+protected:
+    /**
+     * @brief A variant of English, its hooks C's: a C language based on
+     *        English's (dj_desc_en_gb).
+     *
+     * @param[in] _language  the variant.
+     */
+    explicit
+    DEnglish(
+        const ::dj_desc_language& _language
+    )
+        : DLanguage(_language)
+    {}
 };
 
-// 1.3    DBritishEnglish
+// 1.4    DBritishEnglish
 //------------------------------------------------------------------------------
 // DBritishEnglish
-//   class: English as written in Britain, where a number's hundreds and its
-// last two digits are joined by "and": number_write with D_DESC_EN_AND.
+//   class: English as written in Britain: British English's C language
+// (dj_desc_en_gb, L34 B), its spelling, and its numbers' "and", which
+// number_write adds as an override does (D_DESC_EN_AND).
 class DBritishEnglish : public DEnglish
 {
     /**
@@ -135,11 +163,8 @@ public:
      *        English".
      */
     DBritishEnglish()
-        : DEnglish()
-    {
-        retag("en-GB",
-              "British English");
-    }
+        : DEnglish(::dj_desc_en_gb)
+    {}
 
     /**
      * @brief Writes a number in words, its hundreds and its last two digits

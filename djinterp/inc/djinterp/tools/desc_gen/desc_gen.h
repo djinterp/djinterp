@@ -291,6 +291,22 @@ struct dj_desc_gen_lists
     struct dj_desc_gen_array lines;
 };
 
+// dj_desc_gen_variant
+//   struct: a variant of a language, which shares its grammar and all else
+// but its spelling (L34 B): its tag and name; the words it spells otherwise,
+// in pairs, the language's spelling and then its own; the flags its lexicon
+// adds to an entry, in pairs, the lemma and the flag; and its number flags,
+// where it has its own.
+struct dj_desc_gen_variant
+{
+    const char*              tag;
+    const char*              name;
+    struct dj_desc_gen_array spellings;
+    struct dj_desc_gen_array flags;
+    struct dj_desc_gen_array number_flags;
+    int                      own_flags;
+};
+
 // dj_desc_gen_lang
 //   struct: a language: language.def, and what its other files hold.
 struct dj_desc_gen_lang
@@ -313,6 +329,7 @@ struct dj_desc_gen_lang
     struct dj_desc_gen_array  lex;
     struct dj_desc_gen_array  gram;
     struct dj_desc_gen_array* number_words;
+    struct dj_desc_gen_array  variants;
 };
 
 // dj_desc_gen_place

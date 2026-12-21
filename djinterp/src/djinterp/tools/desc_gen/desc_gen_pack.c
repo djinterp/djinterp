@@ -18,6 +18,7 @@
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
 // std
+#include <ctype.h>   // isalpha, isspace
 #include <string.h>  // strchr, strcmp, strlen
 
 
@@ -1466,63 +1467,320 @@ d_internal_desc_gen_pack_forms(
 }
 
 /**
- * @brief The pack's number words, ordinals, contractions and messages.
+ * @brief A word as a variant spells it (L34 B), or as the language does.
  *
- * @param[in,out] _pack  the writing.
+ * @param[in] _variant  the variant.
+ * @param[in] _word     the word.
+ * @param[in] _size     its size, in bytes.
+ * @param[in] _ours     1 for the variant's spelling of the language's word,
+ *                      0 for the language's of the variant's.
+ * @return the other spelling, or NULL for a word spelled alike.
+ */
+static
+const char*
+d_internal_desc_gen_spelled(
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _word,
+    size_t                            _size,
+    int                               _ours
+)
+{
+    size_t i = 0u;
+
+    // each pair, the language's spelling first
+    for (i = 0u; i + 1u < _variant->spellings.count; i += 2u)
+    {
+        const char* const from = d_desc_gen_str(&_variant->spellings,
+                                                _ours ? i : i + 1u);
+
+        if ( (strlen(from) == _size) &&
+             (memcmp(from,
+                     _word,
+                     _size) == 0) )
+        {
+            return d_desc_gen_str(&_variant->spellings,
+                                  _ours ? i + 1u : i);
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief A text's words as a variant spells them (L34 B), but a sense's,
+ *        which is a meaning's symbol and stays as the language spells it.
+ *
+ * @param[in,out] _gen      the run.
+ * @param[in,out] _out      the text, the words put at its end.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _text     the text.
  * @return 0, or -1, said.
  */
 static
 int
-d_internal_desc_gen_pack_words(
-    struct dj_internal_desc_gen_pack* _pack
+d_internal_desc_gen_respell(
+    struct dj_desc_gen*               _gen,
+    struct dj_desc_gen_text*          _out,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _text
 )
 {
-    struct dj_desc_gen* const            gen   = _pack->gen;
-    const struct dj_desc_gen_lang* const lang  = _pack->lang;
-    struct dj_desc_gen_text              head  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array             none;  // filled before it is read
-    size_t                               i     = 0u;
-    size_t                               k     = 0u;
-    int                                  held  = 0;
+    const char* at   = _text;
+    int         held = 0;
 
-    d_desc_gen_array_init(&none,
-                          sizeof(const char*));
-
-    // its number words, where it has some
-    if ( (lang->number_words != NULL) &&
-         (lang->number_words->count > 0u) )
+    // each run of letters, and what is between them
+    while ( (held == 0) &&
+            (*at != '\0') )
     {
-        held = d_desc_gen_format(gen,
-                                 &head,
-                                 "static const char* const "
-                                 "%s_number_words[] =",
-                                 _pack->p);
-        held = (held == 0) ? d_internal_desc_gen_table(_pack,
-                                                       head.data,
-                                                       lang->number_words)
+        const char* end = at;
+
+        while ( isalpha((unsigned char)*end) )
+        {
+            ++end;
+        }
+
+        // not a letter: put as it is
+        if (end == at)
+        {
+            held = d_desc_gen_put(_gen,
+                                  _out,
+                                  at,
+                                  1u);
+            ++at;
+
+            continue;
+        }
+
+        const char* const other = ( (at - _text >= 6)  &&
+                                    (memcmp(at - 6,
+                                            "sense=",
+                                            6u) == 0) )
+                                      ? NULL
+                                      : d_internal_desc_gen_spelled(
+                                            _variant,
+                                            at,
+                                            (size_t)(end - at),
+                                            1);
+
+        held = (other != NULL) ? d_desc_gen_put(_gen,
+                                                _out,
+                                                other,
+                                                strlen(other))
+                               : d_desc_gen_put(_gen,
+                                                _out,
+                                                at,
+                                                (size_t)(end - at));
+        at   = end;
+    }
+
+    return held;
+}
+
+/**
+ * @brief A core lexicon's line as a variant has it (L34 B): an entry whose
+ *        lemma it spells otherwise spelled so, with the language's lemma its
+ *        sense, so that it means as it did; the flags the variant adds to the
+ *        lemma's entry; and the rest of its words respelled. A comment is
+ *        not kept.
+ *
+ * @param[in,out] _gen      the run.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _line     the language's line.
+ * @return the variant's line; "" for a comment; NULL for no memory, said.
+ */
+static
+const char*
+d_internal_desc_gen_variant_line(
+    struct dj_desc_gen*               _gen,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _line
+)
+{
+    struct dj_desc_gen_text out    = { NULL, 0u, 0u, 0u };
+    const char*             lemma  = strchr(_line,
+                                            ' ');
+    const char*             end    = NULL;
+    const char*             other  = NULL;
+    size_t                  i      = 0u;
+    int                     held   = d_desc_gen_put(_gen,
+                                                    &out,
+                                                    "",
+                                                    0u);
+
+    // a comment: not kept; a line that carries one on, or no lemma: its
+    // words respelled
+    if (_line[0] == '#')
+    {
+        return "";
+    }
+
+    if ( (lemma == NULL)  ||
+         isspace((unsigned char)_line[0]) )
+    {
+        return ( (held == 0) &&
+                 (d_internal_desc_gen_respell(_gen,
+                                              &out,
+                                              _variant,
+                                              _line) == 0) ) ? out.data : NULL;
+    }
+
+    ++lemma;
+    end   = lemma + strcspn(lemma,
+                            " ");
+    other = d_internal_desc_gen_spelled(_variant,
+                                        lemma,
+                                        (size_t)(end - lemma),
+                                        1);
+
+    // its category and lemma, the variant's where it spells it otherwise
+    held = (held == 0) ? d_desc_gen_put(_gen,
+                                        &out,
+                                        _line,
+                                        (size_t)(lemma - _line))
+                       : -1;
+    held = (held == 0) ? ( (other != NULL)
+                               ? d_desc_gen_put(_gen,
+                                                &out,
+                                                other,
+                                                strlen(other))
+                               : d_desc_gen_put(_gen,
+                                                &out,
+                                                lemma,
+                                                (size_t)(end - lemma)) )
+                       : -1;
+
+    // the language's lemma its sense, where it has none of its own
+    if ( (held == 0)      &&
+         (other != NULL)  &&
+         (strstr(end,
+                 " sense=") == NULL) )
+    {
+        held = d_desc_gen_format(_gen,
+                                 &out,
+                                 " sense=%.*s",
+                                 (int)(end - lemma),
+                                 lemma);
+    }
+
+    // each flag the variant adds to it
+    for (i = 0u;
+         ( (held == 0) &&
+           (i + 1u < _variant->flags.count) );
+         i += 2u)
+    {
+        const char* const flagged = d_desc_gen_str(&_variant->flags,
+                                                   i);
+
+        if ( (strlen(flagged) == (size_t)(end - lemma)) &&
+             (memcmp(flagged,
+                     lemma,
+                     (size_t)(end - lemma)) == 0) )
+        {
+            held = d_desc_gen_format(_gen,
+                                     &out,
+                                     " %s",
+                                     d_desc_gen_str(&_variant->flags,
+                                                    i + 1u));
+        }
+    }
+
+    held = (held == 0) ? d_internal_desc_gen_respell(_gen,
+                                                     &out,
+                                                     _variant,
+                                                     end)
+                       : -1;
+
+    return (held == 0) ? out.data : NULL;
+}
+
+/**
+ * @brief A variant's spellings as contractions read, never written (L34 B):
+ *        for the variant, each word the language spells otherwise read as the
+ *        variant does; for the language, each the variant spells otherwise
+ *        read as the language does.
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _ours     1 for the variant's readings, 0 for the
+ *                          language's.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_spellings(
+    struct dj_internal_desc_gen_pack* _pack,
+    const struct dj_desc_gen_variant* _variant,
+    int                               _ours
+)
+{
+    size_t k    = 0u;
+    int    held = 0;
+
+    // each pair: read the other spelling as this one's
+    for (k = 0u;
+         ( (held == 0) &&
+           (k + 1u < _variant->spellings.count) );
+         k += 2u)
+    {
+        struct dj_desc_gen_array items;  // filled before it is read
+
+        d_desc_gen_array_init(&items,
+                              sizeof(const char*));
+        held = d_desc_gen_push_str(_pack->gen,
+                                   &items,
+                                   d_desc_gen_str(&_variant->spellings,
+                                                  _ours ? k : k + 1u));
+        held = (held == 0) ? d_desc_gen_push_str(
+                                 _pack->gen,
+                                 &items,
+                                 d_desc_gen_str(&_variant->spellings,
+                                                _ours ? k + 1u : k))
+                           : -1;
+        held = (held == 0) ? d_desc_gen_c_strings(_pack->gen,
+                                                  _pack->out,
+                                                  &items,
+                                                  1)
                            : -1;
     }
 
-    head.size = 0u;
-    held      = (held == 0) ? d_desc_gen_format(gen,
-                                                &head,
-                                                "static const char* const "
-                                                "%s_ordinals[] =",
-                                                _pack->p)
-                            : -1;
-    held      = (held == 0) ? d_internal_desc_gen_table(_pack,
-                                                        head.data,
-                                                        &lang->ordinals)
-                            : -1;
-    held      = (held == 0)
-                    ? d_desc_gen_line(gen,
-                                      _pack->out,
-                                      "\n// contractions read, never "
-                                      "written: each form, its ways, NULL\n"
-                                      "static const char* const "
-                                      "%s_readings[] =\n{",
-                                      _pack->p)
-                    : -1;
+    return held;
+}
+
+/**
+ * @brief A language's or a variant's contractions read, never written: the
+ *        language's own; then, for the language, each word a variant spells
+ *        otherwise read as the language spells it, and for a variant, each
+ *        word the language spells otherwise read as the variant does (L34
+ *        B); a form, its ways, NULL each.
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _p        the table's prefix.
+ * @param[in]     _variant  the variant, or NULL for the language.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_readings(
+    struct dj_internal_desc_gen_pack* _pack,
+    const char*                       _p,
+    const struct dj_desc_gen_variant* _variant
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    struct dj_desc_gen_array             none;  // filled before it is read
+    size_t                               i    = 0u;
+    size_t                               k    = 0u;
+    int                                  held = 0;
+
+    d_desc_gen_array_init(&none,
+                          sizeof(const char*));
+    held = d_desc_gen_line(gen,
+                           _pack->out,
+                           "\n// contractions read, never written: each "
+                           "form, its ways, NULL\nstatic const char* const "
+                           "%s_readings[] =\n{",
+                           _p);
 
     // each contraction: its form, its ways, NULL
     for (i = 0u;
@@ -1561,6 +1819,25 @@ d_internal_desc_gen_pack_words(
                            : -1;
     }
 
+    // each variant's other spellings, or this variant's
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lang->variants.count) );
+         ++i)
+    {
+        const struct dj_desc_gen_variant* const v =
+            (const struct dj_desc_gen_variant*)d_desc_gen_at(
+                &lang->variants,
+                i);
+
+        held = ( (_variant == NULL) ||
+                 (_variant == v) ) ? d_internal_desc_gen_spellings(
+                                         _pack,
+                                         v,
+                                         (_variant != NULL))
+                                   : 0;
+    }
+
     held = (held == 0) ? d_desc_gen_c_strings(gen,
                                               _pack->out,
                                               &none,
@@ -1570,6 +1847,59 @@ d_internal_desc_gen_pack_words(
     return (held == 0) ? d_desc_gen_line(gen,
                                          _pack->out,
                                          "};")
+                       : -1;
+}
+
+/**
+ * @brief The pack's number words, ordinals, contractions and messages.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_words(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    struct dj_desc_gen_text              head  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array             none;  // filled before it is read
+    int                                  held  = 0;
+
+    d_desc_gen_array_init(&none,
+                          sizeof(const char*));
+
+    // its number words, where it has some
+    if ( (lang->number_words != NULL) &&
+         (lang->number_words->count > 0u) )
+    {
+        held = d_desc_gen_format(gen,
+                                 &head,
+                                 "static const char* const "
+                                 "%s_number_words[] =",
+                                 _pack->p);
+        held = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                       head.data,
+                                                       lang->number_words)
+                           : -1;
+    }
+
+    head.size = 0u;
+    held      = (held == 0) ? d_desc_gen_format(gen,
+                                                &head,
+                                                "static const char* const "
+                                                "%s_ordinals[] =",
+                                                _pack->p)
+                            : -1;
+    held      = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                        head.data,
+                                                        &lang->ordinals)
+                            : -1;
+    return (held == 0) ? d_internal_desc_gen_readings(_pack,
+                                                      _pack->p,
+                                                      NULL)
                        : -1;
 }
 
@@ -1735,6 +2065,415 @@ d_internal_desc_gen_pack_profile(
 }
 
 /**
+ * @brief Whether a variant spells a word of the language's messages
+ *        otherwise, and so has messages of its own (L34 B).
+ *
+ * @param[in] _variant  the variant.
+ * @param[in] _lang     the language.
+ * @return 1 when it does, else 0.
+ */
+static
+int
+d_internal_desc_gen_variant_respelt(
+    const struct dj_desc_gen_variant* _variant,
+    const struct dj_desc_gen_lang*    _lang
+)
+{
+    size_t i = 0u;
+
+    // each message, each run of letters in it
+    for (i = 0u; i < _lang->messages.count; ++i)
+    {
+        const struct dj_desc_gen_message* const message =
+            (const struct dj_desc_gen_message*)d_desc_gen_at(
+                &_lang->messages,
+                i);
+        const char*                             at      = message->text;
+
+        while (*at != '\0')
+        {
+            const char* end = at;
+
+            while ( isalpha((unsigned char)*end) )
+            {
+                ++end;
+            }
+
+            if ( (end > at) &&
+                 (d_internal_desc_gen_spelled(_variant,
+                                              at,
+                                              (size_t)(end - at),
+                                              1) != NULL) )
+            {
+                return 1;
+            }
+
+            at = (end > at) ? end : at + 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A variant's messages, as it spells them, where it spells a word of
+ *        them otherwise (L34 B); else none, and it has the language's.
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _p        its tables' prefix.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant_messages(
+    struct dj_internal_desc_gen_pack* _pack,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _p
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               i    = 0u;
+    int                                  held = 0;
+
+    // spelled alike: the language's
+    if (!d_internal_desc_gen_variant_respelt(_variant,
+                                             lang))
+    {
+        return 0;
+    }
+
+    held = d_desc_gen_line(gen,
+                           _pack->out,
+                           "\nstatic const char* const %s_messages[] =\n{",
+                           _p);
+
+    // each message, respelled
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lang->messages.count) );
+         ++i)
+    {
+        const struct dj_desc_gen_message* const message =
+            (const struct dj_desc_gen_message*)d_desc_gen_at(&lang->messages,
+                                                             i);
+        struct dj_desc_gen_text                 text    = { NULL, 0u, 0u, 0u };
+
+        held = d_desc_gen_put(gen,
+                              &text,
+                              "",
+                              0u);
+        held = (held == 0) ? d_internal_desc_gen_respell(gen,
+                                                         &text,
+                                                         _variant,
+                                                         message->text)
+                           : -1;
+        held = (held == 0) ? d_desc_gen_line(gen,
+                                             _pack->out,
+                                             "    // %s\n    %s,",
+                                             message->key,
+                                             d_desc_gen_c_string(gen,
+                                                                 text.data))
+                           : -1;
+    }
+
+    return (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "};")
+                       : -1;
+}
+
+/**
+ * @brief A variant's names (L34 B): its name in C, its tag in small letters
+ *        with "_" for "-"; its tables' prefix; and its number flags, its own
+ *        or the language's.
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _flags    the language's number flags, as written.
+ * @param[out]    _id       its name in C.
+ * @param[out]    _p        its tables' prefix.
+ * @param[out]    _written  its number flags, as written.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant_names(
+    struct dj_internal_desc_gen_pack* _pack,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _flags,
+    struct dj_desc_gen_text*          _id,
+    struct dj_desc_gen_text*          _p,
+    struct dj_desc_gen_text*          _written
+)
+{
+    struct dj_desc_gen* const gen  = _pack->gen;
+    size_t                    i    = 0u;
+    int                       held = d_desc_gen_put(gen,
+                                                    _id,
+                                                    "",
+                                                    0u);
+
+    // its tag in small letters, "_" for "-"
+    for (i = 0u;
+         ( (held == 0) &&
+           (_variant->tag[i] != '\0') );
+         ++i)
+    {
+        const char c = (_variant->tag[i] == '-')
+                           ? '_'
+                           : (char)tolower((unsigned char)_variant->tag[i]);
+
+        held = d_desc_gen_put(gen,
+                              _id,
+                              &c,
+                              1u);
+    }
+
+    held = (held == 0) ? d_desc_gen_format(gen,
+                                           _p,
+                                           "dj_internal_desc_%s",
+                                           _id->data)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_put(gen,
+                                        _written,
+                                        _variant->own_flags ? "" : _flags,
+                                        _variant->own_flags ? 0u
+                                                            : strlen(_flags))
+                       : -1;
+
+    // its own number flags
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _variant->number_flags.count) );
+         ++i)
+    {
+        held = d_desc_gen_format(gen,
+                                 _written,
+                                 (i > 0u) ? " | D_DESC_%s_%s" : "D_DESC_%s_%s",
+                                 _pack->tag,
+                                 d_desc_gen_ident(gen,
+                                                  d_desc_gen_str(
+                                                      &_variant->number_flags,
+                                                      i),
+                                                  1));
+    }
+
+    return held;
+}
+
+/**
+ * @brief A variant itself (L34 B): the language's in all but its tag, name,
+ *        number flags, readings, messages where it has its own, and lexicon.
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _id       its name in C.
+ * @param[in]     _p        its tables' prefix.
+ * @param[in]     _hooks    the language's hooks, as written.
+ * @param[in]     _flags    its number flags, as written.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant_language(
+    struct dj_internal_desc_gen_pack* _pack,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _id,
+    const char*                       _p,
+    const char* const*                _hooks,
+    const char*                       _flags
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    const char* const* const             prof  = lang->profile;
+    const int                            words = ( (lang->number_words !=
+                                                    NULL) &&
+                                                   (lang->number_words->count
+                                                    > 0u) );
+
+    return d_desc_gen_line(gen,
+                           _pack->out,
+                           "\nconst struct dj_desc_language dj_desc_%s =\n{"
+                           "\n    D_DESC_OBJECT_INIT(&dj_desc_%s_meta),\n"
+                           "    %s,\n    %s,\n    {\n        D_DESC_ORDER_%s,"
+                           "\n        %du,\n        %du,\n        %du,\n"
+                           "        %du,\n        { 0u, 0u, 0u },\n"
+                           "        %s,\n        %s\n    },\n"
+                           "    &%s_layout,\n    &%s_morphology,\n    %s,\n"
+                           "    %s,\n    %s,\n    %s,\n    %s,\n    %s,\n"
+                           "    %s_forms,\n    { NULL, NULL, NULL, "
+                           "%s_ordinals, NULL, %s, %s,\n      "
+                           "%s_readings },\n    %s_messages,\n"
+                           "    %s%s,\n    %s_lexicon,\n"
+                           "    %s_grammar,\n    NULL\n};",
+                           _id,
+                           _id,
+                           d_desc_gen_c_string(gen,
+                                               _variant->tag),
+                           d_desc_gen_c_string(gen,
+                                               _variant->name),
+                           d_desc_gen_upper(gen,
+                                            prof[0],
+                                            "order"),
+                           (strcmp(prof[1],
+                                   "after") == 0),
+                           (strcmp(prof[2],
+                                   "after") == 0),
+                           (strcmp(prof[3],
+                                   "yes") == 0),
+                           (strcmp(prof[4],
+                                   "yes") == 0),
+                           d_desc_gen_c_string(gen,
+                                               prof[5]),
+                           d_desc_gen_c_string(gen,
+                                               prof[6]),
+                           _pack->p,
+                           _pack->p,
+                           _hooks[0],
+                           _hooks[1],
+                           _hooks[2],
+                           _hooks[3],
+                           _hooks[4],
+                           (_flags[0] != '\0') ? _flags : "0u",
+                           _pack->p,
+                           _pack->p,
+                           d_desc_gen_c_string(gen,
+                                               lang->space_before),
+                           d_desc_gen_c_string(gen,
+                                               lang->space),
+                           _p,
+                           d_internal_desc_gen_variant_respelt(_variant,
+                                                               lang)
+                               ? _p
+                               : _pack->p,
+                           words ? _pack->p : "NULL",
+                           words ? "_number_words" : "",
+                           _p,
+                           _pack->p);
+}
+
+/**
+ * @brief Each variant of the language (L34 B): its class, based on the
+ *        language's; its readings, lexicon and messages as it spells them;
+ *        and itself. It shares the language's grammar, so that a pack checked
+ *        for one is checked for both.
+ *
+ * @param[in,out] _pack   the writing.
+ * @param[in]     _hooks  the language's hooks, as written.
+ * @param[in]     _flags  the language's number flags, as written.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_variants(
+    struct dj_internal_desc_gen_pack* _pack,
+    const char* const*                _hooks,
+    const char*                       _flags
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               v    = 0u;
+    size_t                               i    = 0u;
+    int                                  held = 0;
+
+    // each variant
+    for (v = 0u;
+         ( (held == 0) &&
+           (v < lang->variants.count) );
+         ++v)
+    {
+        const struct dj_desc_gen_variant* const variant =
+            (const struct dj_desc_gen_variant*)d_desc_gen_at(&lang->variants,
+                                                             v);
+        struct dj_desc_gen_text  id      = { NULL, 0u, 0u, 0u };
+        struct dj_desc_gen_text  p       = { NULL, 0u, 0u, 0u };
+        struct dj_desc_gen_text  head    = { NULL, 0u, 0u, 0u };
+        struct dj_desc_gen_text  flags   = { NULL, 0u, 0u, 0u };
+        struct dj_desc_gen_array lines;  // filled before it is read
+
+        d_desc_gen_array_init(&lines,
+                              sizeof(const char*));
+        held = d_internal_desc_gen_variant_names(_pack,
+                                                 variant,
+                                                 _flags,
+                                                 &id,
+                                                 &p,
+                                                 &flags);
+
+        // its lexicon's lines: the language's, as the variant spells them
+        for (i = 0u;
+             ( (held == 0) &&
+               (i < lang->lex.count) );
+             ++i)
+        {
+            const char* const line = d_internal_desc_gen_variant_line(
+                gen,
+                variant,
+                d_desc_gen_str(&lang->lex,
+                               i));
+
+            held = (line == NULL)     ? -1
+                 : (line[0] == '\0') ? 0
+                                      : d_desc_gen_push_str(gen,
+                                                            &lines,
+                                                            line);
+        }
+
+        held = (held == 0)
+                   ? d_desc_gen_line(gen,
+                                     _pack->out,
+                                     "\n\n// dj_desc_%s_meta\n//   constant: "
+                                     "%s's class, based on %s's: a variant\n"
+                                     "// of it, as it spells (L34 B).\nconst "
+                                     "struct dj_desc_meta dj_desc_%s_meta =\n"
+                                     "{\n    \"dj_desc_%s\",\n    &dj_desc_%s"
+                                     "_meta\n};",
+                                     id.data,
+                                     variant->name,
+                                     lang->name,
+                                     id.data,
+                                     id.data,
+                                     lang->tag)
+                   : -1;
+        held = (held == 0) ? d_internal_desc_gen_readings(_pack,
+                                                          p.data,
+                                                          variant)
+                           : -1;
+        held = (held == 0) ? d_desc_gen_format(gen,
+                                               &head,
+                                               "\n// %s's core lexicon, as it "
+                                               "spells: %s's, its entries' "
+                                               "senses the same\nstatic const "
+                                               "char* const %s_lexicon[] =",
+                                               variant->name,
+                                               lang->name,
+                                               p.data)
+                           : -1;
+        held = (held == 0) ? d_internal_desc_gen_line_table(_pack,
+                                                            head.data,
+                                                            &lines)
+                           : -1;
+        held = (held == 0) ? d_internal_desc_gen_variant_messages(_pack,
+                                                                  variant,
+                                                                  p.data)
+                           : -1;
+        held = (held == 0) ? d_internal_desc_gen_variant_language(_pack,
+                                                                  variant,
+                                                                  id.data,
+                                                                  p.data,
+                                                                  _hooks,
+                                                                  flags.data)
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
  * @brief The pack's sixth section's rest: the language's tables, the
  *        functions that hold what tables cannot, and its number flags.
  *
@@ -1818,17 +2557,29 @@ d_internal_desc_gen_pack_language(
                                  _pack->p)
                : -1;
 
-    return (held == 0)
+    held = (held == 0)
                ? d_desc_gen_line(gen,
                                  _pack->out,
                                  "    %s%s,\n    %s_lexicon,\n"
                                  "    %s_grammar,\n    NULL  // none in C; "
-                                 "a C++ language's object (DLanguage)\n};\n"
-                                 "\n#endif  // D_CFG_DESC_%s\n",
+                                 "a C++ language's object (DLanguage)\n};",
                                  words ? _pack->p : "NULL",
                                  words ? "_number_words" : "",
                                  _pack->p,
-                                 _pack->p,
+                                 _pack->p)
+               : -1;
+
+    // each variant (L34 B)
+    held = (held == 0) ? d_internal_desc_gen_pack_variants(
+                             _pack,
+                             hooks,
+                             (flags.size > 0u) ? flags.data : "0u")
+                       : -1;
+
+    return (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "\n#endif  // D_CFG_DESC_%s\n",
                                  d_desc_gen_upper(gen,
                                                   lang->name,
                                                   lang->tag))

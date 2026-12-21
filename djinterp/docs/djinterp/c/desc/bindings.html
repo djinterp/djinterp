@@ -1728,7 +1728,11 @@ its frames' phrases go with it, each in its role, an adjunct line's at
 its cost, and any other with the noun before it; the stack's 8 verbs
 have frames from its receiver, and the core's 254 come from the word
 form, DS28 A);</li>
-<li>an en-GB layer for British spelling (L34 B, not built yet);</li>
+<li>an en-GB layer for British spelling (L34 B, built:
+<code>dj_desc_en_gb</code>, English's variant, made from
+<code>language.def</code>'s <code>variant</code>, <code>spell</code> and
+<code>flag</code> lines; each reads the other's spelling and writes its
+own, and a pack checked for English is checked for it);</li>
 <li>senses are scoped: each receiver takes the sense of its own domain
 (L21 A; built 2026-12-08 with packs: a receiver's <code>domain</code>,
 and <code>d_desc_scope_meaning</code>);</li>
