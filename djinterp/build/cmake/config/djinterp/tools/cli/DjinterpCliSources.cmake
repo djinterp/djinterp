@@ -36,7 +36,7 @@
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCliSources.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -101,6 +101,15 @@ set(DJINTERP_ARG_PARSER_SOURCES
     "${_djinterp_cli_parser}/arg_validator_member.c"
     "${_djinterp_cli_parser}/arg_validator_path.c"
     "${_djinterp_cli_parser}/arg_validator_unit.c"
+    "${_djinterp_cli_src}/c/dio.c"
+    "${_djinterp_cli_src}/c/dstdlib.c"
+    "${_djinterp_cli_src}/c/filesys/file_desc.c"
+    "${_djinterp_cli_src}/c/text/command_line.c"
+    "${_djinterp_cli_src}/c/text/float_text.c"
+    "${_djinterp_cli_src}/c/text/symbol/ascii.c"
+    "${_djinterp_cli_src}/c/text/text_distance.c"
+    "${_djinterp_cli_src}/c/text/text_wrap.c"
+    "${_djinterp_cli_src}/c/text/unicode/utf.c"
     "${_djinterp_cli_src}/c/util/sink_common.c"
     "${DJINTERP_ROOT}/src/re_std/c/cstdint/dstdint.c")
 
