@@ -7,7 +7,10 @@
 * as a term and written by desc, and its refusals' help is data
 * (min_stack_desc_data.c, made from res/desc/<tag>/container.stack.*), so
 * this file holds no sentence of any language. Its name is a live word: the
-* stack's lexicon reads it from here, through a source, as it stands.
+* stack's lexicon reads it from here, through a source, as it stands. What it
+* takes is made its plain form first (DS97 A): "the number 5" is 5, "the top
+* element" the top, "tell me how big it is" the question, "give me its size"
+* what its size is.
 *
 *
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
@@ -29,6 +32,11 @@
 //==============================================================================
 // 1.  THE STACK AND ITS WORDS
 //==============================================================================
+
+// D_INTERNAL_MIN_STACK_PLAIN_ITEMS
+//   constant: the most items a list may have that the stack makes plain
+// (DS97 A); a longer one is taken as it is.
+#define D_INTERNAL_MIN_STACK_PLAIN_ITEMS 32u
 
 // D_INTERNAL_MIN_STACK_NAME
 //   constant: the longest name the stack takes, its NUL among its bytes.
@@ -3473,15 +3481,95 @@ d_internal_min_stack_asks_count(
 }
 
 /**
- * @brief Whether a question asks the stack's size, which is how many numbers
- *        it holds (DS90 A): what size is the stack? what is the size (the
- *        length, the depth, the height) of the stack, or its size? how big
- *        (large, long, short, small, high, tall, deep, full: DS98 A) is the
- *        stack?
+ * @brief Whether a complement asks how big: (adj big how), its adjective one
+ *        of the stack's sizes.
  *
  * @param[in] _session  the session.
- * @param[in] _subj     the clause's subject, or `NULL`.
- * @param[in] _comp     its complement, or `NULL`.
+ * @param[in] _comp     the complement, or `NULL`.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_min_stack_how_big(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _comp
+)
+{
+    static const char* const   hows[] = { "big", "large", "long", "short",
+                                          "small", "high", "tall", "deep",
+                                          "full", NULL };
+    const struct dj_desc_term* word = d_desc_term_item(_comp,
+                                                       1);
+
+    return d_desc_term_is(_session,
+                          _comp,
+                          "adj")               &&
+           (_comp->count == 3u)                &&
+           (word != NULL)                      &&
+           (word->kind == D_DESC_TERM_SYMBOL)  &&
+           d_internal_min_stack_one_of(
+               d_desc_symbol_text(_session,
+                                  word->symbol),
+               hows)                           &&
+           d_internal_min_stack_symbol(_session,
+                                       d_desc_term_item(_comp,
+                                                        2),
+                                       "how");
+}
+
+/**
+ * @brief Whether a thing is the stack's size: (np size (det the) (of
+ *        THE-STACK)), or its own, (np size (det (poss THE-STACK))) (DS91 A);
+ *        its length, depth or height likewise.
+ *
+ * @param[in] _s     the stack in words.
+ * @param[in] _subj  the thing, or `NULL`.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_size_of_it(
+    const struct dj_min_stack_desc* _s,
+    const struct dj_desc_term*      _subj
+)
+{
+    const struct dj_desc* session = _s->session;
+    static const char* const   sizes[] = { "size", "length", "depth",
+                                           "height", NULL };
+    static const char* const   ofs[]   = { "det", "of", NULL };
+    static const char* const   thes[]  = { "the", "poss", NULL };
+    const struct dj_desc_term* of = d_desc_term_part(session,
+                                                     _subj,
+                                                     "of");
+    const struct dj_desc_term* det = d_desc_term_item(
+        d_desc_term_part(session,
+                         _subj,
+                         "det"),
+        1);
+
+    return d_internal_min_stack_np_of(session,
+                                      _subj,
+                                      sizes,
+                                      ofs,
+                                      thes)  &&
+           ( ( d_internal_min_stack_symbol(session,
+                                           det,
+                                           "the")  &&
+               (of != NULL)                        &&
+               d_internal_min_stack_is_it(_s,
+                                          d_desc_term_item(of,
+                                                           1)) )  ||
+             ( d_internal_min_stack_owned(_s,
+                                          _subj)  &&
+               (of == NULL) ) );
+}
+
+/**
+ * @brief Whether a question asks the stack's size: what size it is, what its
+ *        size is, how big it is, or how big its size is (DS90 A, DS91 A, DS97
+ *        A).
+ *
+ * @param[in] _s     the stack in words.
+ * @param[in] _subj  the subject, or `NULL`.
+ * @param[in] _comp  the complement, or `NULL`.
  * @return 1 when it does, else 0.
  */
 static int
@@ -3494,21 +3582,8 @@ d_internal_min_stack_asks_size(
     const struct dj_desc* session = _s->session;
     static const char* const   sizes[]  = { "size", "length", "depth",
                                             "height", NULL };
-    static const char* const   hows[]   = { "big", "large", "long", "short",
-                                            "small", "high", "tall", "deep",
-                                            "full", NULL };
     static const char* const   dets[]   = { "det", NULL };
     static const char* const   whats[]  = { "what", NULL };
-    static const char* const   ofs[]    = { "det", "of", NULL };
-    static const char* const   thes[]   = { "the", "poss", NULL };
-    const struct dj_desc_term* of = d_desc_term_part(session,
-                                                     _subj,
-                                                     "of");
-    const struct dj_desc_term* det = d_desc_term_item(
-        d_desc_term_part(session,
-                         _subj,
-                         "det"),
-        1);
     const struct dj_desc_term* word = d_desc_term_item(_comp,
                                                        1);
 
@@ -3528,51 +3603,28 @@ d_internal_min_stack_asks_size(
     }
 
     // what is the size of the stack? what is its size, the stack's size?
-    // (subj (np size (det the) (of THE-STACK))), or (subj (np size (det
-    // (poss THE-STACK)))) (DS91 A), and (comp (wh what))
-    if ( d_internal_min_stack_np_of(session,
-                                    _subj,
-                                    sizes,
-                                    ofs,
-                                    thes)  &&
-         ( ( d_internal_min_stack_symbol(session,
-                                         det,
-                                         "the")  &&
-             (of != NULL)                        &&
-             d_internal_min_stack_is_it(_s,
-                                        d_desc_term_item(of,
-                                                         1)) )  ||
-           ( d_internal_min_stack_owned(_s,
-                                        _subj)  &&
-             (of == NULL) ) )              &&
-         d_desc_term_is(session,
-                        _comp,
-                        "wh")              &&
-         (_comp->count == 2u)              &&
-         d_internal_min_stack_symbol(session,
-                                     word,
-                                     "what") )
+    // (comp (wh what)); and how big is its size, the stack's size is how
+    // big? (comp (adj big how)) (DS97 A)
+    if ( d_internal_min_stack_size_of_it(_s,
+                                         _subj)  &&
+         ( ( d_desc_term_is(session,
+                            _comp,
+                            "wh")  &&
+             (_comp->count == 2u)  &&
+             d_internal_min_stack_symbol(session,
+                                         word,
+                                         "what") )        ||
+           d_internal_min_stack_how_big(session,
+                                        _comp) ) )
     {
         return 1;
     }
 
     // how big is the stack? (subj THE-STACK) (comp (adj big how))
     return d_internal_min_stack_is_it(_s,
-                                      _subj)   &&
-           d_desc_term_is(session,
-                          _comp,
-                          "adj")               &&
-           (_comp->count == 3u)                &&
-           (word != NULL)                      &&
-           (word->kind == D_DESC_TERM_SYMBOL)  &&
-           d_internal_min_stack_one_of(
-               d_desc_symbol_text(session,
-                                  word->symbol),
-               hows)                           &&
-           d_internal_min_stack_symbol(session,
-                                       d_desc_term_item(_comp,
-                                                        2),
-                                       "how");
+                                      _subj)  &&
+           d_internal_min_stack_how_big(session,
+                                        _comp);
 }
 
 /**
@@ -4354,6 +4406,487 @@ d_internal_min_stack_emptiness(
 }
 
 /**
+ * @brief A thing the stack holds named by its value, as that value (DS97 A):
+ *        (np number (det the) (apposition 5)), "the number 5", or (np (det a)
+ *        (apposition 5)), "a 5", is 5; an item or a thing likewise.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _np       the term.
+ * @return the value, or `NULL` when the term is none such.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_named_value(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _np
+)
+{
+    static const char* const   nouns[] = { "number", "item", "thing", NULL };
+    static const char* const   dets[]  = { "the", "a", "an", NULL };
+    const struct dj_desc_term* head = d_desc_term_item(_np,
+                                                       1);
+    const int                  named = ( (head != NULL) &&
+                                         (head->kind == D_DESC_TERM_SYMBOL) );
+    const struct dj_desc_term* det = d_desc_term_item(_np,
+                                                      named ? 2u : 1u);
+    const struct dj_desc_term* value = d_desc_term_item(
+        d_desc_term_item(_np,
+                         named ? 3u : 2u),
+        1);
+    const struct dj_desc_term* word = d_desc_term_item(det,
+                                                       1);
+
+    // an np of a noun the stack holds, or of none, a determiner the or a, and
+    // its value, a number or a sum; nothing more
+    if ( (!d_desc_term_is(_session,
+                          _np,
+                          "np"))                    ||
+         (_np->count != (named ? 4u : 3u))          ||
+         ( (named) &&
+           (!d_internal_min_stack_one_of(d_desc_symbol_text(
+                                             _session,
+                                             head->symbol),
+                                         nouns)) )  ||
+         (!d_desc_term_is(_session,
+                          det,
+                          "det"))                   ||
+         (word == NULL)                             ||
+         (word->kind != D_DESC_TERM_SYMBOL)         ||
+         (!d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                          word->symbol),
+                                       dets))       ||
+         (!d_desc_term_is(_session,
+                          d_desc_term_item(_np,
+                                           named ? 3u : 2u),
+                          "apposition"))            ||
+         (value == NULL)                            ||
+         ( (value->kind != D_DESC_TERM_NUMBER) &&
+           (!d_desc_term_is(_session,
+                            value,
+                            "calc")) ) )
+    {
+        return NULL;
+    }
+
+    return value;
+}
+
+/**
+ * @brief The top, where a noun before another says it (DS97 A): (np number
+ *        (det the) (noun top)), "the top number", is (np top (det the)), and
+ *        with (of X) after it, (np top (det the) (of X)); an item, a thing or
+ *        an element likewise. (np top (det the) (noun stack)), "the stack
+ *        top", is the top of the stack.
+ *
+ * @param[in,out] _s   the stack in words, for its session.
+ * @param[in]     _np  the term.
+ * @return the top, or `NULL` when the term is none such or the scratch is
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_named_top(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _np
+)
+{
+    struct dj_desc*            session = _s->session;
+    static const char* const   nouns[] = { "number", "item", "thing", NULL };
+    const struct dj_desc_term* head = d_desc_term_item(_np,
+                                                       1);
+    const struct dj_desc_term* noun = d_desc_term_item(_np,
+                                                       3);
+    const struct dj_desc_term* word = d_desc_term_item(noun,
+                                                       1);
+
+    // an np: a noun, a determiner, and a noun before it; perhaps (of X)
+    if ( (!d_desc_term_is(session,
+                          _np,
+                          "np"))             ||
+         (_np->count < 4u)                   ||
+         (_np->count > 5u)                   ||
+         (head == NULL)                      ||
+         (head->kind != D_DESC_TERM_SYMBOL)  ||
+         (!d_desc_term_is(session,
+                          d_desc_term_item(_np,
+                                           2),
+                          "det"))            ||
+         (!d_desc_term_is(session,
+                          noun,
+                          "noun"))           ||
+         ( (_np->count == 5u) &&
+           (!d_desc_term_is(session,
+                            d_desc_term_item(_np,
+                                             4),
+                            "of")) ) )
+    {
+        return NULL;
+    }
+
+    // the stack top: the top of the stack
+    if ( d_internal_min_stack_symbol(session,
+                                     head,
+                                     "top")    &&
+         d_internal_min_stack_symbol(session,
+                                     word,
+                                     "stack")  &&
+         (_np->count == 4u) )
+    {
+        return d_internal_min_stack_list(
+            session,
+            d_desc_term_item(_np,
+                             0),
+            head,
+            d_desc_term_item(_np,
+                             2),
+            d_internal_min_stack_read(session,
+                                      "(of (np stack (det the)))"));
+    }
+
+    // the top number, item or thing: the top
+    if ( (!d_internal_min_stack_one_of(d_desc_symbol_text(session,
+                                                          head->symbol),
+                                       nouns))  ||
+         (!d_internal_min_stack_symbol(session,
+                                       word,
+                                       "top")) )
+    {
+        return NULL;
+    }
+
+    return d_internal_min_stack_list(session,
+                                     d_desc_term_item(_np,
+                                                      0),
+                                     word,
+                                     d_desc_term_item(_np,
+                                                      2),
+                                     (_np->count == 5u)
+                                         ? d_desc_term_item(_np,
+                                                            4)
+                                         : NULL);
+}
+
+/**
+ * @brief A clause in its plain form (DS97 A): a pop's "off" alone dropped,
+ *        "take the top off" a pop of the top; and "there is" a number asked
+ *        as where the number is, "is there a 5 on the stack?" as "is 5 on the
+ *        stack?".
+ *
+ * @param[in,out] _s       the stack in words, for its session.
+ * @param[in]     _clause  the clause, its parts plain.
+ * @param[in]     _items   its items, to be written over.
+ * @param[in,out] _count   how many.
+ * @return 1 when it changed, else 0.
+ */
+static int
+d_internal_min_stack_plain_clause(
+    struct dj_min_stack_desc*   _s,
+    const struct dj_desc_term*  _clause,
+    const struct dj_desc_term** _items,
+    size_t*                     _count
+)
+{
+    struct dj_desc* session = _s->session;
+    const struct dj_desc_term* verb = d_desc_term_item(_clause,
+                                                       1);
+    size_t          kept = 2u;
+    int             changed = 0;
+
+    // only a clause
+    if ( (!d_desc_term_is(session,
+                          _clause,
+                          "clause"))  ||
+         (*_count < 3u) )
+    {
+        return 0;
+    }
+
+    // "there is" a number: where it is
+    if ( d_internal_min_stack_symbol(session,
+                                     verb,
+                                     "exist")  &&
+         d_desc_term_is(session,
+                        _items[2],
+                        "subj")                &&
+         (d_desc_term_item(_items[2],
+                           1) != NULL)         &&
+         ( (d_desc_term_item(_items[2],
+                             1)->kind == D_DESC_TERM_NUMBER) ||
+           d_desc_term_is(session,
+                          d_desc_term_item(_items[2],
+                                           1),
+                          "calc") ) )
+    {
+        _items[1] = d_desc_term_symbol(session,
+                                       "be");
+        changed   = (_items[1] != NULL);
+    }
+
+    // a pop's "off" alone, the way a pop goes: dropped
+    for (size_t i = 2u;
+         ( (d_internal_min_stack_symbol(session,
+                                        verb,
+                                        "pop")) &&
+           (i < *_count) );
+         ++i)
+    {
+        if ( d_desc_term_is(session,
+                            _items[i],
+                            "off")  &&
+             (_items[i]->count == 1u) )
+        {
+            changed = 1;
+
+            continue;
+        }
+
+        _items[kept++] = _items[i];
+    }
+
+    if (d_internal_min_stack_symbol(session,
+                                    verb,
+                                    "pop"))
+    {
+        *_count = kept;
+    }
+
+    return changed;
+}
+
+/**
+ * @brief A term in the stack's plain form (DS97 A): its parts first, then a
+ *        thing named by its value its value, the top a noun before another
+ *        says the top, and a clause plain (d_internal_min_stack_plain_clause);
+ *        a term too long to make again, as it is.
+ *
+ * @param[in,out] _s     the stack in words, for its session.
+ * @param[in]     _term  the term, or `NULL`.
+ * @return the plain term: the term itself where nothing changed, `NULL` only
+ *         for `NULL`.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _term
+)
+{
+    const struct dj_desc_term* items[D_INTERNAL_MIN_STACK_PLAIN_ITEMS];
+    const struct dj_desc_term* named = NULL;
+    size_t                     count = 0u;
+    int                        changed = 0;
+
+    // a symbol, a number, or a list too long: as it is
+    if ( (_term == NULL)                    ||
+         (_term->kind != D_DESC_TERM_LIST)  ||
+         (_term->count > D_INTERNAL_MIN_STACK_PLAIN_ITEMS) )
+    {
+        return _term;
+    }
+
+    // each item made plain
+    for (count = 0u; count < _term->count; ++count)
+    {
+        items[count] = d_internal_min_stack_plain(_s,
+                                                  _term->items[count]);
+        changed     |= (items[count] != _term->items[count]);
+    }
+
+    const struct dj_desc_term* made = (!changed) ? _term
+        : d_desc_term_list(_s->session,
+                           items,
+                           count);
+
+    // a spent scratch: as it was
+    if (made == NULL)
+    {
+        return _term;
+    }
+
+    named = d_internal_min_stack_named_value(_s->session,
+                                             made);
+    named = (named != NULL) ? named
+        : d_internal_min_stack_named_top(_s,
+                                         made);
+
+    if (named != NULL)
+    {
+        return named;
+    }
+
+    // a clause's own
+    if (d_internal_min_stack_plain_clause(_s,
+                                          made,
+                                          items,
+                                          &count))
+    {
+        named = d_desc_term_list(_s->session,
+                                 items,
+                                 count);
+    }
+
+    return (named != NULL) ? named : made;
+}
+
+/**
+ * @brief A command to tell, show or give the speaker something, as the stack
+ *        takes it (DS97 A): "tell me Q" the question Q; "tell me X", "give me
+ *        X", "show me X" what X is; "show me the stack" the stack shown.
+ *
+ * @param[in,out] _s      the stack in words, for its session.
+ * @param[in]     _plain  the command, in its plain form.
+ * @param[in]     _verb   its verb: tell, show or give.
+ * @param[in]     _obj    its object: (obj X).
+ * @param[in]     _last   its last part: (that (question C)) or (to X).
+ * @return what the stack takes it as; the command itself where it is no such
+ *         request or the scratch is spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_asked_me(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _plain,
+    const struct dj_desc_term* _verb,
+    const struct dj_desc_term* _obj,
+    const struct dj_desc_term* _last
+)
+{
+    struct dj_desc*              session = _s->session;
+    const struct dj_desc_term*   me = NULL;
+
+    me = d_internal_min_stack_read(session,
+                                   "(pronoun I)");
+
+    // tell me Q: the question
+    if ( d_desc_term_is(session,
+                        _last,
+                        "that")  &&
+         d_desc_term_equal(d_desc_term_item(_obj,
+                                            1),
+                           me)   &&
+         d_desc_term_is(session,
+                        d_desc_term_item(_last,
+                                         1),
+                        "question") )
+    {
+        return d_desc_term_item(_last,
+                                1);
+    }
+
+    // tell me X, give me X, show me X: what X is; the stack shown, shown
+    if ( (!d_desc_term_is(session,
+                          _last,
+                          "to"))  ||
+         (!d_desc_term_equal(d_desc_term_item(_last,
+                                              1),
+                             me)) )
+    {
+        return _plain;
+    }
+
+    if ( d_internal_min_stack_symbol(session,
+                                     _verb,
+                                     "show")  &&
+         d_internal_min_stack_is_it(_s,
+                                    d_desc_term_item(_obj,
+                                                     1)) )
+    {
+        return d_internal_min_stack_make(
+            session,
+            "command",
+            d_internal_min_stack_make(session,
+                                      "clause",
+                                      _verb,
+                                      _obj,
+                                      NULL),
+            NULL,
+            NULL);
+    }
+
+    const struct dj_desc_term* what = d_internal_min_stack_make(
+        session,
+        "clause",
+        d_desc_term_symbol(session,
+                           "be"),
+        d_internal_min_stack_make(session,
+                                  "subj",
+                                  d_desc_term_item(_obj,
+                                                   1),
+                                  NULL,
+                                  NULL),
+        d_internal_min_stack_read(session,
+                                  "(comp (wh what))"));
+
+    return (what == NULL) ? _plain
+        : d_internal_min_stack_make(session,
+                                    "question",
+                                    what,
+                                    NULL,
+                                    NULL);
+}
+
+/**
+ * @brief A meaning in the stack's plain form (DS97 A), its terms plain
+ *        (d_internal_min_stack_plain); and a request to be told or shown a
+ *        thing a question of what it is: "tell me how big the stack is", (obj
+ *        (pronoun I)) (that (question C)), is the question C, and "tell me the
+ *        size of the stack", "give me its size", "show me the top", (obj X)
+ *        (to (pronoun I)), is (question (clause be (subj X) (comp (wh
+ *        what)))); "show me the stack" is "show the stack".
+ *
+ * @param[in,out] _s        the stack in words, for its session.
+ * @param[in]     _meaning  the meaning.
+ * @return the plain meaning; the meaning itself where nothing changed or the
+ *         scratch is spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain_meaning(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _meaning
+)
+{
+    struct dj_desc*              session = _s->session;
+    static const char* const     verbs[] = { "tell", "show", "give", NULL };
+    const struct dj_desc_term*   plain = d_internal_min_stack_plain(_s,
+                                                                    _meaning);
+    const struct dj_desc_term*   clause = d_desc_term_item(plain,
+                                                           1);
+    const struct dj_desc_term*   verb = d_desc_term_item(clause,
+                                                         1);
+    const struct dj_desc_term*   obj = d_desc_term_item(clause,
+                                                        2);
+    const struct dj_desc_term*   last = d_desc_term_item(clause,
+                                                         3);
+
+    // a command, told, shown or given, of two parts
+    if ( (!d_desc_term_is(session,
+                          plain,
+                          "command"))           ||
+         (plain->count != 2u)                   ||
+         (!d_desc_term_is(session,
+                          clause,
+                          "clause"))            ||
+         (clause->count != 4u)                  ||
+         (verb == NULL)                         ||
+         (verb->kind != D_DESC_TERM_SYMBOL)     ||
+         (!d_internal_min_stack_one_of(d_desc_symbol_text(session,
+                                                          verb->symbol),
+                                       verbs))  ||
+         (!d_desc_term_is(session,
+                          obj,
+                          "obj"))               ||
+         (obj->count != 2u)                     ||
+         (last == NULL)                         ||
+         (last->kind != D_DESC_TERM_LIST)       ||
+         (last->count != 2u) )
+    {
+        return plain;
+    }
+
+    return d_internal_min_stack_asked_me(_s,
+                                         plain,
+                                         verb,
+                                         obj,
+                                         last);
+}
+
+/**
  * @brief A question's clause answered: is the stack empty (or not); else, as
  *        d_internal_min_stack_answer answers it.
  *
@@ -4526,8 +5059,7 @@ d_internal_min_stack_accept(
 )
 {
     struct dj_min_stack_desc*    s = (struct dj_min_stack_desc*)_context;
-    const struct dj_desc_term*   clause = d_desc_term_item(_meaning,
-                                                           1);
+    const struct dj_desc_term*   clause = NULL;
     const struct dj_desc_term* unknown = NULL;
 
     // another session's reading is not the stack's
@@ -4536,6 +5068,12 @@ d_internal_min_stack_accept(
     {
         return D_DESC_NOT_MINE;
     }
+
+    // in the stack's plain form (DS97 A)
+    _meaning = d_internal_min_stack_plain_meaning(s,
+                                                  _meaning);
+    clause   = d_desc_term_item(_meaning,
+                                1);
 
     // commands one after the other: (command (and C1 C2 ...))
     if ( d_desc_term_is(_session,

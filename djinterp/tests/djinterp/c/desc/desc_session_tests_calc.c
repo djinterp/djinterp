@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -216,6 +216,8 @@ d_tests_desc_calc_read(
                                 "push 2 plus",
                                 11u,
                                 &report) == D_DESC_NO_READING) ));
+    // the sum first; "the quantity" named by its value reads after it, at a
+    // cost (DS97 A)
     D_TEST_CHECK(_suite,
                  ( (session != NULL)  &&
                    (d_internal_tests_desc_calc_meanings(
@@ -225,9 +227,11 @@ d_tests_desc_calc_read(
                        parser,
                        sizeof(parser)) ==
                     D_DESC_OK)        &&
-                   (strcmp(parser,
-                           "(command (clause push (obj (calc "
-                           "(+ 2 (^ 3 2))))))") == 0) ));
+                   (strncmp(parser,
+                            "(command (clause push (obj (calc "
+                            "(+ 2 (^ 3 2)))))) | ",
+                            strlen("(command (clause push (obj (calc "
+                                   "(+ 2 (^ 3 2)))))) | ")) == 0) ));
 
     d_min_stack_desc_free(stack);
     d_desc_free(session);

@@ -428,6 +428,67 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
     { NULL, NULL }
 };
 
+// the sentences DS97 A's six shapes read (DS97 A): a question's word left in
+// place, a receiver said first, a question said under a verb, a noun before
+// a noun, a thing named by its value, a particle after its object; each
+// answered, and a receiver first or a particle where English has none not
+// read
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
+{
+    { "push the number 5",        "I pushed 5; 5 is on top." },
+    { "push a 6",                 "I pushed 6; 6 is on top." },
+    { "put the number 7 on top of the stack",
+                                  "I pushed 7; 7 is on top." },
+    { "the stack is how big?",    "There are three numbers on the stack." },
+    { "the stack's size is how large?",
+                                  "There are three numbers on the stack." },
+    { "the stack contains how many elements?",
+                                  "There are three numbers on the stack." },
+    { "the stack is what size?",  "There are three numbers on the stack." },
+    { "the top is what?",         "7 is on top." },
+    { "the stack holds what?",    "The stack holds three numbers: 7, 6, and "
+                                  "5; 7 is on top." },
+    { "tell me the size of the stack",
+                                  "There are three numbers on the stack." },
+    { "give me the stack's size", "There are three numbers on the stack." },
+    { "tell me how big the stack is",
+                                  "There are three numbers on the stack." },
+    { "tell me what is on top",   "7 is on top." },
+    { "show me the top",          "7 is on top." },
+    { "can you tell me how big the stack is?",
+                                  "There are three numbers on the stack." },
+    { "what is the top element?", "7 is on top." },
+    { "is there a 5 on the stack?",
+                                  "Yes, 5 is on the stack." },
+    { "is there a 9 on the stack?",
+                                  "No, 9 is not on the stack." },
+    { "take the top off",         "I popped 7; 6 is on top." },
+    { "pop the top element",      "I popped 6; 5 is on top." },
+    { "push 1 and 2",             "I pushed 1 and 2; 2 is on top." },
+    { "delete the top number",    "I popped 2; 1 is on top." },
+    { "pop it off",               "I popped 1; 5 is on top." },
+    { "push 8",                   "I pushed 8; 8 is on top." },
+    { "remove the top number from the stack",
+                                  "I popped 8; 5 is on top." },
+    { "what is the stack top?",   "5 is on top." },
+    { "show me the stack",        "The stack holds one number: 5." },
+    { "tell me the stack",        D_TESTS_DESC_CAN_SAY },
+    { "push me 5",                "The sentence ended too soon: I expected a "
+                                  "preposition, a conjunction, a noun, an "
+                                  "adverb, an adjective, ',', 'most', or "
+                                  "'non'." },
+    { "push 5 onto",              "The sentence ended too soon: I expected a "
+                                  "determiner, a text, a pronoun, a number, a "
+                                  "noun, an adjective, a name, or 'her'." },
+    { "pop the stack top",        "I popped 5; the stack is empty." },
+    // a near word is suggested for one no lexicon has, but not where the
+    // sentence would read only as an answer, which nothing asked for
+    { "ad 4",                     "I don't know the word 'ad'.\n"
+                                  "Did you mean: add 4?" },
+    { "teh 4",                    "I don't know the word 'teh'." },
+    { NULL, NULL }
+};
+
 // two stacks in one session, offered each sentence together (DS92 A to DS95
 // A); "@1 " or "@2 " offers a sentence to the first or second alone, to set
 // the scene. Where the session does not ask: what both would take refused,
@@ -474,7 +535,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_ask[] =
                                   "stack.\nChores: There are no numbers on "
                                   "the stack." },
     { "clear them",               "Do you mean todo and chores?" },
-    { "no",                       "I left it." },
+    { "no",                       "I left them." },
     { "push 8 onto them",         "Do you mean todo and chores?" },
     { "yes",                      "Todo: I pushed 8; 8 is on top.\nChores: I "
                                   "pushed 8; 8 is on top." },
@@ -1164,6 +1225,15 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_other,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the sentences DS97 A's six shapes read, each "
+                            "answered; a receiver first or a particle where "
+                            "English has none not read (DS97 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_shapes,
                           0);
 
     (void)d_test_suite_test(_suite,

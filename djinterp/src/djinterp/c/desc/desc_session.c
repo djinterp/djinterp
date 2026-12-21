@@ -3164,11 +3164,13 @@ d_internal_desc_dry_runs(
  * @param[in]     _receiver  the receiver, or `NULL`.
  * @param[out]    _out       the new sentence.
  * @param[in]     _capacity  its size in bytes.
- * @return without a receiver, 2 when it reads. With one, 2 when the receiver
- *         would accept a reading, and 1 when it would only refuse one that has
- *         no new word left in it: the sentence is then understood, and only
- *         cannot be done now (pop 2 numbers, from a stack of one), which still
- *         makes it the sentence meant. Otherwise 0.
+ * @return without a receiver, 2 when it reads, but not as an answer alone
+ *         while the session asks nothing (DS97 A: "ad 4" is not "a 4"). With
+ *         one, 2 when the receiver would accept a reading, and 1 when it would
+ *         only refuse one that has no new word left in it: the sentence is
+ *         then understood, and only cannot be done now (pop 2 numbers, from a
+ *         stack of one), which still makes it the sentence meant. Otherwise
+ *         0.
  */
 static int
 d_internal_desc_retry(
@@ -3226,9 +3228,28 @@ d_internal_desc_retry(
     {
         ok = (_receiver == NULL) ? 2 : 0;
 
-        // each reading, until one is accepted
+        // without a receiver, a sentence that reads only as an answer, where
+        // nothing is asked, is no sentence meant (DS97 A)
+        if ( (_receiver == NULL) &&
+             (_session->asked == D_INTERNAL_DESC_ASKED_NONE) )
+        {
+            size_t answers = 0u;
+
+            // the readings that are answers, counted
+            for (size_t i = 0; i < report.count; ++i)
+            {
+                answers += d_desc_term_is(_session,
+                                          report.readings[i].meaning,
+                                          "answer") ? 1u : 0u;
+            }
+
+            ok = (answers == report.count) ? 0 : 2;
+        }
+
+        // each reading, until one is accepted, where there is a receiver
         for (size_t i = 0;
-             ( (i < report.count) &&
+             ( (_receiver != NULL)  &&
+               (i < report.count)   &&
                (ok < 2) );
              ++i)
         {

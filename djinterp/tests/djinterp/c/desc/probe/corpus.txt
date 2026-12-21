@@ -656,8 +656,8 @@ is the top between 1 and 5?
 the box is between the door and the wall
 
 ## everyday sentences to the stack (DS98 A): its other words for what it
-## does, its questions' other shapes, and requests asked politely. "on top"
-## is written back "onto top", which is not good English: for DS97's sweep
+## does, its questions' other shapes, and requests asked politely. "put" and
+## "place" keep "on" (DS97 A), so "on top" is written back as itself
 how many elements are in the stack?
 what's the size of the stack? => what is the size of the stack?
 how many items does the stack have?
@@ -668,11 +668,11 @@ how many elements does it contain?
 what is the stack's length?
 how deep is the stack?
 add 5 to the stack
-put 5 on the stack => put 5 onto the stack
-place 5 on top of the stack => place 5 onto top of the stack
+put 5 on the stack
+place 5 on top of the stack
 insert 5 into the stack
 add 5
-put 5 on top => put 5 onto top
+put 5 on top
 push 5 and 6
 can you push 5?
 remove the top
@@ -697,3 +697,39 @@ can you push 5?
 could you pop?
 I want you to push 2
 I would like to clear the stack
+
+## DS97 A's six shapes. A question's word left in place, written back with
+## its word first; a receiver said first, written back after its "to"
+the stack is how big? => how big is the stack?
+the stack's size is how large? => how large is the stack's size?
+the stack contains how many elements? => how many elements does the stack contain?
+the stack is what size? => what size is the stack?
+the stack was what size? => what size was the stack?
+the top is what? => what is the top?
+the stack holds what? => what does the stack hold?
+tell me the size of the stack => tell the size of the stack to me
+give me the stack's size => give the stack's size to me
+show me the top => show the top to me
+I gave you the file => I gave the file to you
+you told me the answer => you told the answer to me
+## a question said under a verb, a noun before a noun, a thing named by its
+## value, a particle after its object
+tell me how big the stack is
+tell me what is on top
+tell me how many numbers are on the stack
+tell me whether the stack is empty
+I know how big the stack is
+can you tell me how big the stack is?
+do you know what the stack holds?
+what is the top element?
+pop the top element
+delete the top number
+remove the top number from the stack
+the top number of the stack is 5
+push the number 5
+put the number 7 on top of the stack
+is there a 5 on the stack? => is there a number 5 on the stack?
+push a 6 => push a number 6
+take the top off
+pop it off
+put the box down

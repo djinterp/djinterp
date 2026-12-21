@@ -161,6 +161,12 @@ namespace en {
     static const DConstruction<lang::english> imp_obj_to = { "imp.obj.to", "IMP" };
     // IMP imp.obj.that : {verb.base} {OBJ} that {CL} => (clause $1 (obj $2) (...
     static const DConstruction<lang::english> imp_obj_that = { "imp.obj.that", "IMP" };
+    // IMP imp.dat read : {verb.base} {DAT} {OBJ} {many ARG} => (clause $1 (ob...
+    static const DConstruction<lang::english> imp_dat = { "imp.dat", "IMP" };
+    // IMP imp.obj.q : {verb.base} {OBJ} {EQ} => (clause $1 (obj $2) (that $3))
+    static const DConstruction<lang::english> imp_obj_q = { "imp.obj.q", "IMP" };
+    // IMP imp.q : {verb.base} {EQ} => (clause $1 (that $2))
+    static const DConstruction<lang::english> imp_q = { "imp.q", "IMP" };
     // Q q.be : {=be.pres@1} {SUBJ} {COMP} => (question (clause be (subj $1) (...
     static const DConstruction<lang::english> q_be = { "q.be", "Q" };
     // Q q.be.not : {=be.pres@1} {SUBJ} not {COMP} => (question (clause be (su...
@@ -249,6 +255,14 @@ namespace en {
     static const DConstruction<lang::english> q_modal_obj_to = { "q.modal.obj.to", "Q" };
     // Q q.modal.obj.that : {modal} {SUBJ} {verb.base} {OBJ} that {CL} => (que...
     static const DConstruction<lang::english> q_modal_obj_that = { "q.modal.obj.that", "Q" };
+    // Q q.modal.dat read : {modal} {SUBJ} {verb.base} {DAT} {OBJ} {many ARG} ...
+    static const DConstruction<lang::english> q_modal_dat = { "q.modal.dat", "Q" };
+    // Q q.modal.obj.q : {modal} {SUBJ} {verb.base} {OBJ} {EQ} => (question (c...
+    static const DConstruction<lang::english> q_modal_obj_q = { "q.modal.obj.q", "Q" };
+    // Q q.modal.q : {modal} {SUBJ} {verb.base} {EQ} => (question (clause $3 (...
+    static const DConstruction<lang::english> q_modal_q = { "q.modal.q", "Q" };
+    // Q q.do.q : {=do@1} {SUBJ} {verb.base} {EQ} => (question (clause $2 (sub...
+    static const DConstruction<lang::english> q_do_q = { "q.do.q", "Q" };
     // Q q.did.that : did {SUBJ} {verb.base} [that] {CL} => (question (clause ...
     static const DConstruction<lang::english> q_did_that = { "q.did.that", "Q" };
     // Q q.modal : {modal} {SUBJ} {verb.base} {OBJ} {many ARG} => (question (c...
@@ -331,6 +345,24 @@ namespace en {
     static const DConstruction<lang::english> q_whnp_alone = { "q.whnp.alone", "Q" };
     // Q q.how.adj : how {adj.base} {=be.pres@2} {SUBJ} => (question (clause b...
     static const DConstruction<lang::english> q_how_adj = { "q.how.adj", "Q" };
+    // Q q.how.adj.late read : {SUBJ} {=be.pres@1} how {adj.base} => (question...
+    static const DConstruction<lang::english> q_how_adj_late = { "q.how.adj.late", "Q" };
+    // Q q.whnp.be.late read : {SUBJ} {=be.pres@1} {WHNP} => (question (clause...
+    static const DConstruction<lang::english> q_whnp_be_late = { "q.whnp.be.late", "Q" };
+    // Q q.whnp.be.late.past read : {SUBJ} {=be.past@1} {WHNP} => (question (c...
+    static const DConstruction<lang::english> q_whnp_be_late_past = { "q.whnp.be.late.past", "Q" };
+    // Q q.wh.be.late read : {SUBJ} {=be.pres@1} {WHO} => (question (clause be...
+    static const DConstruction<lang::english> q_wh_be_late = { "q.wh.be.late", "Q" };
+    // Q q.wh.be.late.past read : {SUBJ} {=be.past@1} {WHO} => (question (clau...
+    static const DConstruction<lang::english> q_wh_be_late_past = { "q.wh.be.late.past", "Q" };
+    // Q q.whnp.obj.late read : {SUBJ} {verb@1} {WHNP} {many ARG} => (question...
+    static const DConstruction<lang::english> q_whnp_obj_late = { "q.whnp.obj.late", "Q" };
+    // Q q.whnp.obj.late.past read : {SUBJ} {verb.past} {WHNP} {many ARG} => (...
+    static const DConstruction<lang::english> q_whnp_obj_late_past = { "q.whnp.obj.late.past", "Q" };
+    // Q q.wh.obj.late read : {SUBJ} {verb@1} {WHO} {many ARG} => (question (c...
+    static const DConstruction<lang::english> q_wh_obj_late = { "q.wh.obj.late", "Q" };
+    // Q q.wh.obj.late.past read : {SUBJ} {verb.past} {WHO} {many ARG} => (que...
+    static const DConstruction<lang::english> q_wh_obj_late_past = { "q.wh.obj.late.past", "Q" };
     // Q q.wha.be : {WHA} {=be.pres@2} {SUBJ} => (question (clause be (subj $2...
     static const DConstruction<lang::english> q_wha_be = { "q.wha.be", "Q" };
     // Q q.wha.be.comp : {WHA} {=be.pres@2} {SUBJ} {COMP} => (question (clause...
@@ -427,6 +459,18 @@ namespace en {
     static const DConstruction<lang::english> cl_do_not_to = { "cl.do.not.to", "CL" };
     // CL cl.modal.to : {SUBJ} {modal} {verb.base} to {IMP} => (clause $3 (sub...
     static const DConstruction<lang::english> cl_modal_to = { "cl.modal.to", "CL" };
+    // CL cl.dat read : {SUBJ} {verb@1} {DAT} {OBJ} {many ARG} => (clause $2 (...
+    static const DConstruction<lang::english> cl_dat = { "cl.dat", "CL" };
+    // CL cl.past.dat read : {SUBJ} {verb.past} {DAT} {OBJ} {many ARG} => (cla...
+    static const DConstruction<lang::english> cl_past_dat = { "cl.past.dat", "CL" };
+    // CL cl.q : {SUBJ} {verb@1} {EQ} => (clause $2 (subj $1) (that $3))
+    static const DConstruction<lang::english> cl_q = { "cl.q", "CL" };
+    // CL cl.past.q : {SUBJ} {verb.past} {EQ} => (clause $2 (subj $1) (tense p...
+    static const DConstruction<lang::english> cl_past_q = { "cl.past.q", "CL" };
+    // CL cl.obj.q : {SUBJ} {verb@1} {OBJ} {EQ} => (clause $2 (subj $1) (obj $...
+    static const DConstruction<lang::english> cl_obj_q = { "cl.obj.q", "CL" };
+    // CL cl.past.obj.q : {SUBJ} {verb.past} {OBJ} {EQ} => (clause $2 (subj $1...
+    static const DConstruction<lang::english> cl_past_obj_q = { "cl.past.obj.q", "CL" };
     // CL cl.as : {SUBJ} {verb@1} as {COORD} {many ARG} => (clause $2 (subj $1...
     static const DConstruction<lang::english> cl_as = { "cl.as", "CL" };
     // CL cl.past.as : {SUBJ} {verb.past} as {COORD} {many ARG} => (clause $2 ...
@@ -527,6 +571,34 @@ namespace en {
     static const DConstruction<lang::english> arg_pronoun = { "arg.pronoun", "ARG" };
     // ARG arg.adv : {adv} => (adv $1)
     static const DConstruction<lang::english> arg_adv = { "arg.adv", "ARG" };
+    // ARG arg.p.across cost=1 : across => (across)
+    static const DConstruction<lang::english> arg_p_across = { "arg.p.across", "ARG" };
+    // ARG arg.p.along cost=1 : along => (along)
+    static const DConstruction<lang::english> arg_p_along = { "arg.p.along", "ARG" };
+    // ARG arg.p.around cost=1 : around => (around)
+    static const DConstruction<lang::english> arg_p_around = { "arg.p.around", "ARG" };
+    // ARG arg.p.by cost=1 : by => (by)
+    static const DConstruction<lang::english> arg_p_by = { "arg.p.by", "ARG" };
+    // ARG arg.p.down cost=1 : down => (down)
+    static const DConstruction<lang::english> arg_p_down = { "arg.p.down", "ARG" };
+    // ARG arg.p.in cost=1 : in => (in)
+    static const DConstruction<lang::english> arg_p_in = { "arg.p.in", "ARG" };
+    // ARG arg.p.off cost=1 : off => (off)
+    static const DConstruction<lang::english> arg_p_off = { "arg.p.off", "ARG" };
+    // ARG arg.p.on cost=1 : on => (on)
+    static const DConstruction<lang::english> arg_p_on = { "arg.p.on", "ARG" };
+    // ARG arg.p.out cost=1 : out => (out)
+    static const DConstruction<lang::english> arg_p_out = { "arg.p.out", "ARG" };
+    // ARG arg.p.over cost=1 : over => (over)
+    static const DConstruction<lang::english> arg_p_over = { "arg.p.over", "ARG" };
+    // ARG arg.p.past cost=1 : past => (past)
+    static const DConstruction<lang::english> arg_p_past = { "arg.p.past", "ARG" };
+    // ARG arg.p.through cost=1 : through => (through)
+    static const DConstruction<lang::english> arg_p_through = { "arg.p.through", "ARG" };
+    // ARG arg.p.up cost=1 : up => (up)
+    static const DConstruction<lang::english> arg_p_up = { "arg.p.up", "ARG" };
+    // DAT dat : {OBJ} => (to $1)
+    static const DConstruction<lang::english> dat = { "dat", "DAT" };
     // PP pp : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::english> pp = { "pp", "PP" };
     // PP pp.pronoun : {prep} {pronoun.acc} => ($1 (pronoun $2))
@@ -567,6 +639,22 @@ namespace en {
     static const DConstruction<lang::english> whnp_how_many = { "whnp.how-many", "WHNP" };
     // WHNP whnp.how-many.alone : how many => (np (det how-many) (plural))
     static const DConstruction<lang::english> whnp_how_many_alone = { "whnp.how-many.alone", "WHNP" };
+    // EQ eq.how.adj : how {adj.base} {SUBJ} {=be.pres@2} => (question (clause...
+    static const DConstruction<lang::english> eq_how_adj = { "eq.how.adj", "EQ" };
+    // EQ eq.wh.be.where : {WHO.3.sg} {=be.pres@1} {ARG} => (question (clause ...
+    static const DConstruction<lang::english> eq_wh_be_where = { "eq.wh.be.where", "EQ" };
+    // EQ eq.wh.be : {WHO} {SUBJ} {=be.pres@2} => (question (clause be (subj $...
+    static const DConstruction<lang::english> eq_wh_be = { "eq.wh.be", "EQ" };
+    // EQ eq.whnp.be.where : {WHNP} {=be.pres@1} {ARG} => (question (clause be...
+    static const DConstruction<lang::english> eq_whnp_be_where = { "eq.whnp.be.where", "EQ" };
+    // EQ eq.whnp.be : {WHNP} {SUBJ} {=be.pres@2} => (question (clause be (sub...
+    static const DConstruction<lang::english> eq_whnp_be = { "eq.whnp.be", "EQ" };
+    // EQ eq.wh.obj : {WHO} {SUBJ} {verb@2} {many ARG} => (question (clause $3...
+    static const DConstruction<lang::english> eq_wh_obj = { "eq.wh.obj", "EQ" };
+    // EQ eq.whnp.obj : {WHNP} {SUBJ} {verb@2} {many ARG} => (question (clause...
+    static const DConstruction<lang::english> eq_whnp_obj = { "eq.whnp.obj", "EQ" };
+    // EQ eq.whether : whether {CL} => (question $1)
+    static const DConstruction<lang::english> eq_whether = { "eq.whether", "EQ" };
     // COORD c : {ITEM} => $1
     static const DConstruction<lang::english> c = { "c", "COORD" };
     // COORD c.and : {list ITEM and} => (and $1...)
@@ -651,6 +739,14 @@ namespace en {
     static const DConstruction<lang::english> np_bare_of = { "np.bare.of", "NP" };
     // NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS} => (np $1 (of $2) $3...
     static const DConstruction<lang::english> np_mass_of = { "np.mass.of", "NP" };
+    // NP np.named cost=1 : {DET} {many PRE} {noun.new.sg} {number} {many POST...
+    static const DConstruction<lang::english> np_named = { "np.named", "NP" };
+    // NP np.value read cost=1 : {DET} {number} => (np number $1 (apposition $2))
+    static const DConstruction<lang::english> np_value = { "np.value", "NP" };
+    // NP np.nn cost=2 : {DET} {many PRE} {noun.sg} {noun.sg} {many POSTS} => ...
+    static const DConstruction<lang::english> np_nn = { "np.nn", "NP" };
+    // NP np.nn.of cost=2 : {DET} {many PRE} {noun.sg} {noun.sg} {OF} {many PO...
+    static const DConstruction<lang::english> np_nn_of = { "np.nn.of", "NP" };
     // OF of : of {COORD} => $1
     static const DConstruction<lang::english> of = { "of", "OF" };
     // OF of.pronoun : of {pronoun.acc} => (pronoun $1)

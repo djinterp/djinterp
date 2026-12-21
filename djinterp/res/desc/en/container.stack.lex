@@ -5,7 +5,9 @@
 # onto the stack, "on" and "to" read as "onto" (L59 B); pop one from or off
 # it; clear, describe and show it; what it holds; call or name it something.
 # Where the receiver asks back for what is left out ("push what?"), the frame
-# lets it be left out (obj?). An element is an item here (DS88 A).
+# lets it be left out (obj?). An element is an item here (DS88 A). "show me
+# the top" says to whom first, as "+" lets (DS97 A); "put" and "place" keep
+# "on", so that "put 5 on top" is written back so.
 @domain container.stack
 
 noun stack
@@ -17,7 +19,7 @@ verb push frame="obj? onto>onto on>onto to>onto"
 verb pop frame="obj? from>from off>off"
 verb clear frame=obj?
 verb describe frame=obj?
-verb show participle=shown frame=obj?
+verb show participle=shown frame="obj? to>to+"
 verb hold past=held frame=obj
 verb call frame="obj? as?"
 verb name frame="obj? as?"
@@ -26,8 +28,8 @@ adj empty
 # the stack's own verb, its forms and frames as core gives them, so that the
 # reading is the same and only the sense differs.
 verb add sense=push frame="that? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto" refuses="until since for"
-verb put sense=push past=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto" refuses="until since for"
-verb place sense=push frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto" refuses="until since for"
+verb put sense=push past=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>on" refuses="until since for"
+verb place sense=push frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>on" refuses="until since for"
 verb insert sense=push frame="obj into>into in>into" refuses="until since for"
 verb remove sense=pop frame="obj from>from" refuses="until since for"
 verb take sense=pop past=took participle=taken frame="obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" refuses="until since for"

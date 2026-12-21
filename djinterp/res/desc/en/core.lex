@@ -14,7 +14,9 @@
 # has the one its gloss says. A verb's line - its frames, the phrases it
 # refuses and its gloss - is the one its row of the review Sheet settled, in
 # the word form's batch run, once the row was checked (DS28 A, DS46 B,
-# DS71 B).
+# DS71 B). A "+" after a phrase's role, "to>to+", lets what it marks be said
+# first, as an object, "give me the box" (DS97 A): on give, tell, show, send,
+# bring, offer, pass, teach and throw, for DS97's sweep to check.
 
 @domain core
 
@@ -427,7 +429,7 @@ verb become past=became participle=become frame=obj refuses="until since for" gl
 verb begin double past=began participle=begun frame=obj? frame=to? refuses="until since for" gloss=start
 verb believe frame="obj? about>about" frame="that? about>about" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="take as true"
 verb break past=broke participle=broken frame="obj? into>into off>off in>into" refuses="until since for" gloss="make stop working; make into pieces"
-verb bring past=brought frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" refuses="until since for" gloss="carry to here"
+verb bring past=brought frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to+ toward>toward up>up in>into on>onto" refuses="until since for" gloss="carry to here"
 verb build past=built frame="obj? from>from into>into in>into" gloss="make by putting parts together"
 verb carry frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" gloss="hold while moving"
 verb cause frame="obj to?" refuses="until since for" gloss="make happen"
@@ -465,7 +467,7 @@ verb finish frame=obj? refuses="until since for" gloss="come or bring to an end"
 verb fix frame="obj onto>onto to>to on>onto" refuses="until since for" gloss="make work again; make fast"
 verb follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up" gloss="come after"
 verb forget double past=forgot participle=forgotten frame=obj? frame=that? frame=to? refuses="until since for" gloss="not keep in mind"
-verb give past=gave participle=given frame="obj as? to>to" refuses="until since for" gloss="hand over"
+verb give past=gave participle=given frame="obj as? to>to+" refuses="until since for" gloss="hand over"
 verb go past=went participle=gone frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" gloss="move from here"
 verb grow past=grew participle=grown frame="obj? from>from into>into" gloss="become larger"
 verb help frame="obj? to?" gloss="do part of the work for; support"
@@ -491,11 +493,11 @@ verb miss frame=obj? gloss="not meet, find or have"
 verb need frame="obj to? from>from" frame="obj? to from>from" refuses="within by" gloss="must have"
 verb note frame=obj frame=that refuses="until since for" gloss="take notice of; write down"
 verb notice frame=obj? frame=that? refuses="until since for" gloss="see; come to know of"
-verb offer frame="obj as? to>to" frame="to to>to" refuses="until since for" gloss="hold out to be taken"
+verb offer frame="obj as? to>to+" frame="to to>to" refuses="until since for" gloss="hold out to be taken"
 verb open frame="obj? to>to" refuses="until since for" gloss="make open"
 verb order frame="that? from>from" frame="obj to? from>from" refuses="until since for" gloss="put in order; tell to do"
 verb own frame=obj refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="have as one's own"
-verb pass frame="obj? as? across>across along>along down>down from>from over>over past>past through>through to>to up>up" refuses="until since for" gloss="go past; hand over"
+verb pass frame="obj? as? across>across along>along down>down from>from over>over past>past through>through to>to+ up>up" refuses="until since for" gloss="go past; hand over"
 verb pay past=paid frame="obj? to? from>from into>into to>to" refuses="until since for" gloss="give what something costs, to have it"
 verb pick frame="obj? from>from off>off over>over" frame="obj as? from>from off>off over>over" refuses="until since for" gloss="choose; take up"
 verb place frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto" refuses="until since for" gloss="put in a place"
@@ -526,10 +528,10 @@ verb return frame="obj? from>from to>to" frame="obj as? from>from to>to" refuses
 verb run past=ran participle=run frame="obj? as? across>across along>along down>down from>from into>into off>off over>over past>past through>through to>to toward>toward up>up" gloss="go fast; carry out a program"
 verb save frame="obj? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto" refuses=since gloss="keep; store for later"
 verb seem frame="to like>like" frame=like>like! refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="appear to be"
-verb send past=sent frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto" refuses="until since for" gloss="make go to another"
+verb send past=sent frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to+ toward>toward up>up in>into on>onto" refuses="until since for" gloss="make go to another"
 verb serve frame="obj? as? from>from to>to" gloss="work for; give what is asked"
 verb set past=set frame="obj to? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto" refuses="until since for" gloss="put; give a value to"
-verb show participle=shown frame="obj? that? to>to" frame="obj as? to>to" refuses="until since for" gloss="allow to be seen; display"
+verb show participle=shown frame="obj? that? to>to+" frame="obj as? to>to+" refuses="until since for" gloss="allow to be seen; display"
 verb speak past=spoke participle=spoken frame="obj? to>to" gloss="say words"
 verb spend past=spent frame="obj? from>from" gloss="use up"
 verb stand past=stood frame="obj? against>against" frame="as? against>against" refuses="within by" gloss="be up, with the top above the base; stay"
@@ -542,10 +544,10 @@ verb support frame=obj gloss="hold up; help"
 verb suppose frame=obj frame=that refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="think that something may be true; take as true for now"
 verb take past=took participle=taken frame="obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" refuses="until since for" gloss="come to hold; carry away"
 verb talk frame="about>about like>like through>through to>to" gloss="speak with someone"
-verb teach past=taught frame="obj? that? about>about to>to" frame="obj to? about>about to>to" gloss="help to learn"
-verb tell past=told frame="obj? about>about from>from to>to" frame="obj that? about>about from>from to>to" frame="obj to? about>about from>from to>to" refuses="until since for" gloss="say to someone"
+verb teach past=taught frame="obj? that? about>about to>to+" frame="obj to? about>about to>to+" gloss="help to learn"
+verb tell past=told frame="obj? about>about from>from to>to+" frame="obj that? about>about from>from to>to+" frame="obj to? about>about from>from to>to+" refuses="until since for" gloss="say to someone"
 verb test frame="obj? against>against" frame="that? against>against" gloss="try to find whether something works"
-verb throw past=threw participle=thrown frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto" refuses="until since for" gloss="send away from one with the hand, fast; signal an error"
+verb throw past=threw participle=thrown frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to+ toward>toward up>up at>to in>into on>onto" refuses="until since for" gloss="send away from one with the hand, fast; signal an error"
 verb try frame=obj? frame=to? gloss=attempt
 verb turn frame="obj? from>from into>into to>to toward>toward" refuses="until since for" gloss="change direction or state"
 verb understand past=understood frame=that? frame="obj as?" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="know the meaning of"

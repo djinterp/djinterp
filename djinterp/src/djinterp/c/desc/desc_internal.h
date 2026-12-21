@@ -942,6 +942,9 @@ struct dj_desc_construction
     uint16_t                     phrases;   // the slots that read ARG, a
                                             // verb's phrases, a bit each
                                             // (4.8)
+    uint16_t                     datives;   // of those, the slots that read
+                                            // DAT, a receiver said first
+                                            // (DS97 A), a bit each
 };
 
 // D_DESC_CATEGORIES_MOST
@@ -1254,6 +1257,8 @@ struct dj_desc_frame_mark
     uint8_t       marker_size;  // its size in bytes
     uint8_t       role_size;    // the role's
     uint8_t       needed;       // 1 where the clause must have it ("!")
+    uint8_t       dative;       // 1 where its phrase may be said first,
+                                // as an object ("+", DS97 A)
 };
 
 // dj_desc_frame

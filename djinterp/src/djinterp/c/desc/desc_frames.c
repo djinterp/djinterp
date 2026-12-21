@@ -17,7 +17,11 @@
 * takes only its frame's phrases, no adjunct (L32 B), each read by a PP slot,
 * so that an adverb after it is the outer clause's. A verb with no frame
 * reads as it did, but takes no phrase in a relative clause (L32 A, until its
-* frames come). Frames are a lexicon line's: a word a lexicon's source gives
+* frames come). A mark with "+" lets what it marks be said first, as an object
+* ("give me the box", DS97 A), and a preposition alone after the object, a
+* particle ("take the top off"), is read only by a mark in its own role
+* ("off>off"); neither is ever an adjunct, nor read for a verb with no frames.
+* Frames are a lexicon line's: a word a lexicon's source gives
 * takes none and hides none, so the session keeps each lookup of a word as a
 * verb or a preposition while its layers stay as they were.
 *
@@ -25,7 +29,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -134,7 +138,8 @@ d_internal_desc_frame_take(
 /**
  * @brief One item of a frame into it: a complement, with "?" when it may be
  *        left out, or a phrase, PREPOSITION>ROLE, with "!" when the clause
- *        must have it (DS79 A).
+ *        must have it (DS79 A) and "+" when what it marks may be said first,
+ *        as an object (DS97 A: "to>to+", give me the box), in either order.
  *
  * @param[in]     _text   the item.
  * @param[in]     _size   its size in bytes.
@@ -183,9 +188,23 @@ d_internal_desc_frame_item(
     }
 
     const size_t marker = (size_t)(arrow - _text);
-    const int    needed = ( (_size > marker + 1u) &&
-                            (_text[_size - 1u] == '!') );
-    const size_t role   = _size - marker - 1u - (needed ? 1u : 0u);
+    size_t       end    = _size;
+    int          needed = 0;
+    int          dative = 0;
+
+    // "!" and "+" after the role, each once, in either order
+    while ( (end > marker + 1u) &&
+            ( ( (_text[end - 1u] == '!') &&
+                (!needed) )               ||
+              ( (_text[end - 1u] == '+') &&
+                (!dative) ) ) )
+    {
+        needed |= (_text[end - 1u] == '!');
+        dative |= (_text[end - 1u] == '+');
+        --end;
+    }
+
+    const size_t role   = end - marker - 1u;
 
     // a marker>role item, "!" after it where the clause must have it: room
     // for it, and both its words well made
@@ -216,6 +235,7 @@ d_internal_desc_frame_item(
     m->role        = arrow + 1;
     m->role_size   = (uint8_t)role;
     m->needed      = (uint8_t)(needed ? 1u : 0u);
+    m->dative      = (uint8_t)(dative ? 1u : 0u);
 
     return 0;
 }
@@ -443,8 +463,8 @@ d_internal_desc_frames_said(
 d_desc_internal_frames_plan
   The clause's place (d_internal_desc_frames_where), marked relative under
 (rel ...) where a slot reads its verb, and passive where the clause says
-(voice passive); and each slot element that takes the category ARG or PP, by
-its slot, among the first 16.
+(voice passive); and each slot element that takes the category ARG, PP or DAT,
+by its slot, among the first 16, a DAT's a dative too (DS97 A).
 */
 void
 d_desc_internal_frames_plan(
@@ -465,6 +485,9 @@ d_desc_internal_frames_plan(
     const uint32_t                pp     = d_desc_symbol(_session,
                                                          "PP",
                                                          2u);
+    const uint32_t                dat    = d_desc_symbol(_session,
+                                                         "DAT",
+                                                         3u);
     const unsigned                found  =
         d_internal_desc_frames_where(_x->meaning,
                                      clause);
@@ -473,6 +496,7 @@ d_desc_internal_frames_plan(
 
     _x->clause  = (uint8_t)where;
     _x->phrases = 0u;
+    _x->datives = 0u;
 
     // a construction that makes no clause has no plan
     if (where == 0u)
@@ -507,14 +531,17 @@ d_desc_internal_frames_plan(
         const unsigned             category = e->take & 0xFFu;
 
         if ( ( (e->type == D_DESC_ELEM_SLOT) ||
-               (e->type == D_DESC_ELEM_MANY) )    &&
-             (e->take & D_DESC_TAKE_CATEGORY)     &&
-             (category < g->category_count)       &&
-             ( (g->categories[category] == arg) ||
-               (g->categories[category] == pp) )  &&
+               (e->type == D_DESC_ELEM_MANY) )     &&
+             (e->take & D_DESC_TAKE_CATEGORY)      &&
+             (category < g->category_count)        &&
+             ( (g->categories[category] == arg)  ||
+               (g->categories[category] == pp)   ||
+               (g->categories[category] == dat) )  &&
              (e->slot < 16u) )
         {
             _x->phrases |= (uint16_t)(1u << e->slot);
+            _x->datives |= (uint16_t)( (g->categories[category] == dat)
+                                       ? (1u << e->slot) : 0u );
         }
     }
 
@@ -543,6 +570,10 @@ struct dj_internal_desc_phrase
     const char*   role;         // the role a frame gives it
     size_t        role_size;    // its size in bytes
     unsigned      cost;         // what that costs: an adjunct's, or 0
+    uint8_t       bare;         // 1 for its preposition alone, a particle
+                                // ("take the top off", DS97 A)
+    uint8_t       dative;       // 1 where it was said first, as an object
+                                // ("give me the box", DS97 A)
 };
 
 // dj_internal_desc_clause
@@ -699,7 +730,8 @@ d_desc_internal_frames_has(
 /**
  * @brief A phrase among a clause's items, when it is one its frames govern:
  *        a list headed by a preposition, through the session's layers
- *        (d_internal_desc_frames_word); an adverb or another part is not.
+ *        (d_internal_desc_frames_word), alone where it is a particle (DS97
+ *        A); an adverb or another part is not.
  *
  * @param[in,out] _session  the session: the lookups it keeps.
  * @param[in]     _item     the item.
@@ -715,10 +747,10 @@ d_internal_desc_frames_phrase(
     struct dj_internal_desc_clause* _c
 )
 {
-    // only a part headed by a symbol and holding a word is a phrase
+    // only a part headed by a symbol is a phrase
     if ( (_item == NULL)                    ||
          (_item->kind != D_DESC_TERM_LIST)  ||
-         (_item->count < 2u)                ||
+         (_item->count < 1u)                ||
          (_item->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0;
@@ -749,6 +781,7 @@ d_internal_desc_frames_phrase(
     p->marker    = _item->items[0]->symbol;
     p->head      = head;
     p->head_size = strlen(head);
+    p->bare      = (uint8_t)( (_item->count == 1u) ? 1u : 0u );
 
     return 0;
 }
@@ -830,6 +863,9 @@ d_internal_desc_frames_parts(
         const int                  phrase = ( (item->symbol < 16u) &&
                                               (_x->phrases &
                                                (1u << item->symbol)) );
+        const int                  dative = ( (item->symbol < 16u) &&
+                                              (_x->datives &
+                                               (1u << item->symbol)) );
         size_t                     n = 1u;
 
         // a spliced slot stands for as many parts as it was filled with
@@ -846,12 +882,21 @@ d_internal_desc_frames_parts(
                (at + k < _made->count) );
              ++k)
         {
+            const unsigned before = _c->count;
+
             if (d_internal_desc_frames_phrase(_session,
                                               _made->items[at + k],
                                               at + k,
                                               _c) != 0)
             {
                 return -1;
+            }
+
+            // said first, as an object: a dative (DS97 A)
+            if ( (dative) &&
+                 (_c->count > before) )
+            {
+                _c->phrases[before].dative = 1u;
             }
         }
 
@@ -1072,6 +1117,22 @@ d_internal_desc_frames_try(
                          p->head_size) != 0) ) );
              ++m)
         {
+        }
+
+        // a particle only by a mark in its own role ("off>off"), and a
+        // receiver said first only by a mark with "+" (DS97 A): never an
+        // adjunct
+        if ( ( (p->bare) &&
+               ( (m == _frame->count)                          ||
+                 (_frame->marks[m].role_size != p->head_size)  ||
+                 (memcmp(_frame->marks[m].role,
+                         p->head,
+                         p->head_size) != 0) ) )                     ||
+             ( (p->dative) &&
+               ( (m == _frame->count) ||
+                 (!_frame->marks[m].dative) ) ) )
+        {
+            return 0;
         }
 
         // a mark of the frame: its role, at no cost
@@ -1425,6 +1486,93 @@ d_internal_desc_frames_blame(
              (_why->lacking != NULL) );
 }
 
+/**
+ * @brief A clause no frame of its verb lets be: what to blame, when one part
+ *        is (d_internal_desc_frames_blame), and the verb's frames.
+ *
+ * @param[in,out] _session  the session: its symbols.
+ * @param[in]     _frames   the verb's frames, "|" between.
+ * @param[in]     _verb     the verb's entry.
+ * @param[in]     _c        the clause.
+ * @param[out]    _why      why, or `NULL`.
+ * @return 1: the clause is not read so.
+ */
+static int
+d_internal_desc_frames_refused(
+    struct dj_desc*                       _session,
+    const char*                           _frames,
+    const struct dj_desc_entry*           _verb,
+    const struct dj_internal_desc_clause* _c,
+    struct dj_desc_refusal*               _why
+)
+{
+    // what to blame, when one part is
+    if (_why != NULL)
+    {
+        memset(_why,
+               0,
+               sizeof(*_why));
+        _why->verb   = d_internal_desc_frames_blame(_session,
+                                                    _frames,
+                                                    _c,
+                                                    _why)
+                       ? _verb->lemma : NULL;
+        _why->frames = _frames;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Whether a clause no frame governs says what only a frame lets be
+ *        (DS97 A): a receiver said first, which a frame's "+" lets, or a
+ *        preposition alone, which a frame's mark in its own role lets.
+ *
+ * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _x        the construction.
+ * @param[in]     _made     the made clause.
+ * @return 1 when it says one, else 0.
+ */
+static int
+d_internal_desc_frames_unframed(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _made
+)
+{
+    // a receiver said first
+    if (_x->datives != 0u)
+    {
+        return 1;
+    }
+
+    // no slot reads a phrase: no preposition alone
+    if (_x->phrases == 0u)
+    {
+        return 0;
+    }
+
+    // each part after the verb, for a preposition alone
+    for (size_t i = 2u; i < _made->count; ++i)
+    {
+        const struct dj_desc_term* item = _made->items[i];
+
+        if ( (item->kind == D_DESC_TERM_LIST)              &&
+             (item->count == 1u)                           &&
+             (item->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+             (d_internal_desc_frames_word(
+                  _session,
+                  d_desc_symbol_text(_session,
+                                     item->items[0]->symbol),
+                  D_DESC_CATEGORY_PREP) != NULL) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 /*
 d_desc_internal_frames_fit
   The clause where the construction's plan says; its verb's frames, through
@@ -1468,14 +1616,21 @@ d_desc_internal_frames_fit(
     c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
     c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
 
-    if ( ( (!c.relative) &&
-           (l == _session->layer_count) )  ||
-         (made == NULL)                    ||
+    if ( (made == NULL)                    ||
          (made->kind != D_DESC_TERM_LIST)  ||
          (made->count < 2u)                ||
          (made->items[1]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0;
+    }
+
+    // no layer has frames: what only a frame lets be is not read (DS97 A)
+    if ( (!c.relative) &&
+         (l == _session->layer_count) )
+    {
+        return d_internal_desc_frames_unframed(_session,
+                                               _x,
+                                               made);
     }
 
     const struct dj_desc_entry* verb = (l == _session->layer_count) ? NULL
@@ -1490,11 +1645,14 @@ d_desc_internal_frames_fit(
     c.refuses = (verb != NULL) ? verb->refuses : NULL;
 
     // a verb with no frame reads as it did, but takes no phrase in a
-    // relative clause (L32 A, until its frames come)
+    // relative clause (L32 A, until its frames come), and nothing only a
+    // frame lets be (DS97 A)
     if ( (frames == NULL) &&
          (!c.relative) )
     {
-        return 0;
+        return d_internal_desc_frames_unframed(_session,
+                                               _x,
+                                               made);
     }
 
     if (d_internal_desc_frames_parts(_session,
@@ -1517,21 +1675,11 @@ d_desc_internal_frames_fit(
                                      &c,
                                      &cost))
     {
-        // what to blame, when one part is
-        if (_why != NULL)
-        {
-            memset(_why,
-                   0,
-                   sizeof(*_why));
-            _why->verb   = d_internal_desc_frames_blame(_session,
-                                                        frames,
-                                                        &c,
-                                                        _why)
-                           ? verb->lemma : NULL;
-            _why->frames = frames;
-        }
-
-        return 1;
+        return d_internal_desc_frames_refused(_session,
+                                              frames,
+                                              verb,
+                                              &c,
+                                              _why);
     }
 
     if (d_internal_desc_frames_map(_session,

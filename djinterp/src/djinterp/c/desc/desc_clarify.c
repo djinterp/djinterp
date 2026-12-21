@@ -1832,16 +1832,19 @@ d_internal_desc_clarify_reading(
 
 /**
  * @brief "neither", "none", "no" or "never mind" as an answer: nothing done,
- *        and "I left it." said.
+ *        and "I left it." said; "I left them." where it was asked of each of
+ *        several ("Do you mean todo and chores?").
  *
  * @param[in,out] _session  the session.
+ * @param[in]     _asked    the question it held (D_INTERNAL_DESC_ASKED_*).
  * @param[in,out] _report   the answer's report: its status OK.
- * @param[out]    _reply    "I left it.".
+ * @param[out]    _reply    "I left it.", or "I left them.".
  * @return D_DESC_OK.
  */
 static int
 d_internal_desc_clarify_left(
     struct dj_desc*        _session,
+    unsigned               _asked,
     struct dj_desc_report* _report,
     struct dj_desc_reply*  _reply
 )
@@ -1851,8 +1854,11 @@ d_internal_desc_clarify_left(
            sizeof(*_reply));
     _reply->say[0] = d_internal_desc_clarify_read(
         _session,
-        "(statement (clause leave (subj (pronoun I)) (obj (pronoun it)) "
-        "(tense past)))");
+        (_asked == D_INTERNAL_DESC_ASKED_EACH)
+            ? "(statement (clause leave (subj (pronoun I)) (obj (pronoun "
+              "they)) (tense past)))"
+            : "(statement (clause leave (subj (pronoun I)) (obj (pronoun "
+              "it)) (tense past)))");
     _reply->count   = (_reply->say[0] != NULL) ? 1u : 0u;
     _report->status = D_DESC_OK;
 
@@ -1968,6 +1974,7 @@ d_internal_desc_clarify_answered(
     if (_answer->what == D_INTERNAL_DESC_ANSWER_NONE)
     {
         return d_internal_desc_clarify_left(_session,
+                                            _asked,
                                             _report,
                                             _reply);
     }
