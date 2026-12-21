@@ -64,7 +64,8 @@
 * OPTIONS
 * -------
 *   The span policy (DSpanPolicy) and the grouped-header policy
-* (DHeaderLevelPolicy), in the DTableRenderOptions given to each call.
+* (DHeaderLevelPolicy), in the DTableRenderOptions given to each call;
+* table_model_render_options.hpp holds them, with table_render_defaults.
 *
 * CONFIGURATION
 * -------------
@@ -74,19 +75,15 @@
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  POLICIES
-    --------
-2.  OPTIONS (DTableRenderOptions)
-    -----------------------------
-3.  RENDERING (render_table_model)
+1.  RENDERING (render_table_model)
     ------------------------------
-4.  ONE-SHOT CONVENIENCE
+2.  ONE-SHOT CONVENIENCE
     --------------------
 */
 
@@ -105,113 +102,18 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"      // framework root
-#include "../document_format.hpp"     // DDocumentFormat, format_is_markup
-#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*,
-                                      // DTextAlignment
-#include "./document_renderer.hpp"    // DDocumentRenderer
+#include "../../../djinterp.hpp"             // framework root
+#include "./document_attributes.hpp"         // DDocAttributes, doc_attr_*,
+                                             // DTextAlignment
+#include "./document_renderer.hpp"           // DDocumentRenderer
+#include "./table_model_render_options.hpp"  // DTableRenderOptions
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  POLICIES
-//==============================================================================
-
-// DSpanPolicy
-//   enum: how a model's merge cover reaches the renderer.  See the header note
-// - `hint` is right for a dialect that expresses merges, `fill` for one whose
-// grid depends on every row carrying every column.
-enum class DSpanPolicy
-{
-    hint,
-    fill
-};
-
-// DHeaderLevelPolicy
-//   enum: how the coarser (grouping) header levels reach a protocol that has
-// one header row.  `join` folds them into the column's header text; `rows`
-// emits them as leading body rows carrying colspan.
-enum class DHeaderLevelPolicy
-{
-    join,
-    rows
-};
-
-
-//==============================================================================
-// 2.  OPTIONS (DTableRenderOptions)
-//==============================================================================
-
-// DTableRenderOptions
-//   struct: how a model is streamed.  Defaults are the safe, every-dialect
-// choices; table_render_defaults(format) sharpens them per dialect.
-struct DTableRenderOptions
-{
-    // spans
-    //   how the merge cover is expressed.
-    DSpanPolicy         spans;
-
-    // header_levels
-    //   how grouped header levels are expressed.
-    DHeaderLevelPolicy header_levels;
-
-    // level_separator
-    //   what joins a column's header levels under DHeaderLevelPolicy::join.
-    std::string         level_separator;
-
-    // emit_row_headers
-    //   whether the row headers (when the model carries them) are prepended as
-    // a leading column.  Its column header is empty - the corner cell.
-    bool                emit_row_headers;
-
-    // column_aligns
-    //   per-column alignment, applied to the column header and inherited by
-    // its cells.  Empty leaves alignment unhinted, which is what a model that
-    // does not carry presentation should do.  Indexed by DATA column, not
-    // counting a prepended row-header column.
-    std::vector<DTextAlignment> column_aligns;
-
-    /**
-     * @brief Constructs the shared defaults: spans filled, header levels joined
-     *        with " / ", row headers emitted, no column alignments.
-     */
-    DTableRenderOptions()
-        : spans           (DSpanPolicy::fill),
-          header_levels   (DHeaderLevelPolicy::join),
-          level_separator (" / "),
-          emit_row_headers(true),
-          column_aligns   ()
-    {}
-};
-
-/**
- * @brief Gives the options that suit a format: hinted spans for a markup
- *        dialect, which expresses merges natively; filled spans for every
- *        other, which needs a full grid; the shared defaults otherwise.
- *
- * @param[in] _format  the format.
- * @return the options.
- */
-D_NODISCARD inline
-DTableRenderOptions
-table_render_defaults(
-    DDocumentFormat _format
-)
-{
-    DTableRenderOptions _opts;
-
-    // xml / html carry colspan / rowspan; the rest cannot
-    _opts.spans = format_is_markup(_format) ? DSpanPolicy::hint
-                                            : DSpanPolicy::fill;
-
-    return _opts;
-}
-
-
-//==============================================================================
-// 3.  RENDERING (render_table_model)
+// 1.  RENDERING (render_table_model)
 //==============================================================================
 
 NS_INTERNAL
@@ -684,7 +586,7 @@ render_table_model(
 
 
 //==============================================================================
-// 4.  ONE-SHOT CONVENIENCE
+// 2.  ONE-SHOT CONVENIENCE
 //==============================================================================
 //   `render_table_model_to_string(model, format)` - pick the dialect, apply
 // the per-format defaults, render, hand back the bytes - lives in
