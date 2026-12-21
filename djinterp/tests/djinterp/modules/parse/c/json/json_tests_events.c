@@ -5,10 +5,11 @@
 * their depths and their spans, and what comes after the end.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_events.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 

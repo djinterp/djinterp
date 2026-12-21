@@ -9,10 +9,11 @@
 * variants.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/datomic_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DATOMIC_TESTS_H
@@ -408,5 +409,6 @@ bool d_tests_datomic_fixed_all(
 bool d_tests_datomic_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_ATOMIC_SA_

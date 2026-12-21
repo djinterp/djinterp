@@ -22,10 +22,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/lookup/lookup_sentinels.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_LOOKUP_SENTINELS_HPP
@@ -72,5 +73,6 @@ D_CONSTEXPR_INLINE_VAR std::size_t lookup_npos = static_cast<std::size_t>(-1);
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_LOOKUP_SENTINELS_HPP

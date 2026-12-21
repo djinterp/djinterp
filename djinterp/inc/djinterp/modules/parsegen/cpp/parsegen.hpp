@@ -21,6 +21,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/parsegen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
@@ -44,5 +45,6 @@
 #ifndef NS_PARSEGEN
     #define NS_PARSEGEN                 D_NAMESPACE(D_KEYWORD_PARSEGEN)
 #endif  // NS_PARSEGEN
+
 
 #endif  // DJINTERP_PARSEGEN_HPP

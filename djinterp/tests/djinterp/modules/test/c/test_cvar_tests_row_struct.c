@@ -5,10 +5,11 @@
 * members, the key first, then flag, command_flags, value_type, value and help.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests_row_struct.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_cvar_tests.h"  // corresponding header
 

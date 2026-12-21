@@ -26,10 +26,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/not_fn.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_NOT_FN_HPP
@@ -118,5 +119,6 @@ not_fn(
 
 }  // re_std
 #endif // variadic templates + rvalue references
+
 
 #endif  // RE_STD_FUNCTIONAL_NOT_FN_HPP

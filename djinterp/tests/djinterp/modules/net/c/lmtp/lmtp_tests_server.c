@@ -8,10 +8,11 @@
 * knows no LHLO and keeps its 554.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std

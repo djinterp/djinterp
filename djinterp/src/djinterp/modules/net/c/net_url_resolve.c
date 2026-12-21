@@ -9,10 +9,11 @@
 * caller's buffer, by the table of the RFC's steps below.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std

@@ -7,10 +7,11 @@
 * kernel's (smtp_client.c), which speaks both.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_client.h"  // corresponding header
 // std
@@ -233,5 +234,6 @@ d_lmtp_client_data(
                                       _capacity,
                                       _count);
 }
+
 
 #endif  // D_INTERNAL_NET_HAS_INT64

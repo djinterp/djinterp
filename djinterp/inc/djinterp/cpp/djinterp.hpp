@@ -26,10 +26,11 @@
 * level's standard guarantees.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/djinterp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -102,5 +103,6 @@ NS_END  // djinterp
 // includes core/meta/type_utility.hpp itself, this include goes, and the root
 // no longer depends on core/ at all (results_root.md lists the units).
 #include "./meta/type_utility.hpp"  // void_t, clean, resolve_self, ...
+
 
 #endif  // DJINTERP_CPP

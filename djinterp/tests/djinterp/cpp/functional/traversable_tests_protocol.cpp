@@ -2,10 +2,11 @@
 * djinterp [functional]                           traversable_tests_protocol.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/traversable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  traversable_tests_protocol.cpp
 //   Section I - traversable_traits (primary, undefined) and is_traversable.

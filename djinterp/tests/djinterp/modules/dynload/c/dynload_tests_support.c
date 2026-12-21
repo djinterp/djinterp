@@ -6,10 +6,11 @@
 * has mapped.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // POSIX only: the build makes this suite off Windows alone
@@ -682,5 +683,6 @@ d_tests_dynload_ancestors_safe(
 
     return true;
 }
+
 
 #endif  // !defined(_WIN32)

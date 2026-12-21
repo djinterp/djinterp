@@ -23,10 +23,11 @@
 * -Itests/djinterp/modules/db/c/mariadb, against the client.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_MARIADB_SOURCE before any
 // include, as the layer's own sources must

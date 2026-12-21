@@ -2,10 +2,11 @@
 * djinterp [meta]                                  override_tests_primitives.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests_primitives.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "override_tests.hpp"

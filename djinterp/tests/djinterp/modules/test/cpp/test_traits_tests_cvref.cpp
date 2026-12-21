@@ -2,10 +2,11 @@
 * djinterp [test]                                    test_traits_tests_cvref.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_cvref.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same

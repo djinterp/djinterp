@@ -35,10 +35,12 @@
 * unchecked.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/cpp/cfg_db_face.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -87,5 +89,6 @@ TABLE OF CONTENTS
       ((D_CFG_DB_FACE_FORMAT_CHECK + 0) != 1) )
     #error "D_CFG_DB_FACE_FORMAT_CHECK must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_DB_CFG_DB_FACE_H

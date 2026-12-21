@@ -4,10 +4,11 @@
 * Runs the libcurl binding's C++ tests.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./curl_tests.hpp"  // the suite
 // std

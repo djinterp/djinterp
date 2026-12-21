@@ -7,10 +7,11 @@
 * nothing - with `write_error`, or, when `stalls`, with no error at all.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -89,5 +90,6 @@ d_tests_ftp_fake_on(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_FTP_FTP_TESTS_FAKE_H

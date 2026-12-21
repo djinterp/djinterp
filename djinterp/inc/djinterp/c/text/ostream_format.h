@@ -66,6 +66,8 @@
 * config/c/text/cfg_ostream_format.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
@@ -340,5 +342,6 @@ d_ostream_grouping_from_locale(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEXT_OSTREAM_FORMAT_H

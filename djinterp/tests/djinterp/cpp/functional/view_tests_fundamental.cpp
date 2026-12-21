@@ -9,10 +9,11 @@
 *   test_iterator_pair_view - a view defined by a raw [first, last) range.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/view_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

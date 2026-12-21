@@ -59,6 +59,7 @@
 *   With that in place, define D_HS_FACTORY_RETURNABLE to 1.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_stress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -554,5 +555,6 @@ dt::DModuleSpec stress_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_STRESS_TESTS_

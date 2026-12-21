@@ -100,6 +100,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
@@ -118,10 +119,12 @@ TABLE OF CONTENTS
          4.  Reading a value
     2.  Making a quaternion
          1.  expr_quaternion_kind
-         2.  expr_quaternion_adopt, expr_quaternion_dense
+         2.  expr_quaternion_adopt
+             expr_quaternion_dense
          3.  expr_quaternion_made
     3.  Its entries
-         1.  expr_quaternion_retain, expr_quaternion_release
+         1.  expr_quaternion_retain
+             expr_quaternion_release
          2.  expr_quaternion_unary
          3.  expr_quaternion_binary
          4.  expr_quaternion_cmp
@@ -135,7 +138,8 @@ TABLE OF CONTENTS
     1.  Making and reading
          1.  expr_is_quaternion
          2.  expr_quaternion
-         3.  expr_quaternion_of, expr_quaternion_to
+         3.  expr_quaternion_of
+             expr_quaternion_to
     2.  The parts
          1.  expr_quaternion_real
          2.  expr_quaternion_conj
@@ -2252,5 +2256,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP

@@ -45,10 +45,12 @@
 * name are bounded as a grammar's line is (D_CFG_DESC_LINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -340,5 +342,6 @@ d_desc_lr_tables(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_LR_H

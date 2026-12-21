@@ -34,6 +34,8 @@
 * one.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dbit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -471,5 +473,6 @@ d_store_be64(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DBIT_H

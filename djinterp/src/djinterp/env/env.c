@@ -8,10 +8,11 @@
 * instead, and no source defines that name yet (cfg_testing.h says so).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/env/env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../inc/djinterp/env/env.h"  // corresponding header
@@ -148,4 +149,6 @@
         #define D_ENV_COMPILER_STATIC_ASSERT(condition, message)              \
             typedef char static_assertion_##__LINE__[(condition) ? 1 : -1]
     #endif  // __cplusplus
+
+
 #endif  // D_DEBUG

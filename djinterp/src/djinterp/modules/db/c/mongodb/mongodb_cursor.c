@@ -20,10 +20,11 @@
 * driver batch and asks for more waits once more at most.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_cursor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -1118,5 +1119,6 @@ int d_mongodb_change_stream_close(
 
     return 0;
 }
+
 
 #endif  // D_INTERNAL_MONGODB == 1

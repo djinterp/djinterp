@@ -12,6 +12,7 @@
 * at that depth keeps the success, and a backtrack below it the failure.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
@@ -1593,5 +1594,6 @@ void accumulate(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

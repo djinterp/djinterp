@@ -22,6 +22,7 @@
 * status is 0 when every check passed.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/memory/test/t_arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13

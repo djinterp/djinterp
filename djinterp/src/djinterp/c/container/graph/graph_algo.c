@@ -8,10 +8,11 @@
 * visitors of their own.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/graph/graph_algo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // corresponding header
 // std

@@ -8,10 +8,11 @@
 * corrected the second until 11-11 (`d_internal_down_a_case`); parse gives both.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_labels.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -111,5 +112,6 @@ d_tests_syntax_case_blocks(void)
 {
     D_TEST_SKIP(D_TESTS_SYNTAX_NO_HEAP);
 }
+
 
 #endif  // D_INTERNAL_PARSE_HEAP

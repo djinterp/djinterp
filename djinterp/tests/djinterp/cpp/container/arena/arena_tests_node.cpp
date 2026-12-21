@@ -6,10 +6,11 @@
 * and its payload's lifetime.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_node.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arena_tests.hpp"  // corresponding header
 

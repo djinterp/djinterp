@@ -33,10 +33,11 @@
 * below says why.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/ui/lenses/heatmap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_HEATMAP_HPP
@@ -406,5 +407,6 @@ NS_END  // ui
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_UI_LENSES_HEATMAP_HPP

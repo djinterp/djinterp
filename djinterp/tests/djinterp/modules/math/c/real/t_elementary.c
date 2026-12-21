@@ -58,6 +58,7 @@
 *        tests/djinterp/modules/math/c/real/t_elementary.c -o t_elementary -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/t_elementary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

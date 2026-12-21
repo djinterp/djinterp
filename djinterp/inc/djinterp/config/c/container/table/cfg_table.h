@@ -35,10 +35,12 @@
 * Each is defined here only where the build has not set it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/container/table/cfg_table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -144,5 +146,6 @@ TABLE OF CONTENTS
 #       define D_INTERNAL_TABLE_EXTENT_MAX  UINT32_MAX
 #   endif
 #endif  // D_INTERNAL_TABLE_EXTENT
+
 
 #endif  // DJINTERP_CONFIG_C_CONTAINER_TABLE_CFG_TABLE_H

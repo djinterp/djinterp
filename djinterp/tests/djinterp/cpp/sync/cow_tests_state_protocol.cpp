@@ -2,10 +2,11 @@
 * djinterp [sync]                                   cow_tests_state_protocol.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests_state_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                     cow_tests_state_protocol.cpp
 //   Section IV (b): the DCowState PROTOCOL - the four operations, and the one

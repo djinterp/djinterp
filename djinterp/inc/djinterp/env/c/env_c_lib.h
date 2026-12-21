@@ -39,10 +39,12 @@
 * level's standard guarantees.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/c/env_c_lib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1085,5 +1087,6 @@ TABLE OF CONTENTS
         #define D_ENV_C_HAS_GETENTROPY 0
     #endif
 #endif  // D_ENV_C_HAS_GETENTROPY
+
 
 #endif  // DJINTERP_ENV_C_LIB_H

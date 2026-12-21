@@ -27,10 +27,11 @@
 *     accessors and aliases, and the metadata_traits protocol seeing them.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -258,5 +259,6 @@ dt::DModuleSpec container_metadata_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CONTAINER_METADATA_TESTS_

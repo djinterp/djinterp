@@ -46,10 +46,11 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/structural_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -460,5 +461,6 @@ struct is_unfold_step
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_STRUCTURAL_TRAITS_HPP

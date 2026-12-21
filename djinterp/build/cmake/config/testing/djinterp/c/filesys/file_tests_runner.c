@@ -17,10 +17,11 @@
 * C-only build run it.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/filesys/file_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include <stdio.h>  // fprintf, printf, stderr
 

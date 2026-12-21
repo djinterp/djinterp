@@ -15,10 +15,12 @@
 * nothing, and loops rather than requiring an object to fit.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/swap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_UTIL_SWAP_H
@@ -40,5 +42,6 @@ void d_memswap(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_SWAP_H

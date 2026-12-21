@@ -84,6 +84,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
@@ -921,5 +922,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_RENDER_HPP

@@ -27,6 +27,7 @@
 * D_CFG_PARSEGEN_GRAMMAR_HEAP, set in modules/parsegen/config/c/cfg_parsegen.h.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -319,5 +320,6 @@ NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSEGEN_ANALYSIS_HPP

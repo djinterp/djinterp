@@ -48,10 +48,12 @@
 * C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/interval/interval.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -87,7 +89,8 @@ TABLE OF CONTENTS
 4.  FORMATTING
     ----------
     1.  Internal helpers
-    2.  d_interval_imax_format, d_interval_umax_format
+    2.  d_interval_imax_format
+        d_interval_umax_format
 */
 
 #ifndef DJINTERP_C_MATH_INTERVAL_H
@@ -1695,5 +1698,6 @@ d_interval_umax_format(
 
     return d_internal_interval_finish(_buffer, _capacity, at);
 }
+
 
 #endif  // DJINTERP_C_MATH_INTERVAL_H

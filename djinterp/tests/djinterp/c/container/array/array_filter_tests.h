@@ -12,11 +12,12 @@
 * corresponding .c source file containing the function definitions.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/array_filter_tests.h
 * link(s):   TBA
 * links(s):  TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONTIGUOUS_FILTER_
@@ -547,5 +548,6 @@ bool
 d_tests_array_filter_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_CONTIGUOUS_FILTER_

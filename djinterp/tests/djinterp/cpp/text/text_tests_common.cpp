@@ -7,10 +7,11 @@
 * floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/text_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_tests_common.hpp"  // corresponding header
 // std

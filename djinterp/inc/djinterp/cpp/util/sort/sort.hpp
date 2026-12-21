@@ -52,10 +52,11 @@
 * default algorithm; see quick_sort.hpp.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_SORT_HPP
@@ -70,5 +71,6 @@
 
 //   sort_view.hpp is opt-in; include it directly to bridge into the view
 // subsystem.
+
 
 #endif  // DJINTERP_UTIL_SORT_HPP

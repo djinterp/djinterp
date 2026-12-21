@@ -16,10 +16,11 @@
 * surface belongs to the traits header's own suite and is not duplicated here.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/sorted_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TESTS_
@@ -178,5 +179,6 @@ dt::DModuleSpec sorted_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SORTED_CONTAINER_TESTS_

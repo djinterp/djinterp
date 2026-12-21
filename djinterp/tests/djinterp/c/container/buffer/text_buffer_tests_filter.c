@@ -6,10 +6,11 @@
 * predicates of fn_predicate's shape, (const void* element, void* context).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_filter

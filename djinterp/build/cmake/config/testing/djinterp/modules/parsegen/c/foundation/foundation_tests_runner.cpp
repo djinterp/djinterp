@@ -12,10 +12,11 @@
 * fundamental one.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -93,5 +94,6 @@ int main(void)
 
     return (failed == 0) ? 0 : 1;
 }
+
 
 #endif  // floor, for now

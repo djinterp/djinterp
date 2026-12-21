@@ -9,10 +9,11 @@
 * representative of every discipline so it is seen both true and false.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

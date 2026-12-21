@@ -50,10 +50,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/memory/dmemory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -244,5 +246,6 @@ d_memset_s(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_MEMORY_DMEMORY_H

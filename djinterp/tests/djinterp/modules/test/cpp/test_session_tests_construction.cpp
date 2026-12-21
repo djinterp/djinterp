@@ -2,10 +2,11 @@
 * djinterp [test]                            test_session_tests_construction.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_session_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_session_tests.hpp"  // corresponding header

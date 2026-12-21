@@ -64,6 +64,7 @@
 * expressions from C++14, as the C core's kernels are.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/interval/interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
@@ -1714,5 +1715,6 @@ struct intervals_same_boundary_type
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_INTERVAL_INTERVAL_HPP

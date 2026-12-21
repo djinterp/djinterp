@@ -77,6 +77,8 @@
 * holders' count follows value.h's D_CFG_MATH_VALUE_ATOMIC_HOLDERS.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -1052,5 +1054,6 @@ d_math_value_to_wide(
 
     return true;
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_VALUE_WIDE_H

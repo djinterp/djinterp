@@ -2,10 +2,11 @@
 * djinterp [test]                                  test_object_tests_aliases.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_object_tests_aliases.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdint>      // std::uint8_t

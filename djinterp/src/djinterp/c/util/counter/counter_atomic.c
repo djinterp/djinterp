@@ -9,10 +9,11 @@
 * the type, so the arithmetic is the typed functions' own.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/counter/counter_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // corresponding header

@@ -6,10 +6,11 @@
 * by_unique_ptr - their storage typedefs and access() behavior in isolation.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_ownership.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

@@ -10,10 +10,11 @@
 * take this file.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/interp/c/djin_desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

@@ -4,10 +4,11 @@
 * The PDF canvas suite's entry point: the module, then its blocks.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_canvas_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "pdf_canvas_tests.hpp"  // the suite's entry point, DTest's C face

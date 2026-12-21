@@ -21,10 +21,11 @@
 * test_timer.hpp itself targets C++11.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/util/timer/test_timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TIMER_TESTS_
@@ -323,5 +324,6 @@ dt::DModuleSpec timer_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_TIMER_TESTS_

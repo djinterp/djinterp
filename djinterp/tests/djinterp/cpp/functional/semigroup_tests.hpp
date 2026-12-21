@@ -31,10 +31,11 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -504,5 +505,6 @@ struct semigroup_traits<testing::DSgNoMarker, void>
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_SEMIGROUP_TESTS_

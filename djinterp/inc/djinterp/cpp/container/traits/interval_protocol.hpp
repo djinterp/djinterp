@@ -29,10 +29,11 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/traits/interval_protocol.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -186,5 +187,6 @@ D_CONSTEXPR_VAR bool DClosedBounds<Value, Lower, Upper>::is_right_open;
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_CONTAINER_TRAITS_INTERVAL_PROTOCOL_HPP

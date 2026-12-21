@@ -7,6 +7,7 @@
 * formatting live in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/container_memory_strategy/container_memory_strategy_tests_runner.cpp
 *                                          container_memory_strategy_tests_runner.cpp
 * link(s):   TBA

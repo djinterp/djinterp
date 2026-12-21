@@ -17,10 +17,11 @@
 * reach it, into nodes kept as the specification's tree has them.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_COMMONMARK_COMMONMARK_INTERNAL_H
@@ -606,5 +607,6 @@ d_internal_cm_read_inlines(
     struct dj_parse_commonmark_reader* _reader,
     struct dj_internal_cm_block*       _block
 );
+
 
 #endif  // DJINTERP_C_PARSE_COMMONMARK_COMMONMARK_INTERNAL_H

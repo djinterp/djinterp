@@ -14,10 +14,11 @@
 * string.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/lang/cpp/lex_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // corresponding header
 // std

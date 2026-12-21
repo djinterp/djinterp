@@ -55,10 +55,12 @@
 * which the parser uses.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dexplain.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -521,5 +523,6 @@ d_awk_role_name(
 #ifdef __cplusplus
 }
 #endif  // __cplusplus
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DEXPLAIN_H

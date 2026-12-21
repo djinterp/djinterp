@@ -2,10 +2,11 @@
 * djinterp [text]                                          text_template_tests.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_template_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_template_tests.h"  // corresponding header
 // std

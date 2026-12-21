@@ -12,10 +12,11 @@
 *   Without D_INTERNAL_ARG_PARSER_PATH_VALIDATORS nothing here is compiled.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h"  // corresponding header
 // std
@@ -929,5 +930,6 @@ d_arg_validator_non_empty_file(void)
     return d_arg_validator_file_size(1u,
                                      0u);
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS

@@ -82,6 +82,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/invoke_result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
@@ -358,5 +359,6 @@ namespace re_std
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_TYPE_TRAITS_INVOKE_RESULT_HPP

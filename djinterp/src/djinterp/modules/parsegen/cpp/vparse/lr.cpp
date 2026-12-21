@@ -11,6 +11,7 @@
 * cannot act on.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -351,5 +352,6 @@ DResult run(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

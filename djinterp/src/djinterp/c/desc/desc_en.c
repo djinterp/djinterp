@@ -10,10 +10,11 @@
 * numbers.def); how the words combine is this file's.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
 // std
@@ -1422,5 +1423,6 @@ d_internal_desc_en_number_read(
                                                negative,
                                                _out);
 }
+
 
 #endif  // D_CFG_DESC_ENGLISH

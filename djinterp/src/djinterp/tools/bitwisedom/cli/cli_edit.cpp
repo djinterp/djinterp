@@ -17,6 +17,7 @@
 * on the command line at all, so `--note=` clears a note.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_edit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
@@ -2391,5 +2392,6 @@ add_edit_commands(
 
 }  // namespace cmd
 }  // namespace bitwisedom
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

@@ -15,10 +15,11 @@
 * test returns true when every check held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -218,5 +219,6 @@ d_tests_curl(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_CURL_CURL_TESTS_H

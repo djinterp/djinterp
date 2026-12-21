@@ -46,10 +46,11 @@
 * quick_sort_traits::insertion_threshold.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/quick_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -238,5 +239,6 @@ NS_INTERNAL
 NS_END  // internal
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_SORT_QUICK_SORT_COMMON_HPP

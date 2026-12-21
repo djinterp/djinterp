@@ -13,10 +13,11 @@
 * leaves.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_edit_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_EDIT_TESTS_H
@@ -73,5 +74,6 @@ d_tests_cli_edit_nulls(void);
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  dj_tests_cli_edit[];
 extern const struct dj_test_block_spec dj_tests_cli_edit_block;
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_EDIT_TESTS_H

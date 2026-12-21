@@ -2,10 +2,11 @@
 * djinterp [functional]                               functor_tests_protocol.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  functor_tests_protocol.cpp
 //   Section I - functor_traits, is_functor (+ _v), and the deliberate absence

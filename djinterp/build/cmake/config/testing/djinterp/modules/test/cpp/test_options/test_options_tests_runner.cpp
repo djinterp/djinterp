@@ -8,6 +8,7 @@
 * a PDF via run_module.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_options/test_options_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06

@@ -8,10 +8,11 @@
 * DTest should use DTest for unit tests.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/fn_builder_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FN_BUILDER_STANDALONE_
@@ -141,5 +142,6 @@ bool
 d_tests_fn_builder_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTING_FN_BUILDER_STANDALONE_

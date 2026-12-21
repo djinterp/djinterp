@@ -31,10 +31,12 @@
 * client's own.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -100,5 +102,6 @@ TABLE OF CONTENTS
 //   brief: the connect timeout the layer passes to the client, as unsigned.
 #define D_INTERNAL_MARIADB_CONNECT_TIMEOUT_S                                   \
     ((unsigned)(D_CFG_MARIADB_CONNECT_TIMEOUT_S))
+
 
 #endif  // DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_CONNECTION_H

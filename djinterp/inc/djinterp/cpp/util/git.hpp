@@ -11,10 +11,11 @@
 * This header contains declarations only; definitions live in git.cpp.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/git.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -305,5 +306,6 @@ NS_END  // git
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_GIT_HPP

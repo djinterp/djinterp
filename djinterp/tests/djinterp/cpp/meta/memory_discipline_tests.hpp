@@ -26,10 +26,11 @@
 * supports_individual_release / pointer_stable constants); nothing else.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMORY_DISCIPLINE_TESTS_
@@ -425,5 +426,6 @@ dt::DModuleSpec memory_discipline_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_META_MEMORY_DISCIPLINE_TESTS_

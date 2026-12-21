@@ -17,10 +17,11 @@
 * C++17 or later, and link them with SQLite - scripts/ci/check_db_sqlite.sh does.
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/sqlite/t_sqlite_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -985,5 +986,6 @@ int main(void)
 
     return 0;
 }
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

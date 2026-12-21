@@ -22,10 +22,11 @@
 * client compiles to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/ftp/ftp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_FTP_HPP
@@ -34,5 +35,6 @@
 // djinterp
 #include "../../c/ftp/ftp.h"  // the C foundation and client
 #include "./ftp_client.hpp"   // the C++ client
+
 
 #endif  // DJINTERP_NET_FTP_HPP

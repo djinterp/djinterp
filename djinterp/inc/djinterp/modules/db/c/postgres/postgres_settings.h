@@ -35,10 +35,12 @@
 * D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -192,5 +194,6 @@ int d_postgres_get_parameter(
 ) D_NOTHROW;
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_SETTINGS_H

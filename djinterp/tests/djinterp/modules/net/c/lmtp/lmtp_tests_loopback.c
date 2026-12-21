@@ -7,10 +7,11 @@
 * which refuses its LHLO, and to which it says nothing more.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std

@@ -6,10 +6,11 @@
 * isolation, each test of a module run in a child process.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_limits_tests_limits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_defaults_limits_tests.hpp"  // corresponding header

@@ -13,10 +13,11 @@
 * alone.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std

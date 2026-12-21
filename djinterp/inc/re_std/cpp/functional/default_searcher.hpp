@@ -38,10 +38,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/default_searcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP
@@ -124,5 +125,6 @@ public:
 }
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP

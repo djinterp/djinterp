@@ -27,10 +27,11 @@
 *        -o t_nearest_integer -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/core/t_nearest_integer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MANT_DIG ... LDBL_MAX

@@ -29,10 +29,11 @@
 *         -o t_interval_face
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/interval/t_interval_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // under test
 #include "../../../../../../inc/djinterp/modules/math/cpp/interval/interval.hpp"

@@ -6,10 +6,11 @@
 * into the suite it is given, a test of its own per scenario.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -74,5 +75,6 @@ d_tests_ftps_interop(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_FTPS_FTPS_TESTS_H

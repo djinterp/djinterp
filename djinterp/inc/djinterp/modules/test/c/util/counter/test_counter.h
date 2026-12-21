@@ -67,6 +67,8 @@
 * D_CFG_TEST_COUNTER_FLOOR (0), D_CFG_TEST_COUNTER_MACHINE (0).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/util/counter/test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
@@ -591,5 +593,6 @@ d_test_tally_merge(
 #endif  // D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_UTIL_COUNTER_TEST_COUNTER_H

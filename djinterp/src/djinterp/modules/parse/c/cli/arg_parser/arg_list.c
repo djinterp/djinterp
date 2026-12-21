@@ -10,10 +10,11 @@
 * and, for spans and owned strings, a reserve of room ahead.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_list.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std

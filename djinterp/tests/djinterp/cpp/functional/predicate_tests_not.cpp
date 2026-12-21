@@ -5,10 +5,11 @@
 * its factory function (predicate_not).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/predicate_tests_not.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -7,10 +7,11 @@
 * and unlock let a caller hold it across several calls.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/array/circular_array_mtx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array_mtx.h"  // corresponding header
 // djinterp

@@ -60,6 +60,7 @@
 * need C++20.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/set/set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
@@ -2540,5 +2541,6 @@ public:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_SET_HPP

@@ -6,10 +6,11 @@
 * file or the command line sets them, and applied to the modules.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/numeric/number_to_string_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std

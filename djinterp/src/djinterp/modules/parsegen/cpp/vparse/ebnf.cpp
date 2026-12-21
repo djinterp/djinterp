@@ -11,6 +11,7 @@
 * silently overwritten instead of reported.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -1105,5 +1106,6 @@ peg::DProgram compile(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

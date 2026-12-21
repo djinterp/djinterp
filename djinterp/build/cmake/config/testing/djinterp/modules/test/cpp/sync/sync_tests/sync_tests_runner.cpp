@@ -13,6 +13,7 @@
 * carries its own main().
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/sync_tests/sync_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/

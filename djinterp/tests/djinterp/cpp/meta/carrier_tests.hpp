@@ -21,10 +21,11 @@
 * guarded inside the bodies, so the suite links and runs at every floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/carrier_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_META_CARRIER_TESTS_
@@ -284,5 +285,6 @@ carrier_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_META_CARRIER_TESTS_

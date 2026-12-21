@@ -93,6 +93,7 @@
 *        tests/djinterp/modules/math/c/real/trigonometric/t_circular.c -o t_circular -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/trigonometric/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27

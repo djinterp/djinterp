@@ -46,10 +46,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/extractor.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -322,5 +324,6 @@ D_STATIC_ASSERT(offsetof(struct dj_contramap_predicate,
                          predicate) ==
                     sizeof(struct dj_extractor),
                 "dj_contramap_predicate layout drift");
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_EXTRACTOR_H

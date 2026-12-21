@@ -49,6 +49,8 @@
 * (cfg_env.h) set to 0 turns the store warning (2.2) off.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/jit/env/env_jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
@@ -618,5 +620,6 @@ TABLE OF CONTENTS
         #define D_ENV_JIT_AVAILABLE 0
     #endif
 #endif  // D_ENV_JIT_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_JIT_H

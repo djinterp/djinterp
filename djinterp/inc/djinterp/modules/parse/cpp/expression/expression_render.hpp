@@ -45,6 +45,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -348,5 +349,6 @@ render
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_EXPRESSION_RENDER_HPP

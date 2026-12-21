@@ -6,10 +6,11 @@
 * and the tally.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_HTTP_HTTP_TESTS_HPP
@@ -54,5 +55,6 @@ tests_http_spec();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_HTTP_HTTP_TESTS_HPP

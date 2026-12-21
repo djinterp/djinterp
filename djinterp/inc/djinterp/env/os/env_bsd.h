@@ -47,10 +47,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/os/env_bsd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,7 +87,8 @@ TABLE OF CONTENTS
          14. D_ENV_FBSD_VER_14_2
          15. D_ENV_FBSD_VER_15
     2.  Detected FreeBSD version
-         1.  D_ENV_FBSD_VER / D_ENV_FBSD_VER_DETECTED
+         1.  D_ENV_FBSD_VER
+             D_ENV_FBSD_VER_DETECTED
          2.  D_ENV_FBSD_AT_LEAST
     3.  OpenBSD version constants
          1.  D_ENV_OBSD_VER_5_5
@@ -104,7 +107,8 @@ TABLE OF CONTENTS
          14. D_ENV_OBSD_VER_7_6
          15. D_ENV_OBSD_VER_7_7
     4.  Detected OpenBSD version
-         1.  D_ENV_OBSD_VER / D_ENV_OBSD_VER_DETECTED
+         1.  D_ENV_OBSD_VER
+             D_ENV_OBSD_VER_DETECTED
          2.  D_ENV_OBSD_AT_LEAST
     5.  NetBSD version constants
          1.  D_ENV_NBSD_VER_7
@@ -114,7 +118,8 @@ TABLE OF CONTENTS
          5.  D_ENV_NBSD_VER_10
          6.  D_ENV_NBSD_VER_10_1
     6.  Detected NetBSD version
-         1.  D_ENV_NBSD_VER / D_ENV_NBSD_VER_DETECTED
+         1.  D_ENV_NBSD_VER
+             D_ENV_NBSD_VER_DETECTED
          2.  D_ENV_NBSD_AT_LEAST
     7.  DragonFly BSD version constants
          1.  D_ENV_DBSD_VER_5_8
@@ -122,7 +127,8 @@ TABLE OF CONTENTS
          3.  D_ENV_DBSD_VER_6_2
          4.  D_ENV_DBSD_VER_6_4
     8.  Detected DragonFly BSD version
-         1.  D_ENV_DBSD_VER / D_ENV_DBSD_VER_DETECTED
+         1.  D_ENV_DBSD_VER
+             D_ENV_DBSD_VER_DETECTED
          2.  D_ENV_DBSD_AT_LEAST
 3.  BSD-COMMON FEATURES
     -------------------
@@ -1851,5 +1857,6 @@ d_env_bsd_print_info(void);
 // sockets, files, processes, signals, and timers).
 #define D_ENV_BSD_HAS_FULL_EVENT_SYSTEM()                                      \
     ( D_ENV_BSD_HAS_KQUEUE )
+
 
 #endif  // DJINTERP_ENV_OS_ENV_BSD_H

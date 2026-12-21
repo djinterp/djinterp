@@ -15,10 +15,11 @@
 * seed for each call and wiped after it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/crypto/c/crypto_sodium.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./crypto_internal.h"  // corresponding header
 // std
@@ -581,5 +582,6 @@ d_crypto_internal_sodium_close(
 
     return;
 }
+
 
 #endif  // D_ENV_CRYPTO_HAS_SODIUM

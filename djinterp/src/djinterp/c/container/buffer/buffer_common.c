@@ -7,10 +7,11 @@
 * search, filter, copy, ordering, validation and destruction.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
 // djinterp

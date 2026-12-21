@@ -5,10 +5,11 @@
 * in one module, and writes the console report and timer_tests.pdf.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/util/timer/timer/timer_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"

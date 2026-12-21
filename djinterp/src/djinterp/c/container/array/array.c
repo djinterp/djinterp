@@ -8,10 +8,11 @@
 * the elements and their count.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
 // djinterp

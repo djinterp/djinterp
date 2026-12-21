@@ -55,6 +55,7 @@
 * command line) and the factory block compiles and runs.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -533,5 +534,6 @@ dt::DModuleSpec concurrent_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_CONCURRENT_TESTS_

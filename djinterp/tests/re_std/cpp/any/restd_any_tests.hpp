@@ -22,10 +22,11 @@
 * built, EXPECT_THROWS and EXPECT_NO_THROW check nothing and leave a note.
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/any/restd_any_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RESTD_ANY_TESTS_
@@ -333,5 +334,6 @@ restd_any_tests_spec(void);
 #else
     #define EXPECT_NO_THROW(_stmt) do { _stmt; } while (0)
 #endif
+
 
 #endif  // RESTD_ANY_TESTS_

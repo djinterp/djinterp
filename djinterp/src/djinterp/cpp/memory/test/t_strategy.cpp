@@ -15,10 +15,11 @@
 *   No -I is required: every include is repo-root relative.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/cpp/memory/test/t_strategy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*   Memory-strategy conformance harness.
@@ -323,5 +324,6 @@ int main()
 
     return fails ? 1 : 0;
 }
+
 
 #endif  // floor, for now

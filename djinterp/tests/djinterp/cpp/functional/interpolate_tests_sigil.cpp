@@ -8,10 +8,11 @@
 * scan.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sigil.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

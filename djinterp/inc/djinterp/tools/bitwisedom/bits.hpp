@@ -36,10 +36,11 @@
 * (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/bits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -48,8 +49,10 @@ TABLE OF CONTENTS
 1.  WIDTHS AND MASKS
     ----------------
     1.  Types and limits
-         1.  DU64 / DI64
-         2.  INTEGER_WIDTH / MAX_WIDTH
+         1.  DU64
+             DI64
+         2.  INTEGER_WIDTH
+             MAX_WIDTH
     2.  Masks and runs
     3.  Movement within a width
     4.  Values wider than an integer
@@ -1095,5 +1098,6 @@ parse_wide(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_BITS_HPP

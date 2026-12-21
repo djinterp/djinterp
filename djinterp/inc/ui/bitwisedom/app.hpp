@@ -52,6 +52,7 @@
 * do.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/ui/bitwisedom/app.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
@@ -448,5 +449,6 @@ std::vector<int> op_targets(
 
 }  // namespace gui
 }  // namespace bitwisedom
+
 
 #endif  // DJINTERP_UI_BITWISEDOM_APP_HPP

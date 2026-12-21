@@ -14,10 +14,11 @@
 * 2.  BLOCKS
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_UTIL_DOCUMENT_DOCUMENT_PARITY_TESTS_HPP
@@ -120,5 +121,6 @@ void d_tests_document_parity_layout_block(dj_test_suite* _suite);
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
 void d_tests_document_parity_tree_block(dj_test_suite* _suite);
+
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_DOCUMENT_DOCUMENT_PARITY_TESTS_HPP

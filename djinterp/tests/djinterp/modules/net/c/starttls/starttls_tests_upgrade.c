@@ -8,10 +8,11 @@
 * the end of a secure stream.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_upgrade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp

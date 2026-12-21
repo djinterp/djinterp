@@ -5,10 +5,11 @@
 * see, with a deadline, so a slow machine is slower but never wrong.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_invariants.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header

@@ -31,10 +31,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/memory/addressof.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ADDRESSOF_HPP
@@ -133,4 +134,6 @@ namespace re_std
 #endif
 
 }  // re_std
+
+
 #endif  // RE_STD_MEMORY_ADDRESSOF_HPP

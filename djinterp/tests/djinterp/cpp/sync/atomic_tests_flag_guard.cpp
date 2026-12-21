@@ -11,10 +11,11 @@
 * one-shot latch.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/atomic_tests_flag_guard.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

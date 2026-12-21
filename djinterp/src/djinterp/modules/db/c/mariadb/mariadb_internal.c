@@ -10,10 +10,11 @@
 * number with nothing run after it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -3053,5 +3054,6 @@ d_internal_mariadb_match(
 // an ISO C translation unit must declare something; built as stubs, the
 // layer has no plumbing
 typedef int dj_internal_mariadb_no_plumbing;
+
 
 #endif  // D_INTERNAL_MARIADB

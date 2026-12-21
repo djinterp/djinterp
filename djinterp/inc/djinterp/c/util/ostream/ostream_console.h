@@ -46,12 +46,14 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_OSTREAM_CONSOLE_BACKEND, the backend: D_CFG_OSTREAM_CONSOLE_AUTO, the
-* default, or one of D_CFG_OSTREAM_CONSOLE_NONE, D_CFG_OSTREAM_CONSOLE_STDC,
-* D_CFG_OSTREAM_CONSOLE_POSIX and D_CFG_OSTREAM_CONSOLE_NATIVE
-* (config/c/util/ostream/cfg_ostream.h).
+*   D_CFG_OSTREAM_CONSOLE_BACKEND (config/c/util/ostream/cfg_ostream.h), the
+* backend: D_CFG_OSTREAM_CONSOLE_AUTO, the default, or one of the
+* D_CFG_OSTREAM_CONSOLE_* backends that file lists (none, standard C, POSIX,
+* native).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/ostream/ostream_console.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
@@ -170,5 +172,6 @@ int32_t
 d_ostream_console_backend(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_OSTREAM_CONSOLE_H

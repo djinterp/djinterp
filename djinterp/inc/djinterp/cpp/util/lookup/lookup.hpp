@@ -66,6 +66,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
@@ -957,5 +958,6 @@ using find_by_key_auto_t = typename find_by_key_auto<Needle, Entries...>::type;
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_LOOKUP_HPP

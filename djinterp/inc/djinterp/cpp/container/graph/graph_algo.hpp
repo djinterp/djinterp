@@ -43,10 +43,11 @@
 *   None: no knob of its own changes it. It compiles from C++98.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/container/graph/graph_algo.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1023,5 +1024,6 @@ graph_strong_components(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_GRAPH_ALGO_HPP

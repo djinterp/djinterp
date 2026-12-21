@@ -53,6 +53,8 @@
 * C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/decimal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
@@ -83,7 +85,9 @@ TABLE OF CONTENTS
 5.  THE CONVERSIONS
     ---------------
     1.  d_math_decimal_length
-    2.  d_math_decimal_to_f, d_math_decimal_to_d, d_math_decimal_to_ld
+    2.  d_math_decimal_to_f
+        d_math_decimal_to_d
+        d_math_decimal_to_ld
 */
 
 #ifndef DJINTERP_C_MATH_NUMBER_DECIMAL_H
@@ -1078,5 +1082,6 @@ d_math_decimal_to_ld(
 
     return bits.status;
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_DECIMAL_H

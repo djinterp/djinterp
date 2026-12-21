@@ -8,6 +8,7 @@
 * to run_module - all templating lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/option/option/option_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/

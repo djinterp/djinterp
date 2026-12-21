@@ -24,17 +24,18 @@
 *
 * CONFIGURATION
 * -------------
-*   config/c/util/cfg_dmacro.h holds the knobs: D_CFG_DMACRO_VARG_MAX and
-* D_CFG_DMACRO_OVERRIDE set the variadic limit, D_CFG_DMACRO_VARIANT_* the
-* generated tables used, D_CFG_DMACRO_USE_MSVC_COMPAT the forms for MSVC's
-* traditional preprocessor, and D_CFG_DMACRO_INCLUDE_* each family's table.
-* D_CFG_ENV_ISO_STRICT, env's, removes every variadic family.
+*   The D_CFG_DMACRO_* knobs of config/c/util/cfg_dmacro.h: the variadic limit
+* and its override, the generated tables used, the forms for MSVC's traditional
+* preprocessor, and each family's table. D_CFG_ENV_ISO_STRICT, env's, removes
+* every variadic family.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dmacro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1971,5 +1972,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 // the variadic-macro warning, ended (begun at the top of this header)
 D_ENV_PP_VARIADIC_QUIET_END
+
 
 #endif  // DJINTERP_C_DMACRO_H

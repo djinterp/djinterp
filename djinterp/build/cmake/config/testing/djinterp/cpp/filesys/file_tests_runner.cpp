@@ -25,6 +25,7 @@
 * macros are spelled identically in both places.
 *
 *
+* requires:  C++20
 * path:      \build\cmake\config\testing\djinterp\core\filesys\file_tests_runner.cpp
 * link:      TBA
 * author(s): Samuel 'teer' Neal-Blim                          date: 2026.07.22

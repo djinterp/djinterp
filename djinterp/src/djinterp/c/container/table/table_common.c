@@ -7,10 +7,11 @@
 * inlined within this translation unit.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/table/table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_common.h"  // corresponding header
 

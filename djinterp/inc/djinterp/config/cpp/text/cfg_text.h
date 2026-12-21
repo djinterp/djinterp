@@ -29,10 +29,12 @@
 * _PIPE or _HTML.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/text/cfg_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -109,5 +111,6 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_MARKDOWN_TABLES) != D_CFG_MARKDOWN_TABLES_HTML) )
     #error "D_CFG_MARKDOWN_TABLES must be _BY_FLAVOR, _PIPE or _HTML"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_TEXT_CFG_TEXT_H

@@ -53,6 +53,8 @@
 * D_CFG_ENV_IMAP_PROBE_VERSION (cfg_env_imap.h) lets it read.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
@@ -811,5 +813,6 @@ TABLE OF CONTENTS
         #define D_ENV_IMAP_AVAILABLE 0
     #endif
 #endif  // D_ENV_IMAP_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_NET_IMAP_ENV_IMAP_H

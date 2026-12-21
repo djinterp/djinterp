@@ -46,6 +46,7 @@
 * table, with the build's profile as the module's note.
 *
 *
+* requires:  C17
 * path:      /tests/re_std/c/cstdint/t_dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
@@ -914,4 +915,6 @@ header's macros; the platform's may replace them from here on.
         #include <inttypes.h>  // the platform's intN_t, ..., and formats
     #endif  // T_DSTDINT_FREESTANDING
     #include <stdint.h>        // the platform's intN_t, ...
+
+
 #endif  // T_DSTDINT_WITH_SYSTEM

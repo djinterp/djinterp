@@ -28,6 +28,7 @@
 * is empty rather than an error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -185,5 +186,6 @@ int main(
     return guarded(_argc,
                    _argv);
 }
+
 
 #endif  // floor, for now

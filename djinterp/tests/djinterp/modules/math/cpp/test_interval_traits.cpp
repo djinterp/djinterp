@@ -2,10 +2,11 @@
 * djinterp [math]                                       test_interval_traits.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/test_interval_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 // test_interval_traits.cpp - verifies the discreteness traits discriminate

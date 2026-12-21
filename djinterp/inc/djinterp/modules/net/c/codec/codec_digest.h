@@ -46,10 +46,12 @@
 * D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -342,5 +344,6 @@ D_EXTERN_C_END
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "codec_digest.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_C_NET_CODEC_DIGEST_H

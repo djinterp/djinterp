@@ -5,10 +5,11 @@
 * its UTF-8 rule, bytes, and hosts' objects.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_scalars.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 

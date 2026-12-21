@@ -11,10 +11,11 @@
 * and it replaces the old one only where it differs and the run mends.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dtoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtoc.h"  // corresponding header
 // std

@@ -26,10 +26,11 @@
 * gates come from config/cfg_qualifiers.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -786,5 +787,6 @@ TABLE OF CONTENTS
 #endif  // D_OVERRIDE
 
 #endif  // D_ENV_LANG_USING_CPP
+
 
 #endif  // DJINTERP_C_DJINTERP_CPP_H

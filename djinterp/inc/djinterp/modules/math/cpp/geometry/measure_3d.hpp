@@ -50,10 +50,11 @@
 * needs a later level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/measure_3d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -677,5 +678,6 @@ bounding_box_of_cylinder(const cylinder<System>& _cyl)
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_GEOMETRY_MEASURE_3D_HPP

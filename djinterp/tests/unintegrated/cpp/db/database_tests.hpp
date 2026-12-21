@@ -60,6 +60,7 @@
 * intended.
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/database_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                                    created: TBA
@@ -1481,5 +1482,6 @@ NS_END  // db
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_DATABASE_TESTS_

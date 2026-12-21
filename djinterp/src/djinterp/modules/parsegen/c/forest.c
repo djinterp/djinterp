@@ -14,6 +14,7 @@
 * successors raise only the children from its last raised one on.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/forest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02

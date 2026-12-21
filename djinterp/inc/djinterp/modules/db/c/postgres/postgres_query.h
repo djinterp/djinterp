@@ -73,6 +73,8 @@
 * found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
@@ -337,5 +339,6 @@ char* d_postgres_quote_literal(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_QUERY_H

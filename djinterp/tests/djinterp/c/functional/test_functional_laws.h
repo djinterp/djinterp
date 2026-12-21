@@ -17,10 +17,12 @@
 * each required to agree byte for byte.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /tests/djinterp/c/functional/test_functional_laws.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_TEST_FUNCTIONAL_LAWS_
@@ -82,5 +84,6 @@ bool
 d_tests_cost_and_layout(
     struct dj_test_tally* _tally
 );
+
 
 #endif  // DJINTERP_C_TEST_FUNCTIONAL_LAWS_

@@ -14,10 +14,11 @@
 * build has no zlib, the compressed comparisons are, and say why.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./pdf_stream_tests.hpp"  // corresponding header

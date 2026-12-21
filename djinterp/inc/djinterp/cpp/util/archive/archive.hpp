@@ -68,15 +68,14 @@
 *
 * CONFIGURATION
 * -------------
-*   The archive kernel's knobs (config/c/util/archive/cfg_archive.h) reach it
-* through archive_common.h: D_CFG_ARCHIVE_ALL and the D_CFG_ARCHIVE_FORMAT_*
-* knobs, which formats are compiled in; D_CFG_ARCHIVE_PREFER_BUILTIN,
-* D_CFG_ARCHIVE_REPRODUCIBLE, D_CFG_ARCHIVE_EPOCH,
-* D_CFG_ARCHIVE_CHECK_ENTRY_NAMES and D_CFG_ARCHIVE_TAR_GZ_STAGING; and
-* D_CFG_ARCHIVE_STORE_ONLY, D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_ZIP_METHOD and
-* D_CFG_ARCHIVE_SEVENZIP_METHOD, the defaults entries are written with.
+*   The archive kernel's D_CFG_ARCHIVE_* knobs
+* (config/c/util/archive/cfg_archive.h) reach it through archive_common.h: which
+* formats are compiled in, the built-in writers, what an entry with no time
+* records, the check of entry names, tar.gz staging, and the defaults entries
+* are written with.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
@@ -596,5 +595,6 @@ format_is_readable()
 NS_END  // djinterp
 
 #endif  // DTEST_PACK_USE_FACADE_DOUBLE
+
 
 #endif  // DJINTERP_UTIL_ARCHIVE_HPP

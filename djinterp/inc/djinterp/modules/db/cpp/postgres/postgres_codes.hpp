@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -448,5 +449,6 @@ TABLE OF CONTENTS
 // D_PG_OID_PG_LSN_V
 //   value: 3220, pg_lsn, a position in the write-ahead log.
 #define D_PG_OID_PG_LSN_V          3220
+
 
 #endif  // DJINTERP_DB_POSTGRES_CODES_HPP

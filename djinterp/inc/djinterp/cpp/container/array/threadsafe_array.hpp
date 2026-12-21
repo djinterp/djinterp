@@ -54,6 +54,7 @@
 * the arrays optimistic(fn) reads without the lock. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
@@ -780,5 +781,6 @@ NS_END  // djinterp
 #endif  // C++14
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_ARRAY_THREADSAFE_ARRAY_HPP

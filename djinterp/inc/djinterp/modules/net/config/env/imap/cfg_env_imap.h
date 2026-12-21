@@ -27,10 +27,12 @@
 * pre-defined, and VMime reports no IMAP support (decision 105 of the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/env/imap/cfg_env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H
 #define DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H 1
@@ -55,5 +57,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_IMAP_PROBE_VERSION)
     #error "D_CFG_ENV_IMAP_PROBE_VERSION must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H

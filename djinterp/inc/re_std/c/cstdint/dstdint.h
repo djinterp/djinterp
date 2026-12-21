@@ -77,6 +77,8 @@
 * RE_STD_CFG_ISO_STRICT keeps a C++98 build to its own definitions.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/re_std/c/cstdint/dstdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
@@ -89,7 +91,9 @@ TABLE OF CONTENTS
 1.  BACKEND
     -------
     1.  Backend selection
-         1.  RE_STD_CFG_STDINT_BACKEND_AUTO, _PLATFORM, _OWN
+         1.  RE_STD_CFG_STDINT_BACKEND_AUTO
+             RE_STD_CFG_STDINT_BACKEND_PLATFORM
+             RE_STD_CFG_STDINT_BACKEND_OWN
          2.  RE_STD_CFG_STDINT_BACKEND
          3.  RE_STD_INTERNAL_STDINT_*: the resolved backend
     2.  Backend in use
@@ -108,7 +112,8 @@ TABLE OF CONTENTS
          1.  Family descriptions
     4.  Descriptions of the fastest minimum-width families
          1.  RE_STD_INTERNAL_STDINT_FAST_HEADER
-         2.  RE_STD_INTERNAL_STDINT_FAST_FROM, RE_STD_INTERNAL_STDINT_FASTN_IS
+         2.  RE_STD_INTERNAL_STDINT_FAST_FROM
+             RE_STD_INTERNAL_STDINT_FASTN_IS
          3.  Fast family descriptions
     5.  Family availability
          1.  RE_STD_INTERNAL_STDINT_*_OK
@@ -128,11 +133,15 @@ TABLE OF CONTENTS
          3.  Pointer-holding and greatest-width limits
          4.  Fastest minimum-width limits
     2.  Limits of other integer types
-         1.  PTRDIFF_MIN / PTRDIFF_MAX
+         1.  PTRDIFF_MIN
+             PTRDIFF_MAX
          2.  SIZE_MAX
-         3.  SIG_ATOMIC_MIN / SIG_ATOMIC_MAX
-         4.  WCHAR_MIN / WCHAR_MAX
-         5.  WINT_MIN / WINT_MAX
+         3.  SIG_ATOMIC_MIN
+             SIG_ATOMIC_MAX
+         4.  WCHAR_MIN
+             WCHAR_MAX
+         5.  WINT_MIN
+             WINT_MAX
     3.  The 64-bit answer
          1.  RE_STD_HAS_INT64
 5.  INTEGER CONSTANT MACROS
@@ -2367,5 +2376,6 @@ TABLE OF CONTENTS
     #define SCNuFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "u"
     #define SCNxFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "x"
 #endif
+
 
 #endif  // RE_STD_C_CSTDINT_DSTDINT_H

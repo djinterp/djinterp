@@ -9,10 +9,11 @@
 * thirteen in order.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.03
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -335,5 +336,6 @@ bool d_tests_cvar_default_all(struct dj_test_suite* _suite);
 
 // every section's aggregate, in order
 bool d_tests_cvar_run_all(struct dj_test_suite* _suite);
+
 
 #endif  // DJINTERP_TESTS_C_TEST_CVAR_TESTS_H

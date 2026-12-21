@@ -43,10 +43,12 @@
 * detection, D_ENV_JIT_PROHIBITED among it, decides whether init can succeed.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/jit/c/jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -437,5 +439,6 @@ d_jit_label_reference(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_JIT_H

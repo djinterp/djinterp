@@ -7,10 +7,11 @@
 * unit links cleanly regardless of which codec libraries are present.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/env/util/compress/env_compress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/env/util/compress/env_compress.h"  // corresponding header

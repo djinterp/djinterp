@@ -81,6 +81,7 @@
 * choose what default_test_options() packs the report with.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
@@ -2500,5 +2501,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_OPTIONS_HPP

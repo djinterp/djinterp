@@ -63,6 +63,7 @@
 * includes djinterp/core/djinterp.hpp before rcu.hpp.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/rcu_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
@@ -438,5 +439,6 @@ bool tests_threads_a_read_after_overflow_takes_a_slot_again();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_RCU_

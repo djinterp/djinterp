@@ -9,10 +9,11 @@
 * pipelined transfers, through the helpers sftp_client_internal.h shares.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std

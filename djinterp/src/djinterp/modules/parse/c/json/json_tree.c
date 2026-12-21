@@ -15,10 +15,11 @@
 * hold is reported once and fails the tree.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/json/json_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // corresponding header
 // std

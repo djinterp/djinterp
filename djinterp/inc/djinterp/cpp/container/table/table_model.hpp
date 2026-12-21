@@ -56,6 +56,7 @@
 * pad and separator characters come from there too; below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -1086,5 +1087,6 @@ concept TableModelValue = is_table_model_value_v<Type>;
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_MODEL_HPP

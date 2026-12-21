@@ -41,10 +41,12 @@
 * systems, IDS on any other POSIX system, and NONE on Windows and elsewhere.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/tools/cli/env_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -368,5 +370,6 @@ TABLE OF CONTENTS
         #define D_ENV_CLI_PRIVILEGE D_ENV_CLI_PRIVILEGE_NONE
     #endif
 #endif  // D_ENV_CLI_PRIVILEGE
+
 
 #endif  // DJINTERP_ENV_TOOLS_CLI_ENV_CLI_H

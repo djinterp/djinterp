@@ -8,10 +8,11 @@
 * color_common.h for the rationale.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/color/color_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_common.h"  // corresponding header
 
@@ -49,5 +50,6 @@ float
 d_color_fabsf(
     float _x
 );
+
 
 #endif  // D_COLOR_HEADER_ONLY

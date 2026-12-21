@@ -2,10 +2,11 @@
 * djinterp [meta]                                             flat_tests_tag.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/flat_tests_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "flat_tests.hpp"

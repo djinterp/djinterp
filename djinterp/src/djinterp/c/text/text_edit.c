@@ -7,10 +7,11 @@
 * the old text between them.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_edit.h"  // corresponding header
 // std

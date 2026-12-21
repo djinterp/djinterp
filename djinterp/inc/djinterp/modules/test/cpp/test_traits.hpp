@@ -76,6 +76,7 @@
 * by default). No D_CFG_* knob reaches this header.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
@@ -96,14 +97,18 @@ TABLE OF CONTENTS
 2.  READING A PROBE
     ---------------
     1.  is_nothrow_probe
-    2.  yields_lvalue, yields_xvalue and yields_prvalue
+    2.  yields_lvalue
+        yields_xvalue
+        yields_prvalue
     3.  is_valid
     4.  The _v companions
 3.  QUANTIFIERS OVER TYPES
     ----------------------
     1.  count_true
     2.  count_holds
-    3.  holds_for_all, holds_for_any and holds_for_none
+    3.  holds_for_all
+        holds_for_any
+        holds_for_none
     4.  The _v companions
 4.  THE SHAPE OF A TRAIT
     --------------------
@@ -1651,5 +1656,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_TRAITS_HPP

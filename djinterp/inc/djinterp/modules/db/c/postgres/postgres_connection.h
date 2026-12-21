@@ -51,6 +51,8 @@
 * D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
@@ -478,5 +480,6 @@ int d_postgres_cancel_finish(
 ) D_NOTHROW;
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_CONNECTION_H

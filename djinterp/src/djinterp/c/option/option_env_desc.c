@@ -6,10 +6,11 @@
 * request its layers, what it accepts, and each scope's settings.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_env_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding header
 
@@ -777,5 +778,6 @@ d_option_env_describer(
                                  _sink,
                                  0u);
 }
+
 
 #endif  // RE_STD_HAS_INT64

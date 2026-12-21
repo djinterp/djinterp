@@ -60,6 +60,8 @@
 * MariaDB 10.3 and a 5.7 client.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -249,5 +251,6 @@ TABLE OF CONTENTS
 //   query: the oldest MariaDB server the layer is written and tested for,
 // 10.3, the series RHEL 8 and Ubuntu 20.04 ship.
 #define D_MARIADB_FLOOR_MARIADB_SERVER_ID 100300
+
 
 #endif  // DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_COMMON_H

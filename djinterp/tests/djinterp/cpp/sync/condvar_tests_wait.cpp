@@ -2,10 +2,11 @@
 * djinterp [sync]                                         condvar_tests_wait.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_wait.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                             condvar_tests_wait.cpp
 //   Section IV (d): wait and notify - what actually happens when a thread

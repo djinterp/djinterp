@@ -15,10 +15,11 @@
 * - where CLI11 writes every digit a type has.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_type_tests.h"  // corresponding header
 // std

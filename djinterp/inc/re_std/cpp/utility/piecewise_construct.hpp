@@ -39,10 +39,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/utility/piecewise_construct.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP
@@ -89,5 +90,6 @@ RE_STD_INLINE_VAR RE_STD_CONSTEXPR piecewise_construct_t piecewise_construct
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP

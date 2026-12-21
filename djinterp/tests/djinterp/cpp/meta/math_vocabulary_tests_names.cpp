@@ -5,10 +5,11 @@
 * container's.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_names.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "math_vocabulary_tests.hpp"  // the suite

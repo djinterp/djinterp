@@ -2,10 +2,11 @@
 * djinterp [meta]                                passthrough_tests_semantics.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "passthrough_tests.hpp"

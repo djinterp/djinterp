@@ -123,6 +123,7 @@
 *   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
@@ -2437,5 +2438,6 @@ using DNonOwningNaryTree = DNaryTree<ValueType,
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TREE_NARY_TREE_HPP

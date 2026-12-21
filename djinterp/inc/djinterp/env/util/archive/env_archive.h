@@ -32,10 +32,12 @@
 * D_ENV_ARCHIVE_HAVE_* may be pre-defined to force a result.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/util/archive/env_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -50,7 +52,8 @@ TABLE OF CONTENTS
     -------------------------
     1.  Configuration and probing
          1.  D_INTERNAL_ENV_ARCHIVE_PROBE
-         2.  D_ENV_ARCHIVE_HAVE_BUILTIN_TAR / _ZIP
+         2.  D_ENV_ARCHIVE_HAVE_BUILTIN_TAR
+             D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
 3.  ARCHIVE LIBRARIES
     -----------------
     1.  libarchive
@@ -797,5 +800,6 @@ void
 d_env_archive_print_info(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H

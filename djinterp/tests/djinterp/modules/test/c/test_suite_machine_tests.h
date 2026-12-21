@@ -8,10 +8,11 @@
 * of its own that sets it; built without it, each of its tests skips.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -123,5 +124,6 @@ d_tests_test_suite_machine_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEST_SUITE_MACHINE_TESTS_H

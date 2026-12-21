@@ -5,10 +5,11 @@
 * host-key ordering and verification, and teardown.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // corresponding header
 // std

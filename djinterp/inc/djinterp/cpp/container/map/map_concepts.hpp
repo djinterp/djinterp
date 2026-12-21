@@ -25,10 +25,11 @@
 *   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/map/map_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -280,5 +281,6 @@ NS_END  // djinterp
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_MAP_CONCEPTS_HPP

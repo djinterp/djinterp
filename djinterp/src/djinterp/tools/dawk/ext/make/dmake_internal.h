@@ -9,10 +9,11 @@
 * and every backslash's escape.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -290,5 +291,6 @@ bool
 d_make_read_nmake(
     struct dj_make_reader* _reader
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_MAKE_DMAKE_INTERNAL_H

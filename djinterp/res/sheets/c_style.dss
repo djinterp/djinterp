@@ -31,6 +31,11 @@
 #  framework's header to read by that name.  Only `#define` is checked:
 #  `#ifdef _WIN32` tests someone else's.
 #
+#  Exempt also (ruled 2026.12.20): a white-box test's stand-in for a
+#  standard function, named exactly for it, which the guides allow under
+#  tests/ only and the source under test reads by that name - malloc,
+#  calloc, realloc, free and aligned_alloc here.
+#
 #  Exempt too, because the guide's Macro Names makes it the one
 #  lower-case macro: a width alias, `#define d_stat_t d_stat64_t` -
 #  object-like, d_-spelled, and naming a twin that ends in 32 or 64
@@ -41,7 +46,7 @@
 #  `[b]` inside an identifier.  The parser warns about exactly that
 #  shape; break only at a combinator, so this line runs long.
 file directive[name=define]:not([guarded])[macro!=WIN32_LEAN_AND_MEAN][macro!=NOMINMAX][macro!=LZMA_API_STATIC][macro!=DTEST_SPEC_MODE]:not([macro^="d_"]:not([function-like]):has(> identifier:not([macro]):is([text$="32"], [text$="64"], [text$="32_t"], [text$="64_t"])))
-    > identifier[macro]:not([text^="D_"], [text^="DJINTERP_"], [text^="NS_"], [text^="_"]) {
+    > identifier[macro]:not([text^="D_"], [text^="DJINTERP_"], [text^="NS_"], [text^="_"], [text="malloc"], [text="calloc"], [text="realloc"], [text="free"], [text="aligned_alloc"]) {
     violation: "a macro djinterp defines is D_-prefixed";
     severity:  warn;
 }
@@ -467,8 +472,10 @@ file:is([path$=".c"], [path$=".cpp"]) > :is(directive[name=include] + directive[
 }
 #  Advice until ruled: the tree puts two empty lines between function
 #  definitions about 1,200 times, recently converted files included,
-#  against the guide's letter.
-file:is([path$=".c"], [path$=".cpp"]) *[blank-before>=2]:not(directive[name=include] + *):not(directive[name=include] + directive[name=endif] + *):not(directive[name=include] + directive[name=endif] + directive[name=endif] + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *) {
+#  against the guide's letter.  The guides' other places for two are not
+#  advised against: before a section's opening //==== delimiter, and
+#  before the #endif that ends a file (ruled 2026.12.20).
+file:is([path$=".c"], [path$=".cpp"]) *[blank-before>=2]:not(directive[name=include] + *):not(directive[name=include] + directive[name=endif] + *):not(directive[name=include] + directive[name=endif] + directive[name=endif] + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(comment[text^="//====="]):not(directive[name=endif]:last-child) {
     violation: "two consecutive empty lines only after the last #include";
     severity:  advise;
 }

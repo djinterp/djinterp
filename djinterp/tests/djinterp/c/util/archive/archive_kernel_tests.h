@@ -15,10 +15,11 @@
 * 3.  SECTIONS
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -269,5 +270,6 @@ void
 d_tests_ak_gzip(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_ARCHIVE_KERNEL_TESTS_H

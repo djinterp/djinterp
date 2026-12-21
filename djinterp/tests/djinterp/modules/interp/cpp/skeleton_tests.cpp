@@ -18,10 +18,11 @@
 * words, blocks and empty blocks it was given.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -1479,5 +1480,6 @@ const struct dj_test_module_spec d_tests_interp_skeleton_module =
     NULL,
     NULL
 };
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

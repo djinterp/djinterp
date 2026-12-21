@@ -2,10 +2,11 @@
 * djinterp [sync]                               lock_policy_c_tests_spinlock.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_spinlock.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                 lock_policy_c_tests_spinlock.cpp
 //   Section IV: the spinlock - DSpinlockMutex and the DCSpinlock policy

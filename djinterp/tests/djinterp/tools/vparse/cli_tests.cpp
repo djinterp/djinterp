@@ -21,10 +21,11 @@
 * is: below it the file is empty rather than an error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/tools/vparse/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"     // the unit under test
 #include "../../../../src/djinterp/tools/vparse/cli/report.hpp"  // json_quote
@@ -2683,5 +2684,6 @@ int main()
 
     return status;
 }
+
 
 #endif  // floor, for now

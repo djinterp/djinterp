@@ -42,10 +42,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/utility/swap.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_SWAP_HPP
@@ -250,5 +251,6 @@ is_nothrow_move_assignable<Type>::value)
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_UTILITY_SWAP_HPP

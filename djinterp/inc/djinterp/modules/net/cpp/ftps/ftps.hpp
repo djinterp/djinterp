@@ -39,10 +39,11 @@
 * the register).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/ftps/ftps.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -215,5 +216,6 @@ private:
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftps.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_NET_FTPS_HPP

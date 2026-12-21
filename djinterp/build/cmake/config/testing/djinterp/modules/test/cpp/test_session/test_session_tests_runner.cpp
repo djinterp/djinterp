@@ -8,6 +8,7 @@
 * templating lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestSession/test_session_tests_runner.cpp
 * author(s): djinterp test-suite
 ******************************************************************************/

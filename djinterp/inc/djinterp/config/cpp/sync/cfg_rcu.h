@@ -28,10 +28,12 @@
 *   D_CFG_RCU_FIRST_CHUNK, below: the slots in a registry's first chunk.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/sync/cfg_rcu.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_SYNC_CFG_RCU_H
@@ -52,5 +54,6 @@
 #if (D_CFG_RCU_FIRST_CHUNK) < 1
     #error "D_CFG_RCU_FIRST_CHUNK must be 1 or more"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_SYNC_CFG_RCU_H

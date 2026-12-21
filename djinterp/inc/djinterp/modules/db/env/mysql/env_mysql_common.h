@@ -34,10 +34,12 @@
 * included; both are 0 by default, and then every flag here reads 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/mysql/env_mysql_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1013,5 +1015,6 @@ TABLE OF CONTENTS
     #endif  // D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY
 
 #endif  // D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
+
 
 #endif  // DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_COMMON_H

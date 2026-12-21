@@ -35,19 +35,17 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_COMPRESS_ALL, and D_CFG_COMPRESS_CODEC_DEFLATE, _BZIP2, _LZMA, _ZSTD,
-* _LZ4 and _BROTLI, which codecs are compiled in, each where installed (1).
-* D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS, what determinism
-* costs (1). D_CFG_COMPRESS_CHUNK, a streaming leaf's buffer, at least 1024
-* bytes (65536). D_CFG_COMPRESS_DEFAULT_LEVEL, 0 to 9 (6).
-* D_CFG_COMPRESS_GZIP_OS, a byte, or -2 for zlib's (255).
-* D_CFG_COMPRESS_VALIDATE, the range checks (1).
+*   The D_CFG_COMPRESS_* knobs, each described where it is defined, with its
+* default: which codecs are compiled in, what determinism costs, a streaming
+* leaf's buffer, the default level, gzip's OS byte, and the range checks.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/compress/cfg_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -81,12 +79,19 @@ TABLE OF CONTENTS
     1.  Effective values
          1.  D_INTERNAL_COMPRESS_DEFLATE / _BZIP2 / _LZMA / _ZSTD / _LZ4 /
               _BROTLI
-         2.  D_INTERNAL_COMPRESS_ZSTD_LEAF / _LZ4_LEAF
-         3.  D_INTERNAL_COMPRESS_BROTLI_ENCODE / _DECODE
-         4.  D_INTERNAL_COMPRESS_ZLIB_WRAP / _GZIP_WRAP
+         2.  D_INTERNAL_COMPRESS_ZSTD_LEAF
+             D_INTERNAL_COMPRESS_LZ4_LEAF
+         3.  D_INTERNAL_COMPRESS_BROTLI_ENCODE
+             D_INTERNAL_COMPRESS_BROTLI_DECODE
+         4.  D_INTERNAL_COMPRESS_ZLIB_WRAP
+             D_INTERNAL_COMPRESS_GZIP_WRAP
          5.  D_INTERNAL_COMPRESS_ZLIB_LEAF
-         6.  D_INTERNAL_COMPRESS_PIN_THREADS / _PIN_DEFAULTS / _VALIDATE
-         7.  D_INTERNAL_COMPRESS_CHUNK / _DEFAULT_LEVEL / _GZIP_OS
+         6.  D_INTERNAL_COMPRESS_PIN_THREADS
+             D_INTERNAL_COMPRESS_PIN_DEFAULTS
+             D_INTERNAL_COMPRESS_PIN_VALIDATE
+         7.  D_INTERNAL_COMPRESS_CHUNK
+             D_INTERNAL_DEFAULT_LEVEL
+             D_INTERNAL_GZIP_OS
 */
 
 #ifndef DJINTERP_CONFIG_C_UTIL_COMPRESS_CFG_COMPRESS_H
@@ -476,5 +481,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_COMPRESS_GZIP_OS
 //   resolved: D_CFG_COMPRESS_GZIP_OS.
 #define D_INTERNAL_COMPRESS_GZIP_OS         D_CFG_COMPRESS_GZIP_OS
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_COMPRESS_CFG_COMPRESS_H

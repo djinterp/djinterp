@@ -47,6 +47,7 @@
 * helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/read_write_container_tests.hpp
 *                read_write_container_tests.hpp
 * link(s):   TBA
@@ -706,5 +707,6 @@ dt::DModuleSpec read_write_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_READ_WRITE_CONTAINER_TESTS_

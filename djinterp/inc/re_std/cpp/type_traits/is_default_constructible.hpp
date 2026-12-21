@@ -25,10 +25,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/is_default_constructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,5 +86,6 @@ struct is_default_constructible
 }  // re_std
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+
 
 #endif  // RE_STD_TYPE_TRAITS_IS_DEFAULT_CONSTRUCTIBLE_HPP

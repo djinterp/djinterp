@@ -33,6 +33,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -178,5 +179,6 @@ table_render_defaults(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_DOCUMENT_TEMPLATES_TABLE_MODEL_RENDER_OPTIONS_HPP

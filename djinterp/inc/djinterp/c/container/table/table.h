@@ -78,6 +78,8 @@
 * allocation strategy; a freestanding build sets it to 0 and supplies its own.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/table/table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
@@ -422,5 +424,6 @@ D_ENV_PP_VARIADIC_QUIET_END
         D_TABLE_FOR_EACH_COLUMN((_table), (_c))
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_TABLE_H

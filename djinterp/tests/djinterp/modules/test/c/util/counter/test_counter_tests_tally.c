@@ -5,10 +5,11 @@
 * limit and a policy for the keys past it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_tests_tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_counter_tests.h"  // corresponding header
 

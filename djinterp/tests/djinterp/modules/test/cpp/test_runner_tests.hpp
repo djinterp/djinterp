@@ -43,10 +43,11 @@
 * DHandlerId) lives in djinterp; the tests live, flat, in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_runner_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_RUNNER_TESTS_
@@ -494,5 +495,6 @@ NS_END  // djinterp
 #define D_TR_CHECK(...)                                                        \
     ::djinterp::testing::test_runner_check(                                    \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_RUNNER_TESTS_

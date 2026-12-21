@@ -9,10 +9,11 @@
 * are rejected.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/file_tests_space.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std
@@ -153,5 +154,6 @@ bool d_tests_file_space_all(struct dj_test_suite* _suite)
 
     return true;
 }
+
 
 #endif  // D_FILE_SPACE_IS_AVAILABLE

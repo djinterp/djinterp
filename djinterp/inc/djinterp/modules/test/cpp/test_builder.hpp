@@ -98,6 +98,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
@@ -109,7 +110,9 @@ TABLE OF CONTENTS
 =================
 1.  THE DEFAULT KINDS
     -----------------
-    1.  k_kind_module, k_kind_block and k_kind_test
+    1.  k_kind_module
+        k_kind_block
+        k_kind_test
     2.  default_kinds
 2.  A RUN'S SUMMARY
     ---------------
@@ -1727,5 +1730,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_BUILDER_HPP

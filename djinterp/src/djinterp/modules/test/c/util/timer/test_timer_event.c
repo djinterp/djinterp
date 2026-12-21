@@ -4,10 +4,11 @@
 * DTest's timer tie-in: two timer_event.h bindings on one test timer.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/util/timer/test_timer_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/test/c/util/timer/test_timer_event.h"  // corresponding header
 // djinterp

@@ -38,11 +38,12 @@
 * reason.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests.hpp
 *                                   container_copy_merge_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1002,5 +1003,6 @@ container_copy_merge_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CONTAINER_COPY_MERGE_TRAITS_

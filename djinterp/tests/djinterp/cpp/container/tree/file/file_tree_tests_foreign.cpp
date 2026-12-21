@@ -8,10 +8,11 @@
 * check. On Windows the POSIX scanners cannot compile, and nothing here runs.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_foreign.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides

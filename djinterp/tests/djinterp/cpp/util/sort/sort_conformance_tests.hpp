@@ -19,10 +19,11 @@
 * because they did.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -267,5 +268,6 @@ dt::DModuleSpec sort_conformance_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SORT_CONFORMANCE_TESTS_

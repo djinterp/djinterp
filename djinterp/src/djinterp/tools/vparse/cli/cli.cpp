@@ -21,6 +21,7 @@
 * argument after `--` is never read so.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -1108,5 +1109,6 @@ const char* version()
 
 }  // namespace cli
 }  // namespace vparse
+
 
 #endif  // floor, for now

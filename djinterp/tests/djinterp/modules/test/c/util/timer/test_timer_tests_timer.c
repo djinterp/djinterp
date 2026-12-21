@@ -5,10 +5,11 @@
 * DTest's.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/util/timer/test_timer_tests_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_timer_tests.h"  // corresponding header
 

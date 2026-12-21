@@ -4,10 +4,11 @@
 * Unit tests: the literal decoder, especially what diff_literal.py cannot ask.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/test_lex_literal.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // unit tests: the literal decoder, especially what diff_literal.py cannot ask
 // gcc 13 - `wb`, decimal suffixes, `\N{}`, unknown escapes, ud-suffixes,

@@ -19,6 +19,7 @@
 * every way the command line can refuse to go on reads the same.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/commands.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -447,5 +448,6 @@ int compare(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // VPARSE_CLI_COMMANDS_HPP

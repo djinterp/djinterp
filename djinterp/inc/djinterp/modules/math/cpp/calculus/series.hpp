@@ -41,10 +41,11 @@
 * below it (N1).
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/calculus/series.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -242,5 +243,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_CALCULUS_SERIES_HPP

@@ -43,10 +43,12 @@
 * Windows.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_help.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -59,9 +61,12 @@ TABLE OF CONTENTS
          2.  dj_cli_json
     2.  Writing
          1.  d_cli_json_init
-         2.  d_cli_json_object / d_cli_json_array / d_cli_json_end
+         2.  d_cli_json_object
+             d_cli_json_array
+             d_cli_json_end
          3.  d_cli_json_member
-         4.  d_cli_json_string / d_cli_json_text
+         4.  d_cli_json_string
+             d_cli_json_text
          5.  d_cli_json_integer / d_cli_json_real / d_cli_json_bool /
              d_cli_json_null
          6.  d_cli_json_finish
@@ -368,5 +373,6 @@ d_cli_program_set_help_json(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_HELP_H

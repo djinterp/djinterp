@@ -13,10 +13,12 @@
 * seeds the generator before its first draw.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/c/math_tests_random.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_RANDOM_H
@@ -195,5 +197,6 @@ d_tests_pattern_d(
 
     return;
 }
+
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_RANDOM_H

@@ -9,10 +9,11 @@
 * that every enum is a plain, int-convertible C enum.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/compress/compress_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./compress_options_tests.hpp"  // corresponding header

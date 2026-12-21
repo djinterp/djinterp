@@ -66,6 +66,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/scanner/scanner.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
@@ -721,5 +722,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_SCANNER_HPP

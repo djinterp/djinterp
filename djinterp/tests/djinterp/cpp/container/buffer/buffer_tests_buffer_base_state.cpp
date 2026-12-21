@@ -16,10 +16,11 @@
 *     short-circuit on can_grow is observed
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

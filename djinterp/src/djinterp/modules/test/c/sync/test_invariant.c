@@ -11,10 +11,11 @@
 * is a fall.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/sync/test_invariant.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_invariant.h"  // corresponding header
@@ -763,5 +764,6 @@ d_test_bounded_guard_success(
     return ( (_guard != NULL) &&
              (d_atomic_load_size(&_guard->violations) == 0u) );
 }
+
 
 #endif  // D_ENV_HAS_LONG_LONG

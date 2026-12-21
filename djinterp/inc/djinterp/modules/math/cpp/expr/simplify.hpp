@@ -93,6 +93,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/simplify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
@@ -105,11 +106,13 @@ TABLE OF CONTENTS
 1.  WHAT THE RULES ASK
     ------------------
     1.  Of a leaf
-         1.  expr_exact_number, expr_is_exactly
+         1.  expr_exact_number
+             expr_is_exactly
          2.  expr_is_truth
     2.  Of a term
          1.  expr_holds_matrix
-         2.  expr_holds_quaternion, expr_holds_complex_number
+         2.  expr_holds_quaternion
+             expr_holds_complex_number
          3.  expr_square_matrix
          4.  expr_well_formed
 2.  THE RULES
@@ -119,8 +122,10 @@ TABLE OF CONTENTS
     2.  Powers
          1.  expr_power_identities
     3.  Sums and products
-         1.  expr_factor, expr_monomial
-         2.  expr_commutes, expr_factors_of
+         1.  expr_factor
+             expr_monomial
+         2.  expr_commutes
+             expr_factors_of
          3.  expr_summands_of
          4.  expr_same_factors
          5.  expr_monomial_term
@@ -1299,5 +1304,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_SIMPLIFY_HPP

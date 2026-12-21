@@ -55,6 +55,7 @@
 * require a build the project cannot perform, so it is recorded here.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/metadata/metadata_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
@@ -482,5 +483,6 @@ dt::DModuleSpec metadata_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_METADATA_TRAITS_TESTS_

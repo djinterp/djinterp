@@ -13,10 +13,11 @@
 *                           reverse), where, where_not and distinct.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/filter_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

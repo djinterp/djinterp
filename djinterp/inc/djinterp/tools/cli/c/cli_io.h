@@ -39,10 +39,12 @@
 * mode a new file is made with.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -316,5 +318,6 @@ d_cli_free(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_IO_H

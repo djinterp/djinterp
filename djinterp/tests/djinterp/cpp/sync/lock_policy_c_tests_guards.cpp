@@ -2,10 +2,11 @@
 * djinterp [sync]                                 lock_policy_c_tests_guards.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_guards.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                   lock_policy_c_tests_guards.cpp
 //   Section II: the C-backed RAII guards - DCLockGuard and DCSharedGuard.

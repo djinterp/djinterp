@@ -4,10 +4,11 @@
 *   Tests for timezone utility functions (timegm, tzset).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dtime_tests_tz.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "dtime_tests.h"

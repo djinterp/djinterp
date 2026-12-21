@@ -26,6 +26,8 @@
 * build that pre-defines its answer; D_CFG_ENV_ISO_STRICT (cfg_env.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
@@ -98,7 +100,8 @@ TABLE OF CONTENTS
     2.  Standard-based minimums
          1.  D_ENV_PP_MIN_*
     3.  Compiler-specific practical limits
-         1.  D_ENV_PP_MAX_* and D_ENV_PP_LIMIT_SOURCE
+         1.  D_ENV_PP_MAX_*
+             D_ENV_PP_LIMIT_SOURCE
     4.  Limit utilities
          1.  D_ENV_PP_ARGS_WITHIN_LIMIT
          2.  D_ENV_PP_ARGS_WITHIN_STANDARD
@@ -1220,5 +1223,6 @@ TABLE OF CONTENTS
 //   macro: returns the effective limit, treating 0 as a large practical value.
 #define D_ENV_PP_EFFECTIVE_LIMIT(limit)                                        \
     (D_ENV_PP_IS_UNLIMITED(limit) ? 2147483647L : (limit))
+
 
 #endif  // DJINTERP_ENV_COMPILER_H

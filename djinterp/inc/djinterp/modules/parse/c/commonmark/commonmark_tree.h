@@ -32,10 +32,12 @@
 * D_PARSE_COMMONMARK_TREE_DEFAULT_NODES and _TEXT.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/commonmark/commonmark_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -297,5 +299,6 @@ d_parse_commonmark_tree_info(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_COMMONMARK_TREE_H

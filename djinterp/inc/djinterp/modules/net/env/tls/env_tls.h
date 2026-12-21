@@ -48,10 +48,12 @@
 * (cfg_env_tls.h) let it read.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -95,7 +97,9 @@ TABLE OF CONTENTS
               4.  D_ENV_TLS_OPENSSL_VARIANT_BORINGSSL
               5.  D_ENV_TLS_OPENSSL_VARIANT_AWSLC
     3.  OpenSSL variant detection
-         1.  D_ENV_TLS_IS_BORINGSSL / D_ENV_TLS_IS_LIBRESSL / D_ENV_TLS_IS_AWSLC
+         1.  D_ENV_TLS_IS_BORINGSSL
+             D_ENV_TLS_IS_LIBRESSL
+             D_ENV_TLS_IS_AWSLC
          2.  D_ENV_TLS_OPENSSL_VARIANT
          3.  D_ENV_TLS_OPENSSL_VARIANT_NAME
     4.  OpenSSL family version numbers
@@ -977,5 +981,6 @@ d_env_tls_backend_has_tls1_3(
 #if D_ENV_LANG_USING_CPP
     }
 #endif
+
 
 #endif  // DJINTERP_ENV_NET_TLS_ENV_TLS_H

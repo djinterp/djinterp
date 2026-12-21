@@ -4,10 +4,11 @@
 * The runner for pdf_canvas's suite: options, then the module.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/util/pdf/pdf_canvas/pdf_canvas_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

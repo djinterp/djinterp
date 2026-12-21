@@ -12,10 +12,11 @@
 * arg_config_write.c.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -840,5 +841,6 @@ d_arg_command_config_to_sink(
 
     return status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES

@@ -7,10 +7,11 @@
 * parts as the grammar places it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/numeric/number_to_string_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // corresponding header
 // std

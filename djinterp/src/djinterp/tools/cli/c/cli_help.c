@@ -9,10 +9,11 @@
 * an option group's options are its command's, under the group's heading.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/cli/c/cli_help.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // corresponding header
 // std

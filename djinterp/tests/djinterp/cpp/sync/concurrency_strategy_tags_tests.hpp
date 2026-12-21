@@ -37,10 +37,11 @@
 * tests_vocabulary_is_gated_to_cpp11).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -733,5 +734,6 @@ bool tests_the_vocabulary_needs_no_trait_header();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CONCURRENCY_STRATEGY_TAGS_

@@ -7,10 +7,11 @@
 * run.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -150,5 +151,6 @@ int main()
     std::printf("database.hpp unit tests: core/db is absent below C++17\n");
     return 0;
 }
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

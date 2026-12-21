@@ -6,10 +6,11 @@
 * either way.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_region_tests_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_region_tests.h"  // corresponding header
 // std

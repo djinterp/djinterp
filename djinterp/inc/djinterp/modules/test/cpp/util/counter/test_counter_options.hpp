@@ -27,6 +27,7 @@
 * D_CFG_TEST_COUNTER_FLOOR give the defaults.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/util/counter/test_counter_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -88,5 +89,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_UTIL_COUNTER_TEST_COUNTER_OPTIONS_HPP

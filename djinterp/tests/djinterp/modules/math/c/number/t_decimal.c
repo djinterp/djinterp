@@ -32,10 +32,11 @@
 *        tests/djinterp/modules/math/c/number/t_decimal.c -o t_decimal -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/number/t_decimal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MANT_DIG ... LDBL_MAX

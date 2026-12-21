@@ -85,6 +85,8 @@
 * The header declares only where the build has a 64-bit integer (INT64_MAX).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
@@ -96,7 +98,8 @@ TABLE OF CONTENTS
 =================
 1.  INPUT
     -----
-    1.  dj_parsegen_edge, dj_parsegen_lattice
+    1.  dj_parsegen_edge
+        dj_parsegen_lattice
          1.  D_PARSEGEN_SKIP
          2.  D_PARSEGEN_NO_POSITION
          3.  dj_parsegen_edge
@@ -734,5 +737,6 @@ d_parsegen_kbest_child(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_PARSEGEN_GLR_H

@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -166,5 +167,6 @@ TABLE OF CONTENTS
 // D_VPACK_TYPE_CUSTOM_V
 //   value: 0xF0, a custom type; 0xF0 to 0xFF are custom types.
 #define D_VPACK_TYPE_CUSTOM_V       0xF0
+
 
 #endif  // DJINTERP_DB_ARANGODB_CODES_HPP

@@ -11,6 +11,7 @@
 * filter passes, as CLI11's get_options(filter) collects them.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11

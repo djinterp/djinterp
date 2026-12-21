@@ -62,6 +62,8 @@
 * pack's lexicon may list unless its limits say fewer (cfg_desc_session.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
@@ -338,5 +340,6 @@ d_desc_check(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_PACK_H

@@ -26,10 +26,11 @@
 *   test_dmake --fuzz [seed] [n] < files  n changes to every file named
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/dawk/ext/make/test_dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std

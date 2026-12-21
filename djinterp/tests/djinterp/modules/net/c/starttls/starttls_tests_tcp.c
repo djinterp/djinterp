@@ -8,10 +8,11 @@
 * d_starttls_error_from_net, with its own error kept as the cause.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp

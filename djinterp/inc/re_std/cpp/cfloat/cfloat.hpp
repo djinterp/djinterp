@@ -49,10 +49,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/cfloat/cfloat.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -175,5 +176,6 @@ TABLE OF CONTENTS
     // and float arithmetic quietly carries extra precision.
     #define FLT_EVAL_METHOD     __FLT_EVAL_METHOD__
 #endif
+
 
 #endif  // RE_STD_CFLOAT_HPP

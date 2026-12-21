@@ -8,10 +8,11 @@
 * type, as tls.hpp is.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TLS_TLS_TESTS_HPP
@@ -109,5 +110,6 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_NET_TLS_TLS_TESTS_HPP

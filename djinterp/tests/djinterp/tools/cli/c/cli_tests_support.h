@@ -43,10 +43,12 @@
 * kit's testing build, is what the suites are built in.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++23
 * path:      /tests/djinterp/tools/cli/c/cli_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -608,5 +610,6 @@ d_tests_cli_take_modules(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_TESTS_SUPPORT_H

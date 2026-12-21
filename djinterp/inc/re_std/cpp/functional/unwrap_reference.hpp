@@ -24,10 +24,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/unwrap_reference.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_UNWRAP_REFERENCE_HPP
@@ -73,5 +74,6 @@ using unwrap_reference_t = typename unwrap_reference<Type>::type;
 
 }  // re_std
 #endif // RE_STD_LANG_HAS_RVALUE_REFERENCES
+
 
 #endif  // RE_STD_FUNCTIONAL_UNWRAP_REFERENCE_HPP

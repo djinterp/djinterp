@@ -27,10 +27,12 @@
 * <winsock2.h> with it (decision 105 of the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/env/ssh/cfg_env_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H
 #define DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H 1
@@ -53,5 +55,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_SSH_PROBE_VERSION)
     #error "D_CFG_ENV_SSH_PROBE_VERSION must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H

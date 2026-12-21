@@ -16,10 +16,11 @@
 * is never depth-bounded (the predicate requires hierarchy first), even at depth 1.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -2,10 +2,11 @@
 * djinterp [sync]                                   rcu_tests_epoch_registry.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/rcu_tests_epoch_registry.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                 rcu_tests_epoch_registry.cpp
 // Section IV: DEpochRegistry - the fixed pool of per-thread epoch slots.  A

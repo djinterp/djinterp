@@ -35,10 +35,12 @@
 * is the default wherever one of them is defined first.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/mysql/cfg_env_mysql.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -147,5 +149,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_MYSQL_CUSTOM)
     #error "D_CFG_ENV_MYSQL_CUSTOM must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_MYSQL_CFG_ENV_MYSQL_H

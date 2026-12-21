@@ -21,10 +21,11 @@
 *        tests/djinterp/c/event/t_event_core.c -o t_event_core
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false

@@ -11,10 +11,11 @@
 * them, and stops at the first that only one make reads.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/make/dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std

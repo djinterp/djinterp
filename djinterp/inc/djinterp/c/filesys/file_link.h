@@ -28,10 +28,12 @@
 * (D_CFG_FILE_LINK_WIN32_UNPRIVILEGED).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_link.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -125,5 +127,6 @@ d_file_is_symlink(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_FILE_HAS_SYMLINKS
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_LINK_H

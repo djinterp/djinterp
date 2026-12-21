@@ -50,6 +50,8 @@
 * socket API, headers, address families and byte order. It has no D_CFG_ knob.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/env_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
@@ -752,5 +754,6 @@ TABLE OF CONTENTS
         #define D_ENV_NET_CAN_UNIX 0
     #endif
 #endif  // D_ENV_NET_CAN_UNIX
+
 
 #endif  // DJINTERP_ENV_NET_H

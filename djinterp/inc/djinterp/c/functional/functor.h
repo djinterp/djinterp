@@ -45,10 +45,12 @@
 * and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/functor.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -393,5 +395,6 @@ D_STATIC_ASSERT(offsetof(struct dj_monad,
                 "dj_monad layout drift");
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_FUNCTOR_H

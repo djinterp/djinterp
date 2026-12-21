@@ -12,6 +12,7 @@
 * writing probe's; the tags after those, the reference's own.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14

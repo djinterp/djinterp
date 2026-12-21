@@ -5,10 +5,11 @@
 * subscriber that writes parse's diagnostics as the log's records.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -510,5 +511,6 @@ d_parse_log_event(
 
     return;
 }
+
 
 #endif  // D_INTERNAL_PARSE_LOG && RE_STD_HAS_INT64

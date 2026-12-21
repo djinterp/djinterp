@@ -39,10 +39,11 @@
 *         -o t_qm
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.08
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std

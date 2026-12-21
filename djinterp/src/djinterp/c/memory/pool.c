@@ -6,10 +6,11 @@
 * policies and the generational handles.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/memory/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/pool.h"  // corresponding header
@@ -2448,5 +2449,6 @@ d_pool_config_from_env(
 
     return true;
 }
+
 
 #endif  // D_INTERNAL_POOL_MACHINE

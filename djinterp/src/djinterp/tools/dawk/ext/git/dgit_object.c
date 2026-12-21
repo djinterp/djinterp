@@ -18,10 +18,11 @@
 * a tree's entries in order.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std

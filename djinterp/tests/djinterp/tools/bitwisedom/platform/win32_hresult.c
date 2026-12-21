@@ -6,10 +6,11 @@
 * own at compile time. Built where the build targets Windows.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/platform/win32_hresult.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdint.h>  // uint32_t
@@ -69,4 +70,6 @@ _Static_assert(WIN_SUCCEEDED(S_OK) && !WIN_SUCCEEDED(E_FAIL), "SUCCEEDED");
 D_INTERNAL_SAME(WIN_HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND), __HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
 #else
 D_INTERNAL_SAME(WIN_HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND), HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
+
+
 #endif

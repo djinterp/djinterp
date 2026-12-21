@@ -19,6 +19,7 @@
 *     --------
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dio_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
@@ -322,5 +323,6 @@ bool d_tests_dio_run_all(
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_DIO_TESTS_H

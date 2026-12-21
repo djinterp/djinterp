@@ -2,10 +2,11 @@
 * djinterp [meta]                            fixed_string_tests_construction.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "fixed_string_tests.hpp"

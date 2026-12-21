@@ -43,10 +43,11 @@
 *   II.   COMPARISON     (kv_pair_tests_comparison.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -292,5 +293,6 @@ dt::DModuleSpec kv_pair_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_KV_PAIR_TESTS_

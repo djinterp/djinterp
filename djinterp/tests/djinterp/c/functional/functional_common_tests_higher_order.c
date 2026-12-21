@@ -2,10 +2,11 @@
 * djinterp [functional]                   functional_common_tests_higher_order.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/functional_common_tests_higher_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_fc_map, d_tests_fc_filter

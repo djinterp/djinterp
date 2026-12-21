@@ -9,10 +9,11 @@
 * one pass, under the source's read lock.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -577,5 +578,6 @@ int d_sqlite_restore_from_file(
 
     return D_DB_UNSUPPORTED;
 }
+
 
 #endif  // D_INTERNAL_SQLITE

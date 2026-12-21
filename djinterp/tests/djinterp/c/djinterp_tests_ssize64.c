@@ -7,10 +7,11 @@
 * fault here can stop the runner itself, not just fail a test.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/djinterp_tests_ssize64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CORE_

@@ -56,6 +56,7 @@
 *        tests/djinterp/modules/math/c/number/t_value_wide.c -o t_value_wide -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/number/t_value_wide.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17

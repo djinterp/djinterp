@@ -9,10 +9,11 @@
 * up runs all of them.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -350,5 +351,6 @@ bool tests_session_disassembly()
 
 }  // namespace testing
 }  // namespace djinterp
+
 
 #endif  // floor, for now

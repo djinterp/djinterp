@@ -4,11 +4,12 @@
 *   Unit tests for ptr_vector iteration helper functions.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_iteration.c
 * link(s):   TBA
 *                djinterp-c-container-ptr-vector-tests-sa/main.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_foreach

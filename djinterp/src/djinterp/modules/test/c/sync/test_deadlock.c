@@ -12,10 +12,11 @@
 * closing a cycle.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/sync/test_deadlock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_deadlock.h"  // corresponding header

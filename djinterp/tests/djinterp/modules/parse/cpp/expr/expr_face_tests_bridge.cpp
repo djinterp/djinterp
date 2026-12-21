@@ -9,10 +9,11 @@
 * skipped, and says why.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests_bridge.cpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./expr_face_tests.hpp"  // corresponding header

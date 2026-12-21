@@ -69,6 +69,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
@@ -429,5 +430,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_DIGIT_PRISM_HPP

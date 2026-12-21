@@ -68,13 +68,14 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CLI_PLUGINS 0 removes the loader; D_CFG_CLI_PLUGIN_SEARCH,
-* D_CFG_CLI_PLUGIN_VARIABLE and D_CFG_CLI_PLUGIN_STRICT_VERSION are the
-* settings' defaults and whether the caller may choose where modules come
-* from; D_CFG_CLI_PRIVILEGED_REFUSE and D_CFG_CLI_PRIVILEGED_OPTION, what a
-* privileged run does and whether the program may choose (cfg_cli.h, 1.6).
+*   The D_CFG_CLI_PLUGIN* and D_CFG_CLI_PRIVILEGED_* knobs of cfg_cli.h (1.6):
+* D_CFG_CLI_PLUGINS 0 removes the loader; the others are the settings' defaults,
+* whether the caller may choose where modules come from, what a privileged run
+* does, and whether the program may choose.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_plugin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
@@ -611,5 +612,6 @@ d_cli_program_init_plugin(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_PLUGIN_H

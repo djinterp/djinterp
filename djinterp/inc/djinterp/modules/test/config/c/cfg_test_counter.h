@@ -42,10 +42,12 @@
 * checked, and resolved as D_INTERNAL_TEST_*.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H
@@ -145,5 +147,6 @@
 #define D_INTERNAL_TEST_COUNTER_MACHINE                                        \
     ( (D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE) != 0) ||                         \
       (D_INTERNAL_TEST_SUITE_MACHINE != 0) )
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H

@@ -18,10 +18,11 @@
 * to an import, links both.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_env_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -352,5 +353,6 @@ d_option_env_report_write(
 
     return;
 }
+
 
 #endif  // RE_STD_HAS_INT64

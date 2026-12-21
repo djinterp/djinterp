@@ -19,6 +19,7 @@
 * string makes, NUL among them, are kept as CLI11's std::string keeps them.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -2733,5 +2734,6 @@ d_arg_config_from_text_default(
 
     return status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES

@@ -18,10 +18,11 @@
 *        tests/djinterp/c/filesys/t_file_shim.c -o t_file_shim.so -ldl
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/filesys/t_file_shim.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <dirent.h>       // DIR, struct dirent, struct dirent64

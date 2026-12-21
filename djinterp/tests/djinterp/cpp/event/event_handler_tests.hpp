@@ -27,10 +27,11 @@
 * the tests themselves live, flat, in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_handler_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_HANDLER_TESTS_
@@ -640,5 +641,6 @@ NS_END  // djinterp
 #define D_EH_CHECK(...)                                                       \
     ::djinterp::testing::event_handler_check(                                 \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_EVENT_HANDLER_TESTS_

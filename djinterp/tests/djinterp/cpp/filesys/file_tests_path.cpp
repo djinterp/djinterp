@@ -28,10 +28,11 @@
 * alike. Inputs keep '/', which every grammar this layer parses accepts.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/filesys/file_tests_path.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

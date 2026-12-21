@@ -33,10 +33,11 @@
 *                           (the countability guard precedes the keyed logic)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_
@@ -310,5 +311,6 @@ container_multiplicity_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_

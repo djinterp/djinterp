@@ -6,10 +6,11 @@
 * metadata_traits protocol that detects and extracts it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 

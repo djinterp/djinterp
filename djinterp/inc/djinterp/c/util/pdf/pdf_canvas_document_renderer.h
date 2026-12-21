@@ -52,6 +52,8 @@
 * pdf_builtin_writer.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_canvas_document_renderer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
@@ -329,5 +331,6 @@ d_pdf_canvas_document_renderer_save_to(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_CANVAS_DOCUMENT_RENDERER_H

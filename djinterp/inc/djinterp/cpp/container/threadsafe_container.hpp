@@ -61,6 +61,7 @@
 * without the lock. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
@@ -1606,5 +1607,6 @@ private:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_THREADSAFE_CONTAINER_HPP

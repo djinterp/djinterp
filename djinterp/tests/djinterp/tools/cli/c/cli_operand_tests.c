@@ -12,10 +12,11 @@
 * leads nowhere.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_operand_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_operand_tests.h"  // corresponding header
 // std

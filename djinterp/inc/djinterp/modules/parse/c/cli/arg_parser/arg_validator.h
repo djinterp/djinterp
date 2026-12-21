@@ -37,10 +37,12 @@
 * D_CFG_ARG_PARSER_PATH_VALIDATORS (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -51,9 +53,11 @@ TABLE OF CONTENTS
     1.  The record
          1.  dj_arg_validation
     2.  Operations
-         1.  d_arg_validation_init / d_arg_validation_release
+         1.  d_arg_validation_init
+             d_arg_validation_release
          2.  d_arg_validation_replace
-         3.  d_arg_validation_reject / d_arg_validation_rejectf
+         3.  d_arg_validation_reject
+             d_arg_validation_rejectf
          4.  d_arg_validation_passed
 2.  VALIDATORS
     ----------
@@ -72,10 +76,12 @@ TABLE OF CONTENTS
          2.  dj_arg_validator_value
          3.  dj_arg_validator
     3.  Lifetime
-         1.  d_arg_validator_init / d_arg_validator_release
+         1.  d_arg_validator_init
+             d_arg_validator_release
          2.  d_arg_validator_copy
     4.  Settings
-         1.  d_arg_validator_set_name / d_arg_validator_set_description
+         1.  d_arg_validator_set_name
+             d_arg_validator_set_description
          2.  d_arg_validator_set_active and kin
     5.  Use
          1.  d_arg_validator_run
@@ -84,7 +90,8 @@ TABLE OF CONTENTS
 3.  COMPOSITION
     -----------
     1.  Operators
-         1.  d_arg_validator_and / d_arg_validator_or
+         1.  d_arg_validator_and
+             d_arg_validator_or
          2.  d_arg_validator_not
 4.  CUSTOM VALIDATORS
     -----------------
@@ -92,7 +99,8 @@ TABLE OF CONTENTS
          1.  d_arg_validator_custom
          2.  d_arg_validator_own_context
          3.  d_arg_validator_set_describe
-         4.  d_arg_validator_set_choices / d_arg_validator_set_value_kind
+         4.  d_arg_validator_set_choices
+             d_arg_validator_set_value_kind
 5.  DEFAULT VALIDATORS
     ------------------
     1.  Ranges
@@ -930,5 +938,6 @@ struct dj_arg_validator
 d_arg_validator_escaped_string(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_H

@@ -40,10 +40,12 @@
 * (cfg_env_boost_test.h), <boost/version.hpp>.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/boost_test/env_boost_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -316,5 +318,6 @@ TABLE OF CONTENTS
         #define D_ENV_BOOST_TEST_AVAILABLE 0
     #endif
 #endif  // D_ENV_BOOST_TEST_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_TEST_BOOST_TEST_ENV_BOOST_TEST_H

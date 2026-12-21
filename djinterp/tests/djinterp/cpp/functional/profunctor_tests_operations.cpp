@@ -2,10 +2,11 @@
 * djinterp [functional]                          profunctor_tests_operations.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_operations.cpp
 //   Section III - dimap / lmap / rmap and the profunctor laws.

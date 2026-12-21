@@ -51,6 +51,8 @@
 * and a server of version 10.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
@@ -205,5 +207,6 @@ TABLE OF CONTENTS
 // this floor and the feature's release, cannot carry out is refused with
 // D_DB_UNSUPPORTED.
 #define D_POSTGRES_FLOOR_SERVER_VERSION_NUM 100000
+
 
 #endif  // DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_COMMON_H

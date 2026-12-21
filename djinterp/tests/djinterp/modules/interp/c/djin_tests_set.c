@@ -6,10 +6,11 @@
 * a djin and a command by name.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/interp/c/djin_tests_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

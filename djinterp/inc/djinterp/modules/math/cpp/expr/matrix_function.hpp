@@ -63,6 +63,7 @@
 * do, by D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
@@ -82,9 +83,15 @@ TABLE OF CONTENTS
 2.  THE FUNCTIONS
     -------------
     1.  Of one matrix
-         1.  expr_det, expr_inv, expr_trace, expr_norm, expr_eig
+         1.  expr_det
+             expr_inv
+             expr_trace
+             expr_norm
+             expr_eig
     2.  Of two
-         1.  expr_dot, expr_cross, expr_solve
+         1.  expr_dot
+             expr_cross
+             expr_solve
 */
 
 #ifndef DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP
@@ -3254,5 +3261,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP

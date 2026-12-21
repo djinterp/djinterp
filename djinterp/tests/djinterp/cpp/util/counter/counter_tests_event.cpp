@@ -5,10 +5,11 @@
 * DEventDispatcher, for each operation and each of the three counters.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"

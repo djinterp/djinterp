@@ -44,10 +44,12 @@
 * timeout.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_DB_MARIADB_H
@@ -64,5 +66,6 @@
 #include "./mariadb_transaction.h"  // begin, commit, rollback, savepoints
 #include "./mariadb_settings.h"     // autocommit, isolation, session variables
 #include "./mariadb_maintenance.h"  // analyze, optimize, check, checksum
+
 
 #endif  // DJINTERP_C_DB_MARIADB_H

@@ -2,10 +2,11 @@
 * djinterp [functional]                                 recursion_tests_cata.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/recursion_tests_cata.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  recursion_tests_cata.cpp
 //   Section V - cata[phi], the universal fold.

@@ -12,10 +12,11 @@
 * after-clear snapshots are verified to read all-zero.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_table_tests_stats.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

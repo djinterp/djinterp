@@ -48,6 +48,7 @@
 * djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -402,5 +403,6 @@ NS_END  // djinterp
 #define D_TO_CHECK(...)                                                        \
     ::djinterp::testing::test_options_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_OPTIONS_TESTS_

@@ -2,10 +2,11 @@
 * djinterp [sync]                                sync_common_tests_ownership.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/sync_common_tests_ownership.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]             sync_common_tests_ownership.cpp
 //   Section I: the ownership bases and their macro forms.  DNoncopyable

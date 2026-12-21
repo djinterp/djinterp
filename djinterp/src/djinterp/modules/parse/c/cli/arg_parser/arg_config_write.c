@@ -16,6 +16,7 @@
 * descriptions, the command's own heads whatever it wrote.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -2024,5 +2025,6 @@ d_arg_config_to_text_default(
 
     return status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES

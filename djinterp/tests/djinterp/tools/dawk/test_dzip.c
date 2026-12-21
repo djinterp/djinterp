@@ -11,10 +11,11 @@
 *   test_dzip [directory]    the directory holds the files the test writes
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/dawk/test_dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std

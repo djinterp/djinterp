@@ -2,10 +2,11 @@
 * djinterp [binary]                           decode_options_tests_roundtrip.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 // djinterp

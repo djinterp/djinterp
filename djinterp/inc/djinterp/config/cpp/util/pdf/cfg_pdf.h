@@ -41,10 +41,12 @@
 * config/c/util/pdf/cfg_pdf.h. D_CFG_PDF_COMPRESS_VIRTUAL, 0 or 1 (1).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/util/pdf/cfg_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -115,5 +117,6 @@ TABLE OF CONTENTS
 //   resolved: 1 when DPdfBackend declares the two setters virtual.
 #define D_INTERNAL_PDF_COMPRESS_VIRTUAL                                       \
     D_CFG_IS_ON(D_CFG_PDF_COMPRESS_VIRTUAL)
+
 
 #endif  // DJINTERP_CONFIG_CPP_UTIL_PDF_CFG_PDF_H

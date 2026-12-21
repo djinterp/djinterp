@@ -25,10 +25,11 @@
 * holds - the kit's `cli` among them - as "settings only".
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DJINTERP_COMMANDS_H
@@ -62,5 +63,6 @@ d_djinterp_program_make(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_DJINTERP_COMMANDS_H

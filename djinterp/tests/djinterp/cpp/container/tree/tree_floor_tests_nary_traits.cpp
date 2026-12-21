@@ -5,10 +5,11 @@
 * classification, on the suite's node fixtures.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_nary_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the fixtures, the declarations

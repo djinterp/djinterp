@@ -35,6 +35,8 @@
 *   cfg_env_printer.h: D_CFG_ENV_PRINTER_STYLE and _SECTIONS, the defaults.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_printer_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -205,5 +207,6 @@ d_env_printer_register(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_ENV_PRINTER_OPTIONS_H

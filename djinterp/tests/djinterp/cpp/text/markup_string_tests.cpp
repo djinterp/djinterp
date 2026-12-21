@@ -6,10 +6,11 @@
 * the three headers' floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/markup_string_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./markup_string_tests.hpp"  // corresponding header
 

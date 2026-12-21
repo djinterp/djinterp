@@ -7,10 +7,11 @@
 * from its hints.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_canvas_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas_document_renderer.h"  // corresponding header
 // std

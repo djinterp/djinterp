@@ -16,10 +16,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/map/map.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -131,5 +133,6 @@ TABLE OF CONTENTS
 //   macro: evaluates to true if a d_key_value entry is the sentinel marker.
 #define D_KEY_VALUE_IS_SENTINEL(_entry)                                        \
     ((_entry).key == D_KEY_VALUE_SENTINEL_KEY)
+
 
 #endif  // DJINTERP_C_CONTAINER_MAP_H

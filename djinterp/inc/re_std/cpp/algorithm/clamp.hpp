@@ -37,10 +37,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/algorithm/clamp.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -113,5 +114,6 @@ clamp(
 }
 
 }  // re_std
+
 
 #endif  // RE_STD_ALGORITHM_CLAMP_HPP

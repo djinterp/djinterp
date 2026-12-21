@@ -28,10 +28,11 @@
 * GLFW and OpenGL 3 elsewhere.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/ui/bitwisedom/host.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -165,5 +166,6 @@ int run_window(
 
 }  // namespace gui
 }  // namespace bitwisedom
+
 
 #endif  // DJINTERP_UI_BITWISEDOM_HOST_HPP

@@ -15,10 +15,11 @@
 * (pdf_stream_tests_parity.cpp), which can build both.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./pdf_stream_tests.h"  // corresponding header

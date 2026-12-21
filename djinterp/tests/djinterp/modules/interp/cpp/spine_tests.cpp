@@ -15,10 +15,11 @@
 * spine is empty, the module has no blocks.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

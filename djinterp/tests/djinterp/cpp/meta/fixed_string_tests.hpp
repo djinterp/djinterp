@@ -51,6 +51,7 @@
 * payload content, which the fixtures below cover directly.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
@@ -413,5 +414,6 @@ fixed_string_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FIXED_STRING_TESTS_

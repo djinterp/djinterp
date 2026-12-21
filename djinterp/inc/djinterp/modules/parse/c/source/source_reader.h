@@ -34,6 +34,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/source/source_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
@@ -422,5 +424,6 @@ d_reader_column(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_SOURCE_READER_H

@@ -2,10 +2,11 @@
 * djinterp [functional]                         polynomial_tests_traversable.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_traversable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_traversable.cpp
 //   Section IV - traversable_traits specialisations, traverse, and sequence.

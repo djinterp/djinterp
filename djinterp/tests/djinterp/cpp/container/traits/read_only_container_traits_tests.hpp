@@ -34,11 +34,12 @@
 * pass through the cv/ref macro without parenthesising.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/read_only_container_traits_tests.hpp
 *                                        read_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -468,5 +469,6 @@ read_only_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_READ_ONLY_CONTAINER_TRAITS_

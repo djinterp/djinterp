@@ -6,10 +6,11 @@
 * against what the C core gives.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std

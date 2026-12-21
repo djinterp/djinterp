@@ -41,10 +41,12 @@
 * default wherever one of them is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/mysql/env_mysql.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -59,7 +61,8 @@ TABLE OF CONTENTS
     1.  Release version IDs
          1.  D_ENV_MYSQL_VERSION_<MAJOR>_<MINOR>_<PATCH>
     2.  Detected version
-         1.  D_ENV_MYSQL_DETECTED / D_ENV_MYSQL_VERSION_*
+         1.  D_ENV_MYSQL_DETECTED
+             D_ENV_MYSQL_VERSION_*
 3.  VERSION COMPARISON MACROS
     -------------------------
     1.  Comparisons
@@ -70,7 +73,8 @@ TABLE OF CONTENTS
     2.  Release series
          1.  D_ENV_MYSQL_IS_<SERIES>
     3.  Release model
-         1.  D_ENV_MYSQL_IS_LTS / D_ENV_MYSQL_IS_INNOVATION
+         1.  D_ENV_MYSQL_IS_LTS
+             D_ENV_MYSQL_IS_INNOVATION
 4.  CLIENT LIBRARY (MYSQL-SPECIFIC)
     -------------------------------
     1.  Client library
@@ -1249,5 +1253,6 @@ TABLE OF CONTENTS
         #define D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH 0
     #endif  // D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH
 #endif  // D_ENV_MYSQL_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_H

@@ -2,10 +2,11 @@
 * djinterp [meta]                           memory_discipline_tests_taxonomy.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "memory_discipline_tests.hpp"

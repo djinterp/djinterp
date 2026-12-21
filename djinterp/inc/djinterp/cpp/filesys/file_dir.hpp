@@ -46,10 +46,11 @@
 * it makes.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -940,5 +941,6 @@ remove_directory(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FILESYS_FILE_DIR_HPP

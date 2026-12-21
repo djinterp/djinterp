@@ -39,10 +39,12 @@
 * D_CFG_<module>_LOG_CODES builds a module's names and templates or not.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/log/log_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,5 +87,6 @@ int
 d_log_codes_add(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_LOG_CODES_H

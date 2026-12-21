@@ -6,10 +6,11 @@
 * system directly: whether a descriptor is closed, whether a path exists.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // std

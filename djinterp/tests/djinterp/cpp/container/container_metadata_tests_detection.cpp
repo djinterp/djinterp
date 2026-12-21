@@ -6,10 +6,11 @@
 * rather than of sequences.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 

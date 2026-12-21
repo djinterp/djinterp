@@ -2,10 +2,11 @@
 * djinterp [container]                         registry_tests_row_manipulation.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/registry/registry_tests_row_manipulation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_add, dj_test_row

@@ -30,10 +30,11 @@
 * provider functions, which exist unconditionally.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/test/cpp/sync/sync_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SYNC_TESTS_
@@ -95,5 +96,6 @@ std::vector<dt::DModuleSpec> sync_all_specs()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SYNC_TESTS_

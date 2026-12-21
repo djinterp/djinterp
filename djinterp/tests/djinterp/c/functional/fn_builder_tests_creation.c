@@ -2,10 +2,11 @@
 * djinterp [functional]                              fn_builder_tests_creation.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/fn_builder_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./fn_builder_tests.h"  // d_tests_fn_builder_new

@@ -75,6 +75,7 @@
 *   X.    THREADSAFE     (array_tests_threadsafe.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
@@ -971,5 +972,6 @@ array_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_ARRAY_TESTS_

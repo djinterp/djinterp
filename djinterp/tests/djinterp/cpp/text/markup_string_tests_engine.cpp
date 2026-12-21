@@ -7,10 +7,11 @@
 * group says otherwise, so that escaping shows in what it renders.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/markup_string_tests_engine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./markup_string_tests.hpp"  // corresponding header
 // std
@@ -535,5 +536,6 @@ d_tests_markup_string_lifecycle(void)
 
     return;
 }
+
 
 #endif  // C++11

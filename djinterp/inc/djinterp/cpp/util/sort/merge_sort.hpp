@@ -66,6 +66,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/merge_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
@@ -360,5 +361,6 @@ merge_sort_ordered(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_SORT_MERGE_SORT_HPP

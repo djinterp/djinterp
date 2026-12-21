@@ -28,16 +28,16 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_NTS_EN_FLAGS, D_CFG_NTS_ES_FLAGS, D_CFG_NTS_FR_FLAGS,
-* D_CFG_NTS_IT_FLAGS, D_CFG_NTS_PT_FLAGS and D_CFG_NTS_LA_FLAGS, each module's
-* flags; D_CFG_NTS_LA_LARGE, D_CFG_NTS_LA_LARGE_FALLBACK and
-* D_CFG_NTS_LA_M_LIMIT, Latin's forms past 3999.
+*   The D_CFG_NTS_* knobs, each described where it is defined: each module's
+* flags (D_CFG_NTS_EN_FLAGS and the five others), and Latin's forms past 3999.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/text/numeric/cfg_number_to_string.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -240,5 +240,6 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_NTS_LA_M_LIMIT) > 700) )
     #error "D_CFG_NTS_LA_M_LIMIT must be 4 to 700"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEXT_NUMERIC_CFG_NUMBER_TO_STRING_H

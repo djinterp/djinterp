@@ -6,10 +6,11 @@
 * file would have gone, with the codec's suffix appended.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
@@ -195,5 +196,6 @@ bool tests_report_runner_compress_store_is_loose()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE

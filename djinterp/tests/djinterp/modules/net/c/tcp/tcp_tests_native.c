@@ -11,10 +11,11 @@
 * detects; none is split by #if.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_native.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // std
@@ -612,5 +613,6 @@ d_tests_tcp_path_exists(
     return (stat(_path,
                  &status) == 0);
 }
+
 
 #endif

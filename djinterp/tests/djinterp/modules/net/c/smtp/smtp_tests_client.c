@@ -11,10 +11,11 @@
 * line, and messages and batches larger than one write.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp

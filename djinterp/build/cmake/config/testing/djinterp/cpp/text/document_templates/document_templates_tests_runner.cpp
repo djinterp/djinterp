@@ -6,10 +6,11 @@
 * to the console and to document_templates_tests_report.pdf.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/text/document_templates/document_templates_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

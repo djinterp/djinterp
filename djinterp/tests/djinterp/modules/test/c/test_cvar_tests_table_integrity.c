@@ -5,10 +5,11 @@
 * help text set, its command flags right, and 25 rows, 8 config and 17 metadata.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests_table_integrity.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_cvar_tests.h"  // corresponding header
 

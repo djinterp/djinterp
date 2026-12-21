@@ -46,6 +46,7 @@
 *        tests/djinterp/modules/math/c/linear_algebra/complex_matrix/t_complex_matrix.c -o t_cmat -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/linear_algebra/complex_matrix/t_complex_matrix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30

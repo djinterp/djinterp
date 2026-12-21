@@ -5,10 +5,11 @@
 * and nothing else.
 *
 *
+* requires:  C++17 <--> C++23
 * path:      /build/cmake/config/testing/djinterp/tools/ui/ui_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest

@@ -14,6 +14,7 @@
 * builds t_dckdint.c.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/t_dckdint_wide.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

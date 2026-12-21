@@ -41,10 +41,11 @@
 * djinterp::testing (hence the `dt` alias below).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_callable_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_CALLABLE_TESTS_
@@ -335,5 +336,6 @@ NS_END  // djinterp
 #define D_CALL_CHECK(...)                                                      \
     ::djinterp::testing::test_callable_check(                                  \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_CALLABLE_TESTS_

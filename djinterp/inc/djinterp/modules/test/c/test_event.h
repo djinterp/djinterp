@@ -134,6 +134,8 @@
 * D_CFG_TEST_EVENT_MAX_LISTENERS.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
@@ -1009,5 +1011,6 @@ d_test_dispatch_result_name(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_EVENT_H

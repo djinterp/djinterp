@@ -9,10 +9,11 @@
 * case, agreement between cofree_map and functor_map, and the result type.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

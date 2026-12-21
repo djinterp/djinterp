@@ -4,10 +4,11 @@
 * Print the items of a source, indented by item nesting, for inspection.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/dump_items.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // print the items of a source, indented by item nesting, for inspection
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"

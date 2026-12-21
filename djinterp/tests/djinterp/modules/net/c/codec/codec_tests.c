@@ -5,10 +5,11 @@
 * order run, each a test of its own in module codec.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./codec_tests.h"  // corresponding header
 // djinterp

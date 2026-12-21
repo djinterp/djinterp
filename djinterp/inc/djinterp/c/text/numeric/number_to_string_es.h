@@ -25,10 +25,12 @@
 * program starts with; none unless the build says otherwise.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/numeric/number_to_string_es.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -210,5 +212,6 @@ d_nts_es_set_program_flags(
 #endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_ES_H

@@ -34,10 +34,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/uninitialized_copy.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_COPY_HPP
@@ -114,5 +115,6 @@ uninitialized_copy(
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_COPY_HPP

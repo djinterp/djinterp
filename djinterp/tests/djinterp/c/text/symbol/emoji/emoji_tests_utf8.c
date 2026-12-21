@@ -6,10 +6,11 @@
 * thread-local storage they are not built, and their tests are skipped.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./emoji_tests.h"  // corresponding header
 

@@ -19,10 +19,11 @@
 * that passes, 1 for one that does not, 2 when the record cannot be written.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/desc/probe/desc_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t

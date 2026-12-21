@@ -24,10 +24,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -349,5 +351,6 @@ TABLE OF CONTENTS
 // D_SFTP_OPEN_EXCLUSIVE_V
 //   value: with CREATE: fail if the file exists.
 #define D_SFTP_OPEN_EXCLUSIVE_V  0x20
+
 
 #endif  // DJINTERP_C_NET_SFTP_COMMON_CODES_H

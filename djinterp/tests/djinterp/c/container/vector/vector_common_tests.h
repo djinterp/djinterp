@@ -8,10 +8,11 @@
 * functions, utility functions, and cleanup.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/vector/vector_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_VECTOR_COMMON_
@@ -321,5 +322,6 @@ bool
 d_tests_vector_common_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_VECTOR_COMMON_

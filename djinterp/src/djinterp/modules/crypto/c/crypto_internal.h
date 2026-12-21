@@ -6,10 +6,11 @@
 * the table of system tools and the way their libraries are opened.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/crypto/c/crypto_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -267,5 +268,6 @@ d_crypto_internal_os_random(
     unsigned char* _out,
     size_t         _size
 );
+
 
 #endif  // DJINTERP_C_CRYPTO_INTERNAL_H

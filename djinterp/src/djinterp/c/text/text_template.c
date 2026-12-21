@@ -8,10 +8,11 @@
 * d_str_interp do the substitution.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std

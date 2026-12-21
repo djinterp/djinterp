@@ -68,6 +68,7 @@
 * how hard, when a document does not say.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
@@ -1162,5 +1163,6 @@ private:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_PDF_CANVAS_DOCUMENT_RENDERER_HPP

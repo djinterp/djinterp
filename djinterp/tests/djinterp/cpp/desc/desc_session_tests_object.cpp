@@ -9,10 +9,11 @@
 * words; and the stack named, the same through the face as through C.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std

@@ -50,6 +50,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -592,5 +593,6 @@ concept StaticExpr = is_static_expr<Type>::value;
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_EXPRESSION_STATIC_HPP

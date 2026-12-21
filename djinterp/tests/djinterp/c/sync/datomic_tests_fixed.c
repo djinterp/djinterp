@@ -7,10 +7,11 @@
 * __atomic_* builtins, Windows' Interlocked* or the __sync_* builtins.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/datomic_tests_fixed.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "datomic_tests.h"

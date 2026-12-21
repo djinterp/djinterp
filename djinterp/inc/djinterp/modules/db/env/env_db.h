@@ -30,10 +30,12 @@
 * results as given, and any of them, defined first, sets it to 1.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/env_db.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.10
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -50,7 +52,8 @@ TABLE OF CONTENTS
     2.  Secondary characteristics
          1.  D_ENV_DB_CAT_<CHARACTERISTIC>
     3.  SQL support
-         1.  D_ENV_DB_CAT_SQL / D_ENV_DB_CAT_NOSQL
+         1.  D_ENV_DB_CAT_SQL
+             D_ENV_DB_CAT_NOSQL
     4.  Category tests
          1.  D_ENV_DB_IS_<CATEGORY>
 3.  FEATURE DETECTION FLAGS
@@ -66,7 +69,8 @@ TABLE OF CONTENTS
 4.  DATABASE SYSTEM DETECTION
     -------------------------
     1.  Detected database
-         1.  D_ENV_DB_ID / D_ENV_DB_NAME
+         1.  D_ENV_DB_ID
+             D_ENV_DB_NAME
 5.  CONVENIENCE MACROS
     ------------------
     1.  Queries
@@ -973,5 +977,6 @@ TABLE OF CONTENTS
 #define D_ENV_DB_SUPPORTS_SCALE_OUT                                            \
     ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_SHARDING)) ||                    \
       (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_PARTITIONING)) )
+
 
 #endif  // DJINTERP_ENV_DB_H

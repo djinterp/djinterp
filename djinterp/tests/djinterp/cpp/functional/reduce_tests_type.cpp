@@ -2,10 +2,11 @@
 * djinterp [functional]                                    reduce_tests_type.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  reduce_tests_type.cpp
 //   III. reduce_ct over a std::tuple - the TYPE domain. The recursion walks the

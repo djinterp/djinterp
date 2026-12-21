@@ -31,10 +31,12 @@
 * by default "desc_gen" and its own revised date.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/desc_gen/desc_gen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DESC_GEN_H
@@ -1413,5 +1415,6 @@ d_desc_gen_load(
     const char*              _res,
     struct dj_desc_gen_data* _data
 );
+
 
 #endif  // DJINTERP_TOOLS_DESC_GEN_H

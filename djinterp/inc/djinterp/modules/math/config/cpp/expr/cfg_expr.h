@@ -28,10 +28,12 @@
 * the caller's frame before it asks the heap, from 1, 32 by default (S395).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -77,5 +79,6 @@ TABLE OF CONTENTS
 #if ( (D_CFG_MATH_EXPR_PROGRAM_STACK) < 1 )
     #error "D_CFG_MATH_EXPR_PROGRAM_STACK must be a number from 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H

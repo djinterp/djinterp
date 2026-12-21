@@ -2,10 +2,11 @@
 * djinterp [container]                              ptr_array_tests_destructor.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./ptr_array_tests.h"  // d_tests_ptr_array_free

@@ -2,10 +2,11 @@
 * djinterp [core]                                                    drive13.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/drive13.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <iostream>

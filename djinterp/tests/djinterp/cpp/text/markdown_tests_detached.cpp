@@ -12,10 +12,11 @@
 * LeakSanitizer confirm.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/markdown_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -337,5 +338,6 @@ d_tests_markdown_detached_adopt(void)
 
     return;
 }
+
 
 #endif  // C++11

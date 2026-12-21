@@ -26,10 +26,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/exception/throw_with_nested.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_THROW_WITH_NESTED_HPP
@@ -55,5 +56,6 @@ namespace re_std
 }  // re_std
 
 #endif  // C++11+ and <exception>
+
 
 #endif  // RE_STD_EXCEPTION_THROW_WITH_NESTED_HPP

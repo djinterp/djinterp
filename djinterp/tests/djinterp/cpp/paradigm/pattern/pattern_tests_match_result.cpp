@@ -6,10 +6,11 @@
 * (default, success, failure) and the explicit bool conversion.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_match_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

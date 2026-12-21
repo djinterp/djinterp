@@ -42,10 +42,12 @@
 * D_ENV_DB2_DETECTED_ZOS or D_ENV_DB2_DETECTED_ISERIES is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/db2/env_db2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -67,12 +69,14 @@ TABLE OF CONTENTS
     1.  Server release IDs
          1.  D_ENV_DB2_SERVER_<MAJOR>_<MINOR>
     2.  Detected client
-         1.  D_ENV_DB2_CLIENT_DETECTED / D_ENV_DB2_CLIENT_*
+         1.  D_ENV_DB2_CLIENT_DETECTED
+             D_ENV_DB2_CLIENT_*
 4.  TARGET SERVER VERSION DETECTION
     -------------------------------
     1.  Target server version
          1.  D_ENV_DB2_SERVER_VERSION_ID
-         2.  D_ENV_DB2_SERVER_MAJOR / D_ENV_DB2_SERVER_MINOR
+         2.  D_ENV_DB2_SERVER_MAJOR
+             D_ENV_DB2_SERVER_MINOR
          3.  D_ENV_DB2_SERVER_KNOWN
          4.  D_ENV_DB2_DETECTED
 5.  PLATFORM FAMILY
@@ -979,5 +983,6 @@ TABLE OF CONTENTS
     #endif
 
 #endif  // D_ENV_DB2_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_DB2_ENV_DB2_H

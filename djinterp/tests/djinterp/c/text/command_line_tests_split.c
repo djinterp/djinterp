@@ -7,6 +7,7 @@
 * one literal.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/command_line_tests_split.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

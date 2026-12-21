@@ -32,10 +32,11 @@
 * file is empty rather than an error.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -169,5 +170,6 @@ const char* version();
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // VPARSE_CLI_CLI_HPP

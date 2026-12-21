@@ -63,13 +63,13 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CONTAINER_ALL, D_CFG_FILTER, D_CFG_CONTAINER_FILTER and the
-* per-container filter toggles choose what the containers build;
-* D_CFG_CONTAINER_STRICT_STATUS, D_CFG_CONTAINER_LOG and
-* D_CFG_CONTAINER_BATCH_ATOMIC set the status type, logging and a batch's
-* default. Each is defined here only where the build has not set it.
+*   The D_CFG_CONTAINER_* and D_CFG_*FILTER knobs, each defined here only where
+* the build has not set it: what the containers build (all of them, the filters,
+* each container's filter), and the status type, logging and a batch's default.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/container/cfg_container.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
@@ -314,5 +314,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_CONTAINER_BATCH_ATOMIC)
     #error "D_CFG_CONTAINER_BATCH_ATOMIC must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_CONTAINER_CFG_CONTAINER_H

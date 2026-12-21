@@ -77,6 +77,7 @@
 *   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -1000,5 +1001,6 @@ make_fixed_byte_buffer(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_BUFFER_BYTE_BUFFER_HPP

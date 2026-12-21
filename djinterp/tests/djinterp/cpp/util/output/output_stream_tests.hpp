@@ -7,10 +7,11 @@
 * header, with a test per group of checks.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -40,5 +41,6 @@ void
 d_tests_output_stream_all(
     dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_OUTPUT_OUTPUT_STREAM_TESTS_HPP

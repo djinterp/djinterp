@@ -10,10 +10,11 @@
 * macro; spec mode pulls test_defaults.hpp and exposes color_common_spec().
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -497,5 +498,6 @@ dt::DModuleSpec color_common_spec()
 
 NS_END   // testing
 NS_END   // djinterp
+
 
 #endif  // DJINTERP_TESTS_COLOR_COMMON_TESTS_

@@ -28,10 +28,11 @@
 * is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/selftest.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -97,5 +98,6 @@ self_test(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_SELFTEST_HPP

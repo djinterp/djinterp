@@ -37,10 +37,11 @@
 * plugin settings' cases run.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H
@@ -137,5 +138,6 @@ d_tests_cli_settings_hooked(void);
 // none where the option core is not built, or outside testing (D_TESTING)
 extern const struct dj_test_case_spec  dj_tests_cli_settings[];
 extern const struct dj_test_block_spec dj_tests_cli_settings_block;
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H

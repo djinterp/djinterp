@@ -34,10 +34,12 @@
 * Any D_ENV_DYNLOAD_* flag may be pre-defined to override what is detected.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/dynload/env/env_dynload.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -269,5 +271,6 @@ TABLE OF CONTENTS
 #ifndef D_ENV_DYNLOAD_SIGNATURE_SUFFIX
     #define D_ENV_DYNLOAD_SIGNATURE_SUFFIX ".djsig"
 #endif  // D_ENV_DYNLOAD_SIGNATURE_SUFFIX
+
 
 #endif  // DJINTERP_ENV_DYNLOAD_H

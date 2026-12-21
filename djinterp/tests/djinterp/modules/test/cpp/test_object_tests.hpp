@@ -37,10 +37,11 @@
 * flat, in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_object_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_TEST_OBJECT_
@@ -416,5 +417,6 @@ NS_END  // djinterp
 #define D_TO_CHECK(...)                                                       \
     ::djinterp::testing::test_object_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TESTING_TEST_OBJECT_

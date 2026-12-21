@@ -26,10 +26,12 @@
 * backend with poll was found. D_CFG_TCP_LISTEN_BACKLOG: 128, from 1 to 65535.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/tcp/cfg_tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -131,5 +133,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_TCP_LISTEN_BACKLOG
 //   resolved: the default listen backlog.
 #define D_INTERNAL_TCP_LISTEN_BACKLOG D_CFG_NORM(D_CFG_TCP_LISTEN_BACKLOG)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_TCP_CFG_TCP_H

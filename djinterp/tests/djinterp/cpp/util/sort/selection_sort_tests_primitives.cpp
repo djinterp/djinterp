@@ -2,10 +2,11 @@
 * djinterp [utility]                         selection_sort_tests_primitives.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>     // std::ptrdiff_t

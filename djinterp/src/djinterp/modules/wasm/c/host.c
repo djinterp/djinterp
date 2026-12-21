@@ -7,10 +7,11 @@
 * buffer of its own. Elsewhere this unit is empty.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/wasm/c/host.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/wasm/c/host.h"  // corresponding header
@@ -72,5 +73,6 @@ d_wasm_getenv(
 
 // a unit with no declaration is not C
 typedef int d_wasm_host_unused;
+
 
 #endif  // D_WASM_HAS_HOST

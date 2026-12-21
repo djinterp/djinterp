@@ -38,10 +38,12 @@
 * the records stay, as does reading an item as a flag (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,7 +66,8 @@ TABLE OF CONTENTS
 3.  FORMATS
     -------
     1.  Lifetime
-         1.  d_arg_config_format_init / d_arg_config_format_init_ini
+         1.  d_arg_config_format_init
+             d_arg_config_format_init_ini
          2.  d_arg_config_format_release
     2.  Settings
          1.  d_arg_config_format_set_section
@@ -74,14 +77,16 @@ TABLE OF CONTENTS
 4.  ITEMS
     -----
     1.  Lifetime
-         1.  d_arg_config_item_release / d_arg_config_item_list_release
+         1.  d_arg_config_item_release
+             d_arg_config_item_list_release
     2.  Building
          1.  d_arg_config_item_set_name / d_arg_config_item_add_parent and kin
          2.  d_arg_config_item_list_adopt
     3.  Names
          1.  d_arg_config_item_fullname
     4.  Flags
-         1.  d_arg_config_to_flag / d_arg_config_to_flag_default
+         1.  d_arg_config_to_flag
+             d_arg_config_to_flag_default
 5.  READING AND WRITING
     -------------------
     1.  Dispatch
@@ -89,7 +94,8 @@ TABLE OF CONTENTS
          2.  d_arg_config_from_file
          3.  d_arg_config_to_text
     2.  The default operations
-         1.  d_arg_config_from_text_default / d_arg_config_to_text_default
+         1.  d_arg_config_from_text_default
+             d_arg_config_to_text_default
     3.  Commands
          1.  d_arg_command_config_to_sink
 */
@@ -718,5 +724,6 @@ d_arg_command_config_to_sink(
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_CONFIG_H

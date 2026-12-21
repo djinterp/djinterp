@@ -11,10 +11,11 @@
 * Part of the registry suite, on DTest's C face.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/registry/registry_tests_batch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

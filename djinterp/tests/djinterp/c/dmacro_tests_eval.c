@@ -9,10 +9,11 @@
 *   of these macros using built-in operators or direct value checking.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dmacro_tests_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

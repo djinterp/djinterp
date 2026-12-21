@@ -7,10 +7,11 @@
 * flags and depth counters, clear / clear_redo, and the optional peeks.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_undo_redo.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

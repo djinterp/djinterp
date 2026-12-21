@@ -9,10 +9,11 @@
 * the one imap.h's ranking and security rules give.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp

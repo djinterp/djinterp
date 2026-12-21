@@ -5,10 +5,11 @@
 * state, and the entry the checks use to add a core rule.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/abnf_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_ABNF_INTERNAL_H
@@ -122,5 +123,6 @@ d_parsegen_abnf_internal_line(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_PARSEGEN_ABNF_INTERNAL_H

@@ -51,6 +51,7 @@
 * concept number from C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
@@ -904,5 +905,6 @@ concept number =
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_NUMBER_TRAITS_HPP

@@ -36,11 +36,12 @@
 * reason.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests.hpp
 *                                          runtime_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -612,5 +613,6 @@ runtime_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_

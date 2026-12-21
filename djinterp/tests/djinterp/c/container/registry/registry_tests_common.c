@@ -2,10 +2,11 @@
 * djinterp [container]                                   registry_tests_common.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/registry/registry_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 

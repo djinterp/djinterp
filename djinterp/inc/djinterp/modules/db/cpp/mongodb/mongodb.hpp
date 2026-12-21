@@ -63,6 +63,7 @@
 * for them. The layer's knobs set up each connection.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
@@ -3287,5 +3288,6 @@ NS_END  // db
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_DB_MONGODB_HPP

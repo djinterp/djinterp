@@ -2,10 +2,11 @@
 * djinterp [text]                                    font_tests_convert_size.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_convert_size.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_convert_size.cpp
 //   Section 9d: fn_convert_size - the only function in the header with real

@@ -23,10 +23,11 @@
 * length is the number of sections this build has.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_boundary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_ARG_BOUNDARY_TESTS_HPP
@@ -58,5 +59,6 @@ bool d_tests_arg_cpp_boundary_thrown_config();
 // the suite's sections, in the order they run
 extern const dj_tests_section d_tests_arg_cpp_boundary[];
 extern const std::size_t     d_tests_arg_cpp_boundary_count;
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_BOUNDARY_TESTS_HPP

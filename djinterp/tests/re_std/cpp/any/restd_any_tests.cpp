@@ -6,10 +6,11 @@
 * restd_any_tests.hpp, and the suite's module of nine blocks.
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/any/restd_any_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

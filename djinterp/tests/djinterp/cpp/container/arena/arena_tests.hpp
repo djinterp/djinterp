@@ -19,10 +19,11 @@
 *                                    tree/arena_tree_concepts.hpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/arena/arena_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -738,5 +739,6 @@ arena_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CPP_CONTAINER_ARENA_TESTS_HPP

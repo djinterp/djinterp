@@ -15,10 +15,11 @@
 * both for every sentence of a text and writes the replies.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std

@@ -11,10 +11,11 @@
 * and a machine's output never differ in their digits.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 

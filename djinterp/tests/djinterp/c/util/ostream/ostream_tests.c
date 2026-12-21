@@ -21,10 +21,11 @@
 * two writers, so both run on POSIX only and are skipped elsewhere.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std

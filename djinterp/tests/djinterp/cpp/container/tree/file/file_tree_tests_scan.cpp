@@ -7,10 +7,11 @@
 * Linux build can run is run; elsewhere it includes the umbrella as it is.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_scan.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides

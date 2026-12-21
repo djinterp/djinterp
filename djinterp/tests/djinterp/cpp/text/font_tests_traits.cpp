@@ -2,10 +2,11 @@
 * djinterp [text]                                          font_tests_traits.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_traits.cpp
 //   Section 10, subsections 10.1 and 10.2: the expression detectors and the

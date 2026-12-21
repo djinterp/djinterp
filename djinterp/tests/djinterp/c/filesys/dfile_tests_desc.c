@@ -5,6 +5,7 @@
 * isatty).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/dfile_tests_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25

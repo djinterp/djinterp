@@ -9,10 +9,11 @@
 * at compile time.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std

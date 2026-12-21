@@ -35,10 +35,12 @@
 * found. cfg_sqlite_connection.h sets up the connections the layer opens.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_DB_SQLITE_H
@@ -54,5 +56,6 @@
 #include "./sqlite_transaction.h"  // begin, commit, rollback, savepoints
 #include "./sqlite_settings.h"     // foreign keys, journal, versions, pragmas
 #include "./sqlite_maintenance.h"  // vacuum, analyze, checks, backups
+
 
 #endif  // DJINTERP_C_DB_SQLITE_H

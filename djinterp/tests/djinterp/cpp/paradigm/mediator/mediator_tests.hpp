@@ -26,10 +26,11 @@
 * patch; the suite targets the corrected header.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -448,5 +449,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_MEDIATOR_TESTS_

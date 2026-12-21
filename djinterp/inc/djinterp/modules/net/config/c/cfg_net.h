@@ -32,10 +32,12 @@
 * an #error (decision 101 of the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/cfg_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -181,5 +183,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_NET_REQUIRE_BACKENDS
 //   value: the resolved switch, 0 or 1, that the gated headers read.
 #define D_INTERNAL_NET_REQUIRE_BACKENDS D_CFG_NORM(D_CFG_NET_REQUIRE_BACKENDS)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_CFG_NET_H

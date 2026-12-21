@@ -52,6 +52,7 @@
 * the path's (cfg_file_path.h) shape the calls the layer makes.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/dfile.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
@@ -77,5 +78,6 @@
 #include "file_pipe.hpp"       // DProcess
 #include "file_expected.hpp"   // re_std::expected overloads; inert below
                                // C++11
+
 
 #endif  // DJINTERP_FILESYS_DFILE_HPP

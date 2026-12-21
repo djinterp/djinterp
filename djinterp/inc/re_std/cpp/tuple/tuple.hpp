@@ -61,10 +61,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/tuple/tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_TUPLE_HPP
@@ -561,5 +562,6 @@ public:
 }  // re_std - inside the gate, like the opening it closes
 
 #endif  // variadic templates && rvalue references
+
 
 #endif  // RE_STD_TUPLE_HPP

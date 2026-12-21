@@ -25,10 +25,11 @@
 * the GL context it asks for.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/host_glfw.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/host.hpp"  // corresponding header
 // std

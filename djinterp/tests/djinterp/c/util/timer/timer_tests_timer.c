@@ -5,10 +5,11 @@
 * width, with the tests' own readings; and the default clocks.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/timer/timer_tests_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header

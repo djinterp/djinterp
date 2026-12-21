@@ -2,10 +2,11 @@
 * djinterp [functional]                              monoid_tests_operations.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  monoid_tests_operations.cpp
 //   Section IV - GENERIC MONOID OPERATIONS (mempty / mconcat / fold_monoid).

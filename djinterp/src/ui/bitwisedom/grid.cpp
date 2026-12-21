@@ -60,6 +60,7 @@
 * it; a press on either opens the menu of what to add.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/grid.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

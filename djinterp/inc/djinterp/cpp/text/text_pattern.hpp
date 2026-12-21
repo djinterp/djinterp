@@ -73,10 +73,11 @@
 * ("%", "%") and escape ('\').
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -956,5 +957,6 @@ make_mustache_pattern(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TEXT_PATTERN_HPP

@@ -4,10 +4,11 @@
 * Runs net/reactor.hpp's tests; without epoll there are none.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // the suite
 // std

@@ -28,10 +28,12 @@
 * standard guarantees it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/c/env_long_long.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_ENV_C_ENV_LONG_H
@@ -65,5 +67,6 @@
         #define D_ENV_HAS_LONG_LONG 0
     #endif
 #endif  // D_ENV_HAS_LONG_LONG
+
 
 #endif  // DJINTERP_ENV_C_ENV_LONG_H

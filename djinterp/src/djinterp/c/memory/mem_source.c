@@ -7,10 +7,11 @@
 * reallocate slot optional: allocate, copy and release.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/memory/mem_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // corresponding header

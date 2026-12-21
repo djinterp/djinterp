@@ -2,10 +2,11 @@
 * djinterp [text]                                          font_tests_mixins.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_mixins.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_mixins.cpp
 //   Section 7: the font_mixin EBO layer.  Every optional capability is a

@@ -9,10 +9,11 @@
 *                           and_then), filter and alt (C++'s or_else).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/maybe_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

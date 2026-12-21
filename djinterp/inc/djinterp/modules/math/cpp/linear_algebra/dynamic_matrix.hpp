@@ -62,6 +62,7 @@
 * strict C++98. It is not constexpr: it allocates.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
@@ -919,5 +920,6 @@ approx_equal(
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_DYNAMIC_MATRIX_HPP

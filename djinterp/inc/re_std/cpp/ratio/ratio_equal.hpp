@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ratio/ratio_equal.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -96,5 +97,6 @@ RE_STD_CONSTEXPR bool ratio_equal_v = ratio_equal<R1, R2>::value;
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_RATIO_EQUAL_HPP

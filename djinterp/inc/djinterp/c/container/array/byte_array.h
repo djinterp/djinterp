@@ -21,10 +21,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/array/byte_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -745,5 +747,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
 D_ENV_PP_VARIADIC_QUIET_END
+
 
 #endif  // DJINTERP_C_CONTAINER_ARRAY_BYTE_ARRAY_H

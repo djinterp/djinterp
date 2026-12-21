@@ -6,10 +6,11 @@
 * build profile as a note, which the report prints when an env test fails.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/env/env_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include <stdio.h>  // fprintf, printf, stderr
 

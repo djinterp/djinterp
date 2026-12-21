@@ -23,19 +23,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_POP_LINE_MAX: a dj_pop_reader's line buffer, and so the longest status
-* or CAPA line, 1024 bytes by default. D_CFG_POP_STRICT: 0, the default, accepts
-* a bare LF as a line end, as most servers send; 1 rejects it. D_CFG_POP_APOP:
-* 1, the default, compiles in APOP. D_CFG_POP_TLS, D_CFG_POP_CURL and
-* D_CFG_POP_SASL build STLS and POP3S, the libcurl-backed module and delegated
-* AUTH; each defaults to what env_pop.h finds: D_ENV_POP_CAN_TLS,
-* D_ENV_POP_CAN_CURL and D_ENV_POP_HAS_SASL.
+*   The D_CFG_POP_* knobs, each described where it is defined: the line buffer
+* (1024 bytes), whether a bare LF ends a line (accepted by default), APOP
+* (built), and STLS with POP3S, the libcurl-backed module and delegated AUTH,
+* each built where env_pop.h finds it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/pop/cfg_pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -265,5 +264,6 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_POP_SASL 0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_NET_POP_CFG_POP_H

@@ -72,6 +72,7 @@
 * format against its arguments at compile time, from C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
@@ -2554,5 +2555,6 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DRows>::value) &&
 }  // namespace djinterp
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_DB_FACE_HPP

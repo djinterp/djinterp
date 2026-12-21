@@ -40,10 +40,11 @@
 * `pending` status so the report still has a row per section.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_META_CONCEPTS_TESTS_
@@ -691,5 +692,6 @@ concepts_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_META_CONCEPTS_TESTS_

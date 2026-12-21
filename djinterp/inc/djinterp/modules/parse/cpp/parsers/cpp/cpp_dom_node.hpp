@@ -30,6 +30,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
@@ -172,5 +173,6 @@ struct DCppDomNode : public DDomNode
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP

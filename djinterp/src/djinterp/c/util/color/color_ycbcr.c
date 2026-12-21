@@ -8,10 +8,11 @@
 * for the rationale.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/color/color_ycbcr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_ycbcr.h"  // corresponding header
 
@@ -32,5 +33,6 @@ struct dj_color_ycbcr
 d_color_ycbcr_clamp(
     struct dj_color_ycbcr _ycbcr
 );
+
 
 #endif  // D_COLOR_HEADER_ONLY

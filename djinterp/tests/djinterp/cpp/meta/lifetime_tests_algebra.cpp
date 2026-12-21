@@ -2,10 +2,11 @@
 * djinterp [meta]                                     lifetime_tests_algebra.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_algebra.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "lifetime_tests.hpp"

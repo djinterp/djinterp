@@ -20,6 +20,7 @@
 * only that step is compiled.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_suggest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -863,5 +864,6 @@ d_arg_internal_suggest_extras(
 
     return;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_SUGGESTIONS

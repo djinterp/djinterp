@@ -5,10 +5,11 @@
 * timer, elapsed_ms().
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/util/timer/test_timer_tests_reports.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_timer_tests.hpp"  // corresponding header

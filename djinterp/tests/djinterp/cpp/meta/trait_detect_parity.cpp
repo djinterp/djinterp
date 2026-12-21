@@ -20,10 +20,11 @@
 * every engine the level has against the same values and against each other.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -641,4 +642,6 @@ D_STATIC_ASSERT(
                                   int>),
     "pub_has_add_with_v<parity_add_mutable, int> should be 1");
 #endif
+
+
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

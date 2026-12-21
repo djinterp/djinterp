@@ -61,6 +61,7 @@
 * module verifies); 1 when it did not; 2 for a usage error.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dkey/dkey.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04

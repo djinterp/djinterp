@@ -15,10 +15,11 @@
 * forward-only, outside MSVC's library, which gives it a bidirectional one.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

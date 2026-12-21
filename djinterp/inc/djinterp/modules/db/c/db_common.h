@@ -53,6 +53,8 @@
 * integer type, and compiles to nothing without one, as the vendor layers do.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -292,7 +294,8 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 // others.
 
 // D_DB_LOG_CODES
-//   table: db's own results, "db", numbered as dj_db_status numbers them.
+//   x-macro: db's own results, "db", numbered as dj_db_status numbers them, a
+// row each: X(m, number, name, class, grade, template, (facts)).
 #define D_DB_LOG_CODES(X, m)                                                                                                                          \
     X(m, -1, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?operation}{operation}: {/}the library or server in use cannot do " "this", (operation)) \
     X(m, -2, exists, CONSTRAINT_VIOLATED, FAILED, "{?name}{name}: {/}already exists", (name))                                                         \
@@ -302,8 +305,9 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, -6, wait, IO_WOULD_BLOCK, SOFT, "{?operation}{operation}: {/}not finished; wait, then continue it", (operation))
 
 // D_DB_VENDOR_LOG_CODES
-//   table: the kinds, "db.vendor", numbered as dj_db_vendor_kind numbers
-// them; none has no row.
+//   x-macro: the kinds, "db.vendor", numbered as dj_db_vendor_kind numbers
+// them, a row each: X(m, number, name, class, grade, template, (facts)); none
+// has no row.
 #define D_DB_VENDOR_LOG_CODES(X, m)                                                                                                                                                          \
     X(m, 1, connection, IO_FAILED, FAILED, "{?system}{system}: {/}the connection failed" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))                         \
     X(m, 2, auth, ACCESS_UNAUTHENTICATED, FAILED, "{?system}{system}: {/}the client was not accepted" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))            \
@@ -317,12 +321,12 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, 10, denied, ACCESS_DENIED, FAILED, "{?system}{system}: {/}the client may not do this" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))
 
 // D_DB_VENDOR_LOG_NAMES
-//   table: OpenTelemetry's names for the kinds' facts (the log's decision
+//   x-macro: OpenTelemetry's names for the kinds' facts (the log's decision
 // 92), rows X(m, key, "name"): what the OTLP writer writes in a key's place.
 // system is the product as OpenTelemetry names it ("postgresql", "mysql",
 // "mariadb", "sqlite", "mongodb"), and status_code the code its conventions
-// name for it. code, sqlstate and message have no name of their own, and
-// are written under the module, db.vendor.code and so on.
+// name for it. code, sqlstate and message have no name of their own, and are
+// written under the module, db.vendor.code and so on.
 #define D_DB_VENDOR_LOG_NAMES(X, m)                                            \
     X(m, system,      "db.system.name")                                        \
     X(m, status_code, "db.response.status_code")
@@ -688,5 +692,6 @@ void d_db_rows_free(
 #endif  // defined(INT64_MAX)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_COMMON_H

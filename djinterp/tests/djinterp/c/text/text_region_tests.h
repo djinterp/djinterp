@@ -6,10 +6,11 @@
 * markers, written as snprintf writes; and whole regions, one block each.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_region_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -186,5 +187,6 @@ d_tests_text_region_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_REGION_TESTS_H

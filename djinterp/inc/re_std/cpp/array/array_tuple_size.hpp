@@ -32,10 +32,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/array/array_tuple_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -80,5 +81,6 @@ struct tuple_size<array<Type, Size> >
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_ARRAY_TUPLE_SIZE_HPP

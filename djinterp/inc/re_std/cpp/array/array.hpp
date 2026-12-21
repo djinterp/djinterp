@@ -68,6 +68,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
@@ -601,5 +602,6 @@ array(
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 }  // re_std
+
 
 #endif  // RE_STD_ARRAY_HPP

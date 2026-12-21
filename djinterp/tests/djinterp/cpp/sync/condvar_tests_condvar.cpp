@@ -2,10 +2,11 @@
 * djinterp [sync]                                      condvar_tests_condvar.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_condvar.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                         condvar_tests_condvar.cpp
 //   Section IV (c): DPortableCondvar's SURFACE - what the wrapper is, before

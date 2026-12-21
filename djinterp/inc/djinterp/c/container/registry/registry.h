@@ -27,10 +27,12 @@
 * registry's flags and a call's mode choose for themselves.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/registry/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1703,5 +1705,6 @@ d_internal_registry_row(
 
     return row;
 }
+
 
 #endif  // DJINTERP_C_CONTAINER_REGISTRY_H

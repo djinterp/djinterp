@@ -7,10 +7,11 @@
 * lexicons from (DS51 B). Without the djin, the knobs answer.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -1006,5 +1007,6 @@ d_desc_option_clarify_list(void)
 {
     return (uint32_t)D_CFG_DESC_CLARIFY_LIST;
 }
+
 
 #endif  // D_DESC_OPTIONS_BUILT

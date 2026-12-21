@@ -16,10 +16,11 @@
 * assertion held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -569,5 +570,6 @@ d_tests_starttls(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_STARTTLS_STARTTLS_TESTS_H

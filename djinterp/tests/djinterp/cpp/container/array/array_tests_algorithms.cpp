@@ -5,10 +5,11 @@
 * array_swap, their lifetime gates, and their use in constant expressions.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/array/array_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

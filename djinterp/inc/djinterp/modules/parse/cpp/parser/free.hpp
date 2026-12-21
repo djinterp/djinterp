@@ -71,6 +71,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
@@ -960,5 +961,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_PARSE_PARSER_FREE_HPP

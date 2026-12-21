@@ -8,6 +8,7 @@
 * lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/util/counter/test_counter/test_counter_tests_runner.cpp
 * author(s): TBA
 ******************************************************************************/

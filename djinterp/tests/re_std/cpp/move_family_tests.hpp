@@ -33,10 +33,11 @@
 * themselves, cross-checking the traits against <type_traits>.
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/move_family_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MOVE_FAMILY_TESTS_
@@ -456,5 +457,6 @@ move_family_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_MOVE_FAMILY_TESTS_

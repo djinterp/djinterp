@@ -17,10 +17,11 @@
 * and unordered_set.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_method_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

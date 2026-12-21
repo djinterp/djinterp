@@ -65,6 +65,7 @@
 *   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/array/rcu_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
@@ -390,5 +391,6 @@ NS_DJINTERP namespace internal { namespace rcu_array_verify {
 #endif  // C++11
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_ARRAY_RCU_ARRAY_HPP

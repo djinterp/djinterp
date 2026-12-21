@@ -17,10 +17,11 @@
 * put a file where the device was.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/cli/c/cli_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // corresponding header
 // std

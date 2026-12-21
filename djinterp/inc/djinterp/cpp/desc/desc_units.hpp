@@ -36,10 +36,11 @@
 * and the rest (cfg_desc.h).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/desc_units.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -320,5 +321,6 @@ NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_CFG_DESC_ENABLED
+
 
 #endif  // DJINTERP_DESC_UNITS_HPP

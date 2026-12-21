@@ -5,10 +5,11 @@
 * probe, language level and version encoding.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_env_tests_base.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_env_tests.h"  // corresponding header
 

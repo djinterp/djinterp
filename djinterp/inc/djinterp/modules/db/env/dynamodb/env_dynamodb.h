@@ -40,10 +40,12 @@
 * DynamoDB Local where D_ENV_DYNAMODB_DETECTED_LOCAL is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/dynamodb/env_dynamodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,13 +66,15 @@ TABLE OF CONTENTS
 3.  AWS SDK VERSION DETECTION
     -------------------------
     1.  Detected SDK
-         1.  D_ENV_DDB_SDK_DETECTED / D_ENV_DDB_SDK_*
+         1.  D_ENV_DDB_SDK_DETECTED
+             D_ENV_DDB_SDK_*
          2.  D_ENV_DDB_SDK_KNOWN
          3.  D_ENV_DDB_DETECTED
 4.  SDK VERSION COMPARISON MACROS
     -----------------------------
     1.  SDK comparisons
-         1.  D_ENV_DDB_SDK_AT_LEAST / D_ENV_DDB_SDK_BELOW
+         1.  D_ENV_DDB_SDK_AT_LEAST
+             D_ENV_DDB_SDK_BELOW
 5.  DEPLOYMENT TARGET
     -----------------
     1.  Target flags
@@ -1041,5 +1045,6 @@ TABLE OF CONTENTS
     #endif  // D_ENV_DYNAMODB_DETECTED
 
 #endif  // D_ENV_DDB_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_DYNAMODB_ENV_DYNAMODB_H

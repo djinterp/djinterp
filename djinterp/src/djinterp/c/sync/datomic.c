@@ -7,10 +7,11 @@
 * functions, written out.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/datomic.h"  // corresponding header
 

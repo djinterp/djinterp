@@ -6,10 +6,11 @@
 * does with them for xz.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/compress/compress_options_tests_lzma.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./compress_options_tests.hpp"  // corresponding header

@@ -2,10 +2,11 @@
 * djinterp [container]                  runtime_container_traits_tests_class.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "runtime_container_traits_tests.hpp"

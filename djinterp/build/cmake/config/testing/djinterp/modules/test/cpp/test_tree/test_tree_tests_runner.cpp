@@ -8,6 +8,7 @@
 * in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestTree/test_tree_tests_runner.cpp
 * author(s): djinterp test-suite
 ******************************************************************************/

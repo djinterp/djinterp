@@ -31,10 +31,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/array/array_swap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -84,5 +85,6 @@ swap(
 }
 
 }  // re_std
+
 
 #endif  // RE_STD_ARRAY_SWAP_HPP

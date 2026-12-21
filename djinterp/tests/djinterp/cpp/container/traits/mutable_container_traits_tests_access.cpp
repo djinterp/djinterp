@@ -2,10 +2,11 @@
 * djinterp [container]                 mutable_container_traits_tests_access.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"

@@ -56,6 +56,8 @@
 * and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/free.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
@@ -626,5 +628,6 @@ D_STATIC_ASSERT(offsetof(struct dj_cofree,
                 "dj_cofree layout drift");
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_FREE_H

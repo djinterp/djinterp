@@ -56,6 +56,8 @@
 * register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
@@ -354,13 +356,13 @@ enum dj_net_error
 
 // 2.2.2
 // D_NET_LOG_CODES
-//   table: net's codes for the log, "net" (the log's decisions 75 to 77),
-// numbered as dj_net_error numbers them; D_NET_OK has no row. Each row is a
-// number, a name, a class, a grade, a template and the facts it names
-// (log.h 2.4). Text the preprocessor holds until net_log.h declares the
-// table and net_log.c defines it; this header needs no log. Grades follow
-// what the failure did: refused before anything was sent or changed is
-// rejected; a call that cannot proceed yet, soft; the rest, failed.
+//   x-macro: net's codes for the log, "net" (the log's decisions 75 to 77),
+// numbered as dj_net_error numbers them, a row each: X(m, number, name, class,
+// grade, template, (facts)); D_NET_OK has no row. Its rows are log.h's (2.4).
+// Text the preprocessor holds until net_log.h declares the table and net_log.c
+// defines it; this header needs no log. Grades follow what the failure did:
+// refused before anything was sent or changed is rejected; a call that cannot
+// proceed yet, soft; the rest, failed.
 #define D_NET_LOG_CODES(X, m)                                                                                                                \
     X(m, 1, closed, FORMAT_TRUNCATED, FAILED, "{?peer}{peer}: {/}the stream ended too soon", (peer))                                         \
     X(m, 2, would_block, IO_WOULD_BLOCK, SOFT, "{?peer}{peer}: {/}the call cannot proceed without blocking", (peer))                         \
@@ -1590,5 +1592,6 @@ d_net_ascii_trim_space(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_COMMON_H

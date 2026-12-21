@@ -2,10 +2,11 @@
 * djinterp [filesys]                                        dfile_tests_binary.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/dfile_tests_binary.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "dfile_tests.h"

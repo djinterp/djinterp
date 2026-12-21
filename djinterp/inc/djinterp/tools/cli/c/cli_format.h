@@ -51,10 +51,12 @@
 * size the layout (cfg_cli.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -138,5 +140,6 @@ size_t
 d_cli_help_width(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_FORMAT_H

@@ -8,10 +8,11 @@
 * point builds its blocks into the same module (test_suite.h 3.2).
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/djinterp/djinterp_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header's provider face
 

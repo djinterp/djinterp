@@ -5,10 +5,11 @@
 * bound on a dispatcher, moving a test counter or a tally key per occurrence.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/util/counter/test_counter_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_counter_tests.hpp"  // corresponding header

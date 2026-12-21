@@ -10,10 +10,11 @@
 * than assumed to match them.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_lock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_lock.h"  // corresponding header
 // std
@@ -537,5 +538,6 @@ d_file_lock_stream(
     return d_file_lock_fd(fd,
                           _operation);
 }
+
 
 #endif  // D_FILE_BACKEND_IS_STDC

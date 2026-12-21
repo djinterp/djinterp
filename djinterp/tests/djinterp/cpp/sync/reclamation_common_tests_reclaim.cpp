@@ -2,10 +2,11 @@
 * djinterp [sync]                           reclamation_common_tests_reclaim.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests_reclaim.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]       reclamation_common_tests_reclaim.cpp
 //   Section I(b): reclamation - the half of the engine that actually frees

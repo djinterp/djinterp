@@ -47,6 +47,7 @@
 *     1.  DWalkFrame, walk
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/fold.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
@@ -267,5 +268,6 @@ walk(
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_PARSE_EXPR_FOLD_HPP

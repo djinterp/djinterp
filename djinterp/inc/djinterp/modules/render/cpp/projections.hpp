@@ -32,10 +32,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/modules/render/cpp/projections.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -213,5 +214,6 @@ orthographic(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_RENDER_PROJECTIONS_HPP

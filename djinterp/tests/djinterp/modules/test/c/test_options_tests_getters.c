@@ -5,10 +5,11 @@
 * getter, and the getters on a NULL config, which read the registry's defaults.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_options_tests_getters.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_options_tests.h"  // corresponding header
 

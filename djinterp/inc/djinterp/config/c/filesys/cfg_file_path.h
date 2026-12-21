@@ -32,10 +32,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -70,7 +72,8 @@ TABLE OF CONTENTS
     -------
     1.  Public query macros
          1.  D_FILE_PATH_UNDERSTANDS_WINDOWS
-         2.  D_FILE_PATH_OUT_SEP / D_FILE_PATH_OUT_SEP_STR
+         2.  D_FILE_PATH_OUT_SEP
+             D_FILE_PATH_OUT_SEP_STR
 */
 
 #ifndef DJINTERP_CONFIG_C_FILESYS_CFG_FILE_PATH_H
@@ -362,5 +365,6 @@ TABLE OF CONTENTS
     #define D_FILE_PATH_OUT_SEP          '/'
     #define D_FILE_PATH_OUT_SEP_STR      "/"
 #endif  // D_INTERNAL_FILE_PATH_OUT_SEP
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_PATH_H

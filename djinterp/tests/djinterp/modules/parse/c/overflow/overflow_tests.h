@@ -26,10 +26,11 @@
 *     1.  The provider
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_OVERFLOW_TESTS_H
@@ -147,5 +148,6 @@ d_tests_parse_overflow_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_PARSE_OVERFLOW_TESTS_H

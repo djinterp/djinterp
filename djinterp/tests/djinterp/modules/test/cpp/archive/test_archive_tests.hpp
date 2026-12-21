@@ -59,6 +59,7 @@
 * CMake helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
@@ -775,5 +776,6 @@ dt::DModuleSpec archive_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_ARCHIVE_TESTS_

@@ -16,10 +16,11 @@
 *     - d_string_equals_cstr_ignore_case
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dstring_tests_compare.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

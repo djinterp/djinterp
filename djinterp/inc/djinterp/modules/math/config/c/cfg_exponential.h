@@ -45,10 +45,12 @@
 * (S491, S501).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/config/c/cfg_exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -133,5 +135,6 @@ TABLE OF CONTENTS
         (D_CFG_MATH_LOG_FAST != D_CFG_MATH_FAST_LIBRARY) ) )
     #error "cfg_exponential.h: D_CFG_MATH_LOG_FAST must name one of its values"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_EXPONENTIAL_H

@@ -4,10 +4,11 @@
 * Smoke + differential driver for the C lexer.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/test_lex_c.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // smoke + differential driver for the C lexer
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"

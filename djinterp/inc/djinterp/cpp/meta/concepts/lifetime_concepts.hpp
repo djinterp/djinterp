@@ -29,10 +29,11 @@
 * C++20 or without concepts it declares no concept.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/meta/concepts/lifetime_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -113,5 +114,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_META_CONCEPTS_LIFETIME_CONCEPTS_HPP

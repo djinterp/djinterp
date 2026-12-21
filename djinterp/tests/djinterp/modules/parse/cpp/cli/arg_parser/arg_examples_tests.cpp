@@ -37,10 +37,11 @@
 * (the type suite's CALLER_TRAITS).
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_examples_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_examples_tests.hpp"  // corresponding header
 
@@ -4400,5 +4401,6 @@ const dj_tests_section d_tests_arg_cpp_examples[] =
 //   constant: how many sections the table above holds.
 const std::size_t d_tests_arg_cpp_examples_count =
     sizeof(d_tests_arg_cpp_examples) / sizeof(d_tests_arg_cpp_examples[0]);
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

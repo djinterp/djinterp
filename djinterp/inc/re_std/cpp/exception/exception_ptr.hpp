@@ -26,10 +26,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/exception/exception_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_PTR_HPP
@@ -67,5 +68,6 @@ namespace re_std
 #endif  // C++11+ and <exception>
 // C++98 (or freestanding): exception_ptr is ABI-provided and has no
 // portable reimplementation; the facility is intentionally absent.
+
 
 #endif  // RE_STD_EXCEPTION_PTR_HPP

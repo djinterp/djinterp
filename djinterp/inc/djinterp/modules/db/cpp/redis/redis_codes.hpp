@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -63,5 +64,6 @@ TABLE OF CONTENTS
 // D_REDIS_RESP_VERSION_RESP3_V
 //   value: 3, RESP3 (Redis 6).
 #define D_REDIS_RESP_VERSION_RESP3_V           3
+
 
 #endif  // DJINTERP_DB_REDIS_CODES_HPP

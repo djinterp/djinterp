@@ -11,10 +11,11 @@
 * Part of the array suite, on DTest's C face.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/array_tests_empty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

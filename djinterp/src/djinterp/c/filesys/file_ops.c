@@ -16,10 +16,11 @@
 * which is slower and just as correct.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_ops.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"  // corresponding header
 // std
@@ -1511,5 +1512,6 @@ d_file_copy(
                                _dst,
                                D_CFG_IS_ON(D_CFG_FILE_OPS_COPY_OVERWRITE));
 }
+
 
 #endif  // D_FILE_BACKEND_IS_STDC

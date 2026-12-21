@@ -2,10 +2,11 @@
 * djinterp [sync]                              sync_common_tests_scope_guard.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/sync_common_tests_scope_guard.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]           sync_common_tests_scope_guard.cpp
 //   Section III: DScopeGuard and make_scope_guard.  The contract is "run this

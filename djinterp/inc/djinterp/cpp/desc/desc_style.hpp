@@ -28,10 +28,11 @@
 *   D_CFG_DESC_ECHO builds echo. C++98 or later.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -431,5 +432,6 @@ D_STATIC_ASSERT(sizeof(DStyle) == sizeof(::dj_desc_style),
 
 NS_END  // desc
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_DESC_STYLE_HPP

@@ -5,10 +5,11 @@
 * test once per type, alone and under eight threads.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/counter/counter_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header

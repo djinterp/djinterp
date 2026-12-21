@@ -31,10 +31,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/tuple/pair_tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -80,5 +81,6 @@ struct tuple_size<pair<T1, T2> >
 }  // re_std
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+
 
 #endif  // RE_STD_TUPLE_PAIR_TUPLE_SIZE_HPP

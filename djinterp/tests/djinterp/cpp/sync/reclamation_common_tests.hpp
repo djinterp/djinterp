@@ -56,6 +56,7 @@
 * sync_common.hpp), so it is self-sufficient and can stand first in a TU.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -332,5 +333,6 @@ bool tests_published_pairs_with_the_reclaim_list();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_RECLAMATION_COMMON_

@@ -6,10 +6,11 @@
 * transitions, and moving and turning edges.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/graph/graph_tests_edge.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header

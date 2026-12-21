@@ -38,10 +38,11 @@
 * dangles; it stays safe to query and revoke even after its broker is gone.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PUBLISHER_TESTS_
@@ -599,5 +600,6 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_PUBLISHER_TESTS_

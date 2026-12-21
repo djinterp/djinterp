@@ -5,6 +5,7 @@
 * onto storage made to fit.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dio_tests_heap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

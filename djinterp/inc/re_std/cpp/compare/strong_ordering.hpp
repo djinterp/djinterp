@@ -48,10 +48,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/compare/strong_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -319,5 +320,6 @@ internal::strong_ordering_values<Unused>::greater = strong_ordering(1);
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_COMPARE_STRONG_ORDERING_HPP

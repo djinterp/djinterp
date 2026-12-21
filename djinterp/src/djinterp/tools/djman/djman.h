@@ -22,10 +22,11 @@
 * checks, and writes nothing. A page with an error is not written.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djman/djman.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DJMAN_H
@@ -58,5 +59,6 @@ d_djman_program_make(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_DJMAN_H

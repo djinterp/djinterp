@@ -15,10 +15,11 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -340,5 +341,6 @@ monoid_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_MONOID_TESTS_

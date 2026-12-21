@@ -5,10 +5,11 @@
 * fixture lever per clause, the discipline asymmetry, and non-containers.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <type_traits>

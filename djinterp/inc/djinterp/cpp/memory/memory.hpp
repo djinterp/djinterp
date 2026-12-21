@@ -41,10 +41,11 @@
 * cfg_arena.h), as memory.h reads them.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_MEMORY_HPP
@@ -67,5 +68,6 @@
 #include "./memory_strategy.hpp"         // the four strategies
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_MEMORY_HPP

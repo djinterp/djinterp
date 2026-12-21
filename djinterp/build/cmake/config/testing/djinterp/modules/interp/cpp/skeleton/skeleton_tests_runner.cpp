@@ -5,10 +5,11 @@
 * DTest's C face, and nothing else.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/skeleton_tests_runner.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest

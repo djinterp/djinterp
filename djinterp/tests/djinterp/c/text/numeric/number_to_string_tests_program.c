@@ -6,10 +6,11 @@
 * forms past 3999, chosen by flag, by record and by the program.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/numeric/number_to_string_tests_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std

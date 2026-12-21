@@ -7,10 +7,11 @@
 * winning.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/str_interp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // corresponding header
 // std

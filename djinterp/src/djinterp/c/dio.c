@@ -10,6 +10,7 @@
 * sizes (decision 38 of the register, 2026.10.04).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19

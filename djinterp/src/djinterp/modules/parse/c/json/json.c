@@ -26,10 +26,11 @@
 * or truncated, and flagged D_PARSE_DIAG_FLAG_INCOMPLETE.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/json/json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std

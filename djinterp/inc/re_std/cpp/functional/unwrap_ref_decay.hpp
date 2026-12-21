@@ -24,10 +24,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/unwrap_ref_decay.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_UNWRAP_REF_DECAY_HPP
@@ -61,5 +62,6 @@ using unwrap_ref_decay_t = typename unwrap_ref_decay<Type>::type;
 
 }  // re_std
 #endif // RE_STD_LANG_HAS_RVALUE_REFERENCES
+
 
 #endif  // RE_STD_FUNCTIONAL_UNWRAP_REF_DECAY_HPP

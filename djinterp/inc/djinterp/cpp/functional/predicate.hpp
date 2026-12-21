@@ -48,10 +48,11 @@
 * the concepts C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/functional/predicate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1156,5 +1157,6 @@ struct is_predicate_combinator
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER (trait detection block)
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_PREDICATE_HPP

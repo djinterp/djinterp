@@ -2,10 +2,11 @@
 * djinterp [container]                               circular_array_tests_bulk.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/circular_array_tests_bulk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_clear

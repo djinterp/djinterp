@@ -673,6 +673,12 @@ rule is not about the shape of the name: <strong>no two macros anywhere
 in the project may share a name with different definitions.</strong>
 That is checkable without constraining the name, and it is the only
 property that actually matters.</p>
+<p>One kind of macro takes no <code>D_</code> (ruled 2026.12.20): a
+white-box test's stand-in for a standard C library function, named
+exactly for it (<code>malloc</code>, <code>realloc</code>), defined in a
+file under <code>tests/</code> before that file includes the source under
+test, so that the source calls the test's version. It is named for what
+it replaces, and only a test may do it.</p>
 <h3 id="include-directives">Include Directives</h3>
 <p><strong>Include what you use.</strong> Every file includes exactly
 what its own contents need, and nothing more. A header includes what its
@@ -1046,6 +1052,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#
 <span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">*   The D_CFG_ knobs that change it at build time, and where each is set.</span></span>
 <span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">*</span></span>
 <span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">*</span></span>
+<span id="cb11-req1"><a href="#cb11-req1" aria-hidden="true" tabindex="-1"></a><span class="co">* requires:  C++98 &lt;--&gt; C++26</span></span>
 <span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">* path:      /inc/djinterp/cpp/meta/trait_detect.hpp</span></span>
 <span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="co">* link(s):   TBA</span></span>
 <span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co">* author(s): Author Name                                     created: YYYY.MM.DD</span></span>
@@ -1071,9 +1078,10 @@ filename follows the tag after one space, past character 80.</li>
 <li>On the <code>author(s):</code> line, the <code>created:</code>
 value's last character sits on character 80. The <code>revised:</code>
 line aligns beneath it and ends there too.</li>
-<li><code>path:</code>, <code>link(s):</code>, and
-<code>author(s):</code> values all begin on character 14.</li>
-<li>Two blank <code>*</code> lines precede <code>path:</code>.</li>
+<li><code>requires:</code>, <code>path:</code>, <code>link(s):</code>,
+and <code>author(s):</code> values all begin on character 14.</li>
+<li>Two blank <code>*</code> lines precede <code>requires:</code>, the
+fields' first line.</li>
 <li>Description lines are prose and are not padded; they wrap at 80
 characters like any other line.</li>
 </ul>
@@ -1166,6 +1174,11 @@ disk and the include guard derived from it.</p></li>
 </ul>
 <p>The sections (ruled 2026.11.17):</p>
 <ul>
+<li>OPTIONS and CONFIGURATION each name at most five options or knobs
+(ruled 2026.12.20). Past five, a section names the family instead
+(<code>the D_CFG_ARENA_* knobs</code>) and where it lives under
+<code>config/</code>, and says in words what the family decides; each
+knob is described where it is defined.</li>
 <li>Every header under <code>inc/</code> carries HOW TO USE, OPTIONS and
 CONFIGURATION, in that order, after the description. Each heading stands
 over a row of dashes as long as itself, and its text is indented as the
@@ -1194,9 +1207,25 @@ capitals and ending in a period is prose, not a heading, and may
 stand.</p>
 <p>Fields:</p>
 <ul>
-<li>All five fields are mandatory: <code>path:</code>,
-<code>link(s):</code>, <code>author(s):</code>, <code>created:</code>,
-and <code>revised:</code>.</li>
+<li>All six fields are mandatory: <code>requires:</code>,
+<code>path:</code>, <code>link(s):</code>, <code>author(s):</code>,
+<code>created:</code>, and <code>revised:</code>.</li>
+<li><code>requires:</code> names the language levels the file is written
+for (ruled 2026.12.20), in place of prose that names them: a level
+(<code>C17</code>) or a range from its floor to its ceiling
+(<code>C99   &lt;--&gt; C23</code>), the C levels first and the C++
+levels after <code>, or</code>, on a line of their own beneath, the
+floors padded so that the two arrows align. A <code>.c</code> names C
+levels only, a <code>.cpp</code> or <code>.hpp</code> C++ levels only, a
+<code>.h</code> under <code>inc/</code> both, or C++ alone where its body
+is C++'s, and a source's private <code>.h</code> C alone, as the ladder
+compiles each. The floor is
+the lowest level at which the file's own text is not compiled out by a
+gate that wraps it (<code>D_ENV_LANG_IS_CPP17_OR_HIGHER</code>, say); the
+ceiling is the newest level the ladder builds, C23 and C++26. A test's
+levels, and a test runner's, are the ones its build compiles it at.
+<code>check_style.py</code> checks the field's form (its <code>B</code>
+check).</li>
 <li><code>link(s):</code> is spelled with the parenthesized plural. When
 there is no link yet, the value is the literal <code>TBA</code> rather
 than an omitted field.</li>
@@ -1250,6 +1279,13 @@ child entries.</p>
 <p>Rules:</p>
 <ul>
 <li>Do not use blank lines anywhere inside a table of contents.</li>
+<li>An entry names one symbol a line (ruled 2026.12.20). An entry that
+covers two or more, a pair that opens and closes or a family's members,
+keeps the first on its numbered line and puts each other on a line of
+its own beneath it, in the first name's column:
+<pre class="text"><code>    6.  D_OSTREAM_SPEC_UTF8_REPLACE
+        D_OSTREAM_SPEC_UTF8_REFUSE</code></pre>
+A subsection's title is words, not symbols, and stays on one line.</li>
 <li>Separate a top-level ordinal from its name with two spaces.</li>
 <li>Align the top-level hyphen underline directly beneath the section
 name.</li>
@@ -1429,6 +1465,13 @@ items:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// D_FRAMEWORK_NAME</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   constant: the framework&#39;s name as a bare token; resolves to `djinterp`.</span></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_FRAMEWORK_NAME            djinterp</span></span></code></pre></div>
+<p>An x-macro, a macro whose expansion is a table of rows that each
+call the macro it is given, takes the category <code>x-macro</code>,
+and its brief says what a row holds (ruled 2026.12.20):</p>
+<div class="sourceCode" id="cb-xmacro-1"><pre class="sourceCode c"><code class="sourceCode c">// D_ARCHIVE_LOG_CODES
+//   x-macro: archive's log codes, a row each: X(m, number, name, class,
+// grade, template, (facts)).
+#define D_ARCHIVE_LOG_CODES(X, m) ...</code></pre></div>
 <h3 id="forward-declarations">Forward Declarations</h3>
 <p>Every forward declaration is labeled (ruled 2026.12.13): a type
 declared without its body, and a function declared ahead of its
@@ -2386,6 +2429,27 @@ the enum's name in upper snake case, the enumerator, and
 or that leaves its values to the compiler, stays as it is. The enums the
 tree held before this rule come to it after v0.9.0, module by module,
 net's protocols first, which are done.</p>
+<h2 id="options-files">Options Files</h2>
+<p>A header's options go in a file of their own,
+<code>&lt;stem&gt;_options.h</code> beside it (and
+<code>&lt;stem&gt;_options.hpp</code> for a C++ twin), when any of these
+holds (ruled 2026.12.20):</p>
+<ul>
+<li>more than one header or unit reads them, as the 26 files that
+include <code>container_options.hpp</code> do;</li>
+<li>they are a value a caller fills in and passes along, with an init
+function and defaults (<code>ftp_options.h</code>,
+<code>pdf_options.h</code>);</li>
+<li>they are run-time settings registered with the option framework or
+a djin (<code>desc_options.h</code>);</li>
+<li>they have a twin in the other language (<code>pdf_options.h</code>
+and <code>pdf_options.hpp</code>).</li>
+</ul>
+<p>The options file holds the options' types, their defaults and their
+init functions' declarations, and the header includes it.
+<code>check_style.py</code> warns of a header that defines an options
+type in itself (its <code>P</code> warning); the tree's headers move
+after v0.9.0 where their lanes have not moved them.</p>
 <h2 id="file-structure">File Structure</h2>
 <h3 id="header-files">Header Files</h3>
 <ul>
@@ -2413,12 +2477,15 @@ files</p></li>
 <li><p>After the last <code>#include</code>, or after the
 <code>#endif</code> of a conditional that holds it, use exactly two empty
 lines before the first function comment.</p></li>
-<li><p>Two consecutive empty lines appear in three places only, in every
+<li><p>Two consecutive empty lines appear in four places only, in every
 file: the two empty <code>*</code> lines before the banner's
-<code>path:</code> line, the two after the last <code>#include</code>
-(or its conditional's <code>#endif</code>), and the two before a section's opening
+fields, its <code>requires:</code> line, the two after the last <code>#include</code>
+(or its conditional's <code>#endif</code>), the two before a section's opening
 <code>//==============================================================================</code>
-delimiter. Everywhere else, use at most one empty line between logical
+delimiter, and the two before the <code>#endif</code> that ends a file, a
+header's guard most often (ruled 2026.12.20). After that
+<code>#endif</code> comes nothing but its own newline: no empty line
+ends a file. Everywhere else, use at most one empty line between logical
 units, before <code>NS_END</code> and a namespace's close as well.</p></li>
 </ul>
 <h2 id="definition-comments">Definition Comments</h2>

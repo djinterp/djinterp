@@ -11,10 +11,11 @@
 * pseudo-algorithms libssh2 appends to it, so they are appended again.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -1558,5 +1559,6 @@ d_ssh_engine_libssh2(void)
 {
     return NULL;
 }
+
 
 #endif

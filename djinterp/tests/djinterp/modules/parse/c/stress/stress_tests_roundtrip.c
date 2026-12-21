@@ -6,10 +6,11 @@
 * between them hold every form the core has.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/stress/stress_tests_roundtrip.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./stress_tests.h"  // corresponding header
 
@@ -472,5 +473,6 @@ d_tests_stress_awk_roundtrip(void)
     D_TEST_SKIP("the renderer or the term's heap is compiled out "
                 "(D_CFG_PARSE_EXPR_RENDER or _HEAP is 0)");
 }
+
 
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER, D_INTERNAL_PARSE_EXPR_HEAP

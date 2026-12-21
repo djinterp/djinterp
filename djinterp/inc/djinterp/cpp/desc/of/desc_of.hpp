@@ -21,10 +21,11 @@
 *   D_CFG_DESC_OF and each module's D_CFG_DESC_OF_<MODULE> (cfg_desc_of.h).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/of/desc_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -67,5 +68,6 @@ TABLE OF CONTENTS
     };                                                                         \
     D_DESC_TYPE_NAME(type_,                                                    \
                      dj_desc_type_##type_.noun)
+
 
 #endif  // DJINTERP_DESC_OF_HPP

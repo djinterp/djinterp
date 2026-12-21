@@ -12,10 +12,11 @@
 * `long` has 64 bits and is not where it has 32.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_validator_extra_tests.h"  // corresponding header
 // std
@@ -2091,5 +2092,6 @@ const struct dj_tests_section d_tests_arg_extra[] =
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_extra_count =
     sizeof(d_tests_arg_extra) / sizeof(d_tests_arg_extra[0]);
+
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS

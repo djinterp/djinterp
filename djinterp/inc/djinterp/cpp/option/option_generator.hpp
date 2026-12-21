@@ -49,10 +49,11 @@
 * written with; below it, the header is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/option/option_generator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -354,5 +355,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_OPTION_GENERATOR_HPP

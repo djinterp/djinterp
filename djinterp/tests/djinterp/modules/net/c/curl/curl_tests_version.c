@@ -15,10 +15,11 @@
 * d_tests_curl_without_http3 checks a libcurl that lacks it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std

@@ -6,10 +6,11 @@
 * of statuses, algorithms and backends.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/crypto/c/crypto_tests_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen

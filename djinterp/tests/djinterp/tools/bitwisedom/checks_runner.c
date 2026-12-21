@@ -9,10 +9,11 @@
 * --failures, --tests, --checks, --output=FILE, --help).
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/checks_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t

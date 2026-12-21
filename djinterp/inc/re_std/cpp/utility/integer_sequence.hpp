@@ -37,10 +37,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/utility/integer_sequence.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_INTEGER_SEQUENCE_HPP
@@ -100,5 +101,6 @@ struct integer_sequence
 }  // re_std
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+
 
 #endif  // RE_STD_UTILITY_INTEGER_SEQUENCE_HPP

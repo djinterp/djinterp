@@ -2,10 +2,11 @@
 * djinterp [sync]                         reclamation_common_tests_published.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests_published.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]      reclamation_common_tests_published.cpp
 //   Section II: DPublishedPtr - the single-writer / many-reader pointer that

@@ -9,10 +9,12 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/os/cfg_env_apple.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_OS_CFG_ENV_APPLE_H
@@ -36,5 +38,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_APPLE_UNIVERSAL)
     #error "D_CFG_ENV_APPLE_UNIVERSAL must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_OS_CFG_ENV_APPLE_H

@@ -31,10 +31,12 @@
 * found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -152,5 +154,6 @@ int d_postgres_database_size(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_MAINTENANCE_H

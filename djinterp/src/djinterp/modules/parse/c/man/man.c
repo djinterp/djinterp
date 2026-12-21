@@ -14,6 +14,7 @@
 * from it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
@@ -1406,5 +1407,6 @@ d_parse_man_page_info(
 
     return _page->text + node->info;
 }
+
 
 #endif  // D_INTERNAL_PARSE_MAN

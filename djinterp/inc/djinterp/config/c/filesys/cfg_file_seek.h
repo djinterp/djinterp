@@ -24,10 +24,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_seek.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -141,5 +143,6 @@ TABLE OF CONTENTS
 //   query: 1 when positioning is genuinely 64-bit on this build. When 0,
 // offsets beyond 2 GiB are rejected rather than silently wrapped.
 #define D_FILE_SEEK_IS_64BIT D_INTERNAL_FILE_SEEK_64
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_SEEK_H

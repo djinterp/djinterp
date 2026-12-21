@@ -31,11 +31,12 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functional_common_tests.hpp
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -559,5 +560,6 @@ functional_common_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_

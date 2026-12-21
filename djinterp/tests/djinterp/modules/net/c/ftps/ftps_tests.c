@@ -7,10 +7,11 @@
 * loopback (ftps_tests_loopback.c) and interop (ftps_tests_interop.c).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ftps_tests.h"  // corresponding header
 // std

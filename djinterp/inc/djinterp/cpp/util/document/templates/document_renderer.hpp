@@ -58,6 +58,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
@@ -1028,5 +1029,6 @@ private:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_DOCUMENT_TEMPLATES_DOCUMENT_RENDERER_HPP

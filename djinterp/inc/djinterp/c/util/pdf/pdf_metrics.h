@@ -54,6 +54,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_metrics.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
@@ -272,5 +274,6 @@ d_pdf_wrap_to_width(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_METRICS_H

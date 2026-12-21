@@ -63,11 +63,12 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_LOG_* knobs of cfg_log.h, each described where it is defined: what
-* a build has (D_CFG_LOG_ENABLED, D_CFG_LOG_LEVELS, D_CFG_LOG_CODES,
-* D_CFG_LOG_FORMATS, D_CFG_LOG_OPTIONS, D_CFG_LOG_THREADSAFE), each option's
-* default, and the room a record takes.
+* a build has (levels, codes, formats, options, thread safety, or the log at
+* all), each option's default, and the room a record takes.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
@@ -788,5 +789,6 @@ d_log_set_clock(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_LOG_H

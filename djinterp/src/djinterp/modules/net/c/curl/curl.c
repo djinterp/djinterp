@@ -20,10 +20,11 @@
 * unsupported protocol, as libcurl fails one it lacks.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/curl/curl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // corresponding header
 // std
@@ -1440,5 +1441,6 @@ d_curl_perform(
     return d_internal_curl_report(_out,
                                   &result);
 }
+
 
 #endif  // D_INTERNAL_CURL

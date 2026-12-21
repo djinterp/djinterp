@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++20 <--> C++26
 * path:      /inc/re_std/cpp/iterator/contiguous_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CONTIGUOUS_ITERATOR_TAG_HPP
@@ -62,5 +63,6 @@ struct contiguous_iterator_tag : public random_access_iterator_tag
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 
 #endif  // RE_STD_ITERATOR_CONTIGUOUS_ITERATOR_TAG_HPP

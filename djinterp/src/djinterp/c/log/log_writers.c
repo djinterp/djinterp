@@ -12,10 +12,11 @@
 * number, a double's NaN and infinities as protobuf's strings.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -1550,5 +1551,6 @@ d_log_writer_otlp(void)
     return NULL;
 #endif
 }
+
 
 #endif  // RE_STD_HAS_INT64

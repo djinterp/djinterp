@@ -9,10 +9,11 @@
 * (number_to_string_djin.h).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/numeric/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -570,5 +571,6 @@ d_tests_number_to_string_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_NUMBER_TO_STRING_TESTS_H

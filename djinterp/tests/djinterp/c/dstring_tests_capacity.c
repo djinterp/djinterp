@@ -8,10 +8,11 @@
 *     - d_string_resize
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dstring_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

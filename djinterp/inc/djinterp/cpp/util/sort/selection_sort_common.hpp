@@ -61,6 +61,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/selection_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
@@ -233,5 +234,6 @@ NS_INTERNAL
 NS_END  // internal
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_SORT_SELECTION_SORT_COMMON_HPP

@@ -2,10 +2,11 @@
 * djinterp [sync]                                   lock_policy_tests_header.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                     lock_policy_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about

@@ -4,10 +4,11 @@
 * Definitions for the non-inline declarations in dext_c.h.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/check/dext_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // corresponding header
 // std

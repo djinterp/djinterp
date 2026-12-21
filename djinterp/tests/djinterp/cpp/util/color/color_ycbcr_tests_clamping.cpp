@@ -2,10 +2,11 @@
 * djinterp [utility]                              color_ycbcr_tests_clamping.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_ycbcr_tests_clamping.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./color_ycbcr_tests.hpp"  // corresponding header
 // std

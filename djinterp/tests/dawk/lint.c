@@ -11,10 +11,11 @@
 *   usage: lint <sheet> <files...>
 *
 *
+* requires:  C11
 * path:      /tests/dawk/lint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false

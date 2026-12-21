@@ -27,6 +27,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/vparse/heat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
@@ -210,5 +211,6 @@ std::string heat_summary(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_VPARSE_HEAT_HPP

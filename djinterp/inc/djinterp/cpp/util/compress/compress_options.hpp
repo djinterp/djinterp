@@ -65,14 +65,13 @@
 *
 * CONFIGURATION
 * -------------
-*   The compression kernel's knobs (config/c/util/compress/cfg_compress.h) reach
-* it through compress_common.h: D_CFG_COMPRESS_ALL and the
-* D_CFG_COMPRESS_CODEC_* knobs, which codecs are compiled in;
-* D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS, determinism;
-* D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and D_CFG_COMPRESS_GZIP_OS,
-* sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the range checks.
+*   The compression kernel's D_CFG_COMPRESS_* knobs
+* (config/c/util/compress/cfg_compress.h) reach it through compress_common.h:
+* which codecs are compiled in, determinism, sizes and defaults, and the range
+* checks.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
@@ -660,5 +659,6 @@ zstd_level_options(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_COMPRESS_OPTIONS_HPP

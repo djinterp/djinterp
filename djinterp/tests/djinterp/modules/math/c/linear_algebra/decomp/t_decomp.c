@@ -55,6 +55,7 @@
 *        tests/djinterp/modules/math/c/linear_algebra/decomp/t_decomp.c -o t_decomp -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/linear_algebra/decomp/t_decomp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07

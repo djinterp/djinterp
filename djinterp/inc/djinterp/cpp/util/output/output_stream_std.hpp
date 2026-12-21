@@ -57,10 +57,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/output/output_stream_std.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -71,7 +72,9 @@ TABLE OF CONTENTS
     1.  std::string and std::ostream
 2.  SINKS
     -----
-    1.  make_sink, attach_std_string, attach_std_ostream
+    1.  make_sink
+        attach_std_string
+        attach_std_ostream
     2.  operator<< for std::string
 3.  STREAM BUFFER
     -------------
@@ -500,5 +503,6 @@ private:
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_OUTPUT_STREAM_STD_HPP

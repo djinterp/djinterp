@@ -6,10 +6,11 @@
 *   D_BYTE_ARRAY_CUSTOM macros.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/byte_array_tests_1d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

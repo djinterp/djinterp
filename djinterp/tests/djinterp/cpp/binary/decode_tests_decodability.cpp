@@ -2,10 +2,11 @@
 * djinterp [binary]                                decode_tests_decodability.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_tests_decodability.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 

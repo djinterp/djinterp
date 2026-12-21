@@ -13,10 +13,11 @@
 * query attributes only its server reads.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql.hpp"  // corresponding header
 
@@ -367,5 +368,6 @@ DResult<void> DMysqlConnection::on_connected_impl(
 NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

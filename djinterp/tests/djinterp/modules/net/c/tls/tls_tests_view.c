@@ -8,10 +8,11 @@
 * running over another session's view.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std

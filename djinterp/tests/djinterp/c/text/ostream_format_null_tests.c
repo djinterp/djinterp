@@ -13,10 +13,11 @@
 * written as before, because it never asks.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/ostream_format_null_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./ostream_format_null_tests.h"  // corresponding header

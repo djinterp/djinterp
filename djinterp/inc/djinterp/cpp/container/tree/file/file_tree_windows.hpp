@@ -28,10 +28,11 @@
 * foreign host; the native backend is always on. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_windows.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -294,5 +295,6 @@ NS_END  // djinterp
 #endif  // D_FILESYS_ENABLE_WINDOWS
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TREE_FILE_TREE_WINDOWS_HPP

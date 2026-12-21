@@ -31,10 +31,12 @@
 * 0 under its djinterp setting stops the build.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cfg_re_std.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CFG_RE_STD_H
@@ -74,5 +76,6 @@
         #error "RE_STD_CFG_TESTING is off under D_CFG_TESTING"
     #endif  // RE_STD_CFG_TESTING
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CFG_RE_STD_H

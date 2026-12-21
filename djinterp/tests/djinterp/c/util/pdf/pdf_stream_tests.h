@@ -12,10 +12,11 @@
 * 1.  ENTRY POINT
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -60,5 +61,6 @@ d_tests_pdf_writer_block(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_PDF_STREAM_TESTS_H

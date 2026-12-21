@@ -9,10 +9,11 @@
 * that record.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_cvar.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
 // std

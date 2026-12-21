@@ -8,10 +8,11 @@
 * comparison, conversion and destruction.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
 // djinterp

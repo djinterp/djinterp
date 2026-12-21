@@ -7,10 +7,11 @@
 * empty.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/wasm/c/console.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/wasm/c/wasm.h"  // corresponding header
@@ -186,5 +187,6 @@ d_console_reply_size(void)
 
 // a unit with no declaration is not C
 typedef int d_wasm_console_unused;
+
 
 #endif  // D_WASM_HAS_HOST

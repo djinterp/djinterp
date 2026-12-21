@@ -39,10 +39,12 @@
 * desc_units.c compiles.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_macro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -62,7 +64,8 @@ TABLE OF CONTENTS
     1.  Tests and words
          1.  D_DESC_MACRO_KIT
          2.  D_DESC_MACRO_WHEN
-         3.  D_DESC_MACRO_IS_ZERO, D_DESC_MACRO_IS_ONE
+         3.  D_DESC_MACRO_IS_ZERO
+             D_DESC_MACRO_IS_ONE
               1.  D_DESC_MACRO_IS_ZERO
               2.  D_DESC_MACRO_IS_ONE
          4.  D_DESC_MACRO_PLURAL
@@ -662,5 +665,6 @@ TABLE OF CONTENTS
 #define D_INTERNAL_DESC_MACRO_REMARK_B_END
 
 #endif  // D_DESC_MACRO_KIT
+
 
 #endif  // DJINTERP_C_DESC_MACRO_H

@@ -2,10 +2,11 @@
 * djinterp [utility]                                 sort_monoid_tests_merge.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_merge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <functional>  // std::less

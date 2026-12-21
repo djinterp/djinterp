@@ -43,10 +43,12 @@
 * layer makes.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_DB_MONGODB_H
@@ -67,5 +69,6 @@
                                     // document format, time limit
 #include "./mongodb_gridfs.h"       // files in a bucket
 #include "./mongodb_maintenance.h"  // sizes, compact, validate
+
 
 #endif  // DJINTERP_C_DB_MONGODB_H

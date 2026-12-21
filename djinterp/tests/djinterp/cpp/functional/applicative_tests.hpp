@@ -43,10 +43,11 @@
 *     II.3    lift_a2 .................. applicative_tests_lift_a2.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_
@@ -387,5 +388,6 @@ struct applicative_traits< ::djinterp::testing::ident<_Type>, void >
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_

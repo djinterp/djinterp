@@ -39,10 +39,11 @@
 * strict C++98.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/quaternion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP
 #define DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP 1
@@ -95,5 +96,6 @@ using ::djinterp::math::pow;
 }  // namespace linalg
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP

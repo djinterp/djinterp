@@ -43,10 +43,11 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/function_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -461,5 +462,6 @@ static constexpr bool is_invocable_r_with_v =
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_FUNCTION_TRAITS_HPP

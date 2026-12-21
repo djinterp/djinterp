@@ -16,10 +16,11 @@
 * comparisons), in the traits case, and in the arity case.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests_alphabet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

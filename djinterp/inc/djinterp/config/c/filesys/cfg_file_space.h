@@ -23,10 +23,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_space.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -121,5 +123,6 @@ TABLE OF CONTENTS
 // nothing about the 64-bit floor: d_file_space32 is declared everywhere, and
 // D_FILE_64_IS_AVAILABLE says whether d_file_space64 is. Safe in #if.
 #define D_FILE_SPACE_IS_AVAILABLE D_INTERNAL_FILE_SPACE_AVAILABLE
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_SPACE_H

@@ -27,10 +27,12 @@
 * and it is taken as given; otherwise each is detected from env_ssh.h's answers.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/sftp/env_sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -86,5 +88,6 @@ TABLE OF CONTENTS
 #ifndef D_ENV_SFTP_CAN_CLIENT
     #define D_ENV_SFTP_CAN_CLIENT D_ENV_SFTP_HAS_SSH
 #endif  // D_ENV_SFTP_CAN_CLIENT
+
 
 #endif  // DJINTERP_ENV_NET_SFTP_ENV_SFTP_H

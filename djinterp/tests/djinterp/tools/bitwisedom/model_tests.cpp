@@ -15,6 +15,7 @@
 * at every level, and a run that reports another count fails in CTest.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/tools/bitwisedom/model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

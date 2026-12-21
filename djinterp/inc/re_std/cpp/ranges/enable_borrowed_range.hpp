@@ -30,10 +30,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/enable_borrowed_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -129,5 +130,6 @@ RE_STD_CONSTEXPR bool enable_borrowed_range_v =
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_RANGES_ENABLE_BORROWED_RANGE_HPP

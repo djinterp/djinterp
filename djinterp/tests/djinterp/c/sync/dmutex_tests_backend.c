@@ -11,10 +11,11 @@
 * mutex is not recursive: its holder's trylock is busy.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/dmutex_tests_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dmutex_tests.h"  // corresponding header
 

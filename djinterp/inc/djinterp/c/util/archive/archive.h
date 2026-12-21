@@ -71,6 +71,8 @@
 *   None: no knob of its own changes it. The kernel's are archive_common.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/archive/archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
@@ -757,5 +759,6 @@ d_internal_format_from_any(
     for (const struct dj_archive_entry* _var = (_entries);                     \
          _var < ((_entries) + (_layout)->entry_count);                         \
          ++_var)
+
 
 #endif  // DJINTERP_C_UTIL_ARCHIVE_H

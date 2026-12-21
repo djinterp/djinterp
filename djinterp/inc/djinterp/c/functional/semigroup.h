@@ -48,10 +48,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/semigroup.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -265,5 +267,6 @@ D_STATIC_ASSERT(offsetof(struct dj_semigroup,
                          value_size) ==
                     (sizeof(fn_mappend) + sizeof(void*)),
                 "dj_semigroup layout drift");
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_SEMIGROUP_H

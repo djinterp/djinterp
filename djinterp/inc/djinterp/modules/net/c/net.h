@@ -26,10 +26,12 @@
 * cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_C_NET_H
 #define DJINTERP_C_NET_H 1
@@ -54,5 +56,6 @@
 #include "./pop/pop.h"            // POP3
 #include "./imap/imap.h"          // IMAP
 #include "./curl/curl.h"          // libcurl's transfers
+
 
 #endif  // DJINTERP_C_NET_H

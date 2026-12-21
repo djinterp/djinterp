@@ -7,10 +7,11 @@
 * functions, utility functions, and memory management.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/circular_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CIRCULAR_ARRAY_
@@ -350,5 +351,6 @@ bool
 d_tests_circular_array_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_CIRCULAR_ARRAY_

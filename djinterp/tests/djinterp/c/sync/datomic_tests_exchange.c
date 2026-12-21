@@ -2,10 +2,11 @@
 * djinterp [sync]                                       datomic_tests_exchange.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/datomic_tests_exchange.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "datomic_tests.h"

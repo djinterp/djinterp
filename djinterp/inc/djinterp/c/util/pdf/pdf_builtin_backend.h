@@ -54,6 +54,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_backend.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
@@ -269,5 +271,6 @@ D_STATIC_ASSERT(D_PDF_ESCAPE_WORST_CASE == 4,
                 "an octal escape is a backslash and three digits");
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_BUILTIN_BACKEND_H

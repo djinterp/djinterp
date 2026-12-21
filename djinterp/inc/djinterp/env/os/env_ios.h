@@ -40,10 +40,12 @@
 * env_apple.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/os/env_ios.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -62,7 +64,8 @@ TABLE OF CONTENTS
          8.  D_ENV_IOS_VER_18
          9.  D_ENV_IOS_VER_19
     2.  Detected iOS deployment target and SDK
-         1.  D_ENV_IOS_DEPLOY_TARGET / D_ENV_IOS_SDK_VERSION
+         1.  D_ENV_IOS_DEPLOY_TARGET
+             D_ENV_IOS_SDK_VERSION
          2.  D_ENV_IOS_AT_LEAST
          3.  D_ENV_IOS_SDK_AT_LEAST
          4.  D_ENV_IOS_DEPLOY_NAME
@@ -77,7 +80,8 @@ TABLE OF CONTENTS
          6.  D_ENV_TVOS_VER_17
          7.  D_ENV_TVOS_VER_18
     2.  Detected tvOS deployment target and SDK
-         1.  D_ENV_TVOS_DEPLOY_TARGET / D_ENV_TVOS_SDK_VERSION
+         1.  D_ENV_TVOS_DEPLOY_TARGET
+             D_ENV_TVOS_SDK_VERSION
          2.  D_ENV_TVOS_AT_LEAST
     3.  watchOS version constants
          1.  D_ENV_WATCHOS_VER_5
@@ -88,13 +92,15 @@ TABLE OF CONTENTS
          6.  D_ENV_WATCHOS_VER_10
          7.  D_ENV_WATCHOS_VER_11
     4.  Detected watchOS deployment target and SDK
-         1.  D_ENV_WATCHOS_DEPLOY_TARGET / D_ENV_WATCHOS_SDK_VERSION
+         1.  D_ENV_WATCHOS_DEPLOY_TARGET
+             D_ENV_WATCHOS_SDK_VERSION
          2.  D_ENV_WATCHOS_AT_LEAST
     5.  visionOS version constants
          1.  D_ENV_VISOS_VER_1
          2.  D_ENV_VISOS_VER_2
     6.  Detected visionOS deployment target
-         1.  D_ENV_VISOS_DEPLOY_TARGET / D_ENV_VISOS_DEPLOY_DETECTED
+         1.  D_ENV_VISOS_DEPLOY_TARGET
+             D_ENV_VISOS_DEPLOY_DETECTED
          2.  D_ENV_VISOS_AT_LEAST
 3.  IOS AND IPADOS FRAMEWORKS
     -------------------------
@@ -1276,5 +1282,6 @@ d_env_ios_print_info(void);
 // hand tracking, volumes, immersive spaces) are available.
 #define D_ENV_IOS_HAS_SPATIAL_COMPUTING()                                      \
     ( D_ENV_APPLE_IS_VISIONOS )
+
 
 #endif  // DJINTERP_ENV_OS_ENV_IOS_H

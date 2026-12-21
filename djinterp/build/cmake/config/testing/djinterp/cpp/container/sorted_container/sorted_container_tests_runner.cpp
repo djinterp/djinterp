@@ -6,6 +6,7 @@
 * run_module.  No per-test logic, no report formatting.
 *
 *
+* requires:  C++20
 * path:  /build/cmake/config/testing/djinterp/cpp/container/sorted_container/sorted_container_tests_runner.cpp
 *        sorted_container/sorted_container_tests_runner.cpp
 ******************************************************************************/

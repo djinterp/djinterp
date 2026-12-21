@@ -27,6 +27,7 @@
 * modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -41,7 +42,8 @@ TABLE OF CONTENTS
     1.  Identifiers
          1.  DShell
     2.  Names
-         1.  shell_from_name / shell_name
+         1.  shell_from_name
+             shell_name
 2.  SCRIPTS
     -------
     1.  Writing
@@ -227,5 +229,6 @@ std::string completion_script(
 }  // namespace djinterp
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMPLETION_HPP

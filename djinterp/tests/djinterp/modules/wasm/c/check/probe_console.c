@@ -10,10 +10,11 @@
 * length.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/wasm/c/check/probe_console.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include <stddef.h>  // size_t, NULL

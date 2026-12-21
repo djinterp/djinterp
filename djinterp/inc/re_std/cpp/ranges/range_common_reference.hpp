@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/range_common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGE_COMMON_REFERENCE_HPP
@@ -68,5 +69,6 @@ using range_common_reference_t = typename common_reference<
 }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_RANGES_RANGE_COMMON_REFERENCE_HPP

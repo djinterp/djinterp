@@ -8,10 +8,11 @@
 * program no leaf built: each assertion is one check, in its order.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/table/table_tests_transpose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same

@@ -85,6 +85,7 @@
 * apart from what result.hpp itself demands of the dialect.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
@@ -1041,5 +1042,6 @@ dt::DModuleSpec parse_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_PARSE_TESTS_

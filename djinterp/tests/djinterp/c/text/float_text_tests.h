@@ -7,6 +7,7 @@
 * the system has one, and its checks are left out where it has none.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/float_text_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -197,5 +198,6 @@ d_tests_float_text_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_FLOAT_TEXT_TESTS_H

@@ -31,10 +31,11 @@
 *     VIII. ordered-entry probe         (SFINAE around the _ordered shape)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/sort_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1413,5 +1414,6 @@ verify_stability_battery(
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SORT_SUPPORT_

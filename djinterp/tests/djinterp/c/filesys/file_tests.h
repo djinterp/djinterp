@@ -25,10 +25,11 @@
 * broken d_file_write_all cannot mask a failure elsewhere.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/file_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FILE_TESTS_H_

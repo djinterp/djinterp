@@ -88,6 +88,8 @@
 * D_CFG_TEST_OBJECT_VALIDATE_STATUS.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_object.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
@@ -470,5 +472,6 @@ d_test_make_interior(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_OBJECT_H

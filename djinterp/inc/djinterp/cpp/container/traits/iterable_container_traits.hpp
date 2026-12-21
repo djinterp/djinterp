@@ -66,6 +66,7 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/traits/iterable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
@@ -391,5 +392,6 @@ public:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TRAITS_ITERABLE_CONTAINER_TRAITS_HPP

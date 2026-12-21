@@ -47,10 +47,12 @@
 * off, this header declares nothing.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/array/array_filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1129,5 +1131,6 @@ d_contiguous_filter_apply_builder(
 );
 
 #endif  // D_CFG_CONTAINER_ARRAY_FILTER
+
 
 #endif  // DJINTERP_C_CONTAINER_ARRAY_FILTER_H

@@ -2,10 +2,11 @@
 * djinterp [functional]                        structural_traits_tests_arity.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_arity.cpp
 //   Section II - the arity trilogy: is_nullary_callable, is_unary_callable,

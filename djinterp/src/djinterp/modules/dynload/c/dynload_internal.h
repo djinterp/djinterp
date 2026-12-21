@@ -7,10 +7,11 @@
 * the system's loader; and the message helper every step reports through.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/dynload/c/dynload_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -252,5 +253,6 @@ d_internal_dynload_say(
     const char* _what,
     const char* _detail
 );
+
 
 #endif  // DJINTERP_C_DYNLOAD_INTERNAL_H

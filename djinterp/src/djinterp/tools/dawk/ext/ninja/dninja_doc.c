@@ -17,10 +17,11 @@
 * file goes in made with dfs's.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // corresponding header
 // std

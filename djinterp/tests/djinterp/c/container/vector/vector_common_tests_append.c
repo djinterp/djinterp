@@ -2,10 +2,11 @@
 * djinterp [container]                              vector_common_tests_append.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_append.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_append_element

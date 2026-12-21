@@ -22,10 +22,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/system_error/make_error_code.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_MAKE_ERROR_CODE_HPP
@@ -50,5 +51,6 @@ namespace re_std
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_SYSTEM_ERROR_MAKE_ERROR_CODE_HPP

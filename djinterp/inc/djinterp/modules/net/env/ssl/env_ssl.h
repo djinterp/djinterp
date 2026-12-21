@@ -38,10 +38,12 @@
 * env_net.h's answers. cfg_tls.h's D_CFG_TLS_* defaults are derived from them.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/ssl/env_ssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -509,5 +511,6 @@ TABLE OF CONTENTS
         #define D_ENV_SSL_AVAILABLE 0
     #endif
 #endif  // D_ENV_SSL_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_NET_SSL_ENV_SSL_H

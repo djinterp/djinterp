@@ -38,6 +38,7 @@
 * below says why.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/ui/ui.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
@@ -72,5 +73,6 @@
 #include "./export/svg_options.hpp"    // the options SVG export shares
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_UI_HPP

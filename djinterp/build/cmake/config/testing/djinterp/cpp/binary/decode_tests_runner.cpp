@@ -8,10 +8,11 @@
 * decode_spec() to run_module - all templating lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/binary/decode_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header's provider face
 // std

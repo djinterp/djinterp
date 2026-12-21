@@ -8,10 +8,11 @@
 * OR, XOR, and NOT combinators with both context and non-context variants.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/predicate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PREDICATE_STANDALONE_
@@ -132,5 +133,6 @@ bool
 d_tests_predicate_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_PREDICATE_STANDALONE_

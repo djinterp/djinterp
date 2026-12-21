@@ -27,10 +27,11 @@
 * is always there. No platform call, matching file_stat.hpp's own no-OS rule.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/filesys/file_stat_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*

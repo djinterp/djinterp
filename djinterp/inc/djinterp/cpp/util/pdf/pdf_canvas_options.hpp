@@ -38,6 +38,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -253,5 +254,6 @@ struct DTableOptions
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_PDF_CANVAS_OPTIONS_HPP

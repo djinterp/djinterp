@@ -33,21 +33,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_ARCHIVE_ALL, and D_CFG_ARCHIVE_FORMAT_ZIP, _TAR, _GZ, _7Z and _RAR,
-* which formats are compiled in, each where it can be (1).
-* D_CFG_ARCHIVE_PREFER_BUILTIN, the built-in writers over a library (1).
-* D_CFG_ARCHIVE_REPRODUCIBLE (1) and D_CFG_ARCHIVE_EPOCH (315532800), what an
-* entry with no time records. D_CFG_ARCHIVE_CHECK_ENTRY_NAMES, refusing absolute
-* and ".." names (1). D_CFG_ARCHIVE_TAR_GZ_STAGING, tar.gz through a stage (1).
-* D_CFG_ARCHIVE_STORE_ONLY (0), D_CFG_ARCHIVE_LEVEL (-1),
-* D_CFG_ARCHIVE_ZIP_METHOD (-1) and D_CFG_ARCHIVE_SEVENZIP_METHOD (0), how
-* entries are compressed.
+*   The D_CFG_ARCHIVE_* knobs, each described where it is defined, with its
+* default: which formats are compiled in, the built-in writers over a library,
+* what an entry with no time records, refusing absolute and ".." names, tar.gz
+* through a stage, and how entries are compressed.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/archive/cfg_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -83,9 +80,12 @@ TABLE OF CONTENTS
 3.  RESOLVED VALUES
     ---------------
     1.  Effective values
-         1.  D_INTERNAL_ARCHIVE_CAN_WRITE_* / _CAN_READ_*
-         2.  D_INTERNAL_ARCHIVE_PREFER_BUILTIN / _CHECK_ENTRY_NAMES
-         3.  D_INTERNAL_ARCHIVE_EPOCH / _USE_CLOCK
+         1.  D_INTERNAL_ARCHIVE_CAN_WRITE_*
+             D_INTERNAL_ARCHIVE_CAN_READ_*
+         2.  D_INTERNAL_ARCHIVE_PREFER_BUILTIN
+             D_INTERNAL_CHECK_ENTRY_NAMES
+         3.  D_INTERNAL_ARCHIVE_EPOCH
+             D_INTERNAL_USE_CLOCK
          4.  D_INTERNAL_ARCHIVE_TAR_GZ_STAGING
          5.  D_INTERNAL_ARCHIVE_STORE_ONLY / _LEVEL / _ZIP_METHOD /
               _SEVENZIP_METHOD
@@ -519,5 +519,6 @@ TABLE OF CONTENTS
 //   resolved: D_CFG_ARCHIVE_SEVENZIP_METHOD.
 #define D_INTERNAL_ARCHIVE_SEVENZIP_METHOD                                     \
     D_CFG_NORM(D_CFG_ARCHIVE_SEVENZIP_METHOD)
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_ARCHIVE_CFG_ARCHIVE_H

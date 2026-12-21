@@ -12,10 +12,11 @@
 *   C++11+ only; under C++98 this entry point compiles to a no-op pass.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/predicate_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -55,6 +55,7 @@
 * modules/test/config/c/cfg_test_counter.h, the same knobs as C's.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/util/counter/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
@@ -586,5 +587,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_UTIL_COUNTER_TEST_COUNTER_HPP

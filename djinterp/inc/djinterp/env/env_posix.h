@@ -26,10 +26,12 @@
 * first.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_posix.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -858,5 +860,6 @@ TABLE OF CONTENTS
 //   macro: checks if XSI version is at least the specified version.
 #define D_ENV_XSI_VERSION_AT_LEAST(version)                                    \
     (D_ENV_POSIX_XSI_VERSION >= (version))
+
 
 #endif  // DJINTERP_ENV_POSIX_H

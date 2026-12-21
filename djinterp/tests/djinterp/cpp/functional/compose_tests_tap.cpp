@@ -7,10 +7,11 @@
 * input so it can sit transparently between stages).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/compose_tests_tap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -8,10 +8,11 @@
 * records.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std

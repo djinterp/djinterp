@@ -7,10 +7,11 @@
 * plus the bindings / lookup factories and the resolvers' value types.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolvers.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

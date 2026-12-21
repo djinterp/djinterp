@@ -41,10 +41,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/chrono/high_resolution_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_HIGH_RESOLUTION_CLOCK_HPP
@@ -88,5 +89,6 @@ namespace chrono
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_CHRONO_HIGH_RESOLUTION_CLOCK_HPP

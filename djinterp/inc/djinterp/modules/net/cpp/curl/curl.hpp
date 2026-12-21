@@ -50,6 +50,7 @@
 * transfer fails as unsupported_protocol.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
@@ -1127,5 +1128,6 @@ perform(
 NS_END  // curl
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_CURL_HPP

@@ -9,10 +9,11 @@
 * masters serve every width here.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/counter/counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // corresponding header
 // std

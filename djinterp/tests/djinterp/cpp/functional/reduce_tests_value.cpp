@@ -2,10 +2,11 @@
 * djinterp [functional]                                   reduce_tests_value.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  reduce_tests_value.cpp
 //   II. reduce_ct over a DValueList - the VALUE domain. The unified entry point;

@@ -5,10 +5,11 @@
 * takes the suite's spec and hands it to DTest.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/table/table_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // suite exposes its spec provider, not fixtures
 #define DTEST_SPEC_MODE

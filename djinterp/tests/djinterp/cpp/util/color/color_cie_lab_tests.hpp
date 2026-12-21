@@ -11,10 +11,11 @@
 *   Two faces, selected by DTEST_SPEC_MODE (see djinterp_testing.html S3).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_cie_lab_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -592,5 +593,6 @@ dt::DModuleSpec color_cie_lab_spec()
 
 NS_END   // testing
 NS_END   // djinterp
+
 
 #endif  // DJINTERP_TESTS_COLOR_CIE_LAB_TESTS_

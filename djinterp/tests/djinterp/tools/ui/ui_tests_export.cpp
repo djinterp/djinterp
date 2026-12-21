@@ -4,10 +4,11 @@
 * Unit tests for SVG export.
 *
 *
+* requires:  C++17 <--> C++23
 * path:      /tests/djinterp/tools/ui/ui_tests_export.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 // std

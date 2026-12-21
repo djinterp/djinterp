@@ -48,10 +48,11 @@
 * DTest CMake helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -667,5 +668,6 @@ dt::DModuleSpec compress_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_COMPRESS_TESTS_

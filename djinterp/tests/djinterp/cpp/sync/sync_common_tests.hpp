@@ -49,6 +49,7 @@
 * the header section.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/sync_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -264,5 +265,6 @@ bool tests_scope_guard_dismiss_is_noexcept();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SYNC_COMMON_

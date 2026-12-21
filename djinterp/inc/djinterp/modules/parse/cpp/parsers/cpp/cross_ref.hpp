@@ -39,6 +39,7 @@
 *   Compiles from C++17; below it this file is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
@@ -206,5 +207,6 @@ private:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP

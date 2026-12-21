@@ -47,6 +47,7 @@
 * option_set.hpp.  Both resolve through the project's configured include path.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_set_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
@@ -218,5 +219,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_OPTION_SET_TESTS_

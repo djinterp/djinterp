@@ -13,6 +13,7 @@
 *
 * otherwise returns null. Never throws.
 *
+*
 * requires:
 *   <typeinfo> support (RE_STD_HAS_RTTI). If absent, this
 *   header is empty — there's no way to compare deleter types without
@@ -33,10 +34,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/get_deleter.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_GET_DELETER_HPP
@@ -68,5 +70,6 @@ get_deleter(
 
 }  // re_std
 #endif  // C++11+ && typeinfo
+
 
 #endif  // RE_STD_MEMORY_GET_DELETER_HPP

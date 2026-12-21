@@ -8,10 +8,11 @@
 * scanner-agnostic (sigil and replay scanners drive it identically).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_engine.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

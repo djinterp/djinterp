@@ -31,10 +31,12 @@
 * is 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ftp/ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_FTP_H
@@ -54,5 +56,6 @@
 #include "./ftp_url.h"       // URLs and percent-encoding
 #include "./ftp_options.h"   // client options
 #include "./ftp_client.h"    // the client, and its security layer
+
 
 #endif  // DJINTERP_C_NET_FTP_H

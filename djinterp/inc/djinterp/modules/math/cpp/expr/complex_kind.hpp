@@ -99,6 +99,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
@@ -117,10 +118,12 @@ TABLE OF CONTENTS
          4.  Reading a value
     2.  Making a complex number
          1.  expr_complex_kind
-         2.  expr_complex_adopt, expr_complex_dense
+         2.  expr_complex_adopt
+             expr_complex_dense
          3.  expr_complex_made
     3.  Its entries
-         1.  expr_complex_retain, expr_complex_release
+         1.  expr_complex_retain
+             expr_complex_release
          2.  expr_complex_unary
          3.  expr_complex_binary
          4.  expr_complex_cmp
@@ -134,9 +137,11 @@ TABLE OF CONTENTS
     1.  Making and reading
          1.  expr_is_complex
          2.  expr_complex
-         3.  expr_complex_of, expr_complex_to
+         3.  expr_complex_of
+             expr_complex_to
     2.  The parts
-         1.  expr_real, expr_imag
+         1.  expr_real
+             expr_imag
          2.  expr_conj
          3.  expr_arg
     3.  Functions
@@ -1754,5 +1759,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP

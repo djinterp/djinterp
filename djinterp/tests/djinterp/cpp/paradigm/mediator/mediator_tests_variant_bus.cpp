@@ -2,10 +2,11 @@
 * djinterp [paradigm]                             mediator_tests_variant_bus.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_variant_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
 //   The closed-set variant_event_bus (section 5, C++17+).  variant_event_bus

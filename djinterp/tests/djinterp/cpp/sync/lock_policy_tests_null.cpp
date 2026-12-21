@@ -2,10 +2,11 @@
 * djinterp [sync]                                     lock_policy_tests_null.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests_null.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                       lock_policy_tests_null.cpp
 //   Section II: the null policy - DNoOpMutex, DNoOpGuard, DNullLockPolicy.

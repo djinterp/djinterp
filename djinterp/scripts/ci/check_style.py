@@ -11,8 +11,9 @@
 #     X  a character two columns wide (East Asian Wide or Fullwidth)
 #     B  the banner: its rules, its title line (the file's own name on
 #        character 80), its fields at character 14, its path (the file's own),
-#        its dates (YYYY.MM.DD, ending on character 80), the two blank lines
-#        before path:; its tag, the one its path derives (ruled 2026.11.17,
+#        its dates (YYYY.MM.DD, ending on character 80), its requires: line
+#        above path: (ruled 2026.12.20), the two blank lines before the
+#        fields; its tag, the one its path derives (ruled 2026.11.17,
 #        its language dropped by decision 102 of 2026.12.11): [<module>],
 #        the first folder under the c or cpp folder without modules/ or
 #        core/, util/ as utility, or, in a nested module's folder, the
@@ -58,6 +59,12 @@
 #        and before a section's opening delimiter, or any at the file's
 #        start or end; blank_lines.py --fix mends them. Its folders only
 #        (inc, src, tests and the tests' runners); test data is left out
+#     Q  a table of contents entry that names more than one symbol (ruled
+#        2026.12.20): one a line, the others beneath the first in its
+#        column; toc_symbols.py --fix splits them
+#     Y  an x-macro (a #define whose continued lines are rows calling its
+#        parameter) whose brief does not take the category x-macro: or
+#        does not show its row, as X(...) (ruled 2026.12.20)
 #   Warnings, which are counted and shown but do not fail a run:
 #     K  a boolean group bool_operators.py cannot align without breaking a
 #        line anew: one that would pass 80 characters, or reach its
@@ -80,6 +87,17 @@
 #        order (ruled 2026.11.17: every header carries them). The punch
 #        list tracks it: a count above its line is shown, and does not
 #        fail a run
+#     P  a header under inc/ that defines an options type (a name ending
+#        in _options, or in _options and a floating type, _flt, _dbl or
+#        _ldbl, or in Options) though its own name is not <stem>_options:
+#        a record named for one (dj_test_desc_options_record) is not; the
+#        guides put a
+#        header's options in a file of their own where another file reads
+#        them, a caller fills them with an init function and defaults, they
+#        are run-time settings, or they have a twin (ruled 2026.12.20)
+#     L  a banner whose OPTIONS or CONFIGURATION names more than five knobs
+#        or options: past five, it names the family and where it lives under
+#        config/ (ruled 2026.12.20)
 #   Generated files (a banner or first lines that say so, Bison's "made by
 # GNU Bison" among them) are left out, as the guides exempt them.
 #   Most files met the rules when the guides were written, and some do not
@@ -127,8 +145,8 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 EXTENSIONS = ('.h', '.c', '.hpp', '.cpp')
 # the folders a whole run reads: every one of the tree's that holds C or C++
 ROOTS = ('build', 'inc', 'res', 'scripts', 'src', 'tests')
-ERRORS = 'TSUXBGRVENO'
-WARNINGS = 'WCFMHK'
+ERRORS = 'TSUXBGRVENOQY'
+WARNINGS = 'WCFMHKPL'
 # warnings the punch list tracks: one above its line is shown, not failed
 TRACKED = 'H'
 SECTIONS = ('HOW TO USE', 'OPTIONS', 'CONFIGURATION')
@@ -434,9 +452,11 @@ def check_banner(path, lines, report):
         if line[13:].strip() != '/' + path:
             report('B', number, 'the path is %s, not /%s' % (
                 line[13:].strip(), path))
-        if (number < 4 or banner[number - 2] != '*' or
-                banner[number - 3] != '*'):
-            report('B', number, 'two blank * lines do not precede path:')
+        first = check_requires(path, banner, number, report)
+        if (first < 4 or banner[first - 2] != '*' or
+                banner[first - 3] != '*'):
+            report('B', first, 'two blank * lines do not precede the '
+                   'fields')
     if 'author(s):' in fields:
         number, line = fields['author(s):']
         created = re.search(r'created: (\S+)$', line)
@@ -453,6 +473,57 @@ def check_banner(path, lines, report):
         elif not DATE.match(match.group(1)):
             report('B', number + 1, 'revised: %s is not YYYY.MM.DD' %
                    match.group(1))
+
+
+LEVEL = r'(?:C(?:99|11|17|23)|C\+\+(?:98|11|14|17|20|23|26))'
+LEVEL_RANGE = re.compile(r'^(' + LEVEL + r')(?: {1,3}<--> (' + LEVEL +
+                         r'))?(, or)?$')
+C_LEVELS = ['C99', 'C11', 'C17', 'C23']
+CPP_LEVELS = ['C++98', 'C++11', 'C++14', 'C++17', 'C++20', 'C++23', 'C++26']
+
+
+def check_requires(path, banner, path_number, report):
+    """The requires: field (ruled 2026.12.20), on the line or two above
+    path:: the C levels first, then the C++ ones after ", or", each a level
+    or "low <--> high", values on character 14. Returns the number of the
+    fields' first line."""
+    above = banner[path_number - 2] if path_number >= 2 else ''
+    two = banner[path_number - 3] if path_number >= 3 else ''
+    if above.startswith('* requires:'):
+        values = [(path_number - 1, above)]
+    elif two.startswith('* requires:') and re.match(r'^\* {12}\S', above):
+        values = [(path_number - 2, two), (path_number - 1, above)]
+    else:
+        report('B', path_number, 'no requires: field above path:')
+        return path_number
+    langs = []
+    for k, (number, line) in enumerate(values):
+        if len(line) < 14 or line[13] == ' ' or line[12] != ' ':
+            report('B', number, 'requires: value does not begin on '
+                   'character 14')
+            continue
+        match = LEVEL_RANGE.match(line[13:])
+        if not match:
+            report('B', number, 'requires: %s is not a level or "low <--> '
+                   'high"' % line[13:])
+            continue
+        low, high, more = match.groups()
+        order = C_LEVELS if low in C_LEVELS else CPP_LEVELS
+        if high and (high not in order or
+                     order.index(high) <= order.index(low)):
+            report('B', number, 'requires: %s <--> %s is not a rising '
+                   'range of one language' % (low, high))
+        if bool(more) != (k + 1 < len(values)):
+            report('B', number, 'requires: ", or" ends every line but the '
+                   'last')
+        langs.append('c' if order is C_LEVELS else 'cpp')
+    if langs == ['cpp', 'c']:
+        report('B', values[0][0], 'requires: names C before C++')
+    if path.endswith('.c') and 'cpp' in langs:
+        report('B', values[0][0], 'requires: a C source names C++ levels')
+    if path.endswith(('.cpp', '.hpp')) and 'c' in langs:
+        report('B', values[0][0], 'requires: a C++ file names C levels')
+    return values[0][0]
 
 
 def check_sections(lines, report):
@@ -685,6 +756,110 @@ def table_rows(lines):
     return rows
 
 
+def load_toc_symbols():
+    """scripts/ci/toc_symbols.py, loaded by path as blank_lines.py is."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location(
+        'toc_symbols', os.path.join(here, 'toc_symbols.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_toc(lines, report):
+    """Q: one symbol a line in a table of contents."""
+    if not any(line.strip() == 'TABLE OF CONTENTS' for line in lines[:120]):
+        return
+    _, count, found = TOC_SYMBOLS.fix('\n'.join(lines))
+    for number, entry in found:
+        report('Q', number, 'the entry names more than one symbol: %s' %
+               entry[:60])
+
+
+XMACRO_DEFINE = re.compile(r'^\s*#\s*define\s+(\w+)\(([^)]*)\)\s*\\\s*$')
+
+
+def check_xmacros(lines, report):
+    """Y: an x-macro's brief takes the category x-macro and shows its
+    row."""
+    for index, line in enumerate(lines):
+        match = XMACRO_DEFINE.match(line)
+        if not match:
+            continue
+        params = [p.strip() for p in match.group(2).split(',') if p.strip()]
+        rows = 0
+        caller = None
+        follow = index + 1
+        while follow < len(lines):
+            row = re.match(r'^\s+(\w+)\s*\(', lines[follow])
+            if not row or row.group(1) not in params:
+                break
+            caller = caller or row.group(1)
+            rows += 1
+            if not lines[follow].rstrip().endswith('\\'):
+                break
+            follow += 1
+        if rows < 2:
+            continue
+        back = index - 1
+        while back >= 0 and lines[back].startswith('//'):
+            back -= 1
+        comment = lines[back + 1:index]
+        brief = next((c for c in comment if re.match(r'^//\s{3}[\w -]+:', c)),
+                     None)
+        if brief is None:
+            continue
+        if not re.match(r'^//\s{3}x-macros?:', brief):
+            report('Y', index + 1, '%s is an x-macro; its brief says %s' %
+                   (match.group(1), brief[5:].split(':')[0]))
+        elif not re.search(re.escape(caller) + r'\(', ' '.join(comment)):
+            report('Y', index + 1, "%s's brief does not show its row, %s(...)"
+                   % (match.group(1), caller))
+
+
+OPTIONS_TYPE = re.compile(r'^(?:typedef\s+)?(?:struct|class)\s+'
+                          r'(dj_\w*_options(?:_(?:flt|dbl|ldbl))?|D\w*Options)'
+                          r'\s*(?:\{|$|:|final)')
+
+
+def check_options_type(path, lines, report):
+    """P: an options type defined in a header that is not its options
+    file."""
+    if not path.startswith('inc/') or 'option' in os.path.basename(path):
+        return
+    for number, line in enumerate(lines, 1):
+        match = OPTIONS_TYPE.match(line)
+        if match and not match.group(1).startswith('dj_option'):
+            following = lines[number] if number < len(lines) else ''
+            if line.rstrip().endswith('{') or following.strip() == '{' or \
+                    ':' in line or 'final' in line:
+                report('P', number, '%s belongs in an options file' %
+                       match.group(1))
+
+
+def check_banner_lists(lines, report):
+    """L: at most five knobs and five options in a banner's sections."""
+    if not lines or lines[0] != RULE_OPEN or RULE_CLOSE not in lines:
+        return
+    banner = lines[:lines.index(RULE_CLOSE)]
+    for name, pattern in (('CONFIGURATION',
+                           r'\bD_CFG_\w+|\bRE_STD_CFG_\w+'),
+                          ('OPTIONS', r'(?<![\w-])--[a-z][\w-]*')):
+        if '* ' + name not in banner:
+            continue
+        start = banner.index('* ' + name)
+        text = []
+        for line in banner[start + 2:]:
+            if re.match(r'^\* [A-Z][A-Z ]+$', line) or \
+                    line.startswith(('* requires:', '* path:')):
+                break
+            text.append(line)
+        names = set(re.findall(pattern, ' '.join(text)))
+        if len(names) > 5:
+            report('L', start + 1, '%s names %d; past five, name the family '
+                   'and where it lives' % (name, len(names)))
+
+
 def load_blank_lines():
     """scripts/ci/blank_lines.py, loaded by path: under python -I a script's
     own folder is not on the import path."""
@@ -697,6 +872,7 @@ def load_blank_lines():
 
 
 BLANK_LINES = load_blank_lines()
+TOC_SYMBOLS = load_toc_symbols()
 
 
 def load_bool_operators():
@@ -788,6 +964,11 @@ def check_file(path):
                 break
     check_banner(path, lines, report)
     check_none(lines, report)
+    check_banner_lists(lines, report)
+    check_toc(lines, report)
+    check_xmacros(lines, report)
+    if path.endswith(('.h', '.hpp')):
+        check_options_type(path, lines, report)
     if path.endswith(BLANK_LINES.EXTENSIONS):
         check_empty_lines(path, lines, report)
     if path.endswith(BOOL_OPERATORS.EXTENSIONS):

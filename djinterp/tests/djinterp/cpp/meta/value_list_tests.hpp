@@ -41,10 +41,11 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/value_list_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -679,5 +680,6 @@ value_list_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_VALUE_LIST_TESTS_

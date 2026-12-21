@@ -2,10 +2,11 @@
 * djinterp [sync]                                            dmutex_tests_sync.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/dmutex_tests_sync.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"

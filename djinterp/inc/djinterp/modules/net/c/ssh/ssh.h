@@ -49,10 +49,12 @@
 * D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ssh/ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SSH_H
@@ -68,5 +70,6 @@
 #include "./ssh_session.h"      // dj_ssh_session
 #include "./ssh_auth.h"         // d_ssh_authenticate
 #include "./ssh_channel.h"      // dj_ssh_channel
+
 
 #endif  // DJINTERP_C_NET_SSH_H

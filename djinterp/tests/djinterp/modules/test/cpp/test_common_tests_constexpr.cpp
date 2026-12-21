@@ -2,10 +2,11 @@
 * djinterp [test]                                test_common_tests_constexpr.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests_constexpr.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <type_traits>  // std::integral_constant

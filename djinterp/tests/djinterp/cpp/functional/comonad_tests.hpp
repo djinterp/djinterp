@@ -43,10 +43,11 @@
 *     III.    instances (Env comonad) .. comonad_tests_instances.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_TESTS_
@@ -290,5 +291,6 @@ struct comonad_traits< ::djinterp::testing::ident<_A>, void >
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_COMONAD_TESTS_

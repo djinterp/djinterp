@@ -21,10 +21,11 @@
 * and a one-arg predicate (ov_is_swap_target) declared in the test header.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_override_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

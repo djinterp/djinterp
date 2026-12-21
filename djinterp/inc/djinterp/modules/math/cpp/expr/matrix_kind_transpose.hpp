@@ -21,10 +21,11 @@
 * is (S237).
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -35,9 +36,11 @@ TABLE OF CONTENTS
     3.  The transpose
          1.  expr_transpose
          2.  expr_transpose_value
-         3.  expr_matrix_each, expr_matrix_complex_of
+         3.  expr_matrix_each
+             expr_matrix_complex_of
     4.  Blocks
-         1.  expr_matrix_beside, expr_matrix_stacked
+         1.  expr_matrix_beside
+             expr_matrix_stacked
 */
 
 #ifndef DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP
@@ -427,5 +430,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP

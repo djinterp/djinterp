@@ -7,10 +7,11 @@
 * after them; and the macros a parsed line calls.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/mdoc/mdoc_tests_macros.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./mdoc_tests.h"  // corresponding header
 

@@ -5,10 +5,11 @@
 * through the target's table, whatever kind of counter it is.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/counter/counter_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter_event.h"  // corresponding header
 // djinterp

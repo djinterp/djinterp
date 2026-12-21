@@ -2,10 +2,11 @@
 * djinterp [functional]                              semigroup_tests_mappend.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_mappend.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_mappend.cpp
 //   Section II - mappend, the associative combine.

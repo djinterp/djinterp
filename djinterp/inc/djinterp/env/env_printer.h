@@ -90,6 +90,8 @@
 * D_CFG_ENV_PRINTER_CPP_FEATURES, the C++ features section.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
@@ -1566,5 +1568,6 @@ d_env_print_file(
 #endif  // RE_STD_HAS_INT64
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_ENV_PRINTER_H

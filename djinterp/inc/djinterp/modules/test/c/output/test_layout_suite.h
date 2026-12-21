@@ -29,10 +29,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/output/test_layout_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -188,5 +190,6 @@ d_test_register_layout_tests(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_OUTPUT_TEST_LAYOUT_SUITE_H

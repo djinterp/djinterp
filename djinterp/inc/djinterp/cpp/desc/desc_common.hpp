@@ -26,10 +26,11 @@
 * owning classes move as well, and receivers and puts take lambdas.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -187,5 +188,6 @@ NS_END  // internal
 
 NS_END  // desc
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_DESC_COMMON_HPP

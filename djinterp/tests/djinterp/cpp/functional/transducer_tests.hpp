@@ -31,10 +31,11 @@
 * be fine from C++14 but are avoided for consistency.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -502,5 +503,6 @@ dt::DModuleSpec transducer_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_TRANSDUCER_

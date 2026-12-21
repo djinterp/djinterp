@@ -34,10 +34,11 @@
 *   I.    TAG   (flat_tests_tag.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/flat_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FLAT_TESTS_
@@ -183,5 +184,6 @@ dt::DModuleSpec flat_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_FLAT_TESTS_

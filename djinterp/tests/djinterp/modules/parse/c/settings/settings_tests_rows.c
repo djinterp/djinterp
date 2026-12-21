@@ -5,10 +5,11 @@
 * and "core"; where the group is compiled out, the same tests, skipped.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 
@@ -783,5 +784,6 @@ d_tests_settings_unregister(void)
 {
     D_TEST_SKIP(D_TESTS_SETTINGS_WITHOUT);
 }
+
 
 #endif  // D_INTERNAL_PARSE_SETTINGS

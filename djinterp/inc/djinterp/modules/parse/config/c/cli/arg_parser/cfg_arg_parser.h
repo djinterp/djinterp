@@ -33,10 +33,12 @@
 * here, and a value out of range stops the build with an error that names it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -509,5 +511,6 @@ TABLE OF CONTENTS
 // return it as a status. Not a knob: the guides require it wherever
 // exceptions exist, so it follows D_ENV_ARG_PARSER_CPP_EXCEPTIONS.
 #define D_INTERNAL_ARG_PARSER_CPP_CATCH  D_ENV_ARG_PARSER_CPP_EXCEPTIONS
+
 
 #endif  // DJINTERP_CONFIG_C_PARSE_CLI_ARG_PARSER_CFG_ARG_PARSER_H

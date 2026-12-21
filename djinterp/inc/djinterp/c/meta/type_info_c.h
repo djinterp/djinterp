@@ -24,10 +24,12 @@
 * is left out below it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/meta/type_info_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -247,5 +249,6 @@ static const dj_type_info16 D_TYPE_C_CUSTOM   = D_TYPE_CUSTOM_();
 #endif // D_ENV_LANG_IS_C11_OR_HIGHER
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_META_TYPE_INFO_C_H

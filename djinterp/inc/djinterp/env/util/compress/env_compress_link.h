@@ -47,6 +47,8 @@
 * D_CFG_ENV_AUTOLINK_<LIB>_LIB names each library's import library.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/util/compress/env_compress_link.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
@@ -186,5 +188,6 @@ TABLE OF CONTENTS
     #endif  // DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H
 
 #endif  // _MSC_VER && D_CFG_ENV_AUTOLINK
+
 
 #endif  // DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_LINK_H

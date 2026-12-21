@@ -9,10 +9,12 @@
 *   requires: cfg_common.h; cfg_env.h (D_CFG_ENV_CUSTOM, D_CFG_ENV_BIT_OS)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/cfg_env_os.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.09.30
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_CFG_ENV_OS_H
@@ -56,5 +58,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_OS_ENABLED)
     #error "D_CFG_ENV_OS_ENABLED must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_OS_H

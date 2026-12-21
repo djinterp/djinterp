@@ -39,10 +39,12 @@
 * REPORT by default); a value of neither stops the build (2).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/tools/bitwisedom/cfg_bitwisedom.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -179,5 +181,6 @@ D_CFG_BITWISEDOM_GUI_SHEETS_REFUSE or _REPORT"
 // D_CFG_BITWISEDOM_GUI_SHEETS_*.
 #define D_INTERNAL_BITWISEDOM_GUI_SHEETS                                       \
     D_CFG_NORM(D_CFG_BITWISEDOM_GUI_SHEETS)
+
 
 #endif  // DJINTERP_CONFIG_TOOLS_BITWISEDOM_CFG_BITWISEDOM_H

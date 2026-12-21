@@ -33,17 +33,17 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_PARITY (on under D_CFG_TESTING), its record switches
-* D_CFG_TEST_PARITY_RECORD_FLOAT, _SIZE_WIDTH, _LAYOUT and _BYTES (1 each),
-* D_CFG_TEST_PARITY_PATH_MAX (256), D_CFG_TEST_PARITY_DELIM ('|'),
-* D_CFG_TEST_PARITY_ESCAPE ('\\'), D_CFG_TEST_PARITY_VERSION (1) and
-* D_CFG_TEST_PARITY_STRICT (1).
+*   The D_CFG_TEST_PARITY* knobs, each described where it is defined: parity
+* itself (on under D_CFG_TESTING), the record's switches, the path's room, the
+* delimiter and escape, the record's version, and strictness.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_parity.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -309,5 +309,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_TEST_PARITY_VERSION
 //   internal: D_CFG_TEST_PARITY_VERSION, passed through after validation.
 #define D_INTERNAL_TEST_PARITY_VERSION D_CFG_TEST_PARITY_VERSION
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_PARITY_H

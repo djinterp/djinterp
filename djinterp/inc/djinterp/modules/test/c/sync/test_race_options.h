@@ -28,6 +28,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/sync/test_race_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -107,5 +109,6 @@ struct dj_test_observer_options
 #define D_TEST_OBSERVER_OPTIONS_INIT  { 2u, 10000u, NULL, NULL, 0u }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_RACE_OPTIONS_H

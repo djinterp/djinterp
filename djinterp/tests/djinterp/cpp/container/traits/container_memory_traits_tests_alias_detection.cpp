@@ -8,10 +8,11 @@
 * allocator_type is a DIFFERENT member and does not satisfy this trait.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_alias_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

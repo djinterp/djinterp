@@ -53,6 +53,7 @@
 * cfg_pool.h's and cfg_arena.h's, as the kernels read them.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/memory/pool_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -855,5 +856,6 @@ D_STATIC_ASSERT(sizeof(DNodePool) > sizeof(::dj_pool),
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_MEMORY_POOL_ALLOCATOR_HPP

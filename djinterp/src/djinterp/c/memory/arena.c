@@ -15,6 +15,7 @@
 * and moving one up, are chosen per build.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/memory/arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -2328,5 +2329,6 @@ d_arena_as_source(
 
     return source;
 }
+
 
 #endif  // D_INTERNAL_ARENA_AS_SOURCE

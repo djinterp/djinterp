@@ -8,10 +8,11 @@
 * from the bundle's root.
 *
 *
+* requires:  C11
 * path:      /tests/dawk/test_dext.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../inc/djinterp/tools/dawk/dmatch.h"            // d_match_rule

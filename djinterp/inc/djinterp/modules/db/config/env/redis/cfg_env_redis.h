@@ -37,10 +37,12 @@
 * the target server's version, as MAJOR*10000 + MINOR*100 + PATCH.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/redis/cfg_env_redis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -137,5 +139,6 @@ TABLE OF CONTENTS
 // has no default, so that an unconfigured target stays distinguishable from a
 // chosen one; server-gated features then read 0. The
 // D_ENV_REDIS_DETECTED_SERVER_* shortcuts in env_redis.h work as well.
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_REDIS_CFG_ENV_REDIS_H

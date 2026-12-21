@@ -12,10 +12,11 @@
 * separately.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEXT_BUFFER_
@@ -566,5 +567,6 @@ bool
 d_tests_text_buffer_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_TEXT_BUFFER_

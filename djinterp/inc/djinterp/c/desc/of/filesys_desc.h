@@ -41,10 +41,12 @@
 * follow.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/of/filesys_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -53,8 +55,10 @@ TABLE OF CONTENTS
 1.  DESCRIPTIONS
     ------------
     1.  Status and entries
-         1.  dj_desc_type_dj_stat64_t, dj_desc_type_dj_stat32_t
-         2.  dj_desc_type_dj_dirent64_t, dj_desc_type_dj_dirent32_t
+         1.  dj_desc_type_dj_stat64_t
+             dj_desc_type_dj_stat32_t
+         2.  dj_desc_type_dj_dirent64_t
+             dj_desc_type_dj_dirent32_t
          3.  dj_desc_type_dj_stat_t
          4.  dj_desc_type_dj_dirent_t
     2.  Notices
@@ -386,5 +390,6 @@ d_desc_of_filesys_agrees(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_OF_FILESYS_DESC_H

@@ -7,10 +7,11 @@
 * test's own.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -615,4 +616,6 @@
 
         return true;
     }
+
+
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64

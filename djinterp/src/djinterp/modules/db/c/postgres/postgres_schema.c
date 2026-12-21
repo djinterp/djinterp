@@ -16,10 +16,11 @@
 * PostgreSQL 12, is not a default and is left out.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/postgres/postgres_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -2778,5 +2779,6 @@ int d_postgres_last_value(
 }
 
 #endif  // D_INTERNAL_POSTGRES
+
 
 #endif  // defined(INT64_MAX)

@@ -11,10 +11,11 @@
 * it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

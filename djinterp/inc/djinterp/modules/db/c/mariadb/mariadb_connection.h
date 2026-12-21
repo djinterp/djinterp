@@ -55,6 +55,8 @@
 * D_DB_UNSUPPORTED (0), by default whether the client's mysql.h can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -742,5 +744,6 @@ int d_mariadb_cancel_continue(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_DB_MARIADB_CONNECTION_H

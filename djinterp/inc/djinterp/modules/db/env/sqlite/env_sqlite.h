@@ -36,10 +36,12 @@
 * by default wherever one of them is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/sqlite/env_sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -61,7 +63,8 @@ TABLE OF CONTENTS
     1.  Release version IDs
          1.  D_ENV_SQLITE_VERSION_<MAJOR>_<MINOR>_<PATCH>
     2.  Detected version
-         1.  D_ENV_SQLITE_DETECTED / D_ENV_SQLITE_VERSION_*
+         1.  D_ENV_SQLITE_DETECTED
+             D_ENV_SQLITE_VERSION_*
 4.  VERSION COMPARISON MACROS
     -------------------------
     1.  Comparisons
@@ -2064,5 +2067,6 @@ TABLE OF CONTENTS
         #define D_ENV_SQLITE_HAS_COMPLETE 0
     #endif  // D_ENV_SQLITE_HAS_COMPLETE
 #endif  // D_ENV_SQLITE_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_SQLITE_ENV_SQLITE_H

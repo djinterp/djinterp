@@ -7,10 +7,11 @@
 * the literal, whatever the checkout.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 

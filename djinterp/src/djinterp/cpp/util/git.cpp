@@ -2,10 +2,11 @@
 * djinterp [utility]                                                     git.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/cpp/util/git.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -693,5 +694,6 @@ const std::string& repository::work_tree() const
 
 NS_END  // git
 NS_END  // djinterp
+
 
 #endif  // floor, for now

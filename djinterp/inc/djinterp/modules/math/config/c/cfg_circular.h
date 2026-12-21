@@ -40,20 +40,16 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_MATH_REDUCE_PATH: D_CFG_MATH_REDUCE_PATH_AUTOMATIC, the default,
-* Cody and Waite's way below D_CFG_MATH_REDUCE_PAIR_LIMIT and Payne and
-* Hanek's in doubles past it, the sine, cosine and tangent reducing in three
-* parts below D_CFG_MATH_REDUCE_NEAR_LIMIT first;
-* D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK, Payne and Hanek's in doubles at every
-* x; or D_CFG_MATH_REDUCE_PATH_FIXED, the fixed path at every x.
-* D_CFG_MATH_REDUCE_PAIR_LIMIT: from 0 to 2^31, 2^31 by default;
-* D_CFG_MATH_REDUCE_NEAR_LIMIT: from 0 to 2^20, 2^20 by default; 0 turns
-* that way off. D_CFG_MATH_SINCOS_FIRST_PHASE: 1, the default, or 0, the
-* last phase alone, as where double is evaluated wider than double. There, a
-* 32-bit x87, the wraps, sin, cos and tan take their fixed path whatever the
-* knobs say.
+*   The D_CFG_MATH_REDUCE_* knobs and D_CFG_MATH_SINCOS_FIRST_PHASE, each
+* described where it is defined: the reduction's path (automatic, the default:
+* Cody and Waite's below the pair limit and Payne and Hanek's past it; Payne and
+* Hanek's at every x; or the fixed path), the two limits, and whether the sine
+* and cosine run their first phase. On a 32-bit x87 the wraps, sin, cos and tan
+* take their fixed path whatever the knobs say.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/config/c/cfg_circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
@@ -201,5 +197,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_MATH_SINCOS_FIRST_PHASE)
     #error "cfg_circular.h: D_CFG_MATH_SINCOS_FIRST_PHASE must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_CIRCULAR_H

@@ -34,10 +34,12 @@
 *   Nothing at build time.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_operand.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -105,5 +107,6 @@ D_CLI_API int d_cli_named_operand(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_OPERAND_H

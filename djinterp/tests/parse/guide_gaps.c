@@ -4,10 +4,11 @@
 * Dogfood: measure the style guide's function tripwires on the bundle's own.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/guide_gaps.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // dogfood: measure the style guide's function tripwires on the bundle's own
 // sources with the item layer - 60 lines, 4 levels of nesting, 5 parameters

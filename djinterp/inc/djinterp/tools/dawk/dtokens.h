@@ -58,6 +58,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dtokens.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
@@ -233,5 +235,6 @@ d_tokens_moved(
     const char* _after,
     FILE*       _report
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DTOKENS_H

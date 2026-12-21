@@ -5,10 +5,11 @@
 * constructors, make_kv's decayed types, and constexpr construction.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

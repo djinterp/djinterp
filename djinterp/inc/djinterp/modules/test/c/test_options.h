@@ -30,10 +30,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1087,5 +1089,6 @@ enum dj_test_config_key
 d_test_options_key_from_string(
     const char* _key
 );
+
 
 #endif  // DJINTERP_C_TEST_OPTIONS_H

@@ -21,6 +21,7 @@
 * name is a warning.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man_spans.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
@@ -2182,5 +2183,6 @@ d_internal_man_span_kind(
 
     return (uint8_t)D_PARSE_MAN_KIND_PLAIN;
 }
+
 
 #endif  // D_INTERNAL_PARSE_MAN

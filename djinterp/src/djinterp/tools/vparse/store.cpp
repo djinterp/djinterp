@@ -11,6 +11,7 @@
 * on Windows, which cannot spell every name, and throws where it cannot.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
@@ -640,5 +641,6 @@ bool read_whole_file(
 
 }  // namespace workbench
 }  // namespace vparse
+
 
 #endif  // floor, for now

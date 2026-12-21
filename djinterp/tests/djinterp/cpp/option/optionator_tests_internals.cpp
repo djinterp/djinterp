@@ -12,10 +12,11 @@
 * C++17-gated.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/optionator_tests_internals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

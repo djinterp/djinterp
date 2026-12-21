@@ -5,10 +5,11 @@
 * fmod, which is exact too.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/wasm/c/libc/math.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include <math.h>    // corresponding header

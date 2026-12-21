@@ -31,18 +31,17 @@
 *   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
-*
-* path:      /inc/re_std/cpp/memory/default_delete.hpp
 *   The class itself ships, but the converting constructor is omitted
 * (it requires is_convertible, which is C++11+ in re_std). This is
 * sufficient for unique_ptr's basic use; covariant deleter conversions
 * are a C++11+ feature.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/memory/default_delete.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DEFAULT_DELETE_HPP
@@ -176,4 +175,6 @@ struct default_delete<T[]>
 };
 
 }  // re_std
+
+
 #endif  // RE_STD_MEMORY_DEFAULT_DELETE_HPP

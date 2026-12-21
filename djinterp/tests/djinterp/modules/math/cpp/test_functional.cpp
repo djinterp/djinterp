@@ -2,10 +2,11 @@
 * djinterp [math]                                            test_functional.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/test_functional.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // test_functional.cpp - verifies the math <-> functional wiring.
 //

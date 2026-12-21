@@ -17,10 +17,11 @@
 *   (Whole file gated on C++20 concepts - see the suite header.)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_compose_tests_compose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

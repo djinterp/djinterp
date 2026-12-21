@@ -34,6 +34,7 @@
 * C++17 or above alongside the rest of the framework.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestContext/test_context_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06

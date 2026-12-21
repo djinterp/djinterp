@@ -47,6 +47,7 @@
 *        tests/djinterp/modules/math/c/linear_algebra/matrix/t_compensated.c -o t_compensated -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/linear_algebra/matrix/t_compensated.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14

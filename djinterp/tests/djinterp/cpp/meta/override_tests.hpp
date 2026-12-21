@@ -43,10 +43,11 @@
 * way a production consumer exercises it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -992,5 +993,6 @@ override_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_OVERRIDE_TESTS_

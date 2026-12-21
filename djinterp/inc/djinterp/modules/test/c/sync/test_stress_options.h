@@ -30,6 +30,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/sync/test_stress_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -161,5 +163,6 @@ struct dj_test_chaos_options
     { 1u, 1000u, 0xC0FFEEu, NULL, 0u, 0u, NULL, NULL }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_STRESS_OPTIONS_H

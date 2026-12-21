@@ -42,10 +42,11 @@
 * unevaluated contexts across every supported standard.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_
@@ -254,5 +255,6 @@ dt::DBlockSpec parity_block();       // X.    parity with the C kernel
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_

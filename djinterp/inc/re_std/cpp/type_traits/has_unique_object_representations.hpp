@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/has_unique_object_representations.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -124,5 +125,6 @@ RE_STD_CONSTEXPR bool has_unique_object_representations_v = has_unique_object_re
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_TYPE_TRAITS_HAS_UNIQUE_OBJECT_REPRESENTATIONS_HPP

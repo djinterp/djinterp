@@ -8,10 +8,11 @@
 * preserved left-to-right.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_cat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

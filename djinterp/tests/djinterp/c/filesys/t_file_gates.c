@@ -29,10 +29,11 @@
 *     cc -E -Iinc tests/djinterp/c/filesys/t_file_gates.c | grep D_FILE_GATE
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/filesys/t_file_gates.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"

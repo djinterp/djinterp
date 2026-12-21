@@ -29,10 +29,11 @@
 *        tests/djinterp/modules/math/c/precision/t_dd.c -o t_dd -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/precision/t_dd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

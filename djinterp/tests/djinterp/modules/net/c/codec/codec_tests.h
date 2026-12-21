@@ -15,10 +15,11 @@
 * assertion held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -388,5 +389,6 @@ d_tests_codec(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_CODEC_CODEC_TESTS_H

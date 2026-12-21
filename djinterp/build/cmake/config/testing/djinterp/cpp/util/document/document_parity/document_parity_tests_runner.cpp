@@ -4,10 +4,11 @@
 * The runner for document_parity's suite: options, then the module.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/util/document/document_parity/document_parity_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

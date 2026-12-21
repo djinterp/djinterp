@@ -7,10 +7,11 @@
 * probe is exercised against a fixture that satisfies it and one that does not.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

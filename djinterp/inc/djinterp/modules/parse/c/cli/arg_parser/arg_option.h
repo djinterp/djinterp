@@ -41,10 +41,12 @@
 * zeros (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -100,7 +102,8 @@ TABLE OF CONTENTS
          2.  d_arg_option_set_delimiter and kin
     4.  Switches
          1.  d_arg_option_set_required and kin
-         2.  d_arg_option_set_ignore_case / d_arg_option_set_ignore_underscore
+         2.  d_arg_option_set_ignore_case
+             d_arg_option_set_ignore_underscore
     5.  Defaults
          1.  d_arg_option_set_default_text
          2.  d_arg_option_set_default_value
@@ -108,14 +111,18 @@ TABLE OF CONTENTS
          4.  d_arg_option_set_default_fn
          5.  d_arg_option_capture_default
     6.  Relations
-         1.  d_arg_option_needs / d_arg_option_excludes
-         2.  d_arg_option_needs_name / d_arg_option_excludes_name
-         3.  d_arg_option_remove_needs / d_arg_option_remove_excludes
+         1.  d_arg_option_needs
+             d_arg_option_excludes
+         2.  d_arg_option_needs_name
+             d_arg_option_excludes_name
+         3.  d_arg_option_remove_needs
+             d_arg_option_remove_excludes
     7.  Validators
          1.  d_arg_option_check
          2.  d_arg_option_transform
          3.  d_arg_option_each
-         4.  d_arg_option_validator / d_arg_option_validator_at
+         4.  d_arg_option_validator
+             d_arg_option_validator_at
     8.  Callbacks
          1.  d_arg_option_set_callback
          2.  d_arg_option_bind
@@ -124,21 +131,26 @@ TABLE OF CONTENTS
     1.  Fields
          1.  d_arg_option_description and kin
          2.  d_arg_option_has_flag
-         3.  d_arg_option_items_expected_min / d_arg_option_items_expected_max
-         4.  d_arg_option_is_positional / d_arg_option_is_nonpositional
+         3.  d_arg_option_items_expected_min
+             d_arg_option_items_expected_max
+         4.  d_arg_option_is_positional
+             d_arg_option_is_nonpositional
     2.  Composed text
          1.  d_arg_option_type_name
 6.  RESULTS
     -------
     1.  Counting
-         1.  d_arg_option_count / d_arg_option_is_given
+         1.  d_arg_option_count
+             d_arg_option_is_given
     2.  Reading
-         1.  d_arg_option_results / d_arg_option_values
+         1.  d_arg_option_results
+             d_arg_option_values
          2.  d_arg_option_reduce
          3.  d_arg_option_as
          4.  d_arg_option_callback_run
     3.  Writing
-         1.  d_arg_option_add_result / d_arg_option_add_results
+         1.  d_arg_option_add_result
+             d_arg_option_add_results
          2.  d_arg_option_clear
          3.  d_arg_option_run_callback
     4.  Flags
@@ -1774,5 +1786,6 @@ d_arg_option_flag_value(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_OPTION_H

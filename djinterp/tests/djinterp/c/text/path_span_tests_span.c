@@ -6,10 +6,11 @@
 * text and the length returned in one check.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/path_span_tests_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./path_span_tests.h"  // corresponding header
 

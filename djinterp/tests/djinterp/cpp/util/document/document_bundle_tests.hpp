@@ -9,10 +9,11 @@
 * that needs one the build lacks checks that the write says so.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/document/document_bundle_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -184,5 +185,6 @@ d_tests_document_bundle_spec(void)
 }
 
 #endif  // DTEST_SPEC_MODE
+
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_DOCUMENT_BUNDLE_TESTS_HPP

@@ -5,10 +5,11 @@
 * which its entry points build call by call (test_suite.h 3.2).
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/container/vector/vector/vector_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

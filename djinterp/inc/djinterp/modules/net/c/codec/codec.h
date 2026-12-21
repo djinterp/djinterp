@@ -36,10 +36,12 @@
 * D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/codec/codec.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_CODEC_H
@@ -52,5 +54,6 @@
 #include "./codec_base64.h"  // d_net_base64_*
 #include "./codec_digest.h"  // d_net_digest_*, d_net_hmac, d_net_wipe
 #include "./codec_line.h"    // d_net_line_*
+
 
 #endif  // DJINTERP_C_NET_CODEC_H

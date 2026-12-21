@@ -2,10 +2,11 @@
 * djinterp [sync]                  concurrency_strategy_tags_tests_signature.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests_signature.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]         concurrency_strategy_tags_tests_signature.cpp
 //   Section II (e): the four coordinates AS A VOCABULARY.

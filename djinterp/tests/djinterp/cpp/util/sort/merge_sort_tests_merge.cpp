@@ -2,10 +2,11 @@
 * djinterp [utility]                                  merge_sort_tests_merge.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_merge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>     // std::size_t, std::ptrdiff_t

@@ -10,10 +10,11 @@
 * net_common.c, tcp.c and dmutex.c, and -lcurl.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std

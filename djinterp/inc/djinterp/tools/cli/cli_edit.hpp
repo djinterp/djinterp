@@ -31,10 +31,11 @@
 * between the two defaults; nothing at build time.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/cli_edit.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -377,5 +378,6 @@ const ::dj_cli_edit& DEdit::record() const D_NOEXCEPT
 
 }  // namespace cli
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TOOLS_CLI_EDIT_HPP

@@ -8,10 +8,11 @@
 * with ed25519.h's code, whichever provider then verifies.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/crypto/c/crypto.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/crypto/c/crypto.h"  // corresponding header
 // std

@@ -14,10 +14,11 @@
 * 1.  ENTRY POINT
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/pdf/pdf_canvas_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_UTIL_PDF_PDF_CANVAS_TESTS_H
@@ -45,5 +46,6 @@ d_tests_pdf_canvas_all(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_PDF_PDF_CANVAS_TESTS_H

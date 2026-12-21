@@ -2,10 +2,11 @@
 * djinterp [functional]                                  recursion_tests_ana.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/recursion_tests_ana.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  recursion_tests_ana.cpp
 //   Section VI - ana[psi], the universal unfold.

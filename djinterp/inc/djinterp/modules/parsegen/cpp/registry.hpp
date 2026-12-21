@@ -26,6 +26,7 @@
 * D_CFG_PARSEGEN_REGISTRY_HEAP, set in modules/parsegen/config/c/cfg_parsegen.h.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -431,5 +432,6 @@ NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSEGEN_REGISTRY_HPP

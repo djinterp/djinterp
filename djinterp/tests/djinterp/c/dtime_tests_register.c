@@ -7,10 +7,11 @@
 * same tests exercise the fixed code.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dtime_tests_register.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dtime_tests.h"  // corresponding header
 

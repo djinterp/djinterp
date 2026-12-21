@@ -23,6 +23,7 @@
 * reads it again, traced, to say where.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/commands.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -1234,5 +1235,6 @@ int saved(
 
 }  // namespace cli
 }  // namespace vparse
+
 
 #endif  // floor, for now

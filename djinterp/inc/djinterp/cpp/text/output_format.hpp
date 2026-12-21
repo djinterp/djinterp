@@ -45,10 +45,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/text/output_format.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -321,5 +322,6 @@ write_double(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEXT_OUTPUT_FORMAT_HPP

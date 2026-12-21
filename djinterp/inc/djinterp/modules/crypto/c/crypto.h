@@ -55,6 +55,8 @@
 * memory scrypt may take.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/crypto/c/crypto.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
@@ -1051,5 +1053,6 @@ d_crypto_hex_decode(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CRYPTO_H

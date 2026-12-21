@@ -56,10 +56,12 @@
 * dj_container_batch, container.h), choose for themselves.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -285,12 +287,12 @@ d_container_yes(
 //------------------------------------------------------------------------------
 // 4.1.1
 // D_CONTAINER_LOG_CODES
-//   table: the module "container", a row a code, numbered as the enum
-// numbers it (log.h, 2.4). The containers are below the log and never log
-// (the log's decision 67): this is only the rows, which include nothing of
-// the log's; the log declares and registers the table itself
-// (log_codes.h). OK and
-// D_CONTAINER_STATUS_NO have no row: a success and an answer are not events.
+//   x-macro: the module "container", a row each: X(m, number, name, class,
+// grade, template, (facts)), numbered as the enum numbers it (log.h, 2.4). The
+// containers are below the log and never log (the log's decision 67): this is
+// only the rows, which include nothing of the log's; the log declares and
+// registers the table itself (log_codes.h). OK and D_CONTAINER_STATUS_NO have
+// no row: a success and an answer are not events.
 //   Grades: a note for a success that says more; soft for an empty pop, peek
 // or take, an expected miss; rejected for a call refused before it changed
 // anything; failed for one that tried and could not.
@@ -313,5 +315,6 @@ d_container_yes(
     X(m, 13, cycle, CONSTRAINT_VIOLATED, REJECTED, "{?operation}{operation}: {/}a cycle forbids it: the graph has one, or the edge would close one", (operation))
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_CODES_H

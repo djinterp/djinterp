@@ -31,10 +31,12 @@
 * here.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dversion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -120,5 +122,6 @@ TABLE OF CONTENTS
     ( (D_VERSION_NUMBER) >= ( ((major) * 1000000L) +                           \
                               ((minor) * 1000L)    +                           \
                               (patch) ) )
+
 
 #endif  // DJINTERP_C_DVERSION_H

@@ -19,10 +19,11 @@
 * end, and their counts set. The archive is written whole again, DEFLATE'd.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_book.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std

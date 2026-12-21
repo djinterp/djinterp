@@ -32,10 +32,12 @@
 *   D_CFG_OUTPUT_PACK, D_CFG_OUTPUT_CODEC and D_CFG_OUTPUT_FORMAT, below.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/output/cfg_output_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_UTIL_OUTPUT_CFG_OUTPUT_PACKAGING_H
@@ -123,5 +125,6 @@ TABLE OF CONTENTS
 // enum dj_format_id, and what output_config's constructor converts to
 // format_id.
 #define D_INTERNAL_OUTPUT_FORMAT  D_CFG_NORM(D_CFG_OUTPUT_FORMAT)
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_OUTPUT_CFG_OUTPUT_PACKAGING_H

@@ -24,10 +24,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/tls/tls_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -371,5 +373,6 @@ TABLE OF CONTENTS
 //   value: no_application_protocol: the server supports none of the ALPN
 // protocols offered (RFC 7301; RFC 9846, 6.2).
 #define D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V          120
+
 
 #endif  // DJINTERP_C_NET_TLS_CODES_H

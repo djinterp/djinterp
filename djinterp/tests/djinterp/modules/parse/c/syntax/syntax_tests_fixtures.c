@@ -6,10 +6,11 @@
 * was recognized, each that fails noted on the test.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -387,5 +388,6 @@ d_tests_syntax_pp_text(
 //   type: keeps the unit a declaration, as ISO C asks, where the fixtures
 // are compiled out with the syntax items.
 typedef int d_tests_syntax_fixtures_unbuilt;
+
 
 #endif  // D_INTERNAL_PARSE_HEAP

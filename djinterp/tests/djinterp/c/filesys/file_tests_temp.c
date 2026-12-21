@@ -11,10 +11,11 @@
 * buffer larger than one byte.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/file_tests_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

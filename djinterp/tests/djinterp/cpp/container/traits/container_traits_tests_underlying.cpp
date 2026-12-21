@@ -10,10 +10,11 @@
 * but only when they are VALID intervals, so a bogus alias extracts to void.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_underlying.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

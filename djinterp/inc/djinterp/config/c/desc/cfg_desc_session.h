@@ -28,37 +28,21 @@
 *
 * CONFIGURATION
 * -------------
-*   The parts: D_CFG_DESC_ENABLED (1), D_CFG_DESC_ENGLISH (1),
-* D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2), and D_CFG_DESC_ECHO
-* (1); a language's knob is D_CFG_DESC_ and its name, as desc_gen
-* names it from res/desc/<tag>/language.def. The bounds: D_CFG_DESC_TOKENS
-* (256), D_CFG_DESC_SLOTS (12), D_CFG_DESC_READINGS (8), D_CFG_DESC_NAME_WORDS
-* (4), D_CFG_DESC_LEXICONS (16), D_CFG_DESC_BUDGET (4 MiB, the scratch a
-* sentence may use), D_CFG_DESC_CATEGORIES (64), D_CFG_DESC_LEMMA_WORDS (6),
-* D_CFG_DESC_LINE (1,024), D_CFG_DESC_EXPECTED (8), D_CFG_DESC_EVIDENCE (16),
-* D_CFG_DESC_REPLY_TERMS (8), D_CFG_DESC_REPORT_TEXT (512),
-* D_CFG_DESC_CONTRACTIONS (4), D_CFG_DESC_TIE_CHAIN (12), D_CFG_DESC_PARTS
-* (1,024), D_CFG_DESC_PACKS (8), D_CFG_DESC_PARSERS (4) and a pack's limits,
-* D_CFG_DESC_PACK_BYTES (1 MiB), D_CFG_DESC_PACK_LINES (16,384),
-* D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS (512),
-* D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES (1,024). A
-* verb's frames: D_CFG_DESC_FRAME_PHRASES (32), D_CFG_DESC_FRAME_TEXT (511)
-* and D_CFG_DESC_CLAUSE_PHRASES (16). The width: D_CFG_DESC_FEATURE_BITS (32
-* or 64, by default the narrowest the built languages need). The style's
-* defaults: D_CFG_DESC_STYLE_*. The ties' defaults: D_CFG_DESC_TIES (1),
-* D_CFG_DESC_TIE_RULES ("rank,near") and D_CFG_DESC_TIE_OFFER (1); and
-* D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules' text.
-* The tree's: D_CFG_DESC_TREE ("", none), the tree whose lexicons the djin's
-* sessions read over the built-in ones (DS51 B), and D_CFG_DESC_TREE_TEXT
-* (2,048), the room the djin keeps for its path. Asking which is meant (DS92
-* A): D_CFG_DESC_CLARIFY (0, off), D_CFG_DESC_CLARIFY_LIST (0, never) and
-* D_CFG_DESC_GROUP (16), the most receivers a question names.
+*   The D_CFG_DESC_* knobs, each described where it is defined below, with its
+* default: the parts built (desc itself, English, suggestions, echo, and a
+* language's knob, D_CFG_DESC_ and its name as desc_gen names it from
+* res/desc/<tag>/language.def); the bounds a sentence, a session and a pack may
+* reach; a verb's frames; the features' width; the style's defaults
+* (D_CFG_DESC_STYLE_*); the ties' defaults; and the tree whose lexicons desc's
+* djin reads.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -829,5 +813,6 @@ TABLE OF CONTENTS
       (D_CFG_DESC_GROUP > 255) )
     #error "D_CFG_DESC_GROUP must be 2 to 255"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H

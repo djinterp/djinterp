@@ -41,16 +41,17 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_MACHINES (the machines built), and the options' defaults:
-* D_CFG_DESC_STYLE, D_CFG_DESC_FORM, D_CFG_DESC_FORMAT, D_CFG_DESC_TEXT_PRESET,
-* D_CFG_DESC_JSON_INTEGERS, D_CFG_DESC_JSON_NONFINITE and D_CFG_DESC_JSON_UTF8
-* (cfg_desc.h).
+*   D_CFG_DESC_MACHINES (the machines built), and the options' defaults, the
+* D_CFG_DESC_STYLE, _FORM, _FORMAT, _TEXT_PRESET and _JSON_* knobs of
+* cfg_desc.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_machines.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -753,5 +754,6 @@ d_desc_write_shaped(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_MACHINES_H

@@ -36,10 +36,12 @@
 * (cfg_parse.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/expr/signature.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -623,5 +625,6 @@ d_parse_expr_find_roles(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_EXPR_SIGNATURE_H

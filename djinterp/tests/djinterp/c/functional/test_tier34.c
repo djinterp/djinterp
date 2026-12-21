@@ -6,10 +6,11 @@
 * standalone program.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/functional/test_tier34.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdint.h>  // intmax_t

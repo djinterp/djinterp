@@ -11,10 +11,11 @@
 * was taken in, cannot reach a later module in the same slot.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/dynload/c/dynload.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/dynload/c/dynload.h"  // corresponding header
 // std

@@ -53,6 +53,7 @@
 * characters and default grades come from there; below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -790,5 +791,6 @@ survives_round_trip(
 NS_END  // djinterp
 
 #endif  // floor, for now; D_CFG_TABLE_PARSER
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_PARSER_HPP

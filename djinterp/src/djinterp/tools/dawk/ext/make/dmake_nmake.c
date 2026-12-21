@@ -23,10 +23,11 @@
 * worded the same), and a conditional still open at the end (U1020).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_nmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std

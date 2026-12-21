@@ -20,10 +20,11 @@
 * tested from C++11.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -99,5 +100,6 @@ void
 d_tests_desc_object(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_DESC_SESSION_HPP

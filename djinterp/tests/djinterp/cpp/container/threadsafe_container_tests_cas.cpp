@@ -5,10 +5,11 @@
 * cas_loop (the generic compare-exchange retry).  Defines the "cas" block.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_cas.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

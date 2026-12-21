@@ -41,10 +41,12 @@
 * slice of a Universal Binary.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/os/env_apple.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -81,7 +83,8 @@ TABLE OF CONTENTS
          12. D_ENV_MACOS_VER_15
          13. D_ENV_MACOS_VER_16
     2.  Deployment target and SDK
-         1.  D_ENV_MACOS_DEPLOY_TARGET / D_ENV_MACOS_SDK_VERSION
+         1.  D_ENV_MACOS_DEPLOY_TARGET
+             D_ENV_MACOS_SDK_VERSION
          2.  D_ENV_MACOS_AT_LEAST
          3.  D_ENV_MACOS_SDK_AT_LEAST
          4.  D_ENV_MACOS_DEPLOY_NAME
@@ -171,7 +174,8 @@ TABLE OF CONTENTS
     1.  BSD and POSIX extensions
          1.  D_ENV_APPLE_HAS_ARC4RANDOM
          2.  D_ENV_APPLE_HAS_GETENTROPY
-         3.  D_ENV_APPLE_HAS_STRLCPY / D_ENV_APPLE_HAS_STRLCAT
+         3.  D_ENV_APPLE_HAS_STRLCPY
+             D_ENV_APPLE_HAS_STRLCAT
          4.  D_ENV_APPLE_HAS_POSIX_MEMALIGN
          5.  D_ENV_APPLE_HAS_PTHREAD
          6.  D_ENV_APPLE_HAS_PTHREAD_NP
@@ -1573,5 +1577,6 @@ d_env_apple_print_info(void);
     ( (D_ENV_MACOS_HAS_SIP)               &&                                   \
       (D_ENV_MACOS_HAS_HARDENED_RUNTIME)  &&                                   \
       (D_ENV_MACOS_HAS_NOTARIZATION) )
+
 
 #endif  // DJINTERP_ENV_OS_ENV_APPLE_H

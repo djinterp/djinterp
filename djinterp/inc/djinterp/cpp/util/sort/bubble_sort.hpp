@@ -57,10 +57,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/bubble_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -252,5 +253,6 @@ bubble_sort_ordered(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_SORT_BUBBLE_SORT_HPP

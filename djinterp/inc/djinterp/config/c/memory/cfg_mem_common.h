@@ -56,6 +56,8 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/memory/cfg_mem_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -685,5 +687,6 @@ TABLE OF CONTENTS
 //   brief: 1 when the C++ faces should compile their structural detectors.
 #define D_INTERNAL_MEM_TRAIT_DETECTORS                                        \
     D_CFG_NORM(D_CFG_MEM_TRAIT_DETECTORS)
+
 
 #endif  // DJINTERP_CONFIG_C_MEMORY_CFG_MEM_COMMON_H

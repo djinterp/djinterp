@@ -9,10 +9,11 @@
 * changing the static stratum (the result type).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_crossstratum.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -52,6 +52,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/sink_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
@@ -66,7 +68,8 @@ TABLE OF CONTENTS
     1.  The spans
          1.  dj_pack_text
          2.  dj_pack_bytes
-         3.  D_PACK_TEXT_NONE, D_PACK_BYTES_NONE
+         3.  D_PACK_TEXT_NONE
+             D_PACK_BYTES_NONE
     2.  Making and comparing spans
     3.  Searching and trimming spans
          1.  D_PACK_TEXT_NPOS
@@ -585,5 +588,6 @@ d_sink_emit(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_SINK_COMMON_H

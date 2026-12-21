@@ -28,10 +28,11 @@
 * fallback with fewer features; its concepts need C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1546,5 +1547,6 @@ greater_than(
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_FUNCTIONAL_COMPARATOR_HPP

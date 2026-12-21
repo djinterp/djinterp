@@ -53,6 +53,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/document/markup_document_renderer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
@@ -368,5 +370,6 @@ d_doc_markup_renderer_write_to(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_DOCUMENT_MARKUP_DOCUMENT_RENDERER_H

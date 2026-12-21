@@ -33,10 +33,11 @@
 * the driver and -lpthread - scripts/ci/check_db_mongodb.sh does.
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/mongodb/t_mongodb_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -1885,5 +1886,6 @@ int main(void)
 
     return 0;
 }
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

@@ -54,14 +54,14 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_OSTREAM_FORMAT_LOCALE, the mechanism:
-* D_CFG_OSTREAM_FORMAT_LOCALE_AUTO, the default, or one of
-* D_CFG_OSTREAM_FORMAT_LOCALE_REWRITE, D_CFG_OSTREAM_FORMAT_LOCALE_POSIX and
-* D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS. D_CFG_OSTREAM_FORMAT_POINT ("."),
-* D_CFG_OSTREAM_FORMAT_SEPARATOR (",") and D_CFG_OSTREAM_FORMAT_SIZES ("\3"),
-* the default grouping record.
+*   The D_CFG_OSTREAM_FORMAT_* knobs, each described where it is defined: the
+* locale's mechanism (automatic, the default, or rewriting, POSIX's or
+* Windows'), and the default grouping record (the point, the separator and the
+* group sizes).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/text/cfg_ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
@@ -180,5 +180,6 @@ TABLE OF CONTENTS
        D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS) )
     #error "D_CFG_OSTREAM_FORMAT_LOCALE must be a locale mechanism selector"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_OSTREAM_FORMAT_H

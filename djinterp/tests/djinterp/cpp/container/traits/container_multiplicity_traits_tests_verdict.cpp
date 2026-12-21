@@ -17,10 +17,11 @@
 * where present, else follows from the kind (unique -> 1, everything else -> inf).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

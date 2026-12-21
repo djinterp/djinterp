@@ -7,10 +7,11 @@
 * declarations still link at C++11.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

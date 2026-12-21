@@ -51,6 +51,8 @@
 * decides whether the set is built.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/interp/c/djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
@@ -67,7 +69,10 @@ TABLE OF CONTENTS
     3.  dj_djin
     4.  dj_djin_block
     5.  dj_djin_call
-    6.  D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN_COMMAND_BLOCK, D_DJIN
+    6.  D_DJIN_ABI
+        D_DJIN_COMMAND
+        D_DJIN_COMMAND_BLOCK
+        D_DJIN
 2.  THE SET
     -------
     1.  dj_djin_status
@@ -500,5 +505,6 @@ d_djin_write_frame(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_INTERP_DJIN_H

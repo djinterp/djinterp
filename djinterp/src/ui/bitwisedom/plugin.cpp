@@ -31,10 +31,11 @@
 * here.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>    // std::size_t

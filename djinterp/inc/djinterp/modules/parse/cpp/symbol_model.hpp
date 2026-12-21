@@ -38,6 +38,7 @@
 *   Compiles from C++17; below it this file is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
@@ -213,5 +214,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_SYMBOL_MODEL_HPP

@@ -7,10 +7,11 @@
 * its typed functions.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/timer/timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // corresponding header
 // std

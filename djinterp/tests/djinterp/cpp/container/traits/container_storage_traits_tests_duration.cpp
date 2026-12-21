@@ -12,10 +12,11 @@
 * dynamic, and DOptinStaticNoSize (no shape at all) resolves to static.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_duration.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

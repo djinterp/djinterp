@@ -55,6 +55,8 @@
 * nothing (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
@@ -69,7 +71,8 @@ TABLE OF CONTENTS
     1.  Identifiers
          1.  dj_arg_shell
     2.  Names
-         1.  d_arg_shell_from_name / d_arg_shell_name
+         1.  d_arg_shell_from_name
+             d_arg_shell_name
 2.  SCRIPTS
     -------
     1.  Writing
@@ -221,5 +224,6 @@ d_arg_parser_set_completion_flag(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMPLETION_H

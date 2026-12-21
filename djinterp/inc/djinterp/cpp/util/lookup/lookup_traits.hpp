@@ -77,6 +77,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/lookup/lookup_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
@@ -620,5 +621,6 @@ D_CONSTEXPR_INLINE_VAR bool has_value_column_v =
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_LOOKUP_TRAITS_HPP

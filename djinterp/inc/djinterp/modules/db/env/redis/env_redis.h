@@ -42,10 +42,12 @@
 * _ENTERPRISE, _CLOUD or _STACK.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/redis/env_redis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,12 +70,14 @@ TABLE OF CONTENTS
     1.  Server release IDs
          1.  D_ENV_REDIS_SERVER_<MAJOR>_<MINOR>
     2.  Detected client
-         1.  D_ENV_REDIS_CLIENT_DETECTED / D_ENV_REDIS_CLIENT_*
+         1.  D_ENV_REDIS_CLIENT_DETECTED
+             D_ENV_REDIS_CLIENT_*
 4.  TARGET SERVER VERSION DETECTION
     -------------------------------
     1.  Target server version
          1.  D_ENV_REDIS_SERVER_VERSION_ID
-         2.  D_ENV_REDIS_SERVER_MAJOR / D_ENV_REDIS_SERVER_MINOR
+         2.  D_ENV_REDIS_SERVER_MAJOR
+             D_ENV_REDIS_SERVER_MINOR
          3.  D_ENV_REDIS_SERVER_KNOWN
          4.  D_ENV_REDIS_DETECTED
 5.  VERSION COMPARISON MACROS
@@ -1227,5 +1231,6 @@ TABLE OF CONTENTS
     #endif  // D_ENV_REDIS_HAS_RGRAPH
 
 #endif  // D_ENV_REDIS_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_REDIS_ENV_REDIS_H

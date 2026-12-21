@@ -34,10 +34,11 @@
 * flat, in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_kind_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.06.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_KIND_TESTS_
@@ -552,5 +553,6 @@ NS_END  // djinterp
 #define D_TK_CHECK(...)                                                       \
     ::djinterp::testing::test_kind_check(                                     \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_KIND_TESTS_

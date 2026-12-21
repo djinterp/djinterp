@@ -46,10 +46,12 @@
 *   cfg_wasm.h's knobs (D_CFG_WASM_*). This header has none of its own.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/wasm/c/wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_H
@@ -219,5 +221,6 @@ d_console_reply_size(void);
 D_EXTERN_C_END
 
 #endif  // D_WASM_HAS_HOST
+
 
 #endif  // DJINTERP_C_WASM_H

@@ -47,10 +47,12 @@
 * the stack that language's words, where its data has them.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -178,5 +180,6 @@ d_min_stack_desc_describe(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_H

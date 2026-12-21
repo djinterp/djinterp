@@ -27,10 +27,12 @@
 * config/cfg_qualifiers.h, and a definition the user supplies first wins.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/djinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,7 +66,8 @@ TABLE OF CONTENTS
          1.  bool
          2.  D_RESTRICT
          3.  ssize_t
-         4.  D_LONG_LONG_DIAG_PUSH / D_LONG_LONG_DIAG_POP
+         4.  D_LONG_LONG_DIAG_PUSH
+             D_LONG_LONG_DIAG_POP
     2.  Static assertion
          1.  D_STATIC_ASSERT
     3.  Qualifier kit
@@ -72,7 +75,8 @@ TABLE OF CONTENTS
          2.  D_INLINE
          3.  D_STATIC_INLINE
          4.  D_EXTERN_C
-         5.  D_EXTERN_C_BEGIN / D_EXTERN_C_END
+         5.  D_EXTERN_C_BEGIN
+             D_EXTERN_C_END
          6.  C constexpr fallbacks
          7.  C inline-variable qualifiers
          8.  D_NOINLINE
@@ -1035,5 +1039,6 @@ D_EXTERN_C_END
 // compile time. Evaluates `_index` more than once.
 #define D_ARR_IDX(_array, _index)                                             \
     ( (_array)[D_NEG_IDX((_index), D_ARRAY_COUNT(_array))] )
+
 
 #endif  // DJINTERP

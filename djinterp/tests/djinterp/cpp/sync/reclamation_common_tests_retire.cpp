@@ -2,10 +2,11 @@
 * djinterp [sync]                            reclamation_common_tests_retire.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests_retire.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]        reclamation_common_tests_retire.cpp
 //   Section I(a): retiring nodes and querying the list.  Everything here is

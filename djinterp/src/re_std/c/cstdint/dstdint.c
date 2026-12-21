@@ -37,10 +37,11 @@
 *         -x c++ src/re_std/c/cstdint/dstdint.c
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/re_std/c/cstdint/dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // the header verified
 // re_std
@@ -1593,4 +1594,6 @@ everything above them is about the header's definitions, not theirs.
                                        RE_STD_INTERNAL_STDINT_WINT_MIN,
                                        RE_STD_INTERNAL_STDINT_WINT_MAX);
     #endif
+
+
 #endif  // D_INTERNAL_STDINT_VERIFY_WCHAR == 1

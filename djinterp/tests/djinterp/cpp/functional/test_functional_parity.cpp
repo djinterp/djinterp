@@ -2,10 +2,11 @@
 * djinterp [functional]                               test_functional_parity.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 /*
 test_functional_parity.cpp

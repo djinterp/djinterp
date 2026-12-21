@@ -17,10 +17,11 @@
 * default); std::array, allocator-free, is `none` via its inline signal.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

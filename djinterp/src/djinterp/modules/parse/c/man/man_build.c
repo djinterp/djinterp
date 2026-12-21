@@ -19,6 +19,7 @@
 * standard name after the one it follows, DESCRIPTION by default.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man_build.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
@@ -3290,5 +3291,6 @@ d_parse_man_page_from_help(
     return ( (_page->failed == 0u) &&
              (_page->errors == 0u) );
 }
+
 
 #endif  // D_INTERNAL_PARSE_MAN

@@ -8,10 +8,11 @@
 * here can stop the runner itself, not just fail a test.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dmacro_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -515,5 +516,6 @@ bool d_tests_dmacro_run_all(struct dj_test_suite* _suite);
 bool d_tests_dmacro_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_C_DMACRO_TESTS_H

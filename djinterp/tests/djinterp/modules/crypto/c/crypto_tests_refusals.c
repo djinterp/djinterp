@@ -7,10 +7,11 @@
 * a good signature with any one bit changed, or of the wrong length.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/crypto/c/crypto_tests_refusals.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <string.h>  // memcpy, memset

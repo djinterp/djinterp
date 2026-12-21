@@ -7,10 +7,11 @@
 * disagree; this unit adds only what a djin record holds.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/interp/c/djin_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // corresponding header
@@ -287,5 +288,6 @@ d_djin_command_describer(
                                      (uint32_t)D_DESC_LAYER_INTENT,
                                      0u);
 }
+
 
 #endif  // RE_STD_HAS_INT64

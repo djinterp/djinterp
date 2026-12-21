@@ -2,10 +2,11 @@
 * djinterp [functional]                                monoid_tests_newtypes.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
 //   Section 1 - MONOID NEWTYPES (sum / product / all / any / min / max).

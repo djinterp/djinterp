@@ -8,10 +8,11 @@
 * program starts its threads (knob_and_option.html, point 4).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -2871,5 +2872,6 @@ d_log_emit(
 
     return d_log_close(&record);
 }
+
 
 #endif  // RE_STD_HAS_INT64

@@ -2,10 +2,11 @@
 * djinterp [parse]                                     parse_tests_parseable.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_parseable.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <vector>

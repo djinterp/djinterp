@@ -34,10 +34,11 @@
 * connection.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_statement.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -3853,5 +3854,6 @@ int d_mariadb_fetch_rows_continue(
 
     return d_internal_mariadb_nothing_pending(_pending);
 }
+
 
 #endif  // D_INTERNAL_MARIADB

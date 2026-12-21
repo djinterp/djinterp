@@ -53,6 +53,7 @@
 *        tests/djinterp/modules/math/c/complex/t_complex.c -o t_cplx -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27

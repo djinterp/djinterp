@@ -2,10 +2,11 @@
 * djinterp [sync]                                     cow_tests_ptr_lifetime.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests_ptr_lifetime.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                       cow_tests_ptr_lifetime.cpp
 //   Section II (a): DCowPtr's LIFETIME - who owns the block, and when it dies.

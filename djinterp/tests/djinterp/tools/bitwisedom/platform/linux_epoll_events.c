@@ -6,10 +6,11 @@
 * build targets Linux.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/platform/linux_epoll_events.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdint.h>  // uint32_t
@@ -44,4 +45,6 @@ D_INTERNAL_SAME(LINUX_EPOLLET, EPOLLET);
 // EPOLLEXCLUSIVE arrived with Linux 4.5
 #if defined(EPOLLEXCLUSIVE)
 D_INTERNAL_SAME(LINUX_EPOLLEXCLUSIVE, EPOLLEXCLUSIVE);
+
+
 #endif

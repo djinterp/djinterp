@@ -10,10 +10,11 @@
 * not exist.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/net/cpp/curl/curl.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/curl/curl.hpp"  // corresponding header
 // std
@@ -138,5 +139,6 @@ NS_END  // internal
 NS_END  // curl
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // D_ENV_CPP98_HAS_EXCEPTION

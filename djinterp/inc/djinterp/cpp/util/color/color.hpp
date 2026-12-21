@@ -28,10 +28,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/util/color/color.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_HPP
@@ -58,5 +59,6 @@
 #include "../../../c/util/color/color.h"  // the operations across models
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_COLOR_HPP

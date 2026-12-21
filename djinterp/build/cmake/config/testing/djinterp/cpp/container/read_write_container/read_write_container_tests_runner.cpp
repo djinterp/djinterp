@@ -11,6 +11,7 @@
 * harness works around and the CMakeLists does not.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/read_write_container/read_write_container_tests_runner.cpp
 *                read_write_container/read_write_container_tests_runner.cpp
 * link(s):   TBA

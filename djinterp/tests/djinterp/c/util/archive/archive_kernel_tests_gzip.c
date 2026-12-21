@@ -11,10 +11,11 @@
 * "zlib's" is one of the choices.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std

@@ -7,10 +7,11 @@
 * (test_suite.h 3.2).
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/modules/db/c/postgres/postgres_sizes_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include <stdio.h>  // fprintf, stderr
 

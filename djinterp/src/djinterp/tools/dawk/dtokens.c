@@ -9,10 +9,11 @@
 * it) keeps the second opinion as a test of the lexer (dawk's decision 45a).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std

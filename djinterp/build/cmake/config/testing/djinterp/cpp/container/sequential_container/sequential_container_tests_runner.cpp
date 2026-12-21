@@ -6,6 +6,7 @@
 * run_module.  No per-test logic, no report formatting.
 *
 *
+* requires:  C++20
 * path:  /build/cmake/config/testing/djinterp/cpp/container/sequential_container/sequential_container_tests_runner.cpp
 *        sequential_container/sequential_container_tests_runner.cpp
 ******************************************************************************/

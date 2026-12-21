@@ -2,10 +2,11 @@
 * djinterp [re_std]                           move_family_tests_utility_move.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/move_family_tests_utility_move.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : move_family_tests_utility_move.cpp
 //   re_std::move — the canonical cast to an rvalue reference. Covers the result

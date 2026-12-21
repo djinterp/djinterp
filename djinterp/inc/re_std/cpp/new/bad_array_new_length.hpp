@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/new/bad_array_new_length.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -106,5 +107,6 @@ public:
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_NEW_BAD_ARRAY_NEW_LENGTH_HPP

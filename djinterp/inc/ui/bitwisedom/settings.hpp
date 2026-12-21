@@ -38,10 +38,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/ui/bitwisedom/settings.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_SETTINGS_HPP
@@ -198,5 +199,6 @@ D_NODISCARD bool read_settings(
 
 }  // namespace gui
 }  // namespace bitwisedom
+
 
 #endif  // DJINTERP_UI_BITWISEDOM_SETTINGS_HPP

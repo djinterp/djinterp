@@ -29,10 +29,11 @@
 *        tests/djinterp/modules/math/c/linear_algebra/matrix/t_matrix.c -o t_mat -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/linear_algebra/matrix/t_matrix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf

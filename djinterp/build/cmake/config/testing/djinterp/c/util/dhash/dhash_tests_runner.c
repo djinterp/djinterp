@@ -4,6 +4,7 @@
 * The runner for c/util/dhash.h's suite: one module spec, the suite's own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/util/dhash/dhash_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

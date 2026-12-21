@@ -13,10 +13,11 @@
 * found it: unbound, a root, in no registry.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -534,5 +535,6 @@ d_tests_dawk_host_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_TOOLS_DAWK_HOST_TESTS_H

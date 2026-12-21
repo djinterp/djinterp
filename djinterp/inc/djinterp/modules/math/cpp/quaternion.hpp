@@ -64,6 +64,7 @@
 * strict C++98.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/quaternion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
@@ -710,5 +711,6 @@ pow(
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_QUATERNION_HPP

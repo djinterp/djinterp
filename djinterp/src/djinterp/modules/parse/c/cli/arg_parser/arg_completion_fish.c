@@ -15,6 +15,7 @@
 * d_arg_internal_complete_ident writes it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_fish.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
@@ -1162,5 +1163,6 @@ d_arg_internal_complete_fish(
 
     return status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION

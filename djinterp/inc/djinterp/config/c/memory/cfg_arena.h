@@ -42,10 +42,12 @@
 * the arena's own, and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/memory/cfg_arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -534,5 +536,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_ARENA_AS_SOURCE
 //   macro: 1 when d_arena_as_source is built.
 #define D_INTERNAL_ARENA_AS_SOURCE D_CFG_NORM(D_CFG_ARENA_AS_SOURCE)
+
 
 #endif  // DJINTERP_CONFIG_C_MEMORY_CFG_ARENA_H

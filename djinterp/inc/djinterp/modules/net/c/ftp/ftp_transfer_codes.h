@@ -24,10 +24,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -159,5 +161,6 @@ TABLE OF CONTENTS
 // D_FTP_MODE_DEFLATE_V
 //   value: MODE Z: zlib deflate (a draft, widely deployed).
 #define D_FTP_MODE_DEFLATE_V     'Z'
+
 
 #endif  // DJINTERP_C_NET_FTP_TRANSFER_CODES_H

@@ -7,6 +7,7 @@
 * byte-order marks, and every scalar value through both encodings and back.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/unicode/utf_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -221,5 +222,6 @@ d_tests_utf_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_UNICODE_UTF_TESTS_H

@@ -11,10 +11,11 @@
 * in its chain has moved the generation.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/settings.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/settings.h"  // corresponding header
 
@@ -378,5 +379,6 @@ d_parse_setting_id(
 
     return dj_internal_parse_djin.base + (uint32_t)_setting;
 }
+
 
 #endif  // D_INTERNAL_PARSE_SETTINGS

@@ -65,6 +65,7 @@
 * #error (decision 101 of the register).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
@@ -1781,5 +1782,6 @@ NS_END  // djinterp
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "reactor.hpp: no epoll (D_ENV_NET_HAS_EPOLL)"
 #endif  // D_ENV_NET_HAS_EPOLL
+
 
 #endif  // DJINTERP_NET_REACTOR_HPP

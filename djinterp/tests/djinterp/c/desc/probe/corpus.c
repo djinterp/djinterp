@@ -30,10 +30,11 @@
 *   usage:   corpus [--stack] [--terms] [--uses FILE] [--oracle] < corpus.txt
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <ctype.h>   // isspace, tolower

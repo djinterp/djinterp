@@ -53,6 +53,7 @@
 * modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -77,35 +78,49 @@ TABLE OF CONTENTS
     ---------
     1.  Selection
          1.  enable_if
-         2.  builtin_of / builtin_fallback
+         2.  builtin_of
+             builtin_fallback
          3.  is_container
          4.  remove_const
          5.  is_const
-         6.  DTupleAccess / tuple_part
+         6.  DTupleAccess
+             tuple_part
          7.  mutable_type
          8.  is_complex
          9.  is_optional
-         10. DTextAbilities / DWideAbilities
+         10. DTextAbilities
+             DWideAbilities
          11. DNumberCategory
          12. DStreamAbilities
          13. duration_of
-         14. kind_of / is_kind
+         14. kind_of
+             is_kind
     2.  Failures
          1.  DConversionFailure
     3.  Conversions
-         1.  first_value / is_separator / quiet_context
-         2.  DStringAssign / string_convert / string_format
+         1.  first_value
+             is_separator
+             quiet_context
+         2.  DStringAssign
+             string_convert
+             string_format
          3.  DStreamRead and kin
-         4.  DContainerFill / container_convert / container_format
+         4.  DContainerFill
+             container_convert
+             container_format
          5.  container_descriptor
          6.  DTupleWalk and kin
-         7.  DComplexFill / complex_convert
+         7.  DComplexFill
+             complex_convert
          8.  DTextAssign and kin
          9.  DTupleConverter and kin
          10. DNumberFill and kin
          11. DDurationFill and kin
-         12. DOptionalFill / optional_convert / optional_format
-         13. view_convert / view_format
+         12. DOptionalFill
+             optional_convert
+             optional_format
+         13. view_convert
+             view_format
          14. widen_text and kin
     4.  The default traits
          1.  default_traits
@@ -4824,5 +4839,6 @@ internal::default_traits<std::string_view>::descriptor() D_NOEXCEPT
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_TYPE_HPP

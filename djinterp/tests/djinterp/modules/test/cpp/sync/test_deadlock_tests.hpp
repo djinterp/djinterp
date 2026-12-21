@@ -84,6 +84,7 @@
 * process down.  Only the setter's acceptance of the flag is covered.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -542,5 +543,6 @@ dt::DModuleSpec deadlock_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_DEADLOCK_TESTS_

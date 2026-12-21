@@ -36,16 +36,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CUSTOM and D_CFG_CUSTOM_HEADER (D_CFG_USER_HEADER, its legacy name)
+*   D_CFG_CUSTOM and D_CFG_CUSTOM_HEADER, whose legacy name is still read,
 * choose the user's overrides; D_CFG_TESTING, which follows the build's
-* D_TESTING, D_CFG_NO_TESTING_PRESET and D_CFG_TESTING_HEADER choose the
+* D_TESTING, with D_CFG_NO_TESTING_PRESET and D_CFG_TESTING_HEADER, chooses the
 * testing preset.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cfg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -480,5 +482,6 @@ TABLE OF CONTENTS
 // djinterp's settings carried into re_std's own switches (the owner's ruling
 // of 2026.10.02); last, so D_CFG_TESTING is resolved first
 #include "./cfg_re_std.h"  // RE_STD_CFG_ISO_STRICT, RE_STD_CFG_TESTING
+
 
 #endif  // DJINTERP_CONFIG_CFG_COMMON_H

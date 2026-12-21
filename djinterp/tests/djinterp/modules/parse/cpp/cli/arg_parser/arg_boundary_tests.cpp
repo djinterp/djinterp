@@ -19,10 +19,11 @@
 * operations. Every section is the module's own.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_boundary_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_boundary_tests.hpp"  // corresponding header
 // std

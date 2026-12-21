@@ -49,10 +49,12 @@
 * whether <mongoc/mongoc.h> can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -164,5 +166,6 @@ int64_t d_mongodb_get_max_time_ms(
 #endif  // defined(INT64_MAX)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_MONGODB_SETTINGS_H

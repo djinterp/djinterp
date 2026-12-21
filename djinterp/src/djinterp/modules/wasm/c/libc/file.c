@@ -12,10 +12,11 @@
 * to find its end. freopen gets NULL and ENOSYS.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/wasm/c/libc/file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include <stdio.h>     // corresponding header

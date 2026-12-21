@@ -7,10 +7,11 @@
 * where the build targets Linux.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/platform/linux_capabilities.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdint.h>  // uint64_t
@@ -120,4 +121,6 @@ D_INTERNAL_SAME(LINUX_CAP_CHECKPOINT_RESTORE_BIT, CAP_CHECKPOINT_RESTORE);
 // every one there is, where the kernel has as many as the example
 #if (CAP_LAST_CAP == 40)
 D_INTERNAL_SAME(LINUX_CAP_ALL, (1ull << (CAP_LAST_CAP + 1)) - 1);
+
+
 #endif

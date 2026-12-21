@@ -47,10 +47,12 @@
 *   cfg_parsegen.h's knobs, which it includes.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/c/parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -118,5 +120,6 @@ enum dj_parsegen_diag_domain
     D_PARSEGEN_DIAG_DOMAIN_BACKEND  = D_PARSE_DIAG_DOMAIN_PARSEGEN + 5,
     D_PARSEGEN_DIAG_DOMAIN_REGISTRY = D_PARSE_DIAG_DOMAIN_PARSEGEN + 6
 };
+
 
 #endif  // DJINTERP_C_PARSEGEN_H

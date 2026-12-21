@@ -54,6 +54,7 @@
 *   I.    FORWARDING   (member_traits_tests_forwarding.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
@@ -268,5 +269,6 @@ dt::DModuleSpec member_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_MEMBER_TRAITS_TESTS_

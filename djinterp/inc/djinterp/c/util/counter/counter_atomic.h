@@ -56,10 +56,12 @@
 * the 8-, 16- and 32-bit counters are always here.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/counter/counter_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -114,9 +116,9 @@ D_EXTERN_C_BEGIN
 #endif
 
 // D_COUNTER_ATOMIC_TYPES
-//   X-macro: D_COUNTER_TYPES's rows for which this build has an atomic, as
-// (suffix, value type, unsigned type, type, arithmetic class): every row where
-// long long exists, and the 8-, 16- and 32-bit rows where it does not.
+//   x-macro: D_COUNTER_TYPES's rows for which this build has an atomic, a row
+// each: X(suffix, value type, unsigned type, type, arithmetic class): every row
+// where long long exists, and the 8-, 16- and 32-bit rows where it does not.
 #define D_COUNTER_ATOMIC_TYPES(X)                                             \
     X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32)                             \
     X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32)                             \
@@ -1147,5 +1149,6 @@ D_COUNTER_ATOMIC_TYPES(D_INTERNAL_COUNTER_ATOMIC_UNBOUNDED)
 D_COUNTER_ATOMIC_TYPES(D_INTERNAL_COUNTER_ATOMIC_BOUNDED)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_COUNTER_ATOMIC_H

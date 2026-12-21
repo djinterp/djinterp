@@ -6,10 +6,11 @@
 * static_assert, built at every standard from C++11.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/cpp/container/traits/node_probes_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_NODE_PROBES_TESTS_HPP
 #define DJINTERP_TESTS_NODE_PROBES_TESTS_HPP 1
@@ -442,5 +443,6 @@ int node_probes_tests_answers();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_NODE_PROBES_TESTS_HPP

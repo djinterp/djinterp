@@ -11,10 +11,11 @@
 * every compiler, each find kept there as a case.
 *
 *
+* requires:  C99
 * path:      /tests/djinterp/modules/parse/c/stress/stress_fuzz.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./stress_tests.h"  // corresponding header
 // std
@@ -155,5 +156,6 @@ LLVMFuzzerTestOneInput(
 
     return 0;
 }
+
 
 #endif  // D_TESTS_PARSE_STRESS_REPLAY

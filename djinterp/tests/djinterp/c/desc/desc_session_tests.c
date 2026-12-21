@@ -10,10 +10,11 @@
 * parted by a session's rules (DS5 A), each rule on a tie made for it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std

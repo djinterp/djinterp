@@ -41,6 +41,7 @@
 * D_CFG_PARSE_OP_SET_HEAP, set in modules/parse/config/c/cfg_parse.h.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -658,5 +659,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_MACHINE_HPP

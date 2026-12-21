@@ -20,10 +20,11 @@
 * what libbson writes - JSON text - is copied there and bson_free'd.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -666,5 +667,6 @@ void d_internal_mongodb_end_cursors(
 );
 
 #endif  // D_INTERNAL_MONGODB == 1
+
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_INTERNAL_H

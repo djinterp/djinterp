@@ -31,10 +31,11 @@
 * suite because variadic / fix / traits are RED in C++98.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/compose_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMPOSE_
@@ -409,5 +410,6 @@ compose_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_COMPOSE_

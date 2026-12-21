@@ -30,10 +30,12 @@
 * D_ENV_DETECTED_ARCH_* macros the build pre-defines select the architecture.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_arch.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1141,5 +1143,6 @@ TABLE OF CONTENTS
 #else
     #define D_ENV_ARCH_IS_BIG_ENDIAN 0
 #endif  // D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG
+
 
 #endif  // DJINTERP_ENV_ARCH_H

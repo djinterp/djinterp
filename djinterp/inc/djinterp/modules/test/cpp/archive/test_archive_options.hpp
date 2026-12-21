@@ -58,6 +58,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive_options.hpp
 * link(s):   archive_common.c, compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
@@ -138,5 +139,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_ARCHIVE_OPTIONS_HPP

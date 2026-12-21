@@ -7,10 +7,11 @@
 * and ftps's the TLS layer.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std

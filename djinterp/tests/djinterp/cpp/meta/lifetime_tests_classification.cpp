@@ -2,10 +2,11 @@
 * djinterp [meta]                              lifetime_tests_classification.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "lifetime_tests.hpp"

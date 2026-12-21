@@ -22,10 +22,11 @@
 *   D_TESTS_FIXTURE_NO_RECORD    when defined, the entry gives NULL.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/dynload/c/fixture/dynload_fixture.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "djinterp/modules/dynload/c/dynload_module.h"  // the module's records

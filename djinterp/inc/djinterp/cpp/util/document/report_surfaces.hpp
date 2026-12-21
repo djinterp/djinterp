@@ -42,10 +42,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/document/report_surfaces.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -461,5 +462,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_DOCUMENT_REPORT_SURFACES_HPP

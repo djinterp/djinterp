@@ -4,10 +4,11 @@
 * Unit tests: UTF-8 validation, identifier sets, UCNs, NFC, end positions,.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/test_lex_unicode.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // unit tests: UTF-8 validation, identifier sets, UCNs, NFC, end positions,
 // code-point columns, and the scanner's diagnostic channel

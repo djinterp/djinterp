@@ -2,10 +2,11 @@
 * djinterp [container]       container_copy_merge_traits_tests_prerequisites.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_prerequisites.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"

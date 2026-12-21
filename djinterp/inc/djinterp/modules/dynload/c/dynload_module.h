@@ -55,10 +55,12 @@
 *   D_CFG_DYNLOAD_LAYOUT_EXTRA (cfg_dynload.h), folded into the fingerprint.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/dynload/c/dynload_module.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -314,5 +316,6 @@ struct dj_dynload_module
 //   type: the entry function every module exports as
 // D_DYNLOAD_ENTRY_SYMBOL.
 typedef const struct dj_dynload_module* (*dj_dynload_entry_fn)(void);
+
 
 #endif  // DJINTERP_C_DYNLOAD_MODULE_H

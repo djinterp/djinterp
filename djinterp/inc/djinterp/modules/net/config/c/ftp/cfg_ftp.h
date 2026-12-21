@@ -34,10 +34,12 @@
 * between 512 and 65536, the input size's floor being 256.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/ftp/cfg_ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -158,5 +160,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_FTP_CHUNK_SIZE
 //   resolved: the transfer chunk, in bytes.
 #define D_INTERNAL_FTP_CHUNK_SIZE D_CFG_NORM(D_CFG_FTP_CHUNK_SIZE)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_FTP_CFG_FTP_H

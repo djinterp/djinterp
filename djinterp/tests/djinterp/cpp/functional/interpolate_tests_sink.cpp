@@ -7,10 +7,11 @@
 * appended to (never cleared), and that an empty run is a no-op.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sink.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

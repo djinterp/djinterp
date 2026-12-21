@@ -11,10 +11,11 @@
 * exported call.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/wasm/c/libc/internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_INTERNAL_H
@@ -290,5 +291,6 @@ d_libc_stop(
     const char* _why,
     size_t      _size
 );
+
 
 #endif  // DJINTERP_C_WASM_LIBC_INTERNAL_H

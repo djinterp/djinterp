@@ -25,6 +25,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dninja_eval_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -75,5 +77,6 @@ struct dj_ninja_options
     const char* version;
     bool        win32;
 };
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_NINJA_DNINJA_EVAL_OPTIONS_H

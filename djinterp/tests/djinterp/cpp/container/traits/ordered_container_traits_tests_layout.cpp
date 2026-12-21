@@ -2,10 +2,11 @@
 * djinterp [container]                 ordered_container_traits_tests_layout.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_layout.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "ordered_container_traits_tests.hpp"

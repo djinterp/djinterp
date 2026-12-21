@@ -40,10 +40,12 @@
 *   On the log's 64-bit floor, as log.h is.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -202,5 +204,6 @@ d_parse_log_event(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_PARSE_LOG && RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_PARSE_LOG_H

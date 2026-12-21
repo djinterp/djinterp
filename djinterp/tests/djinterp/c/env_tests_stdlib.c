@@ -9,10 +9,11 @@
 * fault here can stop the runner itself, not just fail a test.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/env_tests_stdlib.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.26
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./env_tests.h"

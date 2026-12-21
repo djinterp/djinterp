@@ -32,10 +32,11 @@
 * names on a mismatch.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -347,5 +348,6 @@ NS_END  // djinterp
         }                                                                      \
     }                                                                          \
     while (false)
+
 
 #endif  // DJINTERP_ARCHIVE_OPTIONS_TESTS_

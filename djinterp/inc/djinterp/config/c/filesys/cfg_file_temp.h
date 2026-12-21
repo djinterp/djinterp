@@ -28,10 +28,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_temp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -195,5 +197,6 @@ TABLE OF CONTENTS
 // D_FILE_TEMP_HAS_TMPNAM
 //   query: 1 when d_file_temp_name exists in this build. Safe in #if.
 #define D_FILE_TEMP_HAS_TMPNAM D_INTERNAL_FILE_TEMP_TMPNAM
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_TEMP_H

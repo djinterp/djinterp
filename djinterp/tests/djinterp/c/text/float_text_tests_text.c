@@ -6,6 +6,7 @@
 * test says so in its result.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/float_text_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

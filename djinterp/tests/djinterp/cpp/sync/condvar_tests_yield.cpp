@@ -2,10 +2,11 @@
 * djinterp [sync]                                        condvar_tests_yield.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_yield.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                           condvar_tests_yield.cpp
 //   Section I: d_thread_yield - the portable yield hint.

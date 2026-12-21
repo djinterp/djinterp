@@ -5,10 +5,11 @@
 * in the order run, each a test of its own in module curl.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./curl_tests.h"  // corresponding header
 

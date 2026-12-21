@@ -60,6 +60,8 @@
 * nothing in it allocates.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/sort/merge_sort.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
@@ -138,5 +140,6 @@ d_merge_sort(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_SORT_MERGE_SORT_H

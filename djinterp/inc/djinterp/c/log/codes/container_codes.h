@@ -29,10 +29,12 @@
 * table.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/log/codes/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -63,5 +65,6 @@ D_EXTERN_C_BEGIN
 D_LOG_CODES_DECLARE(container, D_CONTAINER_LOG_CODES)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_LOG_CODES_CONTAINER_CODES_H

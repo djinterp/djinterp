@@ -10,10 +10,11 @@
 * answer d_mongodb_supports.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -755,5 +756,6 @@ int d_mongodb_error_reply(
 
     return D_DB_UNSUPPORTED;
 }
+
 
 #endif  // D_INTERNAL_MONGODB == 1

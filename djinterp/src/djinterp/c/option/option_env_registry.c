@@ -15,10 +15,11 @@
 * object is a designated initialiser: there is no first call to race.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -1191,5 +1192,6 @@ d_option_env_registry_suggest(
 
     return length;
 }
+
 
 #endif  // RE_STD_HAS_INT64

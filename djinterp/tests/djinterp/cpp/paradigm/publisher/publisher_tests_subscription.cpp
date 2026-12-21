@@ -5,10 +5,11 @@
 * revocation model.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_subscription.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
 //   The subscription handles (section 3). The crux here is the revocation
@@ -588,5 +589,6 @@ bool tests_scoped_subscriptions_unsubscribe_all()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

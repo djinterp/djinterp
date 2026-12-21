@@ -12,10 +12,11 @@
 * is taken as given and that what derives from it follows.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_env_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -204,5 +205,6 @@ d_tests_test_env_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEST_ENV_TESTS_H

@@ -39,6 +39,8 @@
 * variable's knob, its default.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/log/log_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -300,5 +302,6 @@ d_log_settings(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_LOG_OPTIONS_H

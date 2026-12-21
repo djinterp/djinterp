@@ -6,10 +6,11 @@
 * sink takes the check.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_suite_tests.hpp"  // corresponding header
 

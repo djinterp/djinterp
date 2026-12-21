@@ -80,15 +80,14 @@
 *
 * CONFIGURATION
 * -------------
-*   Each setting's default is its knob in cfg_cli.h:
-* D_CFG_CLI_PLUGIN_STRICT_VERSION, D_CFG_CLI_PLUGIN_SEARCH,
-* D_CFG_CLI_UNKNOWN_SETTINGS, D_CFG_CLI_SHARED_REFUSALS,
-* D_CFG_CLI_UNKNOWN_DJIN, D_CFG_CLI_SETTINGS_SECTIONS and
-* D_CFG_CLI_PRIVILEGED_REFUSE. D_CFG_CLI_PLUGIN_VARIABLE 0 makes the two
-* plugin settings refuse every source the caller controls;
-* D_CFG_CLI_PRIVILEGED_OPTION 0 leaves `cli.privileged_refuse` out.
+*   Each setting's default is its D_CFG_CLI_* knob in cfg_cli.h;
+* D_CFG_CLI_PLUGIN_VARIABLE 0 makes the two plugin settings refuse every source
+* the caller controls, and D_CFG_CLI_PRIVILEGED_OPTION 0 leaves
+* `cli.privileged_refuse` out.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
@@ -545,5 +544,6 @@ d_cli_settings_pretend_privileged(
 #endif  // defined(D_TESTING)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_H

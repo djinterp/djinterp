@@ -7,10 +7,11 @@
 * and how the bytes reach the system's loader in each method.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_files.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // POSIX only: the build makes this suite off Windows alone
@@ -437,5 +438,6 @@ d_tests_dynload_files_all(
 
     return result;
 }
+
 
 #endif  // !defined(_WIN32)

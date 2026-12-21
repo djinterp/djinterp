@@ -39,10 +39,12 @@
 * defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/arangodb/env_arangodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,7 +66,8 @@ TABLE OF CONTENTS
     1.  Release version IDs
          1.  D_ENV_ARANGO_VERSION_<MAJOR>_<MINOR>_<PATCH>
     2.  Detected version
-         1.  D_ENV_ARANGO_DETECTED / D_ENV_ARANGO_VERSION_*
+         1.  D_ENV_ARANGO_DETECTED
+             D_ENV_ARANGO_VERSION_*
 4.  VERSION COMPARISON MACROS
     -------------------------
     1.  Comparisons
@@ -1489,5 +1492,6 @@ TABLE OF CONTENTS
         D_ENV_ARANGO_VERSION_AT_LEAST(3, 9, 0)
 
 #endif  // D_ENV_ARANGO_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_ARANGODB_ENV_ARANGODB_H

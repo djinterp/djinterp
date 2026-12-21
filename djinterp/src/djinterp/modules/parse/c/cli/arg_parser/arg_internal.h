@@ -18,6 +18,7 @@
 * arg_formatter.c, and 11 in the arg_completion*.c sources.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
@@ -31,18 +32,23 @@ TABLE OF CONTENTS
     ----------
     1.  Classification
          1.  d_arg_internal_is_space and kin
-         2.  d_arg_internal_valid_first_char / d_arg_internal_valid_later_char
+         2.  d_arg_internal_valid_first_char
+             d_arg_internal_valid_later_char
 2.  TEXT
     ----
     1.  Spans
          1.  d_arg_internal_equal_cstr and kin
-         2.  d_arg_internal_equal / d_arg_internal_names_match
+         2.  d_arg_internal_equal
+             d_arg_internal_names_match
          3.  d_arg_internal_valid_name
-         4.  d_arg_internal_span / d_arg_internal_text_of
+         4.  d_arg_internal_span
+             d_arg_internal_text_of
          5.  d_arg_internal_print_length
-         6.  dj_arg_internal_slice / d_arg_internal_slice_text
+         6.  dj_arg_internal_slice
+             d_arg_internal_slice_text
     2.  Copies
-         1.  d_arg_internal_copy_text / d_arg_internal_copy_cstr
+         1.  d_arg_internal_copy_text
+             d_arg_internal_copy_cstr
          2.  d_arg_internal_copy_field
     3.  Formatting
          1.  d_arg_internal_vformat
@@ -56,19 +62,23 @@ TABLE OF CONTENTS
     2.  Floating point
          1.  dj_arg_internal_real
          2.  d_arg_internal_read_real
-         3.  d_arg_internal_float_stored / d_arg_internal_double_stored
+         3.  d_arg_internal_float_stored
+             d_arg_internal_double_stored
     3.  Number text
          1.  D_INTERNAL_ARG_NUMBER_TEXT_MAX
          2.  dj_arg_internal_number_text
-         3.  d_arg_internal_text_signed / d_arg_internal_text_unsigned
+         3.  d_arg_internal_text_signed
+             d_arg_internal_text_unsigned
          4.  d_arg_internal_text_real
     4.  Values of a descriptor's type
          1.  dj_arg_internal_number_kind
          2.  D_INTERNAL_ARG_UNORDERED
          3.  dj_arg_internal_number
          4.  d_arg_internal_number_of
-         5.  d_arg_internal_number_load / d_arg_internal_number_store
-         6.  d_arg_internal_number_compare / d_arg_internal_number_stream
+         5.  d_arg_internal_number_load
+             d_arg_internal_number_store
+         6.  d_arg_internal_number_compare
+             d_arg_internal_number_stream
          7.  d_arg_internal_type_convertible
          8.  d_arg_internal_lexical_cast
          9.  d_arg_internal_number_write
@@ -76,14 +86,16 @@ TABLE OF CONTENTS
     -------
     1.  Scratch objects
          1.  dj_arg_internal_scratch
-         2.  d_arg_internal_scratch_acquire / d_arg_internal_scratch_release
+         2.  d_arg_internal_scratch_acquire
+             d_arg_internal_scratch_release
     2.  Arrays
          1.  d_arg_internal_grow
 5.  ESCAPES
     -------
     1.  Escaped text
          1.  d_arg_internal_unescape
-         2.  d_arg_internal_escapable / d_arg_internal_escape
+         2.  d_arg_internal_escapable
+             d_arg_internal_escape
     2.  Binary strings
          1.  d_arg_internal_is_binary_string
          2.  d_arg_internal_extract_binary
@@ -99,7 +111,8 @@ TABLE OF CONTENTS
          1.  d_arg_internal_option_push and kin
          2.  d_arg_internal_command_push and kin
          3.  d_arg_internal_extra_push
-         4.  d_arg_internal_validator_push / d_arg_internal_validator_insert
+         4.  d_arg_internal_validator_push
+             d_arg_internal_validator_insert
     3.  Releasing
          1.  d_arg_internal_option_list_release and kin
          2.  d_arg_internal_context_release
@@ -107,15 +120,19 @@ TABLE OF CONTENTS
 7.  RECORDS
     -------
     1.  Failures
-         1.  d_arg_internal_fail_definition / d_arg_internal_fail
-         2.  d_arg_internal_fail_text / d_arg_internal_fail_adopt
+         1.  d_arg_internal_fail_definition
+             d_arg_internal_fail
+         2.  d_arg_internal_fail_text
+             d_arg_internal_fail_adopt
          3.  dj_arg_internal_watch
          4.  d_arg_internal_watch_begin and kin
          5.  d_arg_internal_unreport
     2.  Options
-         1.  d_arg_internal_option_create / d_arg_internal_option_destroy
+         1.  d_arg_internal_option_create
+             d_arg_internal_option_destroy
          2.  d_arg_internal_option_replace_text
-         3.  d_arg_internal_option_add / d_arg_internal_option_add_built
+         3.  d_arg_internal_option_add
+             d_arg_internal_option_add_built
          4.  d_arg_internal_option_validate
          5.  d_arg_internal_option_judge
          6.  d_arg_internal_option_reduce
@@ -123,7 +140,8 @@ TABLE OF CONTENTS
          8.  d_arg_internal_option_attach
          9.  d_arg_internal_option_reduced
     3.  Commands
-         1.  d_arg_internal_command_init / d_arg_internal_command_release
+         1.  d_arg_internal_command_init
+             d_arg_internal_command_release
          2.  d_arg_internal_fallthrough_parent
          3.  d_arg_internal_subcommand_clash
          4.  d_arg_internal_find_subcommand
@@ -136,29 +154,34 @@ TABLE OF CONTENTS
     4.  Validators
          1.  d_arg_internal_validator_failed
          2.  d_arg_internal_validator_bounds and kin
-         3.  d_arg_internal_validator_reject / d_arg_internal_validator_stop
+         3.  d_arg_internal_validator_reject
+             d_arg_internal_validator_stop
          4.  d_arg_internal_validator_replace
 8.  THE PARSE
     ---------
     1.  Parsing
          1.  d_arg_internal_parse_run
-         2.  d_arg_internal_validate / d_arg_internal_configure
+         2.  d_arg_internal_validate
+             d_arg_internal_configure
          3.  d_arg_internal_parse_command
          4.  d_arg_internal_recognize
          5.  d_arg_internal_increment_parsed
          6.  d_arg_internal_trigger_pre_parse
-         7.  d_arg_internal_parse_positional / d_arg_internal_parse_arg
+         7.  d_arg_internal_parse_positional
+             d_arg_internal_parse_arg
          8.  d_arg_internal_parse_begin and kin
          9.  d_arg_internal_parse_setting
     2.  Processing
-         1.  d_arg_internal_process / d_arg_internal_process_extras
+         1.  d_arg_internal_process
+             d_arg_internal_process_extras
          2.  d_arg_internal_run_callback
          3.  d_arg_internal_process_completion_callbacks
          4.  d_arg_internal_parse_config
          5.  d_arg_internal_flag_like_result
          6.  d_arg_internal_process_config
     3.  Arguments
-         1.  d_arg_internal_pending_push / d_arg_internal_pending_push_copy
+         1.  d_arg_internal_pending_push
+             d_arg_internal_pending_push_copy
          2.  d_arg_internal_expand_responses
          3.  d_arg_internal_split_up and kin
          4.  d_arg_internal_parse_back and kin
@@ -169,15 +192,18 @@ TABLE OF CONTENTS
          2.  d_arg_internal_parse_to_missing and kin
          3.  d_arg_internal_parse_remaining
          4.  d_arg_internal_parse_judge
-         5.  d_arg_internal_parse_add / d_arg_internal_parse_separate
+         5.  d_arg_internal_parse_add
+             d_arg_internal_parse_separate
          6.  d_arg_internal_parse_restart
          7.  d_arg_internal_parse_open_group and kin
-         8.  d_arg_internal_parse_min / d_arg_internal_parse_max
+         8.  d_arg_internal_parse_min
+             d_arg_internal_parse_max
 9.  SYSTEM
     ------
     1.  Files
          1.  d_arg_internal_path_kind
-         2.  dj_arg_internal_path_info / d_arg_internal_path_query
+         2.  dj_arg_internal_path_info
+             d_arg_internal_path_query
          3.  d_arg_internal_read_file
     2.  Environment
          1.  d_arg_internal_getenv
@@ -185,7 +211,8 @@ TABLE OF CONTENTS
          1.  d_arg_internal_wide_from_utf8
          2.  d_arg_internal_utf8_append
          3.  dj_arg_internal_utf16
-         4.  d_arg_internal_utf16_feed / d_arg_internal_utf16_finish
+         4.  d_arg_internal_utf16_feed
+             d_arg_internal_utf16_finish
          5.  d_arg_internal_utf8_next
     4.  Suggestions
          1.  d_arg_internal_edit_distance
@@ -198,9 +225,11 @@ TABLE OF CONTENTS
          1.  d_arg_internal_help_mode
          2.  d_arg_internal_help_ratio
          3.  d_arg_internal_help_int
-         4.  d_arg_internal_help_signed / d_arg_internal_help_unsigned
+         4.  d_arg_internal_help_signed
+             d_arg_internal_help_unsigned
     2.  Text
-         1.  d_arg_internal_help_spaces / d_arg_internal_help_pad
+         1.  d_arg_internal_help_spaces
+             d_arg_internal_help_pad
          2.  d_arg_internal_help_paragraph
          3.  d_arg_internal_help_column
          4.  d_arg_internal_help_label
@@ -218,7 +247,8 @@ TABLE OF CONTENTS
          5.  dj_arg_internal_complete_option
          6.  dj_arg_internal_complete_entry
          7.  dj_arg_internal_model
-         8.  d_arg_internal_complete_build / d_arg_internal_complete_release
+         8.  d_arg_internal_complete_build
+             d_arg_internal_complete_release
          9.  d_arg_internal_complete_slot
     2.  Writing
          1.  d_arg_internal_complete_ident
@@ -4378,5 +4408,6 @@ d_arg_internal_complete_pwsh(
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_INTERNAL_H

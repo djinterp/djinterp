@@ -43,10 +43,11 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1726,5 +1727,6 @@ concept filter_result_c =
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_FILTER_HPP

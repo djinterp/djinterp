@@ -41,10 +41,12 @@
 * connect timeout, UTF-8, and NOTICE messages left unsent.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_DB_POSTGRES_H
@@ -65,5 +67,6 @@
 #include "./postgres_maintenance.h"  // vacuum, analyze, reindex, sizes
 #include "./postgres_protocol.h"     // COPY in, notifications,
                                      // statements sent without waiting
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_H

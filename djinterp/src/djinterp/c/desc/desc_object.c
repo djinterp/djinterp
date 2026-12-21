@@ -6,10 +6,11 @@
 * class, whether it is of a class, and the object cast down when it is.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_object.h"  // corresponding header
 // std

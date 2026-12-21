@@ -66,6 +66,8 @@
 * C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -104,7 +106,8 @@ TABLE OF CONTENTS
     8.  Rounding
 3.  CONSTRUCTION
     ------------
-    1.  d_math_wide_from_umax, d_math_wide_from_imax
+    1.  d_math_wide_from_umax
+        d_math_wide_from_imax
     2.  d_math_wide_is_valid
 4.  ARITHMETIC
     ----------
@@ -115,8 +118,10 @@ TABLE OF CONTENTS
     5.  d_math_wide_gcd
 5.  COMPARISON
     ----------
-    1.  d_math_wide_sign, d_math_wide_bits
-    2.  d_math_wide_eq, d_math_wide_cmp
+    1.  d_math_wide_sign
+        d_math_wide_bits
+    2.  d_math_wide_eq
+        d_math_wide_cmp
 6.  CONVERSIONS
     -----------
     1.  The family's integers
@@ -1632,5 +1637,6 @@ d_math_wide_to_text(
 
     return length;
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_WIDE_H

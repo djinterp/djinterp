@@ -13,10 +13,11 @@
 * needs no thread: its reads end where its script does.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/net_tests_ssh_toy.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -178,5 +179,6 @@ d_tests_ssh_toy_say(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_NET_TESTS_SSH_TOY_H

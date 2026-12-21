@@ -65,6 +65,7 @@
 * option-carrying layer needs C++17.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/container_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
@@ -504,5 +505,6 @@ protected:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_OPTIONS_HPP

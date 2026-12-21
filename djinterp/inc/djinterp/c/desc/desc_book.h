@@ -40,10 +40,12 @@
 * (D_CFG_COMPRESS_CODEC_DEFLATE, zlib) opens only a stored file, and says so.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_book.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -263,5 +265,6 @@ d_desc_tab_set(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_BOOK_H

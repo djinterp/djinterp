@@ -6,10 +6,11 @@
 *   multi-byte values in native (little-endian) byte order.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/byte_array_tests_extraction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

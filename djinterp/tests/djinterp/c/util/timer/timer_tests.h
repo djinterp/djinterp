@@ -12,10 +12,11 @@
 * tested on their own.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/timer/timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -67,8 +68,8 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // D_TESTS_TIMER_TYPES
-//   X-macro: D_TIMER_TYPES's rows with each width's maximum, as (suffix, tick
-// type, counter type, arithmetic class, default clock, MAX).
+//   x-macro: D_TIMER_TYPES's rows with each width's maximum, a row each:
+// X(suffix, tick type, counter type, arithmetic class, default clock, MAX).
 #define D_TESTS_TIMER_TYPES(X)                                                \
     X(us32, uint32_t, D_COUNTER_U32, 32, d_clock_us, UINT32_MAX)              \
     X(ns64, uint64_t, D_COUNTER_U64, 64, d_clock_ns, UINT64_MAX)
@@ -617,5 +618,6 @@ d_tests_timer_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_TIMER_TESTS_H

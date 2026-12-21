@@ -55,6 +55,8 @@
 * the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
@@ -72,7 +74,8 @@ TABLE OF CONTENTS
     2.  Wire limits
          1.  D_POP_COMMAND_MAX
          2.  D_POP_RESPONSE_MAX
-         3.  D_POP_KEYWORD_MIN / D_POP_KEYWORD_MAX
+         3.  D_POP_KEYWORD_MIN
+             D_POP_KEYWORD_MAX
          4.  D_POP_ARGS_MAX
          5.  D_POP_UID_MAX
          6.  D_POP_APOP_DIGEST_LENGTH
@@ -110,7 +113,8 @@ TABLE OF CONTENTS
          1.  dj_pop_resp_code
     2.  Capabilities
          1.  dj_pop_capability
-         2.  D_POP_VALUE_ABSENT / D_POP_EXPIRE_NEVER
+         2.  D_POP_VALUE_ABSENT
+             D_POP_EXPIRE_NEVER
          3.  dj_pop_capabilities
     3.  Capability operations
     4.  Build features
@@ -1477,5 +1481,6 @@ D_EXTERN_C_END
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "pop.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_C_NET_POP_H

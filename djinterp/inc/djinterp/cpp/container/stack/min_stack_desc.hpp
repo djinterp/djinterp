@@ -27,10 +27,11 @@
 * linked_node.c with desc's C units.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -260,5 +261,6 @@ private:
 
 NS_END  // desc
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_STACK_MIN_STACK_DESC_HPP

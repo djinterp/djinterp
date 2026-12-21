@@ -6,10 +6,11 @@
 * storage of the test's own.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_machine_tests_machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_counter_machine_tests.h"  // corresponding header
 
@@ -299,5 +300,6 @@
 
         return true;
     }
+
 
 #endif  // D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64

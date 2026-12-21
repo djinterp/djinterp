@@ -10,10 +10,11 @@
 * cannot be left-recursive is its own section, so a failure names the case.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./parsegen_analysis_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -631,5 +632,6 @@ const dj_tests_section d_tests_parsegen_analysis[] =
 //   constant: how many sections the table above holds in this build.
 const std::size_t d_tests_parsegen_analysis_count =
     sizeof(d_tests_parsegen_analysis) / sizeof(d_tests_parsegen_analysis[0]);
+
 
 #endif  // floor, for now

@@ -31,10 +31,11 @@
 * C++14+; the tests exercise them at runtime on every standard.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/consumer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_CONSUMER_
@@ -413,5 +414,6 @@ consumer_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_CONSUMER_

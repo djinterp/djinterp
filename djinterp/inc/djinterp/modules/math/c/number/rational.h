@@ -57,6 +57,8 @@
 * C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/rational.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
@@ -95,14 +97,18 @@ TABLE OF CONTENTS
     3.  Products and quotients
 5.  COMPARISON
     ----------
-    1.  d_rational_sign, d_rational_is_integer
-    2.  d_rational_eq, d_rational_cmp
+    1.  d_rational_sign
+        d_rational_is_integer
+    2.  d_rational_eq
+        d_rational_cmp
 6.  TO FLOATING POINT
     -----------------
     1.  Rounding
          1.  dj_internal_rational_rounded
     2.  Building the result
-    3.  d_rational_to_f, d_rational_to_d, d_rational_to_ld
+    3.  d_rational_to_f
+        d_rational_to_d
+        d_rational_to_ld
     4.  Two-word ratios
 */
 
@@ -1266,5 +1272,6 @@ d_internal_rational_wide_to_ld(
         _negative,
         d_internal_rational_round(_n, _d, (unsigned)LDBL_MANT_DIG));
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_RATIONAL_H

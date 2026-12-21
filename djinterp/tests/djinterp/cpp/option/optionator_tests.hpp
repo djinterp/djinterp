@@ -36,10 +36,11 @@
 * the block declarations and same/same_v stay standard-agnostic.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/optionator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTIONATOR_TESTS_
@@ -433,5 +434,6 @@ NS_DJINTERP
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER && !DTEST_SPEC_MODE
+
 
 #endif  // DJINTERP_OPTIONATOR_TESTS_

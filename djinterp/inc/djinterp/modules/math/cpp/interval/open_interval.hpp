@@ -37,10 +37,11 @@
 * expressions from C++14, as the C core's kernels are.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/interval/open_interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -547,5 +548,6 @@ using DLongLongOpenInterval = open_interval<long long, Lower, Upper>;
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_INTERVAL_OPEN_INTERVAL_HPP

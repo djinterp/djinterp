@@ -43,10 +43,12 @@
 * diagnostic from its facts (diagnostic.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/expr/parse.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -129,11 +131,11 @@ enum dj_parse_expr_diag
 
 // 1.1.2
 // D_PARSE_EXPR_CODES
-//   macro: parse.expr's code table, one row per code above, for the codes
+//   x-macro: parse.expr's code table, one row per code above, for the codes
 // manifest and the log, in the log's form: the log expands it as
 // D_PARSE_EXPR_CODES(ROW, parse_expr), so the module's token is written once,
-// where the table is declared and defined. A row is X(m, number, name,
-// class, grade, template, facts):
+// where the table is declared and defined. A row is X(m, number, name, class,
+// grade, template, facts):
 //   - m: the module's token, as the table is given it;
 //   - number: the code, its value in dj_parse_expr_diag;
 //   - name: its name under parse.expr, as a token (#name is its text);
@@ -632,5 +634,6 @@ d_parse_expr_settings_from(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_EXPR_PARSE_H

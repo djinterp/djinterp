@@ -58,10 +58,11 @@
 * needs a later level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -73,7 +74,8 @@ TABLE OF CONTENTS
     2.  The closed forms
 2.  COORDINATE-SYSTEM HELPERS
     -------------------------
-    1.  cartesian_lerp, cartesian_distance
+    1.  cartesian_lerp
+        cartesian_distance
     2.  Cartesian products
 3.  BOUNDING BOXES
     --------------
@@ -706,5 +708,6 @@ D_INLINE_VAR D_CONSTEXPR_VAR Value half_pi_v = half_pi_of<Value>();
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_GEOMETRY_GEOMETRY_COMMON_HPP

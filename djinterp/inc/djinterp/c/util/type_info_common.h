@@ -29,10 +29,12 @@
 *      When CUSTOM is clear, bits 48-63 must be zero.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/type_info_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_UTIL_TYPE_INFO_COMMON_H
@@ -188,9 +190,9 @@ typedef uint64_t dj_type_info64;
  *============================================================================*/
 
 // D_TYPE_KIND_X
-//   macro: X-macro table of kind flags.  Each entry is X(name, bit_index);
-// the corresponding bit value is (1 << bit_index), stored in the low nibble.
-// Flags are combinable (e.g. POINTER | ARRAY).
+//   x-macro: kind flags.  Each entry is X(name, bit_index); the corresponding
+// bit value is (1 << bit_index), stored in the low nibble. Flags are combinable
+// (e.g. POINTER | ARRAY).
 #define D_TYPE_KIND_X(X)                                                    \
     X(PRIMITIVE,  0)                                                        \
     X(POINTER,    1)                                                        \
@@ -198,9 +200,8 @@ typedef uint64_t dj_type_info64;
     X(TYPEDEF,    3)
 
 // D_TYPE_PRIMITIVE_X
-//   macro: X-macro table of primitive types.  Each entry is
-// X(name, id, c_type, sizeof_expr, is_signed).  IDs 0-15 fit the 4-bit
-// subtype field.
+//   x-macro: primitive types.  Each entry is X(name, id, c_type, sizeof_expr,
+// is_signed).  IDs 0-15 fit the 4-bit subtype field.
 #define D_TYPE_PRIMITIVE_X(X)                                               \
     X(VOID,     0,  void,               0,                   0)             \
     X(BOOL,     1,  _Bool,              sizeof(_Bool),       0)             \
@@ -220,8 +221,8 @@ typedef uint64_t dj_type_info64;
     X(LDOUBLE, 15,  long double,        sizeof(long double), 1)
 
 // D_TYPE_COMPOUND_X
-//   macro: X-macro table of compound subtype IDs (used when the PRIMITIVE
-// flag is NOT set).  Each entry is X(name, id).
+//   x-macro: compound subtype IDs (used when the PRIMITIVE flag is NOT set).
+// Each entry is X(name, id).
 #define D_TYPE_COMPOUND_X(X)                                                \
     X(NONE,      0)                                                         \
     X(STRUCT,    1)                                                         \
@@ -844,5 +845,6 @@ struct dj_type_func_ext
     (unsigned)D_TYPE_HAS_EXT(info),                                           \
     (unsigned)D_TYPE_IS_CUSTOM(info)                                          \
 }
+
 
 #endif  // DJINTERP_C_UTIL_TYPE_INFO_COMMON_H

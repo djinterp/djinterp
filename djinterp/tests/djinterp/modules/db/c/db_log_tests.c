@@ -9,10 +9,11 @@
 * name; and db's settings table, declared in a frame as db's djin will be.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std

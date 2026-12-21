@@ -43,6 +43,7 @@
 * fresh mutex instead of defaulting it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test generator                         created: 2026.10.15
@@ -539,5 +540,6 @@ threadsafe_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_

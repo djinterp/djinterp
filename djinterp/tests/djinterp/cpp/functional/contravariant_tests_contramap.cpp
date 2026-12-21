@@ -2,10 +2,11 @@
 * djinterp [functional]                        contravariant_tests_contramap.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_contramap.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "contravariant_tests.hpp"

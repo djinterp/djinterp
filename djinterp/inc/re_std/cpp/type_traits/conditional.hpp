@@ -23,10 +23,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/conditional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -95,5 +96,6 @@ struct conditional<false, IfTrue, IfFalse>
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
 }  // re_std
+
 
 #endif  // RE_STD_TYPE_TRAITS_CONDITIONAL_HPP

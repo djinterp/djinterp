@@ -38,10 +38,11 @@
 * each set macro needs the language level of its keyword.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/type_info_cpp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -205,5 +206,6 @@ TABLE OF CONTENTS
     #define D_TYPE_SET_CONSTINIT(info)                                         \
         ((dj_type_info64)((info) | D_TYPE_CONSTINIT_BIT))
 #endif
+
 
 #endif  // DJINTERP_META_TYPE_INFO_CPP_HPP

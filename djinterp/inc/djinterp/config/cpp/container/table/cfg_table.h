@@ -44,10 +44,12 @@
 *             pickup)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/container/table/cfg_table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_CONTAINER_TABLE_CFG_TABLE_H
@@ -653,5 +655,6 @@ TABLE OF CONTENTS
 #define D_INTERNAL_TABLE_SEPARATOR_FILL     D_CFG_TABLE_SEPARATOR_FILL
 #define D_INTERNAL_TABLE_ELLIPSIS           D_CFG_TABLE_ELLIPSIS
 #define D_INTERNAL_TABLE_ITERATION_SIGIL    D_CFG_TABLE_ITERATION_SIGIL
+
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_TABLE_CFG_TABLE_H

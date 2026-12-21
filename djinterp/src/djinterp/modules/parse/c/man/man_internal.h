@@ -5,10 +5,11 @@
 * its reports, the description's lookups and the build's state.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -361,5 +362,6 @@ d_internal_man_span_kind(
 );
 
 #endif  // D_INTERNAL_PARSE_MAN
+
 
 #endif  // DJINTERP_C_PARSE_MAN_INTERNAL_H

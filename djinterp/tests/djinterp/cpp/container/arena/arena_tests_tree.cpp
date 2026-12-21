@@ -6,10 +6,11 @@
 * equality and equivalence, the four aliases, and the binary tree.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arena_tests.hpp"  // corresponding header
 

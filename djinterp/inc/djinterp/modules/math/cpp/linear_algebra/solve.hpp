@@ -68,6 +68,7 @@
 * The refinement's steps are D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
@@ -368,5 +369,6 @@ least_squares(
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_SOLVE_HPP

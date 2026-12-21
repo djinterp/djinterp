@@ -21,10 +21,11 @@
 *   D_CFG_DESC_OF and D_CFG_DESC_OF_TEST (cfg_desc_of.h).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/of/test_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -89,5 +90,6 @@ NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_DESC_OF_TEST
+
 
 #endif  // DJINTERP_DESC_OF_TEST_DESC_HPP

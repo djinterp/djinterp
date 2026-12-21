@@ -65,6 +65,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
@@ -453,4 +454,6 @@ operator!=(
 }
 
 }  // re_std
+
+
 #endif  // RE_STD_MEMORY_ALLOCATOR_HPP

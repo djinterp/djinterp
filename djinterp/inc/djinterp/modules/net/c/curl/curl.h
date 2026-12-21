@@ -50,10 +50,12 @@
 * at run time.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -549,5 +551,6 @@ d_curl_perform(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_CURL_H

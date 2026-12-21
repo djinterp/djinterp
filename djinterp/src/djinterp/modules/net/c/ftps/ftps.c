@@ -11,10 +11,11 @@
 * kept for d_ftps_client_tls_status.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std

@@ -2,10 +2,11 @@
 * djinterp [sync]                                        condvar_tests_no_op.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_no_op.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                           condvar_tests_no_op.cpp
 //   Section IV (b): internal::DNoOpCondvar - the condvar for a program with no

@@ -11,10 +11,12 @@
 *   requires: cfg_common.h; cfg_env.h (D_CFG_ENV_CUSTOM, D_CFG_ENV_BIT_COMPILER)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/cfg_env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.09.30
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_CFG_ENV_COMPILER_H
@@ -70,5 +72,6 @@
         #define D_ENV_MSC_VER  0
     #endif
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_COMPILER_H

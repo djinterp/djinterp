@@ -8,10 +8,11 @@
 * what desc can say, it can read.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -135,5 +136,6 @@ void
 d_tests_desc_min_stack(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_C_DESC_SESSION_TESTS_H

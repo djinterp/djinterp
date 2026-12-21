@@ -36,18 +36,18 @@
 *
 * CONFIGURATION
 * -------------
-*   cfg_mem_common.h: D_CFG_MEM_SIZE_BITS (the counter's width),
-* D_CFG_MEM_DEFAULT_ALIGN, D_CFG_MEM_MIN_ALIGN and D_CFG_MEM_MAX_ALIGN (the
-* alignments), D_CFG_MEM_STATS and D_CFG_MEM_STATS_PEAK (accounting), the
-* poison, zero and guard-band knobs, D_CFG_MEM_STRICT_ARGS (how a malformed
-* call is met), D_CFG_MEM_HEADER_ONLY (where the kernels are emitted) and the
+*   The D_CFG_MEM_* knobs of config/c/memory/cfg_mem_common.h: the counter's
+* width, the alignments, accounting and its peak, poisoning, zeroing and guard
+* bands, how a malformed call is met, where the kernels are emitted, and the
 * layout assertions.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/memory/mem_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1171,5 +1171,6 @@ D_STATIC_ASSERT(sizeof(struct dj_mem_stats) == 48,
 #endif  // D_INTERNAL_MEM_ASSERT_SIZES
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_MEMORY_MEM_COMMON_H

@@ -2,10 +2,11 @@
 * djinterp [re_std]                       move_family_tests_move_if_noexcept.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/move_family_tests_move_if_noexcept.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : move_family_tests_move_if_noexcept.cpp
 //   re_std::move_if_noexcept — returns an rvalue reference (allowing a move) when

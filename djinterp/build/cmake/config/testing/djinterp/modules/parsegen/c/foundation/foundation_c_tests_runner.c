@@ -9,10 +9,11 @@
 * count printed here differs by configuration, by design.
 *
 *
+* requires:  C99 <--> C23
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_c_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

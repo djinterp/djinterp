@@ -30,10 +30,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/reducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -603,5 +605,6 @@ D_STATIC_ASSERT(offsetof(struct dj_fold_binding,
                 "dj_fold_binding layout drift");
 D_STATIC_ASSERT(sizeof(struct dj_reducing_state) >= sizeof(void*),
                 "dj_reducing_state layout drift");
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_REDUCER_H

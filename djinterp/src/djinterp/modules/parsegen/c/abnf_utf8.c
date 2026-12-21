@@ -14,10 +14,11 @@
 * past 0x10FFFF - well-formed UTF-8 as Unicode's Table 3-7 gives it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/abnf_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // djinterp

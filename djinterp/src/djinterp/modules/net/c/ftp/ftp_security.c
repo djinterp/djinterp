@@ -4,10 +4,11 @@
 * Implementation of the security settings declared in ftp_security.h.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ftp/ftp_security.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // corresponding header
 // std

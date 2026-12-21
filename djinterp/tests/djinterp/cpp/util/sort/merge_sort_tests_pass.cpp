@@ -2,10 +2,11 @@
 * djinterp [utility]                                   merge_sort_tests_pass.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_pass.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std

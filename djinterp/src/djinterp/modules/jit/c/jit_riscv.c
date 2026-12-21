@@ -8,10 +8,11 @@
 * and J-type immediate bit-scrambles), invoked by the label facility in jit.h.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/jit/c/jit_riscv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_riscv.h"  // corresponding header

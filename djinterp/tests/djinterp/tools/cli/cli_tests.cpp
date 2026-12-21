@@ -11,10 +11,11 @@
 * the face composes or carries them.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/tools/cli/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_tests.hpp"  // corresponding header
 // std

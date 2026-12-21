@@ -66,6 +66,8 @@
 *   cfg_desc_session.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
@@ -1198,5 +1200,6 @@ d_desc_say_led(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_SESSION_H

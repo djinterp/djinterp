@@ -34,10 +34,12 @@
 * integer) and D_CFG_TEST_EVENT_MAX_LISTENERS (64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -143,5 +145,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_TEST_EVENT_MAX_LISTENERS
 //   internal: D_CFG_TEST_EVENT_MAX_LISTENERS, passed through after validation.
 #define D_INTERNAL_TEST_EVENT_MAX_LISTENERS D_CFG_TEST_EVENT_MAX_LISTENERS
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_EVENT_H

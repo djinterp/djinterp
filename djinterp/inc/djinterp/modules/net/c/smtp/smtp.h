@@ -22,10 +22,12 @@
 * to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/smtp/smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SMTP_H
@@ -38,5 +40,6 @@
 #include "./smtp_reader.h"            // the line reader
 #include "./smtp_client.h"            // client sessions
 #include "./smtp_server.h"            // server sessions
+
 
 #endif  // DJINTERP_C_NET_SMTP_H

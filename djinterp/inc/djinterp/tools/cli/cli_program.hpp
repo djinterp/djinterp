@@ -56,6 +56,7 @@
 * any say on a privileged run but the build's.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/cli_program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
@@ -1471,5 +1472,6 @@ internal::work_function(
 
 }  // namespace cli
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TOOLS_CLI_PROGRAM_HPP

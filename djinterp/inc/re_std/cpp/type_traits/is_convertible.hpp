@@ -31,10 +31,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/is_convertible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -124,5 +125,6 @@ RE_STD_CONSTEXPR bool is_convertible_v = is_convertible<From, To>::value;
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_TYPE_TRAITS_IS_CONVERTIBLE_HPP

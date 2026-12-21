@@ -13,10 +13,11 @@
 * checks what fails without one.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_extension.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL

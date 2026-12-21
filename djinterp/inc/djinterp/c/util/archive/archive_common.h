@@ -86,16 +86,14 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_ARCHIVE_ALL and the D_CFG_ARCHIVE_FORMAT_* knobs, which formats are
-* compiled in; D_CFG_ARCHIVE_PREFER_BUILTIN, the built-in writers over a
-* library; D_CFG_ARCHIVE_REPRODUCIBLE and D_CFG_ARCHIVE_EPOCH, what an entry
-* with no time records; D_CFG_ARCHIVE_CHECK_ENTRY_NAMES,
-* D_CFG_ARCHIVE_TAR_GZ_STAGING, and D_CFG_ARCHIVE_STORE_ONLY,
-* D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_ZIP_METHOD and
-* D_CFG_ARCHIVE_SEVENZIP_METHOD, the defaults entries are written with. All are
-* in config/c/util/archive/cfg_archive.h.
+*   The D_CFG_ARCHIVE_* knobs of config/c/util/archive/cfg_archive.h: which
+* formats are compiled in, the built-in writers over a library, what an entry
+* with no time records, the check of entry names, tar.gz through a stage, and
+* the defaults entries are written with.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
@@ -858,12 +856,12 @@ d_archive_extract_entry(
 //==============================================================================
 
 // D_ARCHIVE_LOG_CODES
-//   table: archive's codes for the log, the module "archive", numbered as
-// dj_pack_status numbers them, in archive's own words; D_PACK_STATUS_OK has
-// no row. Each row is a number, a name, a class, a grade, a template and the
-// facts it names (log.h, 2.4). archive is below the log and never logs (the
-// log's decision 67): these are only the rows, which include nothing of the
-// log's, and the log declares and registers the table itself (log_codes.h).
+//   x-macro: archive's codes for the log, the module "archive", numbered as
+// dj_pack_status numbers them, in archive's own words, a row each: X(m, number,
+// name, class, grade, template, (facts)); D_PACK_STATUS_OK has no row. Its rows
+// are log.h's (2.4). archive is below the log and never logs (the log's
+// decision 67): these are only the rows, which include nothing of the log's,
+// and the log declares and registers the table itself (log_codes.h).
 //   Facts: `format`, its name ("tar_gz", d_format_id_name); `member`, the entry
 // the failure is about; `needed`, the bytes a result or a stage needs;
 // `native`, the backend's own code. Grades as compress's: rejected for a
@@ -882,5 +880,6 @@ d_archive_extract_entry(
     X(m, 259, backend_error, GENERIC_CALLEE, FAILED, "{?format}{format}: {/}the codec's library failed" "{?native} (its code {native}){/}", (format, native))
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_ARCHIVE_COMMON_H

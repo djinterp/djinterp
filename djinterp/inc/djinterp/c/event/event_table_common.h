@@ -57,6 +57,8 @@
 * defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
@@ -777,5 +779,6 @@ D_STATIC_ASSERT(offsetof(struct dj_event_table,
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_EVENT_TABLE_COMMON_H

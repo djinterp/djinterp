@@ -64,6 +64,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
@@ -124,5 +125,6 @@
 #include "./assume_aligned.hpp"                 // assume_aligned
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_MEMORY_HPP

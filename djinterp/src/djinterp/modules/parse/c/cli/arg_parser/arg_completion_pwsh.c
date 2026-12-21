@@ -19,6 +19,7 @@
 * reads a program's output.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_pwsh.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
@@ -1383,5 +1384,6 @@ d_arg_internal_complete_pwsh(
            ? D_ARG_ERROR_OUT_OF_MEMORY
            : D_ARG_OK;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION

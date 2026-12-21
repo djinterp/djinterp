@@ -7,10 +7,11 @@
 * the frame alone, and nothing of the interpreter or its pipes.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dframe_apply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // corresponding header
 
@@ -97,5 +98,6 @@ d_awk_frame_apply(
 
     return true;
 }
+
 
 #endif  // RE_STD_HAS_INT64

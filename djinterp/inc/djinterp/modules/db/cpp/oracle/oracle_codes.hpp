@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -320,5 +321,6 @@ TABLE OF CONTENTS
 //   value: 0x00000008, OCI_PRELIM_AUTH: a preliminary connection, with SYSDBA
 // or SYSOPER, to an instance not yet started.
 #define D_OCI_SESSION_MODE_PRELIM_AUTH_V   0x00000008
+
 
 #endif  // DJINTERP_DB_ORACLE_CODES_HPP

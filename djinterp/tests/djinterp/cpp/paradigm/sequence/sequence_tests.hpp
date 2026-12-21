@@ -34,10 +34,11 @@
 * fixed header; patch and fixed header accompany it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SEQUENCE_TESTS_
@@ -543,5 +544,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_SEQUENCE_TESTS_

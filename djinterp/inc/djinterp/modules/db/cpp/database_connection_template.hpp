@@ -37,10 +37,11 @@
 * own.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -528,5 +529,6 @@ NS_END  // db
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_DB_DATABASE_CONNECTION_TEMPLATE_HPP

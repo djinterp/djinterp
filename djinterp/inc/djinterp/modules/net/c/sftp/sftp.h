@@ -23,10 +23,12 @@
 * both modules compile to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/sftp/sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SFTP_H
@@ -35,5 +37,6 @@
 // djinterp
 #include "./sftp_common.h"  // codec, attributes, errors
 #include "./sftp_client.h"  // the client
+
 
 #endif  // DJINTERP_C_NET_SFTP_H

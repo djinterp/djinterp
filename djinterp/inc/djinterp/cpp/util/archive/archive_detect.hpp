@@ -56,10 +56,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
 * link(s):   archive_common.c, archive_detect.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -408,5 +409,6 @@ tar_is_terminated(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_ARCHIVE_DETECT_HPP

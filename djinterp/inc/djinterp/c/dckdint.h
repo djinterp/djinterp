@@ -45,6 +45,8 @@
 * either to 0 first gets a lower one.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dckdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
@@ -559,5 +561,6 @@ d_sat_mul_u64(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DCKDINT_H

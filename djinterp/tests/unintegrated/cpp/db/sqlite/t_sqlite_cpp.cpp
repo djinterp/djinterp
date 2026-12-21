@@ -17,10 +17,11 @@
 * link them - scripts/ci/check_db_sqlite.sh does, at every level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/unintegrated/cpp/db/sqlite/t_sqlite_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -300,5 +301,6 @@ int main(void)
 
     return 0;
 }
+
 
 #endif  // defined(INT64_MAX)

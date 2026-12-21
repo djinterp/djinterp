@@ -40,10 +40,12 @@
 * D_CFG_TEST_OUTPUT_STORE_ONLY.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/cpp/cfg_test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -79,5 +81,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_TEST_OUTPUT_FORMAT D_INTERNAL_TEST_OUTPUT_FORMAT_ID
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_TEST_CFG_TEST_OPTIONS_H

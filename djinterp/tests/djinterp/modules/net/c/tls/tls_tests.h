@@ -16,10 +16,11 @@
 * an engine. Each test returns true when every assertion held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -384,5 +385,6 @@ d_tests_tls(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_TLS_TLS_TESTS_H

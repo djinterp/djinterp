@@ -6,10 +6,11 @@
 * the tests and the spec provider (test_suite.h 3.2).
 *
 *
+* requires:  C99 <--> C23
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/man/man_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // DTEST_SPEC_MODE
 //   macro: the suite header's provider face, which declares the spec and not

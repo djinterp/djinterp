@@ -73,6 +73,7 @@
 * its banner says.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/math.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
@@ -111,5 +112,6 @@
 #include "./calculus/calculus.hpp"
 #include "./expr/expr.hpp"
 #include "./expr/reify.hpp"
+
 
 #endif  // DJINTERP_MATH_MATH_HPP

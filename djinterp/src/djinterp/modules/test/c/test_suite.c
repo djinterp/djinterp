@@ -28,10 +28,11 @@
 * counted or kept. A spec test this file runs hides it, and gives it back.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -9878,4 +9879,6 @@ d_test_suite_take_stop(void)
 
         return true;
     }
+
+
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64

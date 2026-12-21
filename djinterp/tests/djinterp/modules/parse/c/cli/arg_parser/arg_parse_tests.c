@@ -12,6 +12,7 @@
 * the probes' parses of a vector, are the parser suite's.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14

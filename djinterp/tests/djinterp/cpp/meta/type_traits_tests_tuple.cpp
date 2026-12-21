@@ -40,10 +40,11 @@
 *     primary template's std::conditional would otherwise evaluate.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./type_traits_tests.hpp"

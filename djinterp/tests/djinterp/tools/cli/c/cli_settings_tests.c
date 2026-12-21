@@ -14,10 +14,11 @@
 * short option `-ab` on its root and `pre`, a plugin command.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_settings_tests.h"  // corresponding header
 // std
@@ -2105,5 +2106,6 @@ const struct dj_test_block_spec dj_tests_cli_settings_block =
     NULL,
     NULL
 };
+
 
 #endif  // D_TESTS_CLI_SETTINGS_ON

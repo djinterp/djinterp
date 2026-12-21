@@ -27,10 +27,11 @@
 * nothing, unless cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/net.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_NET_HPP
 #define DJINTERP_NET_HPP 1
@@ -51,5 +52,6 @@
 #include "./lmtp/lmtp.hpp"          // LMTP
 #include "./reactor.hpp"            // the event reactor
 #include "./api/claude.hpp"         // the Claude API
+
 
 #endif  // DJINTERP_NET_HPP

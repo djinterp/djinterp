@@ -31,6 +31,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
@@ -317,5 +318,6 @@ NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSEGEN_VPARSE_PEG_HPP

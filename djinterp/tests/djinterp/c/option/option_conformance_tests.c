@@ -19,10 +19,11 @@
 * an equivalence can deduplicate, and a tolerance cannot.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/option/option_conformance_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./option_conformance_tests.h"  // corresponding header
 

@@ -42,6 +42,8 @@
 * misread `%Lg`, a `long double` is written with MinGW-w64's own formatter.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/float_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -238,5 +240,6 @@ d_float_text_write_long_double(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEXT_FLOAT_TEXT_H

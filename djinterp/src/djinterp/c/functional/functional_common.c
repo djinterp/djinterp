@@ -8,10 +8,11 @@
 * elements to visit, as a failure: false, 0, or NULL, as the return allows.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/functional/functional_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // corresponding header
 // std

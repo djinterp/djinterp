@@ -44,6 +44,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_repo.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
@@ -1037,5 +1039,6 @@ void
 d_git_status_release(
     struct dj_git_status* _status
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_GIT_DGIT_REPO_H

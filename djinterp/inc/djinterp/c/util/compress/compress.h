@@ -73,6 +73,8 @@
 *   None: no knob of its own changes it. The kernel's are compress_common.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/compress/compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
@@ -552,5 +554,6 @@ d_internal_codec_identity(
 #define D_FOR_EACH_AVAILABLE_CODEC(_var)                                       \
     D_FOR_EACH_CODEC(_var)                                                     \
         if (!d_codec_is_available(_var)) { continue; } else
+
 
 #endif  // DJINTERP_C_UTIL_COMPRESS_H

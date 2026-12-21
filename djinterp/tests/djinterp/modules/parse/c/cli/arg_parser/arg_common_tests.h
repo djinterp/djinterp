@@ -12,10 +12,11 @@
 * build has.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMMON_TESTS_H
@@ -100,5 +101,6 @@ d_tests_arg_common_lists_zeroed(void);
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_common[];
 extern const size_t                 d_tests_arg_common_count;
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMMON_TESTS_H

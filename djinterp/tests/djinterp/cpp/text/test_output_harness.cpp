@@ -2,10 +2,11 @@
 * djinterp [text]                                        test_output_harness.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/text/test_output_harness.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // T4 verification harness — test_output (report -> multi-format bundle -> write).
 //

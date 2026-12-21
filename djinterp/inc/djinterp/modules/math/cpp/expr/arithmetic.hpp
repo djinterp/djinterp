@@ -155,6 +155,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
@@ -179,8 +180,11 @@ TABLE OF CONTENTS
          2.  Exact integers and remainders
          3.  Exact functions
          4.  In the tower's kind
-         5.  expr_value_pow, expr_value_mod, expr_value_fn
-         6.  expr_holds_complex, expr_real_only
+         5.  expr_value_pow
+             expr_value_mod
+             expr_value_fn
+         6.  expr_holds_complex
+             expr_real_only
 */
 
 #ifndef DJINTERP_MATH_EXPR_ARITHMETIC_HPP
@@ -2456,5 +2460,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_ARITHMETIC_HPP

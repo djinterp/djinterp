@@ -9,10 +9,11 @@
 * depends on another target already having been rewritten.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/ops.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"  // corresponding header
 
@@ -1294,5 +1295,6 @@ apply_op_to(
 }
 
 }  // namespace bitwisedom
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

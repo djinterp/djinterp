@@ -18,10 +18,12 @@
 * Windows.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_files.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -44,9 +46,11 @@ TABLE OF CONTENTS
          2.  d_tests_arg_files_leave
     2.  Making
          1.  d_tests_arg_files_folder
-         2.  d_tests_arg_files_write / d_tests_arg_files_file
+         2.  d_tests_arg_files_write
+             d_tests_arg_files_file
          3.  d_tests_arg_files_mode
-         4.  d_tests_arg_files_link / d_tests_arg_files_fifo
+         4.  d_tests_arg_files_link
+             d_tests_arg_files_fifo
 */
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_FILES_H
@@ -271,5 +275,6 @@ d_tests_arg_files_fifo(
 #endif  // D_TESTS_ARG_FILES_POSIX
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_FILES_H

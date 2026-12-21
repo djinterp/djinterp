@@ -4,10 +4,11 @@
 *   Tests of publisher.hpp's factories (section 10): make_bus and make_message.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
 //   The factories (section 10): make_bus builds a default synchronous bus for a
@@ -145,5 +146,6 @@ bool tests_make_message()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

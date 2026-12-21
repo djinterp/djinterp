@@ -30,18 +30,19 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_WASM_LIBC (D_CFG_WASM_LIBC_OWN, the default, or
-* D_CFG_WASM_LIBC_WASI), D_CFG_WASM_REALS (D_CFG_WASM_REALS_C, the default,
-* or D_CFG_WASM_REALS_HOST), D_CFG_WASM_HEAP_MAX (0), D_CFG_WASM_STACK_BYTES
-* (1 MiB), D_CFG_WASM_LONG_DOUBLE (0) and D_CFG_WASM_SIMD (0); each checked,
-* and resolved as D_INTERNAL_WASM_*. Threads and relaxed SIMD are never
-* knobs: a result must not depend on scheduling or on the engine.
+*   The D_CFG_WASM_* knobs, each checked and resolved as D_INTERNAL_WASM_* where
+* it is defined: the libc (djinterp's own, the default, or WASI's), the reals
+* (C's or the host's), the heap's ceiling, the stack's bytes, long double and
+* SIMD. Threads and relaxed SIMD are never knobs: a result must not depend on
+* scheduling or on the engine.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/wasm/config/c/cfg_wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_WASM_CFG_WASM_H
@@ -171,5 +172,6 @@
 // D_INTERNAL_WASM_SIMD
 //   brief: the resolved SIMD switch.
 #define D_INTERNAL_WASM_SIMD         D_CFG_NORM(D_CFG_WASM_SIMD)
+
 
 #endif  // DJINTERP_CONFIG_C_WASM_CFG_WASM_H

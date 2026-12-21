@@ -11,10 +11,11 @@
 * worked out by hand in the tests that read them.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/graph/graph_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -529,5 +530,6 @@ d_tests_graph_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_CONTAINER_GRAPH_TESTS_H

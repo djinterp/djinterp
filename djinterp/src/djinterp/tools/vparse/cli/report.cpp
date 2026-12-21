@@ -8,10 +8,11 @@
 * value that spans lines is made knowing the indent it will sit at.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./report.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -566,5 +567,6 @@ std::string clipped(
 
 }  // namespace cli
 }  // namespace vparse
+
 
 #endif  // floor, for now

@@ -53,6 +53,7 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/binary/decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -759,5 +760,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_leaf_decodable)
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_BINARY_DECODE_HPP

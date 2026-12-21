@@ -58,6 +58,7 @@
 * element type's arithmetic is, and its C++20 parts are concept constraints.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
@@ -748,5 +749,6 @@ cholesky(const matrix<T, N, N>& _a) D_NOEXCEPT
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_DECOMPOSITION_HPP

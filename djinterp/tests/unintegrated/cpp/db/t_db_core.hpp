@@ -14,10 +14,11 @@
 * C++17, which every harness checks first.
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/t_db_core.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CORE_DB_T_DB_CORE_HPP
@@ -2550,5 +2551,6 @@ int summary(
 }
 
 }  // namespace d_tests_db_core
+
 
 #endif  // DJINTERP_TESTS_CORE_DB_T_DB_CORE_HPP

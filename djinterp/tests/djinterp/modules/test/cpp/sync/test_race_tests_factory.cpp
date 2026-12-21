@@ -9,10 +9,11 @@
 * for the one-line fix, then build with -DD_HR_FACTORY_RETURNABLE=1.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_factory.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp
@@ -68,5 +69,6 @@ bool tests_rfactory_make_and_run()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_HR_FACTORY_RETURNABLE

@@ -2,10 +2,11 @@
 * djinterp [test]                                  test_common_tests_type_id.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests_type_id.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <climits>      // CHAR_BIT

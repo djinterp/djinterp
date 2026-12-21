@@ -31,10 +31,11 @@
 * (a literal type), where the growable containers are runtime.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_
@@ -325,5 +326,6 @@ container_transform_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_

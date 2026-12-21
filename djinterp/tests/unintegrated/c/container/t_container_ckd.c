@@ -40,10 +40,11 @@
 * into DTest 2.0 with the container suites in week 2.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/container/t_container_ckd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <errno.h>    // ENOMEM

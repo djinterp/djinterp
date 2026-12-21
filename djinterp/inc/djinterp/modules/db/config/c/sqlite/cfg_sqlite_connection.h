@@ -35,10 +35,12 @@
 * own default, is this one's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -154,5 +156,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_SQLITE_OPEN_EXTENDED_CODES 0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_CONNECTION_H

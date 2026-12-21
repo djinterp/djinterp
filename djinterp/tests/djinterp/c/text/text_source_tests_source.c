@@ -6,10 +6,11 @@
 * and column.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_source_tests_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_source_tests.h"  // corresponding header
 

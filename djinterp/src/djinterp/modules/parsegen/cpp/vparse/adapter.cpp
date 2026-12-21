@@ -4,6 +4,7 @@
 * Definitions for `adapter.hpp`.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
@@ -59,5 +60,6 @@ DParser<std::string, char> as_parser(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

@@ -6,10 +6,11 @@
 * spans, refusals included.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std

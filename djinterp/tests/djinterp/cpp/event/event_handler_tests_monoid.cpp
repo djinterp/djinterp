@@ -12,10 +12,11 @@
 * that seq decays cv/reference-qualified handler operands.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_handler_tests_monoid.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

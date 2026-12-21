@@ -8,10 +8,11 @@
 * cases, one line each, so adding a case is adding a line.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/http/http_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // djinterp

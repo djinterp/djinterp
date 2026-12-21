@@ -41,10 +41,11 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -722,5 +723,6 @@ struct functor_traits<testing::no_marker, void>
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_FUNCTOR_TESTS_

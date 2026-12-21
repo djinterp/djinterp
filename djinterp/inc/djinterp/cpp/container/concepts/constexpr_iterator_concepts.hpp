@@ -31,10 +31,11 @@
 *   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/concepts/constexpr_iterator_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -132,5 +133,6 @@ NS_END  // djinterp
 #endif  // C++20 + concepts
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_CONCEPTS_CONSTEXPR_ITERATOR_CONCEPTS_HPP

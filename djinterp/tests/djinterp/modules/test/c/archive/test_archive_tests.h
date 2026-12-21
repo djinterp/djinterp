@@ -6,10 +6,11 @@
 * wrote, and the round trip.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/archive/test_archive_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -155,5 +156,6 @@ d_tests_test_archive_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEST_ARCHIVE_TESTS_H

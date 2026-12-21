@@ -2,10 +2,11 @@
 * djinterp [utility]                              quick_sort_tests_partition.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_partition.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

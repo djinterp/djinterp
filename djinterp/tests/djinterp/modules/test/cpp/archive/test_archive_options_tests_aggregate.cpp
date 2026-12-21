@@ -2,10 +2,11 @@
 * djinterp [test.archive]               test_archive_options_tests_aggregate.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_options_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./test_archive_options_tests.hpp"  // corresponding header

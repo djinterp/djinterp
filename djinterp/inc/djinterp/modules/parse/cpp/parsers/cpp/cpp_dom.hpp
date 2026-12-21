@@ -53,6 +53,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
@@ -1212,5 +1213,6 @@ private:
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_DOM_HPP

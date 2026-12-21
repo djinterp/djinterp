@@ -29,10 +29,12 @@
 * of them, defined first, sets it to 1.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/cfg_env_db.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_DB_CFG_ENV_DB_H
@@ -81,5 +83,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_DB_CUSTOM)
     #error "D_CFG_ENV_DB_CUSTOM must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_CFG_ENV_DB_H

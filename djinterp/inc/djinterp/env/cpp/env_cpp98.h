@@ -34,10 +34,12 @@
 * pre-definable.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/cpp/env_cpp98.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -631,5 +633,6 @@ TABLE OF CONTENTS
       (D_ENV_CPP98_HAS_ALL_NUMERICS)    &&                                     \
       (D_ENV_CPP98_HAS_STRING)          &&                                     \
       (D_ENV_CPP98_HAS_LOCALE) )
+
 
 #endif  // DJINTERP_ENV_CPP_ENV_CPP98_H

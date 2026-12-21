@@ -28,10 +28,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_lock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -187,5 +189,6 @@ TABLE OF CONTENTS
 #define D_FILE_LOCK_IS_PER_DESCRIPTION                                         \
     ( (D_INTERNAL_FILE_LOCK_BACKEND == D_CFG_FILE_LOCK_BACKEND_FLOCK) ||       \
       (D_INTERNAL_FILE_LOCK_BACKEND == D_INTERNAL_FILE_LOCK_BACKEND_WIN32) )
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_LOCK_H

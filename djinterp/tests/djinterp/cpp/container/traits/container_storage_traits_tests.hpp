@@ -32,10 +32,11 @@
 *   std::array / std::pair / std::tuple supply the tuple_size static route.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_
@@ -303,5 +304,6 @@ container_storage_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_

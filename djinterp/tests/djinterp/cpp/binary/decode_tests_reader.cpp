@@ -5,10 +5,11 @@
 * and the big-endian field reader (the header's sections 2 and 5).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_tests_reader.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 

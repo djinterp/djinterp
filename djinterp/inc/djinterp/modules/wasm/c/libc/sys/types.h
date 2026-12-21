@@ -19,15 +19,17 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /inc/djinterp/modules/wasm/c/libc/sys/types.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_SYS_TYPES_H
 #define DJINTERP_C_WASM_LIBC_SYS_TYPES_H 1
 
 typedef long ssize_t;
+
 
 #endif  // DJINTERP_C_WASM_LIBC_SYS_TYPES_H

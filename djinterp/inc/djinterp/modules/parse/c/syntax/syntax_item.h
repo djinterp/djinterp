@@ -43,10 +43,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -376,5 +378,6 @@ const char*
 d_syntax_statement_name(
     unsigned _statement
 );
+
 
 #endif  // DJINTERP_C_PARSE_SYNTAX_ITEM_H

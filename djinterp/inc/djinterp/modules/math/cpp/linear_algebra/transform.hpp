@@ -68,6 +68,7 @@
 * C++14.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
@@ -534,5 +535,6 @@ to_vector(const std::array<Type, N>& _a) noexcept
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_TRANSFORM_HPP

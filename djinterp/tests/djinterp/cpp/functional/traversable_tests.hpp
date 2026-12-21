@@ -46,6 +46,7 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
@@ -453,5 +454,6 @@ struct traversable_traits<testing::no_marker, void>
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_TRAVERSABLE_TESTS_

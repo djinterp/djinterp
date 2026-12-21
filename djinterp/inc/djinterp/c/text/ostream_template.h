@@ -99,6 +99,8 @@
 * config/c/text/cfg_ostream_template.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
@@ -123,8 +125,10 @@ TABLE OF CONTENTS
          3.  dj_ostream_sign
          4.  D_OSTREAM_SPEC_ALTERNATE
          5.  D_OSTREAM_SPEC_ZERO
-         6.  D_OSTREAM_SPEC_UTF8_REPLACE, D_OSTREAM_SPEC_UTF8_REFUSE
-         7.  D_OSTREAM_SPEC_GROUP_COMMA, D_OSTREAM_SPEC_GROUP_UNDERSCORE
+         6.  D_OSTREAM_SPEC_UTF8_REPLACE
+             D_OSTREAM_SPEC_UTF8_REFUSE
+         7.  D_OSTREAM_SPEC_GROUP_COMMA
+             D_OSTREAM_SPEC_GROUP_UNDERSCORE
          8.  D_OSTREAM_SPEC_LOCALE
          9.  D_OSTREAM_SPEC_NO_PRECISION
         10.  D_OSTREAM_SPEC_MAX_WIDTH
@@ -842,5 +846,6 @@ d_ostream_template_status_name(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEXT_OSTREAM_TEMPLATE_H

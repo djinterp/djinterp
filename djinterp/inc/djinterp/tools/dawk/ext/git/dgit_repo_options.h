@@ -25,6 +25,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_repo_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -93,5 +95,6 @@ struct dj_git_status_options
     enum dj_git_untracked untracked;
     bool                  ignored;
 };
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_GIT_DGIT_REPO_OPTIONS_H

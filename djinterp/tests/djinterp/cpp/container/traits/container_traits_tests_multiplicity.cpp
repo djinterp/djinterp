@@ -12,10 +12,11 @@
 * value store (std::map) reads FALSE because it also carries a mapped_type.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_multiplicity.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

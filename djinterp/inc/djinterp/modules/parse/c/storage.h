@@ -37,10 +37,12 @@
 * (D_INTERNAL_PARSE_HEAP, from the heap knobs of cfg_parse.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/storage.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_STORAGE_H
@@ -92,5 +94,6 @@ d_parse_grow(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_PARSE_HEAP
+
 
 #endif  // DJINTERP_C_PARSE_STORAGE_H

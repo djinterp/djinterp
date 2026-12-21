@@ -23,10 +23,11 @@
 * files, which its root's help says (R14).
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_program_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_program_tests.h"  // corresponding header
 // std

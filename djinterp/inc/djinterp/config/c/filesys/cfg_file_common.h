@@ -45,10 +45,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -145,7 +147,9 @@ TABLE OF CONTENTS
 4.  QUERIES
     -------
     1.  Public query macros
-         1.  D_FILE_BACKEND_IS_NATIVE / _IS_POSIX / _IS_STDC
+         1.  D_FILE_BACKEND_IS_NATIVE
+             D_FILE_BACKEND_IS_POSIX
+             D_FILE_BACKEND_IS_STDC
          2.  D_FILE_NOTIFY_IS_ACTIVE
          3.  D_FILE_VALIDATE_IS_ACTIVE
          4.  D_FILE_WIDTH
@@ -1468,5 +1472,6 @@ TABLE OF CONTENTS
 // shared type is (the C++ guide). Safe in #if.
 #define D_FILE_WIDTH_IS_NARROWED                                               \
     (D_INTERNAL_FILE_WIDTH != D_INTERNAL_FILE_NATURAL_WIDTH)
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_COMMON_H

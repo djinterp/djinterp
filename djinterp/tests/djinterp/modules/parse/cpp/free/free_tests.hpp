@@ -27,10 +27,11 @@
 *     VII.    cross-stratum lifts ....... free_tests_crossstratum.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_FREE_TESTS_
@@ -194,5 +195,6 @@ struct to_code { int operator()(char _c) const { return static_cast<int>(_c); } 
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_PARSE_FREE_TESTS_

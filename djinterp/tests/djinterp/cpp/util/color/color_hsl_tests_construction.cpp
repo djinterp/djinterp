@@ -2,10 +2,11 @@
 * djinterp [utility]                            color_hsl_tests_construction.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_hsl_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./color_hsl_tests.hpp"  // corresponding header
 // std

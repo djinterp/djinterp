@@ -41,10 +41,12 @@
 * before it, choose the targeted version.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/os/env_windows.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -88,7 +90,8 @@ TABLE OF CONTENTS
          23. D_ENV_WIN_NTDDI_WIN11_GA
          24. D_ENV_WIN_NTDDI_WIN11_GE
     3.  Detected target version
-         1.  D_ENV_WIN_TARGET_WINNT / D_ENV_WIN_TARGET_NAME
+         1.  D_ENV_WIN_TARGET_WINNT
+             D_ENV_WIN_TARGET_NAME
          2.  D_ENV_WIN_TARGET_NTDDI
          3.  D_ENV_WIN_TARGET_AT_LEAST
          4.  D_ENV_WIN_NTDDI_AT_LEAST
@@ -102,12 +105,14 @@ TABLE OF CONTENTS
 3.  PLATFORM AND CHARACTER SET
     --------------------------
     1.  Bitness and architecture
-         1.  D_ENV_WIN_IS_64BIT / D_ENV_WIN_IS_32BIT
+         1.  D_ENV_WIN_IS_64BIT
+             D_ENV_WIN_IS_32BIT
          2.  D_ENV_WIN_MAYBE_WOW64
          3.  D_ENV_WIN_IS_ARM
          4.  D_ENV_WIN_IS_ARM64
     2.  Unicode / ANSI configuration
-         1.  D_ENV_WIN_UNICODE / D_ENV_WIN_CHAR_MODE
+         1.  D_ENV_WIN_UNICODE
+             D_ENV_WIN_CHAR_MODE
          2.  D_ENV_WIN_MBCS
 4.  SUBSYSTEM
     ---------
@@ -121,7 +126,8 @@ TABLE OF CONTENTS
     1.  CRT and runtime features
          1.  D_ENV_WIN_HAS_CRT_SECURE
          2.  D_ENV_WIN_HAS_CRT_DBG
-         3.  D_ENV_WIN_STATIC_CRT / D_ENV_WIN_DYNAMIC_CRT
+         3.  D_ENV_WIN_STATIC_CRT
+             D_ENV_WIN_DYNAMIC_CRT
          4.  D_ENV_WIN_HAS_ITERATOR_DEBUG
          5.  D_ENV_WIN_HAS_SEH
          6.  D_ENV_WIN_HAS_DECLSPEC
@@ -1246,5 +1252,6 @@ TABLE OF CONTENTS
 #else
     #define D_ENV_WIN_NOMINMAX      0
 #endif  // NOMINMAX
+
 
 #endif  // DJINTERP_ENV_OS_ENV_WINDOWS_H

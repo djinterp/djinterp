@@ -6,10 +6,11 @@
 *   Does NOT test min_enum_map operations - that's a separate test suite.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/map/enum_map_entry_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_ENUM_MAP_ENTRY_TESTS_STANDALONE_
@@ -91,5 +92,6 @@ bool
 d_tests_enum_map_entry_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_ENUM_MAP_ENTRY_TESTS_STANDALONE_

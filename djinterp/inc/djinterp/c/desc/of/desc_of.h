@@ -38,10 +38,12 @@
 *   D_CFG_DESC_OF and each module's D_CFG_DESC_OF_<MODULE> (cfg_desc_of.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/of/desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -225,5 +227,6 @@ d_desc_of_agree(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_OF_H

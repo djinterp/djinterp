@@ -47,10 +47,12 @@
 * and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/result.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -479,5 +481,6 @@ D_STATIC_ASSERT(offsetof(struct dj_result,
                 "dj_result layout drift");
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_RESULT_H

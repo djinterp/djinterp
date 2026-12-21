@@ -35,10 +35,11 @@
 * std::forward_list (no size()) and int are non-containers.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_HIERARCHICAL_CONTAINER_TRAITS_TESTS_
@@ -315,5 +316,6 @@ hierarchical_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_HIERARCHICAL_CONTAINER_TRAITS_TESTS_

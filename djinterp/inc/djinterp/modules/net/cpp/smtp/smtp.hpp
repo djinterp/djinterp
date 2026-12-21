@@ -68,6 +68,7 @@
 * D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
@@ -91,7 +92,11 @@ TABLE OF CONTENTS
     3.  Replies and failures
          1.  DReply
          2.  DFailure
-         3.  DReplyResult, DReportResult, DPortResult, DVoidResult, DResult
+         3.  DReplyResult
+             DReportResult
+             DPortResult
+             DVoidResult
+             DResult
 2.  CLIENT
     ------
     1.  Options
@@ -1207,5 +1212,6 @@ NS_END  // djinterp
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "smtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_NET_SMTP_HPP

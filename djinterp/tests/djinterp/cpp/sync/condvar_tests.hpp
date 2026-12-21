@@ -54,6 +54,7 @@
 * standard rather than being silently dropped.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
@@ -872,5 +873,6 @@ void* hardware_address_from_another_tu();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CONDVAR_

@@ -8,10 +8,11 @@
 * each skipped below C++17, printer.hpp's floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/writer_stream_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -41,5 +42,6 @@ void
 d_tests_writer_all(
     dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_WRITER_STREAM_TESTS_HPP

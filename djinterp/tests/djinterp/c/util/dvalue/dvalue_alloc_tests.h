@@ -7,10 +7,11 @@
 * its target links no copy of dvalue.c.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/dvalue/dvalue_alloc_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -150,5 +151,6 @@ d_tests_dvalue_alloc_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_DVALUE_ALLOC_TESTS_H

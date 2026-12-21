@@ -18,10 +18,11 @@
 * the portable noexcept specifier). Requires C++17 or later.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/counter/counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_COUNTER_TESTS_
@@ -240,5 +241,6 @@ bool tests_counter_event_other_counters();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTILITY_COUNTER_TESTS_

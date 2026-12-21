@@ -8,10 +8,11 @@
 * which reads the command line, runs every test and returns the exit code.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_env/test_env_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header's provider face
 // djinterp

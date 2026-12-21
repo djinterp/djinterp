@@ -56,6 +56,7 @@
 * face needs concepts.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
@@ -462,5 +463,6 @@ fold(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_META_VALUE_LIST_HPP

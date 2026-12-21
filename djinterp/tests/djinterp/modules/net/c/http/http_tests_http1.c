@@ -7,10 +7,11 @@
 * the length its whole parse does: the resumable scan's promise.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std

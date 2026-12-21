@@ -7,10 +7,11 @@
 * std::array is not a C-array, a std::vector is neither) are checked.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_array.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

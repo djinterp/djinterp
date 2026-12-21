@@ -12,10 +12,11 @@
 *                           owned block is skipped as well as a view.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

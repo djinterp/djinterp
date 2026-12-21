@@ -28,6 +28,8 @@
 * K's or MSVC's secure functions where the C library has them.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
@@ -464,5 +466,6 @@ d_clearerr(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_DIO_H

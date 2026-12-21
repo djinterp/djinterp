@@ -8,10 +8,11 @@
 * Styles and metadata are sorted arrays, as the C++'s maps are sorted.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_template.h"  // corresponding header

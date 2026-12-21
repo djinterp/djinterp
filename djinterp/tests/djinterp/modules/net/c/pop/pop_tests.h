@@ -11,10 +11,11 @@
 * held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -269,5 +270,6 @@ d_tests_pop(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_POP_POP_TESTS_H

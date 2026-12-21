@@ -34,10 +34,12 @@
 * D_CFG_TEST_METADATA_MAX (8) and D_CFG_TEST_KEY_ID_TYPE (uint32_t).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_metadata.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -166,5 +168,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_TEST_METADATA_REPLACE 0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_METADATA_H

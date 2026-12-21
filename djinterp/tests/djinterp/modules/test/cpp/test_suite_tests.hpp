@@ -13,10 +13,11 @@
 * them to run_module, so the suite runs only if those rows are right.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -261,5 +262,6 @@ suite_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CPP_MODULES_TEST_TEST_SUITE_TESTS_HPP

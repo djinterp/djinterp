@@ -79,6 +79,8 @@
 * D_CFG_TEST_KEY_ID_TYPE.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_metadata.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
@@ -380,5 +382,6 @@ D_EXTERN_C_END
 struct dj_test_metadata;
 
 #endif  // D_INTERNAL_TEST_METADATA
+
 
 #endif  // DJINTERP_C_TEST_METADATA_H

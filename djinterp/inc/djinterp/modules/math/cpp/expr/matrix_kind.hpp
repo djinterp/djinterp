@@ -104,6 +104,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
@@ -125,8 +126,10 @@ TABLE OF CONTENTS
          3.  expr_matrix_box
          4.  Reading a box
     2.  Its entries
-         1.  expr_matrix_retain, expr_matrix_release
-         2.  expr_matrix_unary, expr_matrix_binary
+         1.  expr_matrix_retain
+             expr_matrix_release
+         2.  expr_matrix_unary
+             expr_matrix_binary
          3.  expr_matrix_cmp
          4.  expr_matrix_convert
          5.  expr_matrix_text
@@ -154,9 +157,11 @@ TABLE OF CONTENTS
     3.  The transpose
          1.  expr_transpose
          2.  expr_transpose_value
-         3.  expr_matrix_each, expr_matrix_complex_of
+         3.  expr_matrix_each
+             expr_matrix_complex_of
     4.  Blocks
-         1.  expr_matrix_beside, expr_matrix_stacked
+         1.  expr_matrix_beside
+             expr_matrix_stacked
 */
 
 #ifndef DJINTERP_MATH_EXPR_MATRIX_KIND_HPP
@@ -165,5 +170,6 @@ TABLE OF CONTENTS
 #include "./matrix_kind_storage.hpp"     // sections 1 to 3.1
 #include "./matrix_kind_arithmetic.hpp"  // section 3.2
 #include "./matrix_kind_transpose.hpp"   // sections 3.3 and 3.4
+
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_KIND_HPP

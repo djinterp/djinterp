@@ -32,10 +32,11 @@
 * sources, and -Iinc -Itests/djinterp/modules/db/c/postgres, against libpq.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked

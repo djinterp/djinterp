@@ -59,6 +59,7 @@
 * container format a default-constructed DOutputConfig starts with.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
@@ -477,5 +478,6 @@ private:
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_UTIL_OUTPUT_PACKAGING_HPP

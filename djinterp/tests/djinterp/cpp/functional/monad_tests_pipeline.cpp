@@ -9,10 +9,11 @@
 * guard that keeps operator| from firing on non-monad left-hand sides.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monad_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./monad_tests.hpp"

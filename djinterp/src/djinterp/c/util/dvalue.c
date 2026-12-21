@@ -16,10 +16,11 @@
 * Comparing keeps a stack of its own, small in the frame and grown on the heap.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -2486,5 +2487,6 @@ d_value_equal(
                          : d_internal_equal_deep(_a,
                                                  _b);
 }
+
 
 #endif  // RE_STD_HAS_INT64

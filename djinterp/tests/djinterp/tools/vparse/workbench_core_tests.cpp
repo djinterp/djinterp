@@ -20,10 +20,11 @@
 * is empty rather than an error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/tools/vparse/workbench_core_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tool_tests.hpp"  // the suite's harness and grammars
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -850,5 +851,6 @@ int main()
     return ::vparse::tests::run_sections("vparse workbench core tests",
                                          SECTIONS);
 }
+
 
 #endif  // floor, for now

@@ -23,10 +23,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_common_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -269,5 +271,6 @@ TABLE OF CONTENTS
 // D_POSTGRES_SQLSTATE_INTERNAL_ERROR_V
 //   value: XX000, internal_error.
 #define D_POSTGRES_SQLSTATE_INTERNAL_ERROR_V                   0x00000A28
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_COMMON_CODES_H

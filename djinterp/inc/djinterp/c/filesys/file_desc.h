@@ -30,6 +30,8 @@
 * and the default creation mode (D_CFG_FILE_DESC_CREATE_MODE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -218,5 +220,6 @@ d_file_is_terminal_stream(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_DESC_H

@@ -2,10 +2,11 @@
 * djinterp [functional]                             polynomial_tests_functor.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_functor.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_functor.cpp
 //   Section III - functor_traits specialisations, functor_map, the functor

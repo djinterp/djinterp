@@ -15,10 +15,11 @@
 * the compile-time check uses array<int, N>, not array<string, N>.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

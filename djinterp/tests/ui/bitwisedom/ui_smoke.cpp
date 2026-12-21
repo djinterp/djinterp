@@ -54,6 +54,7 @@
 * and deleted.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

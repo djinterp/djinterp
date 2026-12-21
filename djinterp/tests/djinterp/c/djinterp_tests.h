@@ -19,10 +19,11 @@
 *     --------
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/djinterp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DJINTERP_TESTS_H
@@ -267,5 +268,6 @@ bool d_tests_djinterp_ssize64_edge_cases(
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_DJINTERP_TESTS_H

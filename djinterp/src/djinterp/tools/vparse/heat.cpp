@@ -10,6 +10,7 @@
 * to no rule, so its steps are not counted and it ends any stay in a cell.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/heat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
@@ -691,5 +692,6 @@ std::string heat_summary(
 
 }  // namespace workbench
 }  // namespace vparse
+
 
 #endif  // floor, for now

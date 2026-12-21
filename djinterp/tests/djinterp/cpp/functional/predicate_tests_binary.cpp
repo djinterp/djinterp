@@ -5,10 +5,11 @@
 * factory functions (predicate_and, predicate_or, predicate_xor).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/predicate_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

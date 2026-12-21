@@ -20,10 +20,12 @@
 * reaches detection whichever djinterp header a translation unit includes first.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/cfg_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -171,5 +173,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_JIT_WARN)
     #error "D_CFG_ENV_JIT_WARN must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_H

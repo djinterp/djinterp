@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/memory/smart_pointer_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SMART_POINTER_HASH_HPP
@@ -45,5 +46,6 @@
 // re_std
 #include "./shared_ptr_hash.hpp"  // hash<shared_ptr<T>>
 #include "./unique_ptr_hash.hpp"  // hash<unique_ptr<T, D>>
+
 
 #endif  // RE_STD_MEMORY_SMART_POINTER_HASH_HPP

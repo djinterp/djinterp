@@ -12,10 +12,11 @@
 * node_handle_box flat; and a non-container zeroes the depth and reads non_container.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

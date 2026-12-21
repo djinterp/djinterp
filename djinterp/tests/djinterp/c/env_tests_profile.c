@@ -13,10 +13,11 @@
 * suite needs none of the printer's machinery.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/env_tests_profile.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./env_tests.h"  // the suite's declarations, DTest's C face

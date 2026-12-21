@@ -51,6 +51,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_cmake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -168,5 +170,6 @@ d_ext_cmake_build_path(
     const char*                _path,
     struct dj_ext_cmake_stats* _out_stats
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_CHECK_DEXT_CMAKE_H

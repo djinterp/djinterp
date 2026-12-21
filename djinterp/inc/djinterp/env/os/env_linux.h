@@ -42,10 +42,12 @@
 * names itself in no macro.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/os/env_linux.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -89,7 +91,8 @@ TABLE OF CONTENTS
          33. D_ENV_LINUX_KVER_6_8
          34. D_ENV_LINUX_KVER_6_12
     2.  Detected kernel version
-         1.  D_ENV_LINUX_KVER / D_ENV_LINUX_KVER_DETECTED
+         1.  D_ENV_LINUX_KVER
+             D_ENV_LINUX_KVER_DETECTED
          2.  D_ENV_LINUX_KVER_AT_LEAST
          3.  D_ENV_LINUX_KVER_AT_LEAST_HEX
 2.  C LIBRARY
@@ -1826,5 +1829,6 @@ d_env_linux_print_info(void);
     ( (D_ENV_LINUX_HAS_SECCOMP)     &&                                         \
       (D_ENV_LINUX_HAS_NAMESPACES)  &&                                         \
       (D_ENV_LINUX_HAS_CAPABILITIES) )
+
 
 #endif  // DJINTERP_ENV_OS_ENV_LINUX_H

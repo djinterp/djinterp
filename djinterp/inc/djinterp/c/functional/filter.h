@@ -47,10 +47,12 @@
 * and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -2066,5 +2068,6 @@ d_filter_builder_free(
 #endif  // C11+
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_FILTER_H

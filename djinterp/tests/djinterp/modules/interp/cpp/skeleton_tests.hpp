@@ -27,10 +27,11 @@
 *   C++11, the skeleton's floor: below it the module has no blocks.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_INTERP_SKELETON_TESTS_HPP
@@ -161,5 +162,6 @@ d_tests_interp_run_blocks();
 
 // the suite as a module of the C face's spec form: no blocks below C++11
 extern const struct dj_test_module_spec d_tests_interp_skeleton_module;
+
 
 #endif  // DJINTERP_INTERP_SKELETON_TESTS_HPP

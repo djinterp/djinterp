@@ -6,10 +6,11 @@
 * unit, which includes it and nothing else of the trees, keeps it so.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_avl.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the declarations

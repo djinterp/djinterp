@@ -6,10 +6,11 @@
 * malformed grammar is reported, down to the character it stopped at.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -271,5 +272,6 @@ bool tests_ebnf_error_character()
 
 }  // namespace testing
 }  // namespace djinterp
+
 
 #endif  // floor, for now

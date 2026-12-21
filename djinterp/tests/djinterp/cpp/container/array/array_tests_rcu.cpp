@@ -9,10 +9,11 @@
 * concurrent readers would share it (a sync/rcu.hpp limit, for now).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/array/array_tests_rcu.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

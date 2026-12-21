@@ -35,10 +35,12 @@
 * off; any D_ENV_COMPRESSION_HAVE_* may be pre-defined to force a result.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/util/compress/env_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -707,5 +709,6 @@ void
 d_env_compression_print_info(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_H

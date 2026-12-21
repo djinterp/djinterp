@@ -21,10 +21,11 @@
 * specialization's direct members.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/result_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -541,5 +542,6 @@ result_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_RESULT_TESTS_

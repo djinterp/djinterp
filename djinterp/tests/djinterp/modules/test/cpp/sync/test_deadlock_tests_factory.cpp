@@ -11,10 +11,11 @@
 * rewrite the factory body to return a prvalue.  See the suite header banner.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests_factory.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp
@@ -65,5 +66,6 @@ bool tests_dfactory_make_with_description()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_HD_FACTORY_RETURNABLE

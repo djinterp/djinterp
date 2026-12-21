@@ -49,6 +49,7 @@
 *   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/registry/bounded_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
@@ -424,5 +425,6 @@ using DBoundedKvRegistry = DBoundedRegistry<DKvPair<Key, Value>,
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_REGISTRY_BOUNDED_REGISTRY_HPP

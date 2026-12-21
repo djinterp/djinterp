@@ -37,6 +37,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/output/test_report_document.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
@@ -103,5 +105,6 @@ d_test_report_render_document(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_OUTPUT_TEST_REPORT_DOCUMENT_H

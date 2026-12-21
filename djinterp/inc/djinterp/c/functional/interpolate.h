@@ -55,6 +55,8 @@
 * and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/functional/interpolate.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
@@ -420,5 +422,6 @@ D_STATIC_ASSERT(offsetof(struct dj_interp_chain,
                 "dj_interp_chain layout drift");
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_FUNCTIONAL_INTERPOLATE_H

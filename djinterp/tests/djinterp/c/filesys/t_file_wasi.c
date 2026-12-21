@@ -16,10 +16,11 @@
 *     wasmtime run --dir=. t_file_wasi.wasm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/filesys/t_file_wasi.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <errno.h>   // errno, ENOSYS

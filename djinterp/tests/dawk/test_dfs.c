@@ -9,10 +9,11 @@
 * - each answer the header allows is accepted, and none it does not.
 *
 *
+* requires:  C11
 * path:      /tests/dawk/test_dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_kind_of, d_fs_names
 // std

@@ -2,10 +2,11 @@
 * djinterp [container]                                       text_buffer_tests.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_buffer_tests.h"  // corresponding header
 // djinterp

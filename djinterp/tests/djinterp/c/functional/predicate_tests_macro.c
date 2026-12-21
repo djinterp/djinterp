@@ -2,10 +2,11 @@
 * djinterp [functional]                                  predicate_tests_macro.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/predicate_tests_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./predicate_tests.h"  // d_tests_predicate_macro_and

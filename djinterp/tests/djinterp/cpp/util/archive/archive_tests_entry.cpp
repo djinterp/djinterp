@@ -10,10 +10,11 @@
 * suite runner.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_entry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header

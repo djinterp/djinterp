@@ -7,6 +7,7 @@
 * each tier.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dbit_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -158,5 +159,6 @@ d_tests_dbit_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_DBIT_TESTS_H

@@ -82,6 +82,7 @@
 *        parsegen.a -o lr_driver
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parsegen/c/driver/lr_driver.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04

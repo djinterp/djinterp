@@ -8,10 +8,11 @@
 * are counted; and the machine's name is read as the system gives it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // djinterp

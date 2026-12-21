@@ -38,10 +38,11 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/meta/member_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMBER_TRAITS_HPP
@@ -71,5 +72,6 @@
     D_TYPE_TRAIT_MEMBER_TYPE_OR(TRAIT, MEMBER, FALLBACK)
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_META_MEMBER_TRAITS_HPP

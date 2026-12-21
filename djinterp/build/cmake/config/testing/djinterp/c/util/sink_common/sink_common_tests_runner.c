@@ -5,6 +5,7 @@
 * own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/util/sink_common/sink_common_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

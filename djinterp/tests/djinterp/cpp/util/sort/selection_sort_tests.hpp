@@ -16,10 +16,11 @@
 *                                          selection_sort_ordered entry points
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -329,5 +330,6 @@ dt::DModuleSpec selection_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SELECTION_SORT_TESTS_

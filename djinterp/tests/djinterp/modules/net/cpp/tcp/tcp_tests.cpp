@@ -9,10 +9,11 @@
 * by-value forms are checked from C++11. Link tcp.c, net_common.c and dmutex.c.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./tcp_tests.hpp"  // corresponding header
 // std

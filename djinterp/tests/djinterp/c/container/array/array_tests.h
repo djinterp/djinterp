@@ -8,10 +8,11 @@
 * DTest should use DTest for unit tests.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_ARRAY_
@@ -442,5 +443,6 @@ bool
 d_tests_array_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTING_CONTAINER_ARRAY_

@@ -7,10 +7,11 @@
 * build has, so the suite runs under each.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -71,7 +72,8 @@ D_LOG_CODES_DEFINE(tnet,
                    D_TESTS_NET_LOG_CODES)
 
 // D_TESTS_DUP_LOG_CODES
-//   table: a module with a number twice.
+//   x-macro: a module with a number twice, a row each: X(m, number, name,
+// class, grade, template, (facts)).
 #define D_TESTS_DUP_LOG_CODES(X, m)                                            \
     X(m, 1, first, NONE, OK, "first", ())                                      \
     X(m, 1, second, NONE, OK, "second", ())
@@ -93,7 +95,8 @@ D_LOG_CODES_DEFINE(ttwin,
                    D_TESTS_TWIN_LOG_CODES)
 
 // D_TESTS_BAD_LOG_CODES
-//   table: a module one of whose templates names a fact it does not list.
+//   x-macro: a module one of whose templates names a fact it does not list, a
+// row each: X(m, number, name, class, grade, template, (facts)).
 #define D_TESTS_BAD_LOG_CODES(X, m)                                            \
     X(m, 1, fine, NONE, OK, "{host} is fine", (host))                          \
     X(m, 2, unknown, NONE, OK, "{nope} is not a fact", (host))
@@ -115,7 +118,8 @@ D_LOG_CODES_DEFINE(topen,
                    D_TESTS_OPEN_LOG_CODES)
 
 // D_TESTS_DB_LOG_CODES
-//   macro: codes numbered below zero, as a module's enum gives them.
+//   x-macro: codes numbered below zero, as a module's enum gives them, a row
+// each: X(m, number, name, class, grade, template, (facts)).
 #define D_TESTS_DB_LOG_CODES(X, m)                                             \
     X(m, -6, wait, SYNC_BUSY, FAILED, "waited on {table}", (table))            \
     X(m, -1, closed, LIFECYCLE_FROZEN, REJECTED, "the pool is frozen", ())
@@ -127,8 +131,9 @@ D_LOG_CODES_DEFINE(tdb,
                    D_TESTS_DB_LOG_CODES)
 
 // D_TESTS_NAMED_LOG_NAMES
-//   macro: OpenTelemetry's names for two of t.net's facts, for a twin of its
-// table, "t.named": the host, and the nested peer as a whole.
+//   x-macro: OpenTelemetry's names for two of t.net's facts, for a twin of its
+// table, "t.named": the host, and the nested peer as a whole, a row each: X(m,
+// key, "name").
 #define D_TESTS_NAMED_LOG_NAMES(X, m)                                          \
     X(m, host, "server.address")                                               \
     X(m, peer, "test.peer")

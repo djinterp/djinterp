@@ -26,6 +26,7 @@
 * below says why.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/ui/export/svg_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -68,5 +69,6 @@ NS_END  // ui
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_UI_EXPORT_SVG_OPTIONS_HPP

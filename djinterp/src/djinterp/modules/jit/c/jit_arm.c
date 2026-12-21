@@ -8,10 +8,11 @@
 * per the A32 pipeline), invoked by the shared label facility in jit.h.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/jit/c/jit_arm.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_arm.h"  // corresponding header

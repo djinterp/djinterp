@@ -21,10 +21,11 @@
 * not name is a skipped test.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std

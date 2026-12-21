@@ -8,10 +8,11 @@
 * promise to callers; desc_session.h and its parts are.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -2673,5 +2674,6 @@ d_desc_internal_converse(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_SRC_DESC_INTERNAL_H

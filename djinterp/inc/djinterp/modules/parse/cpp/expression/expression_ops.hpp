@@ -41,6 +41,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -58,11 +59,13 @@ II.   STRUCTURAL QUERIES
       1.    size / depth
       2.    atoms / operators                 (free-variable / operator collect)
       3.    structural_equal
-      4.    contains_operator / contains_atom
+      4.    contains_operator
+            contains_atom
 
 III.  TRANSFORMS
       ----------
-      1.    map_atoms / map_operators
+      1.    map_atoms
+            map_operators
       2.    transform_bottom_up
       3.    rewrite_to_fixpoint
       4.    substitute
@@ -572,5 +575,6 @@ substitute
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_EXPRESSION_OPS_HPP

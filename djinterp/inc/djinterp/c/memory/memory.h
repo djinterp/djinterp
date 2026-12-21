@@ -48,10 +48,12 @@
 * -D, or in cfg_custom.h, before any djinterp header.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/memory/memory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MEMORY_H
@@ -62,5 +64,6 @@
 #include "./mem_source.h"  // the supply
 #include "./arena.h"       // the bump arena
 #include "./pool.h"        // the fixed-size pool
+
 
 #endif  // DJINTERP_C_MEMORY_H

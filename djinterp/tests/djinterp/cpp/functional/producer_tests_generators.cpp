@@ -9,10 +9,11 @@
 * with take_n before draining so the tests terminate.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/producer_tests_generators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

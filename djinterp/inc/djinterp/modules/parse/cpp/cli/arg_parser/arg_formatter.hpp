@@ -35,6 +35,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -53,7 +54,9 @@ TABLE OF CONTENTS
 2.  INTERNALS
     ---------
     1.  Steps
-         1.  DStepCall2 / DStepCall3 / DStepCall4
+         1.  DStepCall2
+             DStepCall3
+             DStepCall4
          2.  formatter_table
          3.  The step functions
     2.  Lambdas
@@ -1523,5 +1526,6 @@ cli::DStatus internal::lambda_append(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_FORMATTER_HPP

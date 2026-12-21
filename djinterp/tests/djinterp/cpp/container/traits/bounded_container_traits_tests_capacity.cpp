@@ -2,10 +2,11 @@
 * djinterp [container]               bounded_container_traits_tests_capacity.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_capacity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <array>

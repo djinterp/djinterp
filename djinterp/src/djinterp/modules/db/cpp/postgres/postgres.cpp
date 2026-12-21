@@ -13,10 +13,11 @@
 * connection is either open with all of it applied or not open at all.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/db/cpp/postgres/postgres.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/postgres/postgres.hpp"  // corresponding header
 
@@ -2237,5 +2238,6 @@ DResult<DBufferedResultSet> DPgConnection::m_exec_params(
 NS_END  // postgres
 NS_END  // db
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

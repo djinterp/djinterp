@@ -16,10 +16,11 @@
 * D_TESTS_CKD_EXPECT_TIER to 1, 2 or 3 also checks that the build reached it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/t_dckdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>    // printf

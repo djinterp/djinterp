@@ -50,10 +50,11 @@
 *   None: no knob of its own changes it. net_common.h's, from cfg_net.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -2105,5 +2106,6 @@ read_frame(
 
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_COMMON_HPP

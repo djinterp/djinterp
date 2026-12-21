@@ -23,10 +23,11 @@
 *     compared, since the C++ timer answers zero there.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

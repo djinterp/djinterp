@@ -74,6 +74,7 @@
 * D_CFG_MATH_VALUE_ATOMIC_HOLDERS reaches its boxes.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/value.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
@@ -1959,5 +1960,6 @@ struct common_number<Other, value>
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_VALUE_HPP

@@ -89,6 +89,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/option/option_set_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
@@ -930,5 +932,6 @@ D_STATIC_ASSERT(sizeof(struct dj_option_set) == ((2u * sizeof(void*)) + 16u),
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_OPTION_SET_COMMON_H

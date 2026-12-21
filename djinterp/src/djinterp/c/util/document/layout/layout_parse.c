@@ -8,10 +8,11 @@
 * makes the block, the block is made first and its children appended.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/layout/layout_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // corresponding header
@@ -1156,5 +1157,6 @@ d_layout_parse_z(
                           _out,
                           _error);
 }
+
 
 #endif  // D_INTERNAL_PARSE_EXPR_SCAN

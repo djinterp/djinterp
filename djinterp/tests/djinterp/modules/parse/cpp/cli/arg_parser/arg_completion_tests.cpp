@@ -11,10 +11,11 @@
 * refuses the script and a command with no name to complete.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_completion_tests.hpp"  // corresponding header
 // std
@@ -516,5 +517,6 @@ const dj_tests_section d_tests_arg_cpp_completion[] =
 //   constant: how many sections the table above holds.
 const std::size_t d_tests_arg_cpp_completion_count =
     sizeof(d_tests_arg_cpp_completion) / sizeof(d_tests_arg_cpp_completion[0]);
+
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION

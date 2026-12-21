@@ -4,10 +4,11 @@
 *   Unit tests for ptr_vector utility functions.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

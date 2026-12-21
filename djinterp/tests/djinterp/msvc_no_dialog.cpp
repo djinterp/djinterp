@@ -18,10 +18,11 @@
 *   Every other compiler compiles this file to nothing.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/msvc_no_dialog.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #if defined(_MSC_VER)
@@ -70,5 +71,6 @@ namespace
     no_dialog the_no_dialog;
 
 }  // namespace
+
 
 #endif  // _MSC_VER

@@ -50,6 +50,7 @@
 * DTest CMake helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_options_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23

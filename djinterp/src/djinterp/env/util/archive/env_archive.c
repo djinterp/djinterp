@@ -7,10 +7,11 @@
 * archive layer shells out to it. The OS split is driven by the env.h flags.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/env/util/archive/env_archive.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // corresponding header

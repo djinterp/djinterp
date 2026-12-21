@@ -9,10 +9,11 @@
 * overrides its tag.  Defines the "real_primitives" block.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_real_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -143,5 +144,6 @@ bool tests_real_tag_over_structure()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

@@ -50,6 +50,7 @@
 * is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/cenv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
@@ -727,5 +728,6 @@ constant_value(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_CENV_HPP

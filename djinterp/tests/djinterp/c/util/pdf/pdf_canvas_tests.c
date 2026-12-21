@@ -11,10 +11,11 @@
 * backend that records each call shows what was drawn and where.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/pdf/pdf_canvas_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "pdf_canvas_tests.h"  // the suite's entry point, DTest's C face

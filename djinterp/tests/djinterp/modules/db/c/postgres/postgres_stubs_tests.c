@@ -17,10 +17,11 @@
 * linking nothing else.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./postgres_stubs_tests.h"  // corresponding header
 // std

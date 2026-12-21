@@ -53,10 +53,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/new/hardware_interference_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -130,5 +131,6 @@ static const std::size_t hardware_constructive_interference_size =
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_NEW_HARDWARE_INTERFERENCE_SIZE_HPP

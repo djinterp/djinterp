@@ -2,10 +2,11 @@
 * djinterp [functional]                              polynomial_tests_shapes.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_shapes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_shapes.cpp
 //   Section II - type-level shapes (poly_*_t, documentation-only builders).

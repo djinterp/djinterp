@@ -47,10 +47,12 @@
 * decide each spelling.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/c/env_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -62,32 +64,37 @@ TABLE OF CONTENTS
          1.  D_NORETURN
          2.  D_CARRIES_DEPENDENCY
     2.  C++14 attributes
-         1.  D_DEPRECATED / D_DEPRECATED_MSG
+         1.  D_DEPRECATED
+             D_DEPRECATED_MSG
     3.  C++17 attributes
          1.  D_FALLTHROUGH
          2.  D_MAYBE_UNUSED
     4.  C++20 attributes
          1.  D_NO_UNIQUE_ADDRESS
-         2.  D_LIKELY / D_UNLIKELY
+         2.  D_LIKELY
+             D_UNLIKELY
     5.  C++23 attributes
          1.  D_ASSUME
 2.  C ATTRIBUTES
     ------------
     1.  C11 and C23 attributes
          1.  D_NORETURN
-         2.  D_DEPRECATED / D_DEPRECATED_MSG
+         2.  D_DEPRECATED
+             D_DEPRECATED_MSG
          3.  D_FALLTHROUGH
          4.  D_MAYBE_UNUSED
     2.  C++-only attributes
          1.  D_CARRIES_DEPENDENCY
          2.  D_NO_UNIQUE_ADDRESS
-         3.  D_LIKELY / D_UNLIKELY
+         3.  D_LIKELY
+             D_UNLIKELY
     3.  Assumptions
          1.  D_ASSUME
 3.  ATTRIBUTES OF BOTH LANGUAGES
     -----------------------------
     1.  Discarded results
-         1.  D_NODISCARD / D_NODISCARD_MSG
+         1.  D_NODISCARD
+             D_NODISCARD_MSG
 */
 
 #ifndef DJINTERP_ENV_C_ENV_ATTRIBUTES_H
@@ -726,5 +733,6 @@ TABLE OF CONTENTS
         #define D_NODISCARD_MSG(msg) D_NODISCARD
     #endif
 #endif  // D_NODISCARD_MSG
+
 
 #endif  // DJINTERP_ENV_C_ENV_ATTRIBUTES_H

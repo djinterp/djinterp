@@ -48,10 +48,11 @@
 * the C++ features section.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/env/env_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1032,5 +1033,6 @@ print_env(
 NS_END  // djinterp
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_ENV_PRINTER_HPP

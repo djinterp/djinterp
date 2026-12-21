@@ -10,10 +10,11 @@
 * no symbolic links.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_link.h"  // corresponding header
 // std
@@ -976,5 +977,6 @@ d_file_is_symlink(
 
     return (S_ISLNK(mode) != 0);
 }
+
 
 #endif  // D_INTERNAL_FILE_HAS_SYMLINKS

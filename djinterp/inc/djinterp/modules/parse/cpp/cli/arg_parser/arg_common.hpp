@@ -34,6 +34,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -76,14 +77,16 @@ TABLE OF CONTENTS
          1.  DError
     5.  Lists
          1.  DBasicTextList
-         2.  DTextList / name_list
+         2.  DTextList
+             name_list
          3.  DBasicHandleList
     6.  Buffers
          1.  DBuffer
 3.  SINKS
     -----
     1.  Making sinks
-         1.  string_sink / stream_sink
+         1.  string_sink
+             stream_sink
 4.  INTERNALS
     ---------
     1.  The C boundary
@@ -91,11 +94,14 @@ TABLE OF CONTENTS
          2.  DFallback
          3.  exception_words
     2.  Writing
-         1.  DStringAppend / DStreamInsert
-         2.  string_sink_write / stream_sink_write
+         1.  DStringAppend
+             DStreamInsert
+         2.  string_sink_write
+             stream_sink_write
     3.  Callables
          1.  DReturnsTag
-         2.  result_kind / result_probe
+         2.  result_kind
+             result_probe
          3.  call_kind
          4.  call_status
     4.  Lists
@@ -2825,5 +2831,6 @@ int internal::call_status<internal::DResultKind::truth>::call(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMMON_HPP

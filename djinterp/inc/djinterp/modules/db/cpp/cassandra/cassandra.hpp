@@ -82,6 +82,7 @@
 * (cfg_env_cassandra.h); the sections it gates are left out without it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
@@ -3622,5 +3623,6 @@ NS_END  // db
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_DB_CASSANDRA_HPP

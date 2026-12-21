@@ -39,10 +39,11 @@
 * banner says.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/calculus/calculus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_CALCULUS_CALCULUS_HPP
@@ -55,5 +56,6 @@
 #include "./integration.hpp"
 #include "./sequence.hpp"
 #include "./series.hpp"
+
 
 #endif  // DJINTERP_MATH_CALCULUS_CALCULUS_HPP

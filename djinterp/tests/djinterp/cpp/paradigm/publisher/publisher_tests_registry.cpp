@@ -5,10 +5,11 @@
 * with hand-made tokens and liveness flags.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_registry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : publisher_tests_registry.cpp
 //   The subscriber registry (section 5): the shared topic -> subscribers store
@@ -566,5 +567,6 @@ bool tests_registry_reserve_topics()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

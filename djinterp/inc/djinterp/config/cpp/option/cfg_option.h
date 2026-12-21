@@ -53,6 +53,8 @@
 * D_CFG_OPTION_SIZE_TYPE, each described where it is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/option/cfg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
@@ -142,5 +144,6 @@
     ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u)  &&                             \
       (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u)  &&                             \
       (sizeof(D_CFG_OPTION_SIZE_TYPE)   == 4u) )
+
 
 #endif  // DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H

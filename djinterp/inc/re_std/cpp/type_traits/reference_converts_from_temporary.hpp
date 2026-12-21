@@ -63,6 +63,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/reference_converts_from_temporary.hpp
 *                                      reference_converts_from_temporary.hpp
 * link(s):   TBA
@@ -140,5 +141,6 @@ struct reference_converts_from_temporary
 #endif  // RE_STD_HAS_REFERENCE_CONVERTS_FROM_TEMPORARY
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_TYPE_TRAITS_REFERENCE_CONVERTS_FROM_TEMPORARY_HPP

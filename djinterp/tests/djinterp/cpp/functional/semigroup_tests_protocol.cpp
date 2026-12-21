@@ -2,10 +2,11 @@
 * djinterp [functional]                             semigroup_tests_protocol.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_protocol.cpp
 //   Section I - semigroup_traits, is_semigroup, the Semigroup concept.

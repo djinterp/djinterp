@@ -12,10 +12,11 @@
 * passed classification.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_runner_tests_facade.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -27,10 +27,11 @@
 * is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/json.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -45,7 +46,8 @@ TABLE OF CONTENTS
          4.  DJsonMember
 2.  READING AND WRITING
     -------------------
-    1.  parse_json, write_json
+    1.  parse_json
+        write_json
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_JSON_HPP
@@ -295,5 +297,6 @@ write_json(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_JSON_HPP

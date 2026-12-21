@@ -27,6 +27,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/substrate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
@@ -52,5 +53,6 @@
 #ifndef NS_PARSE
     #define NS_PARSE                    D_NAMESPACE(D_KEYWORD_PARSE)
 #endif  // NS_PARSE
+
 
 #endif  // DJINTERP_PARSE_SUBSTRATE_HPP

@@ -17,6 +17,7 @@
 * parse before it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -540,5 +541,6 @@ d_arg_parser_parse_config(
                                          false)
            : status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES

@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -70,5 +71,6 @@ TABLE OF CONTENTS
 // D_CASSANDRA_PROTOCOL_VERSION_V5_V
 //   value: 5, version 5 (Cassandra 4.0).
 #define D_CASSANDRA_PROTOCOL_VERSION_V5_V              5
+
 
 #endif  // DJINTERP_DB_CASSANDRA_CODES_HPP

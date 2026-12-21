@@ -16,10 +16,11 @@
 * a caller that needs one should buffer.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/lex/lex_scan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"  // corresponding header
 // std

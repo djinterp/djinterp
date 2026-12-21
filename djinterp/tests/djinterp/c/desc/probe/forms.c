@@ -11,10 +11,11 @@
 * corpus.c, with -I ROOT/src/djinterp/c/container/stack beside -I ROOT/inc.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t

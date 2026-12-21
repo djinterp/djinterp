@@ -55,6 +55,7 @@
 * it is inherited by constexpr_container_traits.hpp.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests.hpp
 *                                   container_comparison_traits_tests.hpp
 * link(s):   TBA
@@ -868,5 +869,6 @@ container_comparison_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_CONTAINER_COMPARISON_TRAITS_TESTS_

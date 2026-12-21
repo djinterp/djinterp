@@ -40,10 +40,12 @@
 * definition, before section 1).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -110,20 +112,31 @@ TABLE OF CONTENTS
 4.  OPERATIONS
     ----------
     1.  Buffers
-         1.  d_arg_buffer_init / d_arg_buffer_release / d_arg_buffer_clear
+         1.  d_arg_buffer_init
+             d_arg_buffer_release
+             d_arg_buffer_clear
          2.  d_arg_buffer_truncate
          3.  d_arg_buffer_append and kin
          4.  d_arg_buffer_detach
-         5.  d_arg_buffer_text / d_arg_buffer_sink
+         5.  d_arg_buffer_text
+             d_arg_buffer_sink
     2.  Sinks
-         1.  d_arg_sink_file / d_arg_sink_stdout / d_arg_sink_stderr
-         2.  d_arg_sink_write / d_arg_sink_cstr / d_arg_sink_printf
+         1.  d_arg_sink_file
+             d_arg_sink_stdout
+             d_arg_sink_stderr
+         2.  d_arg_sink_write
+             d_arg_sink_cstr
+             d_arg_sink_printf
     3.  Errors
-         1.  d_arg_error_init / d_arg_error_release
-         2.  d_arg_error_set / d_arg_error_setf
-         3.  d_arg_error_message / d_arg_error_exit_code
+         1.  d_arg_error_init
+             d_arg_error_release
+         2.  d_arg_error_set
+             d_arg_error_setf
+         3.  d_arg_error_message
+             d_arg_error_exit_code
     4.  Lists
-         1.  d_arg_string_list_release / d_arg_text_list_release
+         1.  d_arg_string_list_release
+             d_arg_text_list_release
          2.  d_arg_string_list_append
 */
 
@@ -1203,5 +1216,6 @@ d_arg_string_list_append(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMMON_H

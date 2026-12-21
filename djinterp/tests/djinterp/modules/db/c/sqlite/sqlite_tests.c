@@ -25,10 +25,11 @@
 * SQLite amalgamation or a system library.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./sqlite_tests.h"  // corresponding header
 // std

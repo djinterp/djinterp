@@ -63,6 +63,8 @@
 *   Without D_CFG_DESC_ENGLISH there are no questions; `form` says so.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
@@ -143,5 +145,6 @@ const struct dj_djin*
 d_desc_djin_record(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_DJIN_H

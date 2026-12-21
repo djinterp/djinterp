@@ -2,10 +2,11 @@
 * djinterp [functional]                                  compose_tests_partial.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/compose_tests_partial.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./compose_tests.h"  // d_tests_partial_consumer_new

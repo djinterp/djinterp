@@ -40,10 +40,12 @@
 * <mongoc/mongoc.h> can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_gridfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -218,5 +220,6 @@ int d_mongodb_gridfs_find(
 #endif  // defined(INT64_MAX)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_MONGODB_GRIDFS_H

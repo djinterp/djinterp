@@ -54,10 +54,11 @@
 *   None: no knob of its own changes it. curl.hpp's, from cfg_curl.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1766,5 +1767,6 @@ NS_END  // claude
 NS_END  // vendor
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_API_CLAUDE_HPP

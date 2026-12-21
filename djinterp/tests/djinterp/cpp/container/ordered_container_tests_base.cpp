@@ -8,10 +8,11 @@
 * run shows the base does not depend on the backing store.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

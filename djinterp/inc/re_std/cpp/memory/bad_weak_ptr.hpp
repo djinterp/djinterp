@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/bad_weak_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_BAD_WEAK_PTR_HPP
@@ -110,5 +111,6 @@ namespace re_std
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_MEMORY_BAD_WEAK_PTR_HPP

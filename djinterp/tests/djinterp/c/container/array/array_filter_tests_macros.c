@@ -2,10 +2,11 @@
 * djinterp [container]                               array_filter_tests_macros.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/array_filter_tests_macros.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_macro_where

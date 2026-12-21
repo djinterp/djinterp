@@ -36,17 +36,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_OSTREAM_CONSOLE_BACKEND, the console's backend:
-* D_CFG_OSTREAM_CONSOLE_AUTO, the default, or one of D_CFG_OSTREAM_CONSOLE_NONE,
-* D_CFG_OSTREAM_CONSOLE_STDC, D_CFG_OSTREAM_CONSOLE_POSIX and
-* D_CFG_OSTREAM_CONSOLE_NATIVE. D_CFG_OSTREAM_BUFFER_SIZE, the bytes of a buffer
-* djinterp provides itself, at least 64 (4096).
+*   The D_CFG_OSTREAM_* knobs, each described where it is defined: the console's
+* backend (D_CFG_OSTREAM_CONSOLE_BACKEND, automatic by default, or one of the
+* D_CFG_OSTREAM_CONSOLE_* backends), and D_CFG_OSTREAM_BUFFER_SIZE, the bytes of
+* a buffer djinterp provides itself, at least 64 (4096).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/ostream/cfg_ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -192,5 +193,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_POSIX
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_OSTREAM_CFG_OSTREAM_H

@@ -38,10 +38,12 @@
 * found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -192,5 +194,6 @@ int d_postgres_rollback_to_savepoint(
 ) D_NOTHROW;
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_TRANSACTION_H

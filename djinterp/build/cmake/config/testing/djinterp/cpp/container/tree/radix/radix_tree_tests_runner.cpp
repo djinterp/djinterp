@@ -4,10 +4,11 @@
 *   The runner for radix_tree_tests.hpp: its spec, run as one module.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/tree/radix/radix_tree_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite's spec provider, not its fixtures
 

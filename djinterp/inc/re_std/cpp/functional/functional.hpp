@@ -29,10 +29,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HPP
@@ -95,5 +96,6 @@
 #include "./hash.hpp"  // hash
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_FUNCTIONAL_HPP

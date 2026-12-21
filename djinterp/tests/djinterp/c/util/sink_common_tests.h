@@ -6,6 +6,7 @@
 * a set, counting a run, and taking the head, the tail or the trimmed middle.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/sink_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -184,5 +185,6 @@ d_tests_sink_common_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_SINK_COMMON_TESTS_H

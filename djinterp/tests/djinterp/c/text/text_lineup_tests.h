@@ -18,10 +18,11 @@
 * keep their numbers, 2 and 3.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_lineup_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.01
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_LINEUP_TESTS_H
@@ -382,5 +383,6 @@ bool
 d_tests_text_lineup_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_LINEUP_TESTS_H

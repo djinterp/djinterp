@@ -6,10 +6,11 @@
 * each test of an inner suite run in a child process.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
@@ -620,4 +621,6 @@ d_internal_tests_test_suite_limits_has(
 
         return true;
     }
+
+
 #endif  // D_TEST_SUITE_HAS_ISOLATE

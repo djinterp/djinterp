@@ -24,10 +24,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/utility/cmp.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_CMP_HPP
@@ -35,5 +36,6 @@
 
 // re_std
 #include "./intcmp.hpp"  // cmp_equal ... in_range
+
 
 #endif  // RE_STD_UTILITY_CMP_HPP

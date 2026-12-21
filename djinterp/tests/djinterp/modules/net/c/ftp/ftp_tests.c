@@ -9,10 +9,11 @@
 * 127.0.0.1; FTPS is module ftps's suite.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ftp_tests.h"  // corresponding header
 // std

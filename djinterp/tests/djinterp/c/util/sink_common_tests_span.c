@@ -6,6 +6,7 @@
 * a byte of the span.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/sink_common_tests_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

@@ -6,10 +6,11 @@
 * tests and reports them (docs/djinterp_testing.html, section 5).
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/view/view_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 

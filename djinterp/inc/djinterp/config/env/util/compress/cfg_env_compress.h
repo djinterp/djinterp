@@ -9,10 +9,12 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/util/compress/cfg_env_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_UTIL_COMPRESS_CFG_ENV_COMPRESS_H
 #define DJINTERP_CONFIG_ENV_UTIL_COMPRESS_CFG_ENV_COMPRESS_H 1
@@ -32,5 +34,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_COMPRESSION_ENABLED)
     #error "D_CFG_ENV_COMPRESSION_ENABLED must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_UTIL_COMPRESS_CFG_ENV_COMPRESS_H

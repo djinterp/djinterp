@@ -5,10 +5,11 @@
 * detail and options.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 

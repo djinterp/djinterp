@@ -15,10 +15,11 @@
 * "text_template_overflow", whose one test records every check.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_template_overflow_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_template_overflow_tests.h"  // corresponding header
 // std

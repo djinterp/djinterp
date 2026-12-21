@@ -32,10 +32,12 @@
 * at least 1 (S407, S410).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/config/c/cfg_mat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,5 +87,6 @@ TABLE OF CONTENTS
 #if (D_CFG_MATH_MATRIX_REFINE_STEPS < 1)
     #error "cfg_mat.h: D_CFG_MATH_MATRIX_REFINE_STEPS must be 1 or more"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_MAT_H

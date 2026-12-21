@@ -2,10 +2,11 @@
 * djinterp [meta]                               lifetime_tests_literal_probe.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_literal_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "lifetime_tests.hpp"

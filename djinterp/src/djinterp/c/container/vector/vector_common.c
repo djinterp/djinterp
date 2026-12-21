@@ -8,10 +8,11 @@
 * Every size computed from a count is checked with d_ckd_* (c/dckdint.h).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/vector/vector_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
 // djinterp

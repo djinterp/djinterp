@@ -77,6 +77,7 @@
 * forms are from C++14 and its concepts from C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
@@ -3879,5 +3880,6 @@ concept square_matrix_c = is_square_matrix<Type>::value;
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_COMMON_HPP

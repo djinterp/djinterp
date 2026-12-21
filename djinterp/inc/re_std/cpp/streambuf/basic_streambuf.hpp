@@ -62,6 +62,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/streambuf/basic_streambuf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -513,5 +514,6 @@ typedef basic_streambuf<wchar_t> wstreambuf;
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP

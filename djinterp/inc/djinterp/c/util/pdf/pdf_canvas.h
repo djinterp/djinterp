@@ -51,6 +51,8 @@
 * pdf_builtin_writer.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_canvas.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
@@ -753,5 +755,6 @@ d_pdf_canvas_to_bytes(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_CANVAS_H

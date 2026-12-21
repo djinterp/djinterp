@@ -46,10 +46,11 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/foldable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -524,5 +525,6 @@ fold_all(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_FOLDABLE_HPP

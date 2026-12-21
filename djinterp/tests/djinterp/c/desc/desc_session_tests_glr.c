@@ -17,10 +17,11 @@
 * said back as it would be written (L22 A).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std

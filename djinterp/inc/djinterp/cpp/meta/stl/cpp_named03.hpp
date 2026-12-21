@@ -28,10 +28,11 @@
 *   None: no knob of its own changes it. It compiles at every level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named03.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_META_STL_CPP_NAMED03_HPP
@@ -47,5 +48,6 @@
 
 // C++03 adds no relevant metaprogramming features over C++98
 #include "cpp_named98.hpp"  // the C++98 layer, which this one extends
+
 
 #endif  // DJINTERP_META_STL_CPP_NAMED03_HPP

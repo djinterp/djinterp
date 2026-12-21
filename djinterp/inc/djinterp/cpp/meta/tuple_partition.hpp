@@ -58,6 +58,7 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
@@ -1154,5 +1155,6 @@ partition_tuples(
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
+
 
 #endif  // DJINTERP_META_TUPLE_PARTITION_HPP

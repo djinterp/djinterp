@@ -21,10 +21,11 @@
 * arena's cap be the generator's byte cap.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/lr_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_LR_INTERNAL_H
@@ -435,5 +436,6 @@ d_parsegen_lr_internal_ielr(
     const struct dj_parsegen_lr_lalr*      _lalr,
     struct dj_parsegen_lr_automaton*       _split
 );
+
 
 #endif  // DJINTERP_C_PARSEGEN_LR_INTERNAL_H

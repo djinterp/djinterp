@@ -27,10 +27,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/borrowed_iterator_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -87,5 +88,6 @@ using borrowed_iterator_t =
 }  // re_std
 
 #endif  // alias templates + C++11
+
 
 #endif  // RE_STD_RANGES_BORROWED_ITERATOR_T_HPP

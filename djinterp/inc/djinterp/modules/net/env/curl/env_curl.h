@@ -42,10 +42,12 @@
 * where D_CFG_ENV_CURL_PROBE_VERSION is 1 (cfg_env_curl.h), <curl/curlver.h>.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/curl/env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -276,5 +278,6 @@ TABLE OF CONTENTS
         #define D_ENV_CURL_AVAILABLE 0
     #endif
 #endif  // D_ENV_CURL_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_NET_CURL_ENV_CURL_H

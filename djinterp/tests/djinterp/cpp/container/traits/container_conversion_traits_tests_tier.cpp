@@ -6,10 +6,11 @@
 * stable spellings conversion_tier_name emits for diagnostics.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_tier.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

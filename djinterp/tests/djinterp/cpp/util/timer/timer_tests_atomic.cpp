@@ -7,10 +7,11 @@
 * in between.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_atomic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"

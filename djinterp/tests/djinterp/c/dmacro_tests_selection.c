@@ -2,10 +2,11 @@
 * djinterp [core]                                       dmacro_tests_selection.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dmacro_tests_selection.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./dmacro_tests.h"

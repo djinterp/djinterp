@@ -11,10 +11,11 @@
 * css_tests_printer.cpp (css_printer.hpp).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/css_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -94,5 +95,6 @@ void
 d_tests_css_printer(void);
 
 #endif  // C++17
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_CSS_TESTS_HPP

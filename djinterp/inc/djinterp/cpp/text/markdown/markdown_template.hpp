@@ -73,6 +73,7 @@
 * document writes: BY_FLAVOR (the default), PIPE or HTML.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
@@ -4165,5 +4166,6 @@ NS_END  // markdown
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TEXT_MARKDOWN_TEMPLATE_HPP

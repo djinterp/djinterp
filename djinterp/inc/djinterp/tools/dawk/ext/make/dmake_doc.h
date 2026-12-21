@@ -47,10 +47,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/make/dmake_doc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -511,5 +513,6 @@ d_make_doc_save(
     const char*             _path,
     struct dj_make_problem* _problem
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_MAKE_DMAKE_DOC_H

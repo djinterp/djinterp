@@ -41,10 +41,12 @@
 * above all. It has no D_CFG_ knob, as there is no version header to probe.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/gtest/env_gtest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -287,5 +289,6 @@ TABLE OF CONTENTS
         #define D_ENV_GTEST_GMOCK_AVAILABLE 0
     #endif
 #endif  // D_ENV_GTEST_GMOCK_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_TEST_GTEST_ENV_GTEST_H

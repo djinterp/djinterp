@@ -31,6 +31,7 @@
 * defined before inclusion.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/text/printer_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -93,5 +94,6 @@ struct DPrintOptions
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TEXT_PRINTER_OPTIONS_HPP

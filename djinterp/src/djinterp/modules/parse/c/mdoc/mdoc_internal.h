@@ -13,10 +13,11 @@
 * the source beside it, so a word's span is exact wherever it came from.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_MDOC_INTERNAL_H
@@ -576,5 +577,6 @@ bool
 d_internal_md_parse(
     struct dj_internal_md_parser* _p
 );
+
 
 #endif  // DJINTERP_C_PARSE_MDOC_INTERNAL_H

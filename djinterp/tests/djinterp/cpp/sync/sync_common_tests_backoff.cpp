@@ -2,10 +2,11 @@
 * djinterp [sync]                                  sync_common_tests_backoff.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/sync_common_tests_backoff.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]               sync_common_tests_backoff.cpp
 //   Section II: cpu_relax and the adaptive backoff.  This is a WAIT, not a

@@ -2,10 +2,11 @@
 * djinterp [core]                                             dtime_tests_norm.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dtime_tests_norm.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <limits.h>

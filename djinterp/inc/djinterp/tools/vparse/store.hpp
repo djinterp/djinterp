@@ -33,6 +33,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/vparse/store.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
@@ -56,7 +57,8 @@ TABLE OF CONTENTS
     3.  Formatting
          1.  listing_text
     4.  Files given by name
-         1.  path_from_utf8 / utf8_from_path
+         1.  path_from_utf8
+             utf8_from_path
          2.  read_whole_file
 */
 
@@ -192,5 +194,6 @@ bool read_whole_file(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_VPARSE_STORE_HPP

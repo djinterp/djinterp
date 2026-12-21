@@ -15,10 +15,11 @@
 * spelling, confirming clean_t is applied.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_table_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

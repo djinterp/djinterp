@@ -16,10 +16,11 @@
 *                                       bubble_sort_ordered entry points
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -350,5 +351,6 @@ dt::DModuleSpec bubble_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_BUBBLE_SORT_TESTS_

@@ -42,6 +42,7 @@
 * modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -56,11 +57,13 @@ TABLE OF CONTENTS
     1.  Names
          1.  DNameMatch
     2.  Failure messages
-         1.  failure_message::simple / failure_message::help
+         1.  failure_message::simple
+             failure_message::help
 2.  FOUNDATIONS
     -----------
     1.  Traits
-         1.  is_string / unless_string
+         1.  is_string
+             unless_string
     2.  Records
          1.  DCommandHandle
          2.  record_of
@@ -82,7 +85,8 @@ TABLE OF CONTENTS
 4.  UTILITIES
     ---------
     1.  Triggers
-         1.  trigger_on / trigger_off
+         1.  trigger_on
+             trigger_off
     2.  Life cycle of options
          1.  deprecate_option
          2.  retire_option
@@ -90,20 +94,30 @@ TABLE OF CONTENTS
     ---------
     1.  Command callbacks
          1.  DCommandFailure
-         2.  DCommandCall / command_function
-         3.  DPreparseCall / preparse_function
+         2.  DCommandCall
+             command_function
+         3.  DPreparseCall
+             preparse_function
          4.  command_text_function
-         5.  DFailureCall / failure_function
+         5.  DFailureCall
+             failure_function
     2.  Option callbacks
-         1.  DFlagCall / flag_function
-         2.  flag_count / count_call / count_function
-         3.  DTypedCall / typed_function
+         1.  DFlagCall
+             flag_function
+         2.  flag_count
+             count_call
+             count_function
+         3.  DTypedCall
+             typed_function
          4.  DNoDefaultText
     3.  Collecting
          1.  raise_out_of_memory
-         2.  DRemainingCollect / remaining_visit
-         3.  DOptionCollect / option_visit
-         4.  DGroupCollect / group_visit
+         2.  DRemainingCollect
+             remaining_visit
+         3.  DOptionCollect
+             option_visit
+         4.  DGroupCollect
+             group_visit
 6.  DEFINITIONS
     -----------
     1.  DOptionDefaults
@@ -4882,5 +4896,6 @@ int internal::group_visit(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMMAND_HPP

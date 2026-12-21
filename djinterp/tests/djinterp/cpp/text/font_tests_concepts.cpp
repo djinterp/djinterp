@@ -2,10 +2,11 @@
 * djinterp [text]                                        font_tests_concepts.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_concepts.cpp
 //   Section 11: the concept face.  Every concept in the header is a thin

@@ -25,10 +25,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/range_size_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -71,5 +72,6 @@ using range_size_t = decltype(re_std::size(declval<Range&>()));
 }  // re_std
 
 #endif  // alias templates + C++11
+
 
 #endif  // RE_STD_RANGES_RANGE_SIZE_T_HPP

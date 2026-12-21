@@ -56,6 +56,8 @@
 * env_jit.h's, which serve every encoder.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/jit/c/jit_ppc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
@@ -2242,5 +2244,6 @@ d_jit_ppc_reg_name(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_JIT_PPC_H

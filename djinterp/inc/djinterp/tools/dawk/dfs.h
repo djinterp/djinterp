@@ -33,10 +33,12 @@
 * when it is built.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -192,5 +194,6 @@ void
 d_fs_path_normalize(
     char* _path
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DFS_H

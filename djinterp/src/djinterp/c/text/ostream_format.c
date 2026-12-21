@@ -6,10 +6,11 @@
 * written with, from the knobs, the caller's values or a locale.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std

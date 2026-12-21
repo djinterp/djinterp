@@ -14,6 +14,7 @@
 * on every platform, as std::uniform_int_distribution's results are not.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -804,5 +805,6 @@ DComparison compare(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

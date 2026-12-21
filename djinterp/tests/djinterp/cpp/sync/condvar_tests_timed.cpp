@@ -2,10 +2,11 @@
 * djinterp [sync]                                        condvar_tests_timed.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_timed.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                            condvar_tests_timed.cpp
 //   Section IV (e): wait_for and wait_until - waiting with a deadline.

@@ -23,10 +23,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/any/bad_any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -147,5 +148,6 @@ public:
 #endif  // RE_STD_HAS_RTTI / RE_STD_HAS_EXCEPTIONS
 
 }  // re_std
+
 
 #endif  // RE_STD_ANY_BAD_ANY_CAST_HPP

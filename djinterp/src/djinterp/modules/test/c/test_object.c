@@ -5,10 +5,11 @@
 * this one source.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_object.h"  // corresponding header
 // std

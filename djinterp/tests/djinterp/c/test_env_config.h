@@ -14,10 +14,12 @@
 *   #include "../env.h"
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /tests/djinterp/c/test_env_config.h
 * link(s):   TBA
 * author(s): [Your Name]                                     created: 2024.12.24
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_ENV_CONFIG_
@@ -359,5 +361,6 @@
         if (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_BUILD) \
             printf("    - Build\n"); \
     } while(0)
+
 
 #endif  // DJINTERP_TEST_ENV_CONFIG_

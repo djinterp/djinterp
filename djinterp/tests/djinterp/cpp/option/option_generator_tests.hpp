@@ -27,10 +27,11 @@
 * remove_cvref path in DKvSpec and the field<fixed_string<N>> emission.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_generator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_GENERATOR_TESTS_
@@ -141,5 +142,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_OPTION_GENERATOR_TESTS_

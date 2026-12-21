@@ -98,6 +98,7 @@
 * knobs (cfg_test_suite.h), read where test_options.hpp builds them.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
@@ -145,7 +146,8 @@ TABLE OF CONTENTS
 9.  THE TREE VIEW
     -------------
     1.  status_word
-    2.  describe_tree and tree_summary
+    2.  describe_tree
+        tree_summary
 10. THE REPORT VIEW
     ---------------
     1.  drive_report
@@ -153,7 +155,8 @@ TABLE OF CONTENTS
 11. THE ENTRY POINTS
     ----------------
     1.  The flow
-    2.  run_module and run_suite
+    2.  run_module
+        run_suite
 12. THE COMMAND LINE
     ----------------
     1.  parse_command_line
@@ -7058,5 +7061,6 @@ NS_END  // test
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEST_DEFAULTS_HPP

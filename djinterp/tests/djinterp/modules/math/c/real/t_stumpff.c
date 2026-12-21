@@ -41,10 +41,11 @@
 *        tests/djinterp/modules/math/c/real/t_stumpff.c -o t_stumpff -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/t_stumpff.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_EPSILON

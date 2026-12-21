@@ -53,6 +53,7 @@
 * it makes.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/file_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -911,5 +912,6 @@ private:
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FILESYS_FILE_STREAM_HPP

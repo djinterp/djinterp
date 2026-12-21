@@ -25,10 +25,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/unicode/unicode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -194,5 +196,6 @@ TABLE OF CONTENTS
 // D_UNICODE_KEYCAP_SUFFIX
 //   constant: combining enclosing keycap.
 #define D_UNICODE_KEYCAP_SUFFIX  "\xE2\x83\xA3"     // U+20E3
+
 
 #endif  // DJINTERP_C_TEXT_UNICODE_H

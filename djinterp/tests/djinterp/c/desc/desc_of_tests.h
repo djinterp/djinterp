@@ -9,10 +9,11 @@
 * include this header.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -248,5 +249,6 @@ d_tests_of_layout(
     int                             _agree,
     size_t                          _index
 );
+
 
 #endif  // DJINTERP_TESTS_C_DESC_OF_TESTS_H

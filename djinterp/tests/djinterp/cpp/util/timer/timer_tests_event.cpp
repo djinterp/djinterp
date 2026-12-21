@@ -5,10 +5,11 @@
 * DEventDispatcher, on the hand-advanced test clock.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"

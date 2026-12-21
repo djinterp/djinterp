@@ -57,6 +57,7 @@
 * empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -1168,5 +1169,6 @@ concept TableBuilder = is_table_builder_v<Type>;
 NS_END  // djinterp
 
 #endif  // floor, for now; D_CFG_TABLE_BUILDER
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_BUILDER_HPP

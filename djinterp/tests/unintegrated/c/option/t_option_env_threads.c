@@ -19,10 +19,11 @@
 *        tests/unintegrated/c/option/t_option_env_threads.c -pthread -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/option/t_option_env_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

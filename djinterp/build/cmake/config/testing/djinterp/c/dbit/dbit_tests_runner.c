@@ -4,6 +4,7 @@
 * The runner for c/dbit.h's suite: one module spec, the suite's own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/dbit/dbit_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

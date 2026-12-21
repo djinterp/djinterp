@@ -4,10 +4,11 @@
 * Unit checks for the C++ lexer, and the cross-language invariants.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/test_lex_cpp.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // unit checks for the C++ lexer, and the cross-language invariants
 #include "../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"

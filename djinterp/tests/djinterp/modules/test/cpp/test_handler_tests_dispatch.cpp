@@ -11,10 +11,11 @@
 * event tags (below) keep these checks off the built-in lifecycle events.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_handler_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

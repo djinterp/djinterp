@@ -82,14 +82,15 @@
 *
 * CONFIGURATION
 * -------------
-*   cfg_option_env.h: D_CFG_OPTION_ENV_VALUE_MAX, the longest value read;
-* D_CFG_OPTION_ENV_GETENV, the build's reader; D_CFG_OPTION_ENV_IMPORT_REPORT,
-* the stock report of an import's failures; D_CFG_OPTION_ENV_SCOPED_IMPORT,
-* scopes read from scoped names; D_CFG_OPTION_ENV_DJIN_TEXT, a djin's text
-* arena; D_CFG_OPTION_THREADSAFE, reading while a thread changes a frame
-* (with 1 or 2, a build links c/sync's datomic.c and dmutex.c).
+*   The D_CFG_OPTION_ENV_* knobs of config/c/option/cfg_option_env.h: the
+* longest value read, the build's reader, the stock report of an import's
+* failures, scoped imports and a djin's text arena; and D_CFG_OPTION_THREADSAFE,
+* reading while a thread changes a frame (with 1 or 2, a build links c/sync's
+* datomic.c and dmutex.c).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
@@ -2316,5 +2317,6 @@ d_option_env_cached(
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_C_OPTION_ENV_H

@@ -39,10 +39,12 @@
 *   The knobs below, in their sections.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/desc/cfg_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -374,5 +376,6 @@ TABLE OF CONTENTS
       (((D_CFG_DESC_MACHINES >> D_CFG_DESC_FORMAT) & 1) == 0) )
     #error "D_CFG_DESC_FORMAT names a machine D_CFG_DESC_MACHINES leaves out"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_DESC_CFG_DESC_H

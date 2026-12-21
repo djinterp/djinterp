@@ -7,10 +7,11 @@
 * translation unit gets its own copy without linker conflicts.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/compose_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_COMPOSE_HELPERS_
@@ -385,5 +386,6 @@ consumer_noop(
 
     return;
 }
+
 
 #endif  // DJINTERP_TESTS_COMPOSE_HELPERS_

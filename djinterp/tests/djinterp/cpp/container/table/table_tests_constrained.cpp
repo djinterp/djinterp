@@ -5,10 +5,11 @@
 * domain - the cap, the domain, the read-only face, and removal.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/table/table_tests_constrained.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t

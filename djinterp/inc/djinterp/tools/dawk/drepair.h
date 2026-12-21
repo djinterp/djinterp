@@ -58,6 +58,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/drepair.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
@@ -287,5 +289,6 @@ d_repair_plan_apply(
     size_t                 _touched_count,
     size_t*                _refused
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DREPAIR_H

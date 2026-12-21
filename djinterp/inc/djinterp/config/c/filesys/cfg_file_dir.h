@@ -28,10 +28,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_dir.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -259,5 +261,6 @@ TABLE OF CONTENTS
 //   query: 1 when dj_dirent_t.d_type costs nothing; 0 when it may cost a stat
 // per entry, or is never populated. Safe in #if.
 #define D_FILE_DIR_TYPE_IS_FREE D_INTERNAL_FILE_DIR_TYPE_FROM_KERNEL
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_DIR_H

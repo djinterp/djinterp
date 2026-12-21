@@ -12,10 +12,11 @@
 * known is held to it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_inflate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std

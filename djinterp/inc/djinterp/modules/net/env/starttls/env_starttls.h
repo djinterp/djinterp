@@ -37,10 +37,12 @@
 * and it is taken as given; otherwise each is detected from env_ssl.h's answers.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/starttls/env_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -75,5 +77,6 @@ TABLE OF CONTENTS
 #ifndef D_ENV_STARTTLS_AVAILABLE
     #define D_ENV_STARTTLS_AVAILABLE D_ENV_SSL_AVAILABLE
 #endif  // D_ENV_STARTTLS_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_NET_STARTTLS_ENV_STARTTLS_H

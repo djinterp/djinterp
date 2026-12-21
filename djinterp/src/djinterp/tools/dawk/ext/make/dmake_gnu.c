@@ -17,10 +17,11 @@
 * does not. A literal `.RECIPEPREFIX` sets the prefix from the next line.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_gnu.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std

@@ -33,10 +33,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/document/report_dialect.h
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -300,5 +302,6 @@ d_report_add_table(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_DOCUMENT_REPORT_DIALECT_H

@@ -2,10 +2,11 @@
 * djinterp [test]                                 test_traits_tests_fixtures.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_fixtures.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <memory>       // std::addressof

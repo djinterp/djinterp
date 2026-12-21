@@ -12,10 +12,11 @@
 * extension alone, which shares them with no other extension.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -627,5 +628,6 @@ d_git_repo_prefix_find(
     size_t              _length,
     struct dj_git_oid*  _out
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_GIT_DGIT_INTERNAL_H

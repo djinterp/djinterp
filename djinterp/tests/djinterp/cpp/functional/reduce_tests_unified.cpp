@@ -2,10 +2,11 @@
 * djinterp [functional]                                 reduce_tests_unified.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_unified.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  reduce_tests_unified.cpp
 //   IV. The step/driver split - the header's thesis, put on trial: "the same

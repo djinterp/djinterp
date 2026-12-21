@@ -4,10 +4,11 @@
 * Output packaging's names, configuration and sinks, as the C++'s are.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/output/output_packaging.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/output/output_packaging.h"  // corresponding header
 // std

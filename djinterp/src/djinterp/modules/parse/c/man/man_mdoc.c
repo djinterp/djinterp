@@ -27,6 +27,7 @@
 * stands against what is before.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
@@ -3517,5 +3518,6 @@ d_parse_man_page_from_mdoc(
              (_page->failed == 0u)  &&
              (_page->errors == 0u) );
 }
+
 
 #endif  // D_INTERNAL_PARSE_MAN

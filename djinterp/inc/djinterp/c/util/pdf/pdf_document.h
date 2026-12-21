@@ -77,6 +77,8 @@
 * pdf_builtin_writer.h's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
@@ -597,5 +599,6 @@ D_STATIC_ASSERT(offsetof(struct dj_pdf_backend,
                 "reading it must not depend on the rest of the layout");
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_DOCUMENT_H

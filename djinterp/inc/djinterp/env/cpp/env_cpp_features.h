@@ -39,10 +39,12 @@
 * turns its feature off.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/cpp/env_cpp_features.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -6112,5 +6114,6 @@ TABLE OF CONTENTS
         ( (D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP26) &&                            \
           (D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP26) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_CPP26
+
 
 #endif  // DJINTERP_ENV_CPP_FEATURES_H

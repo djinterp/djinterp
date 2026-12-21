@@ -41,10 +41,11 @@
 * by address.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -355,5 +356,6 @@ dt::DModuleSpec comparator_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_COMPARATOR_

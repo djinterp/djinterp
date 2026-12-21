@@ -2,10 +2,11 @@
 * djinterp [paradigm]                              pattern_tests_combinators.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : pattern_tests_combinators.cpp
 //   The combinators (section 6): pattern_and, pattern_or, pattern_not and their

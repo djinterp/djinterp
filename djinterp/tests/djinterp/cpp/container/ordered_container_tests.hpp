@@ -18,10 +18,11 @@
 * algorithms (starts_with / ends_with / contains_subsequence).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/ordered_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_ORDERED_CONTAINER_TESTS_
@@ -421,5 +422,6 @@ dt::DModuleSpec ordered_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_ORDERED_CONTAINER_TESTS_

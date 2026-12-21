@@ -7,10 +7,11 @@
 * answers), and RFC 8032's Ed25519 tests; and the suite's fixtures.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/crypto/c/crypto_tests_vectors.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, free

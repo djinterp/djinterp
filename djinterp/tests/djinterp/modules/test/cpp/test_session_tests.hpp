@@ -32,10 +32,11 @@
 * non-idle session - no handler walk involved.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_session_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                             created: 2026.06.26
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SESSION_TESTS_
@@ -382,5 +383,6 @@ dt::DModuleSpec session_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_SESSION_TESTS_

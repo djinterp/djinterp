@@ -12,6 +12,7 @@
 * every platform.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/lr_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02

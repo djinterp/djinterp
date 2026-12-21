@@ -27,18 +27,19 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DYNLOAD_STAGE (D_CFG_DYNLOAD_STAGE_MEMORY, the default, or
-* D_CFG_DYNLOAD_STAGE_PATH); D_CFG_DYNLOAD_MODULE_MAX (256 MiB);
-* D_CFG_DYNLOAD_SIGNATURE_MAX (2048); D_CFG_DYNLOAD_PATH_MAX (1024);
-* D_CFG_DYNLOAD_INTERFACES_MAX (64); D_CFG_DYNLOAD_LAYOUT_EXTRA (0); and,
-* left undefined by default, D_CFG_DYNLOAD_PLATFORM and
-* D_CFG_DYNLOAD_SUFFIX. Each is resolved as D_INTERNAL_DYNLOAD_*.
+*   The D_CFG_DYNLOAD_* knobs, each described where it is defined and resolved
+* as D_INTERNAL_DYNLOAD_*: where a module is staged (memory, the default, or a
+* path), the limits on a module, a signature, a path and the interfaces, the
+* layout's spare room, and, left undefined by default, the platform and the
+* suffix.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/dynload/config/c/cfg_dynload.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -258,5 +259,6 @@ TABLE OF CONTENTS
 //   constant: the resolved extra fingerprint.
 #define D_INTERNAL_DYNLOAD_LAYOUT_EXTRA                                        \
     D_CFG_NORM(D_CFG_DYNLOAD_LAYOUT_EXTRA)
+
 
 #endif  // DJINTERP_CONFIG_C_DYNLOAD_CFG_DYNLOAD_H

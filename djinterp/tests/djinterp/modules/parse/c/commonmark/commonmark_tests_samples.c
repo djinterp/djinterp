@@ -8,10 +8,11 @@
 * and column the renderer's note gives.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/commonmark/commonmark_tests_samples.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./commonmark_tests.h"  // corresponding header
 

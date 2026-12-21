@@ -39,10 +39,11 @@
 * path knobs, as file_path.h reads them.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/file_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -51,7 +52,9 @@ TABLE OF CONTENTS
 1.  LANGUAGE SUPPORT
     ----------------
     1.  Namespace macros
-         1.  NS_DJINTERP / NS_INTERNAL / NS_END
+         1.  NS_DJINTERP
+             NS_INTERNAL
+             NS_END
 2.  SCRATCH STORAGE
     ---------------
     1.  Lexical output buffer
@@ -1028,5 +1031,6 @@ swap(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FILESYS_FILE_PATH_HPP

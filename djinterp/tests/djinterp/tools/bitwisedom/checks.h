@@ -32,10 +32,12 @@
 * its output lines only, and the test fails, noted "updated".
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /tests/djinterp/tools/bitwisedom/checks.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -327,5 +329,6 @@ d_tests_bitwisedom_bitfield(void);
  */
 bool
 d_tests_bitwisedom_platform(void);
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_TESTS_CHECKS_H

@@ -42,15 +42,17 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_UNITS, D_CFG_DESC_FACTS, D_CFG_DESC_RING_MAX,
-* D_CFG_DESC_LAYERS_BUILT and D_CFG_DESC_ARTICLES (cfg_desc.h): what a build
-* has; D_CFG_DESC_RING and D_CFG_DESC_LAYERS: the defaults.
+*   The D_CFG_DESC_* knobs of cfg_desc.h: what a build has (the units, the
+* facts, the ring's room, the layers built and the articles) and the defaults of
+* desc.ring and desc.layers.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -94,14 +96,19 @@ TABLE OF CONTENTS
               4.  D_DESC_OP_PLURAL
               5.  D_DESC_OP_WORDS
          2.  dj_desc_op
-         3.  D_DESC_T, D_DESC_F, D_DESC_PL, D_DESC_WORDS, D_DESC_END
+         3.  D_DESC_T
+             D_DESC_F
+             D_DESC_PL
+             D_DESC_WORDS
+             D_DESC_END
               1.  D_DESC_T
               2.  D_DESC_F
               3.  D_DESC_PL
               4.  D_DESC_WORDS
               5.  D_DESC_END
          4.  dj_desc_unit
-         5.  D_DESC_UNIT, D_DESC_UNIT_ARTICLE
+         5.  D_DESC_UNIT
+             D_DESC_UNIT_ARTICLE
               1.  D_DESC_UNIT
               2.  D_DESC_UNIT_ARTICLE
     2.  Fields
@@ -111,14 +118,17 @@ TABLE OF CONTENTS
          1.  fn_desc_plan
          2.  fn_desc_read
          3.  dj_desc_type
-         4.  D_DESC_OF, D_DESC_UNITS_TABLE, D_DESC_FIELDS_TABLE
+         4.  D_DESC_OF
+             D_DESC_UNITS_TABLE
+             D_DESC_FIELDS_TABLE
               1.  D_DESC_OF
               2.  D_DESC_UNITS_TABLE
               3.  D_DESC_FIELDS_TABLE
 3.  DESCRIBING
     ----------
     1.  Describing in prose
-         1.  D_DESC_CAPITAL, D_DESC_LAYERS_OPTION
+         1.  D_DESC_CAPITAL
+             D_DESC_LAYERS_OPTION
               1.  D_DESC_CAPITAL
               2.  D_DESC_LAYERS_OPTION
     2.  Describing into a buffer
@@ -799,5 +809,6 @@ uint32_t
 d_desc_option_layers(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_UNITS_H

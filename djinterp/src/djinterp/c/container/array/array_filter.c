@@ -9,10 +9,11 @@
 * enabled: the same gate array_filter.h applies to their declarations.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/array/array_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
@@ -2488,5 +2489,6 @@ d_contiguous_filter_apply_builder(
 
     return result;
 }
+
 
 #endif  // D_CFG_CONTAINER_ARRAY_FILTER

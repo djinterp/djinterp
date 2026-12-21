@@ -10,10 +10,11 @@
 * so its runtime path is additionally gated on D_ADAPTER_BYREF_FIXED (BUG 1).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

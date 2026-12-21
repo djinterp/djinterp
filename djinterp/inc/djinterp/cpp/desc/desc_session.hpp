@@ -58,6 +58,7 @@
 * run_with and DReceiverFn take lambdas.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
@@ -2745,5 +2746,6 @@ NS_END  // internal
 
 NS_END  // desc
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_DESC_SESSION_HPP

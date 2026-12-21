@@ -15,10 +15,11 @@
 * normalize to the same key (so const ev& dispatch hits ev's handlers).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_registry_tests_bind_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

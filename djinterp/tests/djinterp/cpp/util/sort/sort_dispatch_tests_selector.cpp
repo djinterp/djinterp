@@ -2,10 +2,11 @@
 * djinterp [utility]                            sort_dispatch_tests_selector.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_selector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::is_same, std::is_convertible

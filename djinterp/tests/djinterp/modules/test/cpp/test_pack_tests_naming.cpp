@@ -12,10 +12,11 @@
 * strippable extension), and a trailing-dot name.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_pack_tests_naming.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

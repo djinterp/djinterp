@@ -6,10 +6,11 @@
 * color_cast's deduction, and the C++20 concepts.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 // std

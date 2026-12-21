@@ -7,10 +7,11 @@
 * case.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/symbol/ascii_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -114,5 +115,6 @@ d_tests_ascii_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_SYMBOL_ASCII_TESTS_H

@@ -33,6 +33,7 @@
 * so the suite depends only on the default console reporter.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/interpolate/interpolate_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.07

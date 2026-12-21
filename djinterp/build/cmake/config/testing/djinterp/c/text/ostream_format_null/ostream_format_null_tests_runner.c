@@ -5,10 +5,11 @@
 * module.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/text/ostream_format_null/ostream_format_null_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

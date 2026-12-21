@@ -4,10 +4,11 @@
 * Fuzz the scanner and the literal decoder: random token soup, no crash, no.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/fuzz_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // fuzz the scanner and the literal decoder: random token soup, no crash, no
 // runaway, and every literal token decoded under a sink.  Pass 1 is ASCII and

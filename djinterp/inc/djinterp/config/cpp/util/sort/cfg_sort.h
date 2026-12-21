@@ -27,10 +27,12 @@
 *   D_CFG_SORT_QUICK_INSERTION_THRESHOLD, 0 to 32767 (16).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/util/sort/cfg_sort.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -100,5 +102,6 @@ TABLE OF CONTENTS
 // holds.
 #define D_INTERNAL_SORT_QUICK_INSERTION_THRESHOLD                             \
     D_CFG_NORM(D_CFG_SORT_QUICK_INSERTION_THRESHOLD)
+
 
 #endif  // DJINTERP_CONFIG_CPP_UTIL_SORT_CFG_SORT_H

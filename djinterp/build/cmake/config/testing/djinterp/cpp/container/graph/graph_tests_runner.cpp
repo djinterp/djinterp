@@ -6,10 +6,11 @@
 * strict C++98.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/graph/graph_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./graph_tests.hpp"  // tests_graph_spec

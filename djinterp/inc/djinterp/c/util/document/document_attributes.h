@@ -38,10 +38,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/document/document_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -372,5 +374,6 @@ d_doc_align_from_string(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_DOCUMENT_ATTRIBUTES_H

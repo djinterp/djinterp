@@ -51,10 +51,12 @@
 * is 0), it declares nothing.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dframe.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -154,5 +156,6 @@ d_awk_frame_apply(
 #endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DFRAME_H

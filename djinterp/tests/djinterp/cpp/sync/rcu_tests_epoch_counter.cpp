@@ -2,10 +2,11 @@
 * djinterp [sync]                                    rcu_tests_epoch_counter.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/rcu_tests_epoch_counter.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                  rcu_tests_epoch_counter.cpp
 // Section II: DEpochCounter - the monotonic global epoch that the whole scheme

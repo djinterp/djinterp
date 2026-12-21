@@ -54,6 +54,8 @@
 * env_pdf.h's detection.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_backend.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
@@ -231,5 +233,6 @@ D_STATIC_ASSERT(sizeof(struct dj_pdf_capabilities) ==
                 "D_PDF_CAPABILITY_COUNT no longer describes it");
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_BACKEND_H

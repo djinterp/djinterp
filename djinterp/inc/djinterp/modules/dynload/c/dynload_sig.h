@@ -61,10 +61,12 @@
 * (cfg_dynload.h) bound what a signature may say.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/dynload/c/dynload_sig.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -500,5 +502,6 @@ d_dynload_version_compare(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DYNLOAD_SIG_H

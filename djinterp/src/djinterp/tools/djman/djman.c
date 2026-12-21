@@ -28,6 +28,7 @@
 * and --spans over both.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djman/djman.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20

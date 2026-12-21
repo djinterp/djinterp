@@ -29,10 +29,12 @@
 * dj_container_batch overrides call by call.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/container.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,5 +87,6 @@ enum dj_container_batch
     D_CONTAINER_BATCH_ATOMIC,
     D_CONTAINER_BATCH_PARTIAL
 };
+
 
 #endif  // DJINTERP_C_CONTAINER_H

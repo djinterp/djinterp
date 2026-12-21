@@ -28,10 +28,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/ui/env_curses.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -66,7 +68,8 @@ TABLE OF CONTENTS
 3.  PLATFORM GUIDANCE
     -----------------
     1.  Expected package
-         1.  D_ENV_CURSES_EXPECTED_PACKAGE / D_ENV_CURSES_EXPECTED_TYPE
+         1.  D_ENV_CURSES_EXPECTED_PACKAGE
+             D_ENV_CURSES_EXPECTED_TYPE
 4.  RUNTIME DETECTION
     -----------------
     1.  Runtime queries
@@ -496,5 +499,6 @@ d_env_curses_print_info(void);
 //   macro: checks if a specific feature is available at compile-time
 #define D_ENV_CURSES_HAS_FEAT(FEAT)                                            \
     ((D_ENV_CURSES_FEATURES & (FEAT)) != 0)
+
 
 #endif  // DJINTERP_ENV_UI_ENV_CURSES_H

@@ -39,10 +39,11 @@
 *   None: no knob of its own changes it. It compiles at every level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/hierarchical.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_META_HIERARCHICAL_HPP
@@ -75,5 +76,6 @@ struct DHierarchical
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_META_HIERARCHICAL_HPP

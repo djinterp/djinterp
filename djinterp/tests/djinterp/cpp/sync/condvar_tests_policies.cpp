@@ -2,10 +2,11 @@
 * djinterp [sync]                                     condvar_tests_policies.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_policies.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                         condvar_tests_policies.cpp
 //   Section IV (f): every lock policy, end to end - and the C++20 stop_token.

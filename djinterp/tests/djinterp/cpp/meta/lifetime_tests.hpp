@@ -62,6 +62,7 @@
 *   V.    DERIVED          (lifetime_tests_derived.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
@@ -463,5 +464,6 @@ dt::DModuleSpec lifetime_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_LIFETIME_TESTS_

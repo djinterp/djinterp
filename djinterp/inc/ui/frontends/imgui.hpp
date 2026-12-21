@@ -37,10 +37,11 @@
 * ImGui on the include path.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/ui/frontends/imgui.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_FRONTENDS_IMGUI_HPP
@@ -572,5 +573,6 @@ NS_END  // ui
 NS_END  // djinterp
 
 #endif  // djinterp::ui's floor
+
 
 #endif  // DJINTERP_UI_FRONTENDS_IMGUI_HPP

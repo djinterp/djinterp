@@ -28,10 +28,11 @@
 * values.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -615,5 +616,6 @@ dt::DModuleSpec sort_dispatch_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SORT_DISPATCH_TESTS_

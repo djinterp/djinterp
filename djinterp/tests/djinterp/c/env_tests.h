@@ -7,10 +7,11 @@
 * fault here can stop the runner itself, not just fail a test.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/env_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.26
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_ENV_TESTS_H
@@ -610,5 +611,6 @@ bool d_tests_env_all(
 bool d_tests_env_profile(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_C_ENV_TESTS_H

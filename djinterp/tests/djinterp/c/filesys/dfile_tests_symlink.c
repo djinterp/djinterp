@@ -4,10 +4,11 @@
 *   Tests for symbolic link operations (symlink, readlink, is_symlink).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/dfile_tests_symlink.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./dfile_tests.h"
@@ -385,5 +386,6 @@ bool d_tests_dfile_symbolic_links_all(struct dj_test_suite* _suite)
 
     return true;
 }
+
 
 #endif  // D_FILE_LINK_IS_AVAILABLE

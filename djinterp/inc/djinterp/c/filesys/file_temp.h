@@ -29,10 +29,12 @@
 * directory, the creation mode, and whether d_file_temp_name is built.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_temp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -192,5 +194,6 @@ d_internal_file_temp_create(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_TEMP_H

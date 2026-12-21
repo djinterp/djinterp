@@ -2,10 +2,11 @@
 * djinterp [sync]                                lock_policy_c_tests_mutexes.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_mutexes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                  lock_policy_c_tests_mutexes.cpp
 // Section I: the platform mutex classes - the raw primitives the C policies

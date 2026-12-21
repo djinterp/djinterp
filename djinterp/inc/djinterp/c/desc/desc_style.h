@@ -34,10 +34,12 @@
 *   D_CFG_DESC_ECHO builds echo.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_style.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -342,5 +344,6 @@ d_desc_evidence_fold(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_STYLE_H

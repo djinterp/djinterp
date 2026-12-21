@@ -9,10 +9,11 @@
 * runs from C++98. Link net_common.c, tcp.c and dmutex.c.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -529,5 +530,6 @@ tests_reactor_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_NET_HAS_EPOLL

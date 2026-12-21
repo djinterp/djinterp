@@ -6,10 +6,11 @@
 * underline counted in characters; and the arguments refused.
 *
 *
+* requires:  C11
 * path:      /tests/djinterp/tools/dawk/test_dtoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtoc.h"  // corresponding header
 // std

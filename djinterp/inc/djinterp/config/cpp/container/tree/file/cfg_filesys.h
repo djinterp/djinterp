@@ -60,6 +60,8 @@
 *             (D_ENV_OS_ID, D_ENV_IS_OS_*)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
@@ -355,5 +357,6 @@ TABLE OF CONTENTS
       ( D_FILESYS_ENABLE_APPLE   && !D_FILESYS_NATIVE_APPLE   )  || \
       ( D_FILESYS_ENABLE_IOS     && !D_FILESYS_NATIVE_IOS     )  || \
       ( D_FILESYS_ENABLE_WINDOWS && !D_FILESYS_NATIVE_WINDOWS ) )
+
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_TREE_FILE_CFG_FILESYS_H

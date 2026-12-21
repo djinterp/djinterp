@@ -16,10 +16,11 @@
 * string literal's 4095 characters need.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_completion_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_completion_tests.h"  // corresponding header
 // std
@@ -24592,5 +24593,6 @@ const struct dj_tests_section d_tests_arg_completion[] =
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_completion_count =
     sizeof(d_tests_arg_completion) / sizeof(d_tests_arg_completion[0]);
+
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION

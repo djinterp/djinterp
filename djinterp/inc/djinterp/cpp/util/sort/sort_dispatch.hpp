@@ -61,6 +61,7 @@
 * the default.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
@@ -1181,5 +1182,6 @@ D_CONSTEXPR_INLINE_VAR internal::DSortFunction sort{};
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_UTIL_SORT_DISPATCH_HPP

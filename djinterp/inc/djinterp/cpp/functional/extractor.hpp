@@ -66,6 +66,7 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
@@ -1369,5 +1370,6 @@ concept maybe_extractor_c =
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_EXTRACTOR_HPP

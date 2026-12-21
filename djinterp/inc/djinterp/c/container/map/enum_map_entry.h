@@ -20,10 +20,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/map/enum_map_entry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -166,5 +168,6 @@ struct dj_enum_map_entry
 //   macro: evaluates to true if an enum entry is the sentinel, by its key.
 #define D_ENUM_ENTRY_IS_SENTINEL(_entry)                                       \
     ((_entry).key == D_ENUM_MAP_SENTINEL_KEY)
+
 
 #endif  // DJINTERP_C_CONTAINER_MAP_ENUM_MAP_ENTRY_H

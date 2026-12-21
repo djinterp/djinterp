@@ -15,10 +15,11 @@
 *     parity        - the five beside c/sync's dcoord.h, which they run on
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/sync/test_sync_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_SYNC_TESTS_
@@ -457,5 +458,6 @@ dt::DModuleSpec sync_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_SYNC_TESTS_

@@ -2,10 +2,11 @@
 * djinterp [sync]                                       condvar_tests_runner.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_runner.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  condvar_tests_runner.cpp
 //   Entry point for the condvar.hpp suite: registers every section's tests with

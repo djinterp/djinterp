@@ -10,10 +10,11 @@
 * cross-invariants tying the three together.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests_collect.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

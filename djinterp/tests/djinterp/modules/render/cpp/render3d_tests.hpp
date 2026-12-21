@@ -6,10 +6,11 @@
 * quaternion its umbrella re-exports, camera framing, and box projection.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/render/cpp/render3d_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_3D_RENDER3D_TESTS_HPP
@@ -71,5 +72,6 @@ bool tests_box_projection();
 
 }  // namespace testing
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TESTS_3D_RENDER3D_TESTS_HPP

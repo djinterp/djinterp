@@ -28,10 +28,12 @@
 * env_ssl.h's answers.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/ftps/env_ftps.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -96,5 +98,6 @@ TABLE OF CONTENTS
         #define D_ENV_FTPS_CAN_CLIENT 0
     #endif
 #endif  // D_ENV_FTPS_CAN_CLIENT
+
 
 #endif  // DJINTERP_ENV_NET_FTPS_ENV_FTPS_H

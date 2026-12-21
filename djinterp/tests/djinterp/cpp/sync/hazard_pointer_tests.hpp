@@ -63,6 +63,7 @@
 * tests_which_implementation_is_in_play.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -515,5 +516,6 @@ bool tests_group_acquisition_is_atomic_under_contention();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_HAZARD_POINTER_

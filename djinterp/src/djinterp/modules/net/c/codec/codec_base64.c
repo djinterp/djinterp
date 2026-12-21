@@ -9,10 +9,11 @@
 * its length from the input's alone, and checks the buffer before writing.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/codec/codec_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // corresponding header
 // std

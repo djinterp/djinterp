@@ -5,10 +5,11 @@
 * the default, a set read back, an unknown flag, a bool round trip.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests_get_set.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_cvar_tests.h"  // corresponding header
 

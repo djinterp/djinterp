@@ -66,6 +66,7 @@
 * a preview, built and tested by its own leaf and kept out of the install.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/interp/cpp/language.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
@@ -393,5 +394,6 @@ NS_END  // interp
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_INTERP_LANGUAGE_HPP

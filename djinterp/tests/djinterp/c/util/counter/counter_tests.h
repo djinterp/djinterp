@@ -12,10 +12,11 @@
 * type it failed on.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/counter/counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,8 +69,9 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // D_TESTS_COUNTER_TYPES
-//   X-macro: D_COUNTER_TYPES's rows with each type's least and greatest value,
-// as (suffix, value type, unsigned type, type, arithmetic class, MIN, MAX).
+//   x-macro: D_COUNTER_TYPES's rows with each type's least and greatest value,
+// a row each: X(suffix, value type, unsigned type, type, arithmetic class, MIN,
+// MAX).
 #define D_TESTS_COUNTER_TYPES(X)                                              \
     X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32, 0,         UINT8_MAX)       \
     X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32, INT8_MIN,  INT8_MAX)        \
@@ -82,8 +84,9 @@ D_EXTERN_C_BEGIN
 
 // 1.1.2
 // D_TESTS_COUNTER_ATOMIC_TYPES
-//   X-macro: the rows of D_TESTS_COUNTER_TYPES this build has an atomic for,
-// as D_COUNTER_ATOMIC_TYPES has them.
+//   x-macro: the rows of D_TESTS_COUNTER_TYPES this build has an atomic for, as
+// D_COUNTER_ATOMIC_TYPES has them, a row each: X(suffix, value type, unsigned
+// type, type, arithmetic class, MIN, MAX).
 #define D_TESTS_COUNTER_ATOMIC_TYPES(X)                                       \
     X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32, 0,         UINT8_MAX)       \
     X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32, INT8_MIN,  INT8_MAX)        \
@@ -698,5 +701,6 @@ d_tests_counter_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_COUNTER_TESTS_H

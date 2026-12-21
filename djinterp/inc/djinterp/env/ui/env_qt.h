@@ -37,10 +37,12 @@
 * <QtCore/qtversionchecks.h> where it exists.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/ui/env_qt.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -86,13 +88,19 @@ TABLE OF CONTENTS
     ---------------------------------
     1.  Presence and version
          1.  <QtCore/qtversionchecks.h>
-         2.  D_ENV_QT_VER / D_ENV_QT_AVAILABLE
+         2.  D_ENV_QT_VER
+             D_ENV_QT_AVAILABLE
     2.  Series classification
-         1.  D_ENV_QT_IS_QT6 / D_ENV_QT_SERIES_NAME
+         1.  D_ENV_QT_IS_QT6
+             D_ENV_QT_SERIES_NAME
     3.  Static or shared linkage
-         1.  D_ENV_QT_STATIC / D_ENV_QT_SHARED / D_ENV_QT_LINKAGE
+         1.  D_ENV_QT_STATIC
+             D_ENV_QT_SHARED
+             D_ENV_QT_LINKAGE
     4.  Debug or release
-         1.  D_ENV_QT_DEBUG / D_ENV_QT_RELEASE / D_ENV_QT_BUILD_MODE
+         1.  D_ENV_QT_DEBUG
+             D_ENV_QT_RELEASE
+             D_ENV_QT_BUILD_MODE
     5.  Namespace
          1.  D_ENV_QT_NAMESPACED
 3.  MODULES
@@ -188,7 +196,8 @@ TABLE OF CONTENTS
          3.  D_ENV_QT_HAS_SHAREDMEMORY
     5.  SSL and cryptography
          1.  D_ENV_QT_HAS_SSL
-         2.  D_ENV_QT_HAS_OPENSSL / D_ENV_QT_OPENSSL_LINKED
+         2.  D_ENV_QT_HAS_OPENSSL
+             D_ENV_QT_OPENSSL_LINKED
     6.  Regular expressions
          1.  D_ENV_QT_HAS_REGEXP
          2.  D_ENV_QT_HAS_REGULAREXPRESSION
@@ -1891,5 +1900,6 @@ d_env_qt_print_info(void);
 // (Qt 6.0+).
 #define D_ENV_QT_HAS_QPROPERTY()                                               \
     ( D_ENV_QT_IS_QT6 )
+
 
 #endif  // DJINTERP_ENV_UI_ENV_QT_H

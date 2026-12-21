@@ -10,10 +10,11 @@
 * same summary line.
 *
 *
+* requires:  C99
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/arg_parser_c_sweep_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

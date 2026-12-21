@@ -42,10 +42,11 @@
 *           is_tuple, is_single_tuple_arg, to_tuple)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
@@ -456,5 +457,6 @@ dt::DModuleSpec type_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_TYPE_TRAITS_TESTS_

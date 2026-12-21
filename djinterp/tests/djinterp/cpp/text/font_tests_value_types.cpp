@@ -2,10 +2,11 @@
 * djinterp [text]                                     font_tests_value_types.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_value_types.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_value_types.cpp
 //   Sections 3-6: the plain value types - DFontColor, the OpenType tag

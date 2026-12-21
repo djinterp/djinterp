@@ -7,10 +7,11 @@
 * needs none of the C++ framework.
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/functional/function_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -191,5 +192,6 @@ function_tests_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_RE_STD_CPP_FUNCTIONAL_FUNCTION_TESTS_HPP

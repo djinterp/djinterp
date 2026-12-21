@@ -9,10 +9,11 @@
 * dedicated full-width (>32-bit) check, and - under C++20 - wait / notify.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/atomic_tests_version.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

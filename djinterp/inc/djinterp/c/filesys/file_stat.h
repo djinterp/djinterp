@@ -39,10 +39,12 @@
 * statx are used where the platform has them.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_stat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -393,5 +395,6 @@ d_dir_exists(
 #endif  // D_FILE_WIDTH == 64
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_STAT_H

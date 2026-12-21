@@ -27,10 +27,11 @@
 * point of use inside each .cpp.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/dtuple_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -369,5 +370,6 @@ dtuple_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_DTUPLE_TESTS_

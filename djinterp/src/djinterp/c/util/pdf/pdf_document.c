@@ -12,10 +12,11 @@
 * stream instead of a path, read only from a table large enough to hold it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_document.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // corresponding header
 // std

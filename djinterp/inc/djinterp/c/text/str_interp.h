@@ -33,10 +33,12 @@
 * table's first size.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/str_interp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -383,5 +385,6 @@ const char*
 d_str_interp_error_string(
     enum dj_str_interp_error _error
 );
+
 
 #endif // DJINTERP_C_TEXT_STR_INTERP_H

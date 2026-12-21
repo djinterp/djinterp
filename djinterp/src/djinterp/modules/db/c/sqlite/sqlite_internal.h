@@ -18,10 +18,11 @@
 * after a failure says so.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -422,5 +423,6 @@ enum dj_db_type d_internal_sqlite_declared_type(
 );
 
 #endif  // D_INTERNAL_SQLITE
+
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_INTERNAL_H

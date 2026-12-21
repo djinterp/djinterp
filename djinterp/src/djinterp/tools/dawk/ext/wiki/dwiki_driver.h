@@ -11,10 +11,11 @@
 *   Private to the wiki units: dwiki.c, dwiki_doc.c and the drivers.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_driver.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -431,5 +432,6 @@ d_wiki_normalize_label(
     const char*            _label,
     size_t                 _length
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_DRIVER_H

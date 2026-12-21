@@ -40,10 +40,11 @@
 * platform the elements draw on.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/ui/vparse/elements.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -183,5 +184,6 @@ void apply_theme();
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UI_VPARSE_ELEMENTS_HPP

@@ -54,6 +54,7 @@
 * (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/sheet.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
@@ -101,7 +102,8 @@ TABLE OF CONTENTS
          4.  DSpecialRow
          5.  DGridSettings
     2.  Colours, themes and schemes
-         1.  THEME_COUNT / SCHEME_COUNT
+         1.  THEME_COUNT
+             SCHEME_COUNT
          2.  DColourSettings
          3.  DSchemeColours
          4.  DLook
@@ -1611,5 +1613,6 @@ place_special(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_SHEET_HPP

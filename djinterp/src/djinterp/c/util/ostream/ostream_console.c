@@ -10,10 +10,11 @@
 * unit was cross-compiled with MinGW-w64; it has not yet run on Windows.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std

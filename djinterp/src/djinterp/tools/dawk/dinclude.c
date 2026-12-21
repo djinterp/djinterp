@@ -9,10 +9,11 @@
 * it anyway.  Declining to guess is the whole of this file's error handling.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dinclude.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinclude.h"  // corresponding header
 // std

@@ -13,10 +13,11 @@
 *   Below C++17, the PDF module's floor, the group is skipped.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_canvas_tests_document.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "pdf_canvas_tests.hpp"  // the suite's entry points, DTest's C face

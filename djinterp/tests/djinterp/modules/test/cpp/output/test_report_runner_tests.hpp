@@ -57,6 +57,7 @@
 * ride the header's own C++17 gate.  Built at C++20 by the DTest CMake helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.22
@@ -1326,5 +1327,6 @@ dt::DModuleSpec report_runner_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_TEST_REPORT_RUNNER_TESTS_

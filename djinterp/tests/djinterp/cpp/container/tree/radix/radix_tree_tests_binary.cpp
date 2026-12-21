@@ -5,10 +5,11 @@
 * keys.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations

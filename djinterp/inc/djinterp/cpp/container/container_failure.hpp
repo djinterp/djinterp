@@ -30,10 +30,11 @@
 * between throwing and ending the program.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/container/container_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -123,5 +124,6 @@ NS_INTERNAL
 NS_END  // internal
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_FAILURE_HPP

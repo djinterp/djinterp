@@ -22,10 +22,11 @@
 * from the shapes kept here (desc_say.c).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // corresponding header
 // std

@@ -26,10 +26,11 @@
 * so seeing P's message proves k's parser never ran.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

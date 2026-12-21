@@ -2,10 +2,11 @@
 * djinterp [core]                              djinterp_tests_constexpr_swap.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/djinterp_tests_constexpr_swap.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "djinterp_tests.hpp"

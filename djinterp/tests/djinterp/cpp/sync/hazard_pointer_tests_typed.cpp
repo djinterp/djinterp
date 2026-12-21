@@ -2,10 +2,11 @@
 * djinterp [sync]                                 hazard_pointer_tests_typed.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests_typed.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                     hazard_pointer_tests_typed.cpp
 //   Section V: DTypedHazardPtr - the protect-then-verify loop, packaged.

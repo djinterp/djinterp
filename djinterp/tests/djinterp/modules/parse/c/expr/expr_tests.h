@@ -30,10 +30,11 @@
 *     1.  The provider
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -641,5 +642,6 @@ d_tests_parse_expr_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H

@@ -9,10 +9,11 @@
 * Alternative but not a Foldable; the bag<T> Foldable fixture is the reverse).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/alternative_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

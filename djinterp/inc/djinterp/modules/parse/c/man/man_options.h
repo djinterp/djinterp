@@ -32,6 +32,8 @@
 * and its init are compiled where D_CFG_PARSE_MAN compiles the renderer.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/man/man_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -132,5 +134,6 @@ d_parse_man_options_init(
 #endif  // D_INTERNAL_PARSE_MAN
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_MAN_OPTIONS_H

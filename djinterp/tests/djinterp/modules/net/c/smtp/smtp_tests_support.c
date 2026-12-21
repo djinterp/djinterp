@@ -8,10 +8,11 @@
 * The peer and the toy engine themselves are net_tests_peer.c's.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./smtp_tests.h"  // corresponding header
 // std

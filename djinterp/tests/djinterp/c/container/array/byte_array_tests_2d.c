@@ -10,10 +10,11 @@
 *   does not support.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/byte_array_tests_2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // entire file is skipped on MSVC - check BEFORE includes
@@ -339,5 +340,6 @@ d_tests_byte_array_2d_all(
 
     return result;
 }
+
 
 #endif  // !_MSC_VER

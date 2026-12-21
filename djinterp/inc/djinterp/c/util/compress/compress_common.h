@@ -89,13 +89,13 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_COMPRESS_ALL and the D_CFG_COMPRESS_CODEC_* knobs, which codecs are
-* compiled in; D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS,
-* determinism; D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and
-* D_CFG_COMPRESS_GZIP_OS, sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the
-* range checks. All are in config/c/util/compress/cfg_compress.h.
+*   The D_CFG_COMPRESS_* knobs of config/c/util/compress/cfg_compress.h: which
+* codecs are compiled in, determinism, a streaming leaf's buffer, the default
+* level, gzip's OS byte, and the range checks.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
@@ -223,13 +223,13 @@ enum dj_pack_status
 
 // 1.1.5
 // D_COMPRESS_LOG_CODES
-//   table: compress's codes for the log, the module "compress", numbered as
-// dj_pack_status numbers them; D_PACK_STATUS_OK has no row. Each row is a
-// number, a name, a class, a grade, a template and the facts it names
-// (log.h, 2.4). compress is below the log and never logs (the log's decision
-// 67): these are only the rows, which include nothing of the log's, and the
-// log declares and registers the table itself (log_codes.h). archive's
-// table, D_ARCHIVE_LOG_CODES, numbers the same statuses in its own words.
+//   x-macro: compress's codes for the log, the module "compress", numbered as
+// dj_pack_status numbers them, a row each: X(m, number, name, class, grade,
+// template, (facts)); D_PACK_STATUS_OK has no row. Its rows are log.h's (2.4).
+// compress is below the log and never logs (the log's decision 67): these are
+// only the rows, which include nothing of the log's, and the log declares and
+// registers the table itself (log_codes.h). archive's table,
+// D_ARCHIVE_LOG_CODES, numbers the same statuses in its own words.
 //   Facts: `codec`, its name ("gzip", d_codec_id_name); `needed`, the bytes a
 // result needs; `native`, the backend's own code. Grades: rejected for a
 // request refused before any byte was made; failed for one that ran and
@@ -843,5 +843,6 @@ d_decompress_gzip_to_sink(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_COMPRESS_COMMON_H

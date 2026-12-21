@@ -17,10 +17,11 @@
 *   Without D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS nothing here is compiled.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -1924,5 +1925,6 @@ d_arg_validator_checked_transformer(
                                    _filter,
                                    &MEMBER_CHECKED);
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS

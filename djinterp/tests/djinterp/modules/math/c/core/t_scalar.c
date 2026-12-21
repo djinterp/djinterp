@@ -33,10 +33,11 @@
 *        tests/djinterp/modules/math/c/core/t_scalar.c -o t_scalar -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/core/t_scalar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // glibc declares C23's fminimum and its kin under its own extensions
 #if ( defined(__linux__) &&                                                   \

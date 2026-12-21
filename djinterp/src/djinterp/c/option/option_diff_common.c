@@ -15,10 +15,11 @@
 * the owner on 2026.09.30; widening the carrier is option (b).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std

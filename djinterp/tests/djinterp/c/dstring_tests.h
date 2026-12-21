@@ -26,10 +26,11 @@
 *     --------
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dstring_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DSTRING_TESTS_H
@@ -525,5 +526,6 @@ bool d_tests_dstring_all(struct dj_test_suite* _suite);
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_DSTRING_TESTS_H

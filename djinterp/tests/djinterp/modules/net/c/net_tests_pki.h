@@ -9,10 +9,12 @@
 * env_tls.h finds one; without it, making reports false.
 *
 *
+* requires:  C17, or
+*            C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_PKI_H
@@ -69,5 +71,6 @@ d_tests_net_pki_remove(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_NET_TESTS_PKI_H

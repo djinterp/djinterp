@@ -6,10 +6,11 @@
 * passes when it should fail means the gate cannot be trusted.
 *
 *
+* requires:  C11
 * path:      /tests/djinterp/tools/dawk/test_daudit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/daudit.h"  // corresponding header
 // std

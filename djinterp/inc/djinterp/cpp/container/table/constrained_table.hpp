@@ -48,6 +48,7 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/constrained_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
@@ -561,5 +562,6 @@ namespace table_axis_conformance
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_CONSTRAINED_TABLE_HPP

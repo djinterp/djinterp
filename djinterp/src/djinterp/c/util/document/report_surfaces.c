@@ -5,10 +5,11 @@
 * keywords as static tables.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/report_surfaces.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/report_surfaces.h"  // corresponding header

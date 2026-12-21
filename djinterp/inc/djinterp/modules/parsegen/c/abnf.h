@@ -74,6 +74,8 @@
 * declares only where the build has a 64-bit integer (INT64_MAX).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/c/abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
@@ -101,7 +103,8 @@ TABLE OF CONTENTS
     1.  dj_parsegen_abnf_reader
          1.  D_PARSEGEN_ABNF_BEST
          2.  dj_parsegen_abnf_reader
-    2.  dj_parsegen_abnf_match, dj_parsegen_abnf_result
+    2.  dj_parsegen_abnf_match
+        dj_parsegen_abnf_result
          1.  dj_parsegen_abnf_match
          2.  dj_parsegen_abnf_status
          3.  dj_parsegen_abnf_result
@@ -510,5 +513,6 @@ d_parsegen_abnf_stage(void);
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_PARSEGEN_ABNF_H

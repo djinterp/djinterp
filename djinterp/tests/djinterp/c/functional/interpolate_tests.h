@@ -7,10 +7,11 @@
 * scanners of the caller's own, unusable requests).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/interpolate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_INTERPOLATE_
 #define DJINTERP_TESTS_INTERPOLATE_ 1
@@ -98,5 +99,6 @@ bool
 d_tests_interpolate_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_INTERPOLATE_

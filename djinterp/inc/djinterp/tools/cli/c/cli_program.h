@@ -53,6 +53,8 @@
 * `--version -v`, from D_CLI_BUILD_INIT and d_cli_program_set_build.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/c/cli_program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
@@ -127,7 +129,8 @@ TABLE OF CONTENTS
 7.  DIAGNOSTICS
     -----------
     1.  Reports
-         1.  d_cli_report / d_cli_report_at
+         1.  d_cli_report
+             d_cli_report_at
          2.  d_cli_vreport
          3.  d_cli_note
     2.  Reports that end a command
@@ -1050,5 +1053,6 @@ d_cli_output_error(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_PROGRAM_H

@@ -63,6 +63,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
@@ -1139,5 +1140,6 @@ basic_string_view<CharT, Traits>::npos;
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_STRING_VIEW_BASIC_STRING_VIEW_HPP

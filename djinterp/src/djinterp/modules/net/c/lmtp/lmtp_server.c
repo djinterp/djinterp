@@ -6,10 +6,11 @@
 * each recipient are the SMTP kernel's (smtp_server.c), which serves both.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_server.h"  // corresponding header
 // std

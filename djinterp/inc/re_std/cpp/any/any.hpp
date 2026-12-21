@@ -67,6 +67,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
@@ -1928,5 +1929,6 @@ private:
 
 RE_STD_LONG_LONG_DIAG_POP
 #endif  // RE_STD_HAS_LONG_LONG
+
 
 #endif  // RE_STD_ANY_HPP

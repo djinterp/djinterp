@@ -5,10 +5,11 @@
 * corpus, each held to the bytes the C++ face's payloads have always had.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/compress/test_compress_tests_payloads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./test_compress_tests.h"  // corresponding header

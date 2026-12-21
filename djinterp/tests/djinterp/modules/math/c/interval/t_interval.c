@@ -15,10 +15,11 @@
 *        tests/djinterp/modules/math/c/interval/t_interval.c -o t_interval
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/interval/t_interval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <math.h>    // fabsl

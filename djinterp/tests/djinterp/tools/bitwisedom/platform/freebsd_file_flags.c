@@ -6,10 +6,11 @@
 * the build targets FreeBSD.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/platform/freebsd_file_flags.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdint.h>  // uint32_t

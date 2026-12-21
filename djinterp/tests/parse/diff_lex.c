@@ -4,10 +4,11 @@
 * Self-consistency differential: extents must tile the source, and the.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/diff_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // self-consistency differential: extents must tile the source, and the
 // spelled token stream must re-lex to itself

@@ -42,10 +42,12 @@
 * a config option then reports a configuration error (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -92,11 +94,14 @@ TABLE OF CONTENTS
     2.  Adding flags
          1.  d_arg_command_add_flag
          2.  d_arg_command_add_flag_bound
-         3.  d_arg_command_add_flag_callback / d_arg_command_add_flag_function
+         3.  d_arg_command_add_flag_callback
+             d_arg_command_add_flag_function
          4.  d_arg_command_add_flag_function_intmax
     3.  Special options
-         1.  d_arg_command_set_help_flag / d_arg_command_set_help_all_flag
-         2.  d_arg_command_set_version_flag / d_arg_command_set_version_fn
+         1.  d_arg_command_set_help_flag
+             d_arg_command_set_help_all_flag
+         2.  d_arg_command_set_version_flag
+             d_arg_command_set_version_fn
          3.  d_arg_command_set_config
     4.  Finding and removing
          1.  d_arg_command_option
@@ -110,22 +115,26 @@ TABLE OF CONTENTS
          1.  d_arg_command_group_add_option
          2.  d_arg_command_group_add_subcommand
     3.  Finding and removing
-         1.  d_arg_command_subcommand / d_arg_command_subcommand_at
+         1.  d_arg_command_subcommand
+             d_arg_command_subcommand_at
          2.  d_arg_command_option_group
          3.  d_arg_command_remove_subcommand
 5.  SETTINGS
     --------
     1.  Names and text
          1.  d_arg_command_set_name
-         2.  d_arg_command_add_alias / d_arg_command_clear_aliases
+         2.  d_arg_command_add_alias
+             d_arg_command_clear_aliases
          3.  d_arg_command_set_description and kin
-         4.  d_arg_command_set_usage_fn / d_arg_command_set_footer_fn
+         4.  d_arg_command_set_usage_fn
+             d_arg_command_set_footer_fn
     2.  Modes
          1.  d_arg_command_set_allow_extras and kin
          2.  d_arg_command_set_allow_config_extras_bool
     3.  Switches
          1.  d_arg_command_set_required and kin
-         2.  d_arg_command_set_ignore_case / d_arg_command_set_ignore_underscore
+         2.  d_arg_command_set_ignore_case
+             d_arg_command_set_ignore_underscore
          3.  d_arg_command_set_immediate_callback
          4.  d_arg_command_set_disabled_by_default and kin
     4.  Requirements
@@ -141,7 +150,8 @@ TABLE OF CONTENTS
          1.  d_arg_command_excludes_option and kin
          2.  d_arg_command_remove_excludes_option and kin
     7.  Formatting
-         1.  d_arg_command_set_formatter / d_arg_command_set_config_format
+         1.  d_arg_command_set_formatter
+             d_arg_command_set_config_format
     8.  Option defaults
          1.  d_arg_command_option_defaults
          2.  d_arg_option_defaults_set_group and kin
@@ -152,12 +162,15 @@ TABLE OF CONTENTS
          2.  d_arg_command_name and kin
          3.  d_arg_command_is_option_group
     2.  Parse state
-         1.  d_arg_command_count / d_arg_command_count_all
+         1.  d_arg_command_count
+             d_arg_command_count_all
          2.  d_arg_command_parsed_subcommand_count and kin
-         3.  d_arg_command_got_subcommand / d_arg_command_got_subcommand_name
+         3.  d_arg_command_got_subcommand
+             d_arg_command_got_subcommand_name
     3.  Names
          1.  d_arg_command_display_name
-         2.  d_arg_command_check_name / d_arg_command_check_name_detail
+         2.  d_arg_command_check_name
+             d_arg_command_check_name_detail
     4.  Traversal
          1.  d_arg_command_each_option
          2.  d_arg_command_each_group
@@ -165,15 +178,19 @@ TABLE OF CONTENTS
          1.  d_arg_command_each_remaining
          2.  d_arg_command_remaining_size
     6.  Text on demand
-         1.  d_arg_command_usage / d_arg_command_footer / d_arg_command_version
+         1.  d_arg_command_usage
+             d_arg_command_footer
+             d_arg_command_version
 7.  UTILITIES
     ---------
     1.  Triggers
-         1.  d_arg_command_trigger_on / d_arg_command_trigger_off
+         1.  d_arg_command_trigger_on
+             d_arg_command_trigger_off
     2.  Life cycle of options
          1.  d_arg_command_deprecate_option
          2.  d_arg_command_deprecate_option_name
-         3.  d_arg_command_retire_option / d_arg_command_retire_option_name
+         3.  d_arg_command_retire_option
+             d_arg_command_retire_option_name
     3.  Parse state
          1.  d_arg_command_clear
 */
@@ -2680,5 +2697,6 @@ d_arg_command_clear(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_COMMAND_H

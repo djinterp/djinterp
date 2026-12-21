@@ -33,16 +33,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_OPTION_ENV_VALUE_MAX, D_CFG_OPTION_ENV_GETENV,
-* D_CFG_OPTION_ENV_IMPORT_REPORT, D_CFG_OPTION_ENV_SCOPED_IMPORT,
-* D_CFG_OPTION_ENV_DJIN_TEXT, D_CFG_OPTION_THREADSAFE and the registry's
-* D_CFG_OPTION_ENV_REGISTRY_* room, each described where it is defined.
+*   The D_CFG_OPTION_ENV_* knobs, each described where it is defined: the
+* longest value read, the build's reader, the stock import report, scoped
+* imports, a djin's text arena and the registry's room; and
+* D_CFG_OPTION_THREADSAFE.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -231,5 +233,6 @@ TABLE OF CONTENTS
       (D_CFG_OPTION_THREADSAFE > 2) )
     #error "D_CFG_OPTION_THREADSAFE must be 0 (none), 1 (seqlock) or 2 (mutex)"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_OPTION_CFG_OPTION_ENV_H

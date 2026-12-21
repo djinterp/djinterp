@@ -13,10 +13,11 @@
 * held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -307,5 +308,6 @@ d_tests_imap(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_IMAP_IMAP_TESTS_H

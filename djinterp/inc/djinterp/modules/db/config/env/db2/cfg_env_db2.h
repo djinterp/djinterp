@@ -30,20 +30,18 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_ENV_USING_DB2: 0, the default, includes no vendor header, and the
-* client reads as absent; 1 includes the CLI header named by
-* D_CFG_ENV_DB2_C_PATH (<sqlcli1.h>). D_CFG_ENV_DB2_CUSTOM: 0 detects the
-* version from the vendor's macros; 1 takes pre-defined results; 0 is the
-* default. D_CFG_ENV_DB2_SERVER_VERSION, undefined by default, names the target
-* server's version, as MAJOR*10000 + MINOR*100 + PATCH. D_CFG_ENV_DB2_PLATFORM
-* is one of D_CFG_ENV_DB2_PLATFORM_LUW, _ZOS and _ISERIES: LUW unless
-* D_ENV_DB2_DETECTED_ZOS or D_ENV_DB2_DETECTED_ISERIES is defined.
+*   The D_CFG_ENV_DB2_* knobs and D_CFG_ENV_USING_DB2, each described where it
+* is defined: whether the vendor's CLI header is included and which (<sqlcli1.h>
+* by default), whether the version is detected or pre-defined, the target
+* server's version, and the platform (LUW unless z/OS or IBM i is detected).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/db2/cfg_env_db2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -184,5 +182,6 @@ TABLE OF CONTENTS
       (D_CFG_ENV_DB2_PLATFORM != D_CFG_ENV_DB2_PLATFORM_ISERIES) )
     #error "D_CFG_ENV_DB2_PLATFORM must be one of its _PLATFORM_* values"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_DB2_CFG_ENV_DB2_H

@@ -22,10 +22,11 @@
 *   Requires C++17 or later, as test_counter.hpp does.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/util/counter/test_counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_COUNTER_TESTS_
@@ -302,5 +303,6 @@ dt::DModuleSpec counter_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_COUNTER_TESTS_

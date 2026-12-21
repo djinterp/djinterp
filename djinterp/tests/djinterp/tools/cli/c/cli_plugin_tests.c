@@ -15,10 +15,11 @@
 * own build.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/cli/c/cli_plugin_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_plugin_tests.h"  // corresponding header
 // std

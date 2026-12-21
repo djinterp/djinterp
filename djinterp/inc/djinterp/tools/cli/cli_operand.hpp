@@ -25,10 +25,11 @@
 *   Nothing at build time.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/cli_operand.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -130,5 +131,6 @@ named_operand(
 
 }  // namespace cli
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TOOLS_CLI_OPERAND_HPP

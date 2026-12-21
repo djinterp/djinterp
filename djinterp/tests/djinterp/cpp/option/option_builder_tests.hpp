@@ -41,10 +41,11 @@
 *   All unit tests live FLAT in namespace djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -175,5 +176,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_OPTION_BUILDER_TESTS_

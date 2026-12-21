@@ -29,10 +29,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dnode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -342,5 +344,6 @@ struct dj_text_intern*
 d_node_tree_symbols(
     const struct dj_node_tree* _tree
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DNODE_H

@@ -10,10 +10,11 @@
 * by validating through one helper.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/symbol/emoji/emoji.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // corresponding header
 // std
@@ -216,5 +217,6 @@ d_text_emoji_utf8_seq(
 
     return buffer;
 }
+
 
 #endif  // D_THREAD_LOCAL_AVAILABLE

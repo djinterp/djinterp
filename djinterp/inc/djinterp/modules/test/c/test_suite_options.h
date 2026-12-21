@@ -39,6 +39,8 @@
 * compiles the test djin that d_test_suite_options_load reads.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
@@ -200,5 +202,6 @@ d_test_suite_options_parse(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_SUITE_OPTIONS_H

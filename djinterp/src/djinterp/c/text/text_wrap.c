@@ -5,6 +5,7 @@
 * time from a short run of spaces. A sink's refusal stops the writing.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_wrap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

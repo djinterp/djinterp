@@ -52,10 +52,11 @@
 *   None: no knob of its own changes it. claude.hpp's.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1575,5 +1576,6 @@ NS_END  // claude
 NS_END  // vendor
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_API_CLAUDE_API_HPP

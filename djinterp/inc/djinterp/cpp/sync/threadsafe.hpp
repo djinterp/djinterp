@@ -38,10 +38,11 @@
 *   cfg_rcu.h's D_CFG_RCU_FIRST_CHUNK, as rcu.hpp reads it; no other.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/sync/threadsafe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_SYNC_THREADSAFE_HPP
@@ -64,5 +65,6 @@
 #include "./rcu.hpp"             // DRcuProtected, DEpochRegistry and kin
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_SYNC_THREADSAFE_HPP

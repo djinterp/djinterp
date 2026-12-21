@@ -7,10 +7,11 @@
 * frame without running awk links this unit alone.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dframe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // corresponding header
 
@@ -126,5 +127,6 @@ d_awk_frame(void)
 {
     return &dj_internal_awk_frame.frame;
 }
+
 
 #endif  // RE_STD_HAS_INT64

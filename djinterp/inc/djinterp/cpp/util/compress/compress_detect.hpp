@@ -54,10 +54,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/compress/compress_detect.hpp
 * link(s):   compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -324,5 +325,6 @@ pack_crc32(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_COMPRESS_DETECT_HPP

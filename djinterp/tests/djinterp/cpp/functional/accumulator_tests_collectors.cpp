@@ -2,10 +2,11 @@
 * djinterp [functional]                         accumulator_tests_collectors.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_collectors.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <map>

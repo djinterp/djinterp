@@ -27,10 +27,12 @@
 * stand-ins.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/symbol/box_drawing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -390,5 +392,6 @@ TABLE OF CONTENTS
 //   constant: U+256C, box drawings double vertical and horizontal:
 // D_UTF8_U256C, or D_ASCII_U256C where D_BOX_ASCII is 1.
 #define D_CHAR_BOX_DOUBLE_CROSS       D_INTERNAL_BOX_PICK(256C)
+
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_BOX_DRAWING_H

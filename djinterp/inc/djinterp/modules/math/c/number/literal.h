@@ -55,6 +55,8 @@
 * C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
@@ -886,5 +888,6 @@ d_math_literal_to_value(
 
     return true;
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_LITERAL_H

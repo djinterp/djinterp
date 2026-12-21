@@ -70,6 +70,7 @@
 * re_std has no 64-bit integer, which the tagged value needs.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
@@ -599,5 +600,6 @@ NS_END  // interp
 NS_END  // djinterp
 
 #endif  // floor, for now, and the 64-bit integer
+
 
 #endif  // DJINTERP_INTERP_EVALUATE_HPP

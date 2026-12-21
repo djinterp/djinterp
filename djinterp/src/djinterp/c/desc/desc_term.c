@@ -7,10 +7,11 @@
 * 0 is never a real one.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std

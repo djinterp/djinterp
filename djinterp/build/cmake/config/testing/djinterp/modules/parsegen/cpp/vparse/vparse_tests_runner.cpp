@@ -9,10 +9,11 @@
 * needs no include directory for it.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/vparse_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -82,5 +83,6 @@ int main()
 }
 
 #undef D_VP_RUN
+
 
 #endif  // floor, for now

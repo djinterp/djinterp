@@ -64,6 +64,7 @@
 * objects and value recovery need C++17, and the concept faces concepts.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/meta/carrier.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
@@ -278,5 +279,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_carrier)
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_META_CARRIER_HPP

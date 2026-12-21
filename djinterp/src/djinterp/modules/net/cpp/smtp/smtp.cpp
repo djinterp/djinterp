@@ -14,10 +14,11 @@
 * header is: without a 64-bit integer type.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/net/cpp/smtp/smtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
@@ -2416,5 +2417,6 @@ std::size_t DServer::active_sessions() const D_NOEXCEPT
 NS_END  // smtp
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // D_INTERNAL_NET_HAS_INT64

@@ -47,10 +47,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/numeric/numeric.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_HPP
@@ -72,5 +73,6 @@
 #include "./exclusive_scan.hpp"            // exclusive_scan
 #include "./transform_inclusive_scan.hpp"  // transform_inclusive_scan
 #include "./transform_exclusive_scan.hpp"  // transform_exclusive_scan
+
 
 #endif  // RE_STD_NUMERIC_HPP

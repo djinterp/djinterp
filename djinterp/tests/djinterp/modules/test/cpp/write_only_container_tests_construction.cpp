@@ -2,10 +2,11 @@
 * djinterp [test]                    write_only_container_tests_construction.cpp
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/test/cpp/write_only_container_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../cpp/container/write_only_container_tests.hpp" // corresponding header

@@ -79,6 +79,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
@@ -151,10 +153,10 @@ enum dj_counter_type
 
 // 1.1.2
 // D_COUNTER_TYPES
-//   X-macro: every counter type, as (suffix, value type, unsigned type, type,
-// arithmetic class). The typed functions of section 3, and the other kinds'
-// types and functions, are made from it; the structs are written out, because
-// their layout is what freezes.
+//   x-macro: every counter type, a row each: X(suffix, value type, unsigned
+// type, type, arithmetic class). The typed functions of section 3, and the
+// other kinds' types and functions, are made from it; the structs are written
+// out, because their layout is what freezes.
 #define D_COUNTER_TYPES(X)                                                    \
     X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32)                             \
     X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32)                             \
@@ -1795,5 +1797,6 @@ d_count_compare(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_COUNTER_H

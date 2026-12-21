@@ -22,6 +22,7 @@
 * exit status for CI.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/bifunctor/bifunctor_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                          created: 2026.07.07

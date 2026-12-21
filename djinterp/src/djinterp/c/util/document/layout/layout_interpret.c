@@ -7,10 +7,11 @@
 * action and runs it, the same calls in the same order.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/layout/layout_interpret.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // corresponding header

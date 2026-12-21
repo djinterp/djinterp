@@ -41,6 +41,7 @@
 * modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -1049,5 +1050,6 @@ void internal::passthrough(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_HPP

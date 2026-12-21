@@ -9,10 +9,11 @@
 * second included, and written and parsed in both of IMAP's forms.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp

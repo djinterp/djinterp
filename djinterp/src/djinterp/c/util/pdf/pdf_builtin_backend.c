@@ -12,10 +12,11 @@
 * (d_ostream_init_fixed), whose contract is snprintf's.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // corresponding header
 // std

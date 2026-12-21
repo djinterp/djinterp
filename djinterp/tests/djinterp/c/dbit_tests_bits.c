@@ -5,6 +5,7 @@
 * chose; the leaf builds the suite at both.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dbit_tests_bits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

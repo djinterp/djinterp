@@ -7,10 +7,11 @@
 * "failed".
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_common_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_common_tests.h"  // corresponding header
 

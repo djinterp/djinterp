@@ -21,10 +21,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/util/color/color_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_COMMON_HPP
@@ -173,5 +174,6 @@ D_CONSTEXPR_VAR bool is_color_model_v = is_color_model<Type>::value;
 NS_END   // djinterp
 
 #endif  // floor, for now
+
 
 #endif // DJINTERP_UTIL_COLOR_COMMON_HPP

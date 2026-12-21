@@ -2,6 +2,7 @@
 * djinterp [functional]                                    compose_tests_macro.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/compose_tests_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19

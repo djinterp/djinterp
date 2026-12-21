@@ -29,10 +29,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/graph/graph_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -604,5 +605,6 @@ d_graph_internal_other(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_GRAPH_INTERNAL_H

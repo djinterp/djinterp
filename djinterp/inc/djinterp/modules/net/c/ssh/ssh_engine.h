@@ -29,10 +29,12 @@
 * d_ssh_engine_default returns NULL.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -309,5 +311,6 @@ const struct dj_ssh_engine_vtable*
 d_ssh_engine_default(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_SSH_ENGINE_H

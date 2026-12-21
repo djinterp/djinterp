@@ -5,10 +5,11 @@
 * option_override_common.h for the rationale and for the algebraic laws.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
 

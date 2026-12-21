@@ -7,10 +7,11 @@
 * application order cannot matter.
 *
 *
+* requires:  C11
 * path:      /tests/djinterp/tools/dawk/test_dsettings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // corresponding header
 // std

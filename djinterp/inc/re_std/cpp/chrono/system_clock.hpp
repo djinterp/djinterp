@@ -58,6 +58,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/chrono/system_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
@@ -283,5 +284,6 @@ namespace internal
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_CHRONO_SYSTEM_CLOCK_HPP

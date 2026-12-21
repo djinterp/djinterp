@@ -44,10 +44,11 @@
 * constructor's argument overrides it for one object.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/sync/rcu.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1991,5 +1992,6 @@ private:
 NS_END  // djinterp
 
 #endif  // C++11
+
 
 #endif  // DJINTERP_SYNC_RCU_HPP

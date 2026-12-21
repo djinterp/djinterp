@@ -9,10 +9,11 @@
 * how a step is invoked, how the unit passes, or where consume cuts off.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/event/event_registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_registry_common.h"  // corresponding header
 // std
@@ -637,5 +638,6 @@ d_event_word_drive(
 
     return drive;
 }
+
 
 #endif  // D_INTERNAL_EVENT_REGISTRY_STAGING

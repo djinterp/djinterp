@@ -7,10 +7,11 @@
 * A test returns `true` on success and `false` on the first failed check.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/djinterp_tests.hpp
 * link(s):   TBA
 * author(s): Claude                                          created: 2026.06.24
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_
@@ -389,5 +390,6 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // DTEST_SPEC_MODE
+
 
 #endif  // DJINTERP_TESTS_

@@ -40,10 +40,12 @@
 * its own sources (cfg_sqlite_common.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/sqlite/cfg_env_sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -145,5 +147,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_SQLITE_CUSTOM)
     #error "D_CFG_ENV_SQLITE_CUSTOM must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_SQLITE_CFG_ENV_SQLITE_H

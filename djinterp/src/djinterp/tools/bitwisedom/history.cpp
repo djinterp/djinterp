@@ -4,10 +4,11 @@
 * Undo and redo, as whole-sheet snapshots.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/history.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/history.hpp"  // corresponding header
 
@@ -153,5 +154,6 @@ std::size_t DHistory::depth() const
 }
 
 }  // namespace bitwisedom
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

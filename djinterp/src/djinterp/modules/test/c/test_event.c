@@ -5,10 +5,11 @@
 * dispatch kernel. Compiled by both languages from this one source.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // corresponding header
 // std

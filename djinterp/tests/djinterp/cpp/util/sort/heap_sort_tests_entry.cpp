@@ -2,10 +2,11 @@
 * djinterp [utility]                                   heap_sort_tests_entry.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <algorithm>   // std::stable_sort

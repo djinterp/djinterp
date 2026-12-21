@@ -9,10 +9,11 @@
 * sections themselves, so its length is the number of sections this build has.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/parse_c_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_C_PARSE_C_TESTS_H
@@ -27,5 +28,6 @@
 // the C suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_parse_c[];
 extern const size_t                 d_tests_parse_c_count;
+
 
 #endif  // DJINTERP_PARSE_C_PARSE_C_TESTS_H

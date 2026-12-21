@@ -60,6 +60,7 @@
 * surface needs C++17.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/table_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -774,5 +775,6 @@ concept ContainerAxisOption = is_container_axis_option_v<Type>;
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_OPTIONS_HPP

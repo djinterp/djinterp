@@ -8,10 +8,11 @@
 * forced inline once made GCC refuse every run-time lookup outside testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/html_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -698,5 +699,6 @@ d_tests_html_dialect_rules(void)
 
     return;
 }
+
 
 #endif  // C++14

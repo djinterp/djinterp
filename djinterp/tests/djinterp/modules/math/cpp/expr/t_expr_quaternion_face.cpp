@@ -54,6 +54,7 @@
 *         -o t_quat_face
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06

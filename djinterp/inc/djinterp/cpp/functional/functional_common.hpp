@@ -66,6 +66,7 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/functional_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.06
@@ -347,5 +348,6 @@ concept PredicateContextual = is_predicate_contextual<Pred, Args...>::value;
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_COMMON_HPP

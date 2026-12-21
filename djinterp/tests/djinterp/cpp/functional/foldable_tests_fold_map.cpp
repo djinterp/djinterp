@@ -10,10 +10,11 @@
 * element, and the same over the non-std seq<T> fixture.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

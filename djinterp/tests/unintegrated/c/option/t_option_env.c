@@ -19,10 +19,11 @@
 * installed.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -5010,8 +5011,8 @@ d_tests_option_env_reasons(void)
 #define D_TESTS_DJIN_CAP_ON   1
 
 // D_TESTS_DJIN_SETTINGS
-//   table: a module's settings, one of each kind the room must hold and both
-// capped bools.
+//   x-macro: a module's settings, one of each kind the room must hold and both
+// capped bools, a row each: X(m, name, setting).
 #define D_TESTS_DJIN_SETTINGS(X, m)                                            \
     X(m, depth, D_OPTION_ENV_INT_RANGE("depth", 3, 0, 9, "how deep"))          \
     X(m, color, D_OPTION_ENV_BOOL("color", true, "in colour"))                 \
@@ -5024,7 +5025,7 @@ d_tests_option_env_reasons(void)
                                  "built"))
 
 // D_TESTS_DJIN_SCOPES
-//   table: the test djin's two scopes.
+//   x-macro: the test djin's two scopes, a row each: X(m, scope).
 #define D_TESTS_DJIN_SCOPES(X, m)                                              \
     X(m, log)                                                                  \
     X(m, net)
@@ -5044,7 +5045,7 @@ d_tests_option_env_reasons(void)
     X(m, dotted, D_OPTION_ENV_BOOL("a.b", false, "dotted"))
 
 // D_TESTS_DJIN_TWICE
-//   table: one name twice.
+//   x-macro: one name twice, a row each: X(m, name, setting).
 #define D_TESTS_DJIN_TWICE(X, m)                                               \
     X(m, first, D_OPTION_ENV_INT("same", 1, "first"))                          \
     X(m, second, D_OPTION_ENV_INT("same", 2, "second"))

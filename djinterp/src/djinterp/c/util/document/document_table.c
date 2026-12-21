@@ -5,10 +5,11 @@
 * which follows DDocumentTable::render call for call.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/document_table.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_table.h"  // corresponding header
 // std

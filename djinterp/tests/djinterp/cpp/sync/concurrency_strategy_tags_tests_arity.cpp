@@ -2,10 +2,11 @@
 * djinterp [sync]                      concurrency_strategy_tags_tests_arity.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests_arity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]             concurrency_strategy_tags_tests_arity.cpp
 //   Section II (b): DConcurrencyArity - how many agents may act at once.

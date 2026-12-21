@@ -23,6 +23,7 @@
 * it depends on every registered suite exe, pre-existing ones included.
 *
 *
+* requires:  C++20
 * path:  /build/cmake/config/testing/djinterp/modules/test/cpp/test_all/tests_all_runner.cpp
 ******************************************************************************/
 

@@ -43,6 +43,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/command_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
@@ -229,5 +231,6 @@ d_command_line_quote(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEXT_COMMAND_LINE_H

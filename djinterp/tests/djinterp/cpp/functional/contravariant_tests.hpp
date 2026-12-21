@@ -68,6 +68,7 @@
 *   V.    CONCEPTS      (contravariant_tests_concepts.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/contravariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
@@ -1217,5 +1218,6 @@ dt::DModuleSpec contravariant_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CONTRAVARIANT_TESTS_

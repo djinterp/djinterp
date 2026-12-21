@@ -14,10 +14,11 @@
 * input-only either (that predicate requires a source).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

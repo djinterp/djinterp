@@ -4,10 +4,11 @@
 * The two fonts bitwisedom draws with, as ImGui's compressed TTF data.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/fonts/fonts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef UI_BITWISEDOM_FONTS_FONTS_HPP
@@ -26,5 +27,6 @@ int mono_size();
 
 }  // namespace fonts
 }  // namespace bitwisedom
+
 
 #endif  // UI_BITWISEDOM_FONTS_FONTS_HPP

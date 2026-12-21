@@ -2,10 +2,11 @@
 * djinterp [text]                                            text_lineup_tests.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_lineup_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_lineup_tests.h"  // corresponding header
 // std

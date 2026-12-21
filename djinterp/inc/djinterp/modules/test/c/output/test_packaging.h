@@ -39,10 +39,12 @@
 * defaults (D_CFG_TEST_OUTPUT_PACK, _CODEC, _FORMAT, _STORE_ONLY, _LEVEL).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/output/test_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -197,5 +199,6 @@ d_test_report_emit_to_buffer(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_OUTPUT_TEST_PACKAGING_H

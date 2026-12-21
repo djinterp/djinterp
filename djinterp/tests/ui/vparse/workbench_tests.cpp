@@ -16,10 +16,11 @@
 * empty rather than an error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/ui/vparse/workbench_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -429,5 +430,6 @@ int main()
     return ::vparse::tests::run_sections("vparse workbench tests",
                                          SECTIONS);
 }
+
 
 #endif  // floor, for now

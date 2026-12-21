@@ -42,10 +42,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_HPP
@@ -69,5 +70,6 @@
 #include "./unreachable.hpp"       // unreachable
 #include "./forward_like.hpp"      // forward_like
 #include "./in_place_type.hpp"     // in_place_type
+
 
 #endif  // RE_STD_UTILITY_HPP

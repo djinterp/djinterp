@@ -8,10 +8,11 @@
 *                            < SENTENCES
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/desc/probe/desc_talk_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdio>    // std::printf, std::fprintf, stderr

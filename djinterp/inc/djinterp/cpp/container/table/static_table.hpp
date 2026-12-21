@@ -41,10 +41,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -632,5 +633,6 @@ NS_END  // djinterp
 // sibling, deliberately outside this cell-homogeneous module.
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_STATIC_TABLE_HPP

@@ -32,10 +32,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/utility/to_underlying.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_TO_UNDERLYING_HPP
@@ -77,5 +78,6 @@ to_underlying(
 #endif  // RE_STD_HAS_UNDERLYING_TYPE
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_UTILITY_TO_UNDERLYING_HPP

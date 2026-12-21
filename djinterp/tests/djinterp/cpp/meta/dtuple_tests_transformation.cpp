@@ -21,10 +21,11 @@
 *       different output type than its input.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_transformation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

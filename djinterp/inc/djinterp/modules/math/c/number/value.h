@@ -87,6 +87,8 @@
 * pure kernels are constant expressions from C++14.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/number/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
@@ -109,7 +111,8 @@ TABLE OF CONTENTS
     3.  The value
          1.  dj_math_value
     4.  Boxed kinds
-         1.  D_MATH_BOXED_NUMBER, D_MATH_BOXED_EXACT
+         1.  D_MATH_BOXED_NUMBER
+             D_MATH_BOXED_EXACT
          2.  dj_math_boxed_retain_fn to dj_math_boxed_exact_fn
          3.  dj_math_boxed_kind
          4.  D_MATH_BOXED_HOLDERS_ATOMIC
@@ -118,24 +121,35 @@ TABLE OF CONTENTS
     1.  None, errors and booleans
     2.  Exact numbers
     3.  Floating-point numbers
-    4.  d_math_value_retain, d_math_value_release
-    5.  d_math_boxed_hold, d_math_boxed_unhold
+    4.  d_math_value_retain
+        d_math_value_release
+    5.  d_math_boxed_hold
+        d_math_boxed_unhold
 3.  QUERIES AND CONVERSIONS
     -----------------------
-    1.  d_math_value_is_number, d_math_value_is_exact
-    2.  d_math_value_rank, d_math_value_kind_name
+    1.  d_math_value_is_number
+        d_math_value_is_exact
+    2.  d_math_value_rank
+        d_math_value_kind_name
     3.  Internal helpers
-    4.  d_math_value_to_f, d_math_value_to_d, d_math_value_to_ld
+    4.  d_math_value_to_f
+        d_math_value_to_d
+        d_math_value_to_ld
     5.  d_math_value_to_rational
 4.  ARITHMETIC
     ----------
     1.  Internal helpers
-    2.  d_math_value_neg, d_math_value_abs
-    3.  d_math_value_add, d_math_value_sub, d_math_value_mul, d_math_value_div
+    2.  d_math_value_neg
+        d_math_value_abs
+    3.  d_math_value_add
+        d_math_value_sub
+        d_math_value_mul
+        d_math_value_div
 5.  COMPARISON
     ----------
     1.  Internal helpers
-    2.  d_math_value_cmp, d_math_value_eq
+    2.  d_math_value_cmp
+        d_math_value_eq
 */
 
 #ifndef DJINTERP_C_MATH_NUMBER_VALUE_H
@@ -1796,5 +1810,6 @@ d_math_value_eq(
 {
     return (d_math_value_cmp(_a, _b) == D_MATH_VALUE_EQUAL);
 }
+
 
 #endif  // DJINTERP_C_MATH_NUMBER_VALUE_H

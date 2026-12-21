@@ -36,10 +36,12 @@
 * nothing (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -530,5 +532,6 @@ d_arg_validator_as_size_value(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_EXTRA_H

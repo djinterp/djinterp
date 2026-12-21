@@ -5,10 +5,11 @@
 * concepts (section 9).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
 //   The conformance traits (section 8) and the C++20 concepts (section 9).
@@ -230,5 +231,6 @@ bool tests_concept_handler_for()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

@@ -6,6 +6,7 @@
 * this header, by the same definitions in another language.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/dhash_tests_hash.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

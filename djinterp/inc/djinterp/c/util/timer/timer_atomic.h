@@ -69,6 +69,8 @@
 * (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 does, and are absent without it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/timer/timer_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
@@ -387,5 +389,6 @@ D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE)
 D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE_LIMITED)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_TIMER_ATOMIC_H

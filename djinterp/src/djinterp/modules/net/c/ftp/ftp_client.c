@@ -12,10 +12,11 @@
 * can tell that nothing was left over.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std

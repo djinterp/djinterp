@@ -7,10 +7,11 @@
 * malformed escape rather than passing it through.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/net_url_encoding.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp

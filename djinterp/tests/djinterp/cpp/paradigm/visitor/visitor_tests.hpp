@@ -70,6 +70,7 @@
 *         transitive includes on libstdc++; neither is guaranteed to.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
@@ -984,5 +985,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_VISITOR_TESTS_

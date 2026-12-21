@@ -2,10 +2,11 @@
 * djinterp [core]                                  djinterp_tests_index_macros.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/djinterp_tests_index_macros.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./djinterp_tests.h"

@@ -25,10 +25,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/exception/exception.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_HPP
@@ -91,5 +92,6 @@ namespace re_std
 }  // re_std
 
 #endif  // RE_STD_HAS_EXCEPTIONS
+
 
 #endif  // RE_STD_EXCEPTION_HPP

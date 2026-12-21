@@ -7,10 +7,11 @@
 * RtlGetVersion; every other library's is its build's compile-time flag.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/env/tls/env_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // corresponding header
 

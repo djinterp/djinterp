@@ -25,10 +25,12 @@
 * defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/msg/cfg_msg.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,5 +66,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_MSG_CLASSES_EXTRA
     #define D_CFG_MSG_CLASSES_EXTRA(X)
 #endif  // D_CFG_MSG_CLASSES_EXTRA
+
 
 #endif  // DJINTERP_CONFIG_C_MSG_CFG_MSG_H

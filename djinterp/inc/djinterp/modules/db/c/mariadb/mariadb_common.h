@@ -70,6 +70,8 @@
 * 5.7, MariaDB 10.3 and a 5.7 client.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -360,5 +362,6 @@ enum dj_db_vendor_kind d_mariadb_kind_default(
 ) D_NOTHROW;
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_MARIADB_COMMON_H

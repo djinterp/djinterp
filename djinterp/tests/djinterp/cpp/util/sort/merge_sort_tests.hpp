@@ -27,10 +27,11 @@
 * below hand them two vectors and positions rather than iterators into one.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -568,5 +569,6 @@ dt::DModuleSpec merge_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_MERGE_SORT_TESTS_

@@ -34,10 +34,12 @@
 * D_CFG_STR_INTERP_CAPACITY, 1 to 65536 (8).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/text/cfg_text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -134,5 +136,6 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_STR_INTERP_CAPACITY) > 65536) )
     #error "D_CFG_STR_INTERP_CAPACITY must be from 1 to 65536"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_TEXT_TEMPLATE_H

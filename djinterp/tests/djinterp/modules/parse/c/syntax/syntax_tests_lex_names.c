@@ -8,10 +8,11 @@
 * which expands it, fails to build here.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex_names.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // windows.h's own, as it defines them (wingdi.h, winnt.h, minwindef.h)

@@ -27,10 +27,11 @@
 * empty rather than an error.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/vparse/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // model, make_model, view,
                                             // update, find_run
@@ -724,5 +725,6 @@ D_CLI_PLUGIN(PROGRAM,
              "gui",
              "open the workbench",
              run_gui)
+
 
 #endif  // floor, for now

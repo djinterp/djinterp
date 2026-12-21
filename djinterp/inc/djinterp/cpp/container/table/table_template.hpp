@@ -50,6 +50,7 @@
 * iteration sigil come from there; below C++17 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -665,5 +666,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // floor, for now; D_CFG_TABLE_TEMPLATE
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_TEMPLATE_HPP

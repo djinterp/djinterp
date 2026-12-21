@@ -32,10 +32,12 @@
 * Windows).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dstdlib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -141,5 +143,6 @@ d_unsetenv(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DSTDLIB_H

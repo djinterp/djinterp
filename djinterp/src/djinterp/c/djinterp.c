@@ -6,10 +6,11 @@
 * of the header consists of macros and typedefs, which need no definitions.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/djinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/djinterp/c/djinterp.h"  // corresponding header
 // std

@@ -29,10 +29,11 @@
 * and written after a line naming it, the whole compared at once.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -61,14 +62,18 @@ TABLE OF CONTENTS
          2.  d_tests_arg_end
          3.  d_tests_arg_keep
     2.  What is reported
-         1.  d_tests_arg_watch_command / d_tests_arg_watch_option
+         1.  d_tests_arg_watch_command
+             d_tests_arg_watch_option
          2.  d_tests_arg_watch_all
          3.  d_tests_arg_note
          4.  d_tests_arg_make_option and kin
-         5.  d_tests_arg_make_subcommand / d_tests_arg_make_group
-         6.  d_tests_arg_command_label / d_tests_arg_option_label
+         5.  d_tests_arg_make_subcommand
+             d_tests_arg_make_group
+         6.  d_tests_arg_command_label
+             d_tests_arg_option_label
     3.  Parsing
-         1.  d_tests_arg_parse / d_tests_arg_parse_quiet
+         1.  d_tests_arg_parse
+             d_tests_arg_parse_quiet
          2.  d_tests_arg_argv
          3.  d_tests_arg_record and kin
          4.  d_tests_arg_matches
@@ -848,5 +853,6 @@ unsigned int
 d_tests_arg_kind_of(
     struct dj_arg_validator _validator
 );
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_SUPPORT_H

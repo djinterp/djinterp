@@ -9,10 +9,11 @@
 * start line, each field line, the request-target's form, and the Host rule.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std

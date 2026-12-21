@@ -23,10 +23,12 @@
 * d_ssh_engine_libssh2 returns NULL.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_libssh2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -69,5 +71,6 @@ const struct dj_ssh_engine_vtable*
 d_ssh_engine_libssh2(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_SSH_LIBSSH2_H

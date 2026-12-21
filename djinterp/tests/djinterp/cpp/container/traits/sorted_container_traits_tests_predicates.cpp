@@ -2,10 +2,11 @@
 * djinterp [container]              sorted_container_traits_tests_predicates.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"

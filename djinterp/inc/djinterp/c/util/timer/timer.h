@@ -58,10 +58,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -102,8 +104,8 @@ D_EXTERN_C_BEGIN
 
 // 1.1
 // D_TIMER_TYPES
-//   X-macro: every timer type, as (suffix, tick type, the counter type of its
-// elapsed time, arithmetic class, default clock).
+//   x-macro: every timer type, a row each: X(suffix, tick type, the counter
+// type of its elapsed time, arithmetic class, default clock).
 #define D_TIMER_TYPES(X)                                                      \
     X(us32, uint32_t, D_COUNTER_U32, 32, d_clock_us)                          \
     X(ns64, uint64_t, D_COUNTER_U64, 64, d_clock_ns)
@@ -810,5 +812,6 @@ d_timer_ref_tick_ns(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_TIMER_H

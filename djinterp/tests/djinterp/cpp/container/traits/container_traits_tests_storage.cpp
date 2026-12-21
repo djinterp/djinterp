@@ -14,10 +14,11 @@
 * independent - it is a compile-time container (Section 5) yet dynamic storage.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_storage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

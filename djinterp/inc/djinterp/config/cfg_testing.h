@@ -37,18 +37,19 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TESTING, D_CFG_NO_TESTING_PRESET, D_CFG_TESTING_HEADER,
-* D_CFG_TESTING_DEFINE_INLINE, D_CFG_TESTING_DEFINE_STATIC and
-* D_CFG_TESTING_STRIP_CONSTEXPR; under the preset it also turns on
-* D_CFG_DEBUG_ASSERTS, D_CFG_FILE_ASSERT_PARAMS, the archive and compress checks
-* (D_CFG_ARCHIVE_*, D_CFG_COMPRESS_*), D_CFG_PARSE_MACHINE_TRACE and the parity
-* knobs (D_CFG_TEST_PARITY, D_CFG_TEST_PARITY_STRICT).
+*   The D_CFG_TESTING* knobs, each described where it is defined: whether a
+* build tests, its preset and its header, and the qualifiers testing mode
+* changes. Under the preset it also turns on the debug assertions, the file
+* assertions' parameters, the archive and compress checks, the parse machine's
+* trace and the parity knobs.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cfg_testing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -288,4 +289,6 @@ TABLE OF CONTENTS
 #endif  // D_CFG_TEST_PARITY_STRICT
 
 #endif  // D_INTERNAL_CFG_APPLYING_TESTING_PRESET
+
+
 #endif  // DJINTERP_CONFIG_CFG_TESTING_H

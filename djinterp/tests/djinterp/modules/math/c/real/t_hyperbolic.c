@@ -46,6 +46,7 @@
 *        tests/djinterp/modules/math/c/real/t_hyperbolic.c -o t_hyperbolic -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/t_hyperbolic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09

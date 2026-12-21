@@ -43,6 +43,7 @@
 *        tests/djinterp/modules/math/c/number/t_value.c -o t_value -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/number/t_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14

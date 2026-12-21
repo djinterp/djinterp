@@ -12,10 +12,11 @@
 *   - djinterp_tests_sa_edge.c           (edge cases and boundaries)
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/djinterp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

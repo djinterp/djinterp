@@ -29,10 +29,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/numeric/partial_sum.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_PARTIAL_SUM_HPP
@@ -119,4 +120,6 @@ partial_sum(
 }
 
 }  // re_std
+
+
 #endif  // RE_STD_NUMERIC_PARTIAL_SUM_HPP

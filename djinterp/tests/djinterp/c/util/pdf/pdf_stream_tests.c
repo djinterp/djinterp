@@ -16,10 +16,11 @@
 * the module "pdf_stream", and each check is recorded against it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./pdf_stream_tests.h"  // corresponding header
 // std

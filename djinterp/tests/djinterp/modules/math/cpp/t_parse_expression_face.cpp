@@ -33,10 +33,11 @@
 *         -o t_parse_expression
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/t_parse_expression_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression.hpp"
 #include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"

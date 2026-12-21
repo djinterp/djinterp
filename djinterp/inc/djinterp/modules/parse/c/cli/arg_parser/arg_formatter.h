@@ -37,10 +37,12 @@
 * (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,7 +67,8 @@ TABLE OF CONTENTS
 3.  FORMATTERS
     ----------
     1.  Lifetime
-         1.  d_arg_formatter_init / d_arg_formatter_release
+         1.  d_arg_formatter_init
+             d_arg_formatter_release
          2.  d_arg_formatter_copy
     2.  Settings
          1.  d_arg_formatter_set_label
@@ -1203,5 +1206,6 @@ d_arg_terminal_width(void);
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_FORMATTER_H

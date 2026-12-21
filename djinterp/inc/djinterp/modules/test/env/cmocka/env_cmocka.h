@@ -40,10 +40,12 @@
 * <cmocka_version.h>.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/cmocka/env_cmocka.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -310,5 +312,6 @@ TABLE OF CONTENTS
         #define D_ENV_CMOCKA_AVAILABLE 0
     #endif
 #endif  // D_ENV_CMOCKA_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_TEST_CMOCKA_ENV_CMOCKA_H

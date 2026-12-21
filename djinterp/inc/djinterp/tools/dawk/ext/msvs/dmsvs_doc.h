@@ -40,10 +40,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -393,5 +395,6 @@ d_msvs_doc_save(
     struct dj_msvs_doc* _doc,
     const char*         _path
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_MSVS_DMSVS_DOC_H

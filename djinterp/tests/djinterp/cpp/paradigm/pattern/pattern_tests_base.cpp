@@ -7,10 +7,11 @@
 * do_* implementation after a deferred conformance check.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

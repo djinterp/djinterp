@@ -13,10 +13,11 @@
 * leaf's note says why).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_of_mem_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 

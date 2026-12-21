@@ -4,6 +4,7 @@
 * Definitions for `gen.hpp`.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
@@ -459,5 +460,6 @@ peg::DProgram compile(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

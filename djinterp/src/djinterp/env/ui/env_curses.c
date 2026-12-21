@@ -4,10 +4,11 @@
 * Implementation of curses library detection functions.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/env/ui/env_curses.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/env/ui/env_curses.h"  // corresponding header

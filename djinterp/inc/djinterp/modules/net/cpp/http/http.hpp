@@ -34,10 +34,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1600,5 +1601,6 @@ struct DResponse
 
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_NET_HTTP_HPP

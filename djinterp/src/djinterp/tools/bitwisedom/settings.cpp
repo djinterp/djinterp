@@ -14,10 +14,11 @@
 * a program starts in.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/settings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // corresponding header
 
@@ -2261,5 +2262,6 @@ compact_json(
 }
 
 }  // namespace bitwisedom
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

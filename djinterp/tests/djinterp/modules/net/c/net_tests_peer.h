@@ -12,10 +12,11 @@
 * TLS library.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/net_tests_peer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -337,5 +338,6 @@ d_tests_net_toy_seal(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_NET_TESTS_PEER_H

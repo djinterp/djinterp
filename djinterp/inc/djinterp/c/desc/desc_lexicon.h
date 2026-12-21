@@ -50,6 +50,8 @@
 * frame may be (cfg_desc_session.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
@@ -897,5 +899,6 @@ d_desc_dimension(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_LEXICON_H

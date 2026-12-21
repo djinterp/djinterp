@@ -13,10 +13,11 @@
 * as it did here.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dline.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dline.h"  // corresponding header
 // std

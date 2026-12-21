@@ -34,10 +34,11 @@
 * every group at once.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/view.hpp"  // corresponding header
 

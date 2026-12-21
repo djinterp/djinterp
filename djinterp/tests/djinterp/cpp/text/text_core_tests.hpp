@@ -12,10 +12,11 @@
 * D_TESTS_TEXT_CHECK (text_tests_common.hpp).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/text_core_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -117,5 +118,6 @@ d_tests_text_core_detached_convert(void);
 void
 d_tests_text_core_detached_adopt(void);
 #endif  // C++11
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_TEXT_CORE_TESTS_HPP

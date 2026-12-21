@@ -10,10 +10,11 @@
 * longer exist. A test whose feature a knob leaves out skips, saying which.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/memory/memory_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -462,5 +463,6 @@ memory_tests_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_CPP_MEMORY_MEMORY_TESTS_HPP

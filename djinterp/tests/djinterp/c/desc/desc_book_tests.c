@@ -17,10 +17,11 @@
 * and compress modules and zlib.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/desc/desc_book_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

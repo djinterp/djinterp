@@ -13,10 +13,11 @@
 * and the wide text, which Python's codecs convert.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_ARGV_TESTS_H
@@ -177,5 +178,6 @@ d_tests_arg_argv_wide_parse(void);
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_text[];
 extern const size_t                 d_tests_arg_text_count;
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_ARGV_TESTS_H

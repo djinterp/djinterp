@@ -39,10 +39,12 @@
 * D_ENV_DYNAMODB_DETECTED_LOCAL is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/dynamodb/cfg_env_dynamodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -159,5 +161,6 @@ TABLE OF CONTENTS
       (D_CFG_ENV_DYNAMODB_TARGET != D_CFG_ENV_DYNAMODB_TARGET_LOCAL) )
     #error "D_CFG_ENV_DYNAMODB_TARGET must be one of its _TARGET_* values"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_DYNAMODB_CFG_ENV_DYNAMODB_H

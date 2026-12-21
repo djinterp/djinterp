@@ -23,10 +23,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/is_empty.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -111,5 +112,6 @@ RE_STD_CONSTEXPR bool is_empty_v = is_empty<Type>::value;
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_TYPE_TRAITS_IS_EMPTY_HPP

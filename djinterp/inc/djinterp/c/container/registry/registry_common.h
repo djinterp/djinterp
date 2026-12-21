@@ -23,10 +23,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/registry/registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -239,5 +241,6 @@ d_registry_schema_max_enum_key(
 );
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif // DJINTERP_C_CONTAINER_REGISTRY_COMMON_H

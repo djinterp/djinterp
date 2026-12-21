@@ -44,14 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   cfg_mem_source.h: the built-in sources that exist (D_CFG_MEM_SOURCE_SYSTEM,
-* D_CFG_MEM_SOURCE_NULL, D_CFG_MEM_SOURCE_BUFFER and D_CFG_MEM_SOURCE_COUNTER),
-* the default source (D_CFG_MEM_SOURCE_DEFAULT), the operation table's optional
-* slots (D_CFG_MEM_SOURCE_REALLOC, D_CFG_MEM_SOURCE_MAX_SIZE and
-* D_CFG_MEM_SOURCE_NAMED), and whether the system source uses the platform's
-* aligned allocation (D_CFG_MEM_SOURCE_ALIGNED_API).
+*   The D_CFG_MEM_SOURCE_* knobs of config/c/memory/cfg_mem_source.h: which
+* built-in sources exist, the default source, the operation table's optional
+* slots, and whether the system source uses the platform's aligned allocation.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/memory/mem_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -611,5 +610,6 @@ D_STATIC_ASSERT(sizeof(struct dj_mem_buffer_source) == 40,
 #endif  // D_INTERNAL_MEM_ASSERT_SIZES
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_MEMORY_MEM_SOURCE_H

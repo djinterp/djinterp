@@ -2,10 +2,11 @@
 * djinterp [test]                                 test_traits_tests_concepts.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <concepts>     // std::same_as
@@ -293,5 +294,6 @@ bool tests_declare_subsumes_shape()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

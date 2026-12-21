@@ -4,10 +4,11 @@
 * Items over a corpus: counts, recognizer failures, and the indentation.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/corpus_items.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // items over a corpus: counts, recognizer failures, and the indentation
 // convention measured against the structure's level and pp-depth

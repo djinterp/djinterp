@@ -67,6 +67,7 @@
 * ---------------------------------------------------------
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/test/cpp/write_only_container_tests.hpp
 *                write_only_container_tests.hpp
 * link(s):   TBA
@@ -625,5 +626,6 @@ dt::DModuleSpec write_only_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TESTS_

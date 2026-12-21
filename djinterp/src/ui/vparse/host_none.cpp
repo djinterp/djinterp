@@ -9,10 +9,11 @@
 * commands, which need no window at all.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/ui/vparse/host_none.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/vparse/host.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -107,5 +108,6 @@ bool host_end_frame(
 
 }  // namespace workbench
 }  // namespace vparse
+
 
 #endif  // floor, for now

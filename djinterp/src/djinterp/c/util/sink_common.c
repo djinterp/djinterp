@@ -6,6 +6,7 @@
 * share one destination abstraction instead of inventing its own.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/sink_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30

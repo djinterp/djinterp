@@ -2,10 +2,11 @@
 * djinterp [sync]                concurrency_strategy_tags_tests_reclamation.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests_reclamation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]       concurrency_strategy_tags_tests_reclamation.cpp
 //   Section II (d): DReclamationObligation - what a container owes when a cell

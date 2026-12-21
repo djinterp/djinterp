@@ -8,10 +8,11 @@
 *   test_reorder - reversed, sorted(cmp), sorted() default.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_slicing.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

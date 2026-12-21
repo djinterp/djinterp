@@ -8,6 +8,7 @@
 * travels in one union, so that the search is written once.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/float_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

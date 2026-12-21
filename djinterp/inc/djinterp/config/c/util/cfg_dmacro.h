@@ -17,10 +17,12 @@
 * which file to include is the module's business, deciding it is this file's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/cfg_dmacro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -455,5 +457,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_DMACRO_INCLUDE_TUPLE_16)
     #error "D_CFG_DMACRO_INCLUDE_TUPLE_16 must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_CFG_DMACRO_H

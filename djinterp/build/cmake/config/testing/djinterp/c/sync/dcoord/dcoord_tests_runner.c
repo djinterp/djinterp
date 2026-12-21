@@ -5,10 +5,11 @@
 * suite's own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/sync/dcoord/dcoord_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE  // the suite header's provider face

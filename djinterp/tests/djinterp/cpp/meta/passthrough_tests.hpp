@@ -52,6 +52,7 @@
 *   III.  CONCEPT     (passthrough_tests_concept.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/passthrough_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
@@ -361,5 +362,6 @@ dt::DModuleSpec passthrough_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_PASSTHROUGH_TESTS_

@@ -43,10 +43,12 @@
 * be pre-defined to override what is detected.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/crypto/env/env_crypto.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -361,5 +363,6 @@ TABLE OF CONTENTS
         #define D_ENV_CRYPTO_RANDOM_NAME "none"
     #endif
 #endif  // D_ENV_CRYPTO_RANDOM_NAME
+
 
 #endif  // DJINTERP_ENV_CRYPTO_H

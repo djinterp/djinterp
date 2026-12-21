@@ -37,10 +37,11 @@
 * System32 only.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/dynload/c/dynload_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dynload_internal.h"  // corresponding header
 // std
@@ -1680,5 +1681,6 @@ d_internal_dynload_library_close(
 
     return;
 }
+
 
 #endif

@@ -11,10 +11,11 @@
 * says its error plainly.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/dawk/test_dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std

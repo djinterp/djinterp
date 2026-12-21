@@ -7,9 +7,10 @@
 * levels, and the C runner at each of its own.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_general_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../c/parsegen_general_tests.c"                         // the suite

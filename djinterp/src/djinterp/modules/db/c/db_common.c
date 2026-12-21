@@ -11,10 +11,11 @@
 * C locale says.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/db_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // corresponding header
 // std

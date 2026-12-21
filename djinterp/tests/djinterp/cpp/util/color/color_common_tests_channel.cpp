@@ -6,10 +6,11 @@
 * gamut.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_common_tests_channel.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./color_common_tests.hpp"  // corresponding header
 // std

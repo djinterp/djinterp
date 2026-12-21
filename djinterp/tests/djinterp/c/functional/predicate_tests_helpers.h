@@ -7,10 +7,11 @@
 * own copy without linker conflicts.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/predicate_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PREDICATE_STANDALONE_HELPERS_
@@ -189,5 +190,6 @@ pred_greater_than_threshold(
 
     return (*value > *threshold);
 }
+
 
 #endif  // DJINTERP_TESTS_PREDICATE_STANDALONE_HELPERS_

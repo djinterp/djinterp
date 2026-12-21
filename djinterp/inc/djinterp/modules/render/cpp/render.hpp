@@ -25,10 +25,11 @@
 *   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/render/cpp/render.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_HPP
@@ -55,5 +56,6 @@
 #include "./box.hpp"          // project_box, box_edges, box_faces
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_RENDER_HPP

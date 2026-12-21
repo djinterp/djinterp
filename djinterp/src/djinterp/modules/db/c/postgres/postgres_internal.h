@@ -22,10 +22,11 @@
 * truncated, as the server truncates an identifier, to 63 bytes.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/postgres/postgres_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -648,5 +649,6 @@ enum dj_internal_db_format_status d_internal_postgres_match_schema(
 );
 
 #endif  // D_INTERNAL_POSTGRES
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_INTERNAL_H

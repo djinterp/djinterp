@@ -12,10 +12,11 @@
 *       -> common {a,b}; a unchanged, b changed; c removed; d added
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_diff_tests_rt_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

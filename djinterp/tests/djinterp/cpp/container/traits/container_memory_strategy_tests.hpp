@@ -25,11 +25,12 @@
 * garbage.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_strategy_tests.hpp
 *                                        container_memory_strategy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_
@@ -273,5 +274,6 @@ dt::DModuleSpec container_memory_strategy_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_

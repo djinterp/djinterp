@@ -11,10 +11,11 @@
 * (db_internal.h), with SQLite's quoting, the dialect every layer reads.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -1225,5 +1226,6 @@ d_internal_sqlite_declared_type(
 //   type: declared so that the translation unit is not empty, which ISO C
 // forbids; built as stubs, the layer has no plumbing to define.
 typedef int dj_internal_sqlite_no_plumbing;
+
 
 #endif  // D_INTERNAL_SQLITE

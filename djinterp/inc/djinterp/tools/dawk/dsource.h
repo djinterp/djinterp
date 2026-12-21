@@ -32,10 +32,12 @@
 *   D_AWK_STRICT_POSIX refuses a source, as above.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dsource.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -107,5 +109,6 @@ struct dj_awk_source
 #ifdef __cplusplus
 }
 #endif  // __cplusplus
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DSOURCE_H

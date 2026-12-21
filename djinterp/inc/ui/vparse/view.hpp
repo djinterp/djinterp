@@ -27,10 +27,11 @@
 *   C++17, uxoxo's floor: below it the header is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/ui/vparse/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -161,5 +162,6 @@ const DRunRecord* find_run(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UI_VPARSE_VIEW_HPP

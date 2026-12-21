@@ -5,10 +5,11 @@
 * compares the result with what is expected, freeing it either way.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_edit_tests_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_edit_tests.h"  // corresponding header
 

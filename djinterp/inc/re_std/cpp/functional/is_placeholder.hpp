@@ -23,10 +23,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/functional/is_placeholder.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IS_PLACEHOLDER_HPP
@@ -62,5 +63,6 @@ RE_STD_CONSTEXPR int is_placeholder_v = is_placeholder<Type>::value;
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_FUNCTIONAL_IS_PLACEHOLDER_HPP

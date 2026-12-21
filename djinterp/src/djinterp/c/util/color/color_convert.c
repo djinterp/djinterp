@@ -8,10 +8,11 @@
 * color_common.h for the rationale.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/color/color_convert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_convert.h"  // corresponding header
 // djinterp
@@ -95,5 +96,6 @@ struct dj_color_rgb
 d_color_convert_lab_to_rgb(
     struct dj_color_lab _lab
 );
+
 
 #endif  // D_COLOR_HEADER_ONLY

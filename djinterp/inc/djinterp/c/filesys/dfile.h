@@ -49,6 +49,8 @@
 * djinterp header.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/dfile.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -74,5 +76,6 @@
 #include "./file_space.h"   // capacity: total, free, available
 #include "./file_link.h"    // links: symlink; publishes nothing without them
 #include "./file_pipe.h"    // pipes: popen; publishes nothing without them
+
 
 #endif  // DJINTERP_C_FILESYS_DFILE_H

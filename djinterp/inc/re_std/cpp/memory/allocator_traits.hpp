@@ -65,6 +65,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/allocator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
@@ -993,5 +994,6 @@ struct allocator_traits
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_MEMORY_ALLOCATOR_TRAITS_HPP

@@ -8,10 +8,11 @@
 * sequences, and rejects only the hash-ordered ones and non-containers.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/sequential_container_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -36,10 +36,11 @@
 * predicate definitions the spec references by address.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/extractor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -427,5 +428,6 @@ dt::DModuleSpec extractor_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_EXTRACTOR_

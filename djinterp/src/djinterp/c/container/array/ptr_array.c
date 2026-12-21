@@ -7,10 +7,11 @@
 * free each element (d_ptr_array_deep_free).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/array/ptr_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // corresponding header
 // djinterp

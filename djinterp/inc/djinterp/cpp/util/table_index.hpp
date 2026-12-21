@@ -80,6 +80,7 @@
 * redundant; lookup_table's own find() already covers it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/table_index.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
@@ -1455,5 +1456,6 @@ make_unique_hashed_index(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_TABLE_INDEX_HPP

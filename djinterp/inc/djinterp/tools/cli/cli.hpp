@@ -24,10 +24,11 @@
 * smallest kit.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_HPP
@@ -45,5 +46,6 @@
                                                       // no file
 #include "./cli_plugin.hpp"                           // modules
 #include "./cli_program.hpp"                          // the program
+
 
 #endif  // DJINTERP_TOOLS_CLI_HPP

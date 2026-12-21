@@ -2,10 +2,11 @@
 * djinterp [sync]                                       cow_tests_exceptions.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests_exceptions.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                        cow_tests_exceptions.cpp
 //   Section: EXCEPTION SAFETY - what survives when the payload's copy

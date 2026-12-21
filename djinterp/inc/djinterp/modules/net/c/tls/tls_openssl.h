@@ -29,10 +29,12 @@
 * returns NULL.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/tls/tls_openssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -90,5 +92,6 @@ const struct dj_tls_engine*
 d_tls_engine_openssl(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_TLS_OPENSSL_H

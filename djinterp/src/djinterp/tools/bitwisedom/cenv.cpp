@@ -15,10 +15,11 @@
 * error - ends the evaluation.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/cenv.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // corresponding header
 
@@ -6815,5 +6816,6 @@ suggest(
 }
 
 }  // namespace bitwisedom
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

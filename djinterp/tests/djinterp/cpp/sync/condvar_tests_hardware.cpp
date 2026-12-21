@@ -2,10 +2,11 @@
 * djinterp [sync]                                     condvar_tests_hardware.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/condvar_tests_hardware.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                        condvar_tests_hardware.cpp
 //   Section II: hardware_concurrency - how many agents the machine can really

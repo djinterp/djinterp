@@ -29,10 +29,12 @@
 * to override what is found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dtime.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -824,5 +826,6 @@ int64_t
 d_monotonic_time_ns(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DTIME_H

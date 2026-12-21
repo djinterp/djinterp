@@ -4,10 +4,11 @@
 * Exercises `lex_cpp.h`.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/dump_lex_cpp.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"
 #include <stdio.h>

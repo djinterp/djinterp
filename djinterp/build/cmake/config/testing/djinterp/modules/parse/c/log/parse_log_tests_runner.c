@@ -6,10 +6,11 @@
 * the tests and the spec provider (test_suite.h 3.2).
 *
 *
+* requires:  C99 <--> C23
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/log/parse_log_tests_runner.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // DTEST_SPEC_MODE
 //   macro: the suite header's provider face, which declares the spec and not

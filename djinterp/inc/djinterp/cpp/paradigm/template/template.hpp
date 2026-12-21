@@ -46,10 +46,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -80,11 +81,13 @@ TABLE OF CONTENTS
     ---------------------------------
     1.  DParseSuccessTag, DParseFailureTag (internal)
     2.  DParseOutcome
-    3.  parse_success, parse_failure
+    3.  parse_success
+        parse_failure
     4.  is_parse_outcome
     5.  DParserSystem
     6.  DKleisliThenHelper, DKleisliBindHelper (internal)
-    7.  kleisli_then, kleisli_bind
+    7.  kleisli_then
+        kleisli_bind
 5.  CONCEPTS (C++20)
     ----------------
 */
@@ -1312,5 +1315,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARADIGM_TEMPLATE_HPP

@@ -8,10 +8,11 @@
 * AddressSanitizer checks the write against the buffer.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dio_tests_scanf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dio_tests.h"  // corresponding header
 

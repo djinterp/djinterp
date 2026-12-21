@@ -2,10 +2,11 @@
 * djinterp [sync]               concurrency_strategy_tags_tests_tag_identity.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests_tag_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]        concurrency_strategy_tags_tests_tag_identity.cpp
 //   Section I (b): what makes the seven tags SEVEN.

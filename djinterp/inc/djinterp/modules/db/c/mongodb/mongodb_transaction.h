@@ -52,10 +52,12 @@
 * <mongoc/mongoc.h> can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -134,5 +136,6 @@ bool d_mongodb_in_failed_transaction(
 ) D_NOTHROW;
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_MONGODB_TRANSACTION_H

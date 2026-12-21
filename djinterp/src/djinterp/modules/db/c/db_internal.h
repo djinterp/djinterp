@@ -19,10 +19,11 @@
 * vendors, JSON's for MongoDB's command documents.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/db_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -529,5 +530,6 @@ size_t d_internal_db_key_column(
 enum dj_db_vendor_kind d_internal_db_kind_of_sqlstate(
     const char* _sqlstate
 );
+
 
 #endif  // DJINTERP_C_DB_DB_INTERNAL_H

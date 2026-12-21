@@ -2,10 +2,11 @@
 * djinterp [container]           write_only_container_traits_tests_predicate.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests_predicate.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "write_only_container_traits_tests.hpp"

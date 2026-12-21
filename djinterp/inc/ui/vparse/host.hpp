@@ -40,10 +40,11 @@
 * is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/ui/vparse/host.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -176,5 +177,6 @@ bool host_end_frame(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UI_VPARSE_HOST_HPP

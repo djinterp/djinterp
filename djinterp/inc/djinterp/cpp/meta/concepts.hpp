@@ -49,10 +49,11 @@
 * lacks concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1026,5 +1027,6 @@ concept nonvoid_pack = ((!std::is_void_v<Types>) && ...);
 NS_END  // djinterp
 
 #endif  // C++20 with concepts
+
 
 #endif  // DJINTERP_META_CONCEPTS_HPP

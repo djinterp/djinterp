@@ -8,10 +8,11 @@
 * REPLACE; the refusing knob has its own suite, ostream_template_refuse).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std

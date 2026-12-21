@@ -19,10 +19,11 @@
 * per-type delivery through process() is exactly their contract.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_dispatcher_tests_queue.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

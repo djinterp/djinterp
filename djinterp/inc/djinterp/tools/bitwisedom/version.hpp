@@ -22,10 +22,11 @@
 * that does not gets the one here.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/version.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -61,5 +62,6 @@ TABLE OF CONTENTS
 //   constant: the program's own name, as diagnostics begin and a module of
 // the program names the program it belongs to.
 #define BITWISEDOM_PROGRAM "bitwisedom"
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_VERSION_HPP

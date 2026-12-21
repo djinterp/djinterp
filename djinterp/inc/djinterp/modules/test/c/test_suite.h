@@ -57,24 +57,12 @@
 * OPTIONS
 * -------
 *   struct dj_test_suite_options, test_suite_options.h's: how much the report
-* shows (D_TEST_SUITE_SHOW_*), whether each module prints its results table, a
-* filter on test paths, and where the report goes: a C stream (stdout unless
-* set), a dj_ostream of c/util/ostream (a file, the console or a string), which
-* wins over the stream when set, or a path or nowhere by name. The run's
-* settings, too: colour, timing and its unit, stopping early, repeating, and
-* the update mode, which rewrites an expected text read from a file.
-* d_test_run_modules reads them from the command line: --failures, --tests (the
-* default), --checks, --no-table, --filter=TEXT,
-* --output=stdout|stderr|none|PATH, --color=auto|always|never, --timing,
-* --time-unit=ns|us|ms|s|auto, --stop-on-failure, --max-failures=N, --repeat=N,
-* --repeat-until=all|failure, --update, --timeout-ms=N,
-* --timeout-mode=after|watchdog|isolate, --no-listeners,
-* --hook-failure=skip|fail|stop, --paused-tests=report|omit, --array-diffs=N,
-* --report-junit=PATH and --help; and, for a report builder
-* (output/test_report_runner.h), the document it writes:
-* --document=pdf|html|markdown|tex|text|wiki|xml, --split=whole-run|per-module
-* and --output-file=PATH. The spec runner writes no document, and leaves those
-* three alone.
+* shows, whether each module prints its results table, a filter on test paths,
+* and where the report goes (a C stream, a dj_ostream, a path or nowhere); and
+* the run's settings: colour, timing, stopping early, repeating, the update
+* mode, time limits, listeners, hooks, paused tests and array diffs.
+* d_test_run_modules reads each from its command-line flag, and a report
+* builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
 * kinds (test_event.h); runs the hooks a spec gives its modules and blocks;
 * can be paused and resumed; holds each test to a time limit; and compares
@@ -82,15 +70,13 @@
 *
 * CONFIGURATION
 * -------------
-*   modules/test/config/c/cfg_test_suite.h: each option's default is a knob
-* there (D_CFG_TEST_SHOW, _TABLE, _OUTPUT_STREAM, _COLOR, _TIMING,
-* _TIME_UNIT, _STOP_ON_FAILURE, _MAX_FAILURES, _REPEAT, _REPEAT_UNTIL,
-* _UPDATE, _TIMEOUT_MS, _TIMEOUT_MODE, _LISTENERS, _HOOKS, _HOOK_FAILURE,
-* _PAUSED_TESTS, _ARRAY_DIFFS); D_CFG_TEST_TIMEOUT_WATCHDOG and
-* D_CFG_TEST_ISOLATE build those modes; and D_CFG_TEST_MACHINE compiles the
-* test djin (3.8).
+*   The D_CFG_TEST_* knobs of modules/test/config/c/cfg_test_suite.h: each
+* option's default, whether the watchdog and isolation are built, and the test
+* djin (3.8).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
@@ -1935,5 +1921,6 @@ d_test_suite_check_array_at(
     { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms) }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_TEST_SUITE_H

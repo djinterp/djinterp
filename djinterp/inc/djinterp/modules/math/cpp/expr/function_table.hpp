@@ -115,6 +115,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
@@ -137,7 +138,8 @@ TABLE OF CONTENTS
     ------
     1.  The table
          1.  expr_table
-         2.  expr_function_table, expr_constant_table
+         2.  expr_function_table
+             expr_constant_table
 3.  LINEAR ALGEBRA
     --------------
     1.  In a floating-point type
@@ -148,9 +150,14 @@ TABLE OF CONTENTS
              expr_trace_value, expr_norm_value, expr_eig_value,
              expr_dot_value, expr_cross_value, expr_solve_value
     3.  The quaternions' own
-         1.  expr_quat_in, expr_quat_complex, expr_quat_value
-         2.  expr_parts_value, expr_rotate_value
-         3.  expr_rotmat_value, expr_rotquat_value, expr_slerp_value
+         1.  expr_quat_in
+             expr_quat_complex
+             expr_quat_value
+         2.  expr_parts_value
+             expr_rotate_value
+         3.  expr_rotmat_value
+             expr_rotquat_value
+             expr_slerp_value
 4.  THE STANDARD TABLES
     -------------------
     1.  The functions
@@ -1510,5 +1517,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP

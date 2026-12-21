@@ -14,10 +14,11 @@
 * the certificates net_tests_pki.c makes; without them they pass as skipped.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -484,5 +485,6 @@ d_tests_smtp(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_SMTP_SMTP_TESTS_H

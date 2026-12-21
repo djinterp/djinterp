@@ -25,10 +25,11 @@
 * all_passed() true on a non-empty forest).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_tree_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                             created: 2026.06.26
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TREE_TESTS_
@@ -553,5 +554,6 @@ dt::DModuleSpec tree_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_TREE_TESTS_

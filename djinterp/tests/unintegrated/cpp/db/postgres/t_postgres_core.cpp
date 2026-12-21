@@ -26,10 +26,11 @@
 * scripts/ci/check_db_postgres.sh does.
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/postgres/t_postgres_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -1416,5 +1417,6 @@ int main(void)
 
     return 0;
 }
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

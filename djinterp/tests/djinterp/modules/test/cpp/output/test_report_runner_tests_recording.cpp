@@ -2,10 +2,11 @@
 * djinterp [test.output]                  test_report_runner_tests_recording.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_recording.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header

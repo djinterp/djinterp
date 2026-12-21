@@ -8,10 +8,11 @@
 * limit, both describer forms, and a machine whose operations are all null.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/desc/desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 

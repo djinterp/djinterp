@@ -9,10 +9,11 @@
 * notes what the engine gave instead.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std

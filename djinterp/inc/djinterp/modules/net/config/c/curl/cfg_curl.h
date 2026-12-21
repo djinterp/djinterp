@@ -27,10 +27,12 @@
 * version.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/curl/cfg_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -111,5 +113,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_CURL
 //   value: 1 if the binding is built over libcurl.
 #define D_INTERNAL_CURL D_CFG_NORM(D_CFG_CURL)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_CURL_CFG_CURL_H

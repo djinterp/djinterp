@@ -4,10 +4,11 @@
 * Grouping over a corpus: balance, depth, and the files that are not balanced.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/corpus_group.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // grouping over a corpus: balance, depth, and the files that are not balanced
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"

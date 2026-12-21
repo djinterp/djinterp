@@ -12,10 +12,11 @@
 * why.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests_compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./pdf_stream_tests.hpp"  // corresponding header
 // std

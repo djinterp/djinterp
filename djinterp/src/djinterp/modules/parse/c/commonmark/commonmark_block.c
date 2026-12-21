@@ -22,10 +22,11 @@
 * tight unless a blank line stands between its items or their blocks.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_block.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./commonmark_internal.h"  // corresponding header
 // std

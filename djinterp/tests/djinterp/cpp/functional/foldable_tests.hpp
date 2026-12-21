@@ -28,10 +28,11 @@
 *     II.7    fold_any / fold_all ...... foldable_tests_predicates.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_
@@ -177,5 +178,6 @@ struct foldable_traits< ::djinterp::testing::seq<_Type>, void >
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_

@@ -26,10 +26,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_NUMERIC_LIMITS_HPP
@@ -962,5 +963,6 @@ namespace internal
 #undef RE_STD_LDBL_HAS_QNAN
 #undef RE_STD_LDBL_HAS_DENORM
 #undef RE_STD_LIMITS_BUILTINS
+
 
 #endif  // RE_STD_LIMITS_NUMERIC_LIMITS_HPP

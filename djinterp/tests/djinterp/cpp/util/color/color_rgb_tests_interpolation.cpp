@@ -8,10 +8,11 @@
 * float and the checks compare with ==.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_interpolation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./color_rgb_tests.hpp"  // corresponding header

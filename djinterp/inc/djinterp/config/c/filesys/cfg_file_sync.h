@@ -30,10 +30,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_sync.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -200,5 +202,6 @@ TABLE OF CONTENTS
 #else
     #define D_FILE_SYNC_REACHES_PLATTER 1
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_SYNC_H

@@ -8,10 +8,11 @@
 * typedefs, and building a small multi-node chain by hand through make.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_type.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

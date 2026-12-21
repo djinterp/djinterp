@@ -52,13 +52,13 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DEFINE_QUALIFIERS, D_CFG_DEFINE_STATIC, D_CFG_DEFINE_INLINE,
-* D_CFG_DEFINE_CONSTEXPR, D_CFG_DEFINE_EXTERN_C and D_CFG_EXTERN_C_LINKAGE in
-* every build; D_CFG_TESTING_DEFINE_STATIC, D_CFG_TESTING_DEFINE_INLINE and
-* D_CFG_TESTING_STRIP_CONSTEXPR, with the deprecated D_TESTING_CONSTEXPR, in
-* testing mode.
+*   The D_CFG_DEFINE_* knobs and D_CFG_EXTERN_C_LINKAGE in every build; the
+* D_CFG_TESTING_* qualifier knobs, with the deprecated D_TESTING_CONSTEXPR, in
+* testing mode. Each is described where it is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cfg_qualifiers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -388,5 +388,6 @@ TABLE OF CONTENTS
 // Safe in #if.  Ask this rather than `defined(__cplusplus)` - the two differ
 // whenever D_CFG_EXTERN_C_LINKAGE is 0.
 #define D_QUAL_EXTERN_C_IS_ACTIVE           D_INTERNAL_QUAL_EXTERN_C_LINKAGE
+
 
 #endif  // DJINTERP_CONFIG_CFG_QUALIFIERS_H

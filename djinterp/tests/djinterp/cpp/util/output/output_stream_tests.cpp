@@ -11,10 +11,11 @@
 * writer.hpp sink from C++14, where those exist.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./output_stream_tests.hpp"  // corresponding header
 // std

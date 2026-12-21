@@ -2,10 +2,11 @@
 * djinterp [sync]                                   lock_policy_tests_runner.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests_runner.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  lock_policy_tests_runner.cpp
 //   Entry point for the lock_policy.hpp suite: registers every section's tests

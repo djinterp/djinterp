@@ -7,10 +7,11 @@
 * skips, rather than fail for the machine's sake.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./dynload_tests.h"  // the suite's tests

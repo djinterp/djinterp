@@ -2,10 +2,11 @@
 * djinterp [functional]                     structural_traits_tests_concepts.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_concepts.cpp
 //   Section V - the protocol concepts: BinaryCallable, Reducer, Transducer,

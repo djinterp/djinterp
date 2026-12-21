@@ -23,10 +23,11 @@
 *   All tests are flat in djinterp::testing.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -427,5 +428,6 @@ struct monad_traits<testing::DTestMaybe<_Value> >
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_POLYNOMIAL_TESTS_

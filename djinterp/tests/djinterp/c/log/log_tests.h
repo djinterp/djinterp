@@ -7,10 +7,11 @@
 * point, and the runner in its CMake leaf makes the suite and runs it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/log/log_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_LOG_TESTS_H
@@ -30,5 +31,6 @@ void
 d_tests_log(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_C_LOG_TESTS_H

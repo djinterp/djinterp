@@ -31,10 +31,11 @@
 * eight table headers no program reached have sections written for them.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/table/table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_CONTAINER_TABLE_TESTS_
 #define DJINTERP_CONTAINER_TABLE_TESTS_ 1
@@ -625,5 +626,6 @@ dt::DModuleSpec table_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_TESTS_

@@ -35,10 +35,12 @@
 * descriptor or the process (D_FILE_LOCK_IS_PER_DESCRIPTION).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_lock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -119,5 +121,6 @@ d_file_lock_stream(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_LOCK_H

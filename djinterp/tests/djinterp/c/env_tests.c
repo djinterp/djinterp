@@ -12,10 +12,11 @@
 * env_tests_profile.c.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/env_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.19
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./env_tests.h"

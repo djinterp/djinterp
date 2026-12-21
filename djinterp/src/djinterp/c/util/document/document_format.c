@@ -7,10 +7,11 @@
 * after the names, as the C++'s reads its canonical spellings first.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/document_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_format.h"  // corresponding header
 // std

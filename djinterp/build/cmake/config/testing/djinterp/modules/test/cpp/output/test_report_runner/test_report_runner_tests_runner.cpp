@@ -12,6 +12,7 @@
 * section exercises the packaging arm that macro gates.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report_runner/test_report_runner_tests_runner.cpp
 *                test_report_runner/test_report_runner_tests_runner.cpp
 * link(s):   TBA

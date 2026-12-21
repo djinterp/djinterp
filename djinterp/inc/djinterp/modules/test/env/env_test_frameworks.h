@@ -34,10 +34,12 @@
 * configuration headers. It has no D_CFG_ knob of its own.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/env_test_frameworks.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -331,5 +333,6 @@ TABLE OF CONTENTS
         #define D_ENV_TEST_HAS_ANY_FRAMEWORK 0
     #endif
 #endif  // D_ENV_TEST_HAS_ANY_FRAMEWORK
+
 
 #endif  // DJINTERP_ENV_TEST_FRAMEWORKS_H

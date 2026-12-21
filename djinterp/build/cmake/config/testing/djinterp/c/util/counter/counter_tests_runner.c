@@ -4,10 +4,11 @@
 * The runner for the counter family's suite: one module spec, the suite's own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/util/counter/counter_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header's provider face
 // djinterp

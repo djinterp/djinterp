@@ -37,10 +37,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/new/new_handler.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -195,5 +196,6 @@ get_new_handler() throw()
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_NEW_HANDLER_HPP

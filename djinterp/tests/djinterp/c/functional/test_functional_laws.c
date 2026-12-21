@@ -2,10 +2,11 @@
 * djinterp [functional]                                   test_functional_laws.c
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/functional/test_functional_laws.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./test_functional_laws.h"  // corresponding header

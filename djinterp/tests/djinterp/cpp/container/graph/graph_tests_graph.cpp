@@ -8,10 +8,11 @@
 * structure alone; and emplacing.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_graph.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header

@@ -5,10 +5,11 @@
 * decrement, reset and reset_all, as the test counter's own.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/util/counter/test_counter_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.26
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_counter_tests.hpp"  // corresponding header

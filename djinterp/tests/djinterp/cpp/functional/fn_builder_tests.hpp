@@ -16,10 +16,11 @@
 * and reports like every other DTest module.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -413,5 +414,6 @@ fn_builder_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_FN_BUILDER_TESTS_

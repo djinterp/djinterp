@@ -4,10 +4,11 @@
 * djman's main: its parser, its program (djman.h), and the kit's run of it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djman/djman_main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>   // fputs, stderr

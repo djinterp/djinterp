@@ -5,10 +5,11 @@
 * iteration over the atomics, and four threads' increments with none lost.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/array/array_tests_atomic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

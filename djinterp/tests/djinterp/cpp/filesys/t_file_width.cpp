@@ -23,10 +23,11 @@
 * the C++ ladder compiles it at every rung.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/filesys/t_file_width.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cerrno>  // EOVERFLOW

@@ -4,10 +4,11 @@
 * dstring.h's suite, block "register": the register's decisions on dstring.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/dstring_tests_register.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dstring_tests.h"  // corresponding header
 

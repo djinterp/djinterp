@@ -64,6 +64,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
@@ -616,5 +617,6 @@ namespace re_std
 }  // re_std
 
 #endif  // CPP11+ && ALIAS_TEMPLATES
+
 
 #endif  // RE_STD_TYPE_TRAITS_COMMON_REFERENCE_HPP

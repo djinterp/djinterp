@@ -29,10 +29,11 @@
 * D_CFG_FILE_WRITE_CREATE_MODE is the mode a new file is made with.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/tools/cli/cli_io.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -46,7 +47,8 @@ TABLE OF CONTENTS
 2.  STREAMS AND TERMINALS
     ---------------------
     1.  Sinks
-         1.  output_sink / error_sink
+         1.  output_sink
+             error_sink
     2.  Terminals
          1.  is_terminal
          2.  terminal_columns
@@ -400,5 +402,6 @@ write_file(
 
 }  // namespace cli
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TOOLS_CLI_IO_HPP

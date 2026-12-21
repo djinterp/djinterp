@@ -35,10 +35,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -72,7 +73,8 @@ TABLE OF CONTENTS
     2.  DTupleTotalElements
     3.  tuple_common_element_type
     4.  make_2d_tuple_of
-    5.  tuple_row_type / tuple_row_size
+    5.  tuple_row_type
+        tuple_row_size
 13. TUPLE OF TUPLES TYPE RELATION TRAITS
     ------------------------------------
 */
@@ -1532,5 +1534,6 @@ struct all_inner_tuple_elements_one_type<
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_META_DTUPLE_HPP

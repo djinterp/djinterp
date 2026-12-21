@@ -8,10 +8,11 @@
 * cannot run yet.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dproperty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dproperty.h"  // corresponding header
 // std

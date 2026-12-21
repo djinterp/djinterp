@@ -12,10 +12,11 @@
 * types (int, std::forward_list) classify non_container.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_kind.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

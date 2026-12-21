@@ -15,10 +15,11 @@
 * is empty rather than an error.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /tests/djinterp/tools/vparse/tool_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -274,5 +275,6 @@ int run_sections(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // VPARSE_TESTS_TOOL_TESTS_HPP

@@ -7,6 +7,7 @@
 * utilities, symbolic links, pipes, and binary I/O helpers.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/dfile_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
@@ -246,5 +247,6 @@ bool d_tests_dfile_null_params_all(struct dj_test_suite* _suite);
 
 // master test runner
 bool d_tests_dfile_run_all(struct dj_test_suite* _suite);
+
 
 #endif  // DJINTERP_TESTS_C_FILESYS_DFILE_TESTS_H

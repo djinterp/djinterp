@@ -15,10 +15,11 @@
 * feature table is checked whole; without it, its note is.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/unintegrated/cpp/env/t_env_printer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf, std::fclose, std::fread, std::rewind

@@ -12,10 +12,11 @@
 * hand (--selftest).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/desc_gen/desc_gen_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 

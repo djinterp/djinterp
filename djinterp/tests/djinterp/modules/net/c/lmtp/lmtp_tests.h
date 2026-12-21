@@ -22,10 +22,11 @@
 * needs-server, which a run without servers leaves out.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -289,5 +290,6 @@ d_tests_lmtp(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_LMTP_LMTP_TESTS_H

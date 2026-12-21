@@ -12,10 +12,11 @@
 * generation needs; a kernel without it is served from the device.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/crypto/c/crypto_random.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./crypto_internal.h"  // corresponding header
 // std
@@ -337,5 +338,6 @@ d_crypto_internal_os_random(
 }
 
 #endif
+
 
 #endif

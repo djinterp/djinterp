@@ -5,10 +5,11 @@
 * default_* constants (section 1).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 

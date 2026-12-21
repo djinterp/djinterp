@@ -9,10 +9,11 @@
 * this build has no pipes.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_pipe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_pipe.h"  // corresponding header
 // std
@@ -449,5 +450,6 @@ d_pipe_exit_code(
 }
 
 #endif  // D_CFG_FILE_HAS_WIN32
+
 
 #endif  // D_INTERNAL_FILE_HAS_PIPES

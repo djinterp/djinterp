@@ -42,10 +42,11 @@
 * D_CFG_MEM_USE_CONCEPTS).
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/memory/mem_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -54,23 +55,33 @@ TABLE OF CONTENTS
 1.  VOCABULARY ALIASES
     ------------------
     1.  DMemSize, DMemStatus, DMemBlock and DMemStats
-    2.  status_is_ok and status_name
+    2.  status_is_ok
+        status_name
 2.  ALIGNMENT KERNELS
     -----------------
-    1.  is_pow2, align_up, align_padding and is_aligned
-    2.  align_of and size_of
+    1.  is_pow2
+        align_up
+        align_padding
+        is_aligned
+    2.  align_of
+        size_of
 3.  TRAITS
     ------
-    1.  has_allocate, has_release and has_reset
+    1.  has_allocate
+        has_release
+        has_reset
     2.  is_memory_resource
 4.  CONCEPTS
     --------
-    1.  memory_resource_c, releasing_resource and resettable_resource
+    1.  memory_resource_c
+        releasing_resource
+        resettable_resource
 5.  THE COST LAW
     ------------
 6.  FAILING AN ALLOCATION
     ---------------------
-    1.  fail_allocation and fail_array_length
+    1.  fail_allocation
+        fail_array_length
 */
 
 #ifndef DJINTERP_MEMORY_MEM_COMMON_HPP
@@ -451,5 +462,6 @@ NS_END  // internal
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_MEMORY_MEM_COMMON_HPP

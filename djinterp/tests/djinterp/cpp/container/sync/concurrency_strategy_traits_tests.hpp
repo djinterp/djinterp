@@ -48,6 +48,7 @@
 * and no mutator - as mutable_container_traits.hpp recognises it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
@@ -529,5 +530,6 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_

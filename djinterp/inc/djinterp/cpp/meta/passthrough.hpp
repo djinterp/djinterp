@@ -29,10 +29,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/meta/passthrough.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -128,5 +129,6 @@ D_CONSTEXPR bool is_passthrough_v = is_passthrough<Type>::value;
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
+
 
 #endif  // DJINTERP_META_PASSTHROUGH_HPP

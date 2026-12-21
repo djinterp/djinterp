@@ -48,6 +48,7 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/binary/encode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -64,7 +65,9 @@ TABLE OF CONTENTS
          2.  DSerialLength
          3.  DSerialFidelity
     2.  The defaults
-         1.  default_endian, default_length, default_fidelity
+         1.  default_endian
+             default_length
+             default_fidelity
 2.  PARAMETERISED BYTE WRITERS
     --------------------------
     1.  internal::put_uint
@@ -520,5 +523,6 @@ encode_leaf(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_BINARY_ENCODE_OPTIONS_HPP

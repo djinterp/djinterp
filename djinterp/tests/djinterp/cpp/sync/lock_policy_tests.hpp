@@ -66,6 +66,7 @@
 * to avoid, and which this suite is careful never to spring.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -245,5 +246,6 @@ bool tests_default_matches_the_selector();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_LOCK_POLICY_

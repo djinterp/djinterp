@@ -49,6 +49,7 @@
 *        tests/djinterp/modules/math/c/number/t_value_boxed.c -o t_value_boxed -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/number/t_value_boxed.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15

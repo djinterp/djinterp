@@ -25,10 +25,11 @@
 *   C++17, djinterp::ui's floor.
 *
 *
+* requires:  C++17 <--> C++23
 * path:      /tests/djinterp/tools/ui/ui_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_UI_UI_TESTS_HPP
@@ -244,5 +245,6 @@ tests_scene_projection();
 // d_tests_ui_module
 //   constant: the suite, as a module of DTest's C face.
 extern const struct dj_test_module_spec d_tests_ui_module;
+
 
 #endif  // DJINTERP_TESTS_UI_UI_TESTS_HPP

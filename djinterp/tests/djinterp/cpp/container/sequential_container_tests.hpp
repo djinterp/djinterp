@@ -30,10 +30,11 @@
 *        pins deque == list_like and names the dead arm.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
@@ -439,5 +440,6 @@ dt::DModuleSpec sequential_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_

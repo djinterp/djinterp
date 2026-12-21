@@ -9,10 +9,11 @@
 * colleague types provide on_event(const ping&).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

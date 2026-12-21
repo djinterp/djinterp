@@ -25,10 +25,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/table/table_carrier.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1025,5 +1027,6 @@ D_STATIC_ASSERT(offsetof(struct dj_table,
                 "dj_table field drift: the extents must follow cells");
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_TABLE_CARRIER_H

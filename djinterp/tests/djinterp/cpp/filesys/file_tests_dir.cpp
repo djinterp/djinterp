@@ -28,10 +28,11 @@
 * error clear, which is the half that a naive implementation gets wrong.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/filesys/file_tests_dir.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

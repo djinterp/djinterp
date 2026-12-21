@@ -28,10 +28,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/typeinfo/bad_typeid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINFO_BAD_TYPEID_HPP
@@ -59,5 +60,6 @@ using ::std::bad_typeid;
 }  // re_std
 
 #endif  // RE_STD_HAS_RTTI
+
 
 #endif  // RE_STD_TYPEINFO_BAD_TYPEID_HPP

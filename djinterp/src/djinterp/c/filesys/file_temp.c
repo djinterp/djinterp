@@ -14,10 +14,11 @@
 * d_file_temp_name, the racy form, is compiled only when the build allows it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -1019,5 +1020,6 @@ d_internal_file_temp_create(
                          "exhausted attempts to find a free temporary name",
                          -1);
 }
+
 
 #endif  // D_FILE_BACKEND_IS_STDC

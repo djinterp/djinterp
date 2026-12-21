@@ -35,10 +35,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/any/any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -399,5 +400,6 @@ any_cast(
 }  // re_std
 
 #endif  // RE_STD_HAS_LONG_LONG
+
 
 #endif  // RE_STD_ANY_CAST_HPP

@@ -40,10 +40,12 @@
 * Define one to 1 and the ones before it to 0 to force a backend.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/sync/datomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -451,9 +453,9 @@ D_LONG_LONG_DIAG_POP
 #endif  // D_ENV_HAS_LONG_LONG
 
 // D_ATOMIC_INTEGER_TYPES
-//   X-macro: invokes X(suffix, value_type, atomic_type, zero_literal)
-// for every integer-width atomic type. Pointer atomics are excluded
-// because they lack arithmetic and bitwise operations.
+//   x-macro: invokes X(suffix, value_type, atomic_type, zero_literal) for every
+// integer-width atomic type. Pointer atomics are excluded because they lack
+// arithmetic and bitwise operations.
 #define D_ATOMIC_INTEGER_TYPES(X)                                         \
     X(int,    int,                dj_atomic_int,    0)                     \
     X(uint,   unsigned int,       dj_atomic_uint,   0U)                    \
@@ -835,5 +837,6 @@ bool
 d_atomic_is_lock_free_8(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_SYNC_DATOMIC_H

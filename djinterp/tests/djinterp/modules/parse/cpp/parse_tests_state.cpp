@@ -2,10 +2,11 @@
 * djinterp [parse]                                         parse_tests_state.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_state.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <climits>

@@ -12,10 +12,11 @@
 * assertion held.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -200,5 +201,6 @@ d_tests_ssh(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_SSH_SSH_TESTS_H

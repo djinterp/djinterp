@@ -8,10 +8,11 @@
 * without a 64-bit integer type.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
@@ -182,5 +183,6 @@ DServer::DServer(
 NS_END  // lmtp
 NS_END  // net
 NS_END  // djinterp
+
 
 #endif  // D_INTERNAL_NET_HAS_INT64

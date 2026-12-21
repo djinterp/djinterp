@@ -12,10 +12,11 @@
 * a runner prints is the count of things that were checked.
 *
 *
+* requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./parse_substrate_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -527,5 +528,6 @@ const dj_tests_section d_tests_parse_substrate[] =
 //   constant: how many sections the table above holds in this build.
 const std::size_t d_tests_parse_substrate_count =
     sizeof(d_tests_parse_substrate) / sizeof(d_tests_parse_substrate[0]);
+
 
 #endif  // floor, for now

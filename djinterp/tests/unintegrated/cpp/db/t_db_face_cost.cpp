@@ -18,10 +18,11 @@
 * so does this file.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/unintegrated/cpp/db/t_db_face_cost.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"      // under
@@ -430,5 +431,6 @@ std::expected<re_std::int64_t, int> d_tests_db_face_cost_face_expected(
 }
 
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
+
 
 #endif  // defined(INT64_MAX)

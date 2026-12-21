@@ -6,10 +6,11 @@
 * carries, its message and its status code.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // corresponding header
 

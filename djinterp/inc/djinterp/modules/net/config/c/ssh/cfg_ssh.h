@@ -33,22 +33,20 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_SSH_LIBSSH2: 1, the default, compiles the libssh2 engine where libssh2
-* 1.9.0 or later is found. D_CFG_SSH_HOST_KEY_POLICY: D_CFG_SSH_HOST_KEY_STRICT,
-* the default, ACCEPT_NEW, CALLBACK, or INSECURE_ACCEPT_ANY, for tests against
-* throwaway servers only. D_CFG_SSH_HASH_KNOWN_HOSTS,
-* D_CFG_SSH_SYSTEM_KNOWN_HOSTS, D_CFG_SSH_RESTRICT_ALGORITHMS and
-* D_CFG_SSH_AUTH_AGENT: 1 by default, to record new hosts hashed, read the
-* administrator's known_hosts file, offer only the module's ciphers and MACs,
-* and try the agent's keys. D_CFG_SSH_TIMEOUT_MS: the deadline for each blocking
-* operation, in milliseconds, 30000. Each knob that relaxes a default says, at
-* its definition, what it gives up.
+*   The D_CFG_SSH_* knobs, each described where it is defined: the libssh2
+* engine (built where libssh2 1.9.0 or later is found), the host-key policy
+* (strict by default; INSECURE_ACCEPT_ANY for tests against throwaway servers
+* only), hashed and system known_hosts, the module's algorithms only, the agent,
+* and the deadline of a blocking operation (30000 ms). Each knob that relaxes a
+* default says, at its definition, what it gives up.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -397,5 +395,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_SSH_TIMEOUT_MS
 //   value: the default deadline for blocking operations, in milliseconds.
 #define D_INTERNAL_SSH_TIMEOUT_MS D_CFG_NORM(D_CFG_SSH_TIMEOUT_MS)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_SSH_CFG_SSH_H

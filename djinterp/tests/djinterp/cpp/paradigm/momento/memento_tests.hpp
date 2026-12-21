@@ -36,10 +36,11 @@
 * suggested restore_memento fix (preserve m_sequence across restore) is applied.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEMENTO_TESTS_
@@ -588,5 +589,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_MEMENTO_TESTS_

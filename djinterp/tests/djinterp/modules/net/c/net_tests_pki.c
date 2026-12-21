@@ -14,10 +14,11 @@
 * STARTTLS's own.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./net_tests_pki.h"  // corresponding header
 // std

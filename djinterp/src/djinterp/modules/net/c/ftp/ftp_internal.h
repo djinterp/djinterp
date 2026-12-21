@@ -8,10 +8,11 @@
 * installed, and not part of the public interface.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/ftp/ftp_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -319,5 +320,6 @@ d_ftp_internal_civil_from_days(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_FTP_FTP_INTERNAL_H

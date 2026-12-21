@@ -59,6 +59,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/functional/function.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
@@ -2118,5 +2119,6 @@ swap(
 }  // re_std
 
 #endif // variadic templates + rvalue references
+
 
 #endif  // RE_STD_FUNCTIONAL_FUNCTION_HPP

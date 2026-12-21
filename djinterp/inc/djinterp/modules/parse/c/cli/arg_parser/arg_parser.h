@@ -41,10 +41,12 @@
 * how near a suggestion must be.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -96,7 +98,8 @@ TABLE OF CONTENTS
          1.  d_arg_failure_simple
          2.  d_arg_failure_help
     3.  Failing from a callback
-         1.  d_arg_command_fail / d_arg_option_fail
+         1.  d_arg_command_fail
+             d_arg_option_fail
          2.  d_arg_command_fail_runtime
 6.  SETTINGS
     --------
@@ -1134,5 +1137,6 @@ d_arg_parser_clear_definition_error(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_H

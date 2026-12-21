@@ -8,10 +8,11 @@
 * the PDF module's floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -70,5 +71,6 @@ void
 d_tests_pdf_parity_block(
     dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_PDF_PDF_STREAM_TESTS_HPP

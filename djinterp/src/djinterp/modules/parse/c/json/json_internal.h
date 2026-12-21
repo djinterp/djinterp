@@ -6,10 +6,11 @@
 * helpers more than one of them calls. Not part of parse's interface.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/json/json_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_JSON_INTERNAL_H
@@ -195,5 +196,6 @@ d_internal_json_put_utf8(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_JSON_INTERNAL_H

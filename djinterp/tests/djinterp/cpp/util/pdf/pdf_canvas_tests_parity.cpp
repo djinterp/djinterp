@@ -16,10 +16,11 @@
 * build has no zlib, the compressed comparisons are, and say why.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_canvas_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "pdf_canvas_tests.hpp"  // the suite's entry points, DTest's C face

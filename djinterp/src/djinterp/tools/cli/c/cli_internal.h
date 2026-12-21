@@ -14,10 +14,11 @@
 * section 3 in cli_plugin.c.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/cli/c/cli_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,7 +66,8 @@ TABLE OF CONTENTS
     1.  The parser's layout
          1.  d_cli_internal_parser_layout
     2.  The exit statuses
-         1.  D_CLI_INTERNAL_EXIT_MEANINGS, dj_cli_internal_exit_meanings
+         1.  D_CLI_INTERNAL_EXIT_MEANINGS
+             dj_cli_internal_exit_meanings
 */
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_INTERNAL_H
@@ -478,5 +480,6 @@ extern const char* const
     dj_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS];
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_INTERNAL_H

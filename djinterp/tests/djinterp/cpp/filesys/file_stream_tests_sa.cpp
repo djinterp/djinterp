@@ -49,6 +49,7 @@
 *   not exist, so the open fails for the reason the assertion expects.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/filesys/file_stream_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18

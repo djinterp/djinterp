@@ -8,10 +8,11 @@
 * bytes, so each line and the body cross in pieces.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp

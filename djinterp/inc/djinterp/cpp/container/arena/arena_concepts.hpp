@@ -27,10 +27,11 @@
 * lacks C++20 concepts, it is empty.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/arena/arena_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -310,5 +311,6 @@ NS_END  // djinterp
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_CONTAINER_ARENA_CONCEPTS_HPP

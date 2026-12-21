@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -177,5 +178,6 @@ TABLE OF CONTENTS
 // D_BSON_TYPE_MINKEY_V
 //   value: 0xFF, MinKey, which sorts before every other value.
 #define D_BSON_TYPE_MINKEY_V      0xFF
+
 
 #endif  // DJINTERP_DB_MONGODB_CODES_HPP

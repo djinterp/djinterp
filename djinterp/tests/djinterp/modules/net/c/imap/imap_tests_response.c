@@ -9,10 +9,11 @@
 * partial token, until the octets it lacks arrive.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp

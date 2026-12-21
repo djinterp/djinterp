@@ -2,10 +2,11 @@
 * djinterp [functional]                            pipeline_tests_finalization.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/pipeline_tests_finalization.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./pipeline_tests.h"  // d_tests_pipeline_end, d_tests_pipeline_free

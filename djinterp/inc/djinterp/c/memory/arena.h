@@ -49,17 +49,16 @@
 *
 * CONFIGURATION
 * -------------
-*   cfg_arena.h: D_CFG_ARENA_CHAIN (whether an arena may hold more than one
-* region), D_CFG_ARENA_GROWTH and D_CFG_ARENA_GROWTH_RUNTIME (how the next
-* region is sized), D_CFG_ARENA_REGION_BYTES, D_CFG_ARENA_MAX_REGION_BYTES and
-* D_CFG_ARENA_REGION_ALIGN (the regions' geometry), D_CFG_ARENA_MARKS and
-* D_CFG_ARENA_VALIDATE_MARKS (mark and rewind), D_CFG_ARENA_LAST_ALLOC
-* (d_arena_extend and d_arena_pop_last), D_CFG_ARENA_OWNS (d_arena_owns) and
-* D_CFG_ARENA_AS_SOURCE (d_arena_as_source). cfg_mem_common.h's knobs, the
-* counter width, accounting, poisoning and guard bands among them, reach the
-* arena too.
+*   The D_CFG_ARENA_* knobs of config/c/memory/cfg_arena.h: whether an arena may
+* hold more than one region, how the next region is sized, the regions'
+* geometry, mark and rewind, and the optional calls (d_arena_extend,
+* d_arena_pop_last, d_arena_owns, d_arena_as_source). cfg_mem_common.h's
+* D_CFG_MEM_* knobs, the counter width, accounting, poisoning and guard bands
+* among them, reach the arena too.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/memory/arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -829,5 +828,6 @@ D_STATIC_ASSERT(sizeof(struct dj_arena_region) <=
 #endif  // D_INTERNAL_MEM_ASSERT_LAYOUT
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_MEMORY_ARENA_H

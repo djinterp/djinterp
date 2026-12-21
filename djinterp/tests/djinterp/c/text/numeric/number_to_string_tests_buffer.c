@@ -6,10 +6,11 @@
 * write what fits, always terminated, and return the length of the whole text.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/numeric/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 

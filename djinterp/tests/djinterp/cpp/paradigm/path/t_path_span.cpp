@@ -5,10 +5,11 @@
 * same grammars the C test reads by.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/paradigm/path/t_path_span.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/paradigm/path/path_span.hpp"  // the header under test
 #include <cstdio>  // std::printf

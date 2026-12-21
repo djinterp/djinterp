@@ -5,10 +5,11 @@
 * decode_failure, and of the member-decode probe (sections 3 and 4).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 

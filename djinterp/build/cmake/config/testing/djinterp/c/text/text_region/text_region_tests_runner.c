@@ -4,10 +4,11 @@
 * The runner for c/text/text_region's suite: one module spec, the suite's own.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/text/text_region/text_region_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // DTEST_SPEC_MODE
 //   constant: the suite header's provider face, chosen before it is

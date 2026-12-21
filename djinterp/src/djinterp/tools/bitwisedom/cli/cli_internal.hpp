@@ -20,10 +20,11 @@
 * `uart.json:3:7: error: ...` - as compilers place theirs.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -48,7 +49,8 @@ TABLE OF CONTENTS
          1.  row_named
          2.  shown_name
     2.  Numbers
-         1.  read_value / read_number
+         1.  read_value
+             read_number
     3.  Words
          1.  choice_of / word_list / nearest
          2.  bad_word
@@ -62,7 +64,8 @@ TABLE OF CONTENTS
          2.  table
          3.  plural
     2.  Formats
-         1.  add_format / json_wanted
+         1.  add_format
+             json_wanted
     3.  Diagnostics
          1.  report_issues
          2.  report_new_issues
@@ -72,13 +75,16 @@ TABLE OF CONTENTS
 4.  COMMANDS
     --------
     1.  Headings
-         1.  READING / CHANGING
+         1.  READING
+             CHANGING
     2.  gen
          1.  DGenRequest
          2.  add_gen_options
          3.  run_gen
     3.  The commands
-         1.  add_read_commands / add_edit_commands / add_row_commands
+         1.  add_read_commands
+             add_edit_commands
+             add_row_commands
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_CLI_CLI_INTERNAL_HPP
@@ -745,5 +751,6 @@ add_row_commands(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_CLI_CLI_INTERNAL_HPP

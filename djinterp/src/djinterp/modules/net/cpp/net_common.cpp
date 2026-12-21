@@ -8,10 +8,11 @@
 * there.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/net/cpp/net_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // corresponding header
 // std

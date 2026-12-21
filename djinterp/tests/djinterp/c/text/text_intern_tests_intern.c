@@ -4,10 +4,11 @@
 * The text_intern suite: every block, as the table is small.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_intern_tests_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_intern_tests.h"  // corresponding header
 

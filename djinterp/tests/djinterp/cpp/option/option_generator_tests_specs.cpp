@@ -10,10 +10,11 @@
 * token).  C++20-gated (the whole header self-suppresses below it).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_generator_tests_specs.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

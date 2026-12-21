@@ -26,10 +26,12 @@
 *   D_CFG_DB_LOG_VENDOR_MESSAGE, below: 1 by default.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/cfg_db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -86,5 +88,6 @@ TABLE OF CONTENTS
 //   constant: D_CFG_DB_LOG_VENDOR_MESSAGE, as 0 or 1.
 #define D_INTERNAL_DB_LOG_VENDOR_MESSAGE                                       \
     D_CFG_NORM(D_CFG_DB_LOG_VENDOR_MESSAGE)
+
 
 #endif  // DJINTERP_CONFIG_C_DB_CFG_DB_LOG_H

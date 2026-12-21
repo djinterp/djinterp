@@ -11,10 +11,11 @@
 * C translation unit cannot see.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_env_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -123,5 +124,6 @@ d_tests_test_env_cpp_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_CPP_TEST_ENV_TESTS_HPP

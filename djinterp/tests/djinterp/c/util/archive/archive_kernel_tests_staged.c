@@ -9,10 +9,11 @@
 * BUFFER_TOO_SMALL.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_staged.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std

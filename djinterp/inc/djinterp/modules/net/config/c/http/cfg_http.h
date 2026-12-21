@@ -26,10 +26,12 @@
 * the start line through the empty line that ends it, 65536 bytes.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/http/cfg_http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -105,5 +107,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_HTTP_HEAD_MAX
 //   constant: D_CFG_HTTP_HEAD_MAX, as d_http1_parser_init gives it.
 #define D_INTERNAL_HTTP_HEAD_MAX D_CFG_NORM(D_CFG_HTTP_HEAD_MAX)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_HTTP_CFG_HTTP_H

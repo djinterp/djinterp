@@ -15,10 +15,11 @@
 * FAILS - the one type here for which this trait is false.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_entailment.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

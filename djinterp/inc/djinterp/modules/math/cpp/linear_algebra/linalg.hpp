@@ -73,6 +73,7 @@
 * level and knobs, as its banner says.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
@@ -99,5 +100,6 @@
 #include "./dynamic_matrix.hpp"
 // the opt-in lazy type (C++11)
 #include "./lazy.hpp"
+
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_HPP

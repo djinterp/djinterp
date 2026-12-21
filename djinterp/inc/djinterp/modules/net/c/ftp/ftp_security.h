@@ -21,10 +21,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -107,5 +109,6 @@ d_ftp_protection_from_code(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_NET_FTP_SECURITY_H

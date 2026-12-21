@@ -2,10 +2,11 @@
 * djinterp [functional]                              polynomial_tests_values.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_values.cpp
 //   Section I - value-level poly_* vocabulary (var/unit/const/sum/product).

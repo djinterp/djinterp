@@ -41,10 +41,11 @@
 * is the reproduction.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1243,5 +1244,6 @@ dt::DModuleSpec traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_TEST_TRAITS_TESTS_

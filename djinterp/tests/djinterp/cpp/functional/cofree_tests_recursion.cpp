@@ -24,10 +24,11 @@
 * so they may appear in trailing return types on every language floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_recursion.cpp
 * link(s):   ch-recursion.tex
 * author(s): djinterp DTest suite                            created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

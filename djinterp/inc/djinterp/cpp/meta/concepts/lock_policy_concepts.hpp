@@ -33,10 +33,11 @@
 * declares nothing.
 *
 *
+* requires:  C++20 <--> C++26
 * path:      /inc/djinterp/cpp/meta/concepts/lock_policy_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -102,5 +103,6 @@ concept SynchronizingLockPolicy =
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
+
 
 #endif  // DJINTERP_META_CONCEPTS_LOCK_POLICY_CONCEPTS_HPP

@@ -54,6 +54,8 @@
 * stream and default handler (D_CFG_FILE_NOTIFY_*).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -79,9 +81,12 @@ TABLE OF CONTENTS
 3.  TYPES
     -----
     1.  Portable types
-         1.  dj_off32_t / dj_off64_t
-         2.  dj_stat64_t / dj_stat32_t
-         3.  dj_dirent64_t / dj_dirent32_t
+         1.  dj_off32_t
+             dj_off64_t
+         2.  dj_stat64_t
+             dj_stat32_t
+         3.  dj_dirent64_t
+             dj_dirent32_t
          4.  dj_dir_t
     2.  Default width
          1.  dj_off_t
@@ -92,18 +97,30 @@ TABLE OF CONTENTS
     1.  Path limits and separators
          1.  D_FILE_PATH_MAX
          2.  D_FILE_NAME_MAX
-         3.  D_FILE_PATH_SEP / D_FILE_PATH_SEP_STR / D_FILE_PATH_SEP_ALT
+         3.  D_FILE_PATH_SEP
+             D_FILE_PATH_SEP_STR
+             D_FILE_PATH_SEP_ALT
     2.  POSIX compatibility constants
          1.  DT_UNKNOWN .. DT_SOCK
-         2.  F_OK / R_OK / W_OK / X_OK
+         2.  F_OK
+             R_OK
+             W_OK
+             X_OK
          3.  S_IRUSR .. S_IXOTH
-         4.  S_IRWXU / S_IRWXG / S_IRWXO
+         4.  S_IRWXU
+             S_IRWXG
+             S_IRWXO
          5.  S_ISREG .. S_ISSOCK
          6.  S_IFLNK
     3.  Lock operations
-         1.  D_LOCK_SH / D_LOCK_EX / D_LOCK_NB / D_LOCK_UN
+         1.  D_LOCK_SH
+             D_LOCK_EX
+             D_LOCK_NB
+             D_LOCK_UN
     4.  Seek origins
-         1.  SEEK_SET / SEEK_CUR / SEEK_END
+         1.  SEEK_SET
+             SEEK_CUR
+             SEEK_END
 5.  NOTIFICATIONS
     -------------
     1.  Notification types
@@ -1403,5 +1420,6 @@ d_internal_file_from_native(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_FILESYS_FILE_COMMON_H

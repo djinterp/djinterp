@@ -23,10 +23,11 @@
 * own are, so that what is refused, and how, is the same on every release.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.29
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -3518,5 +3519,6 @@ void d_internal_mongodb_end_cursors(
 // an ISO C translation unit must declare something; built as stubs, the
 // layer has no plumbing
 typedef int dj_internal_mongodb_no_plumbing;
+
 
 #endif  // D_INTERNAL_MONGODB == 1

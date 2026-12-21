@@ -80,6 +80,7 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
@@ -101,13 +102,16 @@ TABLE OF CONTENTS
     6.  path_normalize
     7.  path_parent
     8.  path_filename
-    9.  path_stem / path_extension
+    9.  path_stem
+        path_extension
     10. path_is_absolute
     11. path_level
     12. path_meet
     13. path_relative_to
-    14. path_starts_with / path_ends_with
-    15. path_to_posix / path_to_windows
+    14. path_starts_with
+        path_ends_with
+    15. path_to_posix
+        path_to_windows
 */
 
 #ifndef DJINTERP_PARADIGM_PATH_HPP
@@ -1347,5 +1351,6 @@ path_to_windows(
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARADIGM_PATH_HPP

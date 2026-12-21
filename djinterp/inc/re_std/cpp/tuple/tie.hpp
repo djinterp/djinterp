@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/tuple/tie.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -83,5 +84,6 @@ tie(
 }  // re_std
 
 #endif  // variadic templates && rvalue references
+
 
 #endif  // RE_STD_TUPLE_TIE_HPP

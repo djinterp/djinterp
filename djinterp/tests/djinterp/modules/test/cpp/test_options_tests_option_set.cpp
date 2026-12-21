@@ -12,10 +12,11 @@
 * against the same members.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_options_tests_option_set.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

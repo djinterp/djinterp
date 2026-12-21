@@ -40,10 +40,12 @@
 * or D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/text/cfg_ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -54,7 +56,8 @@ TABLE OF CONTENTS
     1.  Templates
          1.  D_CFG_OSTREAM_TEMPLATE_DEPTH
     2.  Text
-         1.  D_CFG_OSTREAM_TEMPLATE_UTF8_REPLACE, _REFUSE
+         1.  D_CFG_OSTREAM_TEMPLATE_UTF8_REPLACE
+             D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE
          2.  D_CFG_OSTREAM_TEMPLATE_UTF8
 2.  VALIDATION
     ----------
@@ -136,5 +139,6 @@ TABLE OF CONTENTS
        D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE) )
     #error "D_CFG_OSTREAM_TEMPLATE_UTF8 must be _REPLACE or _REFUSE"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_OSTREAM_TEMPLATE_H

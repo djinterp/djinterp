@@ -38,10 +38,12 @@
 * D_CFG_ENV_USING_POSTGRESQL on for its own sources (cfg_postgres_common.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/env/postgres/cfg_env_postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -143,5 +145,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_PG_CUSTOM)
     #error "D_CFG_ENV_PG_CUSTOM must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_DB_POSTGRES_CFG_ENV_POSTGRES_H

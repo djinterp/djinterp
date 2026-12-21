@@ -7,10 +7,11 @@
 * versions, read strictly and compared.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_sig.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf

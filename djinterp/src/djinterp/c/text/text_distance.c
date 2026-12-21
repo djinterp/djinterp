@@ -11,6 +11,7 @@
 * and the distance taken between the copies.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_distance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

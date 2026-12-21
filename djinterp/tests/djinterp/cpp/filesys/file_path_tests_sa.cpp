@@ -47,6 +47,7 @@
 *   the day that one is fixed.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/filesys/file_path_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -59,7 +60,8 @@ TABLE OF CONTENTS
 0.    STANDALONE HARNESS         (self-contained; no framework dependency)
       --------------------------------------------------------------------
       1.    dj_test_object + constructors
-      2.    D_ASSERT_* / D_TEST_PATH_STR_EQUAL
+      2.    D_ASSERT_*
+            D_TEST_PATH_STR_EQUAL
       3.    d_tests_path_group (derived count)
       4.    printer + counters
 

@@ -6,10 +6,11 @@
 * given - by fork and execvp on POSIX, by CreateProcessW on Windows.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/checks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./checks.h"  // corresponding header
 // std

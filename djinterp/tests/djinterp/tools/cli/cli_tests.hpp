@@ -21,10 +21,11 @@
 * the face catches them.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/tools/cli/cli_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_CLI_TESTS_HPP
@@ -162,5 +163,6 @@ d_tests_cli_cpp_version();
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_cpp[];
 extern const struct dj_test_block_spec d_tests_cli_cpp_block;
+
 
 #endif  // DJINTERP_TOOLS_CLI_CLI_TESTS_HPP

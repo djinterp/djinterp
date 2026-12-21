@@ -12,6 +12,7 @@
 * frontend, in the same words, so the check the generator lacks is made here.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
@@ -396,5 +397,6 @@ const std::string& DSession::source() const
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

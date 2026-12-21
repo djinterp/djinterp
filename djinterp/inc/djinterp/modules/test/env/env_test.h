@@ -37,10 +37,12 @@
 * has no D_CFG_ knob.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/env_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -163,5 +165,6 @@ TABLE OF CONTENTS
     #define D_ENV_TEST_VERSION_AT_LEAST(version, major, minor, patch)          \
         ( (version) >= D_ENV_TEST_VERSION_ENCODE(major, minor, patch) )
 #endif  // D_ENV_TEST_VERSION_AT_LEAST
+
 
 #endif  // DJINTERP_ENV_TEST_H

@@ -13,10 +13,11 @@
 * stays C++11-clean.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_common_tests_index_apply.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

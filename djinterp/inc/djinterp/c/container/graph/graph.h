@@ -68,6 +68,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/graph/graph.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
@@ -1549,5 +1551,6 @@ d_graph_in_next(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_GRAPH_H

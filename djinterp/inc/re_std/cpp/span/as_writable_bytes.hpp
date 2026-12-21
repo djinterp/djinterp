@@ -24,10 +24,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/re_std/cpp/span/as_writable_bytes.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_AS_WRITABLE_BYTES_HPP
@@ -73,5 +74,6 @@ namespace re_std
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // RE_STD_SPAN_AS_WRITABLE_BYTES_HPP

@@ -20,10 +20,11 @@
 *     (+ _v)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_TESTS_
@@ -374,5 +375,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_BINARY_DECODE_TESTS_

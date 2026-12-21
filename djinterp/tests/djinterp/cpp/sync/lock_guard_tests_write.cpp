@@ -2,10 +2,11 @@
 * djinterp [sync]                                     lock_guard_tests_write.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_guard_tests_write.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                       lock_guard_tests_write.cpp
 //   Section II: DScopedWriteLock - an exclusive lock for exactly one scope.

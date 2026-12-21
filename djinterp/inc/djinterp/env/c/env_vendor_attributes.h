@@ -39,10 +39,12 @@
 * override the detected spelling.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -98,12 +100,14 @@ TABLE OF CONTENTS
          1.  D_SECTION
          2.  D_USED
     2.  Startup and shutdown
-         1.  D_CONSTRUCTOR / D_DESTRUCTOR
+         1.  D_CONSTRUCTOR
+             D_DESTRUCTOR
 8.  BRANCH PREDICTION
     -----------------
     1.  Expression-level hints
          1.  D_EXPECT
-         2.  D_EXPECT_TRUE / D_EXPECT_FALSE
+         2.  D_EXPECT_TRUE
+             D_EXPECT_FALSE
 9.  MISCELLANEOUS
     -------------
     1.  Code generation
@@ -965,5 +969,6 @@ TABLE OF CONTENTS
 // see 1.1.1 and 1.2.1
 #undef D_INTERNAL_ENV_GCC_COMPAT
 #undef D_INTERNAL_ENV_MINGW_C99_STDIO
+
 
 #endif  // DJINTERP_ENV_C_ENV_VENDOR_ATTRIBUTES_H

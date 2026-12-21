@@ -31,10 +31,11 @@
 * C++98 those entry points compile to no-op passes.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_TESTS_
@@ -454,5 +455,6 @@ predicate_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_PREDICATE_TESTS_

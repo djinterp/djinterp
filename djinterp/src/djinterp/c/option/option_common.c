@@ -5,10 +5,11 @@
 * this file carries only what the code needs to be read correctly.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_common.h"  // corresponding header
 // std

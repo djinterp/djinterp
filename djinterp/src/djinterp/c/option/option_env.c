@@ -30,10 +30,11 @@
 * written by snprintf with it taken out.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -8304,5 +8305,6 @@ d_option_env_cached(
 
     return result;
 }
+
 
 #endif  // RE_STD_HAS_INT64

@@ -27,10 +27,11 @@
 * span is (plain and literal, a setting and a djin, a command and a value).
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/man/man_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -531,5 +532,6 @@ d_tests_parse_man_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_PARSE_MAN_TESTS_H

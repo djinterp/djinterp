@@ -8,6 +8,7 @@
 * exit status it ends with are the kit's whoever failed.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -691,5 +692,6 @@ std::string joined(
 
 }  // namespace cli
 }  // namespace vparse
+
 
 #endif  // floor, for now

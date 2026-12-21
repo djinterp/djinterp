@@ -4,10 +4,11 @@
 * TBA
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/swap.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/swap.h"
 

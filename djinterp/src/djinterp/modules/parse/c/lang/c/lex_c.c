@@ -15,6 +15,7 @@
 * one that is not a superset of the mask before it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/lang/c/lex_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20

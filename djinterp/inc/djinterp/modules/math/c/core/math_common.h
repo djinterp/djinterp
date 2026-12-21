@@ -96,6 +96,8 @@
 * detection gives each.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
@@ -141,9 +143,12 @@ TABLE OF CONTENTS
          2.  D_MATH_RUN_TIME
          3.  D_INTERNAL_MATH_HAS_BIT_CAST
     2.  Each family's fused multiply-add
-         1.  D_MATH_FLT_FMA, D_MATH_FLT_FMA_OF
-         2.  D_MATH_DBL_FMA, D_MATH_DBL_FMA_OF
-         3.  D_MATH_LDBL_FMA, D_MATH_LDBL_FMA_OF
+         1.  D_MATH_FLT_FMA
+             D_MATH_FLT_FMA_OF
+         2.  D_MATH_DBL_FMA
+             D_MATH_DBL_FMA_OF
+         3.  D_MATH_LDBL_FMA
+             D_MATH_LDBL_FMA_OF
     3.  Telling the compiler not to fuse
          1.  D_MATH_PRAGMA_NO_CONTRACT
 6.  OURS OR THE C LIBRARY'S
@@ -659,5 +664,6 @@ struct dj_math_ratio
 #else
     #define D_MATH_CONSTANT_EVALUATION  0
 #endif
+
 
 #endif  // DJINTERP_C_MATH_CORE_MATH_COMMON_H

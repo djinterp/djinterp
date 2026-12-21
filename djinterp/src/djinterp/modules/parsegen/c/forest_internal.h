@@ -5,10 +5,11 @@
 * forest's top that orders its nodes children first and finds a cycle.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/forest_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_FOREST_INTERNAL_H
@@ -47,5 +48,6 @@ d_parsegen_forest_internal_order(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_PARSEGEN_FOREST_INTERNAL_H

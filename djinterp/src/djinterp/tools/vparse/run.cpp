@@ -12,6 +12,7 @@
 * an empty program (which the driver would index past its end).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/tools/vparse/run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
@@ -2483,5 +2484,6 @@ DRefusal refusal_of(
 
 }  // namespace workbench
 }  // namespace vparse
+
 
 #endif  // floor, for now

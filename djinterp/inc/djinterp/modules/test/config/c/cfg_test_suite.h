@@ -39,26 +39,19 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_SHOW (1: 0 failures, 1 tests, 2 checks), D_CFG_TEST_TABLE (1),
-* D_CFG_TEST_OUTPUT_STREAM (0 stdout, 1 stderr), D_CFG_TEST_COLOR (0 auto,
-* 1 always, 2 never), D_CFG_TEST_TIMING (0), D_CFG_TEST_TIME_UNIT (4: 0 ns,
-* 1 us, 2 ms, 3 s, 4 auto), D_CFG_TEST_STOP_ON_FAILURE (0),
-* D_CFG_TEST_MAX_FAILURES (0, none; up to 2147483647), D_CFG_TEST_REPEAT (1,
-* up to 1000000), D_CFG_TEST_REPEAT_UNTIL (0 all, 1 failure),
-* D_CFG_TEST_UPDATE (0), D_CFG_TEST_TIMEOUT_MS (0, none; up to 86400000),
-* D_CFG_TEST_TIMEOUT_MODE (0 after, 1 watchdog, 2 isolate),
-* D_CFG_TEST_TIMEOUT_WATCHDOG (0) and D_CFG_TEST_ISOLATE (0), which decide
-* whether the watchdog and isolation are built, D_CFG_TEST_LISTENERS (1),
-* D_CFG_TEST_HOOKS (1), D_CFG_TEST_HOOK_FAILURE (0 skip, 1 fail, 2 stop),
-* D_CFG_TEST_PAUSED_TESTS (0 report, 1 omit), D_CFG_TEST_ARRAY_DIFFS (1, up
-* to 64) and D_CFG_TEST_MACHINE (0); each is checked, and resolved as
-* D_INTERNAL_TEST_SUITE_*.
+*   The D_CFG_TEST_* knobs, each described, checked and resolved as
+* D_INTERNAL_TEST_SUITE_* where it is defined: what the report shows and where
+* it goes, colour and timing, stopping early, repeating, the update mode, time
+* limits and whether the watchdog and isolation are built, listeners and hooks,
+* paused tests, array diffs, and the test djin.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -440,5 +433,6 @@
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.
 #define D_INTERNAL_TEST_SUITE_MACHINE         D_CFG_NORM(D_CFG_TEST_MACHINE)
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H

@@ -21,10 +21,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/iterator/forward_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP
@@ -46,4 +47,6 @@ struct forward_iterator_tag : public input_iterator_tag
 };
 
 }  // re_std
+
+
 #endif  // RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP

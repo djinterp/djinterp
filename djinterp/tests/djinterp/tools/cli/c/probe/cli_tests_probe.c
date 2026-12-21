@@ -20,10 +20,11 @@
 *     D_TESTS_CLI_PROBE    which kind: one of D_TESTS_CLI_PROBE_*
 *
 *
+* requires:  C99
 * path:      /tests/djinterp/tools/cli/c/probe/cli_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>    // fopen, fopen_s, fprintf, fclose
@@ -528,5 +529,6 @@ d_cli_plugin_entry(void)
 }
 
 #endif  // D_TESTS_CLI_PROBE
+
 
 #endif  // D_TESTS_CLI_PROBE_KIT, D_TESTS_CLI_PROBE_NONE

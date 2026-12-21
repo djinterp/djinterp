@@ -22,10 +22,11 @@
 * also builds (minus those two-per-type cases) on a C++11/14/17 configuration.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/atomic_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CORE_SYNC_ATOMIC_TESTS_
@@ -178,5 +179,6 @@ bool tests_atomic_flag_guard_concurrent_churn();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CORE_SYNC_ATOMIC_TESTS_

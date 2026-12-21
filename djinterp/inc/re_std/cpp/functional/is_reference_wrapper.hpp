@@ -38,10 +38,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/functional/is_reference_wrapper.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.10.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP
@@ -96,4 +97,6 @@ RE_STD_CONSTEXPR bool is_reference_wrapper_v
 #endif
 
 }  // re_std
+
+
 #endif  // RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP

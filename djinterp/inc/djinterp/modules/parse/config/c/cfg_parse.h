@@ -71,6 +71,8 @@
 * an error that names it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -1020,5 +1022,6 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_PARSE_HEAP            0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_PARSE_CFG_PARSE_H

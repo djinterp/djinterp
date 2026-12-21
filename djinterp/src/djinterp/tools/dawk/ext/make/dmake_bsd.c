@@ -31,10 +31,11 @@
 * nothing, and its conditionals count in the scope about it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_bsd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std

@@ -49,10 +49,12 @@
 * #error.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/tools/cli/cfg_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -76,9 +78,12 @@ TABLE OF CONTENTS
          2.  D_CFG_CLI_PLUGIN_VARIABLE
          3.  D_CFG_CLI_PLUGIN_STRICT_VERSION
     5.  The shared settings file
-         1.  D_CLI_UNKNOWN_SETTINGS_*, D_CFG_CLI_UNKNOWN_SETTINGS
-         2.  D_CLI_SHARED_REFUSALS_*, D_CFG_CLI_SHARED_REFUSALS
-         3.  D_CLI_UNKNOWN_DJIN_*, D_CFG_CLI_UNKNOWN_DJIN
+         1.  D_CLI_UNKNOWN_SETTINGS_*
+             D_CFG_CLI_UNKNOWN_SETTINGS
+         2.  D_CLI_SHARED_REFUSALS_*
+             D_CFG_CLI_SHARED_REFUSALS
+         3.  D_CLI_UNKNOWN_DJIN_*
+             D_CFG_CLI_UNKNOWN_DJIN
          4.  D_CFG_CLI_SETTINGS_SECTIONS
     6.  Privileged runs
          1.  D_CFG_CLI_PRIVILEGED_REFUSE
@@ -96,7 +101,8 @@ TABLE OF CONTENTS
          2.  D_INTERNAL_CLI_HELP_WIDTH_MAX
          3.  D_INTERNAL_CLI_HELP_COLUMN_MAX
     3.  Plugins
-         1.  D_INTERNAL_CLI_PLUGIN_SEARCH / _SEARCH_DEFAULT
+         1.  D_INTERNAL_CLI_PLUGIN_SEARCH
+             D_INTERNAL_CLI_SEARCH_DEFAULT
          2.  D_INTERNAL_CLI_PLUGIN_VARIABLE
          3.  D_INTERNAL_CLI_PLUGIN_STRICT_VERSION
     4.  Allocation
@@ -623,5 +629,6 @@ D_CFG_CLI_HELP_WIDTH - 20]"
 //   resolved: 1 when `cli.privileged_refuse` is declared.
 #define D_INTERNAL_CLI_PRIVILEGED_OPTION                                       \
     D_CFG_NORM(D_CFG_CLI_PRIVILEGED_OPTION)
+
 
 #endif  // DJINTERP_CONFIG_TOOLS_CLI_CFG_CLI_H

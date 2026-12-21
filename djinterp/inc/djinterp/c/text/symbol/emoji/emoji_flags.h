@@ -22,10 +22,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji_flags.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1417,5 +1419,6 @@ TABLE OF CONTENTS
 //   constant: emoji flag for Zimbabwe (zw).
 #define D_EMOJI_FLAG_ZIMBABWE                           \
     D_EMOJI_FLAG(D_UNICODE_RI_Z, D_UNICODE_RI_W)  // ZW
+
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_EMOJI_FLAGS_H

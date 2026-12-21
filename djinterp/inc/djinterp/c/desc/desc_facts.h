@@ -49,10 +49,12 @@
 * and whether text describers are.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_facts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -632,5 +634,6 @@ d_desc_run_text(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DESC_FACTS_H

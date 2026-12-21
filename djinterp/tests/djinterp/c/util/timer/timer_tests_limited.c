@@ -5,10 +5,11 @@
 * per width, with the tests' own readings.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/timer/timer_tests_limited.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header

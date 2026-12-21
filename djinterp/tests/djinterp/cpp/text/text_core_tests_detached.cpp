@@ -7,10 +7,11 @@
 * that what is freed, and when, is a check rather than a sanitizer's report.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/text_core_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./text_core_tests.hpp"  // corresponding header
 // std
@@ -366,5 +367,6 @@ d_tests_text_core_detached_adopt(void)
 
     return;
 }
+
 
 #endif  // C++11

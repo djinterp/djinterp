@@ -12,10 +12,11 @@
 * functions are flat in djinterp::testing and are called by the suite runner.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header

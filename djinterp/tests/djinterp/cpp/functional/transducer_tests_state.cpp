@@ -2,10 +2,11 @@
 * djinterp [functional]                               transducer_tests_state.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/transducer_tests_state.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "transducer_tests.hpp"

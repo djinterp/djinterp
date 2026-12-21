@@ -83,6 +83,7 @@
 *   V.    ROBUSTNESS   (bsearch_tests_robustness.cpp)
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/bsearch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
@@ -616,5 +617,6 @@ dt::DModuleSpec bsearch_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_BSEARCH_TESTS_

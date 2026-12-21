@@ -49,10 +49,11 @@
 * allocators', as their headers read them.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/memory/memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -771,5 +772,6 @@ D_STATIC_ASSERT((!is_memory_strategy<std::allocator<int> >::value),
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_MEMORY_STRATEGY_HPP

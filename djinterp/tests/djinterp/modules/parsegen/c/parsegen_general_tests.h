@@ -8,10 +8,12 @@
 * takes.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++11 <--> C++23
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_C_PARSEGEN_GENERAL_TESTS_H
@@ -26,5 +28,6 @@
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_parsegen_general[];
 extern const size_t                  d_tests_parsegen_general_count;
+
 
 #endif  // DJINTERP_PARSEGEN_C_PARSEGEN_GENERAL_TESTS_H

@@ -5,10 +5,11 @@
 * handed to d_doc_render_to_string as one template.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/table_model_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/table_model_dialect.h"  // corresponding header
 // std

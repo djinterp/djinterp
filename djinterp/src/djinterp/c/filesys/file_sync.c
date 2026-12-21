@@ -10,10 +10,11 @@
 * backend only the flush exists.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -408,5 +409,6 @@ d_internal_file_sync_raw(
 
     return result;
 }
+
 
 #endif  // D_FILE_BACKEND_IS_STDC, _HAS_WIN32, _SYNC_FULL, _SYNC_DATA_ONLY

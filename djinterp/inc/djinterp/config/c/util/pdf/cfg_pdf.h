@@ -36,10 +36,12 @@
 * FlateDecode also needs zlib in the build, as the compress kernel finds it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/util/pdf/cfg_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -128,5 +130,6 @@ TABLE OF CONTENTS
 //   resolved: the level as the integer the compress kernel takes.
 #define D_INTERNAL_PDF_COMPRESS_LEVEL                                         \
     D_CFG_NORM(D_CFG_PDF_COMPRESS_LEVEL)
+
 
 #endif  // DJINTERP_CONFIG_C_UTIL_PDF_CFG_PDF_H

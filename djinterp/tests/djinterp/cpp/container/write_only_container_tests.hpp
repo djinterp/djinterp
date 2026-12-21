@@ -48,6 +48,7 @@
 * non-const member to be one.  Built at C++20 by the DTest CMake helper.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/write_only_container_tests.hpp
 *                write_only_container_tests.hpp
 * link(s):   TBA
@@ -603,5 +604,6 @@ dt::DModuleSpec write_only_container_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_

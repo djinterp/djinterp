@@ -44,10 +44,11 @@
 * djinterp::testing.  The alias `dt` below binds the former.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_container_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_CONTAINER_TESTS_
@@ -571,5 +572,6 @@ NS_END  // djinterp
 #define D_TC_CHECK(...)                                                       \
     ::djinterp::testing::test_container_check(                                \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_CONTAINER_TESTS_

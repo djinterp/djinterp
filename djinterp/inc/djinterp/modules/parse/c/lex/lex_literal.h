@@ -34,6 +34,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/lex/lex_literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
@@ -350,5 +352,6 @@ d_lex_literal_decode_token(
 #endif  // defined(INT64_MAX)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_LEX_LITERAL_H

@@ -12,10 +12,12 @@
 * suites need only a name and a function until it lands.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/c/tests_section.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_C_TESTS_SECTION_H
@@ -33,5 +35,6 @@ struct dj_tests_section
     const char* name;
     bool      (*run)(void);
 };
+
 
 #endif  // DJINTERP_PARSE_C_TESTS_SECTION_H

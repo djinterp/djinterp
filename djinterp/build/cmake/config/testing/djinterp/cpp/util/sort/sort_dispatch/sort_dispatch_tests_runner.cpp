@@ -6,10 +6,11 @@
 * here), builds the option set, and hands the spec to run_module.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/util/sort/sort_dispatch/sort_dispatch_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE   // suite exposes its spec provider, not its fixtures

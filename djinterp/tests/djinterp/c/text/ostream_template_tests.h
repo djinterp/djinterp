@@ -16,10 +16,11 @@
 *     c.  the run's choices (ostream_template_tests_choices.c)
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/ostream_template_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -215,5 +216,6 @@ void
 d_tests_template_code_tables(void);
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_TESTS_H

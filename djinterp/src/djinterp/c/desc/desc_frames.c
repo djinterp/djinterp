@@ -26,10 +26,11 @@
 * verb or a preposition while its layers stay as they were.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std

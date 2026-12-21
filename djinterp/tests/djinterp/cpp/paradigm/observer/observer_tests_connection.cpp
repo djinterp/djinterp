@@ -7,10 +7,11 @@
 * from an observer so the alive flag is real.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_connection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

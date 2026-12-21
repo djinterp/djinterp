@@ -6,10 +6,11 @@
 * operation, one only the required four - and a sink over fixed storage.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/net_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./net_tests_support.h"  // corresponding header
 // std

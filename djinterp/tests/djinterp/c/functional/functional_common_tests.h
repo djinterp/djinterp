@@ -7,10 +7,11 @@
 * map/filter, fold, and iteration/query operations.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/functional/functional_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_
@@ -226,5 +227,6 @@ bool
 d_tests_functional_common_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_

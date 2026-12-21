@@ -9,10 +9,12 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/ui/cfg_env_qt.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_UI_CFG_ENV_QT_H
@@ -36,5 +38,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_QT_PROBE_VERSION)
     #error "D_CFG_ENV_QT_PROBE_VERSION must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_UI_CFG_ENV_QT_H

@@ -5,10 +5,11 @@
 * out, the same tests, skipped.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -1352,5 +1353,6 @@ d_tests_parse_log_json(void)
 {
     D_TEST_SKIP(D_TESTS_PARSE_LOG_WITHOUT);
 }
+
 
 #endif  // D_INTERNAL_PARSE_LOG && RE_STD_HAS_INT64

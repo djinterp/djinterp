@@ -10,10 +10,11 @@
 * d_parsegen_grammar_init_fixed, that function is one call.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./parsegen_c_tests.h"  // corresponding header
 // std

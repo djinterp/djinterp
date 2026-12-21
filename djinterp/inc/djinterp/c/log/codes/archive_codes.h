@@ -27,10 +27,12 @@
 * table.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/log/codes/archive_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -61,5 +63,6 @@ D_EXTERN_C_BEGIN
 D_LOG_CODES_DECLARE(archive, D_ARCHIVE_LOG_CODES)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_LOG_CODES_ARCHIVE_CODES_H

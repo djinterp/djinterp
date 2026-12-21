@@ -4,10 +4,11 @@
 * The runner for pdf_stream's suite: options, then the module.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/util/pdf/pdf_stream/pdf_stream_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

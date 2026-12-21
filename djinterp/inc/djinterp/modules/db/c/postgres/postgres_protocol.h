@@ -88,6 +88,8 @@
 * found. Chunks of more than one row need libpq 17.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_protocol.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
@@ -619,5 +621,6 @@ int d_postgres_lo_export(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_DB_POSTGRES_PROTOCOL_H

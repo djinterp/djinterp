@@ -12,10 +12,11 @@
 * header explaining why that query and try_archive answer different questions.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/archive/test_archive/test_archive_tests_runner.cpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE   // the suite exposes its spec provider, not fixtures

@@ -54,6 +54,7 @@
 *   None: no knob of its own changes it. Below C++23 it is empty.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
@@ -1500,5 +1501,6 @@ NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP23_OR_HIGHER
+
 
 #endif  // DJINTERP_META_STL_CPP_NAMED23_HPP

@@ -60,6 +60,7 @@
 * on whatever library it is built against.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests.hpp
 *                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
@@ -1108,5 +1109,6 @@ constexpr_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_CONSTEXPR_CONTAINER_TRAITS_TESTS_

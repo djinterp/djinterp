@@ -18,10 +18,11 @@
 * are section III.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_set_tests_expand.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

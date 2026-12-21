@@ -40,10 +40,11 @@
 * its limits.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1059,5 +1060,6 @@ private:
 NS_END  // djinterp
 
 #endif  // RE_STD_HAS_INT64
+
 
 #endif  // DJINTERP_OPTION_ENV_HPP

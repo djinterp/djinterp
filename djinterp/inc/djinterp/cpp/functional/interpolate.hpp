@@ -62,6 +62,7 @@
 * need C++20.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
@@ -1624,5 +1625,6 @@ NS_END  // djinterp
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_INTERPOLATE_HPP

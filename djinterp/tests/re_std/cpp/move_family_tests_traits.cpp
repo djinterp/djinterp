@@ -2,10 +2,11 @@
 * djinterp [re_std]                                 move_family_tests_traits.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/move_family_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : move_family_tests_traits.cpp
 //   The six move-family type traits: is_move_constructible / is_move_assignable

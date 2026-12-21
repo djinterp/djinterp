@@ -2,10 +2,11 @@
 * djinterp [text]                                      font_tests_composites.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_composites.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  font_tests_composites.cpp
 //   Section 10, subsections 10.3 and 10.4: the composite profile traits

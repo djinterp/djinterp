@@ -53,10 +53,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/memory/memory_strategy_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -606,5 +607,6 @@ concept growable_strategy_c = (memory_strategy_c<Type> &&
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_MEMORY_STRATEGY_COMMON_HPP

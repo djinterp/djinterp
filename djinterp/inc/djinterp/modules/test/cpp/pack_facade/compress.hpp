@@ -44,10 +44,11 @@
 *   DTEST_PACK_USE_FACADE_DOUBLE, which only the test_pack suite sets.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/cpp/pack_facade/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -744,5 +745,6 @@ NS_INTERNAL
 NS_END  // internal
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_PACK_FACADE_COMPRESS_HPP

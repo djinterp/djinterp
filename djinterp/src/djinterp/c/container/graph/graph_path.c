@@ -7,10 +7,11 @@
 * A path is read back from its end, one parent at a time.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/graph/graph_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // corresponding header
 // std

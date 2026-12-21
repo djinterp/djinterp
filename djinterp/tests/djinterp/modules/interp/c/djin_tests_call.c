@@ -10,10 +10,11 @@
 * and both said in the djin's description.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/interp/c/djin_tests_call.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

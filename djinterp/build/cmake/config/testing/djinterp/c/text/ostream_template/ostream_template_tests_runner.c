@@ -4,10 +4,11 @@
 * The runner for ostream_template's suite: options, then the module.
 *
 *
+* requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/text/ostream_template/ostream_template_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

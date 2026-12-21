@@ -41,10 +41,12 @@
 * is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/env/cfg_env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -208,5 +210,6 @@ TABLE OF CONTENTS
       ((D_CFG_ENV_PRINTER_TEMPLATE_OPS + 0) < 1) )
     #error "D_CFG_ENV_PRINTER_* sizes must be positive; _VARIABLES 22 or more"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_PRINTER_H

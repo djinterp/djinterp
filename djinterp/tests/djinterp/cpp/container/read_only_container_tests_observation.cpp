@@ -2,10 +2,11 @@
 * djinterp [container]                 read_only_container_tests_observation.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_observation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "read_only_container_tests.hpp"

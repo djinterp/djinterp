@@ -7,6 +7,7 @@
 * sinks a caller would use are the ones tested.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/unicode/utf_tests_codec.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

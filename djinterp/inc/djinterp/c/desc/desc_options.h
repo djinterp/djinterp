@@ -55,6 +55,8 @@
 * desc.clarify_list's defaults (cfg_desc_session.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
@@ -362,5 +364,6 @@ uint32_t
 d_desc_option_clarify_list(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
+
 
 #endif  // DJINTERP_C_DESC_OPTIONS_H

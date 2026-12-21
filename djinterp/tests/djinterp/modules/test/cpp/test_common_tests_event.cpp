@@ -2,10 +2,11 @@
 * djinterp [test]                                    test_common_tests_event.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests_event.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t

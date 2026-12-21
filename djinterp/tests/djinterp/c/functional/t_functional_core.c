@@ -18,10 +18,11 @@
 *        tests/djinterp/c/functional/t_functional_core.c -o t_functional_core
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/functional/t_functional_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

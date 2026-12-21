@@ -22,10 +22,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/cstddef/ptrdiff_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_PTRDIFF_T_HPP
@@ -47,5 +48,6 @@ namespace re_std
     using ::std::ptrdiff_t;
 
 }  // re_std
+
 
 #endif  // RE_STD_CSTDDEF_PTRDIFF_T_HPP

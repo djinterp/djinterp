@@ -8,10 +8,11 @@
 * color_common.h for the rationale.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/color/color_rgb.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // corresponding header
 // re_std
@@ -195,5 +196,6 @@ struct dj_color_rgb
 d_color_rgb_from_temperature(
     float _kelvin
 );
+
 
 #endif  // D_COLOR_HEADER_ONLY

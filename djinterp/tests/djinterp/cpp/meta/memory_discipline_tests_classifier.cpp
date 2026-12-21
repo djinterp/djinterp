@@ -7,10 +7,11 @@
 * references.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_classifier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

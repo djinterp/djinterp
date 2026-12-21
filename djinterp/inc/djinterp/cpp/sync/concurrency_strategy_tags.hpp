@@ -41,10 +41,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -205,5 +206,6 @@ struct DReclamationObligation
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP

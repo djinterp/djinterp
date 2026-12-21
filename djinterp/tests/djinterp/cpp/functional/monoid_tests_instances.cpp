@@ -2,10 +2,11 @@
 * djinterp [functional]                               monoid_tests_instances.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_instances.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  monoid_tests_instances.cpp
 //   Section III - INSTANCES (each type's combine + identity + monoid laws).

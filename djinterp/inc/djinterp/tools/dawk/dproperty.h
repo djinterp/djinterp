@@ -30,10 +30,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dproperty.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -188,5 +190,6 @@ d_property_repair(
  */
 const struct dj_schema*
 d_property_schema(void);
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DPROPERTY_H

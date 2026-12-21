@@ -12,10 +12,11 @@
 * an entry's mask byte) and exist only while a dispatch is running.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/event/event_table_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_C_EVENT_EVENT_TABLE_INTERNAL_H
@@ -76,5 +77,6 @@ d_internal_event_table_dispatch_end(
     struct dj_event_table* _table,
     bool                   _outermost
 );
+
 
 #endif  // DJINTERP_C_EVENT_EVENT_TABLE_INTERNAL_H

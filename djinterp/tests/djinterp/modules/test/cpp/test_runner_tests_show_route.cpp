@@ -12,10 +12,11 @@
 * Finally the run_tests free functions run a tree and return the exit code.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_runner_tests_show_route.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

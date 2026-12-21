@@ -11,10 +11,11 @@
 * 1.  ENTRY POINT
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/ostream_format_null_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -49,5 +50,6 @@ d_tests_format_null_all(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_TEXT_OSTREAM_FORMAT_NULL_TESTS_H

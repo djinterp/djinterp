@@ -58,6 +58,7 @@
 * out, so nothing enforces that - see tests_header_gates_are_commented_out).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
@@ -680,5 +681,6 @@ bool tests_shared_policy_read_after_snapshot_is_unlocked();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_COW_

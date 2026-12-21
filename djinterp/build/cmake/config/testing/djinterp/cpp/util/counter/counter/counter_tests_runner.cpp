@@ -5,10 +5,11 @@
 * in one module, and writes the console report and counter_tests.pdf.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/util/counter/counter/counter_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"

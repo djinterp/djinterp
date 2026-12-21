@@ -15,10 +15,11 @@
 * HTML's named references come from commonmark_tables.h, made from the UCD.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/commonmark/commonmark.h"  // corresponding header
 // std

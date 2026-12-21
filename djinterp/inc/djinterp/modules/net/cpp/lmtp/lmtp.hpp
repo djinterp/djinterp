@@ -52,10 +52,11 @@
 * D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -386,5 +387,6 @@ NS_END  // djinterp
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "lmtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #endif  // DJINTERP_NET_LMTP_HPP

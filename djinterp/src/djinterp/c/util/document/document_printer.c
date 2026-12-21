@@ -6,10 +6,11 @@
 * escaped string first. The policies are static tables.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/document_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/document_printer.h"  // corresponding header

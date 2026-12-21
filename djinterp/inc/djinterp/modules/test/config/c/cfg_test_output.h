@@ -39,16 +39,17 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_OUTPUT_PACK, D_CFG_TEST_OUTPUT_CODEC, D_CFG_TEST_OUTPUT_FORMAT,
-* D_CFG_TEST_OUTPUT_LEVEL and D_CFG_TEST_OUTPUT_STORE_ONLY; each falls back to
-* the library's own (D_CFG_OUTPUT_PACK, D_CFG_OUTPUT_CODEC, D_CFG_OUTPUT_FORMAT,
-* D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_STORE_ONLY).
+*   The D_CFG_TEST_OUTPUT_* knobs, each described where it is defined: the pack,
+* the codec, the format, the level and store-only; each falls back to the
+* library's own D_CFG_OUTPUT_* and D_CFG_ARCHIVE_* knob.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_output.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -191,5 +192,6 @@ TABLE OF CONTENTS
 //   macro: D_CFG_TEST_OUTPUT_LEVEL, normalized; -1 means the archive options
 // keep their own.
 #define D_INTERNAL_TEST_OUTPUT_LEVEL D_CFG_NORM(D_CFG_TEST_OUTPUT_LEVEL)
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_OUTPUT_H

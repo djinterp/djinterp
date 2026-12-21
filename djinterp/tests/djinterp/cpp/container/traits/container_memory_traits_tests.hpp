@@ -46,6 +46,7 @@
 *                                      container_memory_consistent must flag
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
@@ -370,5 +371,6 @@ container_memory_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_

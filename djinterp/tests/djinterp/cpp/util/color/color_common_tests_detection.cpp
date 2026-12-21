@@ -2,10 +2,11 @@
 * djinterp [utility]                            color_common_tests_detection.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/color/color_common_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./color_common_tests.hpp"  // corresponding header
 // std

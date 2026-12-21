@@ -10,10 +10,11 @@
 * and sass_tests_detached.cpp.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/sass_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_SASS_TESTS_HPP
@@ -55,5 +56,6 @@ d_tests_sass_detached_adopt(void);
 void
 d_tests_sass_printer(void);
 #endif  // C++17
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_SASS_TESTS_HPP

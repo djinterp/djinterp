@@ -13,10 +13,11 @@
 * 2.  BLOCKS
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/pdf/pdf_canvas_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_UTIL_PDF_PDF_CANVAS_TESTS_HPP
@@ -67,5 +68,6 @@ void d_tests_pdf_canvas_document_block(dj_test_suite* _suite);
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
 void d_tests_pdf_canvas_template_block(dj_test_suite* _suite);
+
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_PDF_PDF_CANVAS_TESTS_HPP

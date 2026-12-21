@@ -8,6 +8,7 @@
 * lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/util/timer/test_timer/test_timer_tests_runner.cpp
 * author(s): TBA
 ******************************************************************************/

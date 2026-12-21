@@ -2,10 +2,11 @@
 * djinterp [paradigm]                                  mediator_tests_traits.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
 //   Feature gates (section 1) and the SFINAE protocol-detection traits

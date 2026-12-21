@@ -9,10 +9,11 @@
 * sees another's djins.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -276,5 +277,6 @@ bool
 d_tests_djin_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_INTERP_DJIN_TESTS_H

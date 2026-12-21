@@ -5,10 +5,11 @@
 * from this one source. Extracted from test_object.c (revision.md §6).
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_metadata.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_metadata.h"  // corresponding header
 // std
@@ -244,5 +245,6 @@ d_test_metadata_row(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // D_INTERNAL_TEST_METADATA

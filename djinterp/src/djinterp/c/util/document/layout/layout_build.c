@@ -5,10 +5,11 @@
 * node, the root's at index 0; closing one moves it into the branch below.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/document/layout/layout_build.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_build.h"  // corresponding header

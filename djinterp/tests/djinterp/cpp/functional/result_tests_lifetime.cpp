@@ -16,10 +16,11 @@
 *                        instance-counting payload.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/result_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

@@ -18,10 +18,11 @@
 * kernel reads.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
@@ -2545,5 +2546,6 @@ d_tls_engine_openssl(void)
 {
     return NULL;
 }
+
 
 #endif  // D_INTERNAL_TLS_OPENSSL

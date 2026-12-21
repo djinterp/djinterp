@@ -17,10 +17,11 @@
 * indexed, with no Huffman coding (RFC 7541, sections 6.1 and 6.2.3).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std

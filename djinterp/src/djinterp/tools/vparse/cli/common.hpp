@@ -12,6 +12,7 @@
 * is: below it the file is empty rather than an error.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/vparse/cli/common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -582,5 +583,6 @@ std::string joined(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // VPARSE_CLI_COMMON_HPP

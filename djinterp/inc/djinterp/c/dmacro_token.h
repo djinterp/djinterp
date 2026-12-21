@@ -26,10 +26,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/dmacro_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -121,5 +123,6 @@ TABLE OF CONTENTS
 //   macro: no token at all, for macros that take their separator as an
 // argument.
 #define D_SEPARATOR_SPACE
+
 
 #endif  // DJINTERP_C_DMACRO_TOKEN_H

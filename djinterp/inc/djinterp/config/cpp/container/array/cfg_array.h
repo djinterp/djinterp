@@ -83,6 +83,8 @@
 *   D_CFG_CONTAINER_SEQLOCK_MAX_BYTES    the seqlock's size bound (4096)
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/container/array/cfg_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
@@ -317,5 +319,6 @@ TABLE OF CONTENTS
 #if (D_CFG_CONTAINER_SEQLOCK_MAX_BYTES < 0)
     #error "D_CFG_CONTAINER_SEQLOCK_MAX_BYTES must be 0 or more"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_ARRAY_CFG_ARRAY_H

@@ -5,10 +5,11 @@
 *   This tests the macros defined in enum_map_entry.h, not the map operations.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/map/enum_map_entry_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, strlen

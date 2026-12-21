@@ -11,10 +11,12 @@
 * is cfg_<module>.h (dconfig_readme.html, 2.1).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/cpp/functional/cfg_functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_FUNCTIONAL_CFG_FUNCTIONAL_H
@@ -22,5 +24,6 @@
 
 // djinterp
 #include "../../cfg_common.h"  // D_CFG_* helpers, user overrides
+
 
 #endif  // DJINTERP_CONFIG_CPP_FUNCTIONAL_CFG_FUNCTIONAL_H

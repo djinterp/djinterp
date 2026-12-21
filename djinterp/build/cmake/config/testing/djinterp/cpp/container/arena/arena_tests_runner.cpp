@@ -5,10 +5,11 @@
 * spec, run by DTest's C++ face, its report written to arena_tests.pdf.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/arena/arena_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // DTEST_SPEC_MODE
 //   macro: selects the suite header's spec face, arena_spec(), over its

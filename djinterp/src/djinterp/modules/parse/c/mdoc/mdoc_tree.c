@@ -12,10 +12,11 @@
 * span.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/mdoc/mdoc_tree.h"  // corresponding header
 // std

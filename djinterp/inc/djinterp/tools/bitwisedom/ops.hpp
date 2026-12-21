@@ -36,10 +36,11 @@
 * is.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/bitwisedom/ops.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -57,7 +58,8 @@ TABLE OF CONTENTS
     1.  DOpPreview
          1.  DOpRow
          2.  DOpPreview
-    2.  preview_op, apply_op_to
+    2.  preview_op
+        apply_op_to
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_OPS_HPP
@@ -292,5 +294,6 @@ apply_op_to(
 }  // namespace bitwisedom
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_OPS_HPP

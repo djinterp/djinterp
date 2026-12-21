@@ -15,10 +15,11 @@
 * and the fact that non_const subsumes every mode while none subsumes only itself.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

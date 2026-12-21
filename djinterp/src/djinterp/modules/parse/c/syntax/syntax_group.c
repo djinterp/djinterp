@@ -7,10 +7,11 @@
 * is a read: the stack lives in the output and costs nothing to keep.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_group.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // corresponding header
 // std

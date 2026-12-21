@@ -2,10 +2,11 @@
 * djinterp [functional]                             traversable_tests_vector.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  traversable_tests_vector.cpp
 //   The std::vector instance - the one concrete traversable the header ships:

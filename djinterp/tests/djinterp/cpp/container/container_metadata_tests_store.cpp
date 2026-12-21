@@ -6,10 +6,11 @@
 * and clear, iteration, and a backing store other than the default.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 // std

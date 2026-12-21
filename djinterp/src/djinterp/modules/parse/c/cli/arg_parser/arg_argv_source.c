@@ -12,6 +12,7 @@
 * back, as CLI11's widen converts a value.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -914,5 +915,6 @@ d_arg_wide_from_utf8(
 
     return D_ARG_OK;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV

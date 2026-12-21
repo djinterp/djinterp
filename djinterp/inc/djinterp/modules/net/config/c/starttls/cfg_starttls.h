@@ -34,10 +34,12 @@
 * receive buffer and longest line, 8192 bytes, from 512 to 1 MiB.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/starttls/cfg_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -215,5 +217,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_STARTTLS_BUFFER_BYTES
 //   derived: the default receive buffer size, in bytes.
 #define D_INTERNAL_STARTTLS_BUFFER_BYTES D_CFG_NORM(D_CFG_STARTTLS_BUFFER_BYTES)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_STARTTLS_CFG_STARTTLS_H

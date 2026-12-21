@@ -31,10 +31,11 @@
 * one reported, and a failed stream ends the print at the next section.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/env/env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/djinterp/env/env_printer.h"  // corresponding header
 // std
@@ -2725,5 +2726,6 @@ d_env_printer_dump(
 
     return d_ostream_is_ok(_os);
 }
+
 
 #endif  // RE_STD_HAS_INT64

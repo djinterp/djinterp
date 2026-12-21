@@ -15,10 +15,11 @@
 *     radix_tree_tests_text.cpp    - text_radix_tree.hpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_RADIX_TREE_TESTS_
@@ -174,5 +175,6 @@ dt::DModuleSpec radix_tree_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_RADIX_TREE_TESTS_

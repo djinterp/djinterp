@@ -58,6 +58,8 @@
 * <mongoc/mongoc.h> can be found.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
@@ -383,5 +385,6 @@ int d_mongodb_describe_indexes(
 #endif  // defined(INT64_MAX)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_DB_MONGODB_SCHEMA_H

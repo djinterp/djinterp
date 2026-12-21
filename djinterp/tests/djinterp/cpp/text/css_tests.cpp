@@ -5,10 +5,11 @@
 * test per group, and runs each group or skips it below its header's floor.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/css_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 

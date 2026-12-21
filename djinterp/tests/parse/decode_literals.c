@@ -4,10 +4,11 @@
 * Literal decoder driver: one literal per line of a file, lexed and decoded.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/parse/decode_literals.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // literal decoder driver: one literal per line of a file, lexed and decoded
 // under a named dialect; prints one result line per input line, for

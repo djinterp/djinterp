@@ -16,10 +16,11 @@
 * and reports like every other DTest module.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/curry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -440,5 +441,6 @@ curry_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_CURRY_

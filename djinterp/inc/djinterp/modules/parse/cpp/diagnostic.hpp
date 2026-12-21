@@ -31,6 +31,7 @@
 * modules/parse/config/c/cfg_parse.h.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -750,5 +751,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSE_DIAGNOSTIC_HPP

@@ -2,10 +2,11 @@
 * djinterp [sync]                                         cow_tests_snapshot.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                          cow_tests_snapshot.cpp
 //   Section III: DImmutableSnapshot - a frozen view that costs an atomic

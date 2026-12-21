@@ -56,6 +56,8 @@
 * one reader. 256 by default.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/commonmark/commonmark.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
@@ -125,13 +127,13 @@ enum dj_parse_commonmark_diag
 
 // 1.1.2
 // D_PARSE_COMMONMARK_CODES
-//   macro: parse.commonmark's code table, one row per code above, in the
+//   x-macro: parse.commonmark's code table, one row per code above, in the
 // log's form (log.h section 2.4), as json.h's D_PARSE_JSON_CODES is for
 // parse.json. A row is X(m, number, name, class, grade, template, facts): the
 // module's token, as the table is given it; the code's value; its name under
 // parse.commonmark; its class in the shared vocabulary and its grade, as
-// tokens; the template its message is written from; and the facts that
-// template may name. Every record carries its span besides.
+// tokens; the template its message is written from; and the facts that template
+// may name. Every record carries its span besides.
 //   The facts: `limit`, the nesting limit; `what`, the storage that is full.
 // The table needs no header: it is text until expanded. commonmark.c holds
 // each row's name and number to the enum at compile time.
@@ -407,5 +409,6 @@ d_parse_commonmark_node_name(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_COMMONMARK_H

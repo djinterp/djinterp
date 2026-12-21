@@ -32,10 +32,11 @@
 *     IV-VI.  DEnvLayer / recursion ...... cofree_tests_recursion.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COFREE_TESTS_
@@ -359,5 +360,6 @@ struct functor_traits< ::djinterp::testing::opt<_Type>, void >
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_COFREE_TESTS_

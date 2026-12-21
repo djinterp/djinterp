@@ -88,6 +88,7 @@
 * handles exist from C++11, as the lock policies that lock do.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
@@ -6750,5 +6751,6 @@ namespace std
 
 }  // std
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_CONTAINER_GRAPH_HPP

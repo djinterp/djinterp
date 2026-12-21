@@ -5,10 +5,11 @@
 * onto net.h's dj_net_error.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // djinterp

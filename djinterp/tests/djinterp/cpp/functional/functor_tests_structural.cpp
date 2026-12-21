@@ -2,10 +2,11 @@
 * djinterp [functional]                             functor_tests_structural.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]  functor_tests_structural.cpp
 //   Section 0 - the structural detection vocabulary: functor_value_type,

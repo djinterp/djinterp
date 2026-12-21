@@ -5,10 +5,11 @@
 * round trip. A format the build cannot write is passed over.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/archive/test_archive_tests_formats.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./test_archive_tests.h"  // corresponding header

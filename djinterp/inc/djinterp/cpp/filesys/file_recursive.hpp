@@ -49,6 +49,7 @@
 *   D_CFG_PATH_THROW (cfg_file_path.h), as DPath reads it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/file_recursive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
@@ -501,5 +502,6 @@ remove_all(
 }
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FILESYS_FILE_RECURSIVE_HPP

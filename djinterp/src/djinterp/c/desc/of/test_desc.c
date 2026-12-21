@@ -9,10 +9,11 @@
 * functions.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // corresponding header
 

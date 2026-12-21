@@ -32,10 +32,12 @@
 *   D_CFG_DESC_ENGLISH builds the language.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/desc/desc_en.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -256,5 +258,6 @@ d_internal_desc_en_number_write(
 D_EXTERN_C_END
 
 #endif  // D_CFG_DESC_ENGLISH
+
 
 #endif  // DJINTERP_C_DESC_EN_H

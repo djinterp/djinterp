@@ -36,6 +36,7 @@
 * D_CFG_PARSE_LIBCLANG, set in modules/parse/config/c/cfg_parse.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_def_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
@@ -129,5 +130,6 @@ NS_END  // parse
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_PARSE_LIBCLANG
+
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_DEF_PARSER_HPP

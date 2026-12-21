@@ -2,10 +2,11 @@
 * djinterp [meta]                             member_traits_tests_forwarding.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_traits_tests_forwarding.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "member_traits_tests.hpp"

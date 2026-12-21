@@ -5,10 +5,11 @@
 *   Aggregates all test categories and manages test environment lifecycle.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/filesys/dfile_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

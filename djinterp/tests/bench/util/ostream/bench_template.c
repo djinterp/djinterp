@@ -11,10 +11,11 @@
 * best of seven runs.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/bench/util/ostream/bench_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, snprintf

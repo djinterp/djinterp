@@ -9,10 +9,11 @@
 * compiles with no warning, at C++17 and C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_windows_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>        // the scanners

@@ -11,10 +11,11 @@
 * sums a string's advances before scaling them where the C++ scales each.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_canvas.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas.h"  // corresponding header
 // std

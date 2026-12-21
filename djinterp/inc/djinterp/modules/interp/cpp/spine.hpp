@@ -66,6 +66,7 @@
 *   Nothing at build time; the spine is header-only C++ and needs no library.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -1339,5 +1340,6 @@ NS_END  // interp
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_INTERP_SPINE_HPP

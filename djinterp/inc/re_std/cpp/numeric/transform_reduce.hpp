@@ -32,10 +32,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/numeric/transform_reduce.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_TRANSFORM_REDUCE_HPP
@@ -125,5 +126,6 @@ transform_reduce(
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // RE_STD_NUMERIC_TRANSFORM_REDUCE_HPP

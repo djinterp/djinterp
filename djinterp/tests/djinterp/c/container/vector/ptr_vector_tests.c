@@ -4,10 +4,11 @@
 *   Module-level aggregation for ptr_vector unit tests.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./ptr_vector_tests.h"  // corresponding header
 // djinterp

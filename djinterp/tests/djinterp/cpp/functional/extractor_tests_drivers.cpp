@@ -2,10 +2,11 @@
 * djinterp [functional]                              extractor_tests_drivers.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <map>

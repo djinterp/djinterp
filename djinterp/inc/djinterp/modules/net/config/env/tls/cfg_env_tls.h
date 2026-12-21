@@ -31,10 +31,12 @@
 * (decision 60 of the register).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/env/tls/cfg_env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_NET_TLS_CFG_ENV_TLS_H
@@ -83,5 +85,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_TLS_PROBE_ALL)
     #error "D_CFG_ENV_TLS_PROBE_ALL must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_NET_TLS_CFG_ENV_TLS_H

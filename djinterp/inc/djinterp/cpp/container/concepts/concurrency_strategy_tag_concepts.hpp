@@ -28,10 +28,11 @@
 *   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
+* requires:  C++20 <--> C++26
 * path:      /inc/djinterp/cpp/container/concepts/concurrency_strategy_tag_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -95,5 +96,6 @@ D_CONCEPT_HAS_TYPE(HazardProtected, hazard_domain_type)
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
+
 
 #endif  // DJINTERP_CONTAINER_CONCEPTS_CONCURRENCY_STRATEGY_TAG_CONCEPTS_HPP

@@ -64,6 +64,7 @@
 * size DBufferedOutputStream carries when none is given.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
@@ -1606,5 +1607,6 @@ struct DOutputStreamSink
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTIL_OUTPUT_STREAM_HPP

@@ -48,6 +48,8 @@
 * defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/env/mariadb/env_mariadb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
@@ -62,7 +64,8 @@ TABLE OF CONTENTS
     1.  Release version IDs
          1.  D_ENV_MARIADB_VERSION_<MAJOR>_<MINOR>_<PATCH>
     2.  Detected version
-         1.  D_ENV_MARIADB_DETECTED / D_ENV_MARIADB_VERSION_*
+         1.  D_ENV_MARIADB_DETECTED
+             D_ENV_MARIADB_VERSION_*
 2.  VERSION COMPARISON MACROS
     -------------------------
     1.  Comparisons
@@ -97,7 +100,8 @@ TABLE OF CONTENTS
 6.  AUTHENTICATION
     --------------
     1.  Authentication plugins
-         1.  D_ENV_MARIADB_HAS_AUTH_NATIVE / D_ENV_MARIADB_HAS_PLUGGABLE_AUTH
+         1.  D_ENV_MARIADB_HAS_AUTH_NATIVE
+             D_ENV_MARIADB_HAS_PLUGGABLE_AUTH
          2.  D_ENV_MARIADB_HAS_AUTH_ED25519
          3.  D_ENV_MARIADB_DEFAULT_AUTH_IS_ED25519
          4.  D_ENV_MARIADB_HAS_AUTH_PAM
@@ -1559,5 +1563,6 @@ TABLE OF CONTENTS
         #define D_ENV_MARIADB_HAS_COLUMNSTORE 0
     #endif  // D_ENV_MARIADB_HAS_COLUMNSTORE
 #endif  // D_ENV_MARIADB_DETECTED
+
 
 #endif  // DJINTERP_ENV_DB_MARIADB_ENV_MARIADB_H

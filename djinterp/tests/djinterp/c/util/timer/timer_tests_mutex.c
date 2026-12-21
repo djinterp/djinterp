@@ -5,10 +5,11 @@
 * once per width, alone and under eight threads.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header

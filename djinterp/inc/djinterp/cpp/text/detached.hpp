@@ -42,10 +42,11 @@
 * `parent`.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/text/detached.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -404,5 +405,6 @@ NS_END  // internal
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TEXT_DETACHED_HPP

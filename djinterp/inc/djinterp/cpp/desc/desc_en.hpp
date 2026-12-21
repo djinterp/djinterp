@@ -30,10 +30,11 @@
 * nothing. C++98 or later.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/desc/desc_en.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -46,7 +47,8 @@ TABLE OF CONTENTS
     3.  DBritishEnglish
 2.  WORDS
     -----
-    1.  english_cardinal, english_ordinal
+    1.  english_cardinal
+        english_ordinal
     2.  english_article
 */
 
@@ -280,5 +282,6 @@ NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_CFG_DESC_ENGLISH
+
 
 #endif  // DJINTERP_DESC_EN_HPP

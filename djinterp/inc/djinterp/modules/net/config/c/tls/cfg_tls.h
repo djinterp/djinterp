@@ -33,10 +33,12 @@
 * installed (D_ENV_SSL_CAN_OPENSSL).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/config/c/tls/cfg_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -216,5 +218,6 @@ TABLE OF CONTENTS
 // D_INTERNAL_TLS_OPENSSL
 //   value: 1 if the OpenSSL-family engine is built.
 #define D_INTERNAL_TLS_OPENSSL      D_CFG_NORM(D_CFG_TLS_OPENSSL)
+
 
 #endif  // DJINTERP_CONFIG_C_NET_TLS_CFG_TLS_H

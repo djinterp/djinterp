@@ -89,6 +89,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
@@ -106,7 +108,8 @@ TABLE OF CONTENTS
          3.  D_OSTREAM_OWNS_CONTEXT
          4.  D_OSTREAM_LINE_BUFFERED
          5.  D_OSTREAM_BINARY
-         6.  D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE
+         6.  D_OSTREAM_UTF8_REPLACE
+             D_OSTREAM_UTF8_REFUSE
     2.  The destination's operations
          1.  dj_ostream_info
          2.  dj_ostream_ops
@@ -189,12 +192,12 @@ enum dj_ostream_status
 
 // 1.1.2
 // D_OSTREAM_LOG_CODES
-//   table: the stream's codes for the log, the module "ostream", numbered as
-// dj_ostream_status numbers them; D_OSTREAM_OK has no row. Each row is a
-// number, a name, a class, a grade, a template and the facts it names
-// (log.h, 2.4). The stream is below the log and never logs (the log's
-// decision 67): these are only the rows, which include nothing of the log's,
-// and the log declares and registers the table itself (log_codes.h).
+//   x-macro: the stream's codes for the log, the module "ostream", numbered as
+// dj_ostream_status numbers them, a row each: X(m, number, name, class, grade,
+// template, (facts)); D_OSTREAM_OK has no row. Its rows are log.h's (2.4). The
+// stream is below the log and never logs (the log's decision 67): these are
+// only the rows, which include nothing of the log's, and the log declares and
+// registers the table itself (log_codes.h).
 //   Facts: `operation`, what the caller was doing ("write", "flush"); `errnum`,
 // the errno the stream recorded with the failure (d_ostream_last_errno), 0
 // when the destination did not say. Grades: rejected for a call refused
@@ -1322,5 +1325,6 @@ d_ostream_window_clear(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_OSTREAM_H

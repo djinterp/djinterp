@@ -41,10 +41,12 @@
 * <catch2/catch_version_macros.hpp>.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/env/catch2/env_catch2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -388,5 +390,6 @@ TABLE OF CONTENTS
         #define D_ENV_CATCH2_AVAILABLE 0
     #endif
 #endif  // D_ENV_CATCH2_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_TEST_CATCH2_ENV_CATCH2_H

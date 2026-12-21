@@ -62,6 +62,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/cstdint/cstdint.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
@@ -209,5 +210,6 @@ namespace re_std
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_CSTDINT_HPP

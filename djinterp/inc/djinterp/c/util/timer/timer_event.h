@@ -60,6 +60,8 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/timer/timer_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
@@ -191,5 +193,6 @@ d_timer_event_step(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_TIMER_EVENT_H

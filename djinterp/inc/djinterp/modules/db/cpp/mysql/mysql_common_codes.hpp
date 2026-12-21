@@ -23,10 +23,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -170,5 +171,6 @@ TABLE OF CONTENTS
 //   value: 0x80000000, CLIENT_REMEMBER_OPTIONS: options kept after a failed
 // connection.
 #define D_MYSQL_CLIENT_FLAG_REMEMBER_OPTIONS_V   0x80000000
+
 
 #endif  // DJINTERP_DB_MYSQL_COMMON_CODES_HPP

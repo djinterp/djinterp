@@ -11,10 +11,11 @@
 * unchanged, so a chain needs one check at its end.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/functional/pipeline.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/pipeline.h"  // corresponding header
 // std

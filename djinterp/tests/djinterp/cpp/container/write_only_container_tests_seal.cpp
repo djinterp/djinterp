@@ -2,10 +2,11 @@
 * djinterp [container]                       write_only_container_tests_seal.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_seal.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "write_only_container_tests.hpp"

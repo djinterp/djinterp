@@ -15,10 +15,11 @@
 * and exits 0 only when nothing failed.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/unintegrated/cpp/option/t_option_env.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -35,7 +36,8 @@
 #define D_TESTS_DJIN_CAP  0
 
 // D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES
-//   tables: a module's settings and scopes.
+//   x-macro: a module's settings, a row each: X(m, name, setting), and its
+// scopes, a row each: X(m, scope).
 #define D_TESTS_DJIN_SETTINGS(X, m)                                            \
     X(m, depth, D_OPTION_ENV_INT("depth", 3, "how deep"))                      \
     X(m, capped,                                                               \
@@ -521,5 +523,6 @@ int main()
 
     return 0;
 }
+
 
 #endif  // RE_STD_HAS_INT64

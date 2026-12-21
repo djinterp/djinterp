@@ -66,6 +66,7 @@
 * test is guarded by platform.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -362,5 +363,6 @@ bool tests_c_exclusive_try_lock_excludes_a_contending_thread();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_LOCK_POLICY_C_

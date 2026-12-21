@@ -4,6 +4,7 @@
 *   Definitions for the non-inline declarations in program.h.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19

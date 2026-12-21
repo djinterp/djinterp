@@ -30,11 +30,12 @@
 * the robustness section).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests.hpp
 *                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -831,5 +832,6 @@ bounded_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_BOUNDED_CONTAINER_TRAITS_TESTS_

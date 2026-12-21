@@ -4,6 +4,7 @@
 * Definitions for `notation.hpp`.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
@@ -292,5 +293,6 @@ DRuleset parse_grammar(
 NS_END  // vparse
 NS_END  // parsegen
 NS_END  // djinterp
+
 
 #endif  // floor, for now

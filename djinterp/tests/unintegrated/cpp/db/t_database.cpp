@@ -15,10 +15,11 @@
 * each level from C++17.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/unintegrated/cpp/db/t_database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -945,5 +946,6 @@ int main(void)
 
     return 0;
 }
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

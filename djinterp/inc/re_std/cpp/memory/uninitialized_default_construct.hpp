@@ -37,10 +37,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/uninitialized_default_construct.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_DEFAULT_CONSTRUCT_HPP
@@ -111,5 +112,6 @@ uninitialized_default_construct(
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_DEFAULT_CONSTRUCT_HPP

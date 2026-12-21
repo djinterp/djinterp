@@ -28,10 +28,12 @@
 * pre-defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/env/catch2/cfg_env_catch2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_TEST_CATCH2_CFG_ENV_CATCH2_H
 #define DJINTERP_CONFIG_ENV_TEST_CATCH2_CFG_ENV_CATCH2_H 1
@@ -54,5 +56,6 @@
 #if !D_CFG_IS_BOOL(D_CFG_ENV_CATCH2_PROBE_VERSION)
     #error "D_CFG_ENV_CATCH2_PROBE_VERSION must be 0 or 1"
 #endif
+
 
 #endif  // DJINTERP_CONFIG_ENV_TEST_CATCH2_CFG_ENV_CATCH2_H

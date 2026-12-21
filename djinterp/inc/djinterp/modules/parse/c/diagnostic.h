@@ -59,6 +59,8 @@
 * _FACTS size a heap sink (cfg_parse.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -285,16 +287,15 @@ enum dj_parse_diag_code
 
 // 1.3.2
 // D_PARSE_CORE_CODES
-//   macro: parse.core's code table, one row per code above, in the log's form
-// (log.h section 2.4), as expr/parse.h's D_PARSE_EXPR_CODES is for
-// parse.expr. A row is X(m, number, name, class, grade, template, facts):
-// the module's token, as the table is given it; the code's value; its name
-// under parse.core; its class in the shared vocabulary and its grade, as
-// tokens; the template its message is written from; and the facts that
-// template may name. The codes are reported in the core, machine and program
-// domains alike, so a reader keys on the code. The table needs no header: it
-// is text until expanded. diagnostic.c holds each row's name and number to
-// the enum at compile time.
+//   x-macro: parse.core's code table, one row per code above, in the log's form
+// (log.h section 2.4), as expr/parse.h's D_PARSE_EXPR_CODES is for parse.expr.
+// A row is X(m, number, name, class, grade, template, facts): the module's
+// token, as the table is given it; the code's value; its name under parse.core;
+// its class in the shared vocabulary and its grade, as tokens; the template its
+// message is written from; and the facts that template may name. The codes are
+// reported in the core, machine and program domains alike, so a reader keys on
+// the code. The table needs no header: it is text until expanded. diagnostic.c
+// holds each row's name and number to the enum at compile time.
 //   Where an emitter gives words of its own rather than a template (the
 // machine's and the program's, until they move onto the table), a sink
 // stores those words, and the log writes the row's template with the
@@ -1386,5 +1387,6 @@ d_parse_diag_print(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_DIAGNOSTIC_H

@@ -6,10 +6,12 @@
 * files it serves.
 *
 *
+* requires:  C17, or
+*            C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H
 #define DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H 1
@@ -114,5 +116,6 @@ d_tests_ftps_server_stop(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H

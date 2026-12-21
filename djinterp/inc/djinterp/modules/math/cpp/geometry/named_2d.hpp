@@ -48,10 +48,11 @@
 * needs a later level.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/named_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1311,5 +1312,6 @@ D_CONSTEXPR_VAR bool circular_segment<System>::is_3d;
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_GEOMETRY_NAMED_2D_HPP

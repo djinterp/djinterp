@@ -2,10 +2,11 @@
 * djinterp [sync]                                 lock_policy_tests_selector.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests_selector.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                   lock_policy_tests_selector.cpp
 //   Section VII: DSelectLockPolicy - mapping a level to a policy (C++11+).

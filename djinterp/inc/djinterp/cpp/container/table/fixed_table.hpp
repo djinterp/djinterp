@@ -40,10 +40,11 @@
 *   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -833,5 +834,6 @@ NS_END  // djinterp
 #undef DJINTERP_TABLE_MUT_CONSTEXPR
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_CONTAINER_TABLE_FIXED_TABLE_HPP

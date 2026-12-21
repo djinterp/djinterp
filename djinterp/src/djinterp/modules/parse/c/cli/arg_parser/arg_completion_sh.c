@@ -16,10 +16,11 @@
 * side by side; `@@` in the lines below stands for that name.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_sh.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -1579,5 +1580,6 @@ d_arg_internal_complete_zsh(
 
     return status;
 }
+
 
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION

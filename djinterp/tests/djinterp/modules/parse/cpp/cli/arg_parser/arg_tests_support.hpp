@@ -31,10 +31,11 @@
 * built with AddressSanitizer fails on a leak.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_tests_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -48,7 +49,8 @@ TABLE OF CONTENTS
          1.  file_entry
          2.  DVariableEntry
          3.  run
-         4.  DDefineFn / step_fn
+         4.  DDefineFn
+             step_fn
          5.  DCaseEntry
 2.  SECTIONS
     --------
@@ -615,5 +617,6 @@ bool set_variable(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_TESTS_SUPPORT_HPP

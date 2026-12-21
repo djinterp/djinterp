@@ -35,10 +35,12 @@
 * and a value out of range stops the build with an error that names it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -171,5 +173,6 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_PARSEGEN_REGISTRY_HEAP    0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_PARSEGEN_CFG_PARSEGEN_H

@@ -40,10 +40,11 @@
 *     III.    instances (pair, DKvPair)  bifunctor_tests_instances.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_
@@ -273,5 +274,6 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
 };
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_

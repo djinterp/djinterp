@@ -31,10 +31,12 @@
 * them and are not set from outside.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/filesys/cfg_file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -583,5 +585,6 @@ TABLE OF CONTENTS
 //   query: 1 when d_file_write_all or d_file_append_all returning 0 means the
 // bytes are on the device, not merely accepted by the kernel.
 #define D_FILE_WRITE_IS_DURABLE  D_INTERNAL_FILE_WRITE_SYNC
+
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_IO_H

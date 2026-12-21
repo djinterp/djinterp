@@ -35,10 +35,12 @@
 * another (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -365,5 +367,6 @@ d_arg_wide_from_utf8(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_ARGV_H

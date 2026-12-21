@@ -19,10 +19,11 @@
 * the former as djinterp::xxx and the latter unqualified.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/view_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -491,5 +492,6 @@ view_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_VIEW_TESTS_

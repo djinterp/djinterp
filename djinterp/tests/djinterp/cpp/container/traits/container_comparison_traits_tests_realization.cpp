@@ -2,10 +2,11 @@
 * djinterp [container]         container_comparison_traits_tests_realization.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_realization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <array>

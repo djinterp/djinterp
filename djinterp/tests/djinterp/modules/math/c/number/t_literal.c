@@ -37,10 +37,11 @@
 *        tests/djinterp/modules/math/c/number/t_literal.c -o t_literal -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/number/t_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MAX

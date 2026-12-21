@@ -5,10 +5,11 @@
 * scanner.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_path.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations

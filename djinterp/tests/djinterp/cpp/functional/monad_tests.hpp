@@ -34,10 +34,11 @@
 * (not generic lambdas) so the suite compiles unchanged on C++11.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monad_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_MONAD_
@@ -511,5 +512,6 @@ monad_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_MONAD_

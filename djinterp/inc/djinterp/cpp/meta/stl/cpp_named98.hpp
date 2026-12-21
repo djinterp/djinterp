@@ -42,10 +42,11 @@
 * cpp_named11.hpp takes its place.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named98.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -610,5 +611,6 @@ NS_END  // stl
 NS_END  // djinterp
 
 #endif  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_META_STL_CPP_NAMED98_HPP

@@ -4,10 +4,11 @@
 *   The suite's fixtures (djin_tests_fixtures.h).
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/interp/c/djin_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

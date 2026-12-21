@@ -76,6 +76,8 @@
 * d_parse_mdoc_reader_depth lowers it for one reader. 256 by default.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/mdoc/mdoc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
@@ -168,13 +170,13 @@ enum dj_parse_mdoc_diag
 
 // 1.1.2
 // D_PARSE_MDOC_CODES
-//   macro: parse.mdoc's code table, one row per code above, in the log's form
+//   x-macro: parse.mdoc's code table, one row per code above, in the log's form
 // (log.h section 2.4), as commonmark.h's D_PARSE_COMMONMARK_CODES is for
-// parse.commonmark. A row is X(m, number, name, class, grade, template,
-// facts): the module's token, as the table is given it; the code's value; its
-// name under parse.mdoc; its class in the shared vocabulary and its grade, as
-// tokens; the template its message is written from; and the facts that
-// template may name. Every record carries its span besides.
+// parse.commonmark. A row is X(m, number, name, class, grade, template, facts):
+// the module's token, as the table is given it; the code's value; its name
+// under parse.mdoc; its class in the shared vocabulary and its grade, as
+// tokens; the template its message is written from; and the facts that template
+// may name. Every record carries its span besides.
 //   The facts: `limit`, the nesting limit; `what`, the storage that is full,
 // or what a macro lacks or does not take; `name`, a macro's name as written;
 // `escape`, an escape as written; `effect`, what the reader does instead;
@@ -751,5 +753,6 @@ d_parse_mdoc_argument_name(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_MDOC_H

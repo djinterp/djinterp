@@ -40,10 +40,12 @@
 * cfg_test_metadata.h and cfg_test_event.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_H
@@ -61,5 +63,6 @@
 // revision.md §3: the module became header-only, and a preprocessor-chosen
 // rank table compiled per translation unit is a disagreement no linker can
 // diagnose.
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_H

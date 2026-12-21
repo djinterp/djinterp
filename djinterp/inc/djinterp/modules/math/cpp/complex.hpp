@@ -75,6 +75,7 @@
 * by their own names take the pure bodies in a constant expression from C++20.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
@@ -1211,5 +1212,6 @@ struct common_number<Type, complex<Type> >
 
 NS_END  // math
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MATH_COMPLEX_HPP

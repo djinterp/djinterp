@@ -57,6 +57,7 @@
 * it makes.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/filesys/file_stat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
@@ -795,5 +796,6 @@ file_size(
 #endif  // !D_FILE_WIDTH_IS_NARROWED
 
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_FILESYS_FILE_STAT_HPP

@@ -5,10 +5,11 @@
 * _new_preset, _new_copy (of NULL too) and _free.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_options_tests_lifecycle.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./test_options_tests.h"  // corresponding header
 

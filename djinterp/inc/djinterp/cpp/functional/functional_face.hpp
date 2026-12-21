@@ -49,6 +49,7 @@
 *   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/functional/functional_face.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
@@ -648,5 +649,6 @@ D_STATIC_ASSERT(sizeof(DReducer) == (sizeof(fn_reducer_step) + sizeof(void*)),
 }   // namespace djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_FUNCTIONAL_FACE_HPP

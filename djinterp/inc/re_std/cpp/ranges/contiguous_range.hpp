@@ -39,10 +39,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++20 <--> C++26
 * path:      /inc/re_std/cpp/ranges/contiguous_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -121,5 +122,6 @@ RE_STD_CONSTEXPR bool contiguous_range_v = contiguous_range<Type>::value;
 }  // re_std
 
 #endif  // C++20+
+
 
 #endif  // RE_STD_RANGES_CONTIGUOUS_RANGE_HPP

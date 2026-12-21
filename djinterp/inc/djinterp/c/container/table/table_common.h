@@ -45,10 +45,12 @@
 * D_CFG_TABLE_STDLIB_ALLOC (default 1) offers the realloc-backed strategy.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/container/table/table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -231,5 +233,6 @@ d_table_status_message(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_CONTAINER_TABLE_COMMON_H

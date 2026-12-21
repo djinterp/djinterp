@@ -10,10 +10,11 @@
 * and less_tests_detached.cpp.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/less_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_LESS_TESTS_HPP
@@ -49,5 +50,6 @@ d_tests_less_detached_factories(void);
 void
 d_tests_less_detached_adopt(void);
 #endif  // C++17
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_LESS_TESTS_HPP

@@ -10,10 +10,11 @@
 * `flags`.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std

@@ -12,10 +12,11 @@
 * stream set to replace, or a value marked "!replace", overrides the knob.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/ostream_template_refuse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "./ostream_template_refuse_tests.h"  // corresponding header

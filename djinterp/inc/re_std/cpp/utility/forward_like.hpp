@@ -36,10 +36,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/utility/forward_like.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_FORWARD_LIKE_HPP
@@ -122,5 +123,6 @@ forward_like(
 }  // re_std
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
+
 
 #endif  // RE_STD_UTILITY_FORWARD_LIKE_HPP

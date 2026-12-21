@@ -11,10 +11,11 @@
 * last; text_tests_common.cpp goes into each suite's leaf.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/text_tests_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -146,5 +147,6 @@ d_tests_text_run(
 #else
     #define D_TESTS_TEXT_AT_CPP20(group) NULL
 #endif
+
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_TEXT_TESTS_COMMON_HPP

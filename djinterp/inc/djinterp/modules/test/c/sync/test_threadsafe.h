@@ -42,10 +42,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/c/sync/test_threadsafe.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -77,5 +79,6 @@ TABLE OF CONTENTS
 #include "./test_race.h"                           // probes, observers
 #include "./test_stress.h"                         // stress
 #include "./test_thread.h"                         // the thread, the group
+
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_THREADSAFE_H

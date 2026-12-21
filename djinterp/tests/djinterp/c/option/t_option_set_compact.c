@@ -18,10 +18,11 @@
 *        tests/djinterp/c/option/t_option_set_compact.c -o t_option_set_compact
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/c/option/t_option_set_compact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool

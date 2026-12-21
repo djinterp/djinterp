@@ -20,6 +20,7 @@
 * wiki's text escapes what CommonMark would read as markup.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parse/c/man/man_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
@@ -4043,5 +4044,6 @@ d_parse_man_write(
 
     return (w.ok != 0u);
 }
+
 
 #endif  // D_INTERNAL_PARSE_MAN

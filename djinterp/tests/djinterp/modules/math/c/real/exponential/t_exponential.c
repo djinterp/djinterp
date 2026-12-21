@@ -121,6 +121,7 @@
 *        tests/djinterp/modules/math/c/real/exponential/t_exponential.c -o t_exponential -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/exponential/t_exponential.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08

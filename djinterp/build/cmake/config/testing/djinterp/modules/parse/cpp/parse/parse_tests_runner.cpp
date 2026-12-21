@@ -23,6 +23,7 @@
 * (parse_tests.hpp).  This runner needs no change under either repair.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/parse/parse_tests_runner.cpp
 *            parse_tests_runner.cpp
 * link(s):   ch-parsing.tex

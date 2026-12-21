@@ -33,10 +33,11 @@
 * all: the kernel inflates it straight through its tar reader.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /src/djinterp/cpp/util/archive/archive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // corresponding header
 // std

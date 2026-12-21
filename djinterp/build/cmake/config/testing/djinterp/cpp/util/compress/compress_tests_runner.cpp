@@ -8,10 +8,11 @@
 * executable.  Exits non-zero if any test fails.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/util/compress/compress_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std

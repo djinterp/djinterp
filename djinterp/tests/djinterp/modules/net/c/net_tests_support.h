@@ -8,10 +8,12 @@
 * the bridges of net/net.hpp.
 *
 *
+* requires:  C17, or
+*            C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/c/net_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_SUPPORT_H
@@ -140,5 +142,6 @@ d_tests_net_pattern(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_NET_NET_TESTS_SUPPORT_H

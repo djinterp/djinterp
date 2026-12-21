@@ -10,10 +10,11 @@
 * leaves the fields zeroed, so no half-read signature is ever used.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/dynload/c/dynload_sig.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/dynload/c/dynload_sig.h"  // corresponding header
 // std

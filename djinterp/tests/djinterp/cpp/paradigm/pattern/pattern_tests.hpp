@@ -31,10 +31,11 @@
 * header (patch + fixed header accompany this suite).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_
@@ -409,5 +410,6 @@ inline
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TEST_PATTERN_TESTS_

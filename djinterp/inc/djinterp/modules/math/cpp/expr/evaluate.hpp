@@ -181,6 +181,7 @@
 * language does, and is empty below it.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
@@ -199,7 +200,8 @@ TABLE OF CONTENTS
     --------------
     1.  What a fold cannot compute
          1.  expr_fold_error
-         2.  expr_function_of, expr_constant_of
+         2.  expr_function_of
+             expr_constant_of
     2.  In a floating-point type
          1.  The leaves
          2.  The operators and the calls
@@ -207,7 +209,8 @@ TABLE OF CONTENTS
          1.  The operators
     4.  In each type
          1.  expr_typed
-         2.  expr_complex_constant_in, expr_complex_evaluator_in
+         2.  expr_complex_constant_in
+             expr_complex_evaluator_in
          3.  expr_complex_carrier
          4.  expr_operands
          5.  expr_typed<math::complex<Type> >
@@ -1770,5 +1773,6 @@ NS_END  // math
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_MATH_EXPR_EVALUATE_HPP

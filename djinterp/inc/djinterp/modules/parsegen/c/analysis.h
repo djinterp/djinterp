@@ -55,6 +55,8 @@
 * header declares only where the build has a 64-bit integer (INT64_MAX).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
@@ -542,5 +544,6 @@ d_parsegen_choice_head_set(
 D_EXTERN_C_END
 
 #endif  // defined(INT64_MAX)
+
 
 #endif  // DJINTERP_C_PARSEGEN_ANALYSIS_H

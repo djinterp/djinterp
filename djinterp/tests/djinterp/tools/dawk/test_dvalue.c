@@ -8,10 +8,11 @@
 * will notice is wrong.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/dawk/test_dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std

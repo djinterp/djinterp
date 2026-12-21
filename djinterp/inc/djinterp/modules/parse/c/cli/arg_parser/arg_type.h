@@ -36,10 +36,12 @@
 * decimal, or 1, C's (cfg_arg_parser.h).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -67,16 +69,20 @@ TABLE OF CONTENTS
 2.  CONVERSIONS
     -----------
     1.  Integers
-         1.  d_arg_parse_long / d_arg_parse_ulong
-         2.  d_arg_parse_intmax / d_arg_parse_uintmax
+         1.  d_arg_parse_long
+             d_arg_parse_ulong
+         2.  d_arg_parse_intmax
+             d_arg_parse_uintmax
     2.  Floating point
-         1.  d_arg_parse_double / d_arg_parse_long_double
+         1.  d_arg_parse_double
+             d_arg_parse_long_double
     3.  Truth values
          1.  d_arg_parse_bool
          2.  d_arg_flag_value
          3.  d_arg_flag_value_intmax
     4.  Through a descriptor
-         1.  d_arg_convert / d_arg_format
+         1.  d_arg_convert
+             d_arg_format
     5.  Sums
          1.  d_arg_sum_values
 */
@@ -579,5 +585,6 @@ d_arg_sum_values(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_TYPE_H

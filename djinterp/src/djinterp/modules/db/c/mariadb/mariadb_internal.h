@@ -24,10 +24,11 @@
 * MySQL 5.7 and MariaDB 10.3.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1151,5 +1152,6 @@ enum dj_internal_db_format_status d_internal_mariadb_match(
 );
 
 #endif  // D_INTERNAL_MARIADB
+
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_INTERNAL_H

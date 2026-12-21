@@ -2,10 +2,11 @@
 * djinterp [test.compress]                      test_compress_tests_payloads.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_tests_payloads.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./test_compress_tests.hpp"  // corresponding header

@@ -26,10 +26,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/text/symbol/math_symbols.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1759,5 +1761,6 @@ TABLE OF CONTENTS
 // D_SYM_MATH_REFERENCE_MARK
 //   constant: U+203B, reference mark, in UTF-8.
 #define D_SYM_MATH_REFERENCE_MARK           "\xE2\x80\xBB"      // U+203B
+
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_MATH_SYMBOLS_H

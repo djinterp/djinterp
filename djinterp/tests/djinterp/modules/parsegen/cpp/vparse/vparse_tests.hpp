@@ -8,10 +8,11 @@
 * with no include directory beyond the one the ladder gives every unit.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
@@ -183,5 +184,6 @@ bool tests_corpus_compare();
 }  // namespace djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP

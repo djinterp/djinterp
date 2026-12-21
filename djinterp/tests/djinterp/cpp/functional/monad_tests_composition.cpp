@@ -9,10 +9,11 @@
 * left-bias of lift_m2.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monad_tests_composition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./monad_tests.hpp"

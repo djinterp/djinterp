@@ -38,10 +38,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/timer/timer_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -343,5 +345,6 @@ D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE)
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED)
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_TIMER_MUTEX_H

@@ -2,10 +2,11 @@
 * djinterp [sync]                                   cow_tests_state_policies.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/sync/cow_tests_state_policies.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test]                     cow_tests_state_policies.cpp
 //   Section IV (c): DCowState under each LOCK POLICY.

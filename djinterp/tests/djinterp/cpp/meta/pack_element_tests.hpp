@@ -53,6 +53,7 @@
 * out-of-range branch never NAMES pack_element at all.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/pack_element_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
@@ -554,5 +555,6 @@ pack_element_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTING_PACK_ELEMENT_TESTS_

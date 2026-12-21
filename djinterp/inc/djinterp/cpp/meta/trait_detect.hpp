@@ -86,6 +86,7 @@
 * absent.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
@@ -955,5 +956,6 @@ D_ENV_PP_VARIADIC_QUIET_END
     // D_TYPE_TRAIT_HAS_METHOD_WITH: Portability, in the banner)
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 #endif  // DJINTERP_META_TRAIT_DETECT_HPP

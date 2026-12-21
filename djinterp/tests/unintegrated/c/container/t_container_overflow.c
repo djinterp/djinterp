@@ -20,10 +20,11 @@
 * with "N checks, M failed", and exits 0 only when nothing failed.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/unintegrated/c/container/t_container_overflow.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>    // printf

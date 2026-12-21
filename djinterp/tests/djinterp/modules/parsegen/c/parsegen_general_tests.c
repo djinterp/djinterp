@@ -11,6 +11,7 @@
 * shortest way to say one, and every such section tests it again.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02

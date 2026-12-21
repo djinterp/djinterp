@@ -50,6 +50,8 @@
 * floors, D_MONGODB_FLOOR_*, are driver 1.21 and server 4.2.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
@@ -273,5 +275,6 @@ TABLE OF CONTENTS
 //   query: the oldest server the layer is written and tested for, 4.2, the
 // oldest the driver's 2.x line connects to.
 #define D_MONGODB_FLOOR_SERVER_VERSION 40200
+
 
 #endif  // DJINTERP_CONFIG_C_DB_MONGODB_CFG_MONGODB_COMMON_H

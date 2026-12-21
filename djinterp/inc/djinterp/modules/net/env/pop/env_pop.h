@@ -36,10 +36,12 @@
 * env_tls.h's and env_curl.h's answers and the SASL libraries present.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/net/env/pop/env_pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -346,5 +348,6 @@ TABLE OF CONTENTS
         #define D_ENV_POP_AVAILABLE 0
     #endif
 #endif  // D_ENV_POP_AVAILABLE
+
 
 #endif  // DJINTERP_ENV_NET_POP_ENV_POP_H

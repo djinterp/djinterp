@@ -2,10 +2,11 @@
 * djinterp [text]                                             str_interp_tests.c
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/str_interp_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./str_interp_tests.h"  // corresponding header
 // std

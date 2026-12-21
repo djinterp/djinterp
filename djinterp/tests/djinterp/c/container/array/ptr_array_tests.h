@@ -7,10 +7,11 @@
 * operations, search functions, utility functions, and destructors.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/container/array/ptr_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PTR_ARRAY_
@@ -207,5 +208,6 @@ bool
 d_tests_ptr_array_run_all(
     struct dj_test_suite* _suite
 );
+
 
 #endif  // DJINTERP_TESTS_PTR_ARRAY_

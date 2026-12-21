@@ -43,6 +43,7 @@
 * modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
@@ -67,13 +68,16 @@ TABLE OF CONTENTS
     1.  The value
          1.  DFilter
     2.  CLI11's filters
-         1.  ignore_case / ignore_underscore / ignore_space
+         1.  ignore_case
+             ignore_underscore
+             ignore_space
          2.  operator| (filters)
 3.  CLI11'S VALIDATORS
     ------------------
     1.  Default validators
          1.  range
-         2.  positive_number / non_negative_number
+         2.  positive_number
+             non_negative_number
          3.  escaped_string
     2.  Extra validators
          1.  type_validator / number
@@ -82,33 +86,41 @@ TABLE OF CONTENTS
          4.  is_member
          5.  transformer / checked_transformer
          6.  DUnitOptions
-         7.  as_number_with_unit / as_size_value
+         7.  as_number_with_unit
+             as_size_value
     3.  Path validators
          1.  existing_file and kin
          2.  file_on_default_path
          3.  read_permissions and kin
-         4.  file_size / non_empty_file
+         4.  file_size
+             non_empty_file
 4.  INTERNALS
     ---------
     1.  Owned contexts
-         1.  copy_context / release_context
+         1.  copy_context
+             release_context
          2.  DCopyNew
     2.  Functions as validators
          1.  DValidationFailure
-         2.  DRunFunction / validate_function
+         2.  DRunFunction
+             validate_function
          3.  DTypeCheck
     3.  Functions as filters
-         1.  DRunFilter / filter_function
-         2.  DComposedFilter / compose_filter
+         1.  DRunFilter
+             filter_function
+         2.  DComposedFilter
+             compose_filter
          3.  failed_filter
     4.  Sets and mappings
          1.  compare_type
          2.  DMemberOf
-         3.  DMemberTexts / DMappingTexts
+         3.  DMemberTexts
+             DMappingTexts
          4.  mapping_validator
          5.  failed_validator
     5.  Running
-         1.  describe_validator / run_validator
+         1.  describe_validator
+             run_validator
     6.  Ranges
          1.  DRangeNumber
          2.  name_enumeration
@@ -2930,5 +2942,6 @@ DValidator internal::failed_validator(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_HPP

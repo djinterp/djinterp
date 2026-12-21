@@ -54,6 +54,8 @@
 * floor, D_SQLITE_FLOOR_VERSION_NUMBER, is 3.7.17.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
@@ -220,5 +222,6 @@ TABLE OF CONTENTS
 // sqlite3_libversion_number(). Every C API the layer calls without a version
 // test exists there; its sources stop with an #error below it. Safe in #if.
 #define D_SQLITE_FLOOR_VERSION_NUMBER 3007017
+
 
 #endif  // DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_COMMON_H

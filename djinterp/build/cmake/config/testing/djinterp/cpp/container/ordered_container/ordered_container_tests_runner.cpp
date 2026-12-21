@@ -7,6 +7,7 @@
 * formatting - swapping the output face is a one-line options change.
 *
 *
+* requires:  C++20
 * path:  /build/cmake/config/testing/djinterp/cpp/container/ordered_container/ordered_container_tests_runner.cpp
 *        ordered_container_tests_runner.cpp
 ******************************************************************************/

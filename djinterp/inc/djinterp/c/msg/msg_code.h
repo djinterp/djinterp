@@ -39,10 +39,12 @@
 * vocabulary.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/msg/msg_code.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -125,7 +127,7 @@ struct dj_msg_level
 // 2.1    Classes
 //------------------------------------------------------------------------------
 // D_MSG_CLASSES
-//   macro: the vocabulary of classes, a row X(ID, "dotted.name") each, in
+//   x-macro: the vocabulary of classes, a row X(ID, "dotted.name") each, in
 // order; dj_msg_class and the classes' names are made from it.
 #define D_MSG_CLASSES(X)                                                       \
     X(NONE,                 "none")                                            \
@@ -316,5 +318,6 @@ d_msg_grade_name(
 }
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_MSG_CODE_H

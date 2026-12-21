@@ -5,10 +5,11 @@
 * the rendezvous and the starting line, alone and under threads.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/sync/dcoord_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DCOORD_TESTS_H
@@ -99,5 +100,6 @@ d_tests_dcoord_spec(void)
 #endif  // DTEST_SPEC_MODE
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_SYNC_DCOORD_TESTS_H

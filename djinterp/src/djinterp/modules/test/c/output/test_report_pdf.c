@@ -5,10 +5,11 @@
 * points, call for call the C++'s test_report_pdf.hpp.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/output/test_report_pdf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_pdf.h"  // corresponding header

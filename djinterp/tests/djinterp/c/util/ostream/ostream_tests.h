@@ -11,10 +11,11 @@
 * 1.  ENTRY POINT
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -48,5 +49,6 @@ d_tests_ostream_all(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_TESTS_C_UTIL_OSTREAM_TESTS_H

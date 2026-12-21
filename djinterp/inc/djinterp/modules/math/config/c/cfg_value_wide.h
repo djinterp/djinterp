@@ -34,10 +34,12 @@
 * and free by default, for a host with an arena of its own (S134).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/config/c/cfg_value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -83,5 +85,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_MATH_VALUE_WIDE_FREE
     #define D_CFG_MATH_VALUE_WIDE_FREE(_ptr) free(_ptr)
 #endif  // D_CFG_MATH_VALUE_WIDE_FREE
+
 
 #endif  // DJINTERP_CONFIG_C_MATH_CFG_VALUE_WIDE_H

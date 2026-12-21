@@ -6,10 +6,11 @@
 * exercised through the concrete bus.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_broker.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : publisher_tests_broker.cpp
 //   The broker CRTP base (section 6): the subscribe / publish / unsubscribe
@@ -656,5 +657,6 @@ bool tests_broker_not_directly_constructible()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

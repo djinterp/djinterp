@@ -55,6 +55,7 @@
 * chooses what it declares.
 *
 *
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ios/ios_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
@@ -264,5 +265,6 @@ private:
 }  // re_std
 
 #endif  // floor, for now
+
 
 #endif  // RE_STD_IOS_BASE_HPP

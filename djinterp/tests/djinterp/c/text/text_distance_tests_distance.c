@@ -6,6 +6,7 @@
 * with no band and no limit, then capped as the band caps it.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/c/text/text_distance_tests_distance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19

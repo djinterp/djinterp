@@ -34,10 +34,12 @@
 * arrays with parse's d_parse_grow, and its source refuses to build without it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -139,5 +141,6 @@ d_token_node_build(
     const struct dj_token_node_input* _input,
     struct dj_token_node_stats*       _out_stats
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_CHECK_DTOKEN_NODE_H

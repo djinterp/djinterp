@@ -2,10 +2,11 @@
 * djinterp [test]                                    test_kind_tests_factory.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_kind_tests_factory.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstdint>      // INT32_MAX

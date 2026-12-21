@@ -42,10 +42,11 @@
 *       recursion through static-sited elements (which contribute zero).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_BYTE_SIZE_TESTS_
@@ -319,5 +320,6 @@ byte_size_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_BYTE_SIZE_TESTS_

@@ -21,10 +21,11 @@
 * paths end to end.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/text/document_templates_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -453,5 +454,6 @@ bool tests_pdf_resolves_registered_style()
 
 }  // namespace testing
 }  // namespace djinterp
+
 
 #endif  // DJINTERP_TESTS_DOCUMENT_TEMPLATES_

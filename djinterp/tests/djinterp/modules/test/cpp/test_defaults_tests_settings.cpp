@@ -9,10 +9,11 @@
 * ostream is a fixed buffer, and reads what reached it.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_settings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header

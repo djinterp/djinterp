@@ -24,10 +24,11 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++14 <--> C++26
 * path:      /inc/djinterp/cpp/util/color/color_ycbcr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_YCBCR_HPP
@@ -161,5 +162,6 @@ struct DYcbcr : dj_color_ycbcr
 NS_END  // djinterp
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_UTIL_COLOR_YCBCR_HPP

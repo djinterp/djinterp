@@ -33,10 +33,12 @@
 *   Each detected value can be defined before the include to override it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -458,5 +460,6 @@ TABLE OF CONTENTS
         #define D_ENV_ARG_PARSER_CPP_EXCEPTIONS 0
     #endif
 #endif  // D_ENV_ARG_PARSER_CPP_EXCEPTIONS
+
 
 #endif  // DJINTERP_ENV_PARSE_CLI_ARG_PARSER_ENV_ARG_PARSER_H

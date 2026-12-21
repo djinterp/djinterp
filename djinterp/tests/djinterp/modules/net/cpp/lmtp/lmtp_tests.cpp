@@ -16,10 +16,11 @@
 * dmutex.c, sink_common.c and net's codec; and -lssl -lcrypto.
 *
 *
+* requires:  C++98 <--> C++20
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -1046,5 +1047,6 @@ tests_lmtp_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // D_INTERNAL_NET_HAS_INT64

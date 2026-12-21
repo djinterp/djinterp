@@ -77,6 +77,7 @@
 *        tests/djinterp/modules/math/c/real/t_power.c -o t_power -lm
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/math/c/real/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10

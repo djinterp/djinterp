@@ -12,10 +12,11 @@
 * there and then, so that a connection never leaves the layer mid-COPY.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/postgres/postgres_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -2168,5 +2169,6 @@ d_internal_postgres_match_schema(
 // an ISO C translation unit must declare something; built as stubs, the
 // layer has no plumbing
 typedef int dj_internal_postgres_no_plumbing;
+
 
 #endif  // D_INTERNAL_POSTGRES

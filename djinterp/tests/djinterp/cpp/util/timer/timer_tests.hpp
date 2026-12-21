@@ -19,10 +19,11 @@
 * data member).
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/timer/timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_TIMER_TESTS_
@@ -343,5 +344,6 @@ bool tests_timer_event_mutex_timer();
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_UTILITY_TIMER_TESTS_

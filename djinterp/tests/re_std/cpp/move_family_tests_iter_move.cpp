@@ -2,10 +2,11 @@
 * djinterp [re_std]                              move_family_tests_iter_move.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/re_std/cpp/move_family_tests_iter_move.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp [test] : move_family_tests_iter_move.cpp
 //   re_std::iter_move — the C++20-style customisation-point object, plus the

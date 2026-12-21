@@ -38,6 +38,7 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/tools/vparse/run.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
@@ -67,7 +68,8 @@ TABLE OF CONTENTS
          3.  frontend_for_file
     2.  Describing
          1.  headline
-         2.  part_names / part_title
+         2.  part_names
+             part_title
          3.  part_listing
          4.  escape / line_col
          5.  disassemble
@@ -392,5 +394,6 @@ DRefusal refusal_of(
 }  // namespace vparse
 
 #endif  // floor, for now
+
 
 #endif  // DJINTERP_TOOLS_VPARSE_RUN_HPP

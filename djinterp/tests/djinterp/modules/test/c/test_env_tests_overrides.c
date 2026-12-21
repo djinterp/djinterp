@@ -10,10 +10,11 @@
 * present, and the version probes of Catch2, Boost.Test and cmocka off.
 *
 *
+* requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_env_tests_overrides.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // the answers this translation unit gives, before any header is read

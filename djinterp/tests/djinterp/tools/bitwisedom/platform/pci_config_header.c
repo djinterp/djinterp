@@ -9,10 +9,11 @@
 * first bit is its offset times eight.
 *
 *
+* requires:  C99 <--> C23
 * path:      /tests/djinterp/tools/bitwisedom/platform/pci_config_header.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // linux
 #include <linux/pci_regs.h>  // PCI_VENDOR_ID, PCI_COMMAND_IO, ...

@@ -27,10 +27,12 @@
 *   Every knob the targets list, each described where it is defined.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/config/c/event/cfg_event_handler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -180,5 +182,6 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_EVENT_HANDLER_GUARD_CODE 0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_HANDLER_H

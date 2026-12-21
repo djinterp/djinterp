@@ -2,10 +2,11 @@
 * djinterp [container]              mutable_container_traits_tests_umbrellas.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_umbrellas.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"

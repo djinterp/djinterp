@@ -48,10 +48,12 @@
 * NOTICE messages from being sent; "" leaves the server's.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -158,5 +160,6 @@ TABLE OF CONTENTS
 // this name.
 #define D_INTERNAL_POSTGRES_CLIENT_MIN_MESSAGES                                \
     D_CFG_POSTGRES_CLIENT_MIN_MESSAGES
+
 
 #endif  // DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_CONNECTION_H

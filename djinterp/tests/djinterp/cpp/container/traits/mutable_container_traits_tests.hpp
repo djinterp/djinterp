@@ -35,11 +35,12 @@
 * with D_MC_STATIC_CHECK instead, where a regression breaks the build.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests.hpp
 *                                          mutable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_
@@ -920,5 +921,6 @@ mutable_container_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_

@@ -26,10 +26,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/functional/bad_function_call.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BAD_FUNCTION_CALL_HPP
@@ -104,5 +105,6 @@ public:
 #endif // RE_STD_HAS_EXCEPTIONS
 
 }  // re_std
+
 
 #endif  // RE_STD_FUNCTIONAL_BAD_FUNCTION_CALL_HPP

@@ -7,10 +7,11 @@
 * and every test is skipped.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/document/document_bundle_tests_bundle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./document_bundle_tests.hpp"  // corresponding header
 // djinterp
@@ -661,5 +662,6 @@ D_TESTS_DOCUMENT_BUNDLE_BELOW_FLOOR(d_tests_document_bundle_archive)
 D_TESTS_DOCUMENT_BUNDLE_BELOW_FLOOR(d_tests_document_bundle_archive_refused)
 D_TESTS_DOCUMENT_BUNDLE_BELOW_FLOOR(d_tests_document_bundle_buffer)
 D_TESTS_DOCUMENT_BUNDLE_BELOW_FLOOR(d_tests_document_bundle_disk)
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

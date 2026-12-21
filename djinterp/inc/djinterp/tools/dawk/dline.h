@@ -27,10 +27,12 @@
 *   None: no knob of its own changes it.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/tools/dawk/dline.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -100,5 +102,6 @@ d_line_build_text(
     const char*          _text,
     size_t               _length
 );
+
 
 #endif  // DJINTERP_TOOLS_DAWK_DLINE_H

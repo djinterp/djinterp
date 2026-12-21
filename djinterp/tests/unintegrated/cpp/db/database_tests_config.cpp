@@ -2,10 +2,11 @@
 * djinterp [db]                                        database_tests_config.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/unintegrated/cpp/db/database_tests_config.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -176,5 +177,6 @@ namespace testing
 }   // namespace testing
 NS_END  // db
 NS_END  // djinterp
+
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

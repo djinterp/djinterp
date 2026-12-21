@@ -11,10 +11,11 @@
 * is sent as the ROLLBACK it is and reported as the failure it reports.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/postgres/postgres_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -415,5 +416,6 @@ int d_postgres_rollback_to_savepoint(
 
     return D_DB_UNSUPPORTED;
 }
+
 
 #endif  // D_INTERNAL_POSTGRES

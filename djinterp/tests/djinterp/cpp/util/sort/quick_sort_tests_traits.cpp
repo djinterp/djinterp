@@ -2,10 +2,11 @@
 * djinterp [utility]                                 quick_sort_tests_traits.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./quick_sort_tests.hpp"  // corresponding header
 // std

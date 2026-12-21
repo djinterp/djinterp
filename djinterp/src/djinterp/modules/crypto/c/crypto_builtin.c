@@ -7,10 +7,11 @@
 * record passes before a context takes it.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/modules/crypto/c/crypto_builtin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./crypto_internal.h"  // corresponding header
 // std

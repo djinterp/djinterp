@@ -41,10 +41,12 @@
 * (1).
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_object.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -130,5 +132,6 @@ TABLE OF CONTENTS
 #else
     #define D_INTERNAL_TEST_OBJECT_VALIDATE_STATUS 0
 #endif
+
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_OBJECT_H

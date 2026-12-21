@@ -8,6 +8,7 @@
 * templating lives in test_defaults.hpp.
 *
 *
+* requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_common/test_common_tests_runner.cpp
 * author(s): DTest contributors
 ******************************************************************************/

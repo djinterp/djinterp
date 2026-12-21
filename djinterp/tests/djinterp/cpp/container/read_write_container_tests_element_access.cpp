@@ -2,10 +2,11 @@
 * djinterp [container]             read_write_container_tests_element_access.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_element_access.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "read_write_container_tests.hpp"

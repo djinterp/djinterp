@@ -9,10 +9,11 @@
 * calls them.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/xml_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 // std
@@ -836,5 +837,6 @@ d_tests_xml_dialect_detection(void)
 
     return;
 }
+
 
 #endif  // C++14

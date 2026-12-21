@@ -17,10 +17,11 @@
 *   Below C++14, the layout's floor, the groups are skipped.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face

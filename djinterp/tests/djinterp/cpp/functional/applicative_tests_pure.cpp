@@ -9,10 +9,11 @@
 * identity.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests_pure.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -56,6 +56,7 @@
 * `verdict` resolves unqualified, as in the event suite.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
@@ -578,5 +579,6 @@ NS_END  // djinterp
 #define D_TB_CHECK(...)                                                        \
     ::djinterp::testing::test_builder_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
+
 
 #endif  // DJINTERP_TEST_BUILDER_TESTS_

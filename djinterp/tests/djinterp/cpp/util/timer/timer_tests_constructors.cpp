@@ -2,10 +2,11 @@
 * djinterp [utility]                                timer_tests_constructors.cpp
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_constructors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./timer_tests.hpp"  // corresponding header
 

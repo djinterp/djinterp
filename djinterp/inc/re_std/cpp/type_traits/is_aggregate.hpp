@@ -33,10 +33,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/type_traits/is_aggregate.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -122,5 +123,6 @@ RE_STD_CONSTEXPR bool is_aggregate_v = is_aggregate<Type>::value;
 #endif
 
 }  // re_std
+
 
 #endif  // RE_STD_TYPE_TRAITS_IS_AGGREGATE_HPP

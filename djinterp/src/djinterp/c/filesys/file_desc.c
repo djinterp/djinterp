@@ -12,6 +12,7 @@
 * every function here is a stub that reports ENOSYS.
 *
 *
+* requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
@@ -1111,5 +1112,6 @@ d_file_terminal_columns(
            ? measured
            : d_internal_desc_columns_variable();
 }
+
 
 #endif  // D_FILE_BACKEND_IS_STDC

@@ -69,6 +69,7 @@
 * (cfg_env_redis.h); the sections it gates are left out without it.
 *
 *
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
@@ -3561,5 +3562,6 @@ NS_END  // db
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_DB_REDIS_HPP

@@ -11,10 +11,11 @@
 *   DKvPair equality is key-only, so kv checks read the key / value fields.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // djinterp

@@ -31,20 +31,19 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_CRYPTO_BACKEND (D_CFG_CRYPTO_BACKEND_BUILTIN, the default,
-* D_CFG_CRYPTO_BACKEND_SYSTEM or D_CFG_CRYPTO_BACKEND_AUTO);
-* D_CFG_CRYPTO_OPENSSL, D_CFG_CRYPTO_SODIUM, D_CFG_CRYPTO_CNG and
-* D_CFG_CRYPTO_COMMONCRYPTO (1 each: allowed where the platform has it);
-* D_CFG_CRYPTO_RANDOM (D_CFG_CRYPTO_RANDOM_OS, the default, or
-* D_CFG_CRYPTO_RANDOM_DEVICE); D_CFG_CRYPTO_SCRYPT_MEMORY_MAX (1024 MiB);
-* and, left undefined by default, D_CFG_CRYPTO_OPENSSL_LIBRARY and
-* D_CFG_CRYPTO_SODIUM_LIBRARY. Each is resolved as D_INTERNAL_CRYPTO_*.
+*   The D_CFG_CRYPTO_* knobs, each described where it is defined and resolved as
+* D_INTERNAL_CRYPTO_*: the default backend (built-in, the system's or
+* automatic), which system libraries are allowed where the platform has them,
+* the randomness source, scrypt's memory limit, and, left undefined by default,
+* the libraries' names.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/modules/crypto/config/c/cfg_crypto.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -315,5 +314,6 @@ TABLE OF CONTENTS
 //   constant: the resolved cap on scrypt's memory, in MiB.
 #define D_INTERNAL_CRYPTO_SCRYPT_MEMORY_MAX                                    \
     D_CFG_NORM(D_CFG_CRYPTO_SCRYPT_MEMORY_MAX)
+
 
 #endif  // DJINTERP_CONFIG_C_CRYPTO_CFG_CRYPTO_H

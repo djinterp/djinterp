@@ -62,6 +62,8 @@
 * D_CFG_PDF_COMPRESS_LEVEL, how hard; both are in config/c/util/pdf/cfg_pdf.h.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_writer.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
@@ -230,5 +232,6 @@ d_pdf_builtin_write(
 );
 
 D_EXTERN_C_END
+
 
 #endif  // DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H

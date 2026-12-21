@@ -25,10 +25,12 @@
 * pre-defines its answer.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_os.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -135,7 +137,8 @@ TABLE OF CONTENTS
 3.  OS DETECTION
     ------------
     1.  Automatic detection
-         1.  D_ENV_OS_ID and D_ENV_OS_NAME
+         1.  D_ENV_OS_ID
+             D_ENV_OS_NAME
               1.  Android
               2.  BSD variants
               3.  Windows variants
@@ -1101,5 +1104,6 @@ TABLE OF CONTENTS
 // D_ENV_PLATFORM_NAME
 //   constant: legacy alias for D_ENV_OS_NAME.
 #define D_ENV_PLATFORM_NAME D_ENV_OS_NAME
+
 
 #endif  // DJINTERP_ENV_OS_H

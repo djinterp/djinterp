@@ -3,12 +3,18 @@
 # djinterp [ci]                                                  blank_lines.py
 #
 # The guides' rule for empty lines (ruled 2026.12.10): in a C or C++ file, two
-# empty lines together in three places only, where there are exactly two:
-#   1. the two empty "*" lines before the banner's "* path:" line;
+# empty lines together in four places only, where there are exactly two:
+#   1. the two empty "*" lines before the banner's fields, its
+#      "* requires:" line (ruled 2026.12.20), or "* path:" where none is;
 #   2. after the #include section, before what follows it;
-#   3. before a section's opening //==== delimiter, never after its closing.
+#   3. before a section's opening //==== delimiter, never after its closing;
+#   4. before the #endif that ends a file, a header's guard most often
+#      (ruled 2026.12.20); two are put there where there were none. A
+#      generated file keeps its generator's ending until the generator
+#      writes this one.
 # Everywhere else a run of empty lines becomes one, and a run of empty "*"
-# lines in the banner becomes one; empty lines at a file's start or end go.
+# lines in the banner becomes one; empty lines at a file's start or end go,
+# so a file ends with its last line's own newline.
 # A raw string's lines are never touched, nor test data read byte for byte
 # (fixtures, expected output, corpora, and dawk's test tree). check_style.py
 # reports a file this would change as E.
@@ -31,6 +37,10 @@ EXTENSIONS = ('.h', '.hpp', '.c', '.cpp', '.inl', '.tpp')
 DATA_PARTS = ('/fixtures/', '/fixture/', '/expected/', '/golden/', '/corpus/',
               '/data/', '/samples/', '/testdata/')
 SECTION = re.compile(r'^//={70,}$')
+ENDIF = re.compile(r'^\s*#\s*endif\b')
+# a generated file's mark, as check_style.py reads it
+GENERATED = re.compile(r'(auto-?generated|generated (by|from|with)\b|'
+                       r'do not (edit|modify)|made by GNU Bison)', re.I)
 INCLUDE = re.compile(r'^\s*#\s*include\b')
 DIRECTIVE = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif|define|'
                        r'undef|pragma|error|warning|include)\b')
@@ -124,6 +134,13 @@ def fix(text):
     raw = raw_lines(lines)
     close = banner_close(lines)
     after_includes = include_end(lines)
+    final_endif = len(lines) - 1
+    while (final_endif >= 0) and (lines[final_endif].strip() == ''):
+        final_endif -= 1
+    if (final_endif < 0) or (final_endif in raw) or \
+            not ENDIF.match(lines[final_endif]) or \
+            GENERATED.search(text[:3000]):
+        final_endif = None
     out = []
     changed = 0
     i = 0
@@ -134,7 +151,8 @@ def fix(text):
             j = i
             while j < close and lines[j].strip() == '*':
                 j += 1
-            want = 2 if lines[j].startswith('* path:') else 1
+            want = 2 if lines[j].startswith(('* requires:', '* path:')) \
+                else 1
             if j - i != want:
                 changed += 1
             out.extend(['*'] * want)
@@ -158,12 +176,21 @@ def fix(text):
             want = 2
         elif (after_includes is not None) and (i == after_includes + 1):
             want = 2
+        elif (j == final_endif):
+            # 4. before the #endif that ends the file
+            want = 2
         else:
             want = 1
         if run != want:
             changed += 1
         out.extend([''] * want)
         i = j
+    # 4. the #endif that ends the file, where no empty line came before it
+    last = len(out) - 1
+    if (final_endif is not None) and (last > 0) and \
+            ENDIF.match(out[last]) and out[last - 1].strip():
+        changed += 1
+        out[last:last] = ['', '']
     result = '\n'.join(out) + ('\n' if final_newline else '')
     return result, changed
 

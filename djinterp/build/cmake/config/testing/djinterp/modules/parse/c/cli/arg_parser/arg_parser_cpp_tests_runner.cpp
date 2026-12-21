@@ -13,10 +13,11 @@
 * the one after the last result shown.
 *
 *
+* requires:  C++98 <--> C++23
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/arg_parser_cpp_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

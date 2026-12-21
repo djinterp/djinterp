@@ -28,10 +28,11 @@
 * comparable) and never leans on rgb's channel layout.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -1566,5 +1567,6 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 #endif  // DJINTERP_TEXT_FONT_TESTS_

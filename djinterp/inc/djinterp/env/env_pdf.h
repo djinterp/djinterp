@@ -49,10 +49,12 @@
 * builds, vendored copies and tests.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /inc/djinterp/env/env_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -817,5 +819,6 @@ TABLE OF CONTENTS
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME "djinterp builtin"
     #endif
 #endif  // D_ENV_PDF_PREFERRED_BACKEND
+
 
 #endif  // DJINTERP_ENV_PDF_H

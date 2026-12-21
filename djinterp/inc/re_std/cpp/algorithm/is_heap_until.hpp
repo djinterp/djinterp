@@ -28,10 +28,11 @@
 * chooses what it declares.
 *
 *
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/algorithm/is_heap_until.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -126,5 +127,6 @@ is_heap_until(
 }
 
 }  // re_std
+
 
 #endif  // RE_STD_ALGORITHM_IS_HEAP_UNTIL_HPP

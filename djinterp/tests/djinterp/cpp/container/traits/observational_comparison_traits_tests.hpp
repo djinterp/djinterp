@@ -26,11 +26,12 @@
 * reason.
 *
 *
+* requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests.hpp
 *                                    observational_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -940,5 +941,6 @@ observational_comparison_traits_spec()
 
 NS_END  // testing
 NS_END  // djinterp
+
 
 #endif  // DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_
