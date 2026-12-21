@@ -46,11 +46,25 @@
 * (shared_ptr, via mu) and not constexpr; the compile-time face is
 * expression_static.hpp.
 *
+* HOW TO USE
+* ----------
+*   Describe a language's operators once in an operator signature, build terms
+* as expression<OpId, Atom>, and fold them with the operations of
+* expression_ops.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -90,20 +104,23 @@ V.    STRUCTURAL DETECTION                  (is_expr_layer / is_expression)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>      // std::size_t
 #include <memory>       // std::shared_ptr, std::make_shared
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // void_t
-#include "../../../../cpp/meta/kv_pair.hpp"
-#include "../../../../cpp/util/lookup/lookup_sentinels.hpp"
-#include "../../../../cpp/functional/functor.hpp"
-#include "../../../../cpp/functional/comonad.hpp"
-#include "../../../../cpp/functional/recursion.hpp"
-#include "../../../../cpp/functional/cofree.hpp"
+#include "../../../../cpp/djinterp.hpp"                      // framework root
+#include "../../../../cpp/meta/type_utility.hpp"             // void_t
+#include "../../../../cpp/meta/kv_pair.hpp"                  // DKvPair
+#include "../../../../cpp/util/lookup/lookup_sentinels.hpp"  // lookup_npos
+#include "../../../../cpp/functional/functor.hpp"            // functor_traits,
+                                                             // rebind
+#include "../../../../cpp/functional/comonad.hpp"            // comonad_traits,
+                                                             // extract
+#include "../../../../cpp/functional/recursion.hpp"  // recursive_traits, base
+#include "../../../../cpp/functional/cofree.hpp"             // DCofree,
+                                                             // cofree_map
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 
@@ -131,9 +148,12 @@ typedef re_std::int32_t DAssociativity;
 
 // DAssoc*
 //   constants: the associativity classes.
-constexpr DAssociativity DAssocNone  = 0;   // non-associative (a op b op c ill-formed)
-constexpr DAssociativity DAssocLeft  = 1;   // (a op b) op c
-constexpr DAssociativity DAssocRight = 2;   // a op (b op c)
+// DAssocNone: non-associative, a op b op c ill-formed
+constexpr DAssociativity DAssocNone  = 0;
+// DAssocLeft: (a op b) op c
+constexpr DAssociativity DAssocLeft  = 1;
+// DAssocRight: a op (b op c)
+constexpr DAssociativity DAssocRight = 2;
 
 // DFixity
 //   typedef: where an operator sits relative to its operands.
@@ -141,10 +161,14 @@ typedef re_std::int32_t DFixity;
 
 // DFix*
 //   constants: the fixity classes.
-constexpr DFixity DFixNullary  = 0;   // no operands (a constant symbol: pi, true)
-constexpr DFixity DFixPrefix   = 1;   // op x        (-x, not x)
-constexpr DFixity DFixInfix    = 2;   // x op y       (x + y, x and y)
-constexpr DFixity DFixPostfix  = 3;   // x op         (x!, x++)
+// DFixNullary: no operands, a constant symbol (pi, true)
+constexpr DFixity DFixNullary  = 0;
+// DFixPrefix: op x (-x, not x)
+constexpr DFixity DFixPrefix   = 1;
+// DFixInfix: x op y (x + y, x and y)
+constexpr DFixity DFixInfix    = 2;
+// DFixPostfix: x op (x!, x++)
+constexpr DFixity DFixPostfix  = 3;
 constexpr DFixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
 
 // =================================================================

@@ -27,11 +27,25 @@
 *   - css_engine                    the compiled-and-indexed stylesheet
 *   - parse_stylesheet              free function: text -> css_stylesheet
 *
+* HOW TO USE
+* ----------
+*   Give a DCssEngine a stylesheet, then ask it, for a target the host describes
+* through a DStyleTargetView, which declarations apply.
+*
+* OPTIONS
+* -------
+*   DStyleMatchOptions (css_match.hpp): the pseudo-class names a target's state
+* bits stand for, given with each resolution.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_ENGINE_HPP
@@ -44,17 +58,18 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <map>
-#include <string>
-#include <vector>
+#include <algorithm>  // std::sort
+#include <cstddef>    // std::size_t
+#include <map>        // std::map
+#include <string>     // std::string
+#include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../parse.hpp"
-#include "./css_ast.hpp"
-#include "./css_match.hpp"
-#include "./css_parser.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "../../parse.hpp"                  // DParseResult, DTextParseState
+#include "./css_ast.hpp"                    // NS_CSS, DCssCompoundSelector
+#include "./css_match.hpp"                  // DStyleTargetView,
+                                            // DStyleMatchOptions
+#include "./css_parser.hpp"                 // DCssStylesheetParser
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

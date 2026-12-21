@@ -20,11 +20,25 @@
 * Link:
 *   Requires linking against libclang (-lclang).
 *
+* HOW TO USE
+* ----------
+*   Include it from a libclang parser for the cx_* conversions and the shared
+* recursive visitor.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_LIBCLANG, set in modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/clang_util.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CLANG_UTIL_HPP
@@ -34,25 +48,25 @@
 //   switch: 1 when D_CFG_PARSE_LIBCLANG is on and libclang's C API,
 // <clang-c/Index.h>, is found. Off by default, so this header compiles to
 // nothing until the LLVM adapter ports the parser to today's arena.
-#include "../../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_LIBCLANG
+#include "../../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_LIBCLANG
 
 #if (D_INTERNAL_PARSE_LIBCLANG == 1)
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // clang
-#include <clang-c/Index.h>
+#include <clang-c/Index.h>  // CXChildVisitResult, CXClientData
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../../../../cpp/container/arena/arena.hpp"
-#include "cross_ref.hpp"
-#include "../../parse_context.hpp"
+#include "../../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../../cpp/container/arena/arena.hpp"  // node_id
+#include "cross_ref.hpp"  // DCrossRef, what the visitors record
+#include "../../parse_context.hpp"                       // DParseContext
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, uint8_t,
-                                                   // uint16_t
+#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
+                                                             // uint8_t,
+                                                             // uint16_t
+
 
 NS_DJINTERP
 NS_PARSE

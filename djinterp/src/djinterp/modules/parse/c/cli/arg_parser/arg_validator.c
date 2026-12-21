@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // corresponding header
 // std
@@ -1184,32 +1184,6 @@ d_internal_validator_copy_context(
            : D_ARG_ERROR_OUT_OF_MEMORY;
 }
 
-/**
- * @brief Copies an owned text field.
- *
- * @param[in]  _text  the text; NULL for none.
- * @param[out] _copy  receives the copy; NULL for none.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with `*_copy` NULL.
- *
- * A copy of an owned text field; NULL stays NULL.
- */
-D_STATIC
-int
-d_internal_validator_copy_text(
-    const char* _text,
-    char**      _copy
-)
-{
-    *_copy = (_text != NULL)
-             ? d_arg_internal_copy_cstr(_text)
-             : NULL;
-
-    return ( (_text != NULL) &&
-             (*_copy == NULL) )
-           ? D_ARG_ERROR_OUT_OF_MEMORY
-           : D_ARG_OK;
-}
-
 /*
 d_arg_validator_copy
   Field by field: the context as d_internal_validator_copy_context
@@ -1244,14 +1218,14 @@ d_arg_validator_copy(
     // the texts, once the context is copied
     if (status == D_ARG_OK)
     {
-        status = d_internal_validator_copy_text(_source->name,
-                                                &copy.name);
+        status = d_arg_internal_copy_field(_source->name,
+                                           &copy.name);
     }
 
     if (status == D_ARG_OK)
     {
-        status = d_internal_validator_copy_text(_source->description,
-                                                &copy.description);
+        status = d_arg_internal_copy_field(_source->description,
+                                           &copy.description);
     }
 
     // a failure undoes the copy
@@ -1286,8 +1260,8 @@ d_internal_validator_set_text(
 )
 {
     char*     copy   = NULL;
-    const int status = d_internal_validator_copy_text(_text,
-                                                      &copy);
+    const int status = d_arg_internal_copy_field(_text,
+                                                 &copy);
 
     // the validator fails with the copy
     if (status != D_ARG_OK)

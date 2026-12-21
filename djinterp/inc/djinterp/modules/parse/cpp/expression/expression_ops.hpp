@@ -27,11 +27,24 @@
 * callable on a const Atom& / const OpId&.  Transforms return a fresh term
 * (the dynamic term is heap-backed, so this allocates per node).
 *
+* HOW TO USE
+* ----------
+*   Evaluate a term with a leaf handler and an application handler, or use the
+* structural queries and transforms built on that one fold.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,16 +78,16 @@ III.  TRANSFORMS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::decay, std::declval
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "./expression.hpp"
-#include "../../../../cpp/functional/recursion.hpp"
-#include "../../../../cpp/functional/foldable.hpp"
-#include "../../../../cpp/functional/semigroup.hpp"
-#include "../../../../cpp/functional/monoid.hpp"
+#include "./expression.hpp"                          // DExprLayer, DExpression
+#include "../../../../cpp/functional/recursion.hpp"  // cata
+#include "../../../../cpp/functional/foldable.hpp"   // fold_left
+#include "../../../../cpp/functional/semigroup.hpp"  // mappend
+#include "../../../../cpp/functional/monoid.hpp"     // mconcat
 
 
 NS_DJINTERP

@@ -23,13 +23,14 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_suggest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/text_distance.h"  // d_text_distance
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, classifiers
@@ -46,172 +47,15 @@
 //==============================================================================
 
 // D_INTERNAL_ARG_SUGGEST_REACH
-//   constant: the greatest distance the band is computed for, the knob's
-// upper bound (cfg_arg_parser.h holds D_CFG_ARG_PARSER_SUGGESTION_DISTANCE to
-// it); a larger limit is taken as this one.
+//   constant: the greatest distance measured, the knob's upper bound
+// (cfg_arg_parser.h holds D_CFG_ARG_PARSER_SUGGESTION_DISTANCE to it); a
+// larger limit is taken as this one.
 #define D_INTERNAL_ARG_SUGGEST_REACH 8u
-
-// D_INTERNAL_ARG_SUGGEST_BAND
-//   constant: the cells a row of the band can hold: the reach on either side
-// of the diagonal, and the diagonal.
-#define D_INTERNAL_ARG_SUGGEST_BAND  ((2u * D_INTERNAL_ARG_SUGGEST_REACH) + 1u)
-
-// dj_arg_internal_suggest_band
-//   struct: the distance table's band: `reach` cells on either side of the
-// diagonal, of the three rows the recurrence reads, row i in `cells[i % 3]`
-// with d[i][j] at column j - i + reach.
-struct dj_arg_internal_suggest_band
-{
-    size_t reach;
-    size_t cells[3][D_INTERNAL_ARG_SUGGEST_BAND];
-};
-
-/**
- * @brief Gives the smaller of two counts.
- *
- * @param[in] _a  one count.
- * @param[in] _b  the other.
- * @return the smaller.
- *
- * The smaller of two counts.
- */
-D_STATIC
-size_t
-d_internal_suggest_least(
-    size_t _a,
-    size_t _b
-)
-{
-    return (_a < _b) ? _a : _b;
-}
-
-/**
- * @brief Computes one cell of the band of the optimal string alignment
- *        distance.
- *
- * @param[in] _band  the band, its earlier rows filled.
- * @param[in] _a     the name down the rows.
- * @param[in] _b     the name across the columns.
- * @param[in] _i     the row.
- * @param[in] _t     the column within the band.
- * @return the distance d[i][j], at most the limit plus one.
- *
- * d[i][j], at column `_t` of row `_i` (j = i + t - reach, at least 1), as
- * the optimal string alignment recurrence takes it: a substitution from the
- * cell before above, a deletion from the cell above, an insertion from the
- * cell before, and the swap of two neighbours from two rows up; every
- * distance past the limit is the limit plus one.
- */
-D_STATIC
-size_t
-d_internal_suggest_cell(
-    const struct dj_arg_internal_suggest_band* _band,
-    struct dj_pack_text                        _a,
-    struct dj_pack_text                        _b,
-    size_t                                     _i,
-    size_t                                     _t
-)
-{
-    const size_t  reach    = _band->reach;
-    const size_t* current  = _band->cells[_i % 3u];
-    const size_t* previous = _band->cells[(_i + 2u) % 3u];
-    const size_t* earlier  = _band->cells[(_i + 1u) % 3u];
-    const size_t  j        = _i + _t - reach;
-    size_t        best     = previous[_t] +
-                             ((_a.data[_i - 1u] != _b.data[j - 1u]) ? 1u : 0u);
-
-    // a deletion, from the cell above
-    if (_t < (2u * reach))
-    {
-        best = d_internal_suggest_least(best,
-                                        previous[_t + 1u] + 1u);
-    }
-
-    // an insertion, from the cell before
-    if (_t > 0u)
-    {
-        best = d_internal_suggest_least(best,
-                                        current[_t - 1u] + 1u);
-    }
-
-    // two neighbours swapped
-    if ( (_i > 1u)                              &&
-         (j > 1u)                               &&
-         (_a.data[_i - 1u] == _b.data[j - 2u])  &&
-         (_a.data[_i - 2u] == _b.data[j - 1u]) )
-    {
-        best = d_internal_suggest_least(best,
-                                        earlier[_t] + 1u);
-    }
-
-    return d_internal_suggest_least(best,
-                                    reach + 1u);
-}
-
-/**
- * @brief Fills one row of the band.
- *
- * @param[in,out] _band  the band, whose row `_i` is filled.
- * @param[in]     _a     the name down the rows.
- * @param[in]     _b     the name across the columns.
- * @param[in]     _i     the row.
- * @return the row's least cell.
- *
- * Row `_i` of the band: a cell outside the table is past the limit, and
- * d[i][0] is i - in the band only for a row within the reach; returns the
- * row's least cell, which the caller stops on when it passes the limit.
- */
-D_STATIC
-size_t
-d_internal_suggest_row(
-    struct dj_arg_internal_suggest_band* _band,
-    struct dj_pack_text                  _a,
-    struct dj_pack_text                  _b,
-    size_t                               _i
-)
-{
-    const size_t reach   = _band->reach;
-    size_t*      current = _band->cells[_i % 3u];
-    size_t       least   = reach + 1u;
-
-    // each column of the band
-    for (size_t t = 0u; t <= (2u * reach); ++t)
-    {
-        // before the table, past it, its first column, or within
-        if ( ((_i + t) < reach) ||
-             ((_i + t - reach) > _b.length) )
-        {
-            current[t] = reach + 1u;
-        }
-        else if ((_i + t) == reach)
-        {
-            current[t] = _i;
-        }
-        else
-        {
-            current[t] = d_internal_suggest_cell(_band,
-                                                 _a,
-                                                 _b,
-                                                 _i,
-                                                 t);
-        }
-
-        least = d_internal_suggest_least(least,
-                                         current[t]);
-    }
-
-    return least;
-}
 
 /*
 d_arg_internal_edit_distance
-  Only the band of cells within the limit of the diagonal can hold a
-distance within it, so only that is computed, three rows of it at a time,
-row 0 being d[0][j] = j; the rows stop as soon as one has nothing within
-the limit, and lengths further apart than the limit stop at once. No cell
-of the table reads one outside it - each neighbour of a cell inside lies
-inside, or in the first column, set apart - so row 0 holds only the cells
-of the table, the others never read.
+  The core's optimal string alignment distance, which computes only the band
+within the limit of the diagonal, with the limit held to the knob's bound.
 */
 size_t
 d_arg_internal_edit_distance(
@@ -220,47 +64,16 @@ d_arg_internal_edit_distance(
     size_t              _limit
 )
 {
-    struct dj_arg_internal_suggest_band band =
-    {
-        d_internal_suggest_least(_limit,
-                                 D_INTERNAL_ARG_SUGGEST_REACH),
-        { { 0u } }
-    };
+    const size_t limit = (_limit < D_INTERNAL_ARG_SUGGEST_REACH)
+                         ? _limit
+                         : D_INTERNAL_ARG_SUGGEST_REACH;
 
-    // lengths further apart than the limit
-    if ( (_a.length > (_b.length + band.reach)) ||
-         (_b.length > (_a.length + band.reach)) )
-    {
-        return band.reach + 1u;
-    }
-
-    size_t least = 0u;
-
-    // row 0, d[0][j] = j: as many insertions as columns, as far as either
-    // the second text or the band reaches
-    for (size_t j = 0u;
-         ( (j <= _b.length) &&
-           (j <= band.reach) );
-         ++j)
-    {
-        band.cells[0][band.reach + j] = j;
-    }
-
-    // each later row, until one has nothing within the limit
-    for (size_t i = 1u;
-         ( (least <= band.reach) &&
-           (i <= _a.length) );
-         ++i)
-    {
-        least = d_internal_suggest_row(&band,
-                                       _a,
-                                       _b,
-                                       i);
-    }
-
-    return (least > band.reach)
-           ? (band.reach + 1u)
-           : band.cells[_a.length % 3u][_b.length + band.reach - _a.length];
+    return d_text_distance(_a.data,
+                           _a.length,
+                           _b.data,
+                           _b.length,
+                           0u,
+                           limit);
 }
 
 

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 #include <string.h>  // memchr
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/text_wrap.h"  // d_text_wrap_words
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
@@ -1014,45 +1015,6 @@ d_arg_internal_help_pad(
 }
 
 /**
- * @brief Takes the next word of a line.
- *
- * @param[in]     _line  the line.
- * @param[in,out] _at    the place to read from, moved past the word.
- * @return the word; an empty span when none is left.
- *
- * The next word of a line from `*_at` on - the run of characters up to a
- * space, the spaces before it skipped - with `*_at` moved past it; an empty
- * span when none is left. CLI11 reads the words with `>>`, whose spaces are
- * the "C" locale's six.
- */
-D_STATIC
-struct dj_pack_text
-d_internal_help_word(
-    struct dj_pack_text _line,
-    size_t*             _at
-)
-{
-    // the spaces before the word
-    while ( (*_at < _line.length) &&
-            (d_arg_internal_is_space(_line.data[*_at])) )
-    {
-        (*_at)++;
-    }
-
-    const size_t start = *_at;
-
-    // the word itself
-    while ( (*_at < _line.length) &&
-            (!d_arg_internal_is_space(_line.data[*_at])) )
-    {
-        (*_at)++;
-    }
-
-    return d_arg_internal_span(_line.data + start,
-                               *_at - start);
-}
-
-/**
  * @brief Writes one line of a paragraph, wrapped to a width.
  *
  * @param[in,out] _out     the buffer that gains the line.
@@ -1074,44 +1036,14 @@ d_internal_help_words(
     size_t                _prefix
 )
 {
-    size_t              written = 0u;
-    size_t              at      = 0u;
-    struct dj_pack_text word    = d_internal_help_word(_line,
-                                                       &at);
-    int                 status  = D_ARG_OK;
-
-    // each word in turn
-    while ( (status == D_ARG_OK) &&
-            (word.length > 0u) )
-    {
-        // a word that does not fit after what the line holds starts another
-        if ( (written > 0u) &&
-             (word.length + 1u + written > _width) )
-        {
-            status  = d_arg_buffer_append_char(_out,
-                                               '\n');
-            status  = (status == D_ARG_OK)
-                      ? d_arg_internal_help_spaces(_out,
-                                                   _prefix)
-                      : status;
-            written = 0u;
-        }
-
-        status   = ( (status == D_ARG_OK) &&
-                     (written > 0u) )
-                   ? d_arg_buffer_append_char(_out,
-                                              ' ')
-                   : status;
-        written += (written > 0u) ? (word.length + 1u) : word.length;
-        status   = (status == D_ARG_OK)
-                   ? d_arg_buffer_append_text(_out,
-                                              word)
-                   : status;
-        word     = d_internal_help_word(_line,
-                                        &at);
-    }
-
-    return status;
+    // the core's wrap, as CLI11's: the width counts the words alone, and the
+    // prefix goes before each line it starts; a refusal is the buffer's
+    return (d_text_wrap_words(d_arg_buffer_sink(_out),
+                              _line,
+                              _width,
+                              _prefix))
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
 }
 
 /*

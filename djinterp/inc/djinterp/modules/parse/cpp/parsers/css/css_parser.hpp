@@ -33,11 +33,24 @@
 *     bounded by D_CSS_MAX_VALUE_DEPTH to prevent pathological input
 *     from causing stack growth without bound.
 *
+* HOW TO USE
+* ----------
+*   Run the stylesheet parser over a whole sheet, the selector parser over a
+* selector list, or the declaration parser over a style attribute.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP
@@ -50,13 +63,13 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstdlib>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdlib>  // std::strtod
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../parse.hpp"
-#include "./css_ast.hpp"
+#include "../../parse.hpp"  // DParseResult, DTextParseState
+#include "./css_ast.hpp"    // NS_CSS, DCssCombinator
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -1857,13 +1870,15 @@ NS_INTERNAL
         DTextParseState& _s
     )
     {
-        DCssStylesheet sheet;
+        DCssStylesheet             sheet;
+        const unsigned char* const bom =
+            reinterpret_cast<const unsigned char*>(_s.m_data + _s.m_offset);
 
         // skip BOM
-        if ( (_s.remaining() >= 3u)                                  &&
-             (static_cast<unsigned char>(_s.m_data[_s.m_offset])     == 0xefu) &&
-             (static_cast<unsigned char>(_s.m_data[_s.m_offset + 1]) == 0xbbu) &&
-             (static_cast<unsigned char>(_s.m_data[_s.m_offset + 2]) == 0xbfu) )
+        if ( (_s.remaining() >= 3u)  &&
+             (bom[0] == 0xefu)       &&
+             (bom[1] == 0xbbu)       &&
+             (bom[2] == 0xbfu) )
         {
             _s.advance_tracking(3);
         }

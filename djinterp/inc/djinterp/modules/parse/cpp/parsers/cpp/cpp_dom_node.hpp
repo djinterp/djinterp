@@ -16,11 +16,24 @@
 *   dom_node.hpp   — base DOM node payload
 *   lang/cpp.hpp   — C++-specific symbol_kind and qualifier extensions
 *
+* HOW TO USE
+* ----------
+*   Include it for the payload a cpp_dom node carries; cpp_dom.hpp builds and
+* reads it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP
@@ -33,9 +46,9 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "cpp.hpp"
-#include "./dom_node.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "cpp.hpp"                          // symbol_kind
+#include "./dom_node.hpp"                   // DDomStringId, DDomNode
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

@@ -56,11 +56,25 @@
 *   VII.  Cross-stratum lifts
 *           ap_to_sel / sel_to_monad / ap_to_monad
 *
+* HOW TO USE
+* ----------
+*   Build a parser in the stratum it needs - applicative, selective or monadic -
+* as a free construction, inspect it as data where the stratum allows, and run
+* it as any parser.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -94,20 +108,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <type_traits>
-#include <utility>
+#include <functional>   // std::function
+#include <memory>       // std::shared_ptr
+#include <type_traits>  // std::is_same, std::decay, std::declval
+#include <utility>      // std::declval
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t
-#include "../../../../cpp/functional/result.hpp"
-#include "../../../../cpp/functional/monad.hpp"
-#include "../../../../cpp/functional/free.hpp"
-#include "../selective.hpp"
-#include "../parse.hpp"
-#include "parser.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../../../../cpp/functional/result.hpp"  // ok, element_t
+#include "../../../../cpp/functional/monad.hpp"   // monad_bind, monad_map
+#include "../../../../cpp/functional/free.hpp"    // free, free_bind
+#include "../selective.hpp"                       // DEither
+#include "../parse.hpp"                           // DParseResult, DParseState
+#include "parser.hpp"                             // DParserExpr, is_parser
 
 NS_DJINTERP
 NS_PARSE
@@ -179,7 +192,8 @@ template<typename Parser>
 D_NODISCARD
 auto lift_to_program(
     Parser _p
-) -> DParsingProgram<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
+) -> DParsingProgram<typename clean_t<Parser>::result_type,
+                     typename clean_t<Parser>::input_type>
 {
     static_assert(is_parser<Parser>::value,
                   "lift_to_program: argument must be a parser");
@@ -426,7 +440,8 @@ template<typename Parser>
 D_NODISCARD
 auto free_lift(
     Parser _p
-) -> DFreeParser<typename clean_t<Parser>::result_type, typename clean_t<Parser>::input_type>
+) -> DFreeParser<typename clean_t<Parser>::result_type,
+                 typename clean_t<Parser>::input_type>
 {
     using result_t  = typename clean_t<Parser>::result_type;
     using element_t = typename clean_t<Parser>::input_type;
@@ -448,7 +463,10 @@ D_NODISCARD
 auto free_bind(
     const DFreeParser<R, E>& _p,
     F                        _f
-) -> DFreeParser< typename std::decay<decltype( _f(std::declval<R>()))>::type::result_type, E>
+) -> DFreeParser<
+       typename std::decay<
+           decltype(_f(std::declval<R>()))>::type::result_type,
+       E>
 {
     using next_parser_t =
         typename std::decay<decltype(
@@ -484,7 +502,9 @@ D_NODISCARD
 auto free_map(
     const DFreeParser<R, E>& _p,
     F                        _f
-) -> DFreeParser< typename std::decay<decltype( _f(std::declval<R>()))>::type, E>
+) -> DFreeParser<typename std::decay<
+                     decltype(_f(std::declval<R>()))>::type,
+                 E>
 {
     using out_t =
         typename std::decay<decltype(
@@ -606,7 +626,11 @@ D_NODISCARD
 auto ap_apply(
     Pf _pf,
     Pa _pa
-) -> DFreeApParser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<typename Pa::result_type>()))>::type, typename Pf::input_type>
+) -> DFreeApParser<
+       typename std::decay<
+           decltype(std::declval<typename Pf::result_type>()(
+                        std::declval<typename Pa::result_type>()))>::type,
+       typename Pf::input_type>
 {
     using fn_t      = typename Pf::result_type;
     using arg_t     = typename Pa::result_type;
@@ -656,7 +680,10 @@ D_NODISCARD
 auto ap_map(
     Pa _pa,
     F  _f
-) -> DFreeApParser< typename std::decay<decltype( _f(std::declval<typename Pa::result_type>()))>::type, typename Pa::input_type>
+) -> DFreeApParser<
+       typename std::decay<
+           decltype(_f(std::declval<typename Pa::result_type>()))>::type,
+       typename Pa::input_type>
 {
     using arg_t     = typename Pa::result_type;
     using out_t     =

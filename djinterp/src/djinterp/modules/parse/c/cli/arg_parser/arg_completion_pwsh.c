@@ -22,13 +22,14 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_pwsh.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 // re_std
@@ -46,10 +47,6 @@
 // `-` for none, `c` for choices, `f` for files, `d` for directories and `n`
 // for nothing.
 static const char dj_internal_kind_letters[] = "-cfdn";
-
-// REPLACEMENT
-//   constant: U+FFFD, which stands for a byte that starts no UTF-8 sequence.
-static const uint32_t REPLACEMENT = 0xFFFDu;
 
 // dj_internal_pwsh_lines
 //   constant: the block's own part: the dictionaries, then the completer -
@@ -531,11 +528,9 @@ static const size_t PWSH_LINE_COUNT =
  * @param[in]  _text  the text.
  * @param[in]  _at    the position, within the text.
  * @param[out] _size  receives the sequence's length in bytes; 1 for a byte that
- *                    starts no valid sequence.
- * @return the code point; U+FFFD for a byte that starts no valid sequence.
- *
- * The code point UTF-8 text holds at `_at`, its length in bytes stored in
- * `*_size`: U+FFFD, one byte long, for a byte that starts no valid sequence.
+ *                    starts no well-formed sequence.
+ * @return the code point; U+FFFD for a byte that starts no well-formed
+ *         sequence, by the core's strict decoder.
  */
 D_STATIC
 uint32_t
@@ -545,51 +540,15 @@ d_internal_complete_pwsh_decode(
     size_t*             _size
 )
 {
-    const unsigned char* const bytes = (const unsigned char*)_text.data + _at;
-    const size_t               left  = _text.length - _at;
-    const unsigned char        lead  = bytes[0];
-    const size_t               size  = (lead < 0xC2u) ? 1u
-                                     : (lead < 0xE0u) ? 2u
-                                     : (lead < 0xF0u) ? 3u
-                                     : (lead < 0xF5u) ? 4u
-                                                      : 1u;
-    const unsigned char        low   = (lead == 0xE0u) ? 0xA0u
-                                     : (lead == 0xF0u) ? 0x90u
-                                                       : 0x80u;
-    const unsigned char        high  = (lead == 0xEDu) ? 0x9Fu
-                                     : (lead == 0xF4u) ? 0x8Fu
-                                                       : 0xBFu;
-    uint32_t                   point = (size == 1u)
-                                       ? lead
-                                       : (uint32_t)lead &
-                                         (0x7Fu >> size);
+    uint32_t     point = D_UTF_REPLACEMENT_CHARACTER;
+    const size_t size  = d_utf8_decode(_text.data + _at,
+                                       _text.length - _at,
+                                       &point);
 
-    *_size = 1u;
+    // a byte that starts no well-formed sequence is one byte of U+FFFD
+    *_size = (size > 0u) ? size : 1u;
 
-    // ASCII, a stray byte, or a sequence cut short
-    if ( (lead < 0x80u)    ||
-         (size == 1u)      ||
-         (left < size)     ||
-         (bytes[1] < low)  ||
-         (bytes[1] > high) )
-    {
-        return (lead < 0x80u) ? lead : REPLACEMENT;
-    }
-
-    // each continuation byte
-    for (size_t index = 1u; index < size; ++index)
-    {
-        if ((bytes[index] & 0xC0u) != 0x80u)
-        {
-            return REPLACEMENT;
-        }
-
-        point = (point << 6) | (uint32_t)(bytes[index] & 0x3Fu);
-    }
-
-    *_size = size;
-
-    return point;
+    return (size > 0u) ? point : D_UTF_REPLACEMENT_CHARACTER;
 }
 
 /**
@@ -1156,39 +1115,6 @@ d_internal_complete_pwsh_info(
 }
 
 /**
- * @brief Finds where a positional comes among its command's.
- *
- * @param[in] _model  the model.
- * @param[in] _index  the positional's place in the model.
- * @return how many positionals of the same command come before it.
- *
- * Where a positional comes among its command's: the positionals before it
- * under the same command.
- */
-D_STATIC
-size_t
-d_internal_complete_pwsh_slot(
-    const struct dj_arg_internal_model* _model,
-    size_t                              _index
-)
-{
-    size_t slot = 0u;
-
-    // each option before it
-    for (size_t index = 0u; index < _index; ++index)
-    {
-        if ( (_model->options[index].slots != 0) &&
-             (_model->options[index].command ==
-              _model->options[_index].command) )
-        {
-            ++slot;
-        }
-    }
-
-    return slot;
-}
-
-/**
  * @brief Appends a positional's key, as "command:slot".
  *
  * @param[in]     _model  the model.
@@ -1216,8 +1142,8 @@ d_internal_complete_pwsh_ps(
     (void)d_arg_buffer_printf(_out,
                               "        '%zu:%zu'\n",
                               _model->options[_index].command,
-                              d_internal_complete_pwsh_slot(_model,
-                                                            _index));
+                              d_arg_internal_complete_slot(_model,
+                                                           _index));
 
     return;
 }

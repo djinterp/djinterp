@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/parse.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -88,10 +88,10 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_EXPR_PARSE_HPP 1
 
 // djinterp
-#include "./term.hpp"                                    // DTerm, NS_EXPR
-#include "./signature.hpp"                               // DSignature
-#include "../../c/diagnostic.h"                          // the sink
-#include "../../c/expr/parse.h"                          // the C parser
+#include "./term.hpp"            // DTerm, NS_EXPR
+#include "./signature.hpp"       // DSignature
+#include "../../c/diagnostic.h"  // the sink
+#include "../../c/expr/parse.h"  // the C parser
 // std
 #include <cstring>  // std::memset
 #include <string>   // std::string

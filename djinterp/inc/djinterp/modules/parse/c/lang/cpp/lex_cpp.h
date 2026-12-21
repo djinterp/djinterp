@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -56,6 +56,8 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  OPERATIONS
 //==============================================================================
+
+D_EXTERN_C_BEGIN
 
 // 1.1    Descriptors
 //------------------------------------------------------------------------------
@@ -96,5 +98,7 @@ d_lex_cpp_create(
     unsigned                _level,
     unsigned                _options
 );
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_LANG_CPP_LEX_CPP_H

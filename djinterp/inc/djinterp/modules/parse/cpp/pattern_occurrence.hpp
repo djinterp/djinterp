@@ -33,11 +33,25 @@
 *   make_occurrence_producer   factory binding a pattern + buffer
 *   collect_occurrences(p,buf) eager convenience -> vector<positioned_match<R>>
 *
+* HOW TO USE
+* ----------
+*   Make an occurrence source over a pattern and an input, and pull positioned
+* matches from it until it says there are no more, or collect them all with
+* collect_occurrences.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PATTERN_OCCURRENCE_HPP
@@ -50,13 +64,14 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/functional/producer.hpp"
-#include "../../../cpp/functional/structural_traits.hpp"
+#include "../../../cpp/djinterp.hpp"                      // framework root
+#include "../../../cpp/functional/producer.hpp"           // DProducerStep,
+                                                          // make_step
+#include "../../../cpp/functional/structural_traits.hpp"  // has_find_method
 
 
 NS_DJINTERP
@@ -231,7 +246,8 @@ DOccurrenceProducer<Pattern> make_occurrence_producer(
 // reusable producer rather than inline in the scanner.
 template<typename Pattern>
 D_NODISCARD
-std::vector<DPositionedMatch<typename Pattern::match_result_type> > collect_occurrences(
+std::vector<DPositionedMatch<typename Pattern::match_result_type> >
+collect_occurrences(
     const Pattern&     _pattern,
     const std::string& _buffer
 )

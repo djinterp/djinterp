@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -342,9 +342,9 @@ d_internal_option_take_names(
                                           ? (size_t)(comma - _names.data)
                                           : _names.length;
         const struct dj_pack_text piece =
-            d_arg_internal_trim(d_arg_internal_span(
-                                    _names.data + start,
-                                    end - start));
+            d_pack_text_trim(d_arg_internal_span(
+                                 _names.data + start,
+                                 end - start));
 
         // an empty piece names nothing; the first bad one fails the option
         if (piece.length > 0u)

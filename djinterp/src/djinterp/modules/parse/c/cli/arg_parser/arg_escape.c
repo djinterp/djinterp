@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_escape.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -19,6 +19,8 @@
 #include <string.h>  // memchr, memcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/symbol/ascii.h"  // d_ascii_char_is_printable
+#include "../../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_encode
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 // re_std
@@ -133,35 +135,9 @@ d_internal_append_codepoint(
                    "values above 0x10FFFF are not valid code points.");
     }
 
-    char   bytes[4] = { '\0', '\0', '\0', '\0' };
-    size_t length   = 0u;
-
-    // one byte for ASCII, then two, three or four
-    if (_code < 0x80u)
-    {
-        bytes[length++] = (char)_code;
-    }
-    else if (_code < 0x800u)
-    {
-        bytes[length++] = (char)(unsigned char)(0xC0u | (_code >> 6));
-        bytes[length++] = (char)(unsigned char)(0x80u | (_code & 0x3Fu));
-    }
-    else if (_code < 0x10000u)
-    {
-        bytes[length++] = (char)(unsigned char)(0xE0u | (_code >> 12));
-        bytes[length++] = (char)(unsigned char)(0x80u | ((_code >> 6) &
-                                                         0x3Fu));
-        bytes[length++] = (char)(unsigned char)(0x80u | (_code & 0x3Fu));
-    }
-    else
-    {
-        bytes[length++] = (char)(unsigned char)(0xF0u | (_code >> 18));
-        bytes[length++] = (char)(unsigned char)(0x80u | ((_code >> 12) &
-                                                         0x3Fu));
-        bytes[length++] = (char)(unsigned char)(0x80u | ((_code >> 6) &
-                                                         0x3Fu));
-        bytes[length++] = (char)(unsigned char)(0x80u | (_code & 0x3Fu));
-    }
+    char         bytes[D_UTF8_MAX_BYTES] = { '\0', '\0', '\0', '\0' };
+    const size_t length                  = d_utf8_encode(_code,
+                                                         bytes);
 
     return d_arg_buffer_append(_out,
                                bytes,
@@ -291,25 +267,6 @@ d_internal_escape_index(
     return (found != NULL)
            ? (int)(found - dj_internal_escape_characters)
            : -1;
-}
-
-/**
- * @brief Tells whether a byte prints, as C's isprint does in the "C" locale.
- *
- * @param[in] _c  the byte.
- * @return `true` for a byte from the space to the tilde; `false` otherwise.
- *
- * C's isprint in the "C" locale, which CLI11's binary strings rely on: a
- * byte from the space to the tilde.
- */
-D_STATIC
-bool
-d_internal_printable(
-    char _c
-)
-{
-    return ( ((unsigned char)_c >= 0x20u) &&
-             ((unsigned char)_c <= 0x7Eu) );
 }
 
 /**
@@ -686,7 +643,7 @@ d_internal_binary_escaped(
         const bool after = ( (_out->length > 0u) &&
                              (_out->data[_out->length - 1u] == '\\') );
 
-        if (!d_internal_printable(c))
+        if (!d_ascii_char_is_printable(c))
         {
             d_internal_binary_byte((unsigned char)c,
                                    _out);

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // corresponding header
 // std
@@ -131,7 +131,7 @@ d_internal_signed_value(
     intmax_t*           _out
 )
 {
-    const struct dj_pack_text      text = d_arg_internal_trim(_text);
+    const struct dj_pack_text      text = d_pack_text_trim(_text);
     struct dj_arg_internal_integer integer = D_INTERNAL_ARG_INTEGER_INIT;
 
     // CLI11 reads `true` as 1 for every signed type

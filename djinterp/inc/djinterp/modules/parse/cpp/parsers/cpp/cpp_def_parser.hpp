@@ -19,11 +19,27 @@
 * of a definition node represent local declarations (variables,
 * parameters) and call expressions found in the body.
 *
+* HOW TO USE
+* ----------
+*   With libclang configured, make a DCppDefParser over a DParseContext and
+* parse an implementation file; each definition lands in the context's tree with
+* its locals and calls.
+*
+* OPTIONS
+* -------
+*   The file name and the compiler's extra arguments are chosen at run time by
+* the constructor.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_LIBCLANG, set in modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_def_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DEF_PARSER_HPP
@@ -33,25 +49,24 @@
 //   switch: 1 when D_CFG_PARSE_LIBCLANG is on and libclang's C API,
 // <clang-c/Index.h>, is found. Off by default, so this header compiles to
 // nothing until the LLVM adapter ports the parser to today's arena.
-#include "../../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_LIBCLANG
+#include "../../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_LIBCLANG
 
 #if (D_INTERNAL_PARSE_LIBCLANG == 1)
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <vector>  // std::vector
 // clang
-#include <clang-c/Index.h>
+#include <clang-c/Index.h>  // libclang's C interface
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../../../../cpp/container/arena/arena.hpp"
-#include "cross_ref.hpp"
-#include "../../parse.hpp"
-#include "../../parser/parser.hpp"
-#include "../../parse_context.hpp"
-#include "./clang_util.hpp"
-#include "./cpp_parser.hpp"
+#include "../../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../../cpp/container/arena/arena.hpp"  // node_id
+#include "cross_ref.hpp"  // DCrossRef, what the visitors record
+#include "../../parse.hpp"                               // DParseResult,
+                                                         // DParseState
+#include "../../parser/parser.hpp"  // the parser kit the port will derive from
+#include "../../parse_context.hpp"                       // DParseContext
+#include "./clang_util.hpp"  // cx_to_string and the libclang helpers
+#include "./cpp_parser.hpp"  // the C++ parser it extends
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

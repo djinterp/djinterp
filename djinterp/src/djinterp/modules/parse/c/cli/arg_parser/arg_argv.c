@@ -5,19 +5,18 @@
 * declared in arg_argv.h (2.1), and CLI11's split_up, close_sequence and
 * remove_quotes, declared in arg_internal.h (8.3.3) with the check of a set
 * of rules, which configuration files share.
-*   Four sets of rules turn a line into words, each a loop over the line
-* that builds one word at a time. A POSIX shell's and GNU's read quotes and
-* backslashes anywhere in a word; the C runtime's reads backslashes only
-* before a double quote, and a program's name by a rule of its own; CLI11's
-* first cuts the line as split_up cuts it - a word that opens with a quote
-* or a bracket running to its match - then strips each word's outer quotes.
-* d_arg_quote_word writes a word that each set gives back unchanged.
+*   Four sets of rules turn a line into words. A POSIX shell's, the C
+* runtime's and GNU's are the core's (c/text/command_line.h), which builds
+* each word here a piece at a time; CLI11's first cuts the line as split_up
+* cuts it - a word that opens with a quote or a bracket running to its match
+* - then strips each word's outer quotes. d_arg_quote_word writes a word
+* that each set gives back unchanged, by the core's quoting for the three.
 *
 *
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -25,6 +24,7 @@
 #include <string.h>  // memchr, strchr
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/command_line.h"  // d_command_line_split
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
 #include "./arg_internal.h"  // spans, string lists, unescaping
@@ -452,8 +452,8 @@ d_arg_internal_split_step(
                                &taken);
     }
 
-    *_rest = d_arg_internal_trim(d_arg_internal_span(_rest->data + taken,
-                                                     _rest->length - taken));
+    *_rest = d_pack_text_trim(d_arg_internal_span(_rest->data + taken,
+                                                  _rest->length - taken));
 
     return status;
 }
@@ -470,7 +470,7 @@ d_arg_internal_split_up(
     struct dj_arg_string_list* _out
 )
 {
-    struct dj_pack_text rest   = d_arg_internal_trim(_text);
+    struct dj_pack_text rest   = d_pack_text_trim(_text);
     int                 status = D_ARG_OK;
 
     // a word at a time
@@ -535,29 +535,6 @@ struct dj_arg_internal_split_word
 };
 
 /**
- * @brief Takes one byte into the word under way, which it begins.
- *
- * @param[in,out] _word  the word, whose failed bytes the word's end reports.
- * @param[in]     _c     the byte.
- *
- * One byte of the word under way, which begins it. A refused byte leaves the
- * bytes failed, which ending the word reports.
- */
-D_STATIC
-void
-d_internal_split_take(
-    struct dj_arg_internal_split_word* _word,
-    char                               _c
-)
-{
-    (void)d_arg_buffer_append_char(&_word->bytes,
-                                   _c);
-    _word->begun = true;
-
-    return;
-}
-
-/**
  * @brief Takes bytes into the word under way, which they begin.
  *
  * @param[in,out] _word  the word, whose failed bytes the word's end reports.
@@ -575,33 +552,6 @@ d_internal_split_take_text(
     (void)d_arg_buffer_append_text(&_word->bytes,
                                    _text);
     _word->begun = true;
-
-    return;
-}
-
-/**
- * @brief Takes a byte a number of times into the word under way.
- *
- * @param[in,out] _word   the word.
- * @param[in]     _c      the byte.
- * @param[in]     _count  how many times.
- *
- * A byte taken `_count` times.
- */
-D_STATIC
-void
-d_internal_split_repeat(
-    struct dj_arg_internal_split_word* _word,
-    char                               _c,
-    size_t                             _count
-)
-{
-    // one at a time
-    for (size_t index = 0u; index < _count; ++index)
-    {
-        d_internal_split_take(_word,
-                              _c);
-    }
 
     return;
 }
@@ -668,792 +618,167 @@ d_internal_split_refuse(
     return D_ARG_ERROR_INVALID;
 }
 
-/**
- * @brief Finds the first of a byte at or after a place.
- *
- * @param[in] _line  the line.
- * @param[in] _from  the place, within the line or at its end.
- * @param[in] _c     the byte.
- * @return its position; the length when there is none.
- *
- * The position of the first `_c` at or after `_from`, which is within the
- * line or at its end, or the length.
- */
-D_STATIC
-size_t
-d_internal_split_find(
-    struct dj_pack_text _line,
-    size_t              _from,
-    char                _c
-)
-{
-    const char* const found = (const char*)memchr(_line.data + _from,
-                                                  (unsigned char)_c,
-                                                  _line.length - _from);
-
-    return (found != NULL)
-           ? (size_t)(found - _line.data)
-           : _line.length;
-}
-
-/**
- * @brief Counts how many of a byte in a row start at a place.
- *
- * @param[in] _line  the line.
- * @param[in] _from  the place.
- * @param[in] _c     the byte.
- * @return the count.
- *
- * How many `_c` in a row start at `_from`.
- */
-D_STATIC
-size_t
-d_internal_split_run(
-    struct dj_pack_text _line,
-    size_t              _from,
-    char                _c
-)
-{
-    size_t at = _from;
-
-    // to the end of the run
-    while ( (at < _line.length) &&
-            (_line.data[at] == _c) )
-    {
-        at++;
-    }
-
-    return at - _from;
-}
-
 
 //==============================================================================
-// 3.  A POSIX SHELL'S RULES
+// 3.  THE CORE'S RULES
 //==============================================================================
 
-/**
- * @brief Reads a backslash outside quotes, as a POSIX shell does.
- *
- * @param[in]     _line  the line.
- * @param[in,out] _at    the backslash's place, moved past what it governs.
- * @param[in,out] _word  the word under way.
- *
- * A backslash outside quotes: the byte after it taken as it is, or, a line
- * break, dropped with it; with nothing after it, the backslash itself, as dash
- * and bash take one.
- */
-D_STATIC
-void
-d_internal_split_posix_escape(
-    struct dj_pack_text                _line,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word
-)
+// dj_arg_internal_split_core
+//   struct: what the core's split hands back to each word it makes: the word
+// under way, and the status of the last word stored.
+struct dj_arg_internal_split_core
 {
-    const size_t next = *_at + 1u;
-
-    // nothing to escape
-    if (next >= _line.length)
-    {
-        d_internal_split_take(_word,
-                              '\\');
-        *_at = next;
-
-        return;
-    }
-
-    // a line break joins the lines
-    if (_line.data[next] != '\n')
-    {
-        d_internal_split_take(_word,
-                              _line.data[next]);
-    }
-
-    *_at = next + 1u;
-
-    return;
-}
+    struct dj_arg_internal_split_word* word;
+    int                                status;
+};
 
 /**
- * @brief Reads single quotes, as a POSIX shell does.
+ * @brief The core's set of rules for a dj_arg_quoting value.
  *
- * @param[in]     _line   the line.
- * @param[in,out] _at     the opening quote's place, moved past the closing one.
- * @param[in,out] _word   the word under way.
- * @param[in,out] _error  the buffer that gains the description of a refusal;
- *                        NULL for none.
- * @return D_ARG_OK, or D_ARG_ERROR_INVALID for a quote that is not closed.
- *
- * Single quotes: every byte up to the next one, as it is.
+ * @param[in] _quoting  D_ARG_QUOTING_POSIX, D_ARG_QUOTING_WINDOWS or
+ *                      D_ARG_QUOTING_GNU.
+ * @return the dj_command_line_style; D_COMMAND_LINE_GNU for any other.
  */
 D_STATIC
 int
-d_internal_split_posix_single(
+d_internal_split_style(
+    int _quoting
+)
+{
+    int style = (int)D_COMMAND_LINE_GNU;
+
+    // each named value, whatever the enum gives it
+    if (_quoting == (int)D_ARG_QUOTING_POSIX)
+    {
+        style = (int)D_COMMAND_LINE_POSIX;
+    }
+    else if (_quoting == (int)D_ARG_QUOTING_WINDOWS)
+    {
+        style = (int)D_COMMAND_LINE_WINDOWS;
+    }
+
+    return style;
+}
+
+/**
+ * @brief Takes bytes the core's split gives into the word under way.
+ *
+ * @param[in,out] _context  the dj_arg_internal_split_core.
+ * @param[in]     _bytes    the bytes.
+ * @param[in]     _length   how many.
+ * @return nonzero while every byte so far was kept; 0 to stop the split.
+ */
+D_STATIC
+int
+d_internal_split_core_take(
+    void*       _context,
+    const char* _bytes,
+    size_t      _length
+)
+{
+    struct dj_arg_internal_split_core* const core =
+        (struct dj_arg_internal_split_core*)_context;
+
+    d_internal_split_take_text(core->word,
+                               d_arg_internal_span(_bytes,
+                                                   _length));
+
+    return !core->word->bytes.failed;
+}
+
+/**
+ * @brief Stores the word the core's split says is whole.
+ *
+ * @param[in,out] _context  the dj_arg_internal_split_core, whose status
+ *                          gains the store's.
+ * @return nonzero when the word was stored; 0 to stop the split.
+ */
+D_STATIC
+int
+d_internal_split_core_end(
+    void* _context
+)
+{
+    struct dj_arg_internal_split_core* const core =
+        (struct dj_arg_internal_split_core*)_context;
+
+    core->word->begun = true;
+    core->status      = d_internal_split_end(core->word);
+
+    return (core->status == D_ARG_OK);
+}
+
+/**
+ * @brief Splits a line by a POSIX shell's, the C runtime's or GNU's rules,
+ *        which the core's d_command_line_split keeps.
+ *
+ * @param[in]     _line     the line.
+ * @param[in]     _quoting  D_ARG_QUOTING_POSIX, D_ARG_QUOTING_WINDOWS or
+ *                          D_ARG_QUOTING_GNU.
+ * @param[in]     _flags    the D_ARG_SPLIT_* switches; the C runtime's rules
+ *                          read D_ARG_SPLIT_PROGRAM_NAME and
+ *                          D_ARG_SPLIT_LINE_BREAKS.
+ * @param[in,out] _word     the word under way, and where the words go.
+ * @param[in,out] _error    the buffer that gains the description of a refusal;
+ *                          NULL for none.
+ * @return D_ARG_OK; D_ARG_ERROR_INVALID for a POSIX quote that is not closed;
+ *         or D_ARG_ERROR_OUT_OF_MEMORY.
+ */
+D_STATIC
+int
+d_internal_split_core(
     struct dj_pack_text                _line,
-    size_t*                            _at,
+    int                                _quoting,
+    uint32_t                           _flags,
     struct dj_arg_internal_split_word* _word,
     struct dj_arg_buffer*              _error
 )
 {
-    const size_t start = *_at + 1u;
-    const size_t close = d_internal_split_find(_line,
-                                               start,
-                                               '\'');
+    struct dj_arg_internal_split_core core    = { _word,
+                                                  D_ARG_OK };
+    struct dj_command_line_words      words   = { d_internal_split_core_take,
+                                                  d_internal_split_core_end,
+                                                  &core };
+    const unsigned                    program =
+        ((_flags & D_ARG_SPLIT_PROGRAM_NAME) != 0u)
+        ? D_COMMAND_LINE_PROGRAM_NAME : 0u;
+    const unsigned                    breaks  =
+        ((_flags & D_ARG_SPLIT_LINE_BREAKS) != 0u)
+        ? D_COMMAND_LINE_LINE_BREAKS : 0u;
+    const int                         status  =
+        d_command_line_split(_line.data,
+                             _line.length,
+                             d_internal_split_style(_quoting),
+                             program | breaks,
+                             words);
 
-    // the quote never closes
-    if (close >= _line.length)
+    // a quote left open, described; a word refused, as its store failed
+    if (status == (int)D_COMMAND_LINE_UNCLOSED_SINGLE)
     {
         return d_internal_split_refuse(_error,
                                        "a single quote is not closed");
     }
 
-    d_internal_split_take_text(_word,
-                               d_arg_internal_span(_line.data + start,
-                                                   close - start));
-    *_at = close + 1u;
-
-    return D_ARG_OK;
-}
-
-/**
- * @brief Tells whether a backslash within double quotes escapes a byte, as a
- *        POSIX shell reads one.
- *
- * @param[in] _c  the byte after the backslash.
- * @return `true` for `$`, a backquote, `"`, a backslash or a line break;
- *         `false` otherwise.
- *
- * Whether a backslash within double quotes escapes the byte after it: `$`, a
- * backquote, `"`, a backslash or a line break.
- */
-D_STATIC
-bool
-d_internal_split_posix_special(
-    char _c
-)
-{
-    return ( (_c == '$')   ||
-             (_c == '`')   ||
-             (_c == '"')   ||
-             (_c == '\\')  ||
-             (_c == '\n') );
-}
-
-/**
- * @brief Reads double quotes, as a POSIX shell does.
- *
- * @param[in]     _line   the line.
- * @param[in,out] _at     the opening quote's place, moved past the closing one.
- * @param[in,out] _word   the word under way.
- * @param[in,out] _error  the buffer that gains the description of a refusal;
- *                        NULL for none.
- * @return D_ARG_OK, or D_ARG_ERROR_INVALID for a quote that is not closed.
- *
- * Double quotes: every byte up to the next unescaped one, a backslash before
- * `$`, a backquote, `"` or a backslash dropped and the byte kept, one before a
- * line break dropped with it, and any other kept.
- */
-D_STATIC
-int
-d_internal_split_posix_double(
-    struct dj_pack_text                _line,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word,
-    struct dj_arg_buffer*              _error
-)
-{
-    size_t at = *_at + 1u;
-
-    _word->begun = true;
-
-    // up to the closing quote
-    while ( (at < _line.length) &&
-            (_line.data[at] != '"') )
-    {
-        const char next = ((at + 1u) < _line.length)
-                          ? _line.data[at + 1u]
-                          : '\0';
-
-        // an escape the quotes honour, or any other byte
-        if ( (_line.data[at] == '\\') &&
-             (d_internal_split_posix_special(next)) )
-        {
-            // a line break is dropped with its backslash
-            if (next != '\n')
-            {
-                d_internal_split_take(_word,
-                                      next);
-            }
-
-            at += 2u;
-        }
-        else
-        {
-            d_internal_split_take(_word,
-                                  _line.data[at]);
-            at++;
-        }
-    }
-
-    // the quote never closes
-    if (at >= _line.length)
+    if (status == (int)D_COMMAND_LINE_UNCLOSED_DOUBLE)
     {
         return d_internal_split_refuse(_error,
                                        "a double quote is not closed");
     }
 
-    *_at = at + 1u;
-
-    return D_ARG_OK;
-}
-
-/**
- * @brief Tells whether a byte separates a POSIX shell's words.
- *
- * @param[in] _c  the byte.
- * @return `true` for a space, a tab or a line feed; `false` otherwise.
- *
- * Whether a byte separates a POSIX shell's words: a space, a tab or a line
- * feed; a carriage return, a vertical tab or a form feed is an ordinary byte,
- * as the shells read one.
- */
-D_STATIC
-bool
-d_internal_split_posix_blank(
-    char _c
-)
-{
-    return ( (_c == ' ')   ||
-             (_c == '\t')  ||
-             (_c == '\n') );
-}
-
-/**
- * @brief Takes one step of a POSIX shell's split.
- *
- * @param[in]     _line   the line.
- * @param[in,out] _at     the place of the step, moved past it.
- * @param[in,out] _word   the word under way.
- * @param[in,out] _error  the buffer that gains the description of a refusal;
- *                        NULL for none.
- * @return D_ARG_OK; D_ARG_ERROR_INVALID for a quote that is not closed; or
- *         D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * One step of a POSIX shell's split at `*_at`: a blank ends the word under
- * way; a backslash, a single quote or a double quote reads what it governs;
- * any other byte is taken.
- */
-D_STATIC
-int
-d_internal_split_posix_step(
-    struct dj_pack_text                _line,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word,
-    struct dj_arg_buffer*              _error
-)
-{
-    const char c      = _line.data[*_at];
-    int        status = D_ARG_OK;
-
-    switch (c)
+    // a byte refused before any word was stored
+    if ( (status != (int)D_COMMAND_LINE_OK) &&
+         (core.status == D_ARG_OK) )
     {
-        case '\\':
-            d_internal_split_posix_escape(_line,
-                                          _at,
-                                          _word);
-            break;
-
-        case '\'':
-            status = d_internal_split_posix_single(_line,
-                                                   _at,
-                                                   _word,
-                                                   _error);
-            break;
-
-        case '"':
-            status = d_internal_split_posix_double(_line,
-                                                   _at,
-                                                   _word,
-                                                   _error);
-            break;
-
-        default:
-            // a blank ends the word under way; any other byte is taken
-            if (d_internal_split_posix_blank(c))
-            {
-                status = d_internal_split_end(_word);
-            }
-            else
-            {
-                d_internal_split_take(_word,
-                                      c);
-            }
-
-            (*_at)++;
-            break;
+        return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
-    return status;
-}
-
-/**
- * @brief Splits a line into a POSIX shell's words, without expansions.
- *
- * @param[in]     _line   the line.
- * @param[in,out] _word   the word under way, and where the words go.
- * @param[in,out] _error  the buffer that gains the description of a refusal;
- *                        NULL for none.
- * @return D_ARG_OK; D_ARG_ERROR_INVALID for a quote that is not closed; or
- *         D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * A POSIX shell's words, without expansions: a step at a time, then the last
- * word.
- */
-D_STATIC
-int
-d_internal_split_posix(
-    struct dj_pack_text                _line,
-    struct dj_arg_internal_split_word* _word,
-    struct dj_arg_buffer*              _error
-)
-{
-    size_t at     = 0u;
-    int    status = D_ARG_OK;
-
-    // a step at a time
-    while ( (status == D_ARG_OK) &&
-            (at < _line.length) )
-    {
-        status = d_internal_split_posix_step(_line,
-                                             &at,
-                                             _word,
-                                             _error);
-    }
-
-    return (status == D_ARG_OK)
-           ? d_internal_split_end(_word)
-           : status;
+    return core.status;
 }
 
 
 //==============================================================================
-// 4.  THE C RUNTIME'S RULES
+// 4.  CLI11'S RULES
 //==============================================================================
-
-/**
- * @brief Tells whether a byte outside quotes separates the C runtime's
- *        arguments.
- *
- * @param[in] _c            the byte.
- * @param[in] _line_breaks  whether line breaks separate too.
- * @return `true` for a space or a tab, and with line breaks for `\\n` and
- *         `\\r`; `false` otherwise.
- *
- * Whether a byte outside quotes separates arguments: a space or a tab, and,
- * with line breaks asked for, `\\n` and `\\r`.
- */
-D_STATIC
-bool
-d_internal_split_windows_separates(
-    char _c,
-    bool _line_breaks
-)
-{
-    return ( (_c == ' ')   ||
-             (_c == '\t')  ||
-             ( (_line_breaks) &&
-               ( (_c == '\n') ||
-                 (_c == '\r') ) ) );
-}
-
-/**
- * @brief Reads a program's name by the C runtime's rule.
- *
- * @param[in]     _line         the line.
- * @param[in]     _line_breaks  whether line breaks separate too.
- * @param[out]    _at           receives the place after the name and the
- *                              separator that ends it.
- * @param[in,out] _word         the word under way, and where the words go.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * The runtime's rule for a program's name: quotes open and close and are
- * dropped, nothing is escaped, and a separator outside quotes ends the name
- * and is taken with it. The name is a word even when empty.
- */
-D_STATIC
-int
-d_internal_split_windows_name(
-    struct dj_pack_text                _line,
-    bool                               _line_breaks,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    size_t at        = 0u;
-    bool   in_quotes = false;
-
-    _word->begun = true;
-
-    // up to a separator outside quotes
-    while (at < _line.length)
-    {
-        const char c = _line.data[at];
-
-        at++;
-
-        // a quote opens or closes; a separator ends the name
-        if (c == '"')
-        {
-            in_quotes = !in_quotes;
-        }
-        else if ( (!in_quotes) &&
-                  (d_internal_split_windows_separates(c,
-                                                      _line_breaks)) )
-        {
-            break;
-        }
-        else
-        {
-            d_internal_split_take(_word,
-                                  c);
-        }
-    }
-
-    *_at = at;
-
-    return d_internal_split_end(_word);
-}
-
-/**
- * @brief Reads a double quote after an even run of backslashes, within an
- *        argument, by the C runtime's rules.
- *
- * @param[in]     _line       the line.
- * @param[in,out] _at         the quote's place, moved past it.
- * @param[in,out] _in_quotes  whether a quote is open; updated.
- * @param[in,out] _word       the word under way.
- *
- * A double quote after an even run of backslashes, within an argument:
- * within quotes, a second quote right after it makes the two one literal
- * quote; otherwise it opens or closes a quote and is dropped.
- */
-D_STATIC
-void
-d_internal_split_windows_quote(
-    struct dj_pack_text                _line,
-    size_t*                            _at,
-    bool*                              _in_quotes,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    const size_t next = *_at + 1u;
-
-    // two quotes within quotes are one
-    if ( (*_in_quotes)          &&
-         (next < _line.length)  &&
-         (_line.data[next] == '"') )
-    {
-        d_internal_split_take(_word,
-                              '"');
-        *_at = next + 1u;
-
-        return;
-    }
-
-    *_in_quotes = !(*_in_quotes);
-    *_at        = next;
-
-    return;
-}
-
-/**
- * @brief Reads one argument by the C runtime's rules.
- *
- * @param[in]     _line         the line.
- * @param[in]     _line_breaks  whether line breaks separate too.
- * @param[in,out] _at           the argument's place, moved to its end.
- * @param[in,out] _word         the word under way, and where the words go.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * One argument by the runtime's rules: a run of backslashes gives itself,
- * but half of it before a double quote, where an even run leaves the quote to
- * open or close and an odd one makes it literal; a separator outside quotes
- * ends the argument. An argument is a word even when empty.
- */
-D_STATIC
-int
-d_internal_split_windows_argument(
-    struct dj_pack_text                _line,
-    bool                               _line_breaks,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    size_t at        = *_at;
-    bool   in_quotes = false;
-
-    _word->begun = true;
-
-    // a run of backslashes, then the byte after it
-    while (at < _line.length)
-    {
-        const size_t run   = d_internal_split_run(_line,
-                                                  at,
-                                                  '\\');
-        const bool   quote = ( ((at + run) < _line.length) &&
-                               (_line.data[at + run] == '"') );
-
-        at += run;
-        d_internal_split_repeat(_word,
-                                '\\',
-                                (quote) ? (run / 2u) : run);
-
-        // an even run's quote, the end, a separator, or a byte to take
-        if ( (quote) &&
-             ((run % 2u) == 0u) )
-        {
-            d_internal_split_windows_quote(_line,
-                                           &at,
-                                           &in_quotes,
-                                           _word);
-        }
-        else if ( (at >= _line.length) ||
-                  ( (!in_quotes) &&
-                    (d_internal_split_windows_separates(_line.data[at],
-                                                        _line_breaks)) ) )
-        {
-            break;
-        }
-        else
-        {
-            d_internal_split_take(_word,
-                                  _line.data[at]);
-            at++;
-        }
-    }
-
-    *_at = at;
-
-    return d_internal_split_end(_word);
-}
-
-/**
- * @brief Splits a line into the C runtime's arguments.
- *
- * @param[in]     _line   the line.
- * @param[in]     _flags  the D_ARG_SPLIT_* switches: whether the line holds the
- *                        program's name, and whether line breaks separate.
- * @param[in,out] _word   the word under way, and where the words go.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * The C runtime's arguments: the program's name first when the line holds
- * one, then each argument after the separators before it.
- */
-D_STATIC
-int
-d_internal_split_windows(
-    struct dj_pack_text                _line,
-    uint32_t                           _flags,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    const bool line_breaks = ((_flags & D_ARG_SPLIT_LINE_BREAKS) != 0u);
-    size_t     at          = 0u;
-    int        status      = ((_flags & D_ARG_SPLIT_PROGRAM_NAME) != 0u)
-                             ? d_internal_split_windows_name(_line,
-                                                             line_breaks,
-                                                             &at,
-                                                             _word)
-                             : D_ARG_OK;
-
-    // each argument, after the separators before it
-    while ( (status == D_ARG_OK) &&
-            (at < _line.length) )
-    {
-        if (d_internal_split_windows_separates(_line.data[at],
-                                               line_breaks))
-        {
-            at++;
-        }
-        else
-        {
-            status = d_internal_split_windows_argument(_line,
-                                                       line_breaks,
-                                                       &at,
-                                                       _word);
-        }
-    }
-
-    return status;
-}
-
-
-//==============================================================================
-// 5.  GNU'S RULES
-//==============================================================================
-
-/**
- * @brief Takes one byte of an argument by buildargv's rules, but a backslash.
- *
- * @param[in,out] _word   the word under way.
- * @param[in]     _c      the byte.
- * @param[in]     _quote  the quote open; NUL for none.
- * @return the quote open after the byte; NUL for none.
- *
- * One byte of an argument by buildargv's rules, but a backslash: a quote
- * opens when none is open, and closes the one it matches; any other byte is
- * taken - a NUL byte too, which the NUL standing for no quote must not
- * close. Returns the quote open after it, or NUL.
- */
-D_STATIC
-char
-d_internal_split_gnu_byte(
-    struct dj_arg_internal_split_word* _word,
-    char                               _c,
-    char                               _quote
-)
-{
-    // a quote opens
-    if ( (_quote == '\0') &&
-         ( (_c == '\'') ||
-           (_c == '"') ) )
-    {
-        return _c;
-    }
-
-    // the quote open closes
-    if ( (_quote != '\0') &&
-         (_c == _quote) )
-    {
-        return '\0';
-    }
-
-    d_internal_split_take(_word,
-                          _c);
-
-    return _quote;
-}
-
-/**
- * @brief Reads one argument by libiberty's buildargv.
- *
- * @param[in]     _line  the line.
- * @param[in,out] _at    the argument's place, moved to its end.
- * @param[in,out] _word  the word under way, and where the words go.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * One argument by libiberty's buildargv, which GCC reads response files
- * with: a backslash takes the byte after it as it is, within quotes as
- * outside, and is dropped when nothing follows; single and double quotes keep
- * everything to their match, an unclosed one running to the end; whitespace
- * outside quotes ends the argument. An argument is a word even when empty.
- */
-D_STATIC
-int
-d_internal_split_gnu_argument(
-    struct dj_pack_text                _line,
-    size_t*                            _at,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    size_t at    = *_at;
-    char   quote = '\0';
-
-    _word->begun = true;
-
-    // up to whitespace outside quotes
-    while ( (at < _line.length)                            &&
-            ( (quote != '\0') ||
-              (!d_arg_internal_is_space(_line.data[at])) ) )
-    {
-        // a backslash takes the next byte, if there is one
-        if (_line.data[at] == '\\')
-        {
-            if ((at + 1u) < _line.length)
-            {
-                d_internal_split_take(_word,
-                                      _line.data[at + 1u]);
-            }
-
-            at += 2u;
-        }
-        else
-        {
-            quote = d_internal_split_gnu_byte(_word,
-                                              _line.data[at],
-                                              quote);
-            at++;
-        }
-    }
-
-    *_at = (at < _line.length) ? at : _line.length;
-
-    return d_internal_split_end(_word);
-}
-
-/**
- * @brief Splits text into GNU's arguments, as expandargv reads a response file.
- *
- * @param[in]     _line  the text.
- * @param[in,out] _word  the word under way, and where the words go.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
- *
- * GNU's arguments, each after the whitespace before it; text of whitespace
- * alone holds none, as expandargv reads a response file.
- */
-D_STATIC
-int
-d_internal_split_gnu(
-    struct dj_pack_text                _line,
-    struct dj_arg_internal_split_word* _word
-)
-{
-    size_t at     = 0u;
-    int    status = D_ARG_OK;
-
-    // each argument, after the whitespace before it
-    while ( (status == D_ARG_OK) &&
-            (at < _line.length) )
-    {
-        if (d_arg_internal_is_space(_line.data[at]))
-        {
-            at++;
-        }
-        else
-        {
-            status = d_internal_split_gnu_argument(_line,
-                                                   &at,
-                                                   _word);
-        }
-    }
-
-    return status;
-}
-
-
-//==============================================================================
-// 6.  CLI11'S RULES
-//==============================================================================
-
-/**
- * @brief Tells whether a byte is one of the quotes CLI11's escape_detect looks
- *        for.
- *
- * @param[in] _c  the byte.
- * @return `true` for `"`, `'` and a backquote; `false` otherwise.
- *
- * Whether a byte is one of the quotes CLI11's escape_detect looks for.
- */
-D_STATIC
-bool
-d_internal_split_cli11_quote(
-    char _c
-)
-{
-    return ( (_c == '"')   ||
-             (_c == '\'')  ||
-             (_c == '`') );
-}
 
 /**
  * @brief Finds the last of the bytes CLI11's escape_detect looks back for
@@ -1482,7 +807,7 @@ d_internal_split_cli11_lead(
         if ( (c == '-')  ||
              (c == '/')  ||
              (c == ' ')  ||
-             (d_internal_split_cli11_quote(c)) )
+             (d_arg_internal_is_quote(c)) )
         {
             return c;
         }
@@ -1521,8 +846,8 @@ d_internal_split_cli11_detect(
                           ? _text->data[at + 1u]
                           : '\0';
 
-        if ( (_text->data[at] == _trigger)         &&
-             (d_internal_split_cli11_quote(next))  &&
+        if ( (_text->data[at] == _trigger)    &&
+             (d_arg_internal_is_quote(next))  &&
              (d_internal_split_cli11_lead(_text,
                                           at) == lead) )
         {
@@ -1552,7 +877,7 @@ d_internal_quotes_inner(
     const char front = _word.data[0];
     const bool outer = ( (_word.length > 1u)                       &&
                          (front == _word.data[_word.length - 1u])  &&
-                         (d_internal_split_cli11_quote(front)) );
+                         (d_arg_internal_is_quote(front)) );
 
     return (outer)
            ? d_arg_internal_span(_word.data + 1u,
@@ -1682,7 +1007,7 @@ d_internal_split_cli11(
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
     int                  status =
         d_arg_buffer_append_text(&text,
-                                 d_arg_internal_trim(_line));
+                                 d_pack_text_trim(_line));
 
     // the triggers
     if (status == D_ARG_OK)
@@ -1725,7 +1050,7 @@ d_internal_split_cli11(
 
 
 //==============================================================================
-// 7.  SPLITTING
+// 5.  SPLITTING
 //==============================================================================
 
 /*
@@ -1767,36 +1092,20 @@ d_internal_split_by(
     struct dj_arg_buffer*              _error
 )
 {
-    int status = D_ARG_OK;
-
-    switch (_quoting)
+    // CLI11's rules here; the others the core's
+    if (_quoting == (int)D_ARG_QUOTING_CLI11)
     {
-        case D_ARG_QUOTING_POSIX:
-            status = d_internal_split_posix(_line,
-                                            _word,
-                                            _error);
-            break;
-
-        case D_ARG_QUOTING_WINDOWS:
-            status = d_internal_split_windows(_line,
-                                              _flags,
-                                              _word);
-            break;
-
-        case D_ARG_QUOTING_GNU:
-            status = d_internal_split_gnu(_line,
-                                          _word);
-            break;
-
-        default:
-            status = d_internal_split_cli11(_line,
-                                            _flags,
-                                            _word->out,
-                                            _error);
-            break;
+        return d_internal_split_cli11(_line,
+                                      _flags,
+                                      _word->out,
+                                      _error);
     }
 
-    return status;
+    return d_internal_split_core(_line,
+                                 _quoting,
+                                 _flags,
+                                 _word,
+                                 _error);
 }
 
 /*
@@ -1884,7 +1193,7 @@ d_arg_split_line(
 
 
 //==============================================================================
-// 8.  QUOTING
+// 6.  QUOTING
 //==============================================================================
 
 // dj_internal_cli11_escaped / dj_internal_cli11_escape_codes
@@ -1893,63 +1202,6 @@ d_arg_split_line(
 // written with after a backslash.
 static const char dj_internal_cli11_escaped[]      = "\b\t\n\f\r\"\\";
 static const char dj_internal_cli11_escape_codes[] = "btnfr\"\\";
-
-// dj_internal_posix_safe
-//   constant: the bytes besides ASCII letters and digits that no POSIX shell
-// reads specially anywhere in a word - Python's shlex.quote leaves a word of
-// these, letters and digits as it is.
-static const char dj_internal_posix_safe[] = "@%+=:,./-_";
-
-/**
- * @brief Tells whether a set of rules reads a byte specially anywhere in a
- *        word.
- *
- * @param[in] _c        the byte.
- * @param[in] _quoting  the dj_arg_quoting value.
- * @return `true` when it does; `false` otherwise.
- *
- * Whether a byte is one a set of rules reads specially anywhere in a word:
- * for POSIX's, any byte but a letter, a digit or a safe one, so that a real
- * shell, with its expansions and operators, also gives the word back; for
- * GNU's, whitespace, a quote or a backslash; for the C runtime's, a space, a
- * tab, a line break or a double quote; for CLI11's, whitespace.
- */
-D_STATIC
-bool
-d_internal_quote_special(
-    char _c,
-    int  _quoting
-)
-{
-    // anything a shell might read specially
-    if (_quoting == (int)D_ARG_QUOTING_POSIX)
-    {
-        return ( (!d_arg_internal_is_alpha(_c))  &&
-                 (!d_arg_internal_is_digit(_c))  &&
-                 ( (_c == '\0') ||
-                   (strchr(dj_internal_posix_safe,
-                           _c) == NULL) ) );
-    }
-
-    // the C runtime's separators and its quote
-    if (_quoting == (int)D_ARG_QUOTING_WINDOWS)
-    {
-        return ( (d_internal_split_windows_separates(_c,
-                                                     true)) ||
-                 (_c == '"') );
-    }
-
-    // whitespace alone matters within a word for CLI11's
-    if (_quoting == (int)D_ARG_QUOTING_CLI11)
-    {
-        return d_arg_internal_is_space(_c);
-    }
-
-    return ( (d_arg_internal_is_space(_c))  ||
-             (_c == '\'')                   ||
-             (_c == '"')                    ||
-             (_c == '\\') );
-}
 
 /**
  * @brief Tells whether a byte is a trigger CLI11's escape_detect would turn
@@ -1976,45 +1228,39 @@ d_internal_quote_cli11_trigger(
     return ( ( (_word.data[_at] == '=') ||
                (_word.data[_at] == ':') )                          &&
              ( (next >= _word.length) ||
-               (d_internal_split_cli11_quote(_word.data[next])) ) );
+               (d_arg_internal_is_quote(_word.data[next])) ) );
 }
 
 /**
- * @brief Tells whether a word must be quoted to come back whole.
+ * @brief Tells whether a word must be quoted to come back whole by CLI11's
+ *        rules.
  *
- * @param[in] _word     the word.
- * @param[in] _quoting  the dj_arg_quoting value.
+ * @param[in] _word  the word.
  * @return `true` when it must; `false` otherwise.
  *
- * Whether a word must be quoted to come back whole: an empty word always; a
- * word holding a byte its rules read specially; and, for CLI11's, a word
- * opening with a quote or a bracket, or holding a `=` or `:` before a quote.
+ * Whether a word must be quoted to come back whole by CLI11's rules: an empty
+ * word; one opening with a quote or a bracket; one holding whitespace; and
+ * one holding a `=` or `:` before a quote.
  */
 D_STATIC
 bool
 d_internal_quote_needed(
-    struct dj_pack_text _word,
-    int                 _quoting
+    struct dj_pack_text _word
 )
 {
-    const bool cli11 = (_quoting == (int)D_ARG_QUOTING_CLI11);
-
     // empty, or opening as a CLI11 sequence
-    if ( (_word.length == 0u) ||
-         ( (cli11) &&
-           (d_internal_bracket_index(dj_internal_openers,
-                                     _word.data[0]) >= 0) ) )
+    if ( (_word.length == 0u)                                 ||
+         (d_internal_bracket_index(dj_internal_openers,
+                                   _word.data[0]) >= 0) )
     {
         return true;
     }
 
-    // a special byte, or a CLI11 trigger before a quote
+    // whitespace, or a trigger before a quote
     for (size_t at = 0u; at < _word.length; ++at)
     {
-        if ( (d_internal_quote_special(_word.data[at],
-                                       _quoting)) ||
-             ( (cli11)                     &&
-               ((at + 1u) < _word.length)  &&
+        if ( (d_arg_internal_is_space(_word.data[at]))  ||
+             ( ((at + 1u) < _word.length)  &&
                (d_internal_quote_cli11_trigger(_word,
                                                at)) ) )
         {
@@ -2023,136 +1269,6 @@ d_internal_quote_needed(
     }
 
     return false;
-}
-
-/**
- * @brief Appends a byte a number of times.
- *
- * @param[in,out] _out    the buffer that gains them, its failure kept in it.
- * @param[in]     _c      the byte.
- * @param[in]     _count  how many times.
- *
- * A byte written `_count` times.
- */
-D_STATIC
-void
-d_internal_quote_repeat(
-    struct dj_arg_buffer* _out,
-    char                  _c,
-    size_t                _count
-)
-{
-    // one at a time
-    for (size_t index = 0u; index < _count; ++index)
-    {
-        (void)d_arg_buffer_append_char(_out,
-                                       _c);
-    }
-
-    return;
-}
-
-/**
- * @brief Appends a word in POSIX's quoting.
- *
- * @param[in]     _word  the word.
- * @param[in,out] _out   the buffer that gains it, its failure kept in it.
- *
- * POSIX's quoting: the word in single quotes, each single quote in it
- * written `'\''`, closing the quotes around an escaped one.
- */
-D_STATIC
-void
-d_internal_quote_posix(
-    struct dj_pack_text   _word,
-    struct dj_arg_buffer* _out
-)
-{
-    (void)d_arg_buffer_append_char(_out,
-                                   '\'');
-
-    // each byte, a single quote closed around
-    for (size_t at = 0u; at < _word.length; ++at)
-    {
-        if (_word.data[at] == '\'')
-        {
-            (void)d_arg_buffer_append_cstr(_out,
-                                           "'\\''");
-        }
-        else
-        {
-            (void)d_arg_buffer_append_char(_out,
-                                           _word.data[at]);
-        }
-    }
-
-    (void)d_arg_buffer_append_char(_out,
-                                   '\'');
-
-    return;
-}
-
-/**
- * @brief Appends a word in the C runtime's quoting.
- *
- * @param[in]     _word  the word.
- * @param[in,out] _out   the buffer that gains it, its failure kept in it.
- *
- * The C runtime's quoting: the word in double quotes, a run of backslashes
- * doubled before a double quote, which is then escaped, and before the
- * closing quote; any other run left as it is.
- */
-D_STATIC
-void
-d_internal_quote_windows(
-    struct dj_pack_text   _word,
-    struct dj_arg_buffer* _out
-)
-{
-    size_t at = 0u;
-
-    (void)d_arg_buffer_append_char(_out,
-                                   '"');
-
-    // a run of backslashes, then the byte after it
-    while (at < _word.length)
-    {
-        const size_t run   = d_internal_split_run(_word,
-                                                  at,
-                                                  '\\');
-        const bool   end   = ((at + run) >= _word.length);
-        const bool   quote = ( (!end) &&
-                               (_word.data[at + run] == '"') );
-
-        // the run, doubled where a quote follows it
-        d_internal_quote_repeat(_out,
-                                '\\',
-                                ( (end) ||
-                                  (quote) )
-                                ? (2u * run)
-                                : run);
-        at += run;
-
-        // a quote escaped, or any other byte as it is
-        if (quote)
-        {
-            (void)d_arg_buffer_append_cstr(_out,
-                                           "\\\"");
-        }
-        else if (!end)
-        {
-            (void)d_arg_buffer_append_char(_out,
-                                           _word.data[at]);
-        }
-
-        // past the byte, or, after a run at the end, past the word
-        at++;
-    }
-
-    (void)d_arg_buffer_append_char(_out,
-                                   '"');
-
-    return;
 }
 
 /**
@@ -2238,48 +1354,6 @@ d_internal_quote_cli11(
     return;
 }
 
-/**
- * @brief Appends a word in GNU's quoting.
- *
- * @param[in]     _word  the word.
- * @param[in,out] _out   the buffer that gains it, its failure kept in it.
- *
- * GNU's quoting: each special byte after a backslash, and an empty word as
- * two single quotes.
- */
-D_STATIC
-void
-d_internal_quote_gnu(
-    struct dj_pack_text   _word,
-    struct dj_arg_buffer* _out
-)
-{
-    // an empty word
-    if (_word.length == 0u)
-    {
-        (void)d_arg_buffer_append_cstr(_out,
-                                       "''");
-
-        return;
-    }
-
-    // each byte, a special one escaped
-    for (size_t at = 0u; at < _word.length; ++at)
-    {
-        if (d_internal_quote_special(_word.data[at],
-                                     (int)D_ARG_QUOTING_GNU))
-        {
-            (void)d_arg_buffer_append_char(_out,
-                                           '\\');
-        }
-
-        (void)d_arg_buffer_append_char(_out,
-                                       _word.data[at]);
-    }
-
-    return;
-}
-
 /*
 d_arg_quote_word
   A word written so that its rules give it back: as it is where they would
@@ -2306,36 +1380,32 @@ d_arg_quote_word(
                                    : d_arg_internal_span("",
                                                          0u);
 
-    // a word the rules leave alone
-    if (!d_internal_quote_needed(word,
-                                 _quoting))
+    // a POSIX shell's, the C runtime's and GNU's rules are the core's, which
+    // write a word they leave alone as it is
+    if (_quoting != (int)D_ARG_QUOTING_CLI11)
+    {
+        const int status = d_command_line_quote(d_arg_buffer_sink(_out),
+                                                word.data,
+                                                word.length,
+                                                d_internal_split_style(
+                                                    _quoting),
+                                                0u);
+
+        return ( (status != (int)D_COMMAND_LINE_OK) ||
+                 (_out->failed) )
+               ? D_ARG_ERROR_OUT_OF_MEMORY
+               : D_ARG_OK;
+    }
+
+    // a word CLI11's rules leave alone
+    if (!d_internal_quote_needed(word))
     {
         return d_arg_buffer_append_text(_out,
                                         word);
     }
 
-    switch (_quoting)
-    {
-        case D_ARG_QUOTING_POSIX:
-            d_internal_quote_posix(word,
-                                   _out);
-            break;
-
-        case D_ARG_QUOTING_WINDOWS:
-            d_internal_quote_windows(word,
-                                     _out);
-            break;
-
-        case D_ARG_QUOTING_GNU:
-            d_internal_quote_gnu(word,
-                                 _out);
-            break;
-
-        default:
-            d_internal_quote_cli11(word,
-                                   _out);
-            break;
-    }
+    d_internal_quote_cli11(word,
+                           _out);
 
     return (_out->failed)
            ? D_ARG_ERROR_OUT_OF_MEMORY

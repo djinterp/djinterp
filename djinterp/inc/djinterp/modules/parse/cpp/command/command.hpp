@@ -1,11 +1,31 @@
 /*******************************************************************************
 * djinterp [parse]                                                   command.hpp
 *
+* The symbol kinds C and C++ declarations share.
+*   Each kind is a sequential id, not a bit: a declaration is exactly one
+* kind. Values below 0x0080 are shared; c.hpp holds C's own from 0x0080 and
+* cpp.hpp C++'s from 0x00A0. The is_*_kind tests group them, and
+* symbol_kind_to_string names one.
+*
+* HOW TO USE
+* ----------
+*   Include it for the symbol kinds C and C++ declarations share, and for the
+* is_*_kind tests and symbol_kind_to_string; c.hpp and cpp.hpp add each
+* language's own kinds.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/command/command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_COMMAND_HPP
@@ -18,11 +38,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../parsers/c/preprocessor.hpp"
+#include "../../../../cpp/djinterp.hpp"   // framework root
+#include "../parsers/c/preprocessor.hpp"  // the preprocessor the commands share
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint64_t,
-                                                // uint8_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                          // uint64_t, uint8_t
+
 
 NS_DJINTERP
 

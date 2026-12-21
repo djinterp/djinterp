@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -123,7 +123,7 @@ d_internal_parse_text_line(
 {
     struct dj_arg_buffer    name   = D_ARG_BUFFER_INIT;
     struct dj_arg_text_list words  = D_ARG_LIST_INIT;
-    struct dj_pack_text     rest   = d_arg_internal_trim(_line);
+    struct dj_pack_text     rest   = d_pack_text_trim(_line);
     int                     status = D_ARG_OK;
 
     // the program's name, which names the root

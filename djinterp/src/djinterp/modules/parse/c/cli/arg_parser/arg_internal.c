@@ -12,24 +12,21 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
-#include <float.h>   // FLT_MANT_DIG, DBL_MANT_DIG, LDBL_MANT_DIG, FLT_MAX,
-                     // DBL_MAX
+#include <float.h>   // FLT_MAX, DBL_MAX
 #include <limits.h>  // INT_MAX, INT_MIN
-#include <locale.h>  // localeconv, struct lconv
 #include <math.h>    // isnan, isinf
 #include <stddef.h>  // size_t, NULL
-#include <stdio.h>   // snprintf
-#include <stdlib.h>  // malloc, calloc, realloc, free, strtof, strtod, strtold
-#include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strlen, strstr
+#include <stdlib.h>  // malloc, calloc, realloc, free
+#include <string.h>  // memcmp, memcpy, memmove, memset, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/dckdint.h"   // d_ckd_mul
+#include "../../../../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_read_double
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_LONG_DOUBLE
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, flags
 // re_std
@@ -42,16 +39,6 @@
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
-
-// D_INTERNAL_ARG_SNPRINTF_LONG_DOUBLE
-//   macro: the function that formats a `long double` correctly on this
-// runtime: MinGW-w64's own where the Microsoft runtime would misread `%Lg`
-// (env_arg_parser.h, 3.1), snprintf elsewhere.
-#if (D_ENV_ARG_PARSER_LONG_DOUBLE == D_ENV_ARG_PARSER_LONG_DOUBLE_MINGW)
-    #define D_INTERNAL_ARG_SNPRINTF_LONG_DOUBLE __mingw_snprintf
-#else
-    #define D_INTERNAL_ARG_SNPRINTF_LONG_DOUBLE snprintf
-#endif
 
 /**
  * @brief Reads the next byte of a number's text that is not a digit separator.
@@ -167,480 +154,6 @@ d_internal_integer_base(
     }
 
     return (_rule == (int)D_ARG_INTEGER_C) ? 8 : 10;
-}
-
-/**
- * @brief Reads the current locale's decimal point.
- *
- * @return the point localeconv reports; "." when it reports nothing usable.
- *
- * The current locale's decimal point as localeconv reports it, or "." when it
- * reports nothing usable.
- */
-D_STATIC
-const char*
-d_internal_decimal_point(void)
-{
-    const struct lconv* const conventions = localeconv();
-
-    // a missing or empty point is the C locale's
-    if ( (!conventions)                 ||
-         (!conventions->decimal_point)  ||
-         (conventions->decimal_point[0] == '\0') )
-    {
-        return ".";
-    }
-
-    return conventions->decimal_point;
-}
-
-/**
- * @brief Writes the text the strto* functions are to read.
- *
- * @param[in]  _text   the number's text.
- * @param[in]  _point  the locale's decimal point.
- * @param[out] _out    receives the input, NUL-terminated; room for the text
- *                     with each `.` as long as the point.
- * @return the length written; (size_t)-1 for text holding the locale's own
- *         decimal point.
- *
- * Writes the text strto* is to read into `_out`: the separators dropped and
- * each `.` replaced by the locale's decimal point, NUL-terminated. Returns the
- * length written, or (size_t)-1 when the text holds the locale's own decimal
- * point, which this module refuses so that one spelling means one number.
- */
-D_STATIC
-size_t
-d_internal_real_input(
-    struct dj_pack_text _text,
-    const char*         _point,
-    char*               _out
-)
-{
-    const size_t point_length = strlen(_point);
-    const bool   is_dot       = ( (point_length == 1u) &&
-                                  (_point[0] == '.') );
-    size_t       length       = 0u;
-
-    // copy each byte, dropping separators and translating the point
-    for (size_t index = 0u; index < _text.length; ++index)
-    {
-        const char c = _text.data[index];
-
-        // the locale's point, where it is not `.`, is not this module's
-        if ( (!is_dot)                                 &&
-             (c == _point[0])                          &&
-             (point_length <= (_text.length - index))  &&
-             (memcmp(_text.data + index,
-                     _point,
-                     point_length) == 0) )
-        {
-            return (size_t)-1;
-        }
-
-        // separators are dropped
-        if ( (c == '_') ||
-             (c == '\'') )
-        {
-            continue;
-        }
-
-        // `.` becomes the locale's point
-        if (c == '.')
-        {
-            memcpy(_out + length,
-                   _point,
-                   point_length);
-            length += point_length;
-
-            continue;
-        }
-
-        _out[length++] = c;
-    }
-
-    _out[length] = '\0';
-
-    return length;
-}
-
-/**
- * @brief Reads a number with the strto* function of its type.
- *
- * @param[in]  _input   the input, NUL-terminated.
- * @param[in]  _length  its length.
- * @param[in]  _real    the type, a D_ARG_INTERNAL_REAL_* value.
- * @param[out] _out     receives the number, of the type.
- * @return `true` when the whole input was read; `false` otherwise.
- *
- * Calls the strto* function of the type, so that the number is rounded once,
- * directly to the type, and reports whether it read the whole input.
- */
-D_STATIC
-bool
-d_internal_real_parse(
-    const char* _input,
-    size_t      _length,
-    int         _real,
-    void*       _out
-)
-{
-    char* end = NULL;
-
-    // each type through its own conversion
-    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
-    {
-        const float value = strtof(_input,
-                                   &end);
-
-        memcpy(_out,
-               &value,
-               sizeof(value));
-    }
-    else if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
-    {
-        const double value = strtod(_input,
-                                    &end);
-
-        memcpy(_out,
-               &value,
-               sizeof(value));
-    }
-    else
-    {
-        const long double value = strtold(_input,
-                                          &end);
-
-        memcpy(_out,
-               &value,
-               sizeof(value));
-    }
-
-    return ( (_length > 0u) &&
-             (end == _input + _length) );
-}
-
-/**
- * @brief Gives the significant decimal digits that always tell a type's values
- *        apart.
- *
- * @param[in] _mantissa  the type's binary digits.
- * @return 1 + ceil(_mantissa * log10(2)).
- *
- * The significant decimal digits that always distinguish the values of a
- * type with `_mantissa` binary digits, 1 + ceil(_mantissa * log10(2)) - C11's
- * *_DECIMAL_DIG, which C99 lacks: 9, 17, 21 and 36 for the IEEE formats. The
- * logarithm is taken as 30103/100000, exact to the digits that matter here.
- */
-D_STATIC
-int
-d_internal_decimal_digits(
-    int _mantissa
-)
-{
-    return 1 + (((_mantissa * 30103) + 99999) / 100000);
-}
-
-/**
- * @brief Gives the most significant digits a shortest round-trip search tries
- *        for a type.
- *
- * @param[in] _real  the type, a D_ARG_INTERNAL_REAL_* value.
- * @return the digits past which every value round-trips.
- *
- * The most significant digits a shortest round-trip search tries for a
- * type: past them every value round-trips.
- */
-D_STATIC
-int
-d_internal_real_digits(
-    int _real
-)
-{
-    // the float and double formats, then whatever long double is
-    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
-    {
-        return d_internal_decimal_digits(FLT_MANT_DIG);
-    }
-
-    if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
-    {
-        return d_internal_decimal_digits(DBL_MANT_DIG);
-    }
-
-    return d_internal_decimal_digits(LDBL_MANT_DIG);
-}
-
-/**
- * @brief Reads a float or a double as a double.
- *
- * @param[in] _real   the type: D_ARG_INTERNAL_REAL_FLOAT or
- *                    D_ARG_INTERNAL_REAL_DOUBLE.
- * @param[in] _value  the object.
- * @return the value, a float widened exactly.
- *
- * A float or a double read as a double; a float widens exactly.
- */
-D_STATIC
-double
-d_internal_real_as_double(
-    int         _real,
-    const void* _value
-)
-{
-    // a float is widened exactly
-    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
-    {
-        float narrow = 0.0f;
-
-        memcpy(&narrow,
-               _value,
-               sizeof(narrow));
-
-        return (double)narrow;
-    }
-
-    double value = 0.0;
-
-    memcpy(&value,
-           _value,
-           sizeof(value));
-
-    return value;
-}
-
-/**
- * @brief Prints a floating-point object with a number of significant digits.
- *
- * @param[out] _out     receives the text; empty on failure.
- * @param[in]  _real    the type, a D_ARG_INTERNAL_REAL_* value.
- * @param[in]  _value   the object.
- * @param[in]  _digits  the significant digits.
- * @return `true` when the text was printed; `false` when the runtime failed or
- *         the text did not fit.
- *
- * snprintf with `%.<digits>g` for the type; a float is promoted to double,
- * which printf would do anyway. Returns false when the runtime fails or the
- * text does not fit, which no `%g` of these precisions can do.
- */
-D_STATIC
-bool
-d_internal_real_print(
-    struct dj_arg_internal_number_text* _out,
-    int                                 _real,
-    const void*                         _value,
-    int                                 _digits
-)
-{
-    int written = -1;
-
-    // each type through the formatter that reads it correctly
-    if (_real == (int)D_ARG_INTERNAL_REAL_LONG_DOUBLE)
-    {
-        long double value = 0.0L;
-
-        memcpy(&value,
-               _value,
-               sizeof(value));
-        written = D_INTERNAL_ARG_SNPRINTF_LONG_DOUBLE(_out->data,
-                                                      sizeof(_out->data),
-                                                      "%.*Lg",
-                                                      _digits,
-                                                      value);
-    }
-    else
-    {
-        written = snprintf(_out->data,
-                           sizeof(_out->data),
-                           "%.*g",
-                           _digits,
-                           d_internal_real_as_double(_real,
-                                                     _value));
-    }
-
-    // a failed or truncated format leaves nothing
-    if ( (written < 0) ||
-         ((size_t)written >= sizeof(_out->data)) )
-    {
-        _out->data[0] = '\0';
-        _out->length  = 0u;
-
-        return false;
-    }
-
-    _out->length = (size_t)written;
-
-    return true;
-}
-
-/**
- * @brief Tells whether printed text reads back as the value printed.
- *
- * @param[in] _text   the text, with the locale's decimal point.
- * @param[in] _real   the type, a D_ARG_INTERNAL_REAL_* value.
- * @param[in] _value  the object printed.
- * @return `true` when it reads back as exactly the value; `false` otherwise.
- *
- * Whether the text printf just wrote - with the locale's decimal point, so
- * read back with the same locale - names exactly the value printed.
- */
-D_STATIC
-bool
-d_internal_real_round_trips(
-    const struct dj_arg_internal_number_text* _text,
-    int                                       _real,
-    const void*                               _value
-)
-{
-    union dj_arg_internal_scratch back = { 0.0L };
-
-    memset(&back,
-           0,
-           sizeof(back));
-
-    // the text must read back as a number at all
-    if (!d_internal_real_parse(_text->data,
-                               _text->length,
-                               _real,
-                               &back))
-    {
-        return false;
-    }
-
-    // compared as the type, so -0 and 0 both round-trip
-    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
-    {
-        float original = 0.0f;
-        float read     = 0.0f;
-
-        memcpy(&original,
-               _value,
-               sizeof(original));
-        memcpy(&read,
-               &back,
-               sizeof(read));
-
-        return (read == original);
-    }
-
-    if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
-    {
-        double original = 0.0;
-
-        memcpy(&original,
-               _value,
-               sizeof(original));
-
-        return (back.d == original);
-    }
-
-    long double original = 0.0L;
-
-    memcpy(&original,
-           _value,
-           sizeof(original));
-
-    return (back.r == original);
-}
-
-/**
- * @brief Rewrites printed text into the module's one spelling.
- *
- * @param[in,out] _text  the text: the locale's decimal point becomes `.`, and
- *                       an exponent loses leading zeros down to two digits.
- *
- * Rewrites what printf wrote into the module's one spelling: the locale's
- * decimal point becomes `.`, and an exponent of three or more digits with
- * leading zeros - the old Microsoft runtime's `1e+006` - loses them down to
- * C99's two.
- */
-D_STATIC
-void
-d_internal_real_normalize(
-    struct dj_arg_internal_number_text* _text
-)
-{
-    const char* const point        = d_internal_decimal_point();
-    const size_t      point_length = strlen(point);
-    char* const       found        = strstr(_text->data,
-                                            point);
-
-    // the locale's point, if any, becomes `.`
-    if ( (found != NULL) &&
-         ( (point_length != 1u) ||
-           (point[0] != '.') ) )
-    {
-        found[0] = '.';
-        memmove(found + 1,
-                found + point_length,
-                strlen(found + point_length) + 1u);
-        _text->length -= (point_length - 1u);
-    }
-
-    char* const exponent = strchr(_text->data,
-                                  'e');
-
-    // only an exponent written with a sign has digits to trim
-    if ( (!exponent) ||
-         ( (exponent[1] != '+') &&
-           (exponent[1] != '-') ) )
-    {
-        return;
-    }
-
-    char* const digits = exponent + 2;
-
-    // drop leading zeros while more than two digits remain
-    while ( (digits[0] == '0') &&
-            (strlen(digits) > 2u) )
-    {
-        memmove(digits,
-                digits + 1,
-                strlen(digits));
-        _text->length--;
-    }
-
-    return;
-}
-
-/**
- * @brief Reads the decimal exponent printed after `e`.
- *
- * @param[in] _text  the text.
- * @return the exponent; 0 for fixed notation.
- *
- * The decimal exponent printf wrote after `e`, or 0 when it wrote none, the
- * number being in fixed notation already.
- */
-D_STATIC
-int
-d_internal_real_exponent(
-    const struct dj_arg_internal_number_text* _text
-)
-{
-    const char* const mark = strchr(_text->data,
-                                    'e');
-
-    // fixed notation has no exponent
-    if (!mark)
-    {
-        return 0;
-    }
-
-    int exponent = 0;
-
-    const bool  negative = (mark[1] == '-');
-    const char* digit    = mark + (( (mark[1] == '-') ||
-                                     (mark[1] == '+') ) ? 2 : 1);
-
-    // accumulate the exponent's digits, which are few
-    while (d_arg_internal_is_digit(*digit))
-    {
-        exponent = (exponent * 10) + (*digit - '0');
-        digit++;
-    }
-
-    return negative ? -exponent : exponent;
 }
 
 /**
@@ -1134,41 +647,6 @@ d_internal_load_unsigned(
 //==============================================================================
 
 /*
-d_arg_internal_trim
-  Narrows the span from both ends; a NULL span is returned as it is.
-*/
-struct dj_pack_text
-d_arg_internal_trim(
-    struct dj_pack_text _text
-)
-{
-    // a NULL span has nothing to trim
-    if (!_text.data)
-    {
-        _text.length = 0u;
-
-        return _text;
-    }
-
-    // leading space
-    while ( (_text.length > 0u) &&
-            (d_arg_internal_is_space(_text.data[0])) )
-    {
-        _text.data++;
-        _text.length--;
-    }
-
-    // trailing space
-    while ( (_text.length > 0u) &&
-            (d_arg_internal_is_space(_text.data[_text.length - 1u])) )
-    {
-        _text.length--;
-    }
-
-    return _text;
-}
-
-/*
 d_arg_internal_equal_cstr
   Length first, then the bytes, so a span holding a NUL never matches early.
 */
@@ -1472,6 +950,27 @@ d_arg_internal_copy_cstr(
     return d_arg_internal_copy_text(d_arg_internal_text_of(_text));
 }
 
+/*
+d_arg_internal_copy_field
+  The copy of a text that is there; a text that is not stays absent, which
+is no failure.
+*/
+int
+d_arg_internal_copy_field(
+    const char* _text,
+    char**      _field
+)
+{
+    *_field = (_text != NULL)
+              ? d_arg_internal_copy_cstr(_text)
+              : NULL;
+
+    return ( (_text != NULL) &&
+             (*_field == NULL) )
+           ? D_ARG_ERROR_OUT_OF_MEMORY
+           : D_ARG_OK;
+}
+
 
 //==============================================================================
 // 3.  NUMBERS
@@ -1491,7 +990,7 @@ d_arg_internal_read_integer(
     struct dj_arg_internal_integer* _out
 )
 {
-    const struct dj_pack_text text     = d_arg_internal_trim(_text);
+    const struct dj_pack_text text     = d_pack_text_trim(_text);
     size_t                    index    = 0u;
     bool                      negative = false;
     const int                 base     = d_internal_integer_base(text,
@@ -1543,46 +1042,62 @@ d_arg_internal_read_integer(
 }
 
 /**
- * @brief Reads a number's text with the strto* function of its type.
+ * @brief Reads a number's text, its separators dropped, with the core's
+ *        reader of its type.
  *
- * @param[in]  _text   the text.
- * @param[in]  _point  the locale's decimal point.
- * @param[out] _input  receives the strto* input; room for it, as
- *                     d_internal_real_input asks.
- * @param[in]  _real   the type, a D_ARG_INTERNAL_REAL_* value.
- * @param[out] _value  receives the number.
- * @return `true` when the whole text was read; `false` otherwise.
- *
- * Writes strto*'s input for `_text` into `_input`, which has room for it,
- * and has strto* read all of it into `_value`.
+ * @param[in]  _input   the text without separators; need not be terminated.
+ * @param[in]  _length  its length.
+ * @param[in]  _real    the type, a D_ARG_INTERNAL_REAL_* value.
+ * @param[out] _value   receives the number.
+ * @return `true` when the whole text was a number, an overflow to an
+ *         infinity among them, as strto* reads one; `false` otherwise.
  */
 D_STATIC
 bool
-d_internal_real_read_into(
-    struct dj_pack_text            _text,
-    const char*                    _point,
-    char*                          _input,
+d_internal_real_read(
+    const char*                    _input,
+    size_t                         _length,
     int                            _real,
     union dj_arg_internal_scratch* _value
 )
 {
-    const size_t length = d_internal_real_input(_text,
-                                                _point,
-                                                _input);
+    float       narrow = 0.0f;
+    long double wide   = 0.0L;
+    int         status = D_FLOAT_TEXT_INVALID;
 
-    return ( (length != (size_t)-1) &&
-             (d_internal_real_parse(_input,
-                                    length,
-                                    _real,
-                                    _value)) );
+    // each type through its own reader, so the number is rounded once
+    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
+    {
+        status = d_float_text_read_float(_input,
+                                         _length,
+                                         &narrow);
+        memcpy(_value,
+               &narrow,
+               sizeof(narrow));
+    }
+    else if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
+    {
+        status = d_float_text_read_double(_input,
+                                          _length,
+                                          &_value->d);
+    }
+    else
+    {
+        status = d_float_text_read_long_double(_input,
+                                               _length,
+                                               &wide);
+        _value->r = wide;
+    }
+
+    return (status != D_FLOAT_TEXT_INVALID);
 }
 
 /*
 d_arg_internal_read_real
-  Builds strto*'s input on the stack when it fits, on the heap otherwise -
-the only allocation, for a number written with hundreds of digits - and
-requires strto* to read all of it. The number lands in scratch storage
-first, so a failed conversion leaves `_out` untouched.
+  The separators dropped into a copy on the stack when it fits, on the heap
+otherwise - the only allocation, for a number written with hundreds of
+digits - then read whole by the core, whatever the locale. The number lands
+in scratch storage first, so a failed conversion leaves `_out` untouched.
 */
 int
 d_arg_internal_read_real(
@@ -1591,22 +1106,18 @@ d_arg_internal_read_real(
     void*               _out
 )
 {
-    const struct dj_pack_text text   = d_arg_internal_trim(_text);
-    const char* const         point  = d_internal_decimal_point();
-    const size_t              widest = strlen(point);
+    const struct dj_pack_text text = d_pack_text_trim(_text);
 
-    // nothing to read, or too much to measure
-    if ( (text.length == 0u) ||
-         (text.length > (((size_t)-1 - 1u) / widest)) )
+    // nothing to read
+    if (text.length == 0u)
     {
         return D_ARG_ERROR_CONVERSION;
     }
 
-    const size_t needed = (text.length * widest) + 1u;
-    char         local[D_INTERNAL_ARG_NUMBER_TEXT_MAX] = { '\0' };
-    char* const  input  = (needed <= sizeof(local))
-                          ? local
-                          : (char*)malloc(needed);
+    char        local[D_INTERNAL_ARG_NUMBER_TEXT_MAX] = { '\0' };
+    char* const input = (text.length <= sizeof(local))
+                        ? local
+                        : (char*)malloc(text.length);
 
     // check if memory allocation was successful
     if (!input)
@@ -1614,12 +1125,23 @@ d_arg_internal_read_real(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
+    size_t length = 0u;
+
+    // each byte but the separators, which CLI11 removes before converting
+    for (size_t index = 0u; index < text.length; ++index)
+    {
+        if ( (text.data[index] != '_') &&
+             (text.data[index] != '\'') )
+        {
+            input[length++] = text.data[index];
+        }
+    }
+
     union dj_arg_internal_scratch value = { 0.0L };
-    const bool                    read  = d_internal_real_read_into(text,
-                                                                    point,
-                                                                    input,
-                                                                    _real,
-                                                                    &value);
+    const bool                    read  = d_internal_real_read(input,
+                                                               length,
+                                                               _real,
+                                                               &value);
 
     // a heap copy is freed whatever the outcome
     if (input != local)
@@ -1738,104 +1260,13 @@ d_arg_internal_text_signed(
     return;
 }
 
-/**
- * @brief Spells NaN and the infinities.
- *
- * @param[out] _out   receives the spelling; untouched for a finite value.
- * @param[in]  _wide  the value, widened.
- * @return `true` for NaN or an infinity; `false` for a finite value.
- *
- * Spells NaN and the infinities by hand, since runtimes disagree
- * ("-nan(ind)" on Microsoft's); false for a finite value, left to the caller.
- */
-D_STATIC
-bool
-d_internal_text_special(
-    struct dj_arg_internal_number_text* _out,
-    long double                         _wide
-)
-{
-    // NaN in one spelling everywhere
-    if (isnan(_wide))
-    {
-        d_internal_text_word(_out,
-                             "nan");
-
-        return true;
-    }
-
-    // the infinities likewise
-    if (isinf(_wide))
-    {
-        d_internal_text_word(_out,
-                             (_wide < 0.0L) ? "-inf" : "inf");
-
-        return true;
-    }
-
-    return false;
-}
-
-/**
- * @brief Prints a floating-point object with the fewest digits that read back
- *        as it.
- *
- * @param[out] _out        receives the text.
- * @param[in]  _real       the type, a D_ARG_INTERNAL_REAL_* value.
- * @param[in]  _value      the object.
- * @param[in]  _precision  digits to print with once; 0 or less for the search.
- * @param[in]  _last       the most digits tried, which always read back.
- * @return the digits the text was printed with; 0 when printing failed.
- *
- * Prints with 1, 2, ... significant digits until the text reads back as the
- * value, which `_last` digits - the type's decimal digits - always do; a
- * positive `_precision` prints once, with that many. Returns the digits the
- * search stopped at, or 0 when printing failed.
- */
-D_STATIC
-int
-d_internal_real_shortest(
-    struct dj_arg_internal_number_text* _out,
-    int                                 _real,
-    const void*                         _value,
-    int                                 _precision,
-    int                                 _last
-)
-{
-    int digits = (_precision > 0) ? _precision : 1;
-
-    // the fewest digits that read back as the value
-    for (; digits <= _last; ++digits)
-    {
-        // a failed print ends the search
-        if (!d_internal_real_print(_out,
-                                   _real,
-                                   _value,
-                                   digits))
-        {
-            return 0;
-        }
-
-        // a fixed precision prints once
-        if ( (_precision > 0) ||
-             (d_internal_real_round_trips(_out,
-                                          _real,
-                                          _value)) )
-        {
-            break;
-        }
-    }
-
-    return digits;
-}
-
 /*
 d_arg_internal_text_real
-  Non-finite values are spelled by d_internal_text_special, finite ones
-by the shortest search; then a number `%g` put in scientific notation only
-because the digits were few is written again with as many digits as its
-integer part has, which `%g` writes in fixed notation and which still reads
-back.
+  NaN spelled "nan" whatever its sign, as every runtime does not; anything
+else by the core's writer of its type, which writes the fewest digits that
+read back - in fixed notation where the type's digits hold the integer part,
+100 and not 1e+02, as CLI11's to_string writes it - with '.' whatever the
+locale and an exponent of two digits.
 */
 bool
 d_arg_internal_text_real(
@@ -1845,47 +1276,61 @@ d_arg_internal_text_real(
     int                                 _precision
 )
 {
-    // NaN and the infinities in one spelling everywhere
-    if (d_internal_text_special(_out,
-                                d_internal_real_widen(_real,
-                                                      _value)))
+    const int   precision = (_precision > 0) ? _precision : 0;
+    float       narrow    = 0.0f;
+    double      value     = 0.0;
+    long double wide      = 0.0L;
+    size_t      length    = 0u;
+
+    // each type read as itself, then written by its own writer
+    if (_real == (int)D_ARG_INTERNAL_REAL_FLOAT)
     {
+        memcpy(&narrow,
+               _value,
+               sizeof(narrow));
+        wide   = (long double)narrow;
+        length = (isnan(wide))
+                 ? 0u
+                 : d_float_text_write_float(narrow,
+                                            precision,
+                                            _out->data);
+    }
+    else if (_real == (int)D_ARG_INTERNAL_REAL_DOUBLE)
+    {
+        memcpy(&value,
+               _value,
+               sizeof(value));
+        wide   = (long double)value;
+        length = (isnan(wide))
+                 ? 0u
+                 : d_float_text_write_double(value,
+                                             precision,
+                                             _out->data);
+    }
+    else
+    {
+        memcpy(&wide,
+               _value,
+               sizeof(wide));
+        length = (isnan(wide))
+                 ? 0u
+                 : d_float_text_write_long_double(wide,
+                                                  precision,
+                                                  _out->data);
+    }
+
+    // NaN in one spelling everywhere
+    if (isnan(wide))
+    {
+        d_internal_text_word(_out,
+                             "nan");
+
         return true;
     }
 
-    const int last   = (_precision > 0)
-                       ? _precision
-                       : d_internal_real_digits(_real);
-    const int digits = d_internal_real_shortest(_out,
-                                                _real,
-                                                _value,
-                                                _precision,
-                                                last);
+    _out->length = length;
 
-    // the search could not print
-    if (digits == 0)
-    {
-        return false;
-    }
-
-    const int exponent = d_internal_real_exponent(_out);
-
-    // a shortest number within the type's digits reads better fixed: 100,
-    // not 1e+02, as CLI11's to_string writes it
-    if ( (_precision == 0)     &&
-         (exponent >= digits)  &&
-         (exponent < last)     &&
-         (!d_internal_real_print(_out,
-                                 _real,
-                                 _value,
-                                 exponent + 1)) )
-    {
-        return false;
-    }
-
-    d_internal_real_normalize(_out);
-
-    return true;
+    return (length > 0u);
 }
 
 /*

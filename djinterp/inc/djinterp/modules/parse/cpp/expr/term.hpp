@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/term.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,11 +65,11 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_EXPR_TERM_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"                       // D_ENV_LANG_*
-#include "../../../../cpp/djinterp.hpp"                // framework root
-#include "../substrate.hpp"                            // NS_PARSE
-#include "../../c/expr/term.h"                         // the C term
-#include "../../c/expr/fold.h"                         // the digest
+#include "../../../../env/env.h"         // D_ENV_LANG_*
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../substrate.hpp"              // NS_PARSE
+#include "../../c/expr/term.h"           // the C term
+#include "../../c/expr/fold.h"           // the digest
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
                                                           // uint16_t, uint32_t

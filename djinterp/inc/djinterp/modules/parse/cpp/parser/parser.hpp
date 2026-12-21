@@ -47,11 +47,24 @@
 *   IX.   alternative_traits<...>         Alternative — PEG ordered choice
 *   X.    operator|  /  pipe              syntactic sugar over the protocols
 *
+* HOW TO USE
+* ----------
+*   Derive a parser from DParserExpr<itself> and give it parse_impl, or use the
+* type-erased DParser; either composes through the functional protocols.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
@@ -64,19 +77,21 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <type_traits>  // std::enable_if, std::is_same, std::decay
+#include <utility>      // std::declval
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t
-#include "../../../../cpp/meta/member_traits.hpp"
-#include "../../../../cpp/functional/functor.hpp"
-#include "../../../../cpp/functional/applicative.hpp"
-#include "../../../../cpp/functional/alternative.hpp"
-#include "../../../../cpp/functional/monad.hpp"
-#include "../parse.hpp"
+#include "../../../../cpp/djinterp.hpp"                // framework root
+#include "../../../../cpp/meta/type_utility.hpp"       // clean_t
+#include "../../../../cpp/meta/member_traits.hpp"  // D_DEFINE_MEMBER_TYPE_OR
+#include "../../../../cpp/functional/functor.hpp"      // rebind
+#include "../../../../cpp/functional/applicative.hpp"  // applicative_traits,
+                                                       // rebind
+#include "../../../../cpp/functional/alternative.hpp"  // alternative_traits
+#include "../../../../cpp/functional/monad.hpp"        // monad_traits
+#include "../parse.hpp"                                // DParseResult,
+                                                       // DParseState
 
 
 NS_DJINTERP
@@ -573,7 +588,11 @@ struct applicative_traits<parse::DParser<Result, Element>>
     auto ap(
         const Pf&                             _pf,
         const parse::DParser<Result, Element>& _pa
-    ) -> parse::DParser< typename std::decay<decltype( std::declval<typename Pf::result_type>()( std::declval<Result>()))>::type, Element>
+    ) -> parse::DParser<
+           typename std::decay<
+               decltype(std::declval<typename Pf::result_type>()(
+                            std::declval<Result>()))>::type,
+           Element>
     {
         using fn_type     = typename Pf::result_type;
         using out_type    =

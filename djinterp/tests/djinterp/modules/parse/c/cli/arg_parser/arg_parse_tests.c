@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_parse_tests.h"  // corresponding header
 // std
@@ -2807,6 +2807,8 @@ d_tests_arg_parsing_groups(void)
 /**
  * @brief P07: a prefix command meeting an argument it does not know.
  *
+ * @note Also run for P72, which is the same case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
@@ -2957,28 +2959,6 @@ d_internal_parsing_p58(
     return;
 }
 
-/**
- * @brief P72: a prefix command meeting an unknown option first.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_parsing_p72(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    d_arg_command_set_prefix_command(_app,
-                                     D_ARG_PREFIX_ON);
-    (void)d_tests_arg_make_flag(_run,
-                                "flag",
-                                _app,
-                                "--flag");
-
-    return;
-}
-
 // PREFIX_CASES
 //   constant: the cases of d_tests_arg_parsing_prefix_commands.
 static const struct dj_tests_arg_case PREFIX_CASES[] =
@@ -3014,7 +2994,7 @@ static const struct dj_tests_arg_case PREFIX_CASES[] =
       NULL,
       NULL },
     { "P72",
-      d_internal_parsing_p72,
+      d_internal_parsing_p07,
       { "--unknown", "--flag", "x" },
       NULL,
       NULL }
@@ -3565,41 +3545,13 @@ d_tests_arg_parsing_values(void)
  * @brief P14: an optional and a required positional at the end, given one
  *        argument.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_parsing_p14(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    d_arg_command_set_positionals_at_end(_app,
-                                         true);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "a");
-
-    struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                            "b",
-                                                            _app,
-                                                            "b");
-
-    d_arg_option_set_required(b,
-                              true);
-
-    return;
-}
-
-/**
- * @brief P15: the same, given more arguments than they take.
+ * @note Also run for P15, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_parsing_p15(
+d_internal_parsing_p14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3842,7 +3794,7 @@ static const struct dj_tests_arg_case POSITIONAL_CASES[] =
       NULL,
       NULL },
     { "P15",
-      d_internal_parsing_p15,
+      d_internal_parsing_p14,
       { "x", "y", "z", "w" },
       NULL,
       NULL },

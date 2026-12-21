@@ -52,11 +52,24 @@
 *           scanner_result_type
 *   IX.   C++20 concepts mirroring the traits
 *
+* HOW TO USE
+* ----------
+*   Derive a scanner from the CRTP base and emit items from a unit of work; a
+* parser then reads them as its stream.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/scanner/scanner.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -92,16 +105,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::is_same, std::true_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // void_t, clean_t
-#include "../../../../cpp/meta/member_traits.hpp"
-#include "../parse.hpp"
+#include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../../../../cpp/meta/type_utility.hpp"   // void_t, clean_t
+#include "../../../../cpp/meta/member_traits.hpp"  // D_DEFINE_MEMBER_TYPE_OR
+#include "../parse.hpp"                            // DParseError
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 

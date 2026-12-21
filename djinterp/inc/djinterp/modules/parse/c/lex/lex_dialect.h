@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/c/lex/lex_dialect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -263,6 +263,8 @@ struct dj_lex_dialect
 // 2.  OPERATIONS
 //==============================================================================
 
+D_EXTERN_C_BEGIN
+
 // 2.1    Validation
 //------------------------------------------------------------------------------
 // d_lex_dialect_validate checks the invariants the scanner relies on and
@@ -345,5 +347,7 @@ d_lex_dialect_has(
     const struct dj_lex_dialect* _dialect,
     unsigned                     _feature
 );
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_LEX_DIALECT_H

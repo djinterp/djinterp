@@ -11,11 +11,25 @@
 *   `DFixedPool<Bytes, Entries>` carries its own storage, for a stage that must
 * not allocate.
 *
+* HOW TO USE
+* ----------
+*   Declare a DPool, or a DFixedPool<Bytes, Entries> where a stage must not
+* allocate, intern blobs and strings, and pass its address to a C stage.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_POOL_HEAP, set in modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_POOL_HPP
@@ -28,13 +42,14 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>      // std::is_standard_layout
+#include <type_traits>  // std::is_standard_layout
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./charset.hpp"    // parse::charset, and NS_PARSE
-#include "../c/pool.h"                           // the C pool this layer faces
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./charset.hpp"              // parse::charset, and NS_PARSE
+#include "../c/pool.h"                // the C pool this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
+                                                       // uint64_t
 
 
 NS_DJINTERP

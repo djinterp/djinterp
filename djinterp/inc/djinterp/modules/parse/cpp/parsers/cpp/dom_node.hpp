@@ -25,11 +25,24 @@
 * Dependencies:
 *   lang/common.hpp — symbol_kind, qualifier, access_specifier
 *
+* HOW TO USE
+* ----------
+*   Include it for the payload every DOM node carries; a language's node derives
+* from it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP
@@ -42,17 +55,20 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <unordered_map>
-#include <vector>
+#include <cstddef>        // std::size_t
+#include <string>         // std::string
+#include <unordered_map>  // std::unordered_map
+#include <vector>         // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "./cpp.hpp"  // symbol_kind, qualifier, access_specifier
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "./cpp.hpp"                        // symbol_kind, qualifier,
+                                            // access_specifier
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                   // uint16_t, uint8_t,
-                                                   // uint64_t
+                                                             // uint16_t,
+                                                             // uint8_t,
+                                                             // uint64_t
+
 
 NS_DJINTERP
 

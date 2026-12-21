@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/bridge.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -73,10 +73,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "./term.hpp"                       // DTerm, DNodeView
-#include "./signature.hpp"                  // DSignature
-#include "./fold.hpp"                       // fold
-#include "../expression/expression.hpp"     // expression, operator_signature
+#include "./term.hpp"                    // DTerm, DNodeView
+#include "./signature.hpp"               // DSignature
+#include "./fold.hpp"                    // fold
+#include "../expression/expression.hpp"  // expression, operator_signature
 // std
 #include <cstddef>  // std::size_t
 #include <vector>   // std::vector
@@ -216,7 +216,10 @@ from_operator_signature(
 
         if (d.m_fix == ::djinterp::DFixPrefix)
         {
-            _out.prefix(id, (re_std::int32_t)d.m_precedence, d.m_spelling, flags);
+            _out.prefix(id,
+                        (re_std::int32_t)d.m_precedence,
+                        d.m_spelling,
+                        flags);
         }
         else if (d.m_fix == ::djinterp::DFixInfix)
         {

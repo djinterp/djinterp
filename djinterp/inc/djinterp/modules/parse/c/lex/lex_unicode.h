@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/parse/c/lex/lex_unicode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,6 +65,8 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
+// djinterp
+#include "../../../../c/djinterp.h"  // framework root
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -114,6 +116,8 @@ enum dj_lex_nfc_check
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
+
+D_EXTERN_C_BEGIN
 
 // 2.1    UTF-8
 //------------------------------------------------------------------------------
@@ -220,5 +224,7 @@ d_lex_unicode_is_nfc(
  */
 const char*
 d_lex_unicode_version(void);
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_LEX_UNICODE_H

@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parse/c/lex/lex_literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -278,6 +278,8 @@ struct dj_lex_literal
 // 2.  OPERATIONS
 //==============================================================================
 
+D_EXTERN_C_BEGIN
+
 // 2.1    Targets
 //------------------------------------------------------------------------------
 /**
@@ -346,5 +348,7 @@ d_lex_literal_decode_token(
 );
 
 #endif  // defined(INT64_MAX)
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_LEX_LITERAL_H

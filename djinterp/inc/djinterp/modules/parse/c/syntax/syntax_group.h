@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_group.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -105,6 +105,8 @@ struct dj_syntax_groups
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
+
+D_EXTERN_C_BEGIN
 
 // 2.1    Grouping
 //------------------------------------------------------------------------------
@@ -190,5 +192,7 @@ int
 d_syntax_closer_for(
     int _opener_kind
 );
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_SYNTAX_GROUP_H

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/fold.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,8 +68,8 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_EXPR_FOLD_HPP 1
 
 // djinterp
-#include "./term.hpp"                               // DTerm, DNodeView
-#include "../../c/expr/fold.h"                      // the fold's answers
+#include "./term.hpp"           // DTerm, DNodeView
+#include "../../c/expr/fold.h"  // the fold's answers
 // std
 #include <cstddef>  // std::size_t
 #include <vector>   // std::vector

@@ -36,11 +36,27 @@
 * specialization of type_traits; a container of the caller's own by one
 * deriving from container_traits.
 *
+* HOW TO USE
+* ----------
+*   Bind a variable of any supported type to an option; cli::type_traits<T>
+* gives the C library the descriptor it converts through, and a type of one's
+* own gains one by specializing it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_INTEGER_RULE and D_CFG_ARG_PARSER_WIDE_ARGV, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -135,17 +151,20 @@ TABLE OF CONTENTS
 #include <utility>    // std::pair
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels,
-                                          // D_ENV_HAS_LONG_LONG
-#include "../../../env/cli/arg_parser/env_arg_parser.h"              // D_ENV_ARG_PARSER_WIDE_NATIVE
-#include "./arg_common.hpp"               // DStatus, DText, guard, DScratch
-#include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_wide_from_utf8,
-                                          // d_arg_utf8_from_wide
-#include "../../../c/cli/arg_parser/arg_type.h"                                     // dj_arg_type, dj_arg_builtin,
-                                          // d_arg_convert, d_arg_format
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text,
+                                                              // dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"  // language levels, D_ENV_HAS_LONG_LONG
+#include "../../../env/cli/arg_parser/env_arg_parser.h"       // D_ENV_ARG_PARSER_WIDE_NATIVE
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // guard, DScratch
+#include "../../../c/cli/arg_parser/arg_argv.h"  // d_arg_wide_from_utf8,
+                                                 // d_arg_utf8_from_wide
+#include "../../../c/cli/arg_parser/arg_type.h"               // dj_arg_type,
+                                                              // dj_arg_builtin,
+                                                              // d_arg_convert,
+                                                              // d_arg_format
 // std, from C++11
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>          // std::array
@@ -158,9 +177,10 @@ TABLE OF CONTENTS
 #endif
 // std, from C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include <optional>       // std::optional
-    #include <string_view>    // std::string_view
+    #include <optional>     // std::optional
+    #include <string_view>  // std::string_view
 #endif
+
 
 namespace djinterp
 {
@@ -2943,7 +2963,8 @@ int internal::DContainerFill<Container>::operator()() const
     typedef typename internal::mutable_type<
         typename Container::value_type>::type element_type;
 
-    const ::dj_arg_type* const element = type_traits<element_type>::descriptor();
+    const ::dj_arg_type* const element =
+        type_traits<element_type>::descriptor();
     const std::size_t         step    =
         (element->type_size_max > 1)
         ? static_cast<std::size_t>(element->type_size_max)
@@ -3254,7 +3275,8 @@ const Second& internal::tuple_part<std::pair<First, Second>, 1u>::get(
 template<std::size_t Index,
          typename... Parts>
 inline
-typename internal::tuple_part<std::tuple<Parts...>, Index>::type& internal::tuple_part<std::tuple<Parts...>, Index>::get(
+typename internal::tuple_part<std::tuple<Parts...>, Index>::type&
+internal::tuple_part<std::tuple<Parts...>, Index>::get(
     std::tuple<Parts...>& _value
 ) D_NOEXCEPT
 {
@@ -3264,7 +3286,8 @@ typename internal::tuple_part<std::tuple<Parts...>, Index>::type& internal::tupl
 template<std::size_t Index,
          typename... Parts>
 inline
-const typename internal::tuple_part<std::tuple<Parts...>, Index>::type& internal::tuple_part<std::tuple<Parts...>, Index>::get(
+const typename internal::tuple_part<std::tuple<Parts...>, Index>::type&
+internal::tuple_part<std::tuple<Parts...>, Index>::get(
     const std::tuple<Parts...>& _value
 ) D_NOEXCEPT
 {
@@ -3319,7 +3342,8 @@ int internal::DTupleWalk<Tuple, Index, Size>::convert(
         return D_ARG_OK;
     }
 
-    const ::dj_arg_type* const descriptor = type_traits<part_type>::descriptor();
+    const ::dj_arg_type* const descriptor =
+        type_traits<part_type>::descriptor();
     const std::size_t         wanted     =
         (descriptor->type_size_max > 1)
         ? static_cast<std::size_t>(descriptor->type_size_max)
@@ -3389,7 +3413,8 @@ void internal::DTupleWalk<Tuple, Index, Size>::shape(
     typedef typename internal::remove_const<
         typename internal::tuple_part<Tuple, Index>::type>::type part_type;
 
-    const ::dj_arg_type* const descriptor = type_traits<part_type>::descriptor();
+    const ::dj_arg_type* const descriptor =
+        type_traits<part_type>::descriptor();
 
     // a comma between the parts' names
     if (Index != 0u)
@@ -4582,7 +4607,8 @@ inline
 template<typename Type,
          typename Enable>
 inline
-const ::dj_arg_type* internal::default_traits<Type, Enable>::descriptor() D_NOEXCEPT
+const ::dj_arg_type*
+internal::default_traits<Type, Enable>::descriptor() D_NOEXCEPT
 {
     static const ::dj_arg_type DESCRIPTOR =
     {
@@ -4656,7 +4682,8 @@ const void* internal::default_traits<DText>::source(
 // internal::default_traits<std::string>
 //   A descriptor of constants; the string itself.
 inline
-const ::dj_arg_type* internal::default_traits<std::string>::descriptor() D_NOEXCEPT
+const ::dj_arg_type*
+internal::default_traits<std::string>::descriptor() D_NOEXCEPT
 {
     static const ::dj_arg_type DESCRIPTOR =
     {
@@ -4773,7 +4800,8 @@ const void* internal::DValueAddress<Type>::source(
 // internal::default_traits<std::string_view>
 //   A descriptor of constants.
 inline
-const ::dj_arg_type* internal::default_traits<std::string_view>::descriptor() D_NOEXCEPT
+const ::dj_arg_type*
+internal::default_traits<std::string_view>::descriptor() D_NOEXCEPT
 {
     static const ::dj_arg_type DESCRIPTOR =
     {

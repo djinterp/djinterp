@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -35,15 +35,15 @@ TABLE OF CONTENTS
 2.  TEXT
     ----
     1.  Spans
-         1.  d_arg_internal_trim
-         2.  d_arg_internal_equal_cstr and kin
-         3.  d_arg_internal_equal / d_arg_internal_names_match
-         4.  d_arg_internal_valid_name
-         5.  d_arg_internal_span / d_arg_internal_text_of
-         6.  d_arg_internal_print_length
-         7.  dj_arg_internal_slice / d_arg_internal_slice_text
+         1.  d_arg_internal_equal_cstr and kin
+         2.  d_arg_internal_equal / d_arg_internal_names_match
+         3.  d_arg_internal_valid_name
+         4.  d_arg_internal_span / d_arg_internal_text_of
+         5.  d_arg_internal_print_length
+         6.  dj_arg_internal_slice / d_arg_internal_slice_text
     2.  Copies
          1.  d_arg_internal_copy_text / d_arg_internal_copy_cstr
+         2.  d_arg_internal_copy_field
     3.  Formatting
          1.  d_arg_internal_vformat
 3.  NUMBERS
@@ -219,6 +219,7 @@ TABLE OF CONTENTS
          6.  dj_arg_internal_complete_entry
          7.  dj_arg_internal_model
          8.  d_arg_internal_complete_build / d_arg_internal_complete_release
+         9.  d_arg_internal_complete_slot
     2.  Writing
          1.  d_arg_internal_complete_ident
          2.  d_arg_internal_complete_lines
@@ -280,6 +281,24 @@ d_arg_internal_is_space(
              (_c == '\v')  ||
              (_c == '\f')  ||
              (_c == '\r') );
+}
+
+/**
+ * @brief Whether a character is one of the three quotes CLI11 reads: `"`,
+ *        `'` or a backquote.
+ *
+ * @param[in] _c  the character.
+ * @return true for a quote, false otherwise.
+ */
+D_INLINE
+bool
+d_arg_internal_is_quote(
+    char _c
+)
+{
+    return ( (_c == '"')   ||
+             (_c == '\'')  ||
+             (_c == '`') );
 }
 
 /**
@@ -415,19 +434,6 @@ d_arg_internal_valid_later_char(
 // 2.1    Spans
 //------------------------------------------------------------------------------
 // 2.1.1
-// d_arg_internal_trim
-/**
- * @brief A span without the ASCII spaces at either end.
- *
- * @param[in] _text  the text.
- * @return the trimmed span, within `_text`.
- */
-struct dj_pack_text
-d_arg_internal_trim(
-    struct dj_pack_text _text
-);
-
-// 2.1.2
 // d_arg_internal_equal_cstr and kin
 /**
  * @brief Whether a span holds exactly a word, byte for byte.
@@ -466,7 +472,7 @@ d_arg_internal_is_separator(
     struct dj_pack_text _text
 );
 
-// 2.1.3
+// 2.1.2
 // d_arg_internal_equal / d_arg_internal_names_match
 /**
  * @brief Whether two spans hold the same bytes.
@@ -498,7 +504,7 @@ d_arg_internal_names_match(
     bool                _underscore
 );
 
-// 2.1.4
+// 2.1.3
 // d_arg_internal_valid_name
 /**
  * @brief Whether a name is CLI11's valid_name_string: not empty, its first
@@ -512,7 +518,7 @@ d_arg_internal_valid_name(
     struct dj_pack_text _name
 );
 
-// 2.1.5
+// 2.1.4
 // d_arg_internal_span / d_arg_internal_text_of
 /**
  * @brief A span of bytes.
@@ -553,7 +559,7 @@ d_arg_internal_text_of(
                                  0u);
 }
 
-// 2.1.6
+// 2.1.5
 // d_arg_internal_print_length
 /**
  * @brief A span's length as `%.*s` takes it.
@@ -567,7 +573,7 @@ d_arg_internal_print_length(
     struct dj_pack_text _text
 );
 
-// 2.1.7
+// 2.1.6
 // dj_arg_internal_slice / d_arg_internal_slice_text
 //   struct and view: a slice is a run of a text a record owns, kept as an
 // offset and a length rather than a pointer, so that a record copied with
@@ -623,6 +629,22 @@ d_arg_internal_copy_text(
 char*
 d_arg_internal_copy_cstr(
     const char* _text
+);
+
+// 2.2.2
+// d_arg_internal_copy_field
+/**
+ * @brief Copies an owned text field, NULL staying NULL.
+ *
+ * @param[in]  _text   the text; may be NULL.
+ * @param[out] _field  receives the copy, which the caller frees; NULL for
+ *                     NULL, and on failure.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with `*_field` NULL.
+ */
+int
+d_arg_internal_copy_field(
+    const char* _text,
+    char**      _field
 );
 
 // 2.3    Formatting
@@ -4217,6 +4239,21 @@ d_arg_internal_complete_build(
 void
 d_arg_internal_complete_release(
     struct dj_arg_internal_model* _model
+);
+
+// 11.1.9
+// d_arg_internal_complete_slot
+/**
+ * @brief Finds where a positional comes among its command's.
+ *
+ * @param[in] _model  the model.
+ * @param[in] _index  the positional's index among the model's options.
+ * @return how many positionals of the same command come before it.
+ */
+size_t
+d_arg_internal_complete_slot(
+    const struct dj_arg_internal_model* _model,
+    size_t                              _index
 );
 
 // 11.2   Writing

@@ -20,11 +20,24 @@
 * switch/comparison/indexing.  We use namespace constexpr to match
 * the codebase convention and allow free implicit conversions.
 *
+* HOW TO USE
+* ----------
+*   Include it for the preprocessor's directive kinds, shared by the C and C++
+* parsers.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/c/preprocessor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_C_PREPROCESSOR_HPP
@@ -37,7 +50,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

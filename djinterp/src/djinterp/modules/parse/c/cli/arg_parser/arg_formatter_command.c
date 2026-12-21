@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -24,6 +24,7 @@
 #include <string.h>  // memchr, strcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/text_wrap.h"  // d_text_wrap_words
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
@@ -1049,33 +1050,12 @@ d_internal_help_indent(
     size_t                _indent
 )
 {
-    size_t at     = 0u;
-    int    status = D_ARG_OK;
-
-    // each line, with its line feed
-    while ( (status == D_ARG_OK) &&
-            (at < _text.length) )
-    {
-        const char*  feed = (const char*)memchr(_text.data + at,
-                                                '\n',
-                                                _text.length - at);
-        const size_t end  = (feed != NULL)
-                            ? (size_t)(feed - _text.data) + 1u
-                            : _text.length;
-
-        status = (_text.data[at] != '\n')
-                 ? d_arg_internal_help_spaces(_out,
-                                              _indent)
-                 : D_ARG_OK;
-        status = (status == D_ARG_OK)
-                 ? d_arg_buffer_append(_out,
-                                       _text.data + at,
-                                       end - at)
-                 : status;
-        at     = end;
-    }
-
-    return status;
+    // the core's indent, as CLI11's indent_block; a refusal is the buffer's
+    return (d_text_indent(d_arg_buffer_sink(_out),
+                          _text,
+                          _indent))
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
 }
 
 /**

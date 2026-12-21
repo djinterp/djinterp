@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -29,6 +29,8 @@
 #include <string.h>  // strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_terminal_columns
+#include "../../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_terminal_width
@@ -44,21 +46,13 @@
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #include <wchar.h>      // wchar_t, _wfopen, _wfopen_s
 #endif
-#if ( ( (D_ENV_ARG_PARSER_TERMINAL ==                                          \
-         D_ENV_ARG_PARSER_TERMINAL_WINDOWS)          &&                        \
-        (D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH == 1) ) ||                       \
-      ( (D_ENV_ARG_PARSER_COMMAND_LINE ==                                      \
-         D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS)      &&                        \
-        (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) ) )
+#if ( (D_ENV_ARG_PARSER_COMMAND_LINE ==                                        \
+       D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS)      &&                          \
+      (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) )
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
     #endif  // WIN32_LEAN_AND_MEAN
-    #include <windows.h>    // GetCommandLineW, GetConsoleScreenBufferInfo
-#endif
-#if ( (D_ENV_ARG_PARSER_TERMINAL == D_ENV_ARG_PARSER_TERMINAL_POSIX) &&       \
-      (D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH == 1) )
-    #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
-    #include <unistd.h>     // isatty, STDOUT_FILENO
+    #include <windows.h>    // GetCommandLineW
 #endif
 
 
@@ -66,82 +60,10 @@
 // 1.  TEXT ENCODINGS
 //==============================================================================
 
-// REPLACEMENT
-//   constant: U+FFFD, written where a code point cannot be.
-static const uint32_t REPLACEMENT = 0xFFFDu;
-
-// dj_internal_utf8_leads
-//   constant: the bits a UTF-8 lead byte carries above its share of the code
-// point, by the length of its sequence.
-static const unsigned int dj_internal_utf8_leads[5] =
-{
-    0x00u, 0x00u, 0xC0u, 0xE0u, 0xF0u
-};
-
-/**
- * @brief Reads the shape of the UTF-8 sequence a lead byte starts.
- *
- * @param[in]  _lead  the byte.
- * @param[out] _low   receives the least the second byte may be.
- * @param[out] _high  receives the greatest the second byte may be.
- * @return the sequence's length, 1 to 4; 0 for a byte that cannot lead.
- *
- * The length of the UTF-8 sequence a lead byte starts, by RFC 3629, and the
- * range its second byte must lie in - narrower after E0, ED, F0 and F4, which
- * is what refuses overlong forms, surrogates and values past U+10FFFF; 0 for a
- * byte that cannot lead.
- */
-D_STATIC
-size_t
-d_internal_utf8_shape(
-    unsigned int  _lead,
-    unsigned int* _low,
-    unsigned int* _high
-)
-{
-    *_low  = 0x80u;
-    *_high = 0xBFu;
-
-    // one byte, or two
-    if (_lead < 0x80u)
-    {
-        return 1u;
-    }
-
-    if ( (_lead >= 0xC2u) &&
-         (_lead <= 0xDFu) )
-    {
-        return 2u;
-    }
-
-    // three bytes, but no overlong form and no surrogate
-    if ( (_lead >= 0xE0u) &&
-         (_lead <= 0xEFu) )
-    {
-        *_low  = (_lead == 0xE0u) ? 0xA0u : 0x80u;
-        *_high = (_lead == 0xEDu) ? 0x9Fu : 0xBFu;
-
-        return 3u;
-    }
-
-    // four bytes, but no overlong form and nothing past U+10FFFF
-    if ( (_lead >= 0xF0u) &&
-         (_lead <= 0xF4u) )
-    {
-        *_low  = (_lead == 0xF0u) ? 0x90u : 0x80u;
-        *_high = (_lead == 0xF4u) ? 0x8Fu : 0xBFu;
-
-        return 4u;
-    }
-
-    return 0u;
-}
-
 /*
 d_arg_internal_utf8_next
-  The lead byte's shape, then each continuation byte within its range, the
-code point gathered six bits at a time; `*_at` moved only once the whole
-sequence is read.
+  The core's strict decoder (Unicode's Table 3-7) at `*_at`, which is moved
+only once a whole sequence is read.
 */
 bool
 d_arg_internal_utf8_next(
@@ -150,104 +72,19 @@ d_arg_internal_utf8_next(
     uint32_t*           _code_point
 )
 {
-    const unsigned char* const bytes = (const unsigned char*)_text.data;
-    unsigned int               low   = 0u;
-    unsigned int               high  = 0u;
-    const size_t               count = d_internal_utf8_shape(bytes[*_at],
-                                                             &low,
-                                                             &high);
-    uint32_t                   value = (count > 1u)
-                                       ? (bytes[*_at] & (0x7Fu >> count))
-                                       : bytes[*_at];
+    const size_t count = d_utf8_decode(_text.data + *_at,
+                                       _text.length - *_at,
+                                       _code_point);
 
-    // a byte that cannot lead, or a sequence cut short
-    if ( (count == 0u) ||
-         (count > (_text.length - *_at)) )
+    // a byte that cannot lead, or a sequence cut short or ill-formed
+    if (count == 0u)
     {
         return false;
     }
 
-    // each continuation byte, the second within its narrower range
-    for (size_t index = 1u; index < count; ++index)
-    {
-        const unsigned int next = bytes[*_at + index];
-
-        if ( (next < ((index == 1u) ? low : 0x80u)) ||
-             (next > ((index == 1u) ? high : 0xBFu)) )
-        {
-            return false;
-        }
-
-        value = (value << 6u) | (next & 0x3Fu);
-    }
-
-    *_at         += count;
-    *_code_point  = value;
+    *_at += count;
 
     return true;
-}
-
-/**
- * @brief Tells whether text is well-formed UTF-8.
- *
- * @param[in] _text  the text, NUL-terminated.
- * @return `true` for well-formed UTF-8; `false` otherwise.
- *
- * Whether NUL-terminated text is well-formed UTF-8.
- */
-D_STATIC
-bool
-d_internal_utf8_valid(
-    const char* _text
-)
-{
-    const struct dj_pack_text text       = d_arg_internal_text_of(_text);
-    size_t                    at         = 0u;
-    uint32_t                  code_point = 0u;
-
-    // each sequence in turn
-    while (at < text.length)
-    {
-        if (!d_arg_internal_utf8_next(text,
-                                      &at,
-                                      &code_point))
-        {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-/**
- * @brief Counts the UTF-16 units UTF-8 text needs.
- *
- * @param[in] _text  the text.
- * @pre    `_text` is well-formed UTF-8.
- * @return the count.
- *
- * How many UTF-16 units well-formed UTF-8 text needs: one for each code
- * point, two past U+FFFF.
- */
-D_STATIC
-size_t
-d_internal_utf16_units(
-    struct dj_pack_text _text
-)
-{
-    size_t   at         = 0u;
-    size_t   units      = 0u;
-    uint32_t code_point = 0u;
-
-    // each sequence in turn
-    while (d_arg_internal_utf8_next(_text,
-                                    &at,
-                                    &code_point))
-    {
-        units += (code_point > 0xFFFFu) ? 2u : 1u;
-    }
-
-    return units;
 }
 
 /*
@@ -260,53 +97,44 @@ d_arg_internal_wide_from_utf8(
     const char* _text
 )
 {
-    // only well-formed text converts
-    if ( (!_text) ||
-         (!d_internal_utf8_valid(_text)) )
+    // nothing to convert
+    if (!_text)
     {
         return NULL;
     }
 
-    const struct dj_pack_text text  = d_arg_internal_text_of(_text);
-    const size_t              units = d_internal_utf16_units(text);
-    uint16_t* const           wide  = (units < (((size_t)-1 /
-                                                 sizeof(uint16_t)) - 1u))
-                                      ? (uint16_t*)malloc((units + 1u) *
-                                                          sizeof(uint16_t))
-                                      : NULL;
-    size_t                    at    = 0u;
-    size_t                    out   = 0u;
-    uint32_t                  value = 0u;
+    const size_t    length = strlen(_text);
+    const size_t    units  = d_utf8_to_utf16(_text,
+                                             length,
+                                             0u,
+                                             NULL,
+                                             0u);
+    uint16_t* const wide   = (units < (((size_t)-1 /
+                                        sizeof(uint16_t)) - 1u))
+                             ? (uint16_t*)malloc((units + 1u) *
+                                                 sizeof(uint16_t))
+                             : NULL;
 
-    // check if memory allocation was successful
+    // text that is not well-formed, or storage refused
     if (!wide)
     {
         return NULL;
     }
 
-    // each code point, a pair past U+FFFF
-    while (d_arg_internal_utf8_next(text,
-                                    &at,
-                                    &value))
-    {
-        if (value > 0xFFFFu)
-        {
-            wide[out++] = (uint16_t)(0xD800u + ((value - 0x10000u) >> 10u));
-            value       = 0xDC00u + ((value - 0x10000u) & 0x3FFu);
-        }
-
-        wide[out++] = (uint16_t)value;
-    }
-
-    wide[out] = 0u;
+    (void)d_utf8_to_utf16(_text,
+                          length,
+                          0u,
+                          wide,
+                          units);
+    wide[units] = 0u;
 
     return wide;
 }
 
 /*
 d_arg_internal_utf8_append
-  A code point as one to four UTF-8 bytes; one UTF-16 cannot carry, or
-Unicode does not have, as U+FFFD.
+  A code point as one to four UTF-8 bytes by the core's encoder; one UTF-16
+cannot carry, or Unicode does not have, as U+FFFD.
 */
 int
 d_arg_internal_utf8_append(
@@ -314,28 +142,10 @@ d_arg_internal_utf8_append(
     uint32_t              _code_point
 )
 {
-    const uint32_t value    = ( ( (_code_point >= 0xD800u) &&
-                                  (_code_point <= 0xDFFFu) ) ||
-                                (_code_point > 0x10FFFFu) )
-                              ? REPLACEMENT
-                              : _code_point;
-    const size_t   count    = (value < 0x80u)
-                              ? 1u
-                              : (value < 0x800u)
-                                ? 2u
-                                : (value < 0x10000u) ? 3u : 4u;
-    char           bytes[4] = { 0, 0, 0, 0 };
-
-    // six bits to each continuation byte, the last first
-    for (size_t index = count - 1u; index > 0u; --index)
-    {
-        const uint32_t shift = 6u * (uint32_t)(count - 1u - index);
-
-        bytes[index] = (char)(0x80u | ((value >> shift) & 0x3Fu));
-    }
-
-    bytes[0] = (char)(dj_internal_utf8_leads[count] |
-                      (value >> (6u * (uint32_t)(count - 1u))));
+    char         bytes[D_UTF8_MAX_BYTES] = { 0, 0, 0, 0 };
+    const size_t count                   = d_utf8_encode_ex(_code_point,
+                                                            D_UTF_REPLACE,
+                                                            bytes);
 
     return d_arg_buffer_append(_out,
                                bytes,
@@ -380,7 +190,7 @@ d_arg_internal_utf16_feed(
     {
         _state->high = 0u;
         status       = d_arg_internal_utf8_append(_out,
-                                                  REPLACEMENT);
+                                                  D_UTF_REPLACEMENT_CHARACTER);
     }
 
     // a high surrogate waits for its pair
@@ -417,7 +227,7 @@ d_arg_internal_utf16_finish(
     _state->high = 0u;
 
     return d_arg_internal_utf8_append(_out,
-                                      REPLACEMENT);
+                                      D_UTF_REPLACEMENT_CHARACTER);
 }
 
 
@@ -517,7 +327,8 @@ d_internal_system_stat(
 )
 {
     // not UTF-8: the ANSI code page
-    if (!d_internal_utf8_valid(_path))
+    if (!d_utf8_is_valid(_path,
+                         strlen(_path)))
     {
         return _stat64(_path,
                        _status);
@@ -719,7 +530,8 @@ d_internal_system_open(
     FILE* stream = NULL;
 
     // not UTF-8: the ANSI code page
-    if (!d_internal_utf8_valid(_path))
+    if (!d_utf8_is_valid(_path,
+                         strlen(_path)))
     {
         return (fopen_s(&stream,
                         _path,
@@ -765,7 +577,8 @@ d_internal_system_open(
 )
 {
     // not UTF-8: the ANSI code page
-    if (!d_internal_utf8_valid(_path))
+    if (!d_utf8_is_valid(_path,
+                         strlen(_path)))
     {
         return fopen(_path,
                      (_text) ? "r" : "rb");
@@ -1048,147 +861,15 @@ d_arg_internal_command_line(
 // 5.  THE TERMINAL
 //==============================================================================
 
-// COLUMNS_MAX
-//   constant: the widest terminal the COLUMNS variable is believed to report.
-enum
-{
-    COLUMNS_MAX = 10000
-};
-
-#if (D_ENV_ARG_PARSER_TERMINAL == D_ENV_ARG_PARSER_TERMINAL_WINDOWS)
-
-/**
- * @brief Measures the terminal standard output is shown in.
- *
- * @return its width in columns; 0 when standard output is not a terminal, or
- *         cannot be measured.
- *
- * The width of the console window standard output is shown in; 0 when
- * standard output is not a console.
- */
-D_STATIC
-size_t
-d_internal_terminal_measure(void)
-{
-    CONSOLE_SCREEN_BUFFER_INFO info   = { 0 };
-    const HANDLE               output = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    // not a console
-    if ( (output == NULL)                  ||
-         (output == INVALID_HANDLE_VALUE)  ||
-         (!GetConsoleScreenBufferInfo(output,
-                                      &info)) )
-    {
-        return 0u;
-    }
-
-    const int width = info.srWindow.Right - info.srWindow.Left + 1;
-
-    return (width > 0) ? (size_t)width : 0u;
-}
-
-#elif ( (D_ENV_ARG_PARSER_TERMINAL == D_ENV_ARG_PARSER_TERMINAL_POSIX) &&     \
-        defined(TIOCGWINSZ) )
-
-/**
- * @brief Measures the terminal standard output is shown in.
- *
- * @return its width in columns; 0 when standard output is not a terminal, or
- *         cannot be measured.
- *
- * The width TIOCGWINSZ reports for the terminal standard output is; 0 when
- * standard output is not a terminal.
- */
-D_STATIC
-size_t
-d_internal_terminal_measure(void)
-{
-    struct winsize size = { 0 };
-
-    // not a terminal, or not measured
-    if ( (!isatty(STDOUT_FILENO)) ||
-         (ioctl(STDOUT_FILENO,
-                TIOCGWINSZ,
-                &size) != 0) )
-    {
-        return 0u;
-    }
-
-    return (size_t)size.ws_col;
-}
-
-#else
-
-/**
- * @brief Measures the terminal standard output is shown in.
- *
- * @return its width in columns; 0 when standard output is not a terminal, or
- *         cannot be measured.
- *
- * Without a way to ask - or with a system that hides TIOCGWINSZ from the
- * build's feature macros - nothing is measured.
- */
-D_STATIC
-size_t
-d_internal_terminal_measure(void)
-{
-    return 0u;
-}
-
-#endif  // D_ENV_ARG_PARSER_TERMINAL
-
-/**
- * @brief Reads the COLUMNS variable as a width.
- *
- * @return the width, 1 to COLUMNS_MAX; 0 for no variable, or anything but such
- *         digits.
- *
- * The COLUMNS variable's width: digits alone, from 1 to COLUMNS_MAX; 0 for
- * anything else.
- */
-D_STATIC
-size_t
-d_internal_terminal_columns(void)
-{
-    struct dj_arg_buffer value   = D_ARG_BUFFER_INIT;
-    size_t               columns = 0u;
-    const int            status  = d_arg_internal_getenv("COLUMNS",
-                                                         &value);
-
-    // each digit, until one is not, or the number grows too wide
-    for (size_t index = 0u;
-         ( (status == D_ARG_OK) &&
-           (index < value.length) );
-         ++index)
-    {
-        if ( (!d_arg_internal_is_digit(value.data[index])) ||
-             (columns > (size_t)COLUMNS_MAX) )
-        {
-            columns = 0u;
-
-            break;
-        }
-
-        columns = (columns * 10u) + (size_t)(value.data[index] - '0');
-    }
-
-    d_arg_buffer_release(&value);
-
-    return (columns <= (size_t)COLUMNS_MAX) ? columns : 0u;
-}
-
 /*
 d_arg_terminal_width
-  The terminal measured, or else the COLUMNS variable read.
+  The core's measure of standard output: the console or TIOCGWINSZ, else the
+COLUMNS variable when it holds a number from 1 to 10000.
 */
 size_t
 d_arg_terminal_width(void)
 {
-    const size_t measured = d_internal_terminal_measure();
-
-    return (measured > 0u)
-           ? measured
-           : d_internal_terminal_columns();
+    return d_file_terminal_columns(1);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH

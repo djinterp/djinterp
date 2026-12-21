@@ -26,11 +26,25 @@
 * def_raw() exists for handlers that must serve those.  as_machine() is the
 * single place the conversion happens.
 *
+* HOW TO USE
+* ----------
+*   Declare a DMachine and a DOpSet, register each operator with def() from an
+* ordinary callable, and hand the machine to a C or a C++ driver.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_OP_SET_HEAP, set in modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -74,14 +88,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>       // std::is_standard_layout, std::is_empty,
-                             // std::is_invocable_v
+#include <type_traits>  // std::is_standard_layout, std::is_empty,
+                        // std::is_invocable_v
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./diagnostic.hpp"  // parse::diagnostics, parse::span, NS_PARSE
-#include "../c/machine.h"                         // the C substrate this layer faces
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./diagnostic.hpp"           // parse::diagnostics, parse::span,
+                                      // NS_PARSE
+#include "../c/machine.h"             // the C substrate this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                       // uint32_t
 
 
 NS_DJINTERP

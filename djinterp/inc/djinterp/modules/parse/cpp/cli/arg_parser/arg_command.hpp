@@ -24,11 +24,28 @@
 * containers do, when memory runs out; with C++ exceptions off, they answer
 * nothing instead.
 *
+* HOW TO USE
+* ----------
+*   Reach a command through the parser (arg_parser.hpp), or a subcommand or an
+* option group through the handle add_subcommand or add_option_group returns,
+* and chain its settings with `.` as CLI11's App chains them.
+*
+* OPTIONS
+* -------
+*   A command's settings - CLI11's App settings - are chosen at run time by the
+* calls that set them.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_CONFIG_FILES and D_CFG_ARG_PARSER_INTEGER_RULE, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -109,24 +126,28 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // DStatus, DText, lists, guard,
-                                          // callables, DSinks
-#include "./arg_option.hpp"               // DOption, DTextCall,
-                                          // DCallbackFailure
-#include "./arg_type.hpp"                 // type_traits, enable_if,
-                                          // is_const
-#include "../../../c/cli/arg_parser/arg_command.h"                                  // dj_arg_command
-#include "../../../c/cli/arg_parser/arg_config.h"                                   // d_arg_command_config_to_sink
-#include "../../../c/cli/arg_parser/arg_formatter.h"                                // d_arg_help,
-                                          // d_arg_command_formatter
-#include "../../../c/cli/arg_parser/arg_parser.h"                                   // dj_arg_parser,
-                                          // d_arg_command_fail
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text,
+                                                              // dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // lists, guard,
+                                                              // callables,
+                                                              // DSinks
+#include "./arg_option.hpp"  // DOption, DTextCall, DCallbackFailure
+#include "./arg_type.hpp"                                     // type_traits,
+                                                              // enable_if,
+                                                              // is_const
+#include "../../../c/cli/arg_parser/arg_command.h"            // dj_arg_command
+#include "../../../c/cli/arg_parser/arg_config.h"             // d_arg_command_config_to_sink
+#include "../../../c/cli/arg_parser/arg_formatter.h"  // d_arg_help,
+                                                      // d_arg_command_formatter
+#include "../../../c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
+                                                   // d_arg_command_fail
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // intmax_t, INTMAX_MAX
+
 
 namespace djinterp
 {
@@ -613,7 +634,8 @@ public:
      * @return the flag; a NULL handle when removed or refused.
      */
     template<typename Function>
-    typename internal::DUnlessString<Function, cli::DOption>::type set_version_flag(
+    typename internal::DUnlessString<Function, cli::DOption>::type
+    set_version_flag(
         DCString _names,
         Function _function,
         DCString _description = DCString()
@@ -1004,7 +1026,8 @@ public:
     bool got_subcommand(
         DCString _name
     ) const D_NOEXCEPT;
-    DBasicHandleList<cli::DCommand, ::dj_arg_command> get_subcommands() const D_NOEXCEPT;
+    DBasicHandleList<cli::DCommand, ::dj_arg_command>
+    get_subcommands() const D_NOEXCEPT;
     DOptionList parse_order() const D_NOEXCEPT;
     std::size_t remaining_size(
         bool _recurse = false
@@ -1866,7 +1889,8 @@ char DOptionDefaults::get_delimiter() const D_NOEXCEPT
 }
 
 inline
-DMultiOptionPolicy::value DOptionDefaults::get_multi_option_policy() const D_NOEXCEPT
+DMultiOptionPolicy::value
+DOptionDefaults::get_multi_option_policy() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
            ? static_cast<DMultiOptionPolicy::value>(
@@ -1875,7 +1899,8 @@ DMultiOptionPolicy::value DOptionDefaults::get_multi_option_policy() const D_NOE
 }
 
 inline
-DCallbackPriority::value DOptionDefaults::get_callback_priority() const D_NOEXCEPT
+DCallbackPriority::value
+DOptionDefaults::get_callback_priority() const D_NOEXCEPT
 {
     return (m_defaults != D_NULLPTR)
            ? static_cast<DCallbackPriority::value>(
@@ -2190,7 +2215,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename internal::DUnlessString<Function, cli::DOption>::type DCommandInterface<Derived, Base>::set_version_flag(
+typename internal::DUnlessString<Function, cli::DOption>::type
+DCommandInterface<Derived, Base>::set_version_flag(
     DCString _names,
     Function _function,
     DCString _description
@@ -2425,7 +2451,8 @@ cli::DOption DCommandInterface<Derived, Base>::get_help_ptr() const D_NOEXCEPT
 template<typename Derived,
          typename Base>
 inline
-cli::DOption DCommandInterface<Derived, Base>::get_help_all_ptr() const D_NOEXCEPT
+cli::DOption
+DCommandInterface<Derived, Base>::get_help_all_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -2445,7 +2472,8 @@ cli::DOption DCommandInterface<Derived, Base>::get_config_ptr() const D_NOEXCEPT
 template<typename Derived,
          typename Base>
 inline
-cli::DOption DCommandInterface<Derived, Base>::get_version_ptr() const D_NOEXCEPT
+cli::DOption
+DCommandInterface<Derived, Base>::get_version_ptr() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -2467,7 +2495,8 @@ cli::DCommand DCommandInterface<Derived, Base>::get_parent() const D_NOEXCEPT
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::name(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::name(
     DCString _name
 )
 {
@@ -2480,7 +2509,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::alias(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::alias(
     DCString _alias
 )
 {
@@ -2493,7 +2523,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::clear_aliases() D_NOEXCEPT
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::clear_aliases() D_NOEXCEPT
 {
     d_arg_command_clear_aliases(record());
 
@@ -2503,7 +2534,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::description(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::description(
     DCString _description
 )
 {
@@ -2516,7 +2548,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::group(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::group(
     DCString _group
 )
 {
@@ -2529,7 +2562,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::usage(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::usage(
     DCString _usage
 )
 {
@@ -2542,7 +2576,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::footer(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::footer(
     DCString _footer
 )
 {
@@ -2595,7 +2630,8 @@ DCommandInterface<Derived, Base>::footer(
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_extras(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_extras(
     bool _allow
 ) D_NOEXCEPT
 {
@@ -2607,7 +2643,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_extras(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_extras(
     DExtrasMode::value _mode
 ) D_NOEXCEPT
 {
@@ -2620,7 +2657,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_config_extras(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_config_extras(
     bool _allow
 ) D_NOEXCEPT
 {
@@ -2633,7 +2671,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_config_extras(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_config_extras(
     DConfigExtrasMode::value _mode
 ) D_NOEXCEPT
 {
@@ -2646,7 +2685,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::prefix_command(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::prefix_command(
     bool _prefix
 ) D_NOEXCEPT
 {
@@ -2658,7 +2698,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::prefix_command(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::prefix_command(
     DPrefixMode::value _mode
 ) D_NOEXCEPT
 {
@@ -2673,7 +2714,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::required(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::required(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2686,7 +2728,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::disabled(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::disabled(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2699,7 +2742,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::silent(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::silent(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2712,7 +2756,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_windows_style_options(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_windows_style_options(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2725,7 +2770,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::positionals_at_end(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::positionals_at_end(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2738,7 +2784,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::configurable(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::configurable(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2751,7 +2798,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::validate_positionals(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::validate_positionals(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2764,7 +2812,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::validate_optional_arguments(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::validate_optional_arguments(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2777,7 +2826,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_non_standard_option_names(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_non_standard_option_names(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2790,7 +2840,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::allow_subcommand_prefix_matching(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::allow_subcommand_prefix_matching(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2803,7 +2854,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::fallthrough(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::fallthrough(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2816,7 +2868,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::subcommand_fallthrough(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::subcommand_fallthrough(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2829,7 +2882,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::ignore_case(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::ignore_case(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2842,7 +2896,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::ignore_underscore(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::ignore_underscore(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2855,7 +2910,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::immediate_callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::immediate_callback(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2868,7 +2924,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::disabled_by_default(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::disabled_by_default(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2881,7 +2938,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::enabled_by_default(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::enabled_by_default(
     bool _value
 ) D_NOEXCEPT
 {
@@ -2896,7 +2954,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_subcommand() D_NOEXCEPT
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_subcommand() D_NOEXCEPT
 {
     return require_subcommand(static_cast<std::size_t>(1u),
                               static_cast<std::size_t>(0u));
@@ -2905,7 +2964,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_subcommand(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_subcommand(
     int _value
 ) D_NOEXCEPT
 {
@@ -2918,7 +2978,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_subcommand(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_subcommand(
     std::size_t _minimum,
     std::size_t _maximum
 ) D_NOEXCEPT
@@ -2933,7 +2994,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_option() D_NOEXCEPT
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_option() D_NOEXCEPT
 {
     return require_option(static_cast<std::size_t>(1u),
                           static_cast<std::size_t>(0u));
@@ -2942,7 +3004,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_option(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_option(
     int _value
 ) D_NOEXCEPT
 {
@@ -2955,7 +3018,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::require_option(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::require_option(
     std::size_t _minimum,
     std::size_t _maximum
 ) D_NOEXCEPT
@@ -2974,7 +3038,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::callback(
     Function _function
 )
 {
@@ -2990,7 +3055,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::final_callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::final_callback(
     Function _function
 )
 {
@@ -3006,7 +3072,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::parse_complete_callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::parse_complete_callback(
     Function _function
 )
 {
@@ -3023,7 +3090,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::pre_callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::pre_callback(
     Function _function
 )
 {
@@ -3039,7 +3107,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::preparse_callback(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::preparse_callback(
     Function _function
 )
 {
@@ -3055,7 +3124,8 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::failure_message(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::failure_message(
     Function _function
 )
 {
@@ -3070,7 +3140,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::failure_message(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::failure_message(
     ::dj_arg_failure_fn _write
 ) D_NOEXCEPT
 {
@@ -3087,7 +3158,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::excludes(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::excludes(
     const cli::DOption& _option
 )
 {
@@ -3100,7 +3172,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::excludes(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::excludes(
     const cli::DCommand& _other
 )
 {
@@ -3113,7 +3186,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::needs(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::needs(
     const cli::DOption& _option
 )
 {
@@ -3126,7 +3200,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::needs(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::needs(
     const cli::DCommand& _other
 )
 {
@@ -3185,7 +3260,8 @@ bool DCommandInterface<Derived, Base>::remove_needs(
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::formatter(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::formatter(
     ::dj_arg_formatter& _formatter
 ) D_NOEXCEPT
 {
@@ -3198,7 +3274,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived, Base>::config_formatter(
+typename DCommandInterface<Derived, Base>::chain_type
+DCommandInterface<Derived, Base>::config_formatter(
     ::dj_arg_config_format& _format
 ) D_NOEXCEPT
 {
@@ -3211,7 +3288,8 @@ typename DCommandInterface<Derived, Base>::chain_type DCommandInterface<Derived,
 template<typename Derived,
          typename Base>
 inline
-const ::dj_arg_formatter* DCommandInterface<Derived, Base>::get_formatter() const D_NOEXCEPT
+const ::dj_arg_formatter*
+DCommandInterface<Derived, Base>::get_formatter() const D_NOEXCEPT
 {
     return d_arg_command_formatter(record());
 }
@@ -3219,7 +3297,8 @@ const ::dj_arg_formatter* DCommandInterface<Derived, Base>::get_formatter() cons
 template<typename Derived,
          typename Base>
 inline
-const ::dj_arg_config_format* DCommandInterface<Derived, Base>::get_config_formatter() const D_NOEXCEPT
+const ::dj_arg_config_format*
+DCommandInterface<Derived, Base>::get_config_formatter() const D_NOEXCEPT
 {
     return d_arg_command_config_format(record());
 }
@@ -3227,7 +3306,8 @@ const ::dj_arg_config_format* DCommandInterface<Derived, Base>::get_config_forma
 template<typename Derived,
          typename Base>
 inline
-cli::DOptionDefaults DCommandInterface<Derived, Base>::option_defaults() D_NOEXCEPT
+cli::DOptionDefaults
+DCommandInterface<Derived, Base>::option_defaults() D_NOEXCEPT
 {
     return cli::DOptionDefaults(d_arg_command_option_defaults(record()));
 }
@@ -3313,7 +3393,9 @@ DCommandInterface<Derived, Base>::get_validate_optional_arguments() const
 template<typename Derived,
          typename Base>
 inline
-bool DCommandInterface<Derived, Base>::get_allow_non_standard_option_names() const D_NOEXCEPT
+bool
+DCommandInterface<Derived, Base>::get_allow_non_standard_option_names()
+    const D_NOEXCEPT
 {
     return d_arg_command_has_flag(record(),
                                   D_ARG_COMMAND_NON_STANDARD_NAMES);
@@ -3322,7 +3404,9 @@ bool DCommandInterface<Derived, Base>::get_allow_non_standard_option_names() con
 template<typename Derived,
          typename Base>
 inline
-bool DCommandInterface<Derived, Base>::get_allow_subcommand_prefix_matching() const D_NOEXCEPT
+bool
+DCommandInterface<Derived, Base>::get_allow_subcommand_prefix_matching()
+    const D_NOEXCEPT
 {
     return d_arg_command_has_flag(record(),
                                   D_ARG_COMMAND_PREFIX_MATCHING);
@@ -3438,7 +3522,8 @@ DCommandInterface<Derived, Base>::get_require_subcommand_max() const
 template<typename Derived,
          typename Base>
 inline
-std::size_t DCommandInterface<Derived, Base>::get_require_option_min() const D_NOEXCEPT
+std::size_t
+DCommandInterface<Derived, Base>::get_require_option_min() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -3448,7 +3533,8 @@ std::size_t DCommandInterface<Derived, Base>::get_require_option_min() const D_N
 template<typename Derived,
          typename Base>
 inline
-std::size_t DCommandInterface<Derived, Base>::get_require_option_max() const D_NOEXCEPT
+std::size_t
+DCommandInterface<Derived, Base>::get_require_option_max() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -3458,7 +3544,8 @@ std::size_t DCommandInterface<Derived, Base>::get_require_option_max() const D_N
 template<typename Derived,
          typename Base>
 inline
-DExtrasMode::value DCommandInterface<Derived, Base>::get_allow_extras_mode() const D_NOEXCEPT
+DExtrasMode::value
+DCommandInterface<Derived, Base>::get_allow_extras_mode() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -3630,7 +3717,8 @@ bool DCommandInterface<Derived, Base>::got_subcommand(
 template<typename Derived,
          typename Base>
 inline
-DBasicHandleList<cli::DCommand, ::dj_arg_command> DCommandInterface<Derived, Base>::get_subcommands() const D_NOEXCEPT
+DBasicHandleList<cli::DCommand, ::dj_arg_command>
+DCommandInterface<Derived, Base>::get_subcommands() const D_NOEXCEPT
 {
     const ::dj_arg_command* const self = record();
 
@@ -3775,7 +3863,8 @@ std::vector<std::string> DCommandInterface<Derived, Base>::remaining(
 template<typename Derived,
          typename Base>
 inline
-std::vector<std::string> DCommandInterface<Derived, Base>::remaining_for_passthrough(
+std::vector<std::string>
+DCommandInterface<Derived, Base>::remaining_for_passthrough(
     bool _recurse
 ) const
 {

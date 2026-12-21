@@ -47,7 +47,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -303,6 +303,19 @@ add_library(djinterp_arg_parser_testing STATIC
     "${_parser}/arg_validator_member.c"
     "${_parser}/arg_validator_path.c"
     "${_parser}/arg_validator_unit.c"
+    # the core the parser stands on: formatting onto the heap, the
+    # terminal's width and the environment it falls back to, ASCII classes,
+    # command-line rules, text distance and wrapping, floating-point text,
+    # and UTF-8
+    "${_src}/c/dio.c"
+    "${_src}/c/dstdlib.c"
+    "${_src}/c/filesys/file_desc.c"
+    "${_src}/c/text/command_line.c"
+    "${_src}/c/text/float_text.c"
+    "${_src}/c/text/symbol/ascii.c"
+    "${_src}/c/text/text_distance.c"
+    "${_src}/c/text/text_wrap.c"
+    "${_src}/c/text/unicode/utf.c"
     # the sinks the parser writes through
     "${_src}/c/util/sink_common.c"
     # re_std's one C source: what the fixed-width integer header declares

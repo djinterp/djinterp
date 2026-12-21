@@ -37,7 +37,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/overflow/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -122,6 +122,16 @@ set(_sources
     "${_parsegen}/feature.c"
     "${_parsegen}/grammar.c"
     "${_parsegen}/registry.c"
+    # the core the argument parser stands on
+    "${_root}/src/djinterp/c/dio.c"
+    "${_root}/src/djinterp/c/dstdlib.c"
+    "${_root}/src/djinterp/c/filesys/file_desc.c"
+    "${_root}/src/djinterp/c/text/command_line.c"
+    "${_root}/src/djinterp/c/text/float_text.c"
+    "${_root}/src/djinterp/c/text/symbol/ascii.c"
+    "${_root}/src/djinterp/c/text/text_distance.c"
+    "${_root}/src/djinterp/c/text/text_wrap.c"
+    "${_root}/src/djinterp/c/text/unicode/utf.c"
     "${_root}/src/djinterp/c/util/sink_common.c"
     ${_dtest})
 

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h"  // corresponding header
 // std
@@ -1092,6 +1092,33 @@ d_arg_internal_complete_release(
     return;
 }
 
+/*
+d_arg_internal_complete_slot
+  The positionals before it under the same command, counted; the fish and
+PowerShell scripts both number a command's positionals so.
+*/
+size_t
+d_arg_internal_complete_slot(
+    const struct dj_arg_internal_model* _model,
+    size_t                              _index
+)
+{
+    size_t slot = 0u;
+
+    // each option before it
+    for (size_t index = 0u; index < _index; ++index)
+    {
+        if ( (_model->options[index].slots != 0) &&
+             (_model->options[index].command ==
+              _model->options[_index].command) )
+        {
+            ++slot;
+        }
+    }
+
+    return slot;
+}
+
 
 //==============================================================================
 // 3.  WRITING
@@ -1205,8 +1232,8 @@ d_arg_internal_complete_line_text(
         ++end;
     }
 
-    return d_arg_internal_trim(d_arg_internal_span(text.data,
-                                                   end));
+    return d_pack_text_trim(d_arg_internal_span(text.data,
+                                                end));
 }
 
 /**

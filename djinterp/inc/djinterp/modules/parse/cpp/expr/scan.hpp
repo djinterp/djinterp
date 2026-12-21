@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/scan.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -53,9 +53,9 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_EXPR_SCAN_HPP 1
 
 // djinterp
-#include "./term.hpp"                               // NS_EXPR
-#include "./signature.hpp"                          // DSignature
-#include "../../c/expr/scan.h"                      // the C scanner
+#include "./term.hpp"           // NS_EXPR
+#include "./signature.hpp"      // DSignature
+#include "../../c/expr/scan.h"  // the C scanner
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::strlen

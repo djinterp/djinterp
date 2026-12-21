@@ -13,11 +13,23 @@
 * Dependencies:
 *   Includes common.hpp (shared symbol kinds and qualifier flags).
 *
+* HOW TO USE
+* ----------
+*   Include it for the symbol kinds only C has, beside the shared ones.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/c/c.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_C_HPP
@@ -30,10 +42,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../command/command.hpp"  // symbol_kind, which this header extends
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "../../command/command.hpp"        // symbol_kind,
+                                            // which this header extends
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint8_t
+#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                             // uint8_t
 
 
 NS_DJINTERP

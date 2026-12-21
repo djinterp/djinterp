@@ -31,11 +31,24 @@
 * - expression_static.hpp supplies reify; this header stays on the dynamic
 * term and does not depend on the static face.
 *
+* HOW TO USE
+* ----------
+*   Render a term against the operator signature it was built with; the
+* parentheses come out exactly where they are needed.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -57,12 +70,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "./expression.hpp"
-#include "./expression_ops.hpp"
+#include "./expression.hpp"      // DAssociativity, DOperatorDescriptor
+#include "./expression_ops.hpp"  // evaluate, size
 
 
 NS_DJINTERP

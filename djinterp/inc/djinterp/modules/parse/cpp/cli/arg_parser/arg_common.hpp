@@ -19,11 +19,25 @@
 * work throws and returns a status in its place: an exception crossing a C
 * frame is undefined.
 *
+* HOW TO USE
+* ----------
+*   Include it through any of the parser's C++ headers; it gives them the cli
+* namespace, the enumerations their settings take, cli::status and the string
+* and sink types every call uses.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -116,16 +130,19 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels
-#include "../../../c/cli/arg_parser/arg_common.h"                                   // statuses, enumerations,
-                                          // dj_arg_error
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text,
+                                                              // dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "../../../c/cli/arg_parser/arg_common.h"             // statuses,
+                                                              // enumerations,
+                                                              // dj_arg_error
 // std, from C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     #include <string_view>  // std::string_view
 #endif
+
 
 namespace djinterp
 {
@@ -289,8 +306,8 @@ struct DExtrasMode
 
 // 1.3.2
 // DConfigExtrasMode
-//   enum: CLI11's ConfigExtrasMode, the dj_arg_config_extras_mode values: what a
-// command does with a configuration entry no option claims.
+//   enum: CLI11's ConfigExtrasMode, the dj_arg_config_extras_mode values:
+// what a command does with a configuration entry no option claims.
 struct DConfigExtrasMode
 {
     enum value
@@ -1819,7 +1836,8 @@ DText DBasicTextList<Item>::const_iterator::operator[](
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_iterator::operator++() D_NOEXCEPT
+typename DBasicTextList<Item>::const_iterator&
+DBasicTextList<Item>::const_iterator::operator++() D_NOEXCEPT
 {
     ++m_at;
 
@@ -1828,7 +1846,8 @@ typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_itera
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterator::operator++(
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::const_iterator::operator++(
     int
 ) D_NOEXCEPT
 {
@@ -1841,7 +1860,8 @@ typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterat
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_iterator::operator--() D_NOEXCEPT
+typename DBasicTextList<Item>::const_iterator&
+DBasicTextList<Item>::const_iterator::operator--() D_NOEXCEPT
 {
     --m_at;
 
@@ -1850,7 +1870,8 @@ typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_itera
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterator::operator--(
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::const_iterator::operator--(
     int
 ) D_NOEXCEPT
 {
@@ -1863,7 +1884,8 @@ typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterat
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_iterator::operator+=(
+typename DBasicTextList<Item>::const_iterator&
+DBasicTextList<Item>::const_iterator::operator+=(
     difference_type _offset
 ) D_NOEXCEPT
 {
@@ -1874,7 +1896,8 @@ typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_itera
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_iterator::operator-=(
+typename DBasicTextList<Item>::const_iterator&
+DBasicTextList<Item>::const_iterator::operator-=(
     difference_type _offset
 ) D_NOEXCEPT
 {
@@ -1885,7 +1908,8 @@ typename DBasicTextList<Item>::const_iterator& DBasicTextList<Item>::const_itera
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterator::operator+(
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::const_iterator::operator+(
     difference_type _offset
 ) const D_NOEXCEPT
 {
@@ -1894,7 +1918,8 @@ typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterat
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterator::operator-(
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::const_iterator::operator-(
     difference_type _offset
 ) const D_NOEXCEPT
 {
@@ -1903,7 +1928,8 @@ typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::const_iterat
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator::difference_type DBasicTextList<Item>::const_iterator::operator-(
+typename DBasicTextList<Item>::const_iterator::difference_type
+DBasicTextList<Item>::const_iterator::operator-(
     const const_iterator& _other
 ) const D_NOEXCEPT
 {
@@ -1958,7 +1984,8 @@ DBasicTextList<Item>::DBasicTextList(
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::size_type DBasicTextList<Item>::size() const D_NOEXCEPT
+typename DBasicTextList<Item>::size_type
+DBasicTextList<Item>::size() const D_NOEXCEPT
 {
     return m_count;
 }
@@ -1995,14 +2022,16 @@ DText DBasicTextList<Item>::back() const D_NOEXCEPT
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::begin() const D_NOEXCEPT
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::begin() const D_NOEXCEPT
 {
     return const_iterator(m_items);
 }
 
 template<typename Item>
 inline
-typename DBasicTextList<Item>::const_iterator DBasicTextList<Item>::end() const D_NOEXCEPT
+typename DBasicTextList<Item>::const_iterator
+DBasicTextList<Item>::end() const D_NOEXCEPT
 {
     // an empty list may hold no pointer to add to
     return const_iterator((m_count == 0u) ? m_items : (m_items + m_count));
@@ -2055,7 +2084,8 @@ DBasicHandleList<Handle, Item>::const_iterator::const_iterator(
 template<typename Handle,
          typename Item>
 inline
-Handle DBasicHandleList<Handle, Item>::const_iterator::operator*() const D_NOEXCEPT
+Handle
+DBasicHandleList<Handle, Item>::const_iterator::operator*() const D_NOEXCEPT
 {
     return Handle(*m_at);
 }
@@ -2073,7 +2103,8 @@ Handle DBasicHandleList<Handle, Item>::const_iterator::operator[](
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle, Item>::const_iterator::operator++() D_NOEXCEPT
+typename DBasicHandleList<Handle, Item>::const_iterator&
+DBasicHandleList<Handle, Item>::const_iterator::operator++() D_NOEXCEPT
 {
     ++m_at;
 
@@ -2083,7 +2114,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::const_iterator::operator++(
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::const_iterator::operator++(
     int
 ) D_NOEXCEPT
 {
@@ -2097,7 +2129,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle,
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle, Item>::const_iterator::operator--() D_NOEXCEPT
+typename DBasicHandleList<Handle, Item>::const_iterator&
+DBasicHandleList<Handle, Item>::const_iterator::operator--() D_NOEXCEPT
 {
     --m_at;
 
@@ -2107,7 +2140,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::const_iterator::operator--(
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::const_iterator::operator--(
     int
 ) D_NOEXCEPT
 {
@@ -2121,7 +2155,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle,
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle, Item>::const_iterator::operator+=(
+typename DBasicHandleList<Handle, Item>::const_iterator&
+DBasicHandleList<Handle, Item>::const_iterator::operator+=(
     difference_type _offset
 ) D_NOEXCEPT
 {
@@ -2133,7 +2168,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle, Item>::const_iterator::operator-=(
+typename DBasicHandleList<Handle, Item>::const_iterator&
+DBasicHandleList<Handle, Item>::const_iterator::operator-=(
     difference_type _offset
 ) D_NOEXCEPT
 {
@@ -2145,7 +2181,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator& DBasicHandleList<Handle
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::const_iterator::operator+(
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::const_iterator::operator+(
     difference_type _offset
 ) const D_NOEXCEPT
 {
@@ -2155,7 +2192,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle,
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::const_iterator::operator-(
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::const_iterator::operator-(
     difference_type _offset
 ) const D_NOEXCEPT
 {
@@ -2165,7 +2203,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle,
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator::difference_type DBasicHandleList<Handle, Item>::const_iterator::operator-(
+typename DBasicHandleList<Handle, Item>::const_iterator::difference_type
+DBasicHandleList<Handle, Item>::const_iterator::operator-(
     const const_iterator& _other
 ) const D_NOEXCEPT
 {
@@ -2226,7 +2265,8 @@ DBasicHandleList<Handle, Item>::DBasicHandleList(
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::size_type DBasicHandleList<Handle, Item>::size() const D_NOEXCEPT
+typename DBasicHandleList<Handle, Item>::size_type
+DBasicHandleList<Handle, Item>::size() const D_NOEXCEPT
 {
     return m_count;
 }
@@ -2252,7 +2292,8 @@ Handle DBasicHandleList<Handle, Item>::operator[](
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::begin() const D_NOEXCEPT
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::begin() const D_NOEXCEPT
 {
     return const_iterator(m_items);
 }
@@ -2260,7 +2301,8 @@ typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle,
 template<typename Handle,
          typename Item>
 inline
-typename DBasicHandleList<Handle, Item>::const_iterator DBasicHandleList<Handle, Item>::end() const D_NOEXCEPT
+typename DBasicHandleList<Handle, Item>::const_iterator
+DBasicHandleList<Handle, Item>::end() const D_NOEXCEPT
 {
     return const_iterator(m_items + m_count);
 }

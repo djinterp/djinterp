@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 #include <string.h>  // memchr, memcmp, memcpy, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/dckdint.h"   // d_ckd_mul_imax
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, d_arg_type_builtin
@@ -225,7 +226,7 @@ d_internal_unit_split(
     struct dj_arg_internal_unit_parts* _parts
 )
 {
-    const struct dj_pack_text value = d_arg_internal_trim(_validation->value);
+    const struct dj_pack_text value = d_pack_text_trim(_validation->value);
 
     // nothing but space
     if (value.length == 0u)
@@ -245,8 +246,8 @@ d_internal_unit_split(
         --begin;
     }
 
-    _parts->number = d_arg_internal_trim(d_arg_internal_span(value.data,
-                                                             begin));
+    _parts->number = d_pack_text_trim(d_arg_internal_span(value.data,
+                                                          begin));
     _parts->unit   = d_arg_internal_span(value.data + begin,
                                          value.length - begin);
     _parts->fold   = ((_options & D_ARG_UNIT_CASE_INSENSITIVE) != 0u);
@@ -475,33 +476,6 @@ d_internal_unit_times_long_double(
 }
 
 /**
- * @brief Tells whether the product of two signed values leaves intmax_t, as
- *        CLI11's overflowCheck.
- *
- * @param[in] _a  one factor, neither 0, 1 nor INTMAX_MIN.
- * @param[in] _b  the other, neither 0, 1 nor INTMAX_MIN.
- * @return `true` when it does; `false` otherwise.
- *
- * CLI11's overflowCheck for two signed values, neither 0, 1 nor the least:
- * past the greatest value when their signs agree, below the least when they
- * differ, judged by quotients that cannot overflow themselves.
- */
-D_STATIC
-bool
-d_internal_unit_overflows(
-    intmax_t _a,
-    intmax_t _b
-)
-{
-    const intmax_t a = (_a < 0) ? -_a : _a;
-    const intmax_t b = (_b < 0) ? -_b : _b;
-
-    return ( (_a > 0) == (_b > 0) )
-           ? ((INTMAX_MAX / a) < b)
-           : ((INTMAX_MIN / a) > -b);
-}
-
-/**
  * @brief Multiplies two widened integers, as CLI11's checked_multiply.
  *
  * @param[in,out] _a  one factor, replaced by the product; untouched on
@@ -537,27 +511,17 @@ d_internal_unit_times_integer(
         return true;
     }
 
-    // by 0 or 1 nothing overflows
-    if ( (_a->s == 0)  ||
-         (_b->s == 0)  ||
-         (_a->s == 1)  ||
-         (_b->s == 1) )
-    {
-        _a->s *= _b->s;
+    intmax_t product = 0;
 
-        return true;
-    }
-
-    // with the least value anything else overflows
-    if ( (_a->s == INTMAX_MIN)  ||
-         (_b->s == INTMAX_MIN)  ||
-         (d_internal_unit_overflows(_a->s,
-                                    _b->s)) )
+    // signed: a product outside intmax_t, as CLI11's overflowCheck finds it
+    if (d_ckd_mul_imax(&product,
+                       _a->s,
+                       _b->s))
     {
         return false;
     }
 
-    _a->s *= _b->s;
+    _a->s = product;
 
     return true;
 }

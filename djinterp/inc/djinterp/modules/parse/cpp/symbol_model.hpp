@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SYMBOL_MODEL_HPP
@@ -54,16 +54,17 @@
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// std
-#include <cstddef>
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "./substrate.hpp"  // NS_PARSE
-#include "parsers/cpp/cpp.hpp"
-#include "../../../cpp/container/arena/arena.hpp"
+#include "../../../cpp/djinterp.hpp"               // framework root
+#include "./substrate.hpp"                         // NS_PARSE
+#include "parsers/cpp/cpp.hpp"                     // symbol_kind,
+                                                   // access_specifier
+#include "../../../cpp/container/arena/arena.hpp"  // DNodeArena
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t, uint16_t,
-                                             // uint8_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
+                                                       // uint16_t, uint8_t,
+                                                       // uint64_t
+
 
 NS_DJINTERP
 NS_PARSE

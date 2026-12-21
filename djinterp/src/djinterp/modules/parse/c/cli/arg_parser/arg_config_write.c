@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -27,6 +27,7 @@
 #include <string.h>  // memchr, strcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/symbol/ascii.h"  // d_ascii_char_is_printable
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
@@ -45,25 +46,6 @@
 //   constant: the length past which CLI11 writes a value holding escapable
 // characters as a `'''` literal over lines, outside an array.
 static const size_t LONG_VALUE = 100u;
-
-/**
- * @brief Tells whether a byte prints, as C's isprint does in the "C" locale.
- *
- * @param[in] _c  the byte.
- * @return `true` for a byte from the space to the tilde; `false` otherwise.
- *
- * C's isprint in the "C" locale, as CLI11 calls it: a byte from the space to
- * the tilde.
- */
-D_STATIC
-bool
-d_internal_ini_printable(
-    char _c
-)
-{
-    return ( ((unsigned char)_c >= 0x20u) &&
-             ((unsigned char)_c <= 0x7Eu) );
-}
 
 /**
  * @brief Tells whether a value is one of the words CLI11 writes bare.
@@ -310,8 +292,8 @@ d_internal_ini_prints(
     {
         const char c = _value.data[at];
 
-        if ( (!d_internal_ini_printable(c))  &&
-             (c != '\n')                     &&
+        if ( (!d_ascii_char_is_printable(c))  &&
+             (c != '\n')                      &&
              (c != '\t') )
         {
             return false;
@@ -409,7 +391,7 @@ d_internal_ini_character(
 )
 {
     // a byte that does not print
-    if (!d_internal_ini_printable(_value.data[0]))
+    if (!d_ascii_char_is_printable(_value.data[0]))
     {
         return d_arg_internal_binary_escape(_value,
                                             false,
@@ -645,39 +627,6 @@ struct dj_arg_internal_ini_writer
 };
 
 /**
- * @brief Tells whether text holds any of a set of bytes, as find_first_of.
- *
- * @param[in] _text   the text.
- * @param[in] _set    the bytes, NUL among them when it is one.
- * @param[in] _count  how many.
- * @return `true` when it holds one; `false` otherwise.
- *
- * find_first_of over a set of bytes, NUL among them when one is: whether the
- * text holds any of them.
- */
-D_STATIC
-bool
-d_internal_ini_has_any(
-    struct dj_pack_text _text,
-    const char*         _set,
-    size_t              _count
-)
-{
-    // each byte against each of the set
-    for (size_t at = 0u; at < _text.length; ++at)
-    {
-        if (memchr(_set,
-                   _text.data[at],
-                   _count) != NULL)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/**
  * @brief Appends a name as CLI11's clean_name_string writes it.
  *
  * @param[in]     _writer  the writer, whose key characters apply.
@@ -698,18 +647,24 @@ d_internal_ini_clean(
     struct dj_arg_buffer*                    _out
 )
 {
-    const bool bracketed = ( (_name.length > 0u)     &&
-                             (_name.data[0] == '[')  &&
-                             (_name.data[_name.length - 1u] == ']') );
+    const bool   bracketed = ( (_name.length > 0u)     &&
+                               (_name.data[0] == '[')  &&
+                               (_name.data[_name.length - 1u] == ']') );
+    const size_t key       =
+        d_pack_text_find_any(_name,
+                             d_arg_internal_span(_writer->keys,
+                                                 sizeof _writer->keys),
+                             0u);
+    const size_t quote     =
+        d_pack_text_find_any(_name,
+                             d_arg_internal_span("'`\"\\",
+                                                 4u),
+                             0u);
 
     // a name that reads as it is
-    if ( (!d_internal_ini_has_any(_name,
-                                  _writer->keys,
-                                  sizeof _writer->keys))  &&
-         (!bracketed)                                     &&
-         (!d_internal_ini_has_any(_name,
-                                  "'`\"\\",
-                                  4u)) )
+    if ( (key == D_PACK_TEXT_NPOS)  &&
+         (!bracketed)               &&
+         (quote == D_PACK_TEXT_NPOS) )
     {
         return d_arg_buffer_append_text(_out,
                                         _name);

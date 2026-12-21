@@ -26,11 +26,24 @@
 *   - css_at_rule                @name prelude { ... }
 *   - css_stylesheet             top-level container
 *
+* HOW TO USE
+* ----------
+*   Include it for the records a parsed stylesheet is made of; css_parser.hpp
+* produces them and css_engine.hpp matches them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_ast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_AST_HPP
@@ -43,12 +56,11 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <string>
-#include <vector>
+#include <memory>  // std::shared_ptr
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

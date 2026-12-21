@@ -42,11 +42,24 @@
 *   IV.   dimap                      profunctor transport across iso
 *   V.    round-trip law helpers     compile- and run-time checks
 *
+* HOW TO USE
+* ----------
+*   Pair a parser with the composition that inverts it as a DPrism, then go
+* either way between text and the term; the round trip is the prism's law.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PRISM_HPP
@@ -59,18 +72,18 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <functional>   // std::function
+#include <string>       // std::basic_string
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/meta/type_utility.hpp" // void_t
-#include "../../../cpp/functional/profunctor.hpp"
-#include "../../../cpp/functional/recursion.hpp"
-#include "./parse.hpp"
-#include "./parser/parser.hpp"
+#include "../../../cpp/djinterp.hpp"               // framework root
+#include "../../../cpp/meta/type_utility.hpp"      // void_t
+#include "../../../cpp/functional/profunctor.hpp"  // profunctor_traits, dimap
+#include "../../../cpp/functional/recursion.hpp"   // recursive_traits,
+                                                   // is_recursive
+#include "./parse.hpp"                             // DParseResult, DParseState
+#include "./parser/parser.hpp"                     // DParser
 
 
 NS_DJINTERP
@@ -504,7 +517,10 @@ struct profunctor_traits<parse::DPrism<Carrier, Element>, void>
         const parse::DPrism<Carrier, Element>& _p,
         Pre                                   _pre,
         Post                                  _post
-    ) -> parse::DPrism< typename std::decay<decltype( _post(std::declval<Carrier>()))>::type, Element>
+    ) -> parse::DPrism<
+           typename std::decay<
+               decltype(_post(std::declval<Carrier>()))>::type,
+           Element>
     {
         using post_type =
             typename std::decay<decltype(

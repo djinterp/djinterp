@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP
@@ -56,14 +56,15 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <unordered_map>
-#include <vector>
+#include <cstddef>        // std::size_t
+#include <unordered_map>  // std::unordered_map
+#include <vector>         // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../../../../cpp/container/arena/arena.hpp" // node_id
+#include "../../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../../cpp/container/arena/arena.hpp"  // node_id
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint64_t
+#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                             // uint64_t
 
 
 NS_DJINTERP

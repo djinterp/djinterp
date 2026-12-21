@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parse/c/source/source_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -65,6 +65,8 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
+// djinterp
+#include "../../../../c/djinterp.h"  // framework root
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t
 
@@ -151,6 +153,8 @@ struct dj_reader
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
+
+D_EXTERN_C_BEGIN
 
 // 2.1    Source lifetime
 //------------------------------------------------------------------------------
@@ -416,5 +420,7 @@ uint32_t
 d_reader_column(
     const struct dj_reader* _reader
 );
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_SOURCE_READER_H

@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -52,153 +52,6 @@ static const size_t NPOS = (size_t)-1;
 static const char dj_internal_default_section[] = "default";
 
 /**
- * @brief Finds a byte at or after a place, as std::string::find_first_of(_c,
- *        _from).
- *
- * @param[in] _text  the text.
- * @param[in] _c     the byte.
- * @param[in] _from  the place.
- * @return its position; NPOS when there is none, or `_from` is past the end.
- *
- * std::string::find_first_of(_c, _from): the first `_c` at or after
- * `_from`, or NPOS; a `_from` past the end finds nothing.
- */
-D_STATIC
-size_t
-d_internal_config_find(
-    struct dj_pack_text _text,
-    char                _c,
-    size_t              _from
-)
-{
-    const char* const found = (_from < _text.length)
-                              ? (const char*)memchr(_text.data + _from,
-                                                    (unsigned char)_c,
-                                                    _text.length - _from)
-                              : NULL;
-
-    return (found != NULL)
-           ? (size_t)(found - _text.data)
-           : NPOS;
-}
-
-/**
- * @brief Finds any of three bytes at or after a place, as find_first_of over
- *        them.
- *
- * @param[in] _text  the text.
- * @param[in] _set   the three bytes, NUL among them when one is.
- * @param[in] _from  the place.
- * @return the first's position; NPOS when there is none.
- *
- * find_first_of over a set of three bytes - NUL among them when one is NUL,
- * as CLI11's std::string of them holds it - from `_from` on.
- */
-D_STATIC
-size_t
-d_internal_config_find_any(
-    struct dj_pack_text _text,
-    const char*         _set,
-    size_t              _from
-)
-{
-    // each byte from `_from` on
-    for (size_t at = _from; at < _text.length; ++at)
-    {
-        if ( (_text.data[at] == _set[0])  ||
-             (_text.data[at] == _set[1])  ||
-             (_text.data[at] == _set[2]) )
-        {
-            return at;
-        }
-    }
-
-    return NPOS;
-}
-
-/**
- * @brief Finds the first byte at or after a place that is not a byte, as
- *        find_first_not_of(_c, _from).
- *
- * @param[in] _text  the text.
- * @param[in] _c     the byte.
- * @param[in] _from  the place.
- * @return its position; NPOS when there is none.
- *
- * find_first_not_of(_c, _from): the first byte at or after `_from` that is
- * not `_c`, or NPOS.
- */
-D_STATIC
-size_t
-d_internal_config_skip(
-    struct dj_pack_text _text,
-    char                _c,
-    size_t              _from
-)
-{
-    // past each `_c`
-    for (size_t at = _from; at < _text.length; ++at)
-    {
-        if (_text.data[at] != _c)
-        {
-            return at;
-        }
-    }
-
-    return NPOS;
-}
-
-/**
- * @brief Finds the first byte that is neither a space nor a tab, as
- *        find_first_not_of(" \\t").
- *
- * @param[in] _text  the text.
- * @return its position; NPOS when there is none.
- *
- * find_first_not_of(" \\t"): the first byte that is neither a space nor a
- * tab, or NPOS.
- */
-D_STATIC
-size_t
-d_internal_config_unblank(
-    struct dj_pack_text _text
-)
-{
-    // past the spaces and tabs
-    for (size_t at = 0u; at < _text.length; ++at)
-    {
-        if ( (_text.data[at] != ' ') &&
-             (_text.data[at] != '\t') )
-        {
-            return at;
-        }
-    }
-
-    return NPOS;
-}
-
-/**
- * @brief Tells whether a byte is one of the three quotes CLI11's reader passes
- *        over whole.
- *
- * @param[in] _c  the byte.
- * @return `true` for `"`, `'` and a backquote; `false` otherwise.
- *
- * Whether a byte is one of the three quotes CLI11's reader passes over
- * whole.
- */
-D_STATIC
-bool
-d_internal_config_quote(
-    char _c
-)
-{
-    return ( (_c == '"')   ||
-             (_c == '\'')  ||
-             (_c == '`') );
-}
-
-/**
  * @brief Tells whether text holds any of the three quotes, as
  *        find_first_of("\\"'`") != npos.
  *
@@ -216,85 +69,13 @@ d_internal_config_has_quote(
     // each byte in turn
     for (size_t at = 0u; at < _text.length; ++at)
     {
-        if (d_internal_config_quote(_text.data[at]))
+        if (d_arg_internal_is_quote(_text.data[at]))
         {
             return true;
         }
     }
 
     return false;
-}
-
-/**
- * @brief Gives text from a place on, as substr(_from).
- *
- * @param[in] _text  the text.
- * @param[in] _from  the place.
- * @return the span from `_from` on; empty past the end.
- *
- * substr(_from): the text from `_from` on, empty past the end.
- */
-D_STATIC
-struct dj_pack_text
-d_internal_config_tail(
-    struct dj_pack_text _text,
-    size_t              _from
-)
-{
-    return (_from < _text.length)
-           ? d_arg_internal_span(_text.data + _from,
-                                 _text.length - _from)
-           : d_arg_internal_span(_text.data + _text.length,
-                                 0u);
-}
-
-/**
- * @brief Gives the first bytes of text, as substr(0, _count).
- *
- * @param[in] _text   the text.
- * @param[in] _count  how many; NPOS for all.
- * @return the span of the first `_count` bytes, or of all of them.
- *
- * substr(0, _count): the first `_count` bytes, all of them for NPOS.
- */
-D_STATIC
-struct dj_pack_text
-d_internal_config_head(
-    struct dj_pack_text _text,
-    size_t              _count
-)
-{
-    return d_arg_internal_span(_text.data,
-                               (_count < _text.length)
-                               ? _count
-                               : _text.length);
-}
-
-/**
- * @brief Drops text's leading whitespace, as CLI11's ltrim.
- *
- * @param[in] _text  the text.
- * @return the span without it.
- *
- * CLI11's ltrim: the text less its leading whitespace.
- */
-D_STATIC
-struct dj_pack_text
-d_internal_config_ltrim(
-    struct dj_pack_text _text
-)
-{
-    size_t at = 0u;
-
-    // past the whitespace
-    while ( (at < _text.length) &&
-            (d_arg_internal_is_space(_text.data[at])) )
-    {
-        at++;
-    }
-
-    return d_internal_config_tail(_text,
-                                  at);
 }
 
 /**
@@ -437,9 +218,9 @@ d_internal_config_ml_close(
             continue;
         }
 
-        const size_t found = d_internal_config_skip(_text,
-                                                    _quote,
-                                                    pos);
+        const size_t found = d_pack_text_find_not(_text,
+                                                  _quote,
+                                                  pos);
         const size_t end   = (found != NPOS) ? found : _text.length;
         size_t       rest  = end;
 
@@ -497,9 +278,9 @@ d_internal_config_getline(
         return false;
     }
 
-    const size_t end  = d_internal_config_find(_lines->text,
-                                               '\n',
-                                               _lines->at);
+    const size_t end  = d_pack_text_find(_lines->text,
+                                         '\n',
+                                         _lines->at);
     const size_t stop = (end != NPOS) ? end : _lines->text.length;
 
     *_line     = d_arg_internal_span(_lines->text.data + _lines->at,
@@ -1265,7 +1046,7 @@ d_internal_config_parts(
     struct dj_pack_text*                  _last
 )
 {
-    struct dj_pack_text rest    = d_arg_internal_trim(_path);
+    struct dj_pack_text rest    = d_pack_text_trim(_path);
     struct dj_pack_text pending = d_arg_internal_span(rest.data,
                                                       0u);
     bool                held    = false;
@@ -1340,9 +1121,9 @@ d_internal_config_parents(
     if (!d_arg_internal_equal_nocase_cstr(_reader->section,
                                           dj_internal_default_section))
     {
-        status = (d_internal_config_find(_reader->section,
-                                         separator,
-                                         0u) != NPOS)
+        status = (d_pack_text_find(_reader->section,
+                                   separator,
+                                   0u) != NPOS)
                  ? d_internal_config_parts(_reader,
                                            _reader->section,
                                            _item,
@@ -1355,9 +1136,9 @@ d_internal_config_parents(
     // the name's parts before its last
     if ( (status == D_ARG_OK)  &&
          (_name != NULL)       &&
-         (d_internal_config_find(*_name,
-                                 separator,
-                                 0u) != NPOS) )
+         (d_pack_text_find(*_name,
+                           separator,
+                           0u) != NPOS) )
     {
         status = d_internal_config_parts(_reader,
                                          *_name,
@@ -1669,7 +1450,7 @@ d_internal_config_ml_comment(
     while (d_internal_config_getline(&_reader->lines,
                                      &next))
     {
-        if (d_internal_config_ml_string(d_arg_internal_trim(next),
+        if (d_internal_config_ml_string(d_pack_text_trim(next),
                                         quote))
         {
             break;
@@ -1703,9 +1484,9 @@ d_internal_config_header_comment(
     // not a header with a comment after it
     if ( (_line->data[0] != '[')                   ||
          (_line->data[_line->length - 1u] == ']')  ||
-         (d_internal_config_find(*_line,
-                                 comment,
-                                 0u) == NPOS) )
+         (d_pack_text_find(*_line,
+                           comment,
+                           0u) == NPOS) )
     {
         return;
     }
@@ -1717,7 +1498,7 @@ d_internal_config_header_comment(
     {
         const char c = _line->data[at];
 
-        if (d_internal_config_quote(c))
+        if (d_arg_internal_is_quote(c))
         {
             // a quote's closing never allocates, so it cannot fail
             (void)d_arg_internal_close_sequence(*_line,
@@ -1739,8 +1520,8 @@ d_internal_config_header_comment(
     // a comment found: the line before it
     if (at < _line->length)
     {
-        *_line = d_arg_internal_trim(d_internal_config_head(*_line,
-                                                            at));
+        *_line = d_pack_text_trim(d_pack_text_head(*_line,
+                                                   at));
     }
 
     return;
@@ -1816,7 +1597,7 @@ d_internal_config_search_start(
     {
         const char c = _line.data[at];
 
-        if (d_internal_config_quote(c))
+        if (d_arg_internal_is_quote(c))
         {
             // a quote's closing never allocates, so it cannot fail
             (void)d_arg_internal_close_sequence(_line,
@@ -1838,9 +1619,10 @@ d_internal_config_search_start(
         }
         else
         {
-            at = d_internal_config_find_any(_line,
-                                            set,
-                                            at);
+            at = d_pack_text_find_any(_line,
+                                      d_arg_internal_span(set,
+                                                          3u),
+                                      at);
         }
     }
 
@@ -1866,7 +1648,7 @@ d_internal_config_uncomment(
     struct dj_pack_text* _value
 )
 {
-    struct dj_pack_text rest   = d_arg_internal_trim(*_value);
+    struct dj_pack_text rest   = d_pack_text_trim(*_value);
     struct dj_pack_text first  = d_arg_internal_span(rest.data,
                                                      0u);
     int                 status = D_ARG_OK;
@@ -1879,7 +1661,7 @@ d_internal_config_uncomment(
                                            &first);
     }
 
-    *_value = d_arg_internal_trim(first);
+    *_value = d_pack_text_trim(first);
 
     return status;
 }
@@ -1903,7 +1685,7 @@ d_internal_config_split(
     struct dj_arg_text_list* _raw
 )
 {
-    struct dj_pack_text rest   = d_arg_internal_trim(_value);
+    struct dj_pack_text rest   = d_pack_text_trim(_value);
     int                 status = D_ARG_OK;
 
     // a piece at a time
@@ -1962,7 +1744,7 @@ d_internal_config_array(
                                        &next)) )
     {
         (void)d_arg_buffer_append_text(value,
-                                       d_arg_internal_trim(next));
+                                       d_pack_text_trim(next));
     }
 
     // check if memory allocation was successful
@@ -1979,8 +1761,8 @@ d_internal_config_array(
                                      (value->length >= 2u)
                                      ? (value->length - 2u)
                                      : 0u)
-               : d_internal_config_tail(d_arg_buffer_text(value),
-                                        1u),
+               : d_pack_text_tail(d_arg_buffer_text(value),
+                                  1u),
                _reader->array_separator,
                _raw);
 }
@@ -2020,9 +1802,9 @@ d_internal_config_values(
 
     // a list, split at the separator
     if ( (lists)                                         &&
-         (d_internal_config_find(_value,
-                                 _reader->array_separator,
-                                 0u) != NPOS) )
+         (d_pack_text_find(_value,
+                           _reader->array_separator,
+                           0u) != NPOS) )
     {
         return d_internal_config_split(_value,
                                        _reader->array_separator,
@@ -2031,9 +1813,9 @@ d_internal_config_values(
 
     // a list, split at whitespace
     if ( (lists)                            &&
-         (d_internal_config_find(_value,
-                                 ' ',
-                                 0u) != NPOS) )
+         (d_pack_text_find(_value,
+                           ' ',
+                           0u) != NPOS) )
     {
         return d_internal_config_split(_value,
                                        '\0',
@@ -2170,8 +1952,8 @@ d_internal_config_ml_first(
     {
         _ml->open = false;
         (void)d_arg_buffer_append_text(&_reader->value,
-                                       d_internal_config_head(_text,
-                                                              close));
+                                       d_pack_text_head(_text,
+                                                        close));
 
         return (_ml->quote == '"')
                ? d_internal_config_ml_unescape(_reader)
@@ -2221,7 +2003,7 @@ d_internal_config_ml_more(
     // joined to what came before
     if (_ml->extension)
     {
-        text = d_arg_internal_trim(text);
+        text = d_pack_text_trim(text);
     }
     else if ( (!_ml->first) ||
               (value->length > 0u) )
@@ -2272,13 +2054,13 @@ d_internal_config_ml_last(
 )
 {
     struct dj_arg_buffer* const value = &_reader->value;
-    struct dj_pack_text         text  = d_internal_config_head(_line,
-                                                               _close);
+    struct dj_pack_text         text  = d_pack_text_head(_line,
+                                                         _close);
 
     // joined to what came before
     if (_ml->extension)
     {
-        text = d_internal_config_ltrim(text);
+        text = d_pack_text_trim_left(text);
     }
     else if ( (!_ml->first) ||
               (value->length > 0u) )
@@ -2332,13 +2114,16 @@ d_internal_config_ml_value(
 {
     struct dj_arg_internal_config_ml ml     = { _quote, true, false, true };
     const size_t                     blank  =
-        d_internal_config_unblank(_entry->buffer);
+        d_pack_text_find_not_any(_entry->buffer,
+                                 d_arg_internal_span(" \t",
+                                                     2u),
+                                 0u);
     const size_t                     offset = (blank != NPOS) ? blank : 0u;
     const struct dj_pack_text        first  =
-        d_internal_config_tail(
-            d_internal_config_ltrim(
-                d_internal_config_tail(_entry->buffer,
-                                       offset + _delimiter + 1u)),
+        d_pack_text_tail(
+            d_pack_text_trim_left(
+                d_pack_text_tail(_entry->buffer,
+                                 offset + _delimiter + 1u)),
             3u);
     struct dj_pack_text              line   = d_arg_internal_span(first.data,
                                                                   0u);
@@ -2407,13 +2192,13 @@ d_internal_config_name_value(
     size_t                                _comment
 )
 {
-    struct dj_pack_text value  = d_arg_internal_trim(d_internal_config_tail(
-                                                         _entry->line,
-                                                         _delimiter + 1u));
+    struct dj_pack_text value  = d_pack_text_trim(d_pack_text_tail(
+                                                      _entry->line,
+                                                      _delimiter + 1u));
     int                 status = D_ARG_OK;
 
-    _entry->name = d_arg_internal_trim(d_internal_config_head(_entry->line,
-                                                              _delimiter));
+    _entry->name = d_pack_text_trim(d_pack_text_head(_entry->line,
+                                                     _delimiter));
 
     // a multiline string
     if (d_internal_config_ml_opens(value))
@@ -2462,13 +2247,13 @@ d_internal_config_split_line(
         d_internal_config_search_start(format,
                                        _entry->line);
     const size_t                             comment =
-        d_internal_config_find(_entry->line,
-                               format->comment,
-                               start);
+        d_pack_text_find(_entry->line,
+                         format->comment,
+                         start);
     const size_t                             found   =
-        d_internal_config_find(_entry->line,
-                               format->value_delimiter,
-                               start + 1u);
+        d_pack_text_find(_entry->line,
+                         format->value_delimiter,
+                         start + 1u);
 
     // a name and a value
     if ( (found != NPOS) &&
@@ -2480,8 +2265,8 @@ d_internal_config_split_line(
                                             comment);
     }
 
-    _entry->name = d_arg_internal_trim(d_internal_config_head(_entry->line,
-                                                              comment));
+    _entry->name = d_pack_text_trim(d_pack_text_head(_entry->line,
+                                                     comment));
 
     return d_arg_internal_text_push(_entry->raw,
                                     d_arg_internal_span("true",
@@ -2756,7 +2541,7 @@ d_internal_config_line(
 )
 {
     const char          comment = _reader->format->comment;
-    struct dj_pack_text line    = d_arg_internal_trim(_buffer);
+    struct dj_pack_text line    = d_pack_text_trim(_buffer);
 
     // too short to mean anything
     if (line.length < 3u)

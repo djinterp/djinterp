@@ -9,11 +9,28 @@
 *   Everything here is compiled only with D_INTERNAL_ARG_PARSER_COMPLETION;
 * without it the header declares nothing.
 *
+* HOW TO USE
+* ----------
+*   Ask a command handle for the completion script of a shell, written to a sink
+* or made a std::string, or give the parser a completion flag
+* (DArgParser::set_completion_flag) that writes one when asked.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. The shell is an argument
+* of each call.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_COMPLETION, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -39,14 +56,15 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_CLI_ARG_PARSER_ARG_COMPLETION_HPP 1
 
 // std
-#include <string>     // std::string
+#include <string>  // std::string
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_sink
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "./arg_command.hpp"              // DCommand, raise_out_of_memory
-#include "./arg_common.hpp"               // DStatus, DText, string_sink
-#include "../../../c/cli/arg_parser/arg_completion.h"                               // d_arg_completion_script
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "./arg_command.hpp"  // DCommand, raise_out_of_memory
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // string_sink
+#include "../../../c/cli/arg_parser/arg_completion.h"         // d_arg_completion_script
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
 

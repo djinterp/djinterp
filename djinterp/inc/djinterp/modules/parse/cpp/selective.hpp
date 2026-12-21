@@ -47,11 +47,24 @@
 *   VI.   selective_branch / selective_if_s / selective_when_s
 *                                            derived combinators
 *
+* HOW TO USE
+* ----------
+*   Use select, branch or ifS to choose between two effects on the shape of an
+* earlier result, both branches staying visible.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -81,14 +94,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <functional>
-#include <type_traits>
-#include <utility>
+#include <functional>   // std::function
+#include <type_traits>  // std::enable_if, std::decay, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/functional/functor.hpp"
-#include "../../../cpp/functional/applicative.hpp"
-#include "../../../cpp/functional/monad.hpp"
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/functional/functor.hpp"      // rebind
+#include "../../../cpp/functional/applicative.hpp"  // rebind, pure
+#include "../../../cpp/functional/monad.hpp"        // is_monad,
+                                                    // monad_value_type
 
 
 NS_DJINTERP
@@ -389,7 +403,13 @@ auto selective_branch(
     const DiscEffect&  _disc,
     const LeftEffect&  _fl,
     const RightEffect& _fr
-) -> typename monad_rebind< DiscEffect, typename std::decay<decltype( std::declval<typename LeftEffect::value_type>()( std::declval<typename DiscEffect::value_type ::left_type>()))>::type>::type
+) -> typename monad_rebind<
+       DiscEffect,
+       typename std::decay<
+           decltype(std::declval<typename LeftEffect::value_type>()(
+                        std::declval<
+                            typename DiscEffect::value_type::left_type>()))
+           >::type>::type
 {
     using disc_value = typename DiscEffect::value_type;
     using L = typename disc_value::left_type;

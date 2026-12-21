@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -56,16 +56,17 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::strlen, std::strcmp, std::strncmp
+#include <string>   // std::string
+#include <utility>  // std::pair, std::make_pair
+#include <vector>   // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "./css_ast.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "./css_ast.hpp"                    // NS_CSS, DCssAttributeOp
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, uint32_t
+#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
+                                                             // uint32_t
 
 
 NS_DJINTERP

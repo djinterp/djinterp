@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/render.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,9 +68,9 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_EXPR_RENDER_HPP 1
 
 // djinterp
-#include "./term.hpp"                                 // DTerm, DNodeView
-#include "./signature.hpp"                            // DSignature
-#include "../../c/expr/render.h"                      // the C renderer
+#include "./term.hpp"             // DTerm, DNodeView
+#include "./signature.hpp"        // DSignature
+#include "../../c/expr/render.h"  // the C renderer
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset

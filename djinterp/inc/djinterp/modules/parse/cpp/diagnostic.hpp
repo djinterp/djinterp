@@ -14,11 +14,27 @@
 * views. A view pairs a record with the sink that holds its text, because a
 * diagnostic's message is an arena offset and means nothing without it.
 *
+* HOW TO USE
+* ----------
+*   Declare a DDiagnostics, or a DFixedDiagnostics<N, M> where a stage must not
+* allocate, pass its address to a C stage as the sink it is, and iterate it
+* afterwards as a range of views.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_DIAG_FORMAT and D_CFG_PARSE_DIAG_HEAP, set in
+* modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -55,16 +71,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>           // std::size_t, std::ptrdiff_t
-#include <iterator>          // std::forward_iterator_tag
-#include <type_traits>       // std::is_standard_layout
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <iterator>     // std::forward_iterator_tag
+#include <type_traits>  // std::is_standard_layout
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "../c/diagnostic.h"                      // the C facility this layer faces
-#include "./substrate.hpp"   // NS_PARSE, without parse.hpp
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "../c/diagnostic.h"          // the C facility this layer faces
+#include "./substrate.hpp"            // NS_PARSE, without parse.hpp
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t,
-                                             // uint16_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                       // uint32_t, uint16_t
+
 
 NS_DJINTERP
 NS_PARSE

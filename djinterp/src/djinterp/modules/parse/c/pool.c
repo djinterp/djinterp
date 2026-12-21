@@ -7,26 +7,19 @@
 * path:      /src/djinterp/modules/parse/c/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/pool.h"  // corresponding header
 // std
 #include <string.h>  // memset, memcpy, memcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
+#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_fold
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_POOL_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 #endif  // D_INTERNAL_PARSE_POOL_HEAP
 
-
-// D_INTERNAL_POOL_FNV_BASIS
-//   constant: FNV-1a's 64-bit offset basis, where every digest starts.
-#define D_INTERNAL_POOL_FNV_BASIS  1469598103934665603ULL
-
-// D_INTERNAL_POOL_FNV_PRIME
-//   constant: FNV-1a's 64-bit prime, by which each folded value is multiplied.
-#define D_INTERNAL_POOL_FNV_PRIME  1099511628211ULL
 
 /*
 d_parse_pool_init
@@ -397,22 +390,6 @@ d_parse_pool_intern_string(
                                (uint32_t)length);
 }
 
-/**
- * @brief Folds one value into a 64-bit FNV-1a digest.
- *
- * @param[in] _digest  the digest so far.
- * @param[in] _value   the value to fold in.
- * @return the digest with the value folded in.
- */
-static uint64_t
-d_internal_fold(
-    uint64_t _digest,
-    uint64_t _value
-)
-{
-    return (_digest ^ _value) * D_INTERNAL_POOL_FNV_PRIME;
-}
-
 /*
 d_parse_pool_hash
   FNV-1a over the entry lengths and the blob bytes, in index order - not over
@@ -430,10 +407,10 @@ d_parse_pool_hash(
          (!_pool->entries)  ||
          (!_pool->bytes)    )
     {
-        return D_INTERNAL_POOL_FNV_BASIS;
+        return D_HASH_FNV1A64_BASIS;
     }
 
-    uint64_t digest = D_INTERNAL_POOL_FNV_BASIS;
+    uint64_t digest = D_HASH_FNV1A64_BASIS;
 
     // fold each blob in index order, length first, so a run of equal-looking
     // entries cannot alias by concatenation
@@ -442,15 +419,11 @@ d_parse_pool_hash(
         const uint32_t    length = _pool->entries[index].length;
         const char* const data   = _pool->bytes + _pool->entries[index].offset;
 
-        digest = d_internal_fold(digest,
-                                 length);
-
-        // then each byte of the blob
-        for (uint32_t byte = 0u; byte < length; byte++)
-        {
-            digest = d_internal_fold(digest,
-                                     (unsigned char)data[byte]);
-        }
+        digest = d_hash_fnv1a64_fold(digest,
+                                     length);
+        digest = d_hash_fnv1a64_bytes(digest,
+                                      data,
+                                      length);
     }
 
     return digest;

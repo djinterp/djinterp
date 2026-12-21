@@ -19,11 +19,28 @@
 * the C library. A callback may return nothing, a cli::status, or - where
 * CLI11's returns one - a bool.
 *
+* HOW TO USE
+* ----------
+*   Add an option, a flag or a positional to a command and keep the cli::option
+* handle it returns; chain its settings on the handle, and read its results
+* after the parse as text, as a value or into a variable.
+*
+* OPTIONS
+* -------
+*   An option's settings - CLI11's Option settings - are chosen at run time by
+* the calls that set them.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_INTEGER_RULE, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,15 +81,16 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // DStatus, DText, lists, guard,
-                                          // callables
-#include "./arg_type.hpp"                 // type_traits, to_text
-#include "./arg_validator.hpp"            // DValidator, DValidatorHandle
-#include "../../../c/cli/arg_parser/arg_option.h"                                   // dj_arg_option
-#include "../../../c/cli/arg_parser/arg_parser.h"                                   // d_arg_option_fail
+#include "../../../../../cpp/djinterp.hpp"         // framework root
+#include "../../../../../c/util/sink_common.h"     // dj_pack_text, dj_pack_sink
+#include "../../../../../env/env.h"                // language levels
+#include "./arg_common.hpp"                        // DStatus, DText, lists,
+                                                   // guard, callables
+#include "./arg_type.hpp"                          // type_traits, to_text
+#include "./arg_validator.hpp"                     // DValidator,
+                                                   // DValidatorHandle
+#include "../../../c/cli/arg_parser/arg_option.h"  // dj_arg_option
+#include "../../../c/cli/arg_parser/arg_parser.h"  // d_arg_option_fail
 
 
 namespace djinterp

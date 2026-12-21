@@ -18,11 +18,26 @@
 * operands are all immediates and branch targets can therefore have its program
 * built at compile time and its pool left empty.
 *
+* HOW TO USE
+* ----------
+*   Build a DProgram of instructions, run it on a machine, and write it out or
+* read it back where transport is configured.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSE_PROGRAM_HEAP and D_CFG_PARSE_PROGRAM_TRANSPORT, set in
+* modules/parse/config/c/cfg_parse.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -55,18 +70,20 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>           // std::size_t
-#include <type_traits>       // std::is_standard_layout, std::is_trivial
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_standard_layout, std::is_trivial
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./charset.hpp"     // parse::charset, and NS_PARSE
-#include "./diagnostic.hpp"  // parse::diagnostics
-#include "./machine.hpp"     // parse::op_set
-#include "./pool.hpp"        // parse::pool
-#include "../c/program.h"                         // the C IR this layer faces
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./charset.hpp"              // parse::charset, and NS_PARSE
+#include "./diagnostic.hpp"           // parse::diagnostics
+#include "./machine.hpp"              // parse::op_set
+#include "./pool.hpp"                 // parse::pool
+#include "../c/program.h"             // the C IR this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, int32_t,
-                                             // uint16_t, uint32_t, ...
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                       // int32_t, uint16_t,
+                                                       // uint32_t, ...
+
 
 NS_DJINTERP
 NS_PARSE

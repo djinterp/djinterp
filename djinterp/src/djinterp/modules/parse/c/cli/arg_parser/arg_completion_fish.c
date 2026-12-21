@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_fish.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -952,39 +952,6 @@ d_internal_complete_fish_info(
 }
 
 /**
- * @brief Finds where a positional comes among its command's.
- *
- * @param[in] _model  the model.
- * @param[in] _index  the positional's place in the model.
- * @return how many positionals of the same command come before it.
- *
- * Where a positional comes among its command's: the positionals before it
- * under the same command.
- */
-D_STATIC
-size_t
-d_internal_complete_fish_slot(
-    const struct dj_arg_internal_model* _model,
-    size_t                              _index
-)
-{
-    size_t slot = 0u;
-
-    // each option before it
-    for (size_t index = 0u; index < _index; ++index)
-    {
-        if ( (_model->options[index].slots != 0) &&
-             (_model->options[index].command ==
-              _model->options[_index].command) )
-        {
-            ++slot;
-        }
-    }
-
-    return slot;
-}
-
-/**
  * @brief Appends a positional's key, as "command:slot".
  *
  * @param[in]     _model  the model.
@@ -1013,8 +980,8 @@ d_internal_complete_fish_pk(
     (void)d_arg_buffer_printf(_out,
                               " '%zu:%zu'",
                               _model->options[_index].command,
-                              d_internal_complete_fish_slot(_model,
-                                                            _index));
+                              d_arg_internal_complete_slot(_model,
+                                                           _index));
 
     return;
 }

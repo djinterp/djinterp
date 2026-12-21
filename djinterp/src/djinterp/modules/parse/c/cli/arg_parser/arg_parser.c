@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parser.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -23,6 +23,7 @@
 #include <stdlib.h>  // free
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/dio.h"       // d_vasprintf
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // errors, buffers, sinks
@@ -105,8 +106,9 @@ d_internal_parser_for(
 
 /*
 d_internal_parser_message
-  A failure's message, formatted onto the heap: NULL for no format - the status
-then speaks for itself - or for one that could not be expanded.
+  A failure's message, formatted onto the heap by the core's d_vasprintf: NULL
+for no format - the status then speaks for itself - or for one that could not
+be expanded; an empty message is an empty string of its own.
 */
 D_STATIC
 char*
@@ -121,24 +123,14 @@ d_internal_parser_message(
         return NULL;
     }
 
-    struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
+    char* message = NULL;
 
     // a message that cannot be formatted is none
-    if (d_arg_internal_vformat(&text,
-                               _format,
-                               _arguments) != D_ARG_OK)
-    {
-        d_arg_buffer_release(&text);
-
-        return NULL;
-    }
-
-    char* const message = d_arg_buffer_detach(&text);
-
-    // an empty message holds no storage of its own
-    return (message != NULL)
+    return (d_vasprintf(&message,
+                        _format,
+                        _arguments) >= 0)
            ? message
-           : d_arg_internal_copy_cstr("");
+           : NULL;
 }
 
 /**

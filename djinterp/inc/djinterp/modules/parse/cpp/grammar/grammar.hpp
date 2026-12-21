@@ -35,11 +35,25 @@
 *   (The polynomial functor F — poly_* value + type level and their
 *    Functor / Traversable instances — is in grammar/polynomial.hpp.)
 *
+* HOW TO USE
+* ----------
+*   Write a grammar as its four-tuple - nonterminals, terminals, productions and
+* a start symbol - and fold it through the polynomial vocabulary this header
+* brings with it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/grammar/grammar.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -69,16 +83,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::enable_if, std::true_type, std::false_type
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // void_t, clean_t
-#include "../../../../cpp/meta/member_traits.hpp"
-#include "../parse.hpp"
-#include "../../../../cpp/functional/polynomial.hpp"
+#include "../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../cpp/meta/type_utility.hpp"      // void_t, clean_t
+#include "../../../../cpp/meta/member_traits.hpp"  // D_DEFINE_HAS_MEMBER_TYPE,
+                                                   // D_DEFINE_MEMBER_TYPE_OR
+#include "../parse.hpp"                               // NS_PARSE
+#include "../../../../cpp/functional/polynomial.hpp"  // poly_var and kin,
+                                                      // which a consumer sees
 
 
 NS_DJINTERP

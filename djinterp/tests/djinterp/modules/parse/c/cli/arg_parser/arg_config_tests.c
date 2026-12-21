@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_config_tests.h"  // corresponding header
 // std
@@ -8329,6 +8329,9 @@ d_internal_config_e04(
 /**
  * @brief E13: an option given on the command line before the file.
  *
+ * @note Also run for E36, E37, E43, E50, E71, E72 and E73, which are the same
+ *       case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
@@ -8515,72 +8518,6 @@ d_internal_config_e34(
 }
 
 /**
- * @brief E36: values over lines, escaped and literal.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e36(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
-/**
- * @brief E43: an option that takes a value given its name alone.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e43(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
-/**
  * @brief E44: an option that may take a value, and a flag, given their
  *        names alone.
  *
@@ -8658,39 +8595,6 @@ d_internal_config_e49(
                                          (int)D_ARG_MULTI_JOIN);
     d_arg_option_set_expected(j,
                               -1);
-
-    return;
-}
-
-/**
- * @brief E50: spaces and tabs around names, values and a comment.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e50(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
 
     return;
 }
@@ -8859,12 +8763,12 @@ static const struct dj_tests_arg_case FILE_OPTION_CASES[] =
       NULL,
       E34_FILES },
     { "E36",
-      d_internal_config_e36,
+      d_internal_config_e13,
       { "--config", "E36.cfg" },
       NULL,
       E36_FILES },
     { "E43",
-      d_internal_config_e43,
+      d_internal_config_e13,
       { "--config", "E43.cfg" },
       NULL,
       E43_FILES },
@@ -8879,7 +8783,7 @@ static const struct dj_tests_arg_case FILE_OPTION_CASES[] =
       NULL,
       E49_FILES },
     { "E50",
-      d_internal_config_e50,
+      d_internal_config_e13,
       { "--config", "E50.cfg" },
       NULL,
       E50_FILES }
@@ -9087,6 +8991,9 @@ d_internal_config_e23(
 
 /**
  * @brief E30: a malformed escape in a value.
+ *
+ * @note Also run for E09, E104, E66, E91, E92, E93, E94, E95, U01 and U02,
+ *       which are the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -10864,36 +10771,9 @@ d_internal_config_e08(
 }
 
 /**
- * @brief E09: names no option takes, ignored.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e09(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
  * @brief E10: a name no option takes, refused.
+ *
+ * @note Also run for E103, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -11179,7 +11059,7 @@ static const struct dj_tests_arg_case FILE_EXTRA_CASES[] =
       NULL,
       E08_FILES },
     { "E09",
-      d_internal_config_e09,
+      d_internal_config_e30,
       { "--config", "E09.cfg" },
       NULL,
       E09_FILES },
@@ -11340,35 +11220,6 @@ d_internal_config_e47(
 }
 
 /**
- * @brief E66: a file, then one that is not there.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e66(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
  * @brief E67: a default file and another given in its place.
  *
  * @param[in,out] _run  the case's run.
@@ -11462,7 +11313,7 @@ static const struct dj_tests_arg_case FILE_SOURCE_CASES[] =
       NULL,
       E47_FILES },
     { "E66",
-      d_internal_config_e66,
+      d_internal_config_e30,
       { "--config", "E66.cfg", "--config", "E66x.cfg" },
       NULL,
       E66_FILES },
@@ -11885,45 +11736,13 @@ d_internal_config_e77(
 /**
  * @brief E78: an option taking at most two values, given three.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e78(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-
-    struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                            "b",
-                                                            _app,
-                                                            "--b");
-
-    d_arg_option_set_expected_range(b,
-                                    0,
-                                    2);
-
-    return;
-}
-
-/**
- * @brief E79: an option taking at most two values, given two.
+ * @note Also run for E79, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_config_e79(
+d_internal_config_e78(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -12118,7 +11937,7 @@ static const struct dj_tests_arg_case FILE_FLAG_CASES[] =
       NULL,
       E78_FILES },
     { "E79",
-      d_internal_config_e79,
+      d_internal_config_e78,
       { "--config", "E79.cfg" },
       NULL,
       E79_FILES },
@@ -12528,37 +12347,6 @@ d_internal_config_e102(
     return;
 }
 
-/**
- * @brief E103: a section no subcommand has, refused.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e103(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    d_arg_command_set_allow_config_extras(_app,
-                                          D_ARG_CONFIG_EXTRAS_ERROR);
-
-    return;
-}
-
 // E82_FILES
 //   constant: the files E82 parses with.
 static const struct dj_tests_arg_file E82_FILES[] =
@@ -12689,7 +12477,7 @@ static const struct dj_tests_arg_case FILE_LOOKUP_CASES[] =
       NULL,
       E102_FILES },
     { "E103",
-      d_internal_config_e103,
+      d_internal_config_e10,
       { "--config", "E103.cfg" },
       NULL,
       E103_FILES }
@@ -12876,180 +12664,6 @@ d_tests_arg_config_file_marks(void)
 //==============================================================================
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
-
-/**
- * @brief E91: `{}` alone.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e91(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief E92: `{}` with a separator after it, reversed.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e92(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief E93: `{}` with a separator before it, reversed.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e93(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief E94: `{}` with another file.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e94(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief E95: an empty name.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e95(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief E104: an empty name before `{}`, reversed.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e104(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
 
 /**
  * @brief E105: a default of `{}`.
@@ -13273,32 +12887,32 @@ static const struct dj_tests_arg_file E110_FILES[] =
 static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
 {
     { "E91",
-      d_internal_config_e91,
+      d_internal_config_e30,
       { "--config", "{}" },
       NULL,
       NULL },
     { "E92",
-      d_internal_config_e92,
+      d_internal_config_e30,
       { "--config", "%%", "--config", "{}" },
       NULL,
       E92_FILES },
     { "E93",
-      d_internal_config_e93,
+      d_internal_config_e30,
       { "--config", "{}", "--config", "%%" },
       NULL,
       E93_FILES },
     { "E94",
-      d_internal_config_e94,
+      d_internal_config_e30,
       { "--config", "x", "--config", "{}" },
       NULL,
       E94_FILES },
     { "E95",
-      d_internal_config_e95,
+      d_internal_config_e30,
       { "--config", "" },
       NULL,
       NULL },
     { "E104",
-      d_internal_config_e104,
+      d_internal_config_e30,
       { "--config", "", "--config", "{}" },
       NULL,
       E104_FILES },
@@ -14193,138 +13807,6 @@ d_tests_arg_config_streams(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-/**
- * @brief E37: a literal value over lines ending in carriage returns.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e37(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
-/**
- * @brief E71: a value continued by a backslash before a carriage return.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e71(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
-/**
- * @brief E72: a Ctrl-Z alone on a line.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e72(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
-/**
- * @brief E73: values and a section, each line ending in a carriage return.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e73(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-    (void)d_tests_arg_make_option(_run,
-                                  "b",
-                                  _app,
-                                  "--b");
-
-    return;
-}
-
 // E37_FILES
 //   constant: the files E37 parses with.
 static const struct dj_tests_arg_file E37_FILES[] =
@@ -14362,22 +13844,22 @@ static const struct dj_tests_arg_file E73_FILES[] =
 static const struct dj_tests_arg_case TEXT_MODE_CASES[] =
 {
     { "E37",
-      d_internal_config_e37,
+      d_internal_config_e13,
       { "--config", "E37.cfg" },
       NULL,
       E37_FILES },
     { "E71",
-      d_internal_config_e71,
+      d_internal_config_e13,
       { "--config", "E71.cfg" },
       NULL,
       E71_FILES },
     { "E72",
-      d_internal_config_e72,
+      d_internal_config_e13,
       { "--config", "E72.cfg" },
       NULL,
       E72_FILES },
     { "E73",
-      d_internal_config_e73,
+      d_internal_config_e13,
       { "--config", "E73.cfg" },
       NULL,
       E73_FILES }
@@ -20205,64 +19687,6 @@ d_tests_arg_config_stream_nulls(void)
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 0)
 
 /**
- * @brief U01: a file named that is there.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_u01(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
- * @brief U02: a file named that is not there.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_u02(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
-
-    return;
-}
-
-/**
  * @brief U03: a default file that is not there.
  *
  * @param[in,out] _run  the case's run.
@@ -20304,12 +19728,12 @@ static const struct dj_tests_arg_file U01_FILES[] =
 static const struct dj_tests_arg_case UNBUILT_CASES[] =
 {
     { "U01",
-      d_internal_config_u01,
+      d_internal_config_e30,
       { "--config", "there.cfg" },
       NULL,
       U01_FILES },
     { "U02",
-      d_internal_config_u02,
+      d_internal_config_e30,
       { "--config", "gone.cfg" },
       NULL,
       NULL },

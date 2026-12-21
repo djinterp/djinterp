@@ -32,11 +32,24 @@
 * parse_error (with offset and message) on an unexpected or missing token.
 * The whole token sequence must be consumed; trailing tokens are an error.
 *
+* HOW TO USE
+* ----------
+*   Lex the text into tokens, then parse them against the language's operator
+* signature; precedence and associativity come from the signature.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -60,14 +73,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::decay
+#include <vector>       // std::vector
 // djinterp
-#include "./expression.hpp"
-#include "../../../../cpp/functional/maybe.hpp"
-#include "../parser/parser.hpp"
+#include "./expression.hpp"                      // DOperatorDescriptor,
+                                                 // DExpression
+#include "../../../../cpp/functional/maybe.hpp"  // maybe
+#include "../parser/parser.hpp"                  // parse::DParseResult,
+                                                 // parse::DParseStatus
 
 
 NS_DJINTERP

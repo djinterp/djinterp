@@ -49,11 +49,25 @@
 *                                           diagnostics, stats
 *   V.    is_parse_context + concept
 *
+* HOW TO USE
+* ----------
+*   Make one DParseContext for a session and hand it to each parser that writes
+* into the symbol model; read the tree, the strings and the diagnostics from it
+* afterwards.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -80,15 +94,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <unordered_map>
-#include <vector>
+#include <cstddef>        // std::size_t
+#include <string>         // std::string
+#include <unordered_map>  // std::unordered_map
+#include <vector>         // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/meta/type_utility.hpp" // void_t, clean_t
-#include "./parse.hpp"
-#include "./symbol_model.hpp"
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/type_utility.hpp"  // void_t, clean_t
+#include "./parse.hpp"                         // DParseStatus, DParseError
+#include "./symbol_model.hpp"                  // DSymbolTree
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

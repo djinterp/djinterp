@@ -21,11 +21,28 @@
 * same.
 *   A command borrows its format, which must outlive it.
 *
+* HOW TO USE
+* ----------
+*   Give a command a cli::config_format, or a class deriving from it that
+* overrides from_config, to_config or to_flag, through
+* DCommandInterface::config_formatter.
+*
+* OPTIONS
+* -------
+*   A format's characters and section are chosen at run time on the format
+* itself, as CLI11's ConfigBase chooses them.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_CONFIG_FILES, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,21 +85,23 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_CLI_ARG_PARSER_ARG_CONFIG_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
-#include <string>     // std::string
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_command.hpp"              // DCommand, raise_out_of_memory
-#include "./arg_common.hpp"               // DStatus, DText, lists, DBuffer,
-                                          // guard, DScratch
-#include "./arg_type.hpp"                 // DConversionFailure
-#include "../../../c/cli/arg_parser/arg_config.h"                                   // dj_arg_config_format,
-                                          // dj_arg_config_item
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "./arg_command.hpp"  // DCommand, raise_out_of_memory
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // lists, DBuffer,
+                                                              // guard, DScratch
+#include "./arg_type.hpp"  // DConversionFailure
+#include "../../../c/cli/arg_parser/arg_config.h"  // dj_arg_config_format,
+                                                   // dj_arg_config_item
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+
 
 namespace djinterp
 {

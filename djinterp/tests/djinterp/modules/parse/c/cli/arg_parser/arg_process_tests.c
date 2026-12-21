@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./arg_process_tests.h"  // corresponding header
 // std
@@ -893,6 +893,8 @@ d_internal_process_version(
 /**
  * @brief R01: a required option left out.
  *
+ * @note Also run for R16, which is the same case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
@@ -1221,37 +1223,13 @@ d_internal_process_r03(
 /**
  * @brief R04: a subcommand excluding an option, used with it.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r04(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const  top = d_tests_arg_make_flag(_run,
-                                                             "top",
-                                                             _app,
-                                                             "--top");
-    struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub");
-
-    (void)d_arg_command_excludes_option(sub,
-                                        top);
-
-    return;
-}
-
-/**
- * @brief R05: a subcommand excluding an option, the option given alone.
+ * @note Also run for R05, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_process_r05(
+d_internal_process_r04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1323,6 +1301,8 @@ d_internal_process_r36(
 /**
  * @brief S07: a subcommand needing an option, used alone.
  *
+ * @note Also run for R42, which is the same case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
@@ -1348,6 +1328,8 @@ d_internal_process_s07(
 
 /**
  * @brief S09: an option group excluding an option, both used.
+ *
+ * @note Also run for R47, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -1441,32 +1423,6 @@ d_internal_process_s33(
 }
 
 /**
- * @brief R42: a subcommand needing an option, not used.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r42(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const  o   = d_tests_arg_make_option(_run,
-                                                               "o",
-                                                               _app,
-                                                               "--o");
-    struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub");
-
-    (void)d_arg_command_needs_option(sub,
-                                     o);
-
-    return;
-}
-
-/**
  * @brief R46: a subcommand excluding an option and a subcommand, all
  *        used: the subcommand named.
  *
@@ -1494,38 +1450,6 @@ d_internal_process_r46(
                                         top);
     (void)d_arg_command_excludes_command(s,
                                          t);
-
-    return;
-}
-
-/**
- * @brief R47: an option group excluding an option, the group not used.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r47(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
-
-    (void)d_tests_arg_make_flag(_run,
-                                "g",
-                                g,
-                                "--g");
-
-    struct dj_arg_option* const o = d_tests_arg_make_flag(_run,
-                                                          "o",
-                                                          _app,
-                                                          "--o");
-
-    (void)d_arg_command_excludes_option(g,
-                                        o);
 
     return;
 }
@@ -1582,7 +1506,7 @@ static const struct dj_tests_arg_case RELATION_CASES[] =
       NULL,
       NULL },
     { "R05",
-      d_internal_process_r05,
+      d_internal_process_r04,
       { "--top" },
       NULL,
       NULL },
@@ -1617,7 +1541,7 @@ static const struct dj_tests_arg_case RELATION_CASES[] =
       NULL,
       NULL },
     { "R42",
-      d_internal_process_r42,
+      d_internal_process_s07,
       { NULL },
       NULL,
       NULL },
@@ -1627,7 +1551,7 @@ static const struct dj_tests_arg_case RELATION_CASES[] =
       NULL,
       NULL },
     { "R47",
-      d_internal_process_r47,
+      d_internal_process_s09,
       { "--o" },
       NULL,
       NULL },
@@ -1672,6 +1596,8 @@ d_tests_arg_process_relations(void)
 
 /**
  * @brief R07: a command requiring a subcommand, given none.
+ *
+ * @note Also run for R43, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -1784,27 +1710,6 @@ d_internal_process_s31(
     return;
 }
 
-/**
- * @brief R43: a command requiring a subcommand, given one.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r43(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    d_arg_command_require_subcommand_count(_app,
-                                           1);
-    (void)d_tests_arg_make_subcommand(_run,
-                                      _app,
-                                      "s");
-
-    return;
-}
-
 // SUBCOMMAND_COUNT_CASES
 //   constant: the cases of d_tests_arg_process_subcommand_counts.
 static const struct dj_tests_arg_case SUBCOMMAND_COUNT_CASES[] =
@@ -1835,7 +1740,7 @@ static const struct dj_tests_arg_case SUBCOMMAND_COUNT_CASES[] =
       NULL,
       NULL },
     { "R43",
-      d_internal_process_r43,
+      d_internal_process_r07,
       { "s" },
       NULL,
       NULL }
@@ -1871,41 +1776,13 @@ d_tests_arg_process_subcommand_counts(void)
 /**
  * @brief R09a: a command requiring one option, given none.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r09a(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    d_arg_command_require_option_count(_app,
-                                       1);
-    (void)d_tests_arg_make_flag(_run,
-                                "a",
-                                _app,
-                                "--a");
-    (void)d_tests_arg_make_flag(_run,
-                                "b",
-                                _app,
-                                "--b");
-    (void)d_tests_arg_make_flag(_run,
-                                "c",
-                                _app,
-                                "-c");
-
-    return;
-}
-
-/**
- * @brief R09b: a command requiring one option, given two.
+ * @note Also run for R09b, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_process_r09b(
+d_internal_process_r09a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2023,6 +1900,8 @@ d_internal_process_r09e(
 
 /**
  * @brief R09f: a command allowing two options at most, given three.
+ *
+ * @note Also run for R44, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -2185,37 +2064,6 @@ d_internal_process_s32(
 }
 
 /**
- * @brief R44: a command allowing two options at most, given two.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r44(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    d_arg_command_require_option(_app,
-                                 0u,
-                                 2u);
-    (void)d_tests_arg_make_flag(_run,
-                                "a",
-                                _app,
-                                "--a");
-    (void)d_tests_arg_make_flag(_run,
-                                "b",
-                                _app,
-                                "--b");
-    (void)d_tests_arg_make_flag(_run,
-                                "c",
-                                _app,
-                                "-c");
-
-    return;
-}
-
-/**
  * @brief R49: a command requiring at least one option, given one, its
  *        unused group's required option passed over.
  *
@@ -2260,7 +2108,7 @@ static const struct dj_tests_arg_case OPTION_COUNT_CASES[] =
       NULL,
       NULL },
     { "R09b",
-      d_internal_process_r09b,
+      d_internal_process_r09a,
       { "--a", "--b" },
       NULL,
       NULL },
@@ -2305,7 +2153,7 @@ static const struct dj_tests_arg_case OPTION_COUNT_CASES[] =
       NULL,
       NULL },
     { "R44",
-      d_internal_process_r44,
+      d_internal_process_r09f,
       { "--a", "-c" },
       NULL,
       NULL },
@@ -2350,71 +2198,13 @@ d_tests_arg_process_option_counts(void)
 /**
  * @brief S08a: a group requiring one option, given none.
  *
+ * @note Also run for S08b and S08c, which are the same case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
 d_internal_process_s08a(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
-
-    (void)d_tests_arg_make_flag(_run,
-                                "g1",
-                                g,
-                                "--g1");
-    (void)d_tests_arg_make_flag(_run,
-                                "g2",
-                                g,
-                                "--g2");
-    d_arg_command_require_option_count(g,
-                                       1);
-
-    return;
-}
-
-/**
- * @brief S08b: a group requiring one option, given two.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s08b(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
-
-    (void)d_tests_arg_make_flag(_run,
-                                "g1",
-                                g,
-                                "--g1");
-    (void)d_tests_arg_make_flag(_run,
-                                "g2",
-                                g,
-                                "--g2");
-    d_arg_command_require_option_count(g,
-                                       1);
-
-    return;
-}
-
-/**
- * @brief S08c: a group requiring one option, given one.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s08c(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2447,12 +2237,12 @@ static const struct dj_tests_arg_case GROUP_COUNT_CASES[] =
       NULL,
       NULL },
     { "S08b",
-      d_internal_process_s08b,
+      d_internal_process_s08a,
       { "--g1", "--g2" },
       NULL,
       NULL },
     { "S08c",
-      d_internal_process_s08c,
+      d_internal_process_s08a,
       { "--g2" },
       NULL,
       NULL }
@@ -2484,30 +2274,6 @@ d_tests_arg_process_group_counts(void)
 //==============================================================================
 
 /**
- * @brief R16: help asked for, a required option left out and an extra
- *        given.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r16(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                            "x",
-                                                            _app,
-                                                            "--x");
-
-    d_arg_option_set_required(x,
-                              true);
-
-    return;
-}
-
-/**
  * @brief R17: help for everything, then help.
  *
  * @param[in,out] _run  the case's run.
@@ -2531,6 +2297,8 @@ d_internal_process_r17(
 /**
  * @brief R18: help in a subcommand.
  *
+ * @note Also run for R33, which is the same case.
+ *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
@@ -2549,6 +2317,8 @@ d_internal_process_r18(
 
 /**
  * @brief R19: the version.
+ *
+ * @note Also run for S02 and S03, which are the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
@@ -2591,50 +2361,6 @@ d_internal_process_s01(
     (void)d_tests_arg_make_subcommand(_run,
                                       _app,
                                       "sub");
-
-    return;
-}
-
-/**
- * @brief S02: the version, then help.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s02(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    (void)_run;
-
-    (void)d_arg_command_set_version_flag(_app,
-                                         "--version",
-                                         "1.2.3",
-                                         NULL);
-
-    return;
-}
-
-/**
- * @brief S03: help, then the version.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s03(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    (void)_run;
-
-    (void)d_arg_command_set_version_flag(_app,
-                                         "--version",
-                                         "1.2.3",
-                                         NULL);
 
     return;
 }
@@ -2736,7 +2462,7 @@ d_internal_process_s28(
 static const struct dj_tests_arg_case HELP_CASES[] =
 {
     { "R16",
-      d_internal_process_r16,
+      d_internal_process_r01,
       { "-h", "zz" },
       NULL,
       NULL },
@@ -2761,12 +2487,12 @@ static const struct dj_tests_arg_case HELP_CASES[] =
       NULL,
       NULL },
     { "S02",
-      d_internal_process_s02,
+      d_internal_process_r19,
       { "--version", "-h" },
       NULL,
       NULL },
     { "S03",
-      d_internal_process_s03,
+      d_internal_process_r19,
       { "-h", "--version" },
       NULL,
       NULL },
@@ -3709,53 +3435,16 @@ d_internal_process_r15(
 }
 
 /**
- * @brief R33: an extra after a subcommand.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r33(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    (void)d_tests_arg_make_subcommand(_run,
-                                      _app,
-                                      "sub");
-
-    return;
-}
-
-/**
  * @brief R34: a prefix command passing on the rest at `--`, after a
  *        positional.
+ *
+ * @note Also run for R35, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
 d_internal_process_r34(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    (void)_run;
-
-    d_arg_command_set_prefix_command(_app,
-                                     D_ARG_PREFIX_SEPARATOR_ONLY);
-
-    return;
-}
-
-/**
- * @brief R35: the same, `--` first.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_r35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3814,40 +3503,13 @@ d_internal_process_s11(
 /**
  * @brief S12: an extra kept by an option group.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s12(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                            _app,
-                                                            "G");
-
-    (void)d_tests_arg_make_flag(_run,
-                                "g",
-                                g,
-                                "--g");
-    d_arg_command_set_allow_extras(g,
-                                   D_ARG_EXTRAS_CAPTURE);
-    (void)d_tests_arg_make_subcommand(_run,
-                                      _app,
-                                      "sub");
-
-    return;
-}
-
-/**
- * @brief S13: an extra kept by an option group after its flag.
+ * @note Also run for S13, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_process_s13(
+d_internal_process_s12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -3879,7 +3541,7 @@ static const struct dj_tests_arg_case EXTRAS_CASES[] =
       NULL,
       NULL },
     { "R33",
-      d_internal_process_r33,
+      d_internal_process_r18,
       { "sub", "x" },
       NULL,
       NULL },
@@ -3889,7 +3551,7 @@ static const struct dj_tests_arg_case EXTRAS_CASES[] =
       NULL,
       NULL },
     { "R35",
-      d_internal_process_r35,
+      d_internal_process_r34,
       { "--", "a", "b" },
       NULL,
       NULL },
@@ -3909,7 +3571,7 @@ static const struct dj_tests_arg_case EXTRAS_CASES[] =
       NULL,
       NULL },
     { "S13",
-      d_internal_process_s13,
+      d_internal_process_s12,
       { "--g", "x" },
       NULL,
       NULL }
@@ -3983,37 +3645,13 @@ d_internal_process_r26(
  * @brief S23a: a subcommand's option with a variable, the subcommand not
  *        used.
  *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_process_s23a(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub");
-    struct dj_arg_option* const  y   = d_tests_arg_make_option(_run,
-                                                               "y",
-                                                               sub,
-                                                               "--y");
-
-    (void)d_arg_option_set_env_name(y,
-                                    "DJ_ARG_Y");
-
-    return;
-}
-
-/**
- * @brief S23b: the same, the subcommand used.
+ * @note Also run for S23b, which is the same case.
  *
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
 static void
-d_internal_process_s23b(
+d_internal_process_s23a(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -4207,7 +3845,7 @@ static const struct dj_tests_arg_case ENVIRONMENT_CASES[] =
       S23A_VARIABLES,
       NULL },
     { "S23b",
-      d_internal_process_s23b,
+      d_internal_process_s23a,
       { "sub" },
       S23B_VARIABLES,
       NULL },

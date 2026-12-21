@@ -16,11 +16,28 @@
 * reports when it stores the words; either way, a function filling a vector
 * leaves it as it was.
 *
+* HOW TO USE
+* ----------
+*   Split a line into a std::vector of arguments by a cli::quoting rule, quote a
+* word so that it splits back whole, or find a program's name at the start of a
+* line; under wmain, make wide arguments UTF-8 first.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. The rules a split
+* follows are an argument of each call.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_RESPONSE_FILES and D_CFG_ARG_PARSER_WIDE_ARGV, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -60,20 +77,22 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_CLI_ARG_PARSER_ARG_ARGV_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
-#include <cwchar>     // std::wcslen
-#include <string>     // std::string, std::wstring
-#include <utility>    // std::pair
-#include <vector>     // std::vector
+#include <cstddef>  // std::size_t
+#include <cwchar>   // std::wcslen
+#include <string>   // std::string, std::wstring
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_command.hpp"              // raise_out_of_memory
-#include "./arg_common.hpp"               // DStatus, DText, DQuoting, DScratch
-#include "./arg_type.hpp"                 // widen_text
-#include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_split_line and kin
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "./arg_command.hpp"  // raise_out_of_memory
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // DQuoting,
+                                                              // DScratch
+#include "./arg_type.hpp"                                     // widen_text
+#include "../../../c/cli/arg_parser/arg_argv.h"  // d_arg_split_line and kin
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

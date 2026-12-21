@@ -36,11 +36,24 @@
 * time wherever the supplied algebra and atoms are literal.  reify is a
 * runtime bridge (it builds the heap-backed dynamic term).
 *
+* HOW TO USE
+* ----------
+*   Build a term from make_static_leaf and make_static_apply, its shape in its
+* type, and fold it with static_evaluate, at compile time where the atoms allow.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -78,14 +91,14 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <array>
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::get
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::index_sequence, std::make_index_sequence
+#include <vector>       // std::vector
 // djinterp
-#include "./expression.hpp"
+#include "./expression.hpp"  // DExpression
 // re_std
 #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
                                                                         // make_index_sequence

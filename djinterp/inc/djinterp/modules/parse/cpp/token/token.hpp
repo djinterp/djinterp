@@ -36,11 +36,24 @@
 *   VI.   token_kind_type / token_value_type  SFINAE-safe extractors
 *   VII.  C++20 concepts mirroring the traits
 *
+* HOW TO USE
+* ----------
+*   Make tokens of a kind and a payload, and describe a token type to the
+* parsers through its traits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/token/token.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -72,13 +85,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::enable_if, std::is_same, std::true_type
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // void_t, clean_t
-#include "../../../../cpp/meta/member_traits.hpp"
-#include "../parse.hpp"
+#include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../../../../cpp/meta/type_utility.hpp"   // void_t, clean_t
+#include "../../../../cpp/meta/member_traits.hpp"  // D_DEFINE_MEMBER_TYPE_OR
+#include "../parse.hpp"                            // NS_PARSE
 
 
 NS_DJINTERP

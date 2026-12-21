@@ -45,16 +45,34 @@
 *       using namespace djinterp::parse::example;
 *
 *       auto p = make_digit_prism();
-*       digit_list t = unfold_digits("123");           // ana : "123" -> ['1','2','3']
-*       std::string s = p.compose(t);                  // cata : ['1','2','3'] -> "123"
-*       parse_result<digit_list> back = p.parse(s);    // back == t
-*       long n = eval_digits(t);                        // cata (other algebra) -> 123
+*       // ana : "123" -> ['1','2','3']
+*       digit_list t = unfold_digits("123");
+*       // cata : ['1','2','3'] -> "123"
+*       std::string s = p.compose(t);
+*       // back == t
+*       parse_result<digit_list> back = p.parse(s);
+*       // cata (another algebra) -> 123
+*       long n = eval_digits(t);
+*
+* HOW TO USE
+* ----------
+*   Read it as a worked example: make_digit_prism() gives the prism,
+* unfold_digits and compose go between text and the digit list, and parse comes
+* back.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -82,17 +100,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/functional/recursion.hpp"
-#include "parse.hpp"
-#include "parser/parser.hpp"
-#include "primitives.hpp"
-#include "parser/combinators.hpp"
-#include "../../../cpp/functional/polynomial.hpp"
-#include "prism.hpp"
+#include "../../../cpp/djinterp.hpp"               // framework root
+#include "../../../cpp/functional/recursion.hpp"   // recursive_traits,
+                                                   // corecursive_traits
+#include "parse.hpp"                               // NS_PARSE
+#include "parser/parser.hpp"                       // DParser
+#include "primitives.hpp"                          // digit
+#include "parser/combinators.hpp"                  // many
+#include "../../../cpp/functional/polynomial.hpp"  // poly_var, poly_unit
+#include "prism.hpp"                               // compose_traits, DPrism
 
 
 //==============================================================================
@@ -193,7 +212,8 @@ struct corecursive_traits< ::djinterp::parse::example::DDigitList, void>
 
     static
     ::djinterp::parse::example::DDigitList embed(
-        const ::djinterp::parse::example::DListBase< ::djinterp::parse::example::DDigitList>& _layer
+        const ::djinterp::parse::example::DListBase<
+            ::djinterp::parse::example::DDigitList>& _layer
     )
     {
         namespace ex = ::djinterp::parse::example;
@@ -239,7 +259,8 @@ struct compose_traits<example::DDigitList, char>
 
     static
     std::string algebra(
-        const recursive_traits<example::DDigitList>::template base< std::string>& _layer
+        const recursive_traits<example::DDigitList>::template base<
+            std::string>& _layer
     )
     {
         if (_layer.m_is_left)
@@ -366,7 +387,8 @@ NS_INTERNAL
     // place value is the tail's accumulated scale.
     inline
     DEvalAcc digit_value_algebra(
-        const recursive_traits<example::DDigitList>::template base< DEvalAcc>& _layer
+        const recursive_traits<example::DDigitList>::template base<
+            DEvalAcc>& _layer
     )
     {
         if (_layer.m_is_left)

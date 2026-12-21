@@ -25,11 +25,28 @@
 * CLI11's IsMember does; filters exist with the extra validators, as the C
 * library's do.
 *
+* HOW TO USE
+* ----------
+*   Make a cli::validator from one of the factories or from any function object,
+* combine validators with `&`, `|` and `!`, and give one to an option's check or
+* transform.
+*
+* OPTIONS
+* -------
+*   DUnitOptions: how a unit validator reads a number and its unit, CLI11's
+* AsNumberWithUnit options.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_EXTRA_VALIDATORS and D_CFG_ARG_PARSER_PATH_VALIDATORS, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -117,23 +134,27 @@ TABLE OF CONTENTS
 #include <utility>    // std::pair
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_common.hpp"               // DStatus, DText, DCString, guard
-#include "./arg_type.hpp"                 // type_traits, to_text
-#include "../../../c/cli/arg_parser/arg_validator.h"                                // dj_arg_validator, dj_arg_validation
-#include "../../../c/cli/arg_parser/arg_validator_extra.h"                          // CLI11's extra validators
-#include "../../../c/cli/arg_parser/arg_validator_path.h"                           // CLI11's path validators
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "./arg_common.hpp"                                   // DStatus, DText,
+                                                              // DCString, guard
+#include "./arg_type.hpp"                                     // type_traits,
+                                                              // to_text
+#include "../../../c/cli/arg_parser/arg_validator.h"  // dj_arg_validator,
+                                                      // dj_arg_validation
+#include "../../../c/cli/arg_parser/arg_validator_extra.h"    // CLI11's extra validators
+#include "../../../c/cli/arg_parser/arg_validator_path.h"     // CLI11's path validators
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                   // re_std::uint64_t
+                                                             // re_std::uint64_t
 // std, from C++11
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <initializer_list>  // std::initializer_list
     #include <type_traits>       // std::is_enum
 #endif
+
 
 namespace djinterp
 {

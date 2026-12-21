@@ -39,11 +39,24 @@
 *   dom/dom_node.hpp                — base payload + string table
 *   dom/cpp_dom_node.hpp            — C++ payload
 *
+* HOW TO USE
+* ----------
+*   Make a cpp_dom, add a translation unit, then add classes, methods and
+* parameters under it; query it by kind afterwards.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_HPP
@@ -57,18 +70,20 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"
-#include "../../../../../cpp/container/arena/tree/arena_tree.hpp"
-#include "./dom_node.hpp"
-#include "./cpp_dom_node.hpp"
+#include "../../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../../cpp/container/arena/tree/arena_tree.hpp"  // arena_tree
+#include "./dom_node.hpp"  // DDomStringId, DDomStringTable
+#include "./cpp_dom_node.hpp"  // DCppDomNode
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                   // uint64_t, uint16_t,
-                                                   // uint8_t
+                                                             // uint64_t,
+                                                             // uint16_t,
+                                                             // uint8_t
+
 
 NS_DJINTERP
 

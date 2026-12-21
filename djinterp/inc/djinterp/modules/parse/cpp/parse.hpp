@@ -40,11 +40,24 @@
 * tuple (N, Σ, P, S) and the polynomial functor F whose initial algebra
 * μF is the parsable carrier live in grammar/.
 *
+* HOW TO USE
+* ----------
+*   Include it for the parser carrier's support types; a parser reads a
+* parse_state, may advance it, and returns a parse_result.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -72,15 +85,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::true_type, std::false_type, std::declval
+#include <utility>      // std::declval
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/meta/type_utility.hpp" // void_t
-#include "./substrate.hpp"  // NS_PARSE
-#include "../../../cpp/functional/result.hpp"
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/type_utility.hpp"  // void_t
+#include "./substrate.hpp"                     // NS_PARSE
+#include "../../../cpp/functional/result.hpp"  // DOkTag, DConstructTag
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 
@@ -560,7 +573,8 @@ struct DTextParseState : DParseState<char>
         std::size_t _ahead
     ) const
     {
-        return ((m_offset + _ahead) < m_length) ? m_data[m_offset + _ahead] : '\0';
+        return ((m_offset + _ahead) < m_length) ? m_data[m_offset + _ahead]
+                                                : '\0';
     }
 
     // advance_tracking

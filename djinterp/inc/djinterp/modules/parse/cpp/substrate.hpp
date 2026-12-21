@@ -13,18 +13,31 @@
 *   This mirrors parsegen.hpp: an umbrella's C++ face holds the namespace macro
 * and nothing else.
 *
+* HOW TO USE
+* ----------
+*   Include it, not parse.hpp, from a substrate header that needs NS_PARSE
+* without the parser carrier.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/substrate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SUBSTRATE_HPP
 #define DJINTERP_PARSE_SUBSTRATE_HPP 1
 
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/djinterp.hpp"  // framework root
 
 
 // D_KEYWORD_PARSE

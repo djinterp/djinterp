@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -171,32 +171,6 @@ d_internal_command_copy_help(
 }
 
 /**
- * @brief Copies a parent's text field.
- *
- * @param[in]  _text   the parent's text; NULL for none.
- * @param[out] _field  receives the copy; NULL for none.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with `*_field` NULL.
- *
- * A copy of a parent's text field; NULL stays NULL.
- */
-D_STATIC
-int
-d_internal_command_copy_text(
-    const char* _text,
-    char**      _field
-)
-{
-    *_field = (_text != NULL)
-              ? d_arg_internal_copy_cstr(_text)
-              : NULL;
-
-    return ( (_text != NULL) &&
-             (*_field == NULL) )
-           ? D_ARG_ERROR_OUT_OF_MEMORY
-           : D_ARG_OK;
-}
-
-/**
  * @brief Copies the rest of what CLI11's App constructor inherits.
  *
  * @param[in,out] _command  the command.
@@ -238,25 +212,25 @@ d_internal_command_inherit(
     _command->config_format          = _parent->config_format;
     _command->require_subcommand_max = _parent->require_subcommand_max;
 
-    int status = d_internal_command_copy_text(_parent->option_defaults.group,
-                                              &_command->option_defaults.group);
+    int status = d_arg_internal_copy_field(_parent->option_defaults.group,
+                                           &_command->option_defaults.group);
 
     // the three texts
     if (status == D_ARG_OK)
     {
-        status = d_internal_command_copy_text(_parent->group,
-                                              &_command->group);
+        status = d_arg_internal_copy_field(_parent->group,
+                                           &_command->group);
     }
 
     if (status == D_ARG_OK)
     {
-        status = d_internal_command_copy_text(_parent->usage,
-                                              &_command->usage);
+        status = d_arg_internal_copy_field(_parent->usage,
+                                           &_command->usage);
     }
 
     return (status == D_ARG_OK)
-           ? d_internal_command_copy_text(_parent->footer,
-                                          &_command->footer)
+           ? d_arg_internal_copy_field(_parent->footer,
+                                       &_command->footer)
            : status;
 }
 
@@ -280,16 +254,16 @@ d_arg_internal_command_init(
                                 _parser,
                                 _parent);
 
-    int status = d_internal_command_copy_text(( (_name != NULL) &&
-                                                (_name[0] != '\0') )
-                                              ? _name
-                                              : NULL,
-                                              &_command->name);
+    int status = d_arg_internal_copy_field(( (_name != NULL) &&
+                                             (_name[0] != '\0') )
+                                           ? _name
+                                           : NULL,
+                                           &_command->name);
 
     if (status == D_ARG_OK)
     {
-        status = d_internal_command_copy_text(_description,
-                                              &_command->description);
+        status = d_arg_internal_copy_field(_description,
+                                           &_command->description);
     }
 
     // a subcommand copies its parent's help flags, then the rest

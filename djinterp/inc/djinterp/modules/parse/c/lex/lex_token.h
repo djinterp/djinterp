@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/lex/lex_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -341,6 +341,8 @@ struct dj_token
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
+
+D_EXTERN_C_BEGIN
 // kind inspection is language-neutral: it reads the generated tables and so
 // answers for a kind from either scanner.
 
@@ -451,5 +453,7 @@ bool
 d_token_is_literal(
     int _kind
 );
+
+D_EXTERN_C_END
 
 #endif  // DJINTERP_C_PARSE_LEX_TOKEN_H

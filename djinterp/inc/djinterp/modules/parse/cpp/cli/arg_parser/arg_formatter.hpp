@@ -19,11 +19,26 @@
 * help is a function's.
 *   A command borrows its formatter, which must outlive it.
 *
+* HOW TO USE
+* ----------
+*   Give a command a cli::formatter, or a class deriving from it that replaces a
+* make_* step, through DCommandInterface::formatter; help then calls each step
+* through it.
+*
+* OPTIONS
+* -------
+*   A formatter's widths, switches and labels are chosen at run time on the
+* formatter itself, as CLI11's Formatter chooses them.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -54,17 +69,19 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_CLI_ARG_PARSER_ARG_FORMATTER_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
-#include <string>     // std::string
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"   // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../env/env.h"             // language levels
-#include "./arg_command.hpp"              // DCommand, raise_out_of_memory
-#include "./arg_common.hpp"               // DStatus, DText, DBuffer, guard
-#include "./arg_option.hpp"               // DOption, option_list
-#include "./arg_type.hpp"                 // DConversionFailure
-#include "../../../c/cli/arg_parser/arg_formatter.h"                                // dj_arg_formatter
+#include "../../../../../cpp/djinterp.hpp"            // framework root
+#include "../../../../../c/util/sink_common.h"        // dj_pack_text
+#include "../../../../../env/env.h"                   // language levels
+#include "./arg_command.hpp"                          // DCommand,
+                                                      // raise_out_of_memory
+#include "./arg_common.hpp"                           // DStatus, DText,
+                                                      // DBuffer, guard
+#include "./arg_option.hpp"                           // DOption, option_list
+#include "./arg_type.hpp"                             // DConversionFailure
+#include "../../../c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

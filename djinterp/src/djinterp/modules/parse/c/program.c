@@ -7,14 +7,16 @@
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"  // corresponding header
 // std
 #include <stdio.h>   // printf, snprintf
 #include <string.h>  // memset, memcpy
 // djinterp
+#include "../../../../../inc/djinterp/c/dbit.h"                   // d_load_le32
 #include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
+#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_fold
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
 #include <stdlib.h>  // malloc, free
@@ -36,14 +38,6 @@
 //   macro: the fixed part of a written program, in bytes - magic, format,
 // family, entry, and the four counts.
 #define D_INTERNAL_PROGRAM_HEADER   32u
-
-// D_INTERNAL_PROGRAM_FNV_BASIS
-//   constant: FNV-1a's 64-bit offset basis, where every digest starts.
-#define D_INTERNAL_PROGRAM_FNV_BASIS  1469598103934665603ULL
-
-// D_INTERNAL_PROGRAM_FNV_PRIME
-//   constant: FNV-1a's 64-bit prime, by which each folded value is multiplied.
-#define D_INTERNAL_PROGRAM_FNV_PRIME  1099511628211ULL
 
 /*
 d_parse_program_init
@@ -685,22 +679,6 @@ d_parse_program_verify(
     return ok ? 0 : -1;
 }
 
-/**
- * @brief Folds one value into a 64-bit FNV-1a digest.
- *
- * @param[in] _digest  the digest so far.
- * @param[in] _value   the value to fold in.
- * @return the digest with the value folded in.
- */
-static uint64_t
-d_internal_fold(
-    uint64_t _digest,
-    uint64_t _value
-)
-{
-    return (_digest ^ _value) * D_INTERNAL_PROGRAM_FNV_PRIME;
-}
-
 /*
 d_parse_program_hash
   FNV-1a over the fields in a defined order rather than over the memory image,
@@ -717,17 +695,17 @@ d_parse_program_hash(
     // no program digests as the offset basis alone
     if (!_program)
     {
-        return D_INTERNAL_PROGRAM_FNV_BASIS;
+        return D_HASH_FNV1A64_BASIS;
     }
 
-    uint64_t digest = D_INTERNAL_PROGRAM_FNV_BASIS;
+    uint64_t digest = D_HASH_FNV1A64_BASIS;
 
-    digest = d_internal_fold(digest,
-                             _program->family);
-    digest = d_internal_fold(digest,
-                             _program->entry);
-    digest = d_internal_fold(digest,
-                             _program->count);
+    digest = d_hash_fnv1a64_fold(digest,
+                                 _program->family);
+    digest = d_hash_fnv1a64_fold(digest,
+                                 _program->entry);
+    digest = d_hash_fnv1a64_fold(digest,
+                                 _program->count);
 
     // fold the instructions field by field; the annotation flags are derived
     // and are deliberately left out, so verifying a program does not change
@@ -736,19 +714,19 @@ d_parse_program_hash(
     {
         const struct dj_parse_instr* const instr = &_program->code[pc];
 
-        digest = d_internal_fold(digest,
-                                 instr->op);
-        digest = d_internal_fold(digest,
-                                 (uint32_t)instr->a);
-        digest = d_internal_fold(digest,
-                                 (uint32_t)instr->b);
+        digest = d_hash_fnv1a64_fold(digest,
+                                     instr->op);
+        digest = d_hash_fnv1a64_fold(digest,
+                                     (uint32_t)instr->a);
+        digest = d_hash_fnv1a64_fold(digest,
+                                     (uint32_t)instr->b);
     }
 
     // the pool's own digest last, folded as one value
     const uint64_t pool = d_parse_pool_hash(&_program->pool);
 
-    digest = d_internal_fold(digest,
-                             pool);
+    digest = d_hash_fnv1a64_fold(digest,
+                                 pool);
 
     return digest;
 }
@@ -784,25 +762,6 @@ d_internal_put32(
     _out[_cursor + 3u] = (unsigned char)((_value >> 24) & 0xFFu);
 
     return;
-}
-
-/**
- * @brief Reads a 32-bit value little-endian.
- *
- * @param[in] _in      the buffer.
- * @param[in] _cursor  the offset to read from.
- * @return the value.
- */
-static uint32_t
-d_internal_get32(
-    const unsigned char* _in,
-    size_t               _cursor
-)
-{
-    return (uint32_t)_in[_cursor + 0u]              |
-           ((uint32_t)_in[_cursor + 1u] << 8)       |
-           ((uint32_t)_in[_cursor + 2u] << 16)      |
-           ((uint32_t)_in[_cursor + 3u] << 24);
 }
 
 /*
@@ -957,27 +916,20 @@ d_internal_read_header(
     {
         problem = "buffer is too short to be a program";
     }
-    else if ( (d_internal_get32(_in,
-                                0u) !=
+    else if ( (d_load_le32(_in) !=
                (uint32_t)D_INTERNAL_PROGRAM_MAGIC) ||
-              (d_internal_get32(_in,
-                                4u) !=
+              (d_load_le32(_in + 4u) !=
                (uint32_t)D_INTERNAL_PROGRAM_FORMAT) )
     {
         problem = "buffer is not a program of a known format";
     }
     else
     {
-        _header->family     = d_internal_get32(_in,
-                                               8u);
-        _header->entry      = d_internal_get32(_in,
-                                               12u);
-        _header->count      = d_internal_get32(_in,
-                                               16u);
-        _header->pool_count = d_internal_get32(_in,
-                                               20u);
-        _header->pool_used  = d_internal_get32(_in,
-                                               24u);
+        _header->family     = d_load_le32(_in + 8u);
+        _header->entry      = d_load_le32(_in + 12u);
+        _header->count      = d_load_le32(_in + 16u);
+        _header->pool_count = d_load_le32(_in + 20u);
+        _header->pool_used  = d_load_le32(_in + 24u);
 
         const size_t needed = (size_t)D_INTERNAL_PROGRAM_HEADER +
                               ((size_t)_header->count * 12u) +
@@ -1031,12 +983,9 @@ d_internal_read_body(
     // each instruction: its opcode and its two operands
     for (uint32_t pc = 0u; pc < _header->count; pc++)
     {
-        const uint32_t op = d_internal_get32(_in,
-                                             cursor);
-        const uint32_t a  = d_internal_get32(_in,
-                                             cursor + 4u);
-        const uint32_t b  = d_internal_get32(_in,
-                                             cursor + 8u);
+        const uint32_t op = d_load_le32(_in + cursor);
+        const uint32_t a  = d_load_le32(_in + cursor + 4u);
+        const uint32_t b  = d_load_le32(_in + cursor + 8u);
 
         // an instruction the program cannot hold
         if (d_parse_program_emit(_program,
@@ -1059,10 +1008,8 @@ d_internal_read_body(
     for (uint32_t index = 0u; index < _header->pool_count; index++)
     {
         const size_t   entry_at = entries_at + ((size_t)index * 8u);
-        const uint32_t offset   = d_internal_get32(_in,
-                                                   entry_at);
-        const uint32_t length   = d_internal_get32(_in,
-                                                   entry_at + 4u);
+        const uint32_t offset   = d_load_le32(_in + entry_at);
+        const uint32_t length   = d_load_le32(_in + entry_at + 4u);
 
         // an entry must lie inside the blob it claims to index
         if ( ((size_t)offset + (size_t)length) > (size_t)_header->pool_used )

@@ -21,11 +21,30 @@
 *   This is also the C++ face's umbrella header: including it includes every
 * header of the face, and so the C library's.
 *
+* HOW TO USE
+* ----------
+*   Declare a cli::DArgParser, define its options and subcommands, then parse
+* argc and argv - or a line, or a vector - and end through exit() on a failure;
+* D_ARG_PARSE(app, argc, argv) does both in main.
+*
+* OPTIONS
+* -------
+*   The parser's settings are its root command's (arg_command.hpp), chosen at
+* run time by the calls that set them.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_ARG_PARSER_COMPLETION, D_CFG_ARG_PARSER_CONFIG_FILES,
+* D_CFG_ARG_PARSER_RESPONSE_FILES, D_CFG_ARG_PARSER_SUGGESTIONS and
+* D_CFG_ARG_PARSER_WIDE_ARGV, set in
+* modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -56,32 +75,31 @@ TABLE OF CONTENTS
 #define DJINTERP_PARSE_CLI_ARG_PARSER_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
-#include <istream>    // std::istream
-#include <iterator>   // std::istreambuf_iterator
-#include <ostream>    // std::ostream
-#include <string>     // std::string, std::wstring
-#include <vector>     // std::vector
+#include <cstddef>   // std::size_t
+#include <istream>   // std::istream
+#include <iterator>  // std::istreambuf_iterator
+#include <ostream>   // std::ostream
+#include <string>    // std::string, std::wstring
+#include <vector>    // std::vector
 // djinterp
-#include "../../../../../cpp/djinterp.hpp"         // framework root
-#include "../../../../../c/util/sink_common.h"        // dj_pack_text, dj_pack_sink
-#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
-#include "../../../../../env/env.h"                   // language levels
-#include "./arg_argv.hpp"                       // umbrella: arguments
-                                                // from text
-#include "./arg_command.hpp"                    // DCommandInterface,
-                                                // umbrella: commands
-#include "./arg_common.hpp"                     // umbrella: status, DText,
-                                                // DCString, DError, DSinks
-#include "./arg_completion.hpp"                 // umbrella: completion
-#include "./arg_config.hpp"                     // umbrella: configuration
-                                                // formats
-#include "./arg_formatter.hpp"                  // umbrella: formatters
-#include "./arg_option.hpp"                     // umbrella: options
-#include "./arg_type.hpp"                       // umbrella: types
-#include "./arg_validator.hpp"                  // umbrella: validators
-#include "../../../c/cli/arg_parser/arg_parser.h"                                         // dj_arg_parser, the C
-                                                // library
+#include "../../../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../../../c/util/sink_common.h"                // dj_pack_text,
+                                                              // dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../env/env.h"                           // language levels
+#include "./arg_argv.hpp"  // umbrella: arguments from text
+#include "./arg_command.hpp"  // DCommandInterface, umbrella: commands
+#include "./arg_common.hpp"  // umbrella: status, DText, DCString, DError,
+                             // DSinks
+#include "./arg_completion.hpp"  // umbrella: completion
+#include "./arg_config.hpp"  // umbrella: configuration formats
+#include "./arg_formatter.hpp"  // umbrella: formatters
+#include "./arg_option.hpp"  // umbrella: options
+#include "./arg_type.hpp"                                     // umbrella: types
+#include "./arg_validator.hpp"  // umbrella: validators
+#include "../../../c/cli/arg_parser/arg_parser.h"             // dj_arg_parser,
+                                                              // the C library
+
 
 namespace djinterp
 {

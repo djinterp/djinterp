@@ -30,11 +30,24 @@
 *           literal_parser / literal(c)
 *           plus inline factories: digit(), alpha(), alnum(), space()
 *
+* HOW TO USE
+* ----------
+*   Use the factories - literal, digit, satisfy and the rest - as the leaves of
+* a parser, and compose them with combinators.hpp.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -60,16 +73,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "parse.hpp"
-#include "parser/parser.hpp"
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "parse.hpp"                  // DParseStatus, DParseResult
+#include "parser/parser.hpp"          // DParserExpr, output_type
 
 
 NS_DJINTERP

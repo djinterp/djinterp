@@ -46,11 +46,25 @@
 *   std::vector<maybe<int> > v{ just(1), just(2), just(3) };
 *   maybe<std::vector<int> > s = sequence(v);     // just({1,2,3})
 *
+* HOW TO USE
+* ----------
+*   Call traverse with a structure and a function into an applicative, or
+* sequence a structure of effects; a structure of one's own joins by
+* specializing traversable_traits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -77,14 +91,15 @@ II.   GENERIC TRAVERSABLE OPERATIONS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::decay, std::true_type, std::false_type
+#include <utility>      // std::forward, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../../cpp/functional/functor.hpp"
-#include "../../../cpp/functional/applicative.hpp"
-#include "../../../cpp/functional/foldable.hpp"
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/functional/functor.hpp"      // the functor traits a traversable has
+#include "../../../cpp/functional/applicative.hpp"  // applicative_value_type_t,
+                                                    // pure
+#include "../../../cpp/functional/foldable.hpp"     // the foldable traits a traversable has
 
 
 NS_DJINTERP
@@ -235,9 +250,10 @@ using traversable_value_type_t =
 
 // traversable_traits<std::vector<_Type>>
 //   instance: the canonical container traversable, companion to the
-// std::vector foldable instance. A vector is walked left-to-right, f : A -> F<B>
-// is run at each element, and the results are combined with lift_a2 into
-// F<std::vector<B>>. Provided here because std::vector has no djinterp header.
+// std::vector foldable instance. A vector is walked left-to-right,
+// f : A -> F<B> is run at each element, and the results are combined with
+// lift_a2 into F<std::vector<B>>. Provided here because std::vector has no
+// djinterp header.
 // Written in the explicit two-argument `<T, void>` form.
 template<typename _Type>
 struct traversable_traits<std::vector<_Type>, void>
@@ -310,11 +326,15 @@ D_NODISCARD D_CONSTEXPR
 auto traverse(
     _Traversable&& _ta,
     _Function      _function
-) -> decltype(traversable_traits<typename std::decay<_Traversable>::type>::traverse( std::forward<_Traversable>(_ta), _function))
+) -> decltype(traversable_traits<
+                typename std::decay<_Traversable>::type>::traverse(
+                    std::forward<_Traversable>(_ta),
+                    _function))
 {
-    return traversable_traits<typename std::decay<_Traversable>::type>::traverse(
-        std::forward<_Traversable>(_ta),
-        _function);
+    typedef traversable_traits<typename std::decay<_Traversable>::type> traits;
+
+    return traits::traverse(std::forward<_Traversable>(_ta),
+                            _function);
 }
 
 // sequence
@@ -325,7 +345,9 @@ template<typename _Traversable>
 D_NODISCARD D_CONSTEXPR
 auto sequence(
     _Traversable&& _ta
-) -> decltype(::djinterp::traverse( std::forward<_Traversable>(_ta), internal::traversable_identity_helper()))
+) -> decltype(::djinterp::traverse(
+                std::forward<_Traversable>(_ta),
+                internal::traversable_identity_helper()))
 {
     return ::djinterp::traverse(
         std::forward<_Traversable>(_ta),

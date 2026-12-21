@@ -54,11 +54,24 @@
 *   VIII. Diagnostic
 *           label_parser          / label(p, msg)
 *
+* HOW TO USE
+* ----------
+*   Compose parsers with the factory functions - or_, seq, many, sep_by,
+* between, map, label and the rest - each returning its combinator by value.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_COMBINATORS_HPP
@@ -71,19 +84,18 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::decay, std::declval
+#include <utility>      // std::pair, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../../../../cpp/meta/type_utility.hpp" // clean_t
-#include "../../../../cpp/functional/maybe.hpp"
-#include "../parse.hpp"
-#include "./parser.hpp"
-#include "../primitives.hpp"
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../../../../cpp/functional/maybe.hpp"   // maybe
+#include "../parse.hpp"                           // DParseResult, DParseState
+#include "./parser.hpp"                           // DParserExpr, is_parser
+#include "../primitives.hpp"                      // output_type
 
 
 NS_DJINTERP

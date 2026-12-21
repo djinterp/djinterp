@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -24,6 +24,7 @@
 #include <wchar.h>   // wchar_t, WCHAR_MAX
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_to_wide
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
@@ -39,35 +40,6 @@
 // NPOS
 //   constant: CLI11's std::string::npos, the position of what is not there.
 static const size_t NPOS = (size_t)-1;
-
-/**
- * @brief Finds the first space at or after a position, as CLI11's
- *        find_first_of(' ', _from).
- *
- * @param[in] _line  the line.
- * @param[in] _from  where to look from.
- * @return the space's position; NPOS when there is none.
- *
- * CLI11's find_first_of(' ', _from): the position of the first space at or
- * after `_from`, or NPOS.
- */
-D_STATIC
-size_t
-d_internal_program_space(
-    struct dj_pack_text _line,
-    size_t              _from
-)
-{
-    const char* const found = (_from < _line.length)
-                              ? (const char*)memchr(_line.data + _from,
-                                                    ' ',
-                                                    _line.length - _from)
-                              : NULL;
-
-    return (found != NULL)
-           ? (size_t)(found - _line.data)
-           : NPOS;
-}
 
 /**
  * @brief Tells whether the start of a line names a file, as CLI11's check_path
@@ -130,8 +102,9 @@ d_internal_program_find(
 )
 {
     struct dj_arg_buffer scratch = D_ARG_BUFFER_INIT;
-    size_t               end     = d_internal_program_space(_line,
-                                                            1u);
+    size_t               end     = d_pack_text_find(_line,
+                                                    ' ',
+                                                    1u);
     bool                 found   = false;
     int                  status  = d_internal_program_is_file(_line,
                                                               end,
@@ -143,8 +116,9 @@ d_internal_program_find(
             (!found)              &&
             (end != NPOS) )
     {
-        end    = d_internal_program_space(_line,
-                                          end + 1u);
+        end    = d_pack_text_find(_line,
+                                  ' ',
+                                  end + 1u);
         status = d_internal_program_is_file(_line,
                                             end,
                                             &scratch,
@@ -298,8 +272,9 @@ d_internal_program_name(
     if ( (!_found) &&
          (*_end == NPOS) )
     {
-        *_end = d_internal_program_space(_line,
-                                         1u);
+        *_end = d_pack_text_find(_line,
+                                 ' ',
+                                 1u);
     }
 
     // a name not taken from a quote, or an empty one, is the run itself
@@ -308,7 +283,7 @@ d_internal_program_name(
     {
         status = d_arg_buffer_append_text(
                      _name,
-                     d_arg_internal_trim(
+                     d_pack_text_trim(
                          d_arg_internal_span(_line.data,
                                              (*_end < _line.length)
                                              ? *_end
@@ -341,10 +316,10 @@ d_arg_split_program_name(
     }
 
     const struct dj_pack_text line   =
-        d_arg_internal_trim((_line.data != NULL)
-                            ? _line
-                            : d_arg_internal_span("",
-                                                  0u));
+        d_pack_text_trim((_line.data != NULL)
+                         ? _line
+                         : d_arg_internal_span("",
+                                               0u));
     const size_t              before = _name->length;
     size_t                    end    = NPOS;
     bool                      found  = false;
@@ -364,8 +339,8 @@ d_arg_split_program_name(
                          ? (end + 1u)
                          : line.length;
 
-    *_rest = d_arg_internal_trim(d_arg_internal_span(line.data + start,
-                                                     line.length - start));
+    *_rest = d_pack_text_trim(d_arg_internal_span(line.data + start,
+                                                  line.length - start));
 
     // a failure leaves the name as it was
     if (status != D_ARG_OK)
@@ -385,57 +360,6 @@ d_arg_split_program_name(
 //==============================================================================
 // 2.  RESPONSE FILES
 //==============================================================================
-
-/**
- * @brief Converts UTF-16 bytes to UTF-8.
- *
- * @param[in]     _bytes       the bytes after the byte-order mark.
- * @param[in]     _big_endian  whether the mark gave big-endian order.
- * @param[in,out] _out         the buffer that gains the UTF-8.
- * @return D_ARG_OK, or the buffer's status.
- *
- * A file's bytes after a UTF-16 byte-order mark, as UTF-8: each two bytes a
- * unit, in the order the mark gave, an unpaired surrogate U+FFFD; and an odd
- * byte at the end U+FFFD too.
- */
-D_STATIC
-int
-d_internal_response_utf16(
-    struct dj_pack_text   _bytes,
-    bool                  _big_endian,
-    struct dj_arg_buffer* _out
-)
-{
-    struct dj_arg_internal_utf16 state  = { 0u };
-    int                          status = D_ARG_OK;
-
-    // each unit in turn
-    for (size_t at = 0u;
-         ( (status == D_ARG_OK) &&
-           ((at + 1u) < _bytes.length) );
-         at += 2u)
-    {
-        const uint32_t first  = (unsigned char)_bytes.data[at];
-        const uint32_t second = (unsigned char)_bytes.data[at + 1u];
-
-        status = d_arg_internal_utf16_feed(&state,
-                                           (_big_endian)
-                                           ? ((first << 8u) | second)
-                                           : ((second << 8u) | first),
-                                           _out);
-    }
-
-    status = (status == D_ARG_OK)
-             ? d_arg_internal_utf16_finish(&state,
-                                           _out)
-             : status;
-
-    return ( (status == D_ARG_OK) &&
-             ((_bytes.length % 2u) != 0u) )
-           ? d_arg_internal_utf8_append(_out,
-                                        0xFFFDu)
-           : status;
-}
 
 /**
  * @brief Finds a response file's text as UTF-8.
@@ -458,45 +382,35 @@ d_internal_response_text(
     struct dj_pack_text*  _text
 )
 {
-    const unsigned char* const mark = (const unsigned char*)_bytes.data;
+    enum dj_utf_bom kind = D_UTF_BOM_NONE;
+    const size_t    mark = d_utf_bom_detect(_bytes.data,
+                                            _bytes.length,
+                                            &kind);
 
-    // UTF-8's mark, skipped
-    if ( (_bytes.length >= 3u)  &&
-         (mark[0] == 0xEFu)     &&
-         (mark[1] == 0xBBu)     &&
-         (mark[2] == 0xBFu) )
+    // UTF-8's mark skipped, and no mark at all: the bytes as they are
+    if ( (kind != D_UTF_BOM_UTF16_LE) &&
+         (kind != D_UTF_BOM_UTF16_BE) )
     {
-        *_text = d_arg_internal_span(_bytes.data + 3u,
-                                     _bytes.length - 3u);
+        *_text = d_arg_internal_span(_bytes.data + mark,
+                                     _bytes.length - mark);
 
         return D_ARG_OK;
     }
 
-    const bool little = ( (_bytes.length >= 2u)  &&
-                          (mark[0] == 0xFFu)     &&
-                          (mark[1] == 0xFEu) );
-    const bool big    = ( (_bytes.length >= 2u)  &&
-                          (mark[0] == 0xFEu)     &&
-                          (mark[1] == 0xFFu) );
-
-    // no UTF-16 mark: the bytes as they are
-    if ( (!little) &&
-         (!big) )
-    {
-        *_text = _bytes;
-
-        return D_ARG_OK;
-    }
-
-    const int status =
-        d_internal_response_utf16(d_arg_internal_span(_bytes.data + 2u,
-                                                      _bytes.length - 2u),
-                                  big,
-                                  _converted);
+    // after UTF-16's, in either order, each unpaired surrogate and an odd
+    // byte at the end U+FFFD
+    const int status = d_utf8_from_utf16_bytes(_bytes.data + mark,
+                                               _bytes.length - mark,
+                                               (kind == D_UTF_BOM_UTF16_BE),
+                                               D_UTF_REPLACE,
+                                               d_arg_buffer_sink(_converted));
 
     *_text = d_arg_buffer_text(_converted);
 
-    return status;
+    return ( (status != D_UTF_OK) ||
+             (_converted->failed) )
+           ? D_ARG_ERROR_OUT_OF_MEMORY
+           : D_ARG_OK;
 }
 
 /**
@@ -948,86 +862,6 @@ d_arg_utf8_from_wide(
 
 #endif  // WCHAR_MAX
 
-/**
- * @brief Counts the `wchar_t` units UTF-8 text takes.
- *
- * @param[in] _text  the text.
- * @return the count; NPOS when the text is not well-formed UTF-8.
- *
- * One unit for each code point, but two for one past U+FFFF where `wchar_t`
- * has 16 bits; the first sequence that does not decode ends the count.
- */
-D_STATIC
-size_t
-d_internal_wide_units(
-    struct dj_pack_text _text
-)
-{
-    const bool sixteen    = (WCHAR_MAX <= 0xFFFF);
-    size_t     at         = 0u;
-    size_t     units      = 0u;
-    uint32_t   code_point = 0u;
-
-    // each sequence in turn, refused at the first that is not one
-    while (at < _text.length)
-    {
-        if (!d_arg_internal_utf8_next(_text,
-                                      &at,
-                                      &code_point))
-        {
-            return NPOS;
-        }
-
-        units += ( (sixteen) &&
-                   (code_point > 0xFFFFu) )
-                 ? 2u
-                 : 1u;
-    }
-
-    return units;
-}
-
-/**
- * @brief Writes well-formed UTF-8 text as `wchar_t` units.
- *
- * @param[in]  _text  the text, which d_internal_wide_units counted.
- * @param[out] _out   receives the units; room for as many as were counted.
- *
- * A code point past U+FFFF becomes a surrogate pair where `wchar_t` has 16
- * bits, and stays whole where it has more.
- */
-D_STATIC
-void
-d_internal_wide_write(
-    struct dj_pack_text _text,
-    wchar_t*            _out
-)
-{
-    const bool sixteen    = (WCHAR_MAX <= 0xFFFF);
-    size_t     at         = 0u;
-    size_t     out        = 0u;
-    uint32_t   code_point = 0u;
-
-    // each code point, a pair past U+FFFF where units have 16 bits
-    while ( (at < _text.length) &&
-            (d_arg_internal_utf8_next(_text,
-                                      &at,
-                                      &code_point)) )
-    {
-        if ( (sixteen) &&
-             (code_point > 0xFFFFu) )
-        {
-            _out[out++] = (wchar_t)(0xD800u +
-                                    ((code_point - 0x10000u) >> 10u));
-            code_point  = 0xDC00u + ((code_point - 0x10000u) & 0x3FFu);
-        }
-
-        _out[out++] = (wchar_t)code_point;
-    }
-
-    return;
-}
-
 /*
 d_arg_wide_from_utf8
   Checked and counted first, so that a refusal writes nothing; then, when
@@ -1052,11 +886,16 @@ d_arg_wide_from_utf8(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const struct dj_pack_text text  = { _text, _length };
-    const size_t              units = d_internal_wide_units(text);
+    // a pair past U+FFFF where wchar_t has 16 bits; the units written only
+    // when there is room for them all
+    const size_t units = d_utf8_to_wide(_text,
+                                        _length,
+                                        0u,
+                                        NULL,
+                                        0u);
 
     // text that is not UTF-8 converts to nothing
-    if (units == NPOS)
+    if (units == D_UTF_NPOS)
     {
         return D_ARG_ERROR_CONVERSION;
     }
@@ -1064,8 +903,11 @@ d_arg_wide_from_utf8(
     // the units, when there is room for them
     if (units <= _capacity)
     {
-        d_internal_wide_write(text,
-                              _out);
+        (void)d_utf8_to_wide(_text,
+                             _length,
+                             0u,
+                             _out,
+                             _capacity);
     }
 
     *_needed = units;
