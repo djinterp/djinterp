@@ -2,10 +2,10 @@
 * djinterp [parse]                                                   parse_log.h
 *
 * Parse's diagnostics, written to the log as its records.
-*   Parse's five tables of codes - parse.expr's (expr/parse.h),
+*   Parse's six tables of codes - parse.expr's (expr/parse.h),
 * parse.core's (diagnostic.h), parse.json's (json/json.h),
-* parse.commonmark's (commonmark/commonmark.h) and parse.mdoc's
-* (mdoc/mdoc.h) - are declared here and defined in parse_log.c, so that only
+* parse.commonmark's (commonmark/commonmark.h), parse.mdoc's (mdoc/mdoc.h)
+* and parse.man's (man/man.h) - are declared here and defined in parse_log.c, so that only
 * a program built with the log links them, and nothing else of parse names
 * the log. The unit is a streaming hook
 * (diagnostic.h's d_parse_diag_sink_stream): attached to a sink, it writes
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -78,6 +78,7 @@ TABLE OF CONTENTS
 #include "./json/json.h"              // D_PARSE_JSON_CODES
 #include "./commonmark/commonmark.h"  // D_PARSE_COMMONMARK_CODES
 #include "./mdoc/mdoc.h"              // D_PARSE_MDOC_CODES
+#include "./man/man.h"                // D_PARSE_MAN_CODES
 
 
 D_EXTERN_C_BEGIN
@@ -95,7 +96,8 @@ D_EXTERN_C_BEGIN
 // dj_log_module_parse_json, "parse.json": dj_log_code_parse_json_duplicate,
 // ...; dj_log_module_parse_commonmark, "parse.commonmark":
 // dj_log_code_parse_commonmark_utf8, ...; dj_log_module_parse_mdoc,
-// "parse.mdoc": dj_log_code_parse_mdoc_utf8, ...
+// "parse.mdoc": dj_log_code_parse_mdoc_utf8, ...; dj_log_module_parse_man,
+// "parse.man": dj_log_code_parse_man_format, ...
 D_LOG_CODES_DECLARE(parse_expr, D_PARSE_EXPR_CODES)
 D_LOG_CODES_DECLARE(parse_core,
                     D_PARSE_CORE_CODES)
@@ -105,16 +107,18 @@ D_LOG_CODES_DECLARE(parse_commonmark,
                     D_PARSE_COMMONMARK_CODES)
 D_LOG_CODES_DECLARE(parse_mdoc,
                     D_PARSE_MDOC_CODES)
+D_LOG_CODES_DECLARE(parse_man,
+                    D_PARSE_MAN_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
 /**
- * @brief Registers the five tables with the log, as d_log_module_add does:
+ * @brief Registers the six tables with the log, as d_log_module_add does:
  *        once, before settings are read and threads start, so that
  *        log.parse_expr.level may be set and d_log_code_find finds parse's
  *        codes.
  *
- * @return 0 when all five are registered, or already were; -1 when the
+ * @return 0 when all six are registered, or already were; -1 when the
  *         log refuses one.
  */
 int
@@ -126,8 +130,9 @@ d_parse_log_add(void);
  * @brief The log's code for a diagnostic of parse's: parse.expr's for the
  *        expression domain, parse.core's for the core, machine and program
  *        domains, which report the core codes, parse.json's for the JSON
- *        domain, parse.commonmark's for the CommonMark domain, and
- *        parse.mdoc's for the mdoc domain.
+ *        domain, parse.commonmark's for the CommonMark domain,
+ *        parse.mdoc's for the mdoc domain, and parse.man's for the
+ *        renderer's.
  *
  * @param[in] _domain  the diagnostic's domain.
  * @param[in] _code    its code.

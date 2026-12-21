@@ -1,0 +1,185 @@
+# djinterp(1)
+
+## NAME
+
+**djinterp** - the djinterp language's command line: its djins and their
+settings
+
+## SYNOPSIS
+
+**djinterp** \[**-hqv**\] \[**--version**\] \[**--color**\[=*WHEN*\]\]
+
+**djinterp list**
+
+**djinterp describe** \[**--format**=*FORMAT*\] *DJIN* \[*COMMAND*\]
+
+**djinterp get** \[**--show-origin**\] \[*NAME* ...\]
+
+**djinterp set** *SETTING* ...
+
+**djinterp help** \[**--format**=*FORMAT*\] \[*COMMAND* ...\]
+
+**djinterp completion** *SHELL*
+
+## DESCRIPTION
+
+`djinterp` is the djinterp language's command line. It lists the djins a
+program was built with, describes each one, and reads and writes their
+settings. Run `djinterp list` to see the djins, and `djinterp help` for
+any command's options.
+
+Every command takes the standard options: `-h`, `--version`, `-q`, `-v`
+and `--color`. They are described once, in **djinterp-cli**(7); here only
+what is particular to `djinterp` is.
+
+The commands are as follows:
+
+- `list`
+
+  list the djins, a line each
+
+- `describe` `DJIN` \[`COMMAND`\]
+
+  describe a djin: its commands and settings
+
+  - `--format=FORMAT`
+
+    text, or json: an object of the shape djinterp.describe/1.0
+
+- `get` \[`NAME`\]
+
+  print settings as statements that load back; every one, without a NAME
+
+  - `--show-origin`
+
+    say where each value came from, and what lies under it
+
+- `set` `SETTING`
+
+  write settings to the user's settings file
+
+- `help` \[`COMMAND`\]
+
+  display help for a command
+
+  - `--format=FORMAT`
+
+    the format help is written in: text or json
+
+- `completion` `SHELL`
+
+  print a completion script for a shell
+
+### Settings
+
+A setting has a dotted name, its djin's and its own: `desc.style`, or
+`cli.plugin_search`. A setting on the root has no dot: `plugin_path`.
+Read one with `djinterp get`, and write one with `djinterp set`:
+
+```sh
+djinterp get desc.style
+djinterp set desc.style=facts
+```
+
+A value is checked as the setting is: `desc.style=facts` is one of its
+choices, and so is `units`. A setting's default is its knob's, and the
+environment comes next: `DJINTERP_DESC_STYLE` overrides the default, and
+the command line overrides both.
+
+```
+$ djinterp set desc.ring=detailed
+$ djinterp get desc.ring
+detailed
+```
+
+### Where modules are found
+
+A command's module is looked for in three places, in order:
+
+1. the run's own directory;
+2. each directory in `plugin_path`;
+3. each directory in `cli.plugin_search`, whose default is
+   `$ORIGIN:$ORIGIN/../lib/$PROGRAM`.
+
+A directory in either list may begin with `~/`, as `~/lib/djinterp` does,
+or name the program's own: `./plugins`.
+
+7. A list that starts at seven
+8. keeps its numbers, as written.
+
+- a list of one level
+  - and one inside it, tight
+
+- back to the first
+
+Each value takes one of three forms:
+
+- **a name**, such as `facts`;
+
+- *a number*, such as `3`;
+
+- a placeholder in the usage, such as `SETTING` or `VALUE`, which is
+  never checked.
+
+> The settings file is read before the environment, and the environment
+> before the command line.
+>
+> > A value given twice on the command line takes the last.
+> >
+>
+
+A mark settles what a form leaves open: `json` is a value the
+`desc.format` setting takes, and `--` is never checked. Where a
+djin's name stands alone, as `desc`, it is the djin.
+
+The colours follow `NO_COLOR` and `TERM`, as https://no-color.org says,
+and <https://no-color.org> says it again; bugs go to
+<user@example.com>. A [link with text](https://example.org/djinterp)
+works too, and so does a [reference](https://example.org/djinterp/manual).
+
+Two lines with a hard break\
+between them, and two with a soft
+break between them. Characters by reference: © — →,
+and a backslash escape: \*not emphasis\*.
+
+## ENVIRONMENT
+
+- `NO_COLOR`
+
+  set and not empty: no colour, unless --color=always asks for it
+
+- `TERM`
+
+  dumb: no colour, unless --color=always asks for it
+
+- `COLUMNS`
+
+  the width help is wrapped to where the terminal does not say, from 1 to 10000
+
+- `XDG_CONFIG_HOME`
+
+  an absolute path: the settings file is djinterp/settings under it
+
+- `HOME`
+
+  where XDG\_CONFIG\_HOME is not one: the settings file is
+  .config/djinterp/settings under it
+
+- `APPDATA`
+
+  the settings file is djinterp\\settings under it
+
+- `PATH`
+
+  where the program's own file is looked for when it was run by name, so that
+  its modules are found beside it
+
+## EXIT STATUS
+
+`djinterp` exits 0 when it did what was asked and the answer is yes, 1
+when the answer is no, and 2 when there was trouble.
+
+## SEE ALSO
+
+**djinterp-cli**(7)
+

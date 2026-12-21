@@ -1,0 +1,242 @@
+.Dd December 20, 2026
+.Dt DJINTERP 1
+.Os djinterp 0.8.0-dev
+.Sh NAME
+.Nm djinterp
+.Nd the djinterp language's command line: its djins and their settings
+.Sh SYNOPSIS
+.Nm djinterp
+.Op Fl hqv
+.Op Fl \-version
+.Op Fl \-color Ns Oo = Ns Ar WHEN Oc
+.Nm djinterp
+.Cm list
+.Nm djinterp
+.Cm describe
+.Op Fl \-format Ns = Ns Ar FORMAT
+.Ar DJIN
+.Op Ar COMMAND
+.Nm djinterp
+.Cm get
+.Op Fl \-show\-origin
+.Op Ar NAME ...
+.Nm djinterp
+.Cm set
+.Ar SETTING ...
+.Nm djinterp
+.Cm help
+.Op Fl \-format Ns = Ns Ar FORMAT
+.Op Ar COMMAND ...
+.Nm djinterp
+.Cm completion
+.Ar SHELL
+.Sh DESCRIPTION
+.Cm djinterp
+is the djinterp language's command line.
+It lists the djins a
+program was built with, describes each one, and reads and writes
+their
+settings.
+Run
+.Cm djinterp list
+to see the djins, and
+.Cm djinterp help
+for
+any command's options.
+.Pp
+Every command takes the standard options:
+.Fl h ,
+.Fl \-version ,
+.Fl q ,
+.Fl v
+and
+.Fl \-color .
+They are described once, in
+.Xr djinterp-cli 7 ;
+here only
+what is particular to
+.Cm djinterp
+is.
+.Pp
+The commands are as follows:
+.Bl -tag -width Ds
+.It Cm list
+list the djins, a line each
+.It Cm describe Ar DJIN [ Ar COMMAND ]
+describe a djin: its commands and settings
+.Bl -tag -width Ds
+.It Fl \-format Ns = Ns Ar FORMAT
+text, or json: an object of the shape djinterp.describe/1.0
+.El
+.It Cm get [ Ar NAME ]
+print settings as statements that load back; every one, without a
+NAME
+.Bl -tag -width Ds
+.It Fl \-show\-origin
+say where each value came from, and what lies under it
+.El
+.It Cm set Ar SETTING
+write settings to the user's settings file
+.It Cm help [ Ar COMMAND ]
+display help for a command
+.Bl -tag -width Ds
+.It Fl \-format Ns = Ns Ar FORMAT
+the format help is written in: text or json
+.El
+.It Cm completion Ar SHELL
+print a completion script for a shell
+.El
+.Ss Settings
+A setting has a dotted name, its djin's and its own:
+.Va desc.style ,
+or
+.Va cli.plugin_search .
+A setting on the root has no dot:
+.Va plugin_path .
+Read one with
+.Cm djinterp get ,
+and write one with
+.Cm djinterp set :
+.Bd -literal -offset indent
+djinterp get desc.style
+djinterp set desc.style=facts
+.Ed
+.Pp
+A value is checked as the setting is:
+.Va desc.style Ns = Ns Cm facts
+is one of its
+choices, and so is
+.Li units .
+A setting's default is its knob's, and the
+environment comes next:
+.Ev DJINTERP_DESC_STYLE
+overrides the default, and
+the command line overrides both.
+.Bd -literal -offset indent
+$ djinterp set desc.ring=detailed
+$ djinterp get desc.ring
+detailed
+.Ed
+.Ss "Where modules are found"
+A command's module is looked for in three places, in order:
+.Bl -enum -compact
+.It
+the run's own directory;
+.It
+each directory in
+.Va plugin_path ;
+.It
+each directory in
+.Va cli.plugin_search ,
+whose default is
+.Li $ORIGIN:$ORIGIN/../lib/$PROGRAM .
+.El
+.Pp
+A directory in either list may begin with
+.Pa ~/ ,
+as
+.Pa ~/lib/djinterp
+does,
+or name the program's own:
+.Pa ./plugins .
+.Bl -tag -width 4n -compact
+.It 7.
+A list that starts at seven
+.It 8.
+keeps its numbers, as written.
+.El
+.Bl -bullet -compact
+.It
+a list of one level
+.Bl -bullet -compact
+.It
+and one inside it, tight
+.El
+.It
+back to the first
+.El
+.Pp
+Each value takes one of three forms:
+.Bl -bullet
+.It
+.Sy a name ,
+such as
+.Li facts ;
+.It
+.Em a number ,
+such as
+.Li 3 ;
+.It
+a placeholder in the usage, such as
+.Ar SETTING
+or
+.Ar VALUE ,
+which is
+never checked.
+.El
+.Bd -ragged -offset indent
+The settings file is read before the environment, and the environment
+before the command line.
+.Ed
+.Bd -ragged -offset indent-two
+A value given twice on the command line takes the last.
+.Ed
+.Pp
+A mark settles what a form leaves open:
+.Cm json
+is a value the
+.Va desc.format
+setting takes, and
+.Li --
+is never checked.
+Where a
+djin's name stands alone, as
+.Va desc ,
+it is the djin.
+.Pp
+The colours follow
+.Ev NO_COLOR
+and
+.Ev TERM ,
+as https://no-color.org says,
+and
+.Lk https://no-color.org
+says it again; bugs go to
+.Mt user@example.com .
+A
+.Lk https://example.org/djinterp link with text
+works too, and so does a
+.Lk https://example.org/djinterp/manual reference .
+.Pp
+Two lines with a hard break
+.br
+between them, and two with a soft
+break between them.
+Characters by reference: \[u00A9] \[u2014] \[u2192],
+and a backslash escape: *not emphasis*.
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev NO_COLOR
+set and not empty: no colour, unless --color=always asks for it
+.It Ev TERM
+dumb: no colour, unless --color=always asks for it
+.It Ev COLUMNS
+the width help is wrapped to where the terminal does not say, from
+1 to 10000
+.It Ev XDG_CONFIG_HOME
+an absolute path: the settings file is djinterp/settings under it
+.It Ev HOME
+where XDG_CONFIG_HOME is not one: the settings file is
+\&.config/djinterp/settings under it
+.It Ev APPDATA
+the settings file is djinterp\esettings under it
+.It Ev PATH
+where the program's own file is looked for when it was run by name,
+so that its modules are found beside it
+.El
+.Sh "EXIT STATUS"
+.Cm djinterp
+exits 0 when it did what was asked and the answer is yes, 1
+when the answer is no, and 2 when there was trouble.
+.Sh "SEE ALSO"
+.Xr djinterp-cli 7

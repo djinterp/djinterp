@@ -1,0 +1,3 @@
+# DESCRIPTION
+
+See [the manual](https://example.org/djinterp "The manual, online").

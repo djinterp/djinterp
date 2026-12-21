@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [parse]                                                   parse_log.c
 *
-* Parse's five tables of codes, defined, their registration, and the
+* Parse's six tables of codes, defined, their registration, and the
 * subscriber that writes parse's diagnostics as the log's records.
 *
 *
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -50,6 +50,9 @@ D_LOG_CODES_DEFINE(parse_commonmark,
 D_LOG_CODES_DEFINE(parse_mdoc,
                    "parse.mdoc",
                    D_PARSE_MDOC_CODES)
+D_LOG_CODES_DEFINE(parse_man,
+                   "parse.man",
+                   D_PARSE_MAN_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
@@ -65,12 +68,14 @@ d_parse_log_add(void)
     const int json = d_log_module_add(&dj_log_module_parse_json);
     const int mark = d_log_module_add(&dj_log_module_parse_commonmark);
     const int mdoc = d_log_module_add(&dj_log_module_parse_mdoc);
+    const int man  = d_log_module_add(&dj_log_module_parse_man);
 
     return ( (expr == 0)  &&
              (core == 0)  &&
              (json == 0)  &&
              (mark == 0)  &&
-             (mdoc == 0) ) ? 0 : -1;
+             (mdoc == 0)  &&
+             (man == 0) ) ? 0 : -1;
 }
 
 // 1.3    Finding a diagnostic's code
@@ -108,6 +113,9 @@ d_parse_log_code(
             break;
         case D_PARSE_DIAG_DOMAIN_MDOC:
             module = &dj_log_module_parse_mdoc;
+            break;
+        case D_PARSE_DIAG_DOMAIN_MAN:
+            module = &dj_log_module_parse_man;
             break;
         default:
             return NULL;

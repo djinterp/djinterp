@@ -1,0 +1,199 @@
+.TH DJINTERP 1 "December 20, 2026" "djinterp 0.8.0-dev"
+.SH NAME
+djinterp \- the djinterp language's command line: its djins and their settings
+.SH SYNOPSIS
+\fBdjinterp\fR [\fB\-hqv\fR] [\fB\-\-version\fR] [\fB\-\-color\fR[=\fIWHEN\fR]]
+.br
+\fBdjinterp list\fR
+.br
+\fBdjinterp describe\fR [\fB\-\-format\fR=\fIFORMAT\fR] \fIDJIN\fR
+[\fICOMMAND\fR]
+.br
+\fBdjinterp get\fR [\fB\-\-show\-origin\fR] [\fINAME\fR ...]
+.br
+\fBdjinterp set\fR \fISETTING\fR ...
+.br
+\fBdjinterp help\fR [\fB\-\-format\fR=\fIFORMAT\fR] [\fICOMMAND\fR ...]
+.br
+\fBdjinterp completion\fR \fISHELL\fR
+.SH DESCRIPTION
+\fBdjinterp\fR is the djinterp language's command line.
+It lists the djins a
+program was built with, describes each one, and reads and writes
+their
+settings.
+Run \fBdjinterp list\fR to see the djins, and \fBdjinterp help\fR
+for
+any command's options.
+.PP
+Every command takes the standard options: \fB\-h\fR, \fB\-\-version\fR,
+\fB\-q\fR, \fB\-v\fR
+and \fB\-\-color\fR.
+They are described once, in \fBdjinterp-cli\fR(7); here only
+what is particular to \fBdjinterp\fR is.
+.PP
+The commands are as follows:
+.TP
+\fBlist\fR
+list the djins, a line each
+.TP
+\fBdescribe\fR \fIDJIN\fR [\fICOMMAND\fR]
+describe a djin: its commands and settings
+.RS
+.TP
+\fB\-\-format\fR=\fIFORMAT\fR
+text, or json: an object of the shape djinterp.describe/1.0
+.RE
+.TP
+\fBget\fR [\fINAME\fR]
+print settings as statements that load back; every one, without a
+NAME
+.RS
+.TP
+\fB\-\-show\-origin\fR
+say where each value came from, and what lies under it
+.RE
+.TP
+\fBset\fR \fISETTING\fR
+write settings to the user's settings file
+.TP
+\fBhelp\fR [\fICOMMAND\fR]
+display help for a command
+.RS
+.TP
+\fB\-\-format\fR=\fIFORMAT\fR
+the format help is written in: text or json
+.RE
+.TP
+\fBcompletion\fR \fISHELL\fR
+print a completion script for a shell
+.SS Settings
+A setting has a dotted name, its djin's and its own: \fBdesc.style\fR,
+or
+\fBcli.plugin_search\fR.
+A setting on the root has no dot: \fBplugin_path\fR.
+Read one with \fBdjinterp get\fR, and write one with \fBdjinterp
+set\fR:
+.PP
+.RS 4
+.nf
+djinterp get desc.style
+djinterp set desc.style=facts
+.fi
+.RE
+.PP
+A value is checked as the setting is: \fBdesc.style=facts\fR is one
+of its
+choices, and so is \fBunits\fR.
+A setting's default is its knob's, and the
+environment comes next: \fBDJINTERP_DESC_STYLE\fR overrides the default,
+and
+the command line overrides both.
+.PP
+.RS 4
+.nf
+$ djinterp set desc.ring=detailed
+$ djinterp get desc.ring
+detailed
+.fi
+.RE
+.SS Where modules are found
+A command's module is looked for in three places, in order:
+.IP 1. 4
+the run's own directory;
+.IP 2. 4
+each directory in \fBplugin_path\fR;
+.IP 3. 4
+each directory in \fBcli.plugin_search\fR, whose default is
+\fB$ORIGIN:$ORIGIN/../lib/$PROGRAM\fR.
+.PP
+A directory in either list may begin with \fI~/\fR, as \fI~/lib/djinterp\fR
+does,
+or name the program's own: \fI./plugins\fR.
+.IP 7. 4
+A list that starts at seven
+.IP 8. 4
+keeps its numbers, as written.
+.IP \(bu 2
+a list of one level
+.RS
+.IP \(bu 2
+and one inside it, tight
+.RE
+.IP \(bu 2
+back to the first
+.PP
+Each value takes one of three forms:
+.IP \(bu 2
+\fBa name\fR, such as \fBfacts\fR;
+.IP \(bu 2
+\fIa number\fR, such as \fB3\fR;
+.IP \(bu 2
+a placeholder in the usage, such as \fISETTING\fR or \fIVALUE\fR,
+which is
+never checked.
+.PP
+.RS 4
+The settings file is read before the environment, and the environment
+before the command line.
+.PP
+.RS 4
+A value given twice on the command line takes the last.
+.RE
+.RE
+.PP
+A mark settles what a form leaves open: \fBjson\fR is a value the
+\fBdesc.format\fR setting takes, and \fB--\fR is never checked.
+Where a
+djin's name stands alone, as \fBdesc\fR, it is the djin.
+.PP
+The colours follow \fBNO_COLOR\fR and \fBTERM\fR, as https://no-color.org
+says,
+and \(lahttps://no-color.org\(ra says it again; bugs go to
+\(lauser@example.com\(ra.
+A
+.UR https://example.org/djinterp
+link with text
+.UE
+works too, and so does a
+.UR https://example.org/djinterp/manual
+reference
+.UE .
+.PP
+Two lines with a hard break
+.br
+between them, and two with a soft
+break between them.
+Characters by reference: \[u00A9] \[u2014] \[u2192],
+and a backslash escape: *not emphasis*.
+.SH ENVIRONMENT
+.TP
+\fBNO_COLOR\fR
+set and not empty: no colour, unless --color=always asks for it
+.TP
+\fBTERM\fR
+dumb: no colour, unless --color=always asks for it
+.TP
+\fBCOLUMNS\fR
+the width help is wrapped to where the terminal does not say, from
+1 to 10000
+.TP
+\fBXDG_CONFIG_HOME\fR
+an absolute path: the settings file is djinterp/settings under it
+.TP
+\fBHOME\fR
+where XDG_CONFIG_HOME is not one: the settings file is
+\&.config/djinterp/settings under it
+.TP
+\fBAPPDATA\fR
+the settings file is djinterp\esettings under it
+.TP
+\fBPATH\fR
+where the program's own file is looked for when it was run by name,
+so that its modules are found beside it
+.SH EXIT STATUS
+\fBdjinterp\fR exits 0 when it did what was asked and the answer
+is yes, 1
+when the answer is no, and 2 when there was trouble.
+.SH SEE ALSO
+\fBdjinterp-cli\fR(7)

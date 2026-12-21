@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 /*
@@ -105,6 +105,7 @@ TABLE OF CONTENTS
          9.  D_CFG_PARSE_LOG
          10. D_CFG_PARSE_LOG_CODES
          11. D_CFG_PARSE_LIBCLANG
+         12. D_CFG_PARSE_MAN
     4.  Validation
 2.  SIZING CONSTANTS
     ----------------
@@ -137,6 +138,8 @@ TABLE OF CONTENTS
          2.  D_PARSE_MDOC_CHUNK_BYTES
          3.  D_PARSE_MDOC_TREE_DEFAULT_NODES
          4.  D_PARSE_MDOC_TREE_DEFAULT_TEXT
+    8.  The man-page renderer
+         1.  D_CFG_PARSE_MAN_SPANS
 3.  DERIVED VALUES
     --------------
     1.  Effective gates
@@ -158,6 +161,7 @@ TABLE OF CONTENTS
          16. D_INTERNAL_PARSE_JSON_HEAP
          17. D_INTERNAL_PARSE_COMMONMARK_HEAP
          18. D_INTERNAL_PARSE_MDOC_HEAP
+         19. D_INTERNAL_PARSE_MAN
     2.  Aggregate consequences
          1.  D_INTERNAL_PARSE_HEAP
 */
@@ -444,6 +448,21 @@ TABLE OF CONTENTS
 #   define D_CFG_PARSE_LIBCLANG             0
 #endif  // D_CFG_PARSE_LIBCLANG
 
+// 1.3.12
+// D_CFG_PARSE_MAN
+//   brief: 1 compiles the man-page renderer, man/man.h, which reads a help
+// description, its prose and mdoc pages and writes mdoc, man(7) and the
+// wiki's Markdown; it needs the JSON, CommonMark and mdoc readers' heap forms
+// and the sink's, and compiles to nothing without them. 0 compiles it to
+// nothing. Default 1.
+#ifndef D_CFG_PARSE_MAN
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_MAN              D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_MAN              1
+#   endif
+#endif  // D_CFG_PARSE_MAN
+
 // 1.4    Validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_DIAG_HEAP)
@@ -502,6 +521,9 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_LOG_CODES)
 #   error "D_CFG_PARSE_LOG_CODES must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_MAN)
+#   error "D_CFG_PARSE_MAN must be 0 or 1"
 #endif
 
 
@@ -745,6 +767,23 @@ TABLE OF CONTENTS
 #   define D_PARSE_MDOC_TREE_DEFAULT_TEXT   1024
 #endif  // D_PARSE_MDOC_TREE_DEFAULT_TEXT
 
+// 2.8    The man-page renderer
+//------------------------------------------------------------------------------
+// 2.8.1
+// D_CFG_PARSE_MAN_SPANS
+//   brief: how the renderer reads a code span's kind by default, as man.h's
+// D_PARSE_MAN_SPANS_* bits: 0, off; 1, by its form; 2, by its mark; 3, by
+// both, a mark settling what a form leaves open; 4, as an option where it
+// begins with -. A page's manifest entry and a run's option choose again.
+// Default 1, by its form, as HELP_JSON.md has it.
+#ifndef D_CFG_PARSE_MAN_SPANS
+#   define D_CFG_PARSE_MAN_SPANS      1
+#endif  // D_CFG_PARSE_MAN_SPANS
+#if ( (D_CFG_PARSE_MAN_SPANS < 0) ||                                           \
+      (D_CFG_PARSE_MAN_SPANS > 4) )
+#   error "D_CFG_PARSE_MAN_SPANS must be 0 to 4"
+#endif
+
 
 //==============================================================================
 // 3.  DERIVED VALUES
@@ -944,6 +983,21 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSE_MDOC_HEAP       1
 #else
 #   define D_INTERNAL_PARSE_MDOC_HEAP       0
+#endif
+
+// 3.1.19
+// D_INTERNAL_PARSE_MAN
+//   brief: 1 when the man-page renderer is compiled: D_CFG_PARSE_MAN, with
+// the heap forms of the sink and the three readers it reads with. Read by
+// man/man.h and the man/ sources.
+#if ( D_CFG_IS_ON(D_CFG_PARSE_MAN)             &&                              \
+      (D_INTERNAL_PARSE_DIAG_HEAP == 1)        &&                              \
+      (D_INTERNAL_PARSE_JSON_HEAP == 1)        &&                              \
+      (D_INTERNAL_PARSE_COMMONMARK_HEAP == 1)  &&                              \
+      (D_INTERNAL_PARSE_MDOC_HEAP == 1) )
+#   define D_INTERNAL_PARSE_MAN             1
+#else
+#   define D_INTERNAL_PARSE_MAN             0
 #endif
 
 // 3.2    Aggregate consequences

@@ -1,0 +1,7 @@
+# DESCRIPTION
+
+## Settings
+
+### Their files
+
+A settings file is read first.
