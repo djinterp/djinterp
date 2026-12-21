@@ -1263,7 +1263,8 @@ d_tests_desc_frames_stack(
                       "push from",
                       d_test_text_cstr(out),
                       d_test_text_cstr("'push' does not take 'from'; it "
-                                       "takes 'onto', 'on', or 'to'."));
+                                       "takes 'onto', 'on', 'to', or "
+                                       "'into'."));
     (void)d_internal_tests_desc_frames_read(session,
                                             "pop 5 onto the stack",
                                             out,

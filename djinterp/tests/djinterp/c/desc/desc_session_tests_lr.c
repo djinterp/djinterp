@@ -442,10 +442,12 @@ d_tests_desc_lr_core(
     // "the", "this" or "that" begins a thing's possessive (DS91 A), and 12 of
     // DS97 A's shapes: a receiver said first, 4 where a thing named by its
     // value or a noun before a noun ends or goes on, and 7 where a question's
-    // word left in place ends
+    // word left in place ends; and 6 of the French line's shapes (DS105 C):
+    // "please" said last, "any" asked alone, a plural named by its values
+    // and a particle before its object
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 59u) ));
+                   (declared == 65u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

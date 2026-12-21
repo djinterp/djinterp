@@ -308,7 +308,8 @@ struct dj_desc_orthography
 // D_DESC_MESSAGE_FRAME_NOT to D_DESC_MESSAGE_FRAME_AS
 //   constants: why a verb's frames let nothing read (DS26 A): the verb, then
 // the phrase or the complement it does not take or needs, and the phrases it
-// takes: "'push' does not take 'from'; it takes 'onto', 'on', or 'to'."
+// takes: "'push' does not take 'from'; it takes 'onto', 'on', 'to', or
+// 'into'."
 
 // D_DESC_MESSAGE_FRAME_NOT
 //   constant: what a verb does not take, its lemma first: "'%s' does not take

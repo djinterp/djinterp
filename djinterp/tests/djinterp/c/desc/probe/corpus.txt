@@ -415,7 +415,7 @@ his file is open
 its top is 5
 our stack is empty
 the stack holds 2 numbers: 13 and 5 => the stack holds two numbers: 13 and 5
-the stack holds the numbers: 13, 8 and 5 => the stack holds the numbers: 13, 8, and 5
+the stack holds the numbers: 13, 8 and 5 => the stack holds the numbers 13, 8, and 5
 the numbers on the stack are big
 do you not see the file?
 are you reading the file?
@@ -733,3 +733,29 @@ push a 6 => push a number 6
 take the top off
 pop it off
 put the box down
+
+## said last or after, the French line's (DS105 C): "please", "or not", an
+## adverb after be's complement, "first", "okay" (DS111 A); a particle
+## before its object, written after it (DS133 C)
+clear the stack, please => clear the stack
+pop, please => pop
+first push 5, then pop => push 5 and pop
+is the stack empty or not? => is the stack empty?
+is 5 on the stack or not? => is 5 on the stack?
+does the stack hold 5 or not? => does the stack hold 5?
+is the stack empty now?
+the stack is empty now
+how many numbers are on the stack now?
+what is on top now?
+how big is the stack now?
+take off the top => take the top off
+put back the number => put the number back
+okay
+ok => okay
+## what is left (DS112 A), "any" asked alone (DS134 B), things named by
+## their values (DS131 C)
+how many numbers are left?
+what is left on the stack?
+what remains?
+any numbers on the stack? => are there any numbers on the stack?
+push the numbers 5 and 6

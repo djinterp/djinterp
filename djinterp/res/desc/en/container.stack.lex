@@ -2,8 +2,9 @@
 # is called and what can be done to one. The stack reads meanings, not these
 # words; a word's sense, where it has one, is what it means there. Each verb's
 # frame is what the stack's receiver takes with it (DS28 A): push an object
-# onto the stack, "on" and "to" read as "onto" (L59 B); pop one from or off
-# it; clear, describe and show it; what it holds; call or name it something.
+# onto the stack, "on", "to" and "into" read as "onto" (L59 B; DS112 A); pop
+# one from or off it; clear, describe and show it, describe it to whoever
+# asks; what it holds; call or name it something.
 # Where the receiver asks back for what is left out ("push what?"), the frame
 # lets it be left out (obj?). An element is an item here (DS88 A). "show me
 # the top" says to whom first, as "+" lets (DS97 A).
@@ -14,10 +15,10 @@ noun number
 noun item
 noun element sense=item
 noun top
-verb push frame="obj? onto>onto on>onto to>onto"
+verb push frame="obj? onto>onto on>onto to>onto into>onto"
 verb pop frame="obj? from>from off>off"
 verb clear frame=obj?
-verb describe frame=obj?
+verb describe frame="obj? to>to"
 verb show participle=shown frame="obj? to>to+"
 verb hold past=held frame=obj
 verb call frame="obj? as?"
@@ -34,3 +35,11 @@ verb remove sense=pop frame="obj from>from" refuses="until since for"
 verb take sense=pop past=took participle=taken frame="obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" refuses="until since for"
 verb delete sense=pop frame="obj from>from" refuses="until since for"
 verb empty sense=clear frame="obj? into>into onto>onto in>into on>onto" refuses="until since for"
+# and more such words (DS112 A): list, print and display it, as show, to
+# whom said first as "+" lets (DS109 C); reset it, as clear; drop the top,
+# as pop
+verb list sense=show frame="obj? as? to>to+" refuses="until since for"
+verb print sense=show frame="obj? into>into onto>onto to>to+ in>into on>onto" refuses="until since for"
+verb display sense=show frame="obj? as? to>to+" refuses="until since for"
+verb reset sense=clear double past=reset frame="obj? to>to" refuses="until since for"
+verb drop sense=pop frame="obj? down>down from>from off>off" refuses="until since for"

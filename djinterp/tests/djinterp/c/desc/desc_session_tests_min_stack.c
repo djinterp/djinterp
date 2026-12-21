@@ -490,6 +490,68 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
     { NULL, NULL }
 };
 
+// the French line's other shapes, made again on DS97 A's (DS105 C): what is
+// said last or after (DS111 A), what is left and the stack's other words
+// (DS112 A), things named by their values (DS131 C), a particle before its
+// object (DS133 C) and "any" asked alone (DS134 B); each answered
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
+{
+    { "push 5",                   "I pushed 5; 5 is on top." },
+    { "push 8",                   "I pushed 8; 8 is on top." },
+    { "describe the stack to me",
+                                  "The stack holds two numbers: 8 and 5; 8 "
+                                  "is on top." },
+    { "tell me about the stack",
+                                  "The stack holds two numbers: 8 and 5; 8 "
+                                  "is on top." },
+    { "clear the stack, please",  "I cleared the stack; it is empty." },
+    { "push 3 and 4",             "I pushed 3 and 4; 4 is on top." },
+    { "first push 6, then pop",
+                                  "I pushed 6; 6 is on top.\nI popped 6; 4 "
+                                  "is on top." },
+    { "is the stack empty or not?",
+                                  "No, the stack is not empty." },
+    { "is 3 on the stack or not?",
+                                  "Yes, 3 is on the stack." },
+    { "is the stack empty now?",  "No, the stack is not empty." },
+    { "how many numbers are on the stack now?",
+                                  "There are two numbers on the stack." },
+    { "what is on top now?",      "4 is on top." },
+    { "how many numbers are left?",
+                                  "There are two numbers on the stack." },
+    { "what is left on the stack?",
+                                  "The stack holds two numbers: 4 and 3; 4 "
+                                  "is on top." },
+    { "what remains?",
+                                  "The stack holds two numbers: 4 and 3; 4 "
+                                  "is on top." },
+    { "is 3 left?",               "Yes, 3 is on the stack." },
+    { "any numbers on the stack?",
+                                  "There are two numbers on the stack." },
+    { "what is the size?",        "There are two numbers on the stack." },
+    { "what are the numbers?",
+                                  "The stack holds two numbers: 4 and 3; 4 "
+                                  "is on top." },
+    { "list the numbers",
+                                  "The stack holds two numbers: 4 and 3; 4 "
+                                  "is on top." },
+    { "print the stack",
+                                  "The stack holds two numbers: 4 and 3; 4 "
+                                  "is on top." },
+    { "push the number 7",        "I pushed 7; 7 is on top." },
+    { "push the numbers 1 and 2", "I pushed 1 and 2; 2 is on top." },
+    { "push 9 into the stack",    "I pushed 9; 9 is on top." },
+    { "take the top off",         "I popped 9; 2 is on top." },
+    { "take off the top",         "I popped 2; 1 is on top." },
+    { "drop the top",             "I popped 1; 7 is on top." },
+    { "pop the top number",       "I popped 7; 4 is on top." },
+    { "put back the number",      "I do that once, now; say it without "
+                                  "'back'." },
+    { "reset the stack",          "I cleared the stack; it is empty." },
+    { "okay",                     "Nothing here is for the stack." },
+    { NULL, NULL }
+};
+
 // two stacks in one session, offered each sentence together (DS92 A to DS95
 // A); "@1 " or "@2 " offers a sentence to the first or second alone, to set
 // the scene. Where the session does not ask: what both would take refused,
@@ -1235,6 +1297,16 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_shapes,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the French line's other shapes on DS97 A's: "
+                            "said last or after, left, things named by "
+                            "their values, a particle before its object, "
+                            "\"any\" asked alone; each answered (DS105 C)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_french,
                           0);
 
     (void)d_test_suite_test(_suite,

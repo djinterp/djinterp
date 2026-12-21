@@ -176,6 +176,9 @@ particle hello function
 particle hi function
 particle goodbye function
 particle farewell function
+particle okay function
+particle ok function
+particle alright function
 particle non function
 particle nonempty function
 particle none function

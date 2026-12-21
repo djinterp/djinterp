@@ -69,6 +69,9 @@ S cmd.while         : {IMPS} while {CL}          => (command (while $2 $1))
 # is asked of what you can do (Q q.modal), "could you please push 5" is asked
 # for
 S cmd.could.please read : {could|would|can|will} you please {IMP} => (command $1)
+# "please" said last, after a comma (DS111 A): "clear the stack, please";
+# said last without one, it is a filler the reading leaves out
+S cmd.please.late read : {IMPS} , please          => (command $1)
 S thanks            : thank you                  => (thanks)
 S thanks.short read : thanks                     => (thanks)
 # a greeting and a farewell, as thanks (DS88 A): written "hello" and
@@ -77,6 +80,11 @@ S greeting          : hello                      => (greeting)
 S greeting.hi read  : hi                         => (greeting)
 S farewell          : goodbye                    => (farewell)
 S farewell.word read : farewell                  => (farewell)
+# an answer that takes what was said, as thanks (DS111 A): written "okay",
+# "ok" and "alright" read as it
+S ack               : okay                       => (ack)
+S ack.ok read       : ok                         => (ack)
+S ack.alright read  : alright                    => (ack)
 # an answer to a question the session asked which is meant (DS92 A): a thing
 # said alone ("todo", "the second stack", "the first one", "2"), or its place
 # alone ("the first"), both or all, neither or none, never mind, yes or no.
@@ -101,10 +109,16 @@ IMPS imps           : {IMP}                      => $1
 IMPS imps.and       : {list IMP and}             => (and $1...)
 IMPS imps.join read : {join IMP ;}               => (and $1...)
 IMPS imps.then read : {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
+IMPS imps.first read : first {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
 
 # the clause a command says: its verb's base, and no subject
 IMP imp             : {verb.base} {many ARG}         => (clause $1 $2...)
 IMP imp.obj         : {verb.base} {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
+# a verb's particle before its object, as "take the top off" says it after
+# it (DS133 C): "take off the top", "put down the box"; in the role the
+# particle after the object has, so only where the verb's frame lists it
+# ("off>off"), and written after the object
+IMP imp.part read   : {verb.base} {PART} {OBJ} {many ARG}   => (clause $1 (obj $3) $2 $4...)
 IMP imp.be          : be {COMP}                      => (clause be (comp $1))
 IMP imp.to          : {verb.base} to {IMP}           => (clause $1 (to $2))
 IMP imp.as          : {verb.base} as {COORD} {many ARG}       => (clause $1 (as $2) $3...)
@@ -128,6 +142,17 @@ Q q.be              : {=be.pres@1} {SUBJ} {COMP}          => (question (clause b
 Q q.be.not          : {=be.pres@1} {SUBJ} not {COMP}      => (question (clause be (subj $1) (comp $2) (not)))
 Q q.be.past.not     : {=be.past@1} {SUBJ} not {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (not)))
 Q q.be.past         : {=be.past@1} {SUBJ} {COMP}     => (question (clause be (subj $1) (comp $2) (tense past)))
+# a question with "or not" after it (DS111 A), which asks the same: "is the
+# stack empty or not?", "is 5 on the stack or not?", "does it hold 5 or not?"
+Q q.be.or-not read  : {=be.pres@1} {SUBJ} {COMP} or not     => (question (clause be (subj $1) (comp $2)))
+Q q.be.where.or-not read : {=be.pres@1} {SUBJ} {ARG} or not => (question (clause be (subj $1) $2))
+Q q.do.or-not read  : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG} or not => (question (clause $2 (subj $1) (obj $3) $4...))
+# an adverb after be's complement or phrase (DS111 A): "is the stack empty
+# now?", "is 5 on the stack now?"; "how many numbers are on the stack now?"
+# asks with it, below
+Q q.be.adv          : {=be.pres@1} {SUBJ} {COMP} {adv}      => (question (clause be (subj $1) (comp $2) (adv $3)))
+Q q.be.past.adv     : {=be.past@1} {SUBJ} {COMP} {adv}      => (question (clause be (subj $1) (comp $2) (tense past) (adv $3)))
+Q q.be.where.adv    : {=be.pres@1} {SUBJ} {ARG} {adv}       => (question (clause be (subj $1) $2 (adv $3)))
 Q q.be.where        : {=be.pres@1} {SUBJ} {ARG}           => (question (clause be (subj $1) $2))
 Q q.be.where.not    : {=be.pres@1} {SUBJ} not {ARG}       => (question (clause be (subj $1) $2 (not)))
 Q q.be.where.past.not : {=be.past@1} {SUBJ} not {ARG} => (question (clause be (subj $1) (tense past) $2 (not)))
@@ -195,6 +220,7 @@ Q q.pass.past       : {=be.past@1} {SUBJ} {verb.part.past} {many ARG} => (questi
 # ---- questions asking for a thing: the asked-for first, as itself where it
 # is the subject and with the auxiliary after it where it is the object
 Q q.wh.be.where     : {WHO.3.sg} {=be.pres@1} {ARG}             => (question (clause be (subj $1) $2))
+Q q.wh.be.where.adv : {WHO.3.sg} {=be.pres@1} {ARG} {adv}       => (question (clause be (subj $1) $2 (adv $3)))
 Q q.wh.be.where.past : {WHO.3.sg} {=be.past@1} {ARG}       => (question (clause be (subj $1) (tense past) $2))
 Q q.wh.be           : {WHO} {=be.pres@2} {SUBJ}                 => (question (clause be (subj $2) (comp $1)))
 Q q.wh.be.past      : {WHO} {=be.past@2} {SUBJ}            => (question (clause be (subj $2) (comp $1) (tense past)))
@@ -209,6 +235,7 @@ Q q.wh.obj          : {WHO} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (
 Q q.wh.obj.past     : {WHO} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
 Q q.wh.obj.modal    : {WHO} {modal} {SUBJ} {verb.base} {many ARG} => (question (clause $4 (subj $3) (obj $1) (modal $2) $5...))
 Q q.whnp.be.where   : {WHNP} {=be.pres@1} {ARG}                 => (question (clause be (subj $1) $2))
+Q q.whnp.be.where.adv : {WHNP} {=be.pres@1} {ARG} {adv}         => (question (clause be (subj $1) $2 (adv $3)))
 Q q.whnp.be.where.past : {WHNP} {=be.past@1} {ARG}           => (question (clause be (subj $1) (tense past) $2))
 # a pronoun after be, in the subject's form, be agreeing with it (DS91 A):
 # "what size is it?", "what size are they?"
@@ -224,13 +251,21 @@ Q q.whnp.verb.intr  : {WHNP} {verb@1} {many ARG}           => (question (clause 
 Q q.whnp.past.intr  : {WHNP} {verb.past} {many ARG}        => (question (clause $2 (subj $1) (tense past) $3...))
 Q q.whnp.obj        : {WHNP} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
 Q q.whnp.obj.past   : {WHNP} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
+# what is done to a thing of a kind, asked (DS112 A): "how many numbers are
+# left?", "which numbers were pushed?"
+Q q.whnp.pass       : {WHNP} {=be.pres@1} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
+Q q.whnp.pass.past  : {WHNP} {=be.past@1} {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (voice passive) $3...))
 
 # a thing of a kind asked alone, as "are there" asks it (DS89 A): "how many
 # numbers?", "how many?"
 Q q.whnp.alone read : {WHNP}                                       => (question (clause exist (subj $1)))
+# and "any" before things of a kind, with where they are, as "are there"
+# asks it (DS134 B): "any numbers on the stack?"
+Q q.any.alone read  : any {many PRE} {noun.new.pl} {many ARG}     => (question (clause exist (subj (np $2 (det any) (plural) $1...)) $3...))
 
 # how big a thing is (DS90 A): "how" before an adjective, its degree asked
 Q q.how.adj         : how {adj.base} {=be.pres@2} {SUBJ}         => (question (clause be (subj $2) (comp (adj $1 how))))
+Q q.how.adj.adv     : how {adj.base} {=be.pres@2} {SUBJ} {adv}   => (question (clause be (subj $2) (comp (adj $1 how)) (adv $3)))
 
 # a question's word left where its answer would stand, the rest in a
 # statement's order (DS97 A): "the stack is how big?", "the stack is what
@@ -268,10 +303,13 @@ CL cl.be            : {SUBJ} {=be.pres@1} {COMP}                => (clause be (s
 CL cl.be.not        : {SUBJ} {=be.pres@1} not {COMP}            => (clause be (subj $1) (comp $2) (not))
 CL cl.be.past       : {SUBJ} {=be.past@1} {COMP}           => (clause be (subj $1) (comp $2) (tense past))
 CL cl.be.past.not   : {SUBJ} {=be.past@1} not {COMP}       => (clause be (subj $1) (comp $2) (tense past) (not))
+CL cl.be.adv        : {SUBJ} {=be.pres@1} {COMP} {adv}     => (clause be (subj $1) (comp $2) (adv $3))
+CL cl.be.past.adv   : {SUBJ} {=be.past@1} {COMP} {adv}     => (clause be (subj $1) (comp $2) (tense past) (adv $3))
 CL cl.be.cannot     : {SUBJ} cannot be {COMP}              => (clause be (subj $1) (comp $2) (modal can) (not))
 CL cl.be.modal      : {SUBJ} {modal} be {COMP}             => (clause be (subj $1) (comp $3) (modal $2))
 CL cl.be.modal.not  : {SUBJ} {modal} not be {COMP}         => (clause be (subj $1) (comp $3) (modal $2) (not))
 CL cl.be.where      : {SUBJ} {=be.pres@1} {ARG}                 => (clause be (subj $1) $2)
+CL cl.be.where.adv  : {SUBJ} {=be.pres@1} {ARG} {adv}           => (clause be (subj $1) $2 (adv $3))
 CL cl.be.where.not  : {SUBJ} {=be.pres@1} not {ARG}             => (clause be (subj $1) $2 (not))
 CL cl.be.where.past : {SUBJ} {=be.past@1} {ARG}            => (clause be (subj $1) (tense past) $2)
 CL cl.be.where.past.not : {SUBJ} {=be.past@1} not {ARG}    => (clause be (subj $1) (tense past) $2 (not))
@@ -412,6 +450,14 @@ ARG  arg.p.over cost=1 : over => (over)
 ARG  arg.p.past cost=1 : past => (past)
 ARG  arg.p.through cost=1 : through => (through)
 ARG  arg.p.up cost=1 : up => (up)
+# the particles a verb may say before its object (DS133 C), in the role
+# each has after it: a preposition alone, or an adverb
+PART part.off       : off                  => (off)
+PART part.out       : out                  => (out)
+PART part.down      : down                 => (down)
+PART part.up        : up                   => (up)
+PART part.away      : away                 => (adv away)
+PART part.back      : back                 => (adv back)
 # a verb's receiver said first, as an object (DS97 A): the phrase "to" marks
 DAT  dat            : {OBJ}                => (to $1)
 # a phrase alone, a preposition and what it marks: what a relative clause's
@@ -529,6 +575,11 @@ NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $
 # after a value alone the count's
 NP np.named cost=1  : {DET} {many PRE} {noun.new.sg} {number} {many POSTS} => (np $3 $1 $2... (apposition $4) $5...)
 NP np.value read cost=1 : {DET} {number}                                    => (np number $1 (apposition $2))
+# things named by their values after their noun (DS131 C): "the numbers 5
+# and 6", (np number (det the) (plural) (apposition (and 5 6))), and written
+# so
+NP np.named.pl cost=1 : {DETS} {many PRE} {noun.new.pl} {list NUM and} {many POSTP} => (np $3 $1 (plural) $2... (apposition (and $4...)) $5...)
+NUM num             : {number}                      => $1
 # a noun before the noun it tells of (DS97 A): "the top element", "the top
 # number of the stack", (noun top), the noun after it one; both nouns known, so
 # that a new word is never one, after a determiner, and at a cost of two, so
@@ -806,3 +857,15 @@ expect who.what {many PRE} on most non
     nonempty very {adj.base} {adj.sup}
     {noun.new.pl} # one noun, or a noun before a noun
 expect {many POSTS} shift on {number} # a noun, or one named by its value
+
+# DS105's replay of the French line's shapes: "please" said last, "or not",
+# an adverb after be's complement, "first ... then", a particle before its
+# object, "any ... ?" asked alone, things named by their values (DS111 A,
+# DS112 A, DS131 C, DS133 C, DS134 B)
+expect imps shift on , # the list goes on, or "please" follows
+expect d.any {many PRE} on most very non nonempty {adj.base} {adj.sup} # a determiner, or asked alone
+expect ds.any {many PRE} on most very non nonempty {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect np.named.pl shift on that which who {prep} # one noun, or a noun before a noun
+expect {many ARG} shift on down off out up # a verb's phrases end, or a particle before its object
+expect {many POSTP} shift on {number} # a noun, or things named by their values

@@ -4409,7 +4409,9 @@ d_internal_min_stack_emptiness(
 /**
  * @brief A thing the stack holds named by its value, as that value (DS97 A):
  *        (np number (det the) (apposition 5)), "the number 5", or (np (det a)
- *        (apposition 5)), "a 5", is 5; an item or a thing likewise.
+ *        (apposition 5)), "a 5", is 5; an item or a thing likewise; and "the
+ *        numbers 5 and 6", (np number (det the) (plural) (apposition (and 5
+ *        6))), is (and 5 6) (DS131 C).
  *
  * @param[in] _session  the session.
  * @param[in] _np       the term.
@@ -4427,21 +4429,29 @@ d_internal_min_stack_named_value(
                                                        1);
     const int                  named = ( (head != NULL) &&
                                          (head->kind == D_DESC_TERM_SYMBOL) );
+    const int                  plural = ( named &&
+                                          d_desc_term_is(
+                                              _session,
+                                              d_desc_term_item(_np,
+                                                               3),
+                                              "plural") );
+    const size_t               at = named ? (plural ? 4u : 3u) : 2u;
     const struct dj_desc_term* det = d_desc_term_item(_np,
                                                       named ? 2u : 1u);
     const struct dj_desc_term* value = d_desc_term_item(
         d_desc_term_item(_np,
-                         named ? 3u : 2u),
+                         at),
         1);
     const struct dj_desc_term* word = d_desc_term_item(det,
                                                        1);
 
     // an np of a noun the stack holds, or of none, a determiner the or a, and
-    // its value, a number or a sum; nothing more
+    // its value, a number or a sum, or values, numbers joined, after a plural
+    // (DS131 C); nothing more
     if ( (!d_desc_term_is(_session,
                           _np,
                           "np"))                    ||
-         (_np->count != (named ? 4u : 3u))          ||
+         (_np->count != at + 1u)                    ||
          ( (named) &&
            (!d_internal_min_stack_one_of(d_desc_symbol_text(
                                              _session,
@@ -4457,13 +4467,17 @@ d_internal_min_stack_named_value(
                                        dets))       ||
          (!d_desc_term_is(_session,
                           d_desc_term_item(_np,
-                                           named ? 3u : 2u),
+                                           at),
                           "apposition"))            ||
          (value == NULL)                            ||
-         ( (value->kind != D_DESC_TERM_NUMBER) &&
+         ( (value->kind != D_DESC_TERM_NUMBER)  &&
            (!d_desc_term_is(_session,
                             value,
-                            "calc")) ) )
+                            "calc"))            &&
+           ( (!plural) ||
+             (!d_desc_term_is(_session,
+                              value,
+                              "and")) ) ) )
     {
         return NULL;
     }
@@ -4563,6 +4577,319 @@ d_internal_min_stack_named_top(
                                          ? d_desc_term_item(_np,
                                                             4)
                                          : NULL);
+}
+
+/**
+ * @brief Whether a noun phrase is all the stack holds, as a thing to show or
+ *        ask of (DS112 A): (np number (det the) (plural)), "the numbers", an
+ *        item, an element or "all" likewise; nothing more said of it.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _np       the term, or `NULL`.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_the_numbers(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _np
+)
+{
+    static const char* const   nouns[] = { "number", "item", "element",
+                                           NULL };
+    static const char* const   dets[]  = { "the", "all", NULL };
+    const struct dj_desc_term* head = d_desc_term_item(_np,
+                                                       1);
+    const struct dj_desc_term* word = d_desc_term_item(d_desc_term_item(_np,
+                                                                        2),
+                                                       1);
+
+    return ( d_desc_term_is(_session,
+                            _np,
+                            "np")                &&
+             (_np->count == 4u)                  &&
+             (head != NULL)                      &&
+             (head->kind == D_DESC_TERM_SYMBOL)  &&
+             d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                            head->symbol),
+                                         nouns)  &&
+             d_desc_term_is(_session,
+                            d_desc_term_item(_np,
+                                             2),
+                            "det")               &&
+             (word != NULL)                      &&
+             (word->kind == D_DESC_TERM_SYMBOL)  &&
+             d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                            word->symbol),
+                                         dets)   &&
+             d_desc_term_is(_session,
+                            d_desc_term_item(_np,
+                                             3),
+                            "plural") ) ? 1 : 0;
+}
+
+/**
+ * @brief What is left, or remains, as what is on the stack (DS112 A): "how
+ *        many numbers are left?", (clause leave (obj X) (voice passive)), and
+ *        "what remains?", (clause remain (subj X)), each perhaps with (on S),
+ *        are (clause be (subj X) (on S)), on the stack where nothing says.
+ *
+ * @param[in,out] _s       the stack in words, for its session.
+ * @param[in]     _clause  the clause, its parts plain.
+ * @return the clause it is, or `NULL` when it is none such or the scratch is
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain_left(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* verb = d_desc_term_item(_clause,
+                                                       1);
+    const int                  left = d_internal_min_stack_symbol(session,
+                                                                  verb,
+                                                                  "leave");
+    const struct dj_desc_term* what = d_internal_min_stack_role(
+        session,
+        _clause,
+        left ? "obj" : "subj");
+    const struct dj_desc_term* on = d_desc_term_part(session,
+                                                     _clause,
+                                                     "on");
+    const size_t               parts = (left ? 4u : 3u) +
+                                       ((on != NULL) ? 1u : 0u);
+
+    // leave, passive, or remain, its thing, and where, perhaps; no more
+    if ( (!d_desc_term_is(session,
+                          _clause,
+                          "clause"))              ||
+         (what == NULL)                           ||
+         (_clause->count != parts)                ||
+         ( left &&
+           (d_desc_term_part(session,
+                             _clause,
+                             "voice") == NULL) )  ||
+         ( (!left) &&
+           (!d_internal_min_stack_symbol(session,
+                                         verb,
+                                         "remain")) ) )
+    {
+        return NULL;
+    }
+
+    return d_internal_min_stack_make(
+        session,
+        "clause",
+        d_desc_term_symbol(session,
+                           "be"),
+        d_internal_min_stack_make(session,
+                                  "subj",
+                                  what,
+                                  NULL,
+                                  NULL),
+        (on != NULL) ? on
+            : d_internal_min_stack_read(session,
+                                        "(on (np stack (det the)))"));
+}
+
+/**
+ * @brief What is asked of what the stack holds, said plainly (DS112 A):
+ *        "what are the numbers?" as "what is on the stack?", and "what is the
+ *        size?", the size alone, as the stack's size.
+ *
+ * @param[in,out] _s       the stack in words, for its session.
+ * @param[in]     _clause  the clause, its parts plain.
+ * @return the clause it is, or `NULL` when it is none such or the scratch is
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain_asked(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* subj = d_internal_min_stack_role(session,
+                                                                _clause,
+                                                                "subj");
+    const struct dj_desc_term* comp = d_internal_min_stack_role(session,
+                                                                _clause,
+                                                                "comp");
+
+    // be, its subject, and what: no more
+    if ( (!d_desc_term_is(session,
+                          _clause,
+                          "clause"))           ||
+         (_clause->count != 4u)                ||
+         (!d_internal_min_stack_symbol(session,
+                                       d_desc_term_item(_clause,
+                                                        1),
+                                       "be"))  ||
+         (subj == NULL)                        ||
+         (!d_desc_term_equal(comp,
+                             d_internal_min_stack_read(session,
+                                                       "(wh what)"))) )
+    {
+        return NULL;
+    }
+
+    // what are the numbers: what is on the stack
+    if (d_internal_min_stack_the_numbers(session,
+                                         subj))
+    {
+        return d_internal_min_stack_read(
+            session,
+            "(clause be (subj (wh what)) (on (np stack (det the))))");
+    }
+
+    // what is the size: the stack's size
+    if (d_desc_term_equal(subj,
+                          d_internal_min_stack_read(session,
+                                                    "(np size (det the))")))
+    {
+        return d_internal_min_stack_read(
+            session,
+            "(clause be (subj (np size (det the) (of (np stack (det the)))))"
+            " (comp (wh what)))");
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief What is told or shown of all the stack holds, said plainly (DS112
+ *        A): "list the numbers", the numbers shown as the stack; "describe
+ *        the stack to me", to the one who asks, as "describe the stack"; and
+ *        "tell me about the stack" as "describe the stack".
+ *
+ * @param[in,out] _s       the stack in words, for its session.
+ * @param[in]     _clause  the clause, its parts plain.
+ * @return the clause it is, or `NULL` when it is none such or the scratch is
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain_told(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause
+)
+{
+    static const char* const   shows[] = { "show", "describe", "list",
+                                           "print", "display", NULL };
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* verb = d_desc_term_item(_clause,
+                                                       1);
+    const struct dj_desc_term* obj = d_internal_min_stack_role(session,
+                                                               _clause,
+                                                               "obj");
+    const struct dj_desc_term* about = d_internal_min_stack_role(session,
+                                                                 _clause,
+                                                                 "about");
+    const struct dj_desc_term* to = d_internal_min_stack_role(session,
+                                                              _clause,
+                                                              "to");
+    const struct dj_desc_term* me = d_internal_min_stack_read(session,
+                                                              "(pronoun I)");
+    const struct dj_desc_term* stack = d_internal_min_stack_read(
+        session,
+        "(np stack (det the))");
+
+    // a clause with a verb and its object
+    if ( (!d_desc_term_is(session,
+                          _clause,
+                          "clause"))         ||
+         (verb == NULL)                      ||
+         (verb->kind != D_DESC_TERM_SYMBOL)  ||
+         (obj == NULL) )
+    {
+        return NULL;
+    }
+
+    // tell me about the stack: describe it
+    if ( d_internal_min_stack_symbol(session,
+                                     verb,
+                                     "tell")  &&
+         (_clause->count == 4u)               &&
+         d_desc_term_equal(obj,
+                           me)                &&
+         d_internal_min_stack_is_it(_s,
+                                    about) )
+    {
+        return d_internal_min_stack_make(session,
+                                         "clause",
+                                         d_desc_term_symbol(session,
+                                                            "describe"),
+                                         d_internal_min_stack_make(
+                                             session,
+                                             "obj",
+                                             about,
+                                             NULL,
+                                             NULL),
+                                         NULL);
+    }
+
+    // a verb that shows, the numbers or the stack shown, to me perhaps
+    if ( (!d_internal_min_stack_one_of(d_desc_symbol_text(session,
+                                                          verb->symbol),
+                                       shows))               ||
+         (_clause->count != ((to != NULL) ? 4u : 3u))        ||
+         ( (to != NULL) &&
+           ( (!d_desc_term_equal(to,
+                                 me))  ||
+             (!d_internal_min_stack_symbol(session,
+                                           verb,
+                                           "describe")) ) )  ||
+         ( (!d_internal_min_stack_the_numbers(session,
+                                              obj)) &&
+           (to == NULL) ) )
+    {
+        return NULL;
+    }
+
+    return d_internal_min_stack_make(
+        session,
+        "clause",
+        verb,
+        d_internal_min_stack_make(session,
+                                  "obj",
+                                  d_internal_min_stack_the_numbers(session,
+                                                                   obj)
+                                      ? stack : obj,
+                                  NULL,
+                                  NULL),
+        NULL);
+}
+
+/**
+ * @brief A clause the stack takes as another, said plainly (DS112 A): what
+ *        is left or remains (d_internal_min_stack_plain_left), what is asked
+ *        of what it holds (d_internal_min_stack_plain_asked), and what is
+ *        told or shown of it (d_internal_min_stack_plain_told).
+ *
+ * @param[in,out] _s       the stack in words, for its session.
+ * @param[in]     _clause  the clause, its parts plain.
+ * @return the clause it is, or `NULL` when it is none such.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_plain_said(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause
+)
+{
+    const struct dj_desc_term* said = d_internal_min_stack_plain_left(
+        _s,
+        _clause);
+
+    // the first that takes it
+    if (said == NULL)
+    {
+        said = d_internal_min_stack_plain_asked(_s,
+                                                _clause);
+    }
+
+    return (said != NULL) ? said
+                          : d_internal_min_stack_plain_told(_s,
+                                                            _clause);
 }
 
 /**
@@ -4723,7 +5050,11 @@ d_internal_min_stack_plain(
                                  count);
     }
 
-    return (named != NULL) ? named : made;
+    const struct dj_desc_term* clause = (named != NULL) ? named : made;
+    const struct dj_desc_term* said = d_internal_min_stack_plain_said(_s,
+                                                                      clause);
+
+    return (said != NULL) ? said : clause;
 }
 
 /**
