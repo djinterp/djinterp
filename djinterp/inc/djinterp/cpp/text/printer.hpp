@@ -7,9 +7,9 @@
 * serialised, optionally indented form to a caller-supplied sink. It is "common"
 * in the sense the previous design notes intended: the parts that do not vary by
 * format - tree traversal, indentation, the output destination, and the
-* rendering options - live here once, while the parts that do vary by format -
-* escaping rules and the empty-element convention - are supplied by a `Policy`
-* (default `DXmlPrintPolicy`).
+* rendering options (printer_options.hpp) - are written once, while the parts
+* that do vary by format - escaping rules and the empty-element convention -
+* are supplied by a `Policy` (default `DXmlPrintPolicy`).
 *
 *   Generic over the node protocol. The printer never names a concrete node
 * class. Every read goes through the structural traits: `name()` or
@@ -51,12 +51,8 @@
 * -------
 *   The policy: a type at compile time, or a value boxed by box_policy
 * (DBoxedPrintPolicy) at run time. The DPrintOptions (indent, newline, pretty),
-* at each call.
-*   Rendering options are a small typed struct (`DPrintOptions`: indent string,
-* newline, pretty flag) rather than a type-erased key/value bag, because the
-* printer's own knobs are fixed and benefit from being checked and inlined. A
-* dynamic option set (DKvPair / option_set) can populate a `DPrintOptions` at
-* the boundary if open-ended configuration is wanted.
+* at each call; printer_options.hpp holds them, and says why they are a typed
+* struct.
 *   Requires C++17 (`if constexpr`); self-suppresses below it.
 *
 * CONFIGURATION
@@ -67,25 +63,23 @@
 * path:      /inc/djinterp/cpp/text/printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  PRINT OPTIONS
-    -------------
-2.  OUTPUT SINKS
+1.  OUTPUT SINKS
     ------------
-3.  PROTOCOL ACCESS (internal)
+2.  PROTOCOL ACCESS (internal)
     --------------------------
-4.  PRINT POLICY
+3.  PRINT POLICY
     ------------
-5.  DOCUMENT PRINTER
+4.  DOCUMENT PRINTER
     ----------------
-6.  CONVENIENCE FUNCTIONS
+5.  CONVENIENCE FUNCTIONS
     ---------------------
-7.  FILE PRINTER
+6.  FILE PRINTER
     ------------
 */
 
@@ -107,6 +101,7 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::is_same
 // djinterp
 #include "../djinterp.hpp"                   // framework root
+#include "./printer_options.hpp"             // DPrintOptions
 #include "./writer.hpp"                      // the sinks: DStringSink,
                                              // DStreamSink, DOutputStreamSink
 #include "./xml/xml.hpp"                     // node protocol traits,
@@ -122,34 +117,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  PRINT OPTIONS
-//==============================================================================
-
-// DPrintOptions
-//   struct: the format-agnostic rendering knobs. `indent` is the string
-// emitted once per nesting level, `newline` is the line terminator, and
-// `pretty` gates both - when false the document is emitted compactly on a
-// single line and `indent` / `newline` are ignored.
-struct DPrintOptions
-{
-    DXmlString indent;     // per-level indent string
-    DXmlString   newline;    // line terminator
-    bool         pretty;     // indent + line breaks when true
-
-    /**
-     * @brief Constructs the default options: a two-space indent, LF line
-     *        endings, pretty printing on.
-     */
-    DPrintOptions()
-        : indent(D_XML_DEFAULT_INDENT),
-          newline("\n"),
-          pretty(true)
-    {}
-};
-
-
-//==============================================================================
-// 2.  OUTPUT SINKS
+// 1.  OUTPUT SINKS
 //==============================================================================
 
 //   The output sinks (`DStringSink`, `DStreamSink`, `DOutputStreamSink`) live
@@ -162,7 +130,7 @@ struct DPrintOptions
 
 
 //==============================================================================
-// 3.  PROTOCOL ACCESS (internal)
+// 2.  PROTOCOL ACCESS (internal)
 //==============================================================================
 
 //   These helpers read the node protocol uniformly, hiding the short-form
@@ -368,7 +336,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  PRINT POLICY
+// 3.  PRINT POLICY
 //==============================================================================
 
 // DElementForm
@@ -692,7 +660,7 @@ xml_policy()
 
 
 //==============================================================================
-// 5.  DOCUMENT PRINTER
+// 4.  DOCUMENT PRINTER
 //==============================================================================
 
 // DDocumentPrinter
@@ -1177,7 +1145,7 @@ private:
 
 
 //==============================================================================
-// 6.  CONVENIENCE FUNCTIONS
+// 5.  CONVENIENCE FUNCTIONS
 //==============================================================================
 
 /**
@@ -1268,7 +1236,7 @@ render(
 
 
 //==============================================================================
-// 7.  FILE PRINTER
+// 6.  FILE PRINTER
 //==============================================================================
 
 // DFilePrinter
