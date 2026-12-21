@@ -35,7 +35,7 @@
 * OPTIONS
 * -------
 *   None: nothing in this header is chosen at run time. The log's djin chooses
-* among what these knobs build (log.h, section 5.2).
+* among what these knobs build (log_options.h).
 *
 * CONFIGURATION
 * -------------

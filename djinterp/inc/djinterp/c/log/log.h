@@ -52,7 +52,7 @@
 *
 * OPTIONS
 * -------
-*   The log's djin, "log", holds its settings (section 5.2): log.level and
+*   The log's djin, "log", holds its settings (log_options.h): log.level and
 * log.<module>.level, log.levels, log.format, log.destination, log.code_style,
 * log.facts_max, log.depth_max, log.nesting, the grades' levels, log.time,
 * log.service, log.real_digits, log.otlp_names, log.json_utf8 and the writers'
@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -92,16 +92,13 @@ TABLE OF CONTENTS
     4.  A record in one statement
 4.  WRITERS
     -------
-    1.  Formats and their choices
-    2.  Settings
-    3.  Entries
-    4.  Writers
-    5.  The built-in writers
+    1.  Entries
+    2.  Writers
+    3.  The built-in writers
 5.  THE LOG
     -------
     1.  Setting up
-    2.  The djin
-    3.  Destinations, writers and the clock
+    2.  Destinations, writers and the clock
 */
 
 #ifndef DJINTERP_C_LOG_H
@@ -113,10 +110,10 @@ TABLE OF CONTENTS
 #include "../djinterp.h"                    // framework root
 #include "../desc/desc_machines.h"          // facts, collecting
 #include "../msg/msg_code.h"                // codes, classes, grades, levels
-#include "../option/option_env_registry.h"  // the djin
 #include "../text/ostream_template.h"       // values
 #include "../util/ostream/ostream.h"        // struct dj_ostream
 #include "../../config/c/log/cfg_log.h"     // D_CFG_LOG_*
+#include "./log_options.h"                  // the djin, the settings
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint64_t
 
@@ -630,83 +627,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 4.  WRITERS
 //==============================================================================
 
-// 4.1    Formats and their choices
-//------------------------------------------------------------------------------
-//   the built-in writers are log.format's values, and the bits of
-// D_CFG_LOG_FORMATS, 1 << format.
-
-// D_LOG_FORMAT_TEXT
-//   constant: text, one line a record.
-#define D_LOG_FORMAT_TEXT  0u
-
-// D_LOG_FORMAT_JSON
-//   constant: JSON lines, with OpenTelemetry's data model's names.
-#define D_LOG_FORMAT_JSON  1u
-
-// D_LOG_FORMAT_OTLP
-//   constant: OTLP/JSON, an ExportLogsServiceRequest a line.
-#define D_LOG_FORMAT_OTLP  2u
-
-//   what the otlp writer writes a record's facts under, log.otlp_names'
-// values (the log's decision 92). Only a record's own facts are named; a
-// fact within another keeps its key, in that one's list.
-
-// D_LOG_OTLP_NAMES_KEYS
-//   constant: each fact under its own key.
-#define D_LOG_OTLP_NAMES_KEYS    0u
-
-// D_LOG_OTLP_NAMES_OTEL
-//   constant: the name its module's table gives it, else its key.
-#define D_LOG_OTLP_NAMES_OTEL    1u
-
-// D_LOG_OTLP_NAMES_SCOPED
-//   constant: the name, else its key under its module, "db.vendor.message".
-#define D_LOG_OTLP_NAMES_SCOPED  2u
-
-//   what JSON lines and otlp do with a text that isn't valid UTF-8,
-// log.json_utf8's values (the log's decision 52). Text lines write the
-// bytes as they are.
-
-// D_LOG_JSON_UTF8_STREAM
-//   constant: as the stream says, else the build.
-#define D_LOG_JSON_UTF8_STREAM   0u
-
-// D_LOG_JSON_UTF8_REPLACE
-//   constant: each invalid run becomes U+FFFD.
-#define D_LOG_JSON_UTF8_REPLACE  1u
-
-// D_LOG_JSON_UTF8_REFUSE
-//   constant: the record is refused: not written, counted in d_log_failures,
-// and the stream left as it was.
-#define D_LOG_JSON_UTF8_REFUSE   2u
-
-// 4.2    Settings
-//------------------------------------------------------------------------------
-// dj_log_settings
-//   struct: what the log's options say for a record, read once for it: what
-// a writer writes by.
-struct dj_log_settings
-{
-    uint32_t    format;           // D_LOG_FORMAT_*
-    uint32_t    code_style;       // 0 name, 1 number, 2 both
-    uint32_t    nesting;          // 0 nested, 1 dotted
-    uint32_t    json_integers;    // 0 numbers, 1 strings
-    uint32_t    json_nonfinite;   // 0 null, 1 strings
-    uint32_t    time;             // D_CFG_LOG_TIME's values
-    uint32_t    severity_number;  // 1 to write it
-    uint32_t    scope;            // 1 to write the module as the scope
-    uint32_t    resource;         // 1 to write the resource
-    uint32_t    context;          // 1 to write trace and span ids
-    uint32_t    observed_time;    // 1 to write the observed time
-    uint32_t    dropped_count;    // 1 to write facts not kept
-    uint32_t    real_digits;      // 0 all; else a real's significant
-                                  // digits kept
-    const char* service;          // the resource's service.name
-    uint32_t    otlp_names;       // D_LOG_OTLP_NAMES_*
-    uint32_t    json_utf8;        // D_LOG_JSON_UTF8_*
-};
-
-// 4.3    Entries
+// 4.1    Entries
 //------------------------------------------------------------------------------
 // dj_log_entry
 //   struct: a record as a writer is given it.
@@ -724,7 +645,7 @@ struct dj_log_entry
     const struct dj_log_settings*       settings;
 };
 
-// 4.4    Writers
+// 4.2    Writers
 //------------------------------------------------------------------------------
 // dj_log_writer
 //   struct: a writer's operations, each of which may be null; each returns
@@ -740,7 +661,7 @@ struct dj_log_writer
     int (*flush)(void* _context, struct dj_ostream* _os);
 };
 
-// 4.5    The built-in writers
+// 4.3    The built-in writers
 //------------------------------------------------------------------------------
 //   each is null where D_CFG_LOG_FORMATS leaves it out. Their context is
 // unused: pass null.
@@ -816,139 +737,7 @@ d_log_init(void);
 void
 d_log_shutdown(void);
 
-// 5.2    The djin
-//------------------------------------------------------------------------------
-//   the djin's variables, by their place among its declarations.
-
-// D_LOG_VAR_LEVEL
-//   constant: log.level, the threshold.
-#define D_LOG_VAR_LEVEL  0u
-
-// D_LOG_VAR_LEVELS
-//   constant: log.levels, a program's levels as name=severity pairs.
-#define D_LOG_VAR_LEVELS  1u
-
-// D_LOG_VAR_FORMAT
-//   constant: log.format, the writer.
-#define D_LOG_VAR_FORMAT  2u
-
-// D_LOG_VAR_DESTINATION
-//   constant: log.destination, where records go.
-#define D_LOG_VAR_DESTINATION  3u
-
-// D_LOG_VAR_CODE_STYLE
-//   constant: log.code_style, a code by name, number or both.
-#define D_LOG_VAR_CODE_STYLE  4u
-
-// D_LOG_VAR_FACTS_MAX
-//   constant: log.facts_max, the facts a record keeps.
-#define D_LOG_VAR_FACTS_MAX  5u
-
-// D_LOG_VAR_DEPTH_MAX
-//   constant: log.depth_max, how deep a record's facts nest.
-#define D_LOG_VAR_DEPTH_MAX  6u
-
-// D_LOG_VAR_NESTING
-//   constant: log.nesting, nested facts nested or dotted.
-#define D_LOG_VAR_NESTING  7u
-
-// D_LOG_VAR_GRADE_OK
-//   constant: log.grade_ok, the first of the grades' seven levels, ok to
-// broken, in order.
-#define D_LOG_VAR_GRADE_OK  8u
-
-// D_LOG_VAR_SEVERITY_NUMBER
-//   constant: log.severity_number.
-#define D_LOG_VAR_SEVERITY_NUMBER  15u
-
-// D_LOG_VAR_SCOPE
-//   constant: log.scope, the module as the scope.
-#define D_LOG_VAR_SCOPE  16u
-
-// D_LOG_VAR_RESOURCE
-//   constant: log.resource.
-#define D_LOG_VAR_RESOURCE  17u
-
-// D_LOG_VAR_CONTEXT
-//   constant: log.context, trace and span ids.
-#define D_LOG_VAR_CONTEXT  18u
-
-// D_LOG_VAR_OBSERVED_TIME
-//   constant: log.observed_time.
-#define D_LOG_VAR_OBSERVED_TIME  19u
-
-// D_LOG_VAR_DROPPED_COUNT
-//   constant: log.dropped_count.
-#define D_LOG_VAR_DROPPED_COUNT  20u
-
-// D_LOG_VAR_TIME
-//   constant: log.time, the time's form.
-#define D_LOG_VAR_TIME  21u
-
-// D_LOG_VAR_JSON_INTEGERS
-//   constant: log.json_integers, numbers or strings.
-#define D_LOG_VAR_JSON_INTEGERS  22u
-
-// D_LOG_VAR_JSON_NONFINITE
-//   constant: log.json_nonfinite, null or strings.
-#define D_LOG_VAR_JSON_NONFINITE  23u
-
-// D_LOG_VAR_SERVICE
-//   constant: log.service, the resource's service.name.
-#define D_LOG_VAR_SERVICE  24u
-
-// D_LOG_VAR_REAL_DIGITS
-//   constant: log.real_digits.
-#define D_LOG_VAR_REAL_DIGITS  25u
-
-// D_LOG_VAR_OTLP_NAMES
-//   constant: log.otlp_names.
-#define D_LOG_VAR_OTLP_NAMES  26u
-
-// D_LOG_VAR_JSON_UTF8
-//   constant: log.json_utf8.
-#define D_LOG_VAR_JSON_UTF8  27u
-
-// D_LOG_VARS
-//   constant: the number of the djin's variables.
-#define D_LOG_VARS  28u
-
-/**
- * @brief The log's djin: its frame, static, ready before the program runs.
- *
- * @return the frame; null where D_CFG_LOG_OPTIONS leaves it out.
- */
-struct dj_option_env*
-d_log_djin(void);
-
-/**
- * @brief Registers the log's djin, so the registry's settings reach it.
- *
- * @note With D_CFG_LOG_CODES_BELOW 1 it first registers the code tables of
- *       the modules below the log (log_codes.h), so log.<module>.level is
- *       there for each when settings are read.
- *
- * @param[in,out] _registry  the registry; null for the program's.
- * @return as d_option_env_registry_add; INVALID_ARGUMENT without the djin.
- */
-struct dj_option_result
-d_log_register(
-    struct dj_option_env_registry* _registry
-);
-
-/**
- * @brief What the options say for a module's records.
- *
- * @param[out] _settings  the settings.
- * @param[in]  _module    the module, whose scope applies; null for none.
- */
-void
-d_log_settings(
-    struct dj_log_settings*     _settings,
-    const struct dj_msg_module* _module
-);
-
-// 5.3    Destinations, writers and the clock
+// 5.2    Destinations, writers and the clock
 //------------------------------------------------------------------------------
 /**
  * @brief Writes to a program's own stream instead of log.destination's,

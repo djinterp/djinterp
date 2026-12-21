@@ -26,6 +26,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_common.h"         // keys
 #include "../../../../inc/djinterp/c/log/log_codes.h"              // below
+#include "../../../../inc/djinterp/c/log/log_options.h"            // the djin
 #include "../../../../inc/djinterp/c/log/codes/archive_codes.h"    // archive
 #include "../../../../inc/djinterp/c/log/codes/compress_codes.h"   // compress
 #include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // container
