@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/dio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -302,6 +302,59 @@ d_vsnprintf(
     size_t      _size,
     const char* _format,
     va_list     _argptr
+);
+
+/**
+ * @brief Measures what a format would expand to, without writing it.
+ *
+ * @note It formats a copy of `_argptr`, which the caller can then pass on
+ *       unread; under MSVC before Visual Studio 2015, whose _vsnprintf cannot
+ *       measure, it asks _vscprintf.
+ *
+ * @param[in] _format  the format.
+ * @param[in] _argptr  the values to format.
+ * @return the expansion's length, excluding the terminator; a negative value
+ *         when the format cannot be expanded.
+ */
+int
+d_vformat_length(
+    const char* _format,
+    va_list     _argptr
+);
+
+/**
+ * @brief Formats onto the heap, the storage made to fit (vasprintf
+ *        equivalent).
+ *
+ * @param[out] _out     receives the text, terminated, to be given back with
+ *                      free(); NULL on failure. Not NULL itself.
+ * @param[in]  _format  the format.
+ * @param[in]  _argptr  the values to format.
+ * @return the text's length, excluding the terminator; -1 when the format
+ *         cannot be expanded or the storage cannot be had, `*_out` then
+ *         NULL.
+ */
+int
+d_vasprintf(
+    char**      _out,
+    const char* _format,
+    va_list     _argptr
+);
+
+/**
+ * @brief Formats onto the heap, the storage made to fit (asprintf
+ *        equivalent).
+ *
+ * @param[out] _out     receives the text, as d_vasprintf() gives it.
+ * @param[in]  _format  the format.
+ * @param[in]  ...      the values to format.
+ * @return as d_vasprintf().
+ */
+int
+d_asprintf(
+    char**      _out,
+    const char* _format,
+    ...
 );
 
 

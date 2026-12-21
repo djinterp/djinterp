@@ -8,10 +8,15 @@
 * path:      /tests/djinterp/c/filesys/dfile_tests_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
 #include "./dfile_tests.h"
+
+// std
+#include <stdlib.h>  // free
+// djinterp
+#include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup, d_setenv
 
 
 /******************************************************************************
@@ -540,6 +545,111 @@ bool d_tests_dfile_is_terminal(struct dj_test_suite* _suite)
 }
 
 /*
+d_tests_dfile_terminal_columns
+  Tests d_file_terminal_columns. A test run's own standard streams may be
+terminals or not, so the terminal is measured only through descriptors that
+are never one: a regular file's, and a negative one. The COLUMNS variable is
+set, changed and restored around the checks.
+  Tests the following:
+  - with no terminal, COLUMNS's value is the width: 1, 80 and 10000
+  - a value that is not a whole decimal number from 1 to 10000 is no width:
+    0, 10001, a sign, a space, letters, and the empty value (which unsets it)
+  - with COLUMNS unset, there is no width: 0
+  - errno is as it was after every answer
+*/
+bool d_tests_dfile_terminal_columns(struct dj_test_suite* _suite)
+{
+    char*      saved = NULL;
+    const bool had   = (d_getenv_dup("COLUMNS",
+                                     &saved) == 0);
+    char       path_buf[D_INTERNAL_TEST_PATH_BUF_SIZE];
+
+    d_tests_dfile_get_test_path(path_buf,
+                               sizeof(path_buf),
+                               D_TEST_DFILE_TEST_FILENAME);
+
+    FILE* const file = d_file_open_stream(path_buf,
+                                          "r");
+    const int   fd   = (file != NULL) ? d_file_descriptor_stream(file) : -1;
+
+    errno = 0;
+    (void)d_setenv("COLUMNS",
+                   "80");
+
+    const bool test_value  = ( (d_file_terminal_columns(fd) == 80u) &&
+                               (d_file_terminal_columns(-1) == 80u) );
+
+    (void)d_setenv("COLUMNS",
+                   "1");
+
+    const bool test_low    = (d_file_terminal_columns(-1) == 1u);
+
+    (void)d_setenv("COLUMNS",
+                   "10000");
+
+    const bool        test_high    = (d_file_terminal_columns(-1) == 10000u);
+    const bool        test_edges   = ( (test_low) &&
+                                       (test_high) );
+    const char* const bad[]        = { "0", "10001", "+80", " 80", "80 ",
+                                       "eighty", "8o" };
+    bool              test_refused = true;
+
+    // each value that is no width
+    for (size_t at = 0u; at < D_ARRAY_COUNT(bad); ++at)
+    {
+        (void)d_setenv("COLUMNS",
+                       bad[at]);
+        test_refused = ( (test_refused) &&
+                         (d_file_terminal_columns(-1) == 0u) );
+    }
+
+    (void)d_unsetenv("COLUMNS");
+
+    const bool test_unset  = (d_file_terminal_columns(fd) == 0u);
+    const bool test_errno  = (errno == 0);
+
+    // the run's own COLUMNS, given back
+    if (had)
+    {
+        (void)d_setenv("COLUMNS",
+                       saved);
+    }
+
+    free(saved);
+
+    // the file was only measured
+    if (file != NULL)
+    {
+        fclose(file);
+    }
+
+    d_test_suite_test(_suite, "d_file_terminal_columns");
+
+    D_TEST_CHECK_MSG(_suite,
+                     "value",
+                     test_value,
+                     "with no terminal, COLUMNS=80 is the width");
+    D_TEST_CHECK_MSG(_suite,
+                     "edges",
+                     test_edges,
+                     "COLUMNS of 1 and of 10000 are widths");
+    D_TEST_CHECK_MSG(_suite,
+                     "refused",
+                     test_refused,
+                     "0, 10001, a sign, a space or a letter is no width");
+    D_TEST_CHECK_MSG(_suite,
+                     "unset",
+                     test_unset,
+                     "with no terminal and no COLUMNS there is no width");
+    D_TEST_CHECK_MSG(_suite,
+                     "errno_kept",
+                     test_errno,
+                     "errno is as it was after every answer");
+
+    return true;
+}
+
+/*
 d_tests_dfile_descriptor_operations_all
   Runs all file descriptor operation tests.
   Tests the following:
@@ -550,6 +660,7 @@ d_tests_dfile_descriptor_operations_all
   - d_file_read_fd/d_file_write_fd
   - d_file_open
   - d_file_is_terminal and d_file_is_terminal_stream
+  - d_file_terminal_columns
 */
 bool d_tests_dfile_descriptor_operations_all(struct dj_test_suite* _suite)
 {
@@ -562,6 +673,7 @@ bool d_tests_dfile_descriptor_operations_all(struct dj_test_suite* _suite)
     d_tests_dfile_read_write(_suite);
     d_tests_dfile_open(_suite);
     d_tests_dfile_is_terminal(_suite);
+    d_tests_dfile_terminal_columns(_suite);
 
     return true;
 }

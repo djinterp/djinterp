@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_desc.h"  // D_INTERNAL_FILE_DESC_*
+#include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
@@ -34,6 +35,17 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
+
+// D_INTERNAL_DESC_COLUMNS_MAX
+//   constant: the widest COLUMNS taken, as the argument parser and the command
+// line kit took it; a wider value is no width.
+#define D_INTERNAL_DESC_COLUMNS_MAX  10000u
+
+#if ( (!D_FILE_BACKEND_IS_STDC)  &&                                            \
+      (!D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
+    // std
+    #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
+#endif
 
 #if !D_FILE_BACKEND_IS_STDC
 
@@ -379,6 +391,35 @@ d_internal_desc_terminal(
                              &mode)) ) ? 1 : 0;
 }
 
+/**
+ * @brief The width of the console a descriptor is.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return its window's width in columns; 0 when it is no console, or the
+ *         console will not say.
+ */
+static
+size_t
+d_internal_desc_columns(
+    int _fd
+)
+{
+    const HANDLE               handle = (HANDLE)_get_osfhandle(_fd);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+
+    // no handle, or no console behind it
+    if ( (handle == INVALID_HANDLE_VALUE)  ||
+         (!GetConsoleScreenBufferInfo(handle,
+                                      &info)) )
+    {
+        return 0u;
+    }
+
+    const int width = info.srWindow.Right - info.srWindow.Left + 1;
+
+    return (width > 0) ? (size_t)width : 0u;
+}
+
 #else
 
 /**
@@ -584,6 +625,41 @@ d_internal_desc_terminal(
     return 0;
 }
 
+/**
+ * @brief The width of the terminal a descriptor is.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return the width TIOCGWINSZ reports; 0 when it is no terminal, the system
+ *         will not say, or it hides TIOCGWINSZ from the build.
+ */
+static
+size_t
+d_internal_desc_columns(
+    int _fd
+)
+{
+#if defined(TIOCGWINSZ)
+    struct winsize size;
+    const int      kept = errno;
+
+    // no terminal, or one that will not say
+    if (ioctl(_fd,
+              TIOCGWINSZ,
+              &size) != 0)
+    {
+        errno = kept;
+
+        return 0u;
+    }
+
+    return (size_t)size.ws_col;
+#else
+    (void)_fd;
+
+    return 0u;
+#endif  // TIOCGWINSZ
+}
+
 #endif  // D_CFG_FILE_HAS_WIN32
 
 #endif  // !D_FILE_BACKEND_IS_STDC
@@ -592,6 +668,45 @@ d_internal_desc_terminal(
 //==============================================================================
 // 1.  DESCRIPTORS
 //==============================================================================
+
+/**
+ * @brief The COLUMNS variable's width.
+ *
+ * @return its value where it is a whole decimal number from 1 to
+ *         D_INTERNAL_DESC_COLUMNS_MAX; 0 for no variable, or anything else.
+ */
+static
+size_t
+d_internal_desc_columns_variable(void)
+{
+    char   text[16] = { '\0' };
+    size_t length   = 0u;
+    size_t columns  = 0u;
+
+    // no variable, or one too long to be a width
+    if (d_getenv_copy("COLUMNS",
+                      text,
+                      sizeof(text),
+                      &length) != 0)
+    {
+        return 0u;
+    }
+
+    // each digit, until one is not
+    for (size_t at = 0u; at < length; ++at)
+    {
+        if ( (text[at] < '0') ||
+             (text[at] > '9') )
+        {
+            return 0u;
+        }
+
+        columns = (columns * 10u) + (size_t)(text[at] - '0');
+    }
+
+    return ( (columns >= 1u) &&
+             (columns <= D_INTERNAL_DESC_COLUMNS_MAX) ) ? columns : 0u;
+}
 
 #if D_FILE_BACKEND_IS_STDC
 
@@ -669,6 +784,20 @@ d_file_is_terminal_stream(
                          NULL,
                          "no descriptors on the ISO C backend",
                          -1);
+}
+
+/*
+d_file_terminal_columns
+  The ISO C backend has no descriptors to measure, so only COLUMNS can say.
+*/
+size_t
+d_file_terminal_columns(
+    int _fd
+)
+{
+    (void)_fd;
+
+    return d_internal_desc_columns_variable();
 }
 
 /*
@@ -964,6 +1093,23 @@ d_file_is_terminal_stream(
     const int fd = d_file_descriptor_stream(_stream);
 
     return (fd < 0) ? -1 : d_internal_desc_terminal(fd);
+}
+
+/*
+d_file_terminal_columns
+  The terminal measured, where the descriptor is one that says; else COLUMNS.
+A negative descriptor measures nothing and is no failure.
+*/
+size_t
+d_file_terminal_columns(
+    int _fd
+)
+{
+    const size_t measured = (_fd >= 0) ? d_internal_desc_columns(_fd) : 0u;
+
+    return (measured > 0u)
+           ? measured
+           : d_internal_desc_columns_variable();
 }
 
 #endif  // D_FILE_BACKEND_IS_STDC

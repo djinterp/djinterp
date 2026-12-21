@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/filesys/dfile_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_FILESYS_DFILE_TESTS_H
@@ -113,6 +113,8 @@ bool d_tests_dfile_read_write(struct dj_test_suite* _suite);
 bool d_tests_dfile_open(struct dj_test_suite* _suite);
 
 bool d_tests_dfile_is_terminal(struct dj_test_suite* _suite);
+
+bool d_tests_dfile_terminal_columns(struct dj_test_suite* _suite);
 
 bool d_tests_dfile_descriptor_operations_all(struct dj_test_suite* _suite);
 

@@ -18,12 +18,12 @@
 * path:      /src/djinterp/c/memory/arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/memory/arena.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
-#include <string.h>  // memcpy, strlen
+#include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"           // framework root
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // d_mem_* kernels
@@ -1384,6 +1384,122 @@ d_arena_allocate_array(
     return d_arena_allocate(_arena,
                             total,
                             _align);
+}
+
+/*
+d_arena_allocate_zeroed_array
+  A checked array, at least one element long, zeroed: what a table built in
+an arena wants, where NULL must mean only failure.
+*/
+void*
+d_arena_allocate_zeroed_array(
+    struct dj_arena* _arena,
+    dj_mem_size      _count,
+    dj_mem_size      _element_size,
+    dj_mem_size      _align
+)
+{
+    const dj_mem_size count = (_count > 0) ? _count : 1;
+    dj_mem_size       total = 0;
+
+    // a product that overflows allocates nothing
+    if (d_mem_mul_checked(count,
+                          _element_size,
+                          &total) != D_MEM_OK)
+    {
+        return NULL;
+    }
+
+    void* const data = d_arena_allocate(_arena,
+                                        total,
+                                        _align);
+
+    // the storage starts zeroed
+    if (data)
+    {
+        memset(data,
+               0,
+               (size_t)total);
+    }
+
+    return data;
+}
+
+/*
+d_arena_grow_array
+  The array's bytes extended, where it lies when it can, then the elements
+past those it holds zeroed: an extension in place keeps whatever the region
+held there, and a copy brings the old capacity's bytes, so both are cleared
+the same way. Without the last allocation's tracking, a growth is always a
+new allocation and a copy of the kept elements.
+*/
+void*
+d_arena_grow_array(
+    struct dj_arena* _arena,
+    void*            _data,
+    dj_mem_size      _count,
+    dj_mem_size      _capacity,
+    dj_mem_size      _wanted,
+    dj_mem_size      _element_size,
+    dj_mem_size      _align
+)
+{
+    dj_mem_size kept_bytes = 0;
+    dj_mem_size old_bytes  = 0;
+    dj_mem_size new_bytes  = 0;
+
+    // a shrink, a count past the room, or a size that overflows is refused
+    if ( (!_arena)                                     ||
+         (_wanted <= _capacity)                        ||
+         (_count > _capacity)                          ||
+         (d_mem_mul_checked(_count,
+                            _element_size,
+                            &kept_bytes) != D_MEM_OK)  ||
+         (d_mem_mul_checked(_capacity,
+                            _element_size,
+                            &old_bytes) != D_MEM_OK)   ||
+         (d_mem_mul_checked(_wanted,
+                            _element_size,
+                            &new_bytes) != D_MEM_OK) )
+    {
+        return NULL;
+    }
+
+#if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
+    void* const grown = (_data != NULL)
+                        ? d_arena_extend(_arena,
+                                         _data,
+                                         old_bytes,
+                                         new_bytes,
+                                         _align)
+                        : d_arena_allocate(_arena,
+                                           new_bytes,
+                                           _align);
+#else
+    void* const grown = d_arena_allocate(_arena,
+                                         new_bytes,
+                                         _align);
+
+    // without the last allocation's tracking, the kept elements are copied
+    if ( (grown)  &&
+         (_data)  &&
+         (kept_bytes > 0) )
+    {
+        memcpy(grown,
+               _data,
+               (size_t)kept_bytes);
+    }
+#endif  // D_INTERNAL_ARENA_LAST_ALLOC
+
+    // what lies past the kept elements is cleared
+    if (grown)
+    {
+        memset((unsigned char*)grown + kept_bytes,
+               0,
+               (size_t)(new_bytes - kept_bytes));
+    }
+
+    return grown;
 }
 
 /*

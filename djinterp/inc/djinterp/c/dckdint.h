@@ -20,6 +20,11 @@
 * to 0 builds a lower tier, which is how the tests reach all three.
 *   It serves every module that computes a size from a count: an
 * allocation, a copy's length, a buffer's growth.
+*   The same three operations take uint64_t, for a count kept at 64 bits
+* whatever size_t is (d_ckd_add_u64 and its kin), and intmax_t, for a signed
+* quantity (d_ckd_add_imax and its kin), each at the same tier; and
+* d_sat_add_u64, d_sat_sub_u64 and d_sat_mul_u64 clamp to the range instead,
+* for a count that may stop growing but must never wrap.
 *
 * HOW TO USE
 * ----------
@@ -43,7 +48,7 @@
 * path:      /inc/djinterp/c/dckdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -62,6 +67,10 @@ TABLE OF CONTENTS
          1.  d_ckd_add
          2.  d_ckd_sub
          3.  d_ckd_mul
+    2.  On uint64_t
+    3.  On intmax_t
+3.  SATURATING ARITHMETIC
+    ---------------------
 */
 
 #ifndef DJINTERP_C_DCKDINT_H
@@ -69,6 +78,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./djinterp.h"  // framework root
+// re_std
+#include "../../re_std/c/cstdint/dstdint.h"  // uint64_t, intmax_t
 
 
 //==============================================================================
@@ -113,6 +124,11 @@ TABLE OF CONTENTS
 //   constant (internal): the largest size_t, spelled without <stdint.h>,
 // which ISO C++98 does not have.
 #define D_INTERNAL_CKD_SIZE_MAX ((size_t)-1)
+
+// D_INTERNAL_CKD_U64_MAX
+//   constant (internal): the largest uint64_t, spelled without a 64-bit
+// literal, which ISO C++98 does not have.
+#define D_INTERNAL_CKD_U64_MAX  ((uint64_t)-1)
 
 //   C linkage for everything below, so that C and C++ see one set of names.
 // Both spellings expand to nothing under a C compiler.
@@ -232,6 +248,314 @@ d_ckd_mul(
     return ( (_a != 0) &&
              (_b > (D_INTERNAL_CKD_SIZE_MAX / _a)) );
 #endif  // D_CKD_TIER
+}
+
+// 2.2    On uint64_t
+//------------------------------------------------------------------------------
+/**
+ * @brief Adds two 64-bit counts, and says whether the sum fits.
+ *
+ * @warning _result must point to a uint64_t; it may not be null.
+ *
+ * @param[out] _result  receives _a + _b, wrapped where it does not fit.
+ * @param[in]  _a       the first addend.
+ * @param[in]  _b       the second addend.
+ * @return true when _a + _b exceeds UINT64_MAX, false when it fits.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_add_u64(
+    uint64_t* _result,
+    uint64_t  _a,
+    uint64_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_add(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_ADD_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = _a + _b;
+
+    return (*_result < _a);
+#endif  // D_CKD_TIER
+}
+
+/**
+ * @brief Subtracts one 64-bit count from another, and says whether the
+ *        difference fits.
+ *
+ * @warning _result must point to a uint64_t; it may not be null.
+ *
+ * @param[out] _result  receives _a - _b, wrapped where _b exceeds _a.
+ * @param[in]  _a       the minuend.
+ * @param[in]  _b       the subtrahend.
+ * @return true when _b exceeds _a, false when the difference fits.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_sub_u64(
+    uint64_t* _result,
+    uint64_t  _a,
+    uint64_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_sub(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_SUB_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = _a - _b;
+
+    return (_b > _a);
+#endif  // D_CKD_TIER
+}
+
+/**
+ * @brief Multiplies two 64-bit counts, and says whether the product fits.
+ *
+ * @warning _result must point to a uint64_t; it may not be null.
+ *
+ * @param[out] _result  receives _a * _b, wrapped where it does not fit.
+ * @param[in]  _a       the first factor.
+ * @param[in]  _b       the second factor.
+ * @return true when _a * _b exceeds UINT64_MAX, false when it fits.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_mul_u64(
+    uint64_t* _result,
+    uint64_t  _a,
+    uint64_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_mul(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_MUL_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = _a * _b;
+
+    // the division never produces the wrapped value it tests for
+    return ( (_a != 0u) &&
+             (_b > (D_INTERNAL_CKD_U64_MAX / _a)) );
+#endif  // D_CKD_TIER
+}
+
+// 2.3    On intmax_t
+//------------------------------------------------------------------------------
+//   Only where the platform states intmax_t's limits: re_std leaves the type
+// out where its `long long` is wider than a build can use. A result that
+// does not fit is stored wrapped, as two's complement wraps it.
+#if defined(INTMAX_MAX)
+
+/**
+ * @brief Adds two signed quantities, and says whether the sum fits in an
+ *        intmax_t.
+ *
+ * @warning _result must point to an intmax_t; it may not be null.
+ *
+ * @param[out] _result  receives _a + _b, wrapped where it does not fit.
+ * @param[in]  _a       the first addend.
+ * @param[in]  _b       the second addend.
+ * @return true when _a + _b is above INTMAX_MAX or below INTMAX_MIN, false
+ *         when it fits.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_add_imax(
+    intmax_t* _result,
+    intmax_t  _a,
+    intmax_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_add(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_ADD_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = (intmax_t)((uintmax_t)_a + (uintmax_t)_b);
+
+    return ( ( (_b > 0) &&
+               (_a > (INTMAX_MAX - _b)) )  ||
+             ( (_b < 0) &&
+               (_a < (INTMAX_MIN - _b)) ) );
+#endif  // D_CKD_TIER
+}
+
+/**
+ * @brief Subtracts one signed quantity from another, and says whether the
+ *        difference fits in an intmax_t.
+ *
+ * @warning _result must point to an intmax_t; it may not be null.
+ *
+ * @param[out] _result  receives _a - _b, wrapped where it does not fit.
+ * @param[in]  _a       the minuend.
+ * @param[in]  _b       the subtrahend.
+ * @return true when _a - _b is above INTMAX_MAX or below INTMAX_MIN, false
+ *         when it fits.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_sub_imax(
+    intmax_t* _result,
+    intmax_t  _a,
+    intmax_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_sub(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_SUB_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = (intmax_t)((uintmax_t)_a - (uintmax_t)_b);
+
+    return ( ( (_b < 0) &&
+               (_a > (INTMAX_MAX + _b)) )  ||
+             ( (_b > 0) &&
+               (_a < (INTMAX_MIN + _b)) ) );
+#endif  // D_CKD_TIER
+}
+
+/**
+ * @brief Multiplies two signed quantities, and says whether the product fits
+ *        in an intmax_t.
+ *
+ * @warning _result must point to an intmax_t; it may not be null.
+ *
+ * @param[out] _result  receives _a * _b, wrapped where it does not fit.
+ * @param[in]  _a       the first factor.
+ * @param[in]  _b       the second factor.
+ * @return true when _a * _b is above INTMAX_MAX or below INTMAX_MIN, false
+ *         when it fits; exact at every pair, INTMAX_MIN's among them.
+ */
+D_NODISCARD D_INLINE
+bool
+d_ckd_mul_imax(
+    intmax_t* _result,
+    intmax_t  _a,
+    intmax_t  _b
+)
+{
+#if (D_CKD_TIER == D_CKD_TIER_STDCKDINT)
+    return ckd_mul(_result,
+                   _a,
+                   _b);
+#elif (D_CKD_TIER == D_CKD_TIER_BUILTINS)
+    return D_ENV_COMPILER_MUL_OVERFLOW(_a,
+                                       _b,
+                                       _result);
+#else
+    *_result = (intmax_t)((uintmax_t)_a * (uintmax_t)_b);
+
+    // each pair of signs bounded by a division that cannot itself overflow
+    if (_a > 0)
+    {
+        return (_b > 0)
+               ? (_a > (INTMAX_MAX / _b))
+               : (_b < (INTMAX_MIN / _a));
+    }
+
+    // a negative or zero first factor
+    return (_b > 0)
+           ? (_a < (INTMAX_MIN / _b))
+           : ( (_a != 0) &&
+               (_b < (INTMAX_MAX / _a)) );
+#endif  // D_CKD_TIER
+}
+
+#endif  // INTMAX_MAX
+
+
+//==============================================================================
+// 3.  SATURATING ARITHMETIC
+//==============================================================================
+//   A result past the range stops at its edge, for a count that may stop
+// growing but must never wrap: a number of parses, a weight, a total kept in
+// statistics.
+
+/**
+ * @brief Adds two 64-bit counts, stopping at UINT64_MAX.
+ *
+ * @param[in] _a  the first addend.
+ * @param[in] _b  the second addend.
+ * @return _a + _b, or UINT64_MAX when the sum does not fit.
+ */
+D_NODISCARD D_INLINE
+uint64_t
+d_sat_add_u64(
+    uint64_t _a,
+    uint64_t _b
+)
+{
+    uint64_t sum = 0u;
+
+    return d_ckd_add_u64(&sum,
+                         _a,
+                         _b)
+           ? D_INTERNAL_CKD_U64_MAX
+           : sum;
+}
+
+/**
+ * @brief Subtracts one 64-bit count from another, stopping at 0.
+ *
+ * @param[in] _a  the minuend.
+ * @param[in] _b  the subtrahend.
+ * @return _a - _b, or 0 when _b exceeds _a.
+ */
+D_NODISCARD D_INLINE
+uint64_t
+d_sat_sub_u64(
+    uint64_t _a,
+    uint64_t _b
+)
+{
+    return (_b > _a) ? 0u : (_a - _b);
+}
+
+/**
+ * @brief Multiplies two 64-bit counts, stopping at UINT64_MAX.
+ *
+ * @param[in] _a  the first factor.
+ * @param[in] _b  the second factor.
+ * @return _a * _b, or UINT64_MAX when the product does not fit; 0 when either
+ *         is 0.
+ */
+D_NODISCARD D_INLINE
+uint64_t
+d_sat_mul_u64(
+    uint64_t _a,
+    uint64_t _b
+)
+{
+    uint64_t product = 0u;
+
+    return d_ckd_mul_u64(&product,
+                         _a,
+                         _b)
+           ? D_INTERNAL_CKD_U64_MAX
+           : product;
 }
 
 D_EXTERN_C_END

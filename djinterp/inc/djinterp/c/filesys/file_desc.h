@@ -15,7 +15,8 @@
 * ----------
 *   Include it, or dfile.h, to get, copy and give back descriptors: d_file_open,
 * d_file_dup_fd, d_file_dup2_fd, d_file_close_fd; d_file_is_terminal asks what
-* one is. Bytes through a descriptor are file_io.h's.
+* one is, and d_file_terminal_columns how wide a terminal is. Bytes through a
+* descriptor are file_io.h's.
 *
 * OPTIONS
 * -------
@@ -32,7 +33,7 @@
 * path:      /inc/djinterp/c/filesys/file_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -181,6 +182,26 @@ d_file_close_fd(
  */
 int
 d_file_is_terminal(
+    int _fd
+);
+
+/**
+ * @brief The width of the terminal a descriptor is, else the COLUMNS
+ *        variable's.
+ *
+ * @note It measures the terminal (a console's window, on Windows; TIOCGWINSZ
+ *       on POSIX), then reads COLUMNS, which a shell sets for its children
+ *       and a pipe's reader often has. Neither answer is a failure: errno is
+ *       left as it was.
+ *
+ * @param[in] _fd  the descriptor; 1 for standard output. A negative one, or
+ *                 one on the ISO C backend, is not measured.
+ * @return the terminal's width in columns where it is a terminal that says;
+ *         else COLUMNS's value where it is a whole decimal number from 1 to
+ *         10000; else 0.
+ */
+size_t
+d_file_terminal_columns(
     int _fd
 );
 

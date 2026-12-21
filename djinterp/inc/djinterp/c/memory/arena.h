@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/memory/arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -453,6 +453,69 @@ void*
 d_arena_allocate_array(
     struct dj_arena* _arena,
     dj_mem_size      _count,
+    dj_mem_size      _element_size,
+    dj_mem_size      _align
+);
+
+/**
+ * @brief Allocates zeroed storage for `_count` elements of `_element_size`
+ *        bytes.
+ *
+ * @note A count of 0 is served as 1, so that `NULL` always means the
+ *       allocation failed and never that the array is empty. The product is
+ *       checked, as d_arena_allocate_array checks it.
+ *
+ * @param[in,out] _arena         the arena; not `NULL`.
+ * @param[in]     _count         the element count.
+ * @param[in]     _element_size  the size of one element; not 0.
+ * @param[in]     _align         the alignment, a power of two; 0 for the
+ *                               configured default.
+ * @return the storage, every byte 0, or `NULL` when the product overflows or
+ *         the arena cannot serve it.
+ */
+void*
+d_arena_allocate_zeroed_array(
+    struct dj_arena* _arena,
+    dj_mem_size      _count,
+    dj_mem_size      _element_size,
+    dj_mem_size      _align
+);
+
+/**
+ * @brief Gives an array room for more elements: in place where it is the
+ *        arena's most recent allocation and its region has room, by a copy
+ *        otherwise; the elements past those it holds are zeroed.
+ *
+ * @note In place only where D_CFG_ARENA_LAST_ALLOC builds d_arena_extend,
+ *       which this calls; without it, every growth is a copy. An array
+ *       appended to in a loop, with nothing else allocated between its
+ *       growths, then never moves. The growth policy is the caller's: double
+ *       `_capacity`, say, and pass that as `_wanted`.
+ *
+ * @param[in,out] _arena         the arena; not `NULL`.
+ * @param[in]     _data          the array; `NULL` when it has no storage yet.
+ * @param[in]     _count         the elements it holds, which are kept; at most
+ *                               `_capacity`.
+ * @param[in]     _capacity      the elements it has room for; 0 with `_data`
+ *                               `NULL`.
+ * @param[in]     _wanted        the elements to make room for; more than
+ *                               `_capacity`.
+ * @param[in]     _element_size  the size of one element; not 0.
+ * @param[in]     _align         the alignment it was allocated at; 0 for the
+ *                               configured default.
+ * @return the array, which is `_data` when it grew in place, its first
+ *         `_count` elements kept and the rest zeroed; or `NULL` on failure, a
+ *         size that overflows among them, which leaves `_data` as it was.
+ * @post when the result is not `_data`, the old storage stays allocated, and
+ *       unused, until the next reset or rewind.
+ */
+void*
+d_arena_grow_array(
+    struct dj_arena* _arena,
+    void*            _data,
+    dj_mem_size      _count,
+    dj_mem_size      _capacity,
+    dj_mem_size      _wanted,
     dj_mem_size      _element_size,
     dj_mem_size      _align
 );

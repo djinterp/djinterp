@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
@@ -1814,6 +1814,110 @@ d_vsnprintf(
                      _format,
                      _argptr);
 #endif
+}
+
+/*
+d_vformat_length
+  The expansion's length, from a copy of the arguments: vsnprintf with no
+buffer, or _vscprintf where MSVC's _vsnprintf cannot measure.
+*/
+int
+d_vformat_length(
+    const char* _format,
+    va_list     _argptr
+)
+{
+    va_list measure;
+
+    va_copy(measure,
+            _argptr);
+
+#if defined(D_ENV_COMPILER_MSVC) && (D_ENV_COMPILER_MAJOR < 14)
+    const int length = _vscprintf(_format,
+                                  measure);
+#else
+    const int length = vsnprintf(NULL,
+                                 0,
+                                 _format,
+                                 measure);
+#endif
+
+    va_end(measure);
+
+    return length;
+}
+
+/*
+d_vasprintf
+  Measured on a copy of the arguments, then formatted once into storage of
+exactly that size.
+*/
+int
+d_vasprintf(
+    char**      _out,
+    const char* _format,
+    va_list     _argptr
+)
+{
+    *_out = NULL;
+
+    const int length = d_vformat_length(_format,
+                                        _argptr);
+
+    // a format that cannot be expanded, or an expansion past int's range
+    if ( (length < 0)  ||
+         (length == INT_MAX) )
+    {
+        return -1;
+    }
+
+    char* const text = (char*)malloc((size_t)length + 1u);
+
+    // no storage for it
+    if (!text)
+    {
+        return -1;
+    }
+
+    // the second expansion must agree with the first
+    if (d_vsnprintf(text,
+                    (size_t)length + 1u,
+                    _format,
+                    _argptr) != length)
+    {
+        free(text);
+
+        return -1;
+    }
+
+    *_out = text;
+
+    return length;
+}
+
+/*
+d_asprintf
+  d_vasprintf over the arguments given.
+*/
+int
+d_asprintf(
+    char**      _out,
+    const char* _format,
+    ...
+)
+{
+    va_list args;
+
+    va_start(args,
+             _format);
+
+    const int result = d_vasprintf(_out,
+                                   _format,
+                                   args);
+
+    va_end(args);
+
+    return result;
 }
 
 // character and string I/O

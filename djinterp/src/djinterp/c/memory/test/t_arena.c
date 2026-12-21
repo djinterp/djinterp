@@ -9,9 +9,10 @@
 * would be a knob that broke the module.
 *   Its sections: an arena over a caller's buffer; an arena over the heap,
 * its growth, accounting and budget; an arena drawing from another; the
-* counting source; and the reuse of the regions a reset or a rewind keeps
+* counting source; the reuse of the regions a reset or a rewind keeps
 * (parsegen's decision 44), counted at a source of the harness's own, with
-* the chain's soundness checked as it goes.
+* the chain's soundness checked as it goes; and zeroed arrays and arrays that
+* grow.
 *   Build, from the repository's root:
 *     cc -std=c99 -D_XOPEN_SOURCE=700 src/djinterp/c/memory/mem_common.c \
 *        src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/arena.c \
@@ -24,7 +25,7 @@
 * path:      /src/djinterp/c/memory/test/t_arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
@@ -1752,6 +1753,120 @@ d_internal_tests_arena_reuse(void)
 }
 
 /*
+d_internal_tests_arena_arrays
+  Zeroed arrays and arrays that grow.
+  Tests the following:
+  - a zeroed array is zeroed, and a count of 0 gets one element, not NULL
+  - a product that overflows gives NULL, for both calls
+  - an array grown with nothing allocated between stays where it was, its
+    kept elements kept and the rest zeroed
+  - an array grown after another allocation moves, keeping its elements
+  - an array with no storage yet gets some; a shrink is refused
+*/
+static
+void
+d_internal_tests_arena_arrays(void)
+{
+    struct dj_arena   arena = { 0 };
+    const dj_mem_size huge  = (dj_mem_size)-1;
+
+    D_TESTS_ARENA_CHECK(d_arena_init(&arena,
+                                     NULL) == D_MEM_OK);
+
+    unsigned char* const one =
+        (unsigned char*)d_arena_allocate_zeroed_array(&arena,
+                                                      0,
+                                                      24,
+                                                      8);
+
+    D_TESTS_ARENA_CHECK(one != NULL);
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(one,
+                                                   24,
+                                                   0));
+    D_TESTS_ARENA_CHECK(d_arena_allocate_zeroed_array(&arena,
+                                                      huge,
+                                                      2,
+                                                      8) == NULL);
+
+    unsigned char* array =
+        (unsigned char*)d_arena_grow_array(&arena,
+                                           NULL,
+                                           0,
+                                           0,
+                                           4,
+                                           8,
+                                           8);
+
+    D_TESTS_ARENA_CHECK(array != NULL);
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(array,
+                                                   32,
+                                                   0));
+    memset(array,
+           0x5A,
+           32);
+
+    unsigned char* const same =
+        (unsigned char*)d_arena_grow_array(&arena,
+                                           array,
+                                           3,
+                                           4,
+                                           8,
+                                           8,
+                                           8);
+
+    // in place where the arena tracks its last allocation
+#if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
+    D_TESTS_ARENA_CHECK(same == array);
+#endif  // D_INTERNAL_ARENA_LAST_ALLOC
+    D_TESTS_ARENA_CHECK(same != NULL);
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(same,
+                                                   24,
+                                                   0x5A));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(same + 24,
+                                                   40,
+                                                   0));
+    D_TESTS_ARENA_CHECK(d_arena_allocate(&arena,
+                                         16,
+                                         8) != NULL);
+
+    unsigned char* const moved =
+        (unsigned char*)d_arena_grow_array(&arena,
+                                           same,
+                                           8,
+                                           8,
+                                           16,
+                                           8,
+                                           8);
+
+    D_TESTS_ARENA_CHECK(moved != NULL);
+    D_TESTS_ARENA_CHECK(moved != same);
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(moved,
+                                                   24,
+                                                   0x5A));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(moved + 24,
+                                                   104,
+                                                   0));
+    D_TESTS_ARENA_CHECK(d_arena_grow_array(&arena,
+                                           moved,
+                                           4,
+                                           16,
+                                           8,
+                                           8,
+                                           8) == NULL);
+    D_TESTS_ARENA_CHECK(d_arena_grow_array(&arena,
+                                           moved,
+                                           4,
+                                           16,
+                                           huge,
+                                           8,
+                                           8) == NULL);
+
+    d_arena_release(&arena);
+
+    return;
+}
+
+/*
 main
   Runs every section the configuration built, the buffer arena first since
 it needs no heap, and reports.
@@ -1782,6 +1897,7 @@ main(void)
         d_internal_tests_arena_nested();
         d_internal_tests_arena_counting();
         d_internal_tests_arena_reuse();
+        d_internal_tests_arena_arrays();
 
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
         d_internal_tests_arena_pop_wide();

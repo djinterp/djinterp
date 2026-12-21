@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/dio_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DIO_TESTS_H
@@ -72,6 +72,32 @@ bool d_tests_dio_sscanf_s_constraints(void);
 
 bool d_tests_dio_fscanf_s_stream(void);
 
+// 1.2    Formatting onto the heap
+//------------------------------------------------------------------------------
+/**
+ * @brief Tests measuring a format's expansion.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dio_vformat_length(void);
+
+/**
+ * @brief Tests formatting onto the heap.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dio_asprintf(void);
+
+/**
+ * @brief Tests that the arguments stay unread for the caller.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dio_vasprintf_arguments(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -111,6 +137,19 @@ static const struct dj_test_case_spec d_tests_dio_scanf_rows[] =
       d_tests_dio_fscanf_s_stream }
 };
 
+// dj_internal_tests_dio_heap_rows
+//   constant: the heap block's rows.
+static const struct dj_test_case_spec dj_internal_tests_dio_heap_rows[] =
+{
+    D_TEST_CASE(d_tests_dio_vformat_length,
+                "the expansion's length, its terminator left out; 0 for an "
+                "empty one"),
+    D_TEST_CASE(d_tests_dio_asprintf,
+                "storage made to fit, holding the expansion terminated"),
+    D_TEST_CASE(d_tests_dio_vasprintf_arguments,
+                "measuring reads a copy: the caller's arguments stay unread")
+};
+
 // d_tests_dio_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_dio_blocks[] =
@@ -119,7 +158,11 @@ static const struct dj_test_block_spec d_tests_dio_blocks[] =
       "d_sscanf_s and d_fscanf_s, the engine of decision #38",
       d_tests_dio_scanf_rows,
       sizeof(d_tests_dio_scanf_rows) /
-          sizeof(d_tests_dio_scanf_rows[0]) }
+          sizeof(d_tests_dio_scanf_rows[0]) },
+    { "heap",
+      "d_vformat_length, d_vasprintf and d_asprintf",
+      dj_internal_tests_dio_heap_rows,
+      D_ARRAY_COUNT(dj_internal_tests_dio_heap_rows) }
 };
 
 // d_tests_dio_module
