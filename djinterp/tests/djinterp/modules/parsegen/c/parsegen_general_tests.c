@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -26,10 +26,7 @@
 #include "../../../../../inc/djinterp/c/memory/arena.h"                // dj_arena
 #include "../../../../../inc/djinterp/modules/parse/c/charset.h"       // dj_parse_charset
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"    // the sink
-#ifndef __cplusplus
-#include "../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
-                                       // d_source_utf8_decode, the reference
-#endif  // __cplusplus
+#include "../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_utf8_decode
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"       // ABNF frontend, readers
 #include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"   // analysis's codes
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"        // generalized parser
@@ -3401,94 +3398,6 @@ bool d_internal_abnf_read(void)
     return ok;
 }
 
-#ifdef __cplusplus
-
-/*
-d_internal_decode
-  Table 3-7 of the Unicode Standard, for the C++ run alone: source_reader.h
-declares d_source_utf8_decode without C linkage, so a C++ unit cannot link
-to the C library's. The C run holds the reader to the decoder itself.
-*/
-static
-size_t d_internal_decode(
-    const char* _text,
-    size_t      _length,
-    uint32_t*   _code_point
-)
-{
-    const unsigned char* const bytes = (const unsigned char*)_text;
-    const unsigned char        lead  = bytes[0];
-    size_t                     need  = 0u;
-    unsigned char              low   = 0x80u;
-    unsigned char              high  = 0xBFu;
-    uint32_t                   value = 0u;
-
-    if (lead < 0x80u)
-    {
-        *_code_point = lead;
-
-        return 1u;
-    }
-
-    if ( (lead >= 0xC2u) && (lead <= 0xDFu) )
-    {
-        need  = 2u;
-        value = lead & 0x1Fu;
-    }
-    else if ( (lead >= 0xE0u) && (lead <= 0xEFu) )
-    {
-        need  = 3u;
-        value = lead & 0x0Fu;
-        low   = (lead == 0xE0u) ? 0xA0u : 0x80u;
-        high  = (lead == 0xEDu) ? 0x9Fu : 0xBFu;
-    }
-    else if ( (lead >= 0xF0u) && (lead <= 0xF4u) )
-    {
-        need  = 4u;
-        value = lead & 0x07u;
-        low   = (lead == 0xF0u) ? 0x90u : 0x80u;
-        high  = (lead == 0xF4u) ? 0x8Fu : 0xBFu;
-    }
-
-    if ( (need == 0u) || (_length < need)              ||
-         (bytes[1] < low) || (bytes[1] > high)         )
-    {
-        return 0u;
-    }
-
-    for (size_t at = 1u; at < need; at++)
-    {
-        if ( (bytes[at] < 0x80u) || (bytes[at] > 0xBFu) )
-        {
-            return 0u;
-        }
-
-        value = (value << 6) | (uint32_t)(bytes[at] & 0x3Fu);
-    }
-
-    *_code_point = value;
-
-    return need;
-}
-
-#else
-
-/*
-d_internal_decode
-  parse's UTF-8 decoder, the reference compiled UTF-8 is checked against.
-*/
-static
-size_t d_internal_decode(
-    const char* _text,
-    size_t      _length,
-    uint32_t*   _code_point
-)
-{
-    return d_source_utf8_decode(_text, _length, _code_point);
-}
-
-#endif  // __cplusplus
-
 /*
 d_internal_utf8_one
   Whether a reader of the non-ASCII scalar values matches a byte sequence
@@ -3505,8 +3414,8 @@ bool d_internal_utf8_one(
     struct dj_parsegen_forest forest;
     uint32_t                  code_point = 0u;
     const size_t              width      =
-        d_internal_decode((const char*)_bytes, _length,
-                          &code_point);
+        d_source_utf8_decode((const char*)_bytes, _length,
+                             &code_point);
     const bool                want       = (width == _length)          &&
                                            (code_point >= 0x80u);
     bool                      got        = false;

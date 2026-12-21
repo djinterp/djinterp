@@ -10,11 +10,24 @@
 * (carrier.hpp D5): the meta floor is used where structure is static, not on the
 * VM core.
 *
+* HOW TO USE
+* ----------
+*   Declare a DMachine and a DOpSet for an operator family, register its
+* operators, and let the family's driver run.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_MACHINE_HPP
@@ -27,14 +40,14 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <functional>
-#include <string>
-#include <unordered_map>
-#include <utility>
-#include <vector>
+#include <functional>     // std::function
+#include <string>         // std::string
+#include <unordered_map>  // std::unordered_map
+#include <utility>        // std::move
+#include <vector>         // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"
-#include "../parsegen.hpp"  // NS_PARSEGEN
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../parsegen.hpp"               // NS_PARSEGEN
 
 #ifndef D_KEYWORD_VPARSE
     #define D_KEYWORD_VPARSE            vparse

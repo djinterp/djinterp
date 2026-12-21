@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -24,6 +24,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "./lr_internal.h"  // the generator's state
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 
 
 // D_INTERNAL_LR_MAGIC
@@ -781,31 +782,6 @@ d_internal_body(
     return;
 }
 
-/**
- * @brief The 64-bit FNV-1a digest of bytes, which closes the carried form.
- *
- * @param[in] _data  the bytes.
- * @param[in] _size  how many.
- * @return The digest.
- */
-static uint64_t
-d_internal_digest(
-    const unsigned char* _data,
-    size_t               _size
-)
-{
-    uint64_t digest = 14695981039346656037ULL;
-
-    // FNV-1a over every byte
-    for (size_t at = 0u; at < _size; at++)
-    {
-        digest ^= (uint64_t)_data[at];
-        digest *= 1099511628211ULL;
-    }
-
-    return digest;
-}
-
 /*
 d_parsegen_tables_write
   One pass counts the bytes, the next writes them into one allocation, and the
@@ -854,8 +830,9 @@ d_parsegen_tables_write(
     d_internal_body(&bytes,
                     _tables);
 
-    const uint64_t digest = d_internal_digest(bytes.data,
-                                              bytes.at);
+    const uint64_t digest = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                                 bytes.data,
+                                                 bytes.at);
 
     d_internal_w32(&bytes,
                    (uint32_t)digest);
@@ -1519,8 +1496,9 @@ d_parsegen_tables_read(
             given = (given << 8) | (uint64_t)tail[at];
         }
 
-        bytes.ok = (given == d_internal_digest(bytes.data,
-                                               bytes.size));
+        bytes.ok = (given == d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                                  bytes.data,
+                                                  bytes.size));
     }
 
     // the header, then every array in order, each checked as read

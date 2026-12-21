@@ -6,16 +6,16 @@
 *
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+* author(s): vparse                                          created: 2026.06.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std
-#include <cstddef>
-#include <unordered_map>
+#include <cstddef>        // std::size_t
+#include <unordered_map>  // std::unordered_map
 
 
 NS_DJINTERP
@@ -66,7 +66,13 @@ peg::DInstr make_instr(
     const std::string& _set = std::string()
 )
 {
-    peg::DInstr ins; ins.m_op = _op; ins.m_arg = _arg; ins.m_ch = _ch; ins.m_set = _set;
+    peg::DInstr ins;
+
+    ins.m_op  = _op;
+    ins.m_arg = _arg;
+    ins.m_ch  = _ch;
+    ins.m_set = _set;
+
     return ins;
 }
 
@@ -144,13 +150,28 @@ void op_emit_char(
     DMachine& _m
 )
 {
-    DState& s = self(_m); emit(s, make_instr(peg::CHAR, -1, s.m_cur->m_ch)); return;
+    DState& s = self(_m);
+
+    emit(s,
+         make_instr(peg::CHAR,
+                    -1,
+                    s.m_cur->m_ch));
+
+    return;
 }
 void op_emit_set(
     DMachine& _m
 )
 {
-    DState& s = self(_m); emit(s, make_instr(peg::SET, -1, 0, s.m_cur->m_text)); return;
+    DState& s = self(_m);
+
+    emit(s,
+         make_instr(peg::SET,
+                    -1,
+                    0,
+                    s.m_cur->m_text));
+
+    return;
 }
 void op_emit_ref(
     DMachine& _m
@@ -211,9 +232,22 @@ void op_finish(
 )
 {
     DState& s = self(_m);
-    if (s.m_start_call >= 0) { s.m_out[s.m_start_call].m_arg = s.m_labels[s.m_start]; }
-    for (const DState::DFixup& f : s.m_fixups) { s.m_out[f.m_addr].m_arg = s.m_labels[f.m_name]; }
-    _m.m_halted = true; _m.m_ok = true;
+
+    // the start CALL, when the preamble made one
+    if (s.m_start_call >= 0)
+    {
+        s.m_out[s.m_start_call].m_arg = s.m_labels[s.m_start];
+    }
+
+    // each rule reference, to its rule's label
+    for (const DState::DFixup& f : s.m_fixups)
+    {
+        s.m_out[f.m_addr].m_arg = s.m_labels[f.m_name];
+    }
+
+    _m.m_halted = true;
+    _m.m_ok     = true;
+
     return;
 }
 
@@ -250,18 +284,68 @@ void emit_term(
     const DTerm&  _t
 )
 {
-    if (_t.m_cap != 0) { DGenInstr m; m.m_op = G_EMIT_MARK; _p.push_back(m); }
-    if (_t.m_star)     { DGenInstr sb; sb.m_op = G_STAR_BEGIN; _p.push_back(sb); }
+    // a capture opens outside the star
+    if (_t.m_cap != 0)
+    {
+        DGenInstr m;
+
+        m.m_op = G_EMIT_MARK;
+        _p.push_back(m);
+    }
+
+    // a star loops around the recognizer
+    if (_t.m_star)
+    {
+        DGenInstr sb;
+
+        sb.m_op = G_STAR_BEGIN;
+        _p.push_back(sb);
+    }
 
     DGenInstr e;
-    if (_t.m_kind == T_CHAR)      { e.m_op = G_EMIT_CHAR; e.m_ch = _t.m_ch; }
-    else if (_t.m_kind == T_SET)  { e.m_op = G_EMIT_SET;  e.m_text = _t.m_set; }
-    else if (_t.m_kind == T_ANY)  { e.m_op = G_EMIT_ANY; }
-    else                        { e.m_op = G_EMIT_REF;  e.m_text = _t.m_ref; }
+
+    // the recognizer: a character, a set, any one, or a rule
+    if (_t.m_kind == T_CHAR)
+    {
+        e.m_op = G_EMIT_CHAR;
+        e.m_ch = _t.m_ch;
+    }
+    else if (_t.m_kind == T_SET)
+    {
+        e.m_op   = G_EMIT_SET;
+        e.m_text = _t.m_set;
+    }
+    else if (_t.m_kind == T_ANY)
+    {
+        e.m_op = G_EMIT_ANY;
+    }
+    else
+    {
+        e.m_op   = G_EMIT_REF;
+        e.m_text = _t.m_ref;
+    }
+
     _p.push_back(e);
 
-    if (_t.m_star)     { DGenInstr se; se.m_op = G_STAR_END; _p.push_back(se); }
-    if (_t.m_cap != 0) { DGenInstr c; c.m_op = G_EMIT_CAP; c.m_tag = _t.m_cap; _p.push_back(c); }
+    // the star's loop closes
+    if (_t.m_star)
+    {
+        DGenInstr se;
+
+        se.m_op = G_STAR_END;
+        _p.push_back(se);
+    }
+
+    // the capture closes outside it
+    if (_t.m_cap != 0)
+    {
+        DGenInstr c;
+
+        c.m_op  = G_EMIT_CAP;
+        c.m_tag = _t.m_cap;
+        _p.push_back(c);
+    }
+
     return;
 }
 
@@ -273,28 +357,67 @@ DGenProgram plan(
 {
     DGenProgram p;
 
+    // the preamble calls the first rule, the start
     if (!_grammar.m_rules.empty())
     {
-        DGenInstr pre; pre.m_op = G_PREAMBLE; pre.m_text = _grammar.m_rules.front().m_name;
+        DGenInstr pre;
+
+        pre.m_op   = G_PREAMBLE;
+        pre.m_text = _grammar.m_rules.front().m_name;
         p.push_back(pre);
     }
 
+    // each rule, its alternatives in order
     for (const DRule& r : _grammar.m_rules)
     {
-        DGenInstr rb; rb.m_op = G_RULE_BEGIN; rb.m_text = r.m_name; p.push_back(rb);
+        DGenInstr rb;
 
+        rb.m_op   = G_RULE_BEGIN;
+        rb.m_text = r.m_name;
+        p.push_back(rb);
+
+        // each alternative, all but the last a choice to commit
         for (std::size_t ai = 0; ai < r.m_alts.size(); ++ai)
         {
             const bool last = (ai + 1 == r.m_alts.size());
-            if (!last) { DGenInstr ac; ac.m_op = G_ALT_CHOICE; p.push_back(ac); }
-            for (const DTerm& t : r.m_alts[ai]) { emit_term(p, t); }
-            if (!last) { DGenInstr acm; acm.m_op = G_ALT_COMMIT; p.push_back(acm); }
+
+            // a choice opens before every alternative but the last
+            if (!last)
+            {
+                DGenInstr ac;
+
+                ac.m_op = G_ALT_CHOICE;
+                p.push_back(ac);
+            }
+
+            // its terms
+            for (const DTerm& t : r.m_alts[ai])
+            {
+                emit_term(p,
+                          t);
+            }
+
+            // and commits after it
+            if (!last)
+            {
+                DGenInstr acm;
+
+                acm.m_op = G_ALT_COMMIT;
+                p.push_back(acm);
+            }
         }
 
-        DGenInstr re; re.m_op = G_RULE_END; p.push_back(re);
+        DGenInstr re;
+
+        re.m_op = G_RULE_END;
+        p.push_back(re);
     }
 
-    DGenInstr fin; fin.m_op = G_FINISH; p.push_back(fin);
+    DGenInstr fin;
+
+    fin.m_op = G_FINISH;
+    p.push_back(fin);
+
     return p;
 }
 

@@ -10,11 +10,24 @@
 * (MARK/CAP).  plan() linearises a ruleset into directives; emission and address
 * resolution happen in the voperators.
 *
+* HOW TO USE
+* ----------
+*   Plan a ruleset into a generation program and run it on a machine; it halts
+* with the PEG program the ruleset describes.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_GEN_HPP
@@ -27,12 +40,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "./machine.hpp"
-#include "./peg.hpp"
-#include "./ruleset.hpp"
+#include "./machine.hpp"  // NS_VPARSE, DOpSet
+#include "./peg.hpp"      // DProgram
+#include "./ruleset.hpp"  // DRuleset
 
 
 NS_DJINTERP

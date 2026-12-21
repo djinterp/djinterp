@@ -28,14 +28,15 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, memset
 // djinterp
 #include "./forest_internal.h"  // the walk that finds a cycle
-#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate_array
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_*
+#include "../../../../../inc/djinterp/c/util/dhash.h"    // d_hash_combine64
 
 
 // D_INTERNAL_GLR_NONE
@@ -165,25 +166,6 @@ struct dj_parsegen_internal_glr
 };
 
 /**
- * @brief Folds a 32-bit value into a 64-bit digest.
- *
- * @param[in] _digest  the digest.
- * @param[in] _value   the value.
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_mix(
-    uint64_t _digest,
-    uint32_t _value
-)
-{
-    _digest ^= (uint64_t)_value + 0x9E3779B97F4A7C15ULL +
-               (_digest << 6) + (_digest >> 2);
-
-    return _digest * 0xBF58476D1CE4E5B9ULL;
-}
-
-/**
  * @brief Zeroed storage from the parse's arena; a refusal is the byte cap
  *        reached.
  *
@@ -199,23 +181,16 @@ d_internal_alloc(
     uint32_t                         _stride
 )
 {
-    const uint32_t count = (_count > 0u) ? _count : 1u;
-    void* const    data  = d_arena_allocate_array(_glr->arena,
-                                                  count,
-                                                  _stride,
-                                                  8u);
+    void* const data = d_arena_allocate_zeroed_array(_glr->arena,
+                                                     _count,
+                                                     _stride,
+                                                     8u);
 
     // an arena that refused, or a cap reached, limits the parse
     if (!data)
     {
         _glr->limited = 1;
-
-        return NULL;
     }
-
-    memset(data,
-           0,
-           (size_t)count * (size_t)_stride);
 
     return data;
 }
@@ -238,22 +213,20 @@ d_internal_push(
     {
         const uint32_t capacity = (_vec->capacity > 0u)
                                   ? _vec->capacity * 2u : 64u;
-        void* const    grown    = d_internal_alloc(_glr,
-                                                   capacity,
-                                                   _vec->stride);
+        void* const    grown    = d_arena_grow_array(_glr->arena,
+                                                     _vec->data,
+                                                     _vec->count,
+                                                     _vec->capacity,
+                                                     capacity,
+                                                     _vec->stride,
+                                                     8u);
 
         // the arena refused: the parse is limited
         if (!grown)
         {
-            return D_INTERNAL_GLR_NONE;
-        }
+            _glr->limited = 1;
 
-        // what the old array held, carried over
-        if (_vec->count > 0u)
-        {
-            memcpy(grown,
-                   _vec->data,
-                   (size_t)_vec->count * (size_t)_vec->stride);
+            return D_INTERNAL_GLR_NONE;
         }
 
         _vec->data     = grown;
@@ -521,18 +494,10 @@ d_internal_value_digest(
     const unsigned char*                   _value
 )
 {
-    uint64_t digest = 0x84222325CBF29CE4ULL;
-
-    // FNV-1a over the value's bytes
-    for (uint32_t at = 0u;
-         ( (_value != NULL) &&
-           (at < _glr->value_size) );
-         at++)
-    {
-        digest = (digest ^ _value[at]) * 1099511628211ULL;
-    }
-
-    return digest;
+    // FNV-1a over the value's bytes; no value digests as the basis alone
+    return d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                _value,
+                                (_value != NULL) ? _glr->value_size : 0u);
 }
 
 /**
@@ -601,9 +566,9 @@ d_internal_gnode(
     int*                             _made
 )
 {
-    const uint64_t key    = d_internal_mix(d_internal_mix(1u,
-                                                          _state),
-                                           _position);
+    const uint64_t key    = d_hash_combine64(d_hash_combine64(1u,
+                                                              _state),
+                                             _position);
     uint32_t       cursor = 0u;
     uint32_t       found  = 0u;
 
@@ -733,9 +698,9 @@ d_internal_fnode(
     uint32_t                         _flags
 )
 {
-    const uint64_t key    = d_internal_mix(
-                                d_internal_mix(
-                                    d_internal_mix(
+    const uint64_t key    = d_hash_combine64(
+                                d_hash_combine64(
+                                    d_hash_combine64(
                                         d_internal_value_digest(_glr,
                                                                 _value),
                                         _symbol),
@@ -825,17 +790,17 @@ d_internal_family(
     uint64_t                         _cost
 )
 {
-    uint64_t key    = d_internal_mix(d_internal_mix(7u,
-                                                    _owner),
-                                     _production);
+    uint64_t key    = d_hash_combine64(d_hash_combine64(7u,
+                                                        _owner),
+                                       _production);
     uint32_t cursor = 0u;
     uint32_t found  = 0u;
 
     // the family's key, from its production and children
     for (uint32_t at = 0u; at < _count; at++)
     {
-        key = d_internal_mix(key,
-                             _children[at]);
+        key = d_hash_combine64(key,
+                               _children[at]);
     }
 
     // the node's families, for one with the same production and children
@@ -936,9 +901,9 @@ d_internal_leaf(
 {
     const struct dj_parsegen_edge* const edge   = &_glr->lattice->edges[_edge];
     const uint64_t                       key    =
-        d_internal_mix(d_internal_mix(3u,
-                                      _edge),
-                       _start);
+        d_hash_combine64(d_hash_combine64(3u,
+                                          _edge),
+                         _start);
     uint32_t                             cursor = 0u;
     uint32_t                             found  =
         d_internal_map_next(&_glr->leaf_map,
@@ -1020,11 +985,11 @@ d_internal_schedule(
     uint32_t                         _label
 )
 {
-    const uint64_t key    = d_internal_mix(
-                                d_internal_mix(
-                                    d_internal_mix(d_internal_mix(11u,
-                                                                  _node),
-                                                   _production),
+    const uint64_t key    = d_hash_combine64(
+                                d_hash_combine64(
+                                    d_hash_combine64(d_hash_combine64(11u,
+                                                                      _node),
+                                                     _production),
                                     _length),
                                 _label);
     uint32_t       cursor = 0u;

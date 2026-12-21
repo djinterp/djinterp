@@ -17,11 +17,24 @@
 *   Consolidated from the standalone prototype's grammar module; renamed ebnf so
 * it cannot be confused with parsegen::grammar, the neutral grammar model.
 *
+* HOW TO USE
+* ----------
+*   Parse EBNF text into a syntax tree, then compile the tree into a PEG
+* program.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_EBNF_HPP
@@ -34,12 +47,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <memory>           // std::shared_ptr
-#include <string>           // std::string
-#include <utility>          // std::pair
-#include <vector>           // std::vector
+#include <memory>   // std::shared_ptr
+#include <string>   // std::string
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
-#include "./peg.hpp"        // peg::program, the compile target
+#include "./peg.hpp"  // peg::program, the compile target
 
 
 NS_DJINTERP

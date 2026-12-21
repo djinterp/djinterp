@@ -27,20 +27,12 @@
 * path:      /src/djinterp/modules/parsegen/c/identity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
-// std
-#include <string.h>  // strlen
+// djinterp
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_*
 
-
-// D_INTERNAL_IDENTITY_OFFSET
-//   macro: FNV-1a's 64-bit offset basis.
-#define D_INTERNAL_IDENTITY_OFFSET  14695981039346656037ULL
-
-// D_INTERNAL_IDENTITY_PRIME
-//   macro: FNV-1a's 64-bit prime.
-#define D_INTERNAL_IDENTITY_PRIME   1099511628211ULL
 
 // D_INTERNAL_IDENTITY_GOLDEN
 //   macro: what a member's digest is xored with before its second mix.
@@ -56,139 +48,6 @@ struct dj_parsegen_internal_multiset
 };
 
 /**
- * @brief splitmix64's finaliser.
- *
- * @param[in] _value  the value to mix.
- * @return The mixed value.
- */
-static uint64_t
-d_internal_mix(
-    uint64_t _value
-)
-{
-    _value ^= _value >> 30;
-    _value *= 0xBF58476D1CE4E5B9ULL;
-    _value ^= _value >> 27;
-    _value *= 0x94D049BB133111EBULL;
-    _value ^= _value >> 31;
-
-    return _value;
-}
-
-/**
- * @brief Folds one byte into a digest.
- *
- * @param[in] _digest  the digest.
- * @param[in] _byte    the byte.
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_byte(
-    uint64_t _digest,
-    uint32_t _byte
-)
-{
-    return (_digest ^ (uint64_t)(_byte & 0xFFu)) * D_INTERNAL_IDENTITY_PRIME;
-}
-
-/**
- * @brief Folds a 32-bit integer into a digest, little-endian.
- *
- * @param[in] _digest  the digest.
- * @param[in] _value   the integer.
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_u32(
-    uint64_t _digest,
-    uint32_t _value
-)
-{
-    // the value's four bytes, least significant first
-    for (uint32_t shift = 0u; shift < 32u; shift += 8u)
-    {
-        _digest = d_internal_byte(_digest,
-                                  _value >> shift);
-    }
-
-    return _digest;
-}
-
-/**
- * @brief Folds a 64-bit integer into a digest, little-endian.
- *
- * @param[in] _digest  the digest.
- * @param[in] _value   the integer.
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_u64(
-    uint64_t _digest,
-    uint64_t _value
-)
-{
-    _digest = d_internal_u32(_digest,
-                             (uint32_t)_value);
-
-    return d_internal_u32(_digest,
-                          (uint32_t)(_value >> 32));
-}
-
-/**
- * @brief Folds a byte string into a digest: its 32-bit length, then its bytes.
- *
- * @param[in] _digest  the digest.
- * @param[in] _data    the bytes; may be NULL with a length of 0.
- * @param[in] _length  how many.
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_bytes(
-    uint64_t    _digest,
-    const void* _data,
-    uint32_t    _length
-)
-{
-    const unsigned char* const bytes = (const unsigned char*)_data;
-
-    _digest = d_internal_u32(_digest,
-                             _length);
-
-    // every byte, in order
-    for (uint32_t index = 0u; index < _length; index++)
-    {
-        _digest = d_internal_byte(_digest,
-                                  bytes[index]);
-    }
-
-    return _digest;
-}
-
-/**
- * @brief Folds a NUL-terminated string into a digest.
- *
- * @param[in] _digest  the digest.
- * @param[in] _text    the string; NULL folds as "".
- * @return The digest afterwards.
- */
-static uint64_t
-d_internal_text(
-    uint64_t    _digest,
-    const char* _text
-)
-{
-    // no text digests as the empty text
-    if (!_text)
-    {
-        _text = "";
-    }
-
-    return d_internal_bytes(_digest,
-                            _text,
-                            (uint32_t)strlen(_text));
-}
-
-/**
  * @brief Adds a digest to an order-free fold.
  *
  * @param[in,out] _set     the fold.
@@ -201,8 +60,8 @@ d_internal_add(
 )
 {
     _set->count++;
-    _set->sum       += d_internal_mix(_digest);
-    _set->exclusive ^= d_internal_mix(
+    _set->sum       += d_hash_splitmix64_finalize(_digest);
+    _set->exclusive ^= d_hash_splitmix64_finalize(
                            _digest ^ D_INTERNAL_IDENTITY_GOLDEN);
 
     return;
@@ -221,13 +80,13 @@ d_internal_fold(
     const struct dj_parsegen_internal_multiset* _set
 )
 {
-    _digest = d_internal_u64(_digest,
-                             _set->count);
-    _digest = d_internal_u64(_digest,
-                             _set->sum);
+    _digest = d_hash_fnv1a64_u64(_digest,
+                                 _set->count);
+    _digest = d_hash_fnv1a64_u64(_digest,
+                                 _set->sum);
 
-    return d_internal_u64(_digest,
-                          _set->exclusive);
+    return d_hash_fnv1a64_u64(_digest,
+                              _set->exclusive);
 }
 
 /**
@@ -249,13 +108,13 @@ d_internal_pooled(
     // a missing name folds as a byte no text can end with
     if (_index == D_PARSE_POOL_NONE)
     {
-        return d_internal_byte(_digest,
-                               0xFFu);
+        return d_hash_fnv1a64_byte(_digest,
+                                   0xFFu);
     }
 
-    return d_internal_text(
-               d_internal_byte(_digest,
-                               0x01u),
+    return d_hash_fnv1a64_text_field32(
+               d_hash_fnv1a64_byte(_digest,
+                                   0x01u),
                d_parse_pool_string(&_grammar->pool,
                                    _index));
 }
@@ -308,8 +167,8 @@ d_internal_children(
         }
         else
         {
-            _digest = d_internal_u64(_digest,
-                                     child);
+            _digest = d_hash_fnv1a64_u64(_digest,
+                                         child);
         }
 
         const struct dj_parsegen_node* const at = d_parsegen_node_at(_grammar,
@@ -324,8 +183,8 @@ d_internal_children(
                                   &set);
     }
 
-    return d_internal_u32(_digest,
-                          steps);
+    return d_hash_fnv1a64_u32(_digest,
+                              steps);
 }
 
 /**
@@ -347,7 +206,7 @@ d_internal_operands(
     switch ((enum dj_parsegen_node_kind)_node->kind)
     {
         case D_PARSEGEN_NODE_CLASS:
-            return d_internal_bytes(
+            return d_hash_fnv1a64_field32(
                        _digest,
                        d_parse_pool_data(&_grammar->pool,
                                          (uint32_t)_node->a),
@@ -362,29 +221,29 @@ d_internal_operands(
                                      (uint32_t)_node->a);
 
         case D_PARSEGEN_NODE_TOKEN:
-            return d_internal_text(
+            return d_hash_fnv1a64_text_field32(
                        _digest,
                        d_parsegen_terminal_name(_grammar,
                                                 (uint32_t)_node->a));
 
         case D_PARSEGEN_NODE_REPEAT:
-            _digest = d_internal_u32(_digest,
-                                     (uint32_t)_node->a);
+            _digest = d_hash_fnv1a64_u32(_digest,
+                                         (uint32_t)_node->a);
 
-            return d_internal_u32(_digest,
-                                  (uint32_t)_node->b);
+            return d_hash_fnv1a64_u32(_digest,
+                                      (uint32_t)_node->b);
 
         case D_PARSEGEN_NODE_CAPTURE:
-            _digest = d_internal_u32(_digest,
-                                     (uint32_t)_node->a);
+            _digest = d_hash_fnv1a64_u32(_digest,
+                                         (uint32_t)_node->a);
 
             return d_internal_pooled(_digest,
                                      _grammar,
                                      (uint32_t)_node->b);
 
         case D_PARSEGEN_NODE_HANDLE:
-            return d_internal_u32(_digest,
-                                  (uint32_t)_node->a);
+            return d_hash_fnv1a64_u32(_digest,
+                                      (uint32_t)_node->a);
 
         default:
             return _digest;
@@ -412,18 +271,18 @@ d_internal_node(
 {
     const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
                                                                    _node);
-    uint64_t digest = D_INTERNAL_IDENTITY_OFFSET;
+    uint64_t digest = D_HASH_FNV1A64_BASIS;
 
     // a node that is not there, or nested past the limit, folds as a mark
     if ( (!node)                                    ||
          (_depth > (uint32_t)D_PARSEGEN_MAX_DEPTH)  )
     {
-        return d_internal_u32(digest,
-                              0xFFFFFFFFu);
+        return d_hash_fnv1a64_u32(digest,
+                                  0xFFFFFFFFu);
     }
 
-    digest = d_internal_u32(digest,
-                            node->kind);
+    digest = d_hash_fnv1a64_u32(digest,
+                                node->kind);
     digest = d_internal_operands(digest,
                                  _grammar,
                                  node);
@@ -447,7 +306,7 @@ d_parsegen_expr_hash(
 {
     if (!_grammar)
     {
-        return D_INTERNAL_IDENTITY_OFFSET;
+        return D_HASH_FNV1A64_BASIS;
     }
 
     return d_internal_node(_grammar,
@@ -470,19 +329,19 @@ d_internal_alternative(
 {
     const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
                                                                    _node);
-    uint64_t digest = D_INTERNAL_IDENTITY_OFFSET;
+    uint64_t digest = D_HASH_FNV1A64_BASIS;
     uint32_t source = (node != NULL) ? node->source : 0u;
 
-    digest = d_internal_u64(
+    digest = d_hash_fnv1a64_u64(
                  digest,
                  d_internal_node(_grammar,
                                  _node,
                                  2u));
-    digest = d_internal_text(digest,
-                             d_parsegen_source_name(_grammar,
-                                                    source));
+    digest = d_hash_fnv1a64_text_field32(digest,
+                                         d_parsegen_source_name(_grammar,
+                                                                source));
 
-    return d_internal_u32(
+    return d_hash_fnv1a64_u32(
                digest,
                (uint32_t)d_parsegen_source_priority(_grammar,
                                                     source));
@@ -507,14 +366,14 @@ d_internal_rule(
         d_parsegen_node_at(_grammar,
                            rule->body);
     struct dj_parsegen_internal_multiset set    = { 0u, 0u, 0u };
-    uint64_t                             digest = D_INTERNAL_IDENTITY_OFFSET;
+    uint64_t                             digest = D_HASH_FNV1A64_BASIS;
     uint32_t                             steps  = 0u;
 
-    digest = d_internal_text(digest,
-                             d_parsegen_rule_name(_grammar,
-                                                  _rule));
-    digest = d_internal_u32(digest,
-                            rule->flags);
+    digest = d_hash_fnv1a64_text_field32(digest,
+                                         d_parsegen_rule_name(_grammar,
+                                                              _rule));
+    digest = d_hash_fnv1a64_u32(digest,
+                                rule->flags);
 
     // a body that is not a choice is one alternative
     if ( (!body)                                                       ||
@@ -568,9 +427,9 @@ d_internal_tables(
     {
         d_internal_add(
             &terminals,
-            d_internal_text(D_INTERNAL_IDENTITY_OFFSET,
-                            d_parsegen_terminal_name(_grammar,
-                                                     index)));
+            d_hash_fnv1a64_text_field32(D_HASH_FNV1A64_BASIS,
+                                        d_parsegen_terminal_name(_grammar,
+                                                                 index)));
     }
 
     // each declared conflict, as a set
@@ -578,7 +437,7 @@ d_internal_tables(
     {
         const struct dj_parsegen_expect* const record =
             &_grammar->expects[index];
-        uint64_t one = D_INTERNAL_IDENTITY_OFFSET;
+        uint64_t one = D_HASH_FNV1A64_BASIS;
 
         one = d_internal_pooled(one,
                                 _grammar,
@@ -589,7 +448,7 @@ d_internal_tables(
         one = d_internal_pooled(one,
                                 _grammar,
                                 record->terminal);
-        one = d_internal_text(
+        one = d_hash_fnv1a64_text_field32(
                   one,
                   d_parsegen_source_name(_grammar,
                                          record->source));
@@ -617,8 +476,9 @@ d_parsegen_grammar_hash(
     const struct dj_parsegen_grammar* _grammar
 )
 {
-    uint64_t digest = d_internal_text(D_INTERNAL_IDENTITY_OFFSET,
-                                      "djinterp parsegen grammar 1");
+    uint64_t digest =
+        d_hash_fnv1a64_text_field32(D_HASH_FNV1A64_BASIS,
+                                    "djinterp parsegen grammar 1");
 
     if (!_grammar)
     {
@@ -639,7 +499,7 @@ d_parsegen_grammar_hash(
                              &rules);
 
     // the start symbol, by name
-    digest = d_internal_text(
+    digest = d_hash_fnv1a64_text_field32(
                  digest,
                  (_grammar->start < _grammar->rule_count)
                  ? d_parsegen_rule_name(_grammar,
@@ -652,7 +512,7 @@ d_parsegen_grammar_hash(
     // a lowered byte grammar's map from bytes to terminals is part of it
     if (_grammar->bytemap != D_PARSE_POOL_NONE)
     {
-        digest = d_internal_bytes(
+        digest = d_hash_fnv1a64_field32(
                      digest,
                      d_parse_pool_data(&_grammar->pool,
                                        _grammar->bytemap),

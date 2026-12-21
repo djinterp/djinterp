@@ -7,19 +7,32 @@
 * nothing else. A parsegen header written in C includes parsegen.h directly;
 * one written in C++ includes this and opens its scope with NS_PARSEGEN.
 *
+* HOW TO USE
+* ----------
+*   Include it from a parsegen header written in C++, and open its scope with
+* NS_PARSEGEN.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/parsegen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_HPP
 #define DJINTERP_PARSEGEN_HPP 1
 
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "../c/parsegen.h"                          // the subsystem umbrella this layer faces
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "../c/parsegen.h"            // the subsystem umbrella this layer faces
 
 
 // NS_PARSEGEN

@@ -17,11 +17,26 @@
 *   The generator is splitmix64 and its draws are reduced here, so one seed
 * gives one corpus on every platform and at every language level.
 *
+* HOW TO USE
+* ----------
+*   Fill in a DSettings, generate inputs from a grammar - derivations and their
+* near-misses - and run two programs over them to compare.
+*
+* OPTIONS
+* -------
+*   DSettings: how many walks a generation makes, the depth and length they keep
+* to, the repeats and near-misses each gives, and the seed, chosen at run time
+* for each call.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_CORPUS_HPP

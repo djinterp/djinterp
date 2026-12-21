@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -21,6 +21,7 @@
 #include <string.h>   // memcmp, memcpy, memset, strcmp, strlen
 // djinterp
 #include "./lr_internal.h"  // the generator's state
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_u64
 
 
 // D_INTERNAL_LR_MESSAGE
@@ -2014,16 +2015,11 @@ d_parsegen_tables_key(
     const struct dj_parsegen_lr_options* _options
 )
 {
-    uint64_t       key  = 14695981039346656037ULL;
     const uint32_t kind = d_internal_kind(_options);
-
-    // FNV-1a over the grammar's hash, the kind and the start names
-    for (uint32_t shift = 0u; shift < 64u; shift += 8u)
-    {
-        key = (key ^ ((_grammar_hash >> shift) & 0xFFu)) * 1099511628211ULL;
-    }
-
-    key = (key ^ (uint64_t)kind) * 1099511628211ULL;
+    uint64_t       key  = d_hash_fnv1a64_fold(
+                              d_hash_fnv1a64_u64(D_HASH_FNV1A64_BASIS,
+                                                 _grammar_hash),
+                              kind);
 
     // each start name, and a separator after it
     for (uint32_t index = 0u;
@@ -2032,12 +2028,9 @@ d_parsegen_tables_key(
            (index < _options->start_count) );
          index++)
     {
-        for (const char* at = _options->starts[index]; *at != '\0'; at++)
-        {
-            key = (key ^ (unsigned char)*at) * 1099511628211ULL;
-        }
-
-        key = (key ^ 0xFFu) * 1099511628211ULL;
+        key = d_hash_fnv1a64_fold(d_hash_fnv1a64_text(key,
+                                                      _options->starts[index]),
+                                  0xFFu);
     }
 
     return key;

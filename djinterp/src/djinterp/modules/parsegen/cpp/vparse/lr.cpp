@@ -14,15 +14,15 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 // std
-#include <cstddef>                          // std::size_t
-#include <string>                           // std::string, std::to_string
-#include <utility>                          // std::move
-#include <vector>                           // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string, std::to_string
+#include <utility>  // std::move
+#include <vector>   // std::vector
 
 
 NS_DJINTERP
@@ -107,9 +107,11 @@ void op_reduce(
 {
     DState& s = self(_machine);
 
+    const std::size_t productions = s.m_tab->m_productions.size();
+
     // the action must name a production the table has
     if ( (s.m_act_arg < 0) ||
-         (static_cast<std::size_t>(s.m_act_arg) >= s.m_tab->m_productions.size()) )
+         (static_cast<std::size_t>(s.m_act_arg) >= productions) )
     {
         halt_error(_machine, "reduce by a production the table does not have");
 
@@ -137,10 +139,12 @@ void op_reduce(
 
     // a table with no semantic actions is a recognizer; its value is 0
     s.m_values.push_back(s.m_tab->m_semantic
-                       ? s.m_tab->m_semantic(static_cast<int>(s.m_act_arg), popped)
-                       : 0L);
+                         ? s.m_tab->m_semantic(static_cast<int>(s.m_act_arg),
+                                               popped)
+                         : 0L);
 
-    const auto next = s.m_tab->m_gotos.find({ s.m_states.back(), production.first });
+    const auto next = s.m_tab->m_gotos.find({ s.m_states.back(),
+                                              production.first });
 
     if (next == s.m_tab->m_gotos.end())
     {
@@ -204,9 +208,12 @@ std::string describe(
     }
     else if (_action.m_kind == REDUCE)
     {
-        line += " (" + (_table.m_production_name
-                        ? _table.m_production_name(static_cast<int>(_action.m_arg))
-                        : std::to_string(_action.m_arg)) + ")";
+        const std::string name =
+            _table.m_production_name
+            ? _table.m_production_name(static_cast<int>(_action.m_arg))
+            : std::to_string(_action.m_arg);
+
+        line += " (" + name + ")";
     }
 
     return line;
@@ -333,7 +340,10 @@ DResult run(
 
     _machine.m_ext = nullptr;
 
-    return DResult{ _machine.m_ok, s.m_value, _machine.m_error, _machine.m_steps };
+    return DResult{ _machine.m_ok,
+                    s.m_value,
+                    _machine.m_error,
+                    _machine.m_steps };
 }
 
 }  // namespace lr

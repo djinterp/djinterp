@@ -14,19 +14,19 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 // std
-#include <cctype>                             // std::isalpha, std::isalnum
-#include <cstddef>                            // std::size_t
-#include <exception>                          // std::exception
-#include <map>                                // std::map
-#include <stdexcept>                          // std::runtime_error
-#include <string>                             // std::string
-#include <utility>                            // std::move, std::pair
-#include <vector>                             // std::vector
+#include <cctype>     // std::isalpha, std::isalnum
+#include <cstddef>    // std::size_t
+#include <exception>  // std::exception
+#include <map>        // std::map
+#include <stdexcept>  // std::runtime_error
+#include <string>     // std::string
+#include <utility>    // std::move, std::pair
+#include <vector>     // std::vector
 
 
 NS_DJINTERP
@@ -57,16 +57,118 @@ make(
     return built;
 }
 
-DNodePtr lit(std::string _s)               { return make(N_LIT, std::move(_s)); }
-DNodePtr any()                             { return make(N_ANY); }
-DNodePtr set(std::string _s)               { return make(N_SET, std::move(_s)); }
-DNodePtr ref(std::string _s)               { return make(N_REF, std::move(_s)); }
-DNodePtr seq(std::vector<DNodePtr> _k)     { return make(N_SEQ, {}, std::move(_k)); }
-DNodePtr choice(std::vector<DNodePtr> _k)  { return make(N_CHOICE, {}, std::move(_k)); }
-DNodePtr opt(DNodePtr _n)                  { return make(N_OPT, {}, { std::move(_n) }); }
-DNodePtr star(DNodePtr _n)                 { return make(N_STAR, {}, { std::move(_n) }); }
-DNodePtr plus(DNodePtr _n)                 { return make(N_PLUS, {}, { std::move(_n) }); }
-DNodePtr negate(DNodePtr _n)               { return make(N_NOT, {}, { std::move(_n) }); }
+// lit
+//   function: builds a literal: the text, matched as it is.
+DNodePtr
+lit(
+    std::string _s
+)
+{
+    return make(N_LIT,
+                std::move(_s));
+}
+
+// any
+//   function: builds any one character.
+DNodePtr
+any()
+{
+    return make(N_ANY);
+}
+
+// set
+//   function: builds a character set: the text between its brackets.
+DNodePtr
+set(
+    std::string _s
+)
+{
+    return make(N_SET,
+                std::move(_s));
+}
+
+// ref
+//   function: builds a reference to the rule the text names.
+DNodePtr
+ref(
+    std::string _s
+)
+{
+    return make(N_REF,
+                std::move(_s));
+}
+
+// seq
+//   function: builds a sequence of the nodes, in order.
+DNodePtr
+seq(
+    std::vector<DNodePtr> _k
+)
+{
+    return make(N_SEQ,
+                {},
+                std::move(_k));
+}
+
+// choice
+//   function: builds an ordered choice among the nodes.
+DNodePtr
+choice(
+    std::vector<DNodePtr> _k
+)
+{
+    return make(N_CHOICE,
+                {},
+                std::move(_k));
+}
+
+// opt
+//   function: builds the node, optional.
+DNodePtr
+opt(
+    DNodePtr _n
+)
+{
+    return make(N_OPT,
+                {},
+                { std::move(_n) });
+}
+
+// star
+//   function: builds the node, zero or more times.
+DNodePtr
+star(
+    DNodePtr _n
+)
+{
+    return make(N_STAR,
+                {},
+                { std::move(_n) });
+}
+
+// plus
+//   function: builds the node, one or more times.
+DNodePtr
+plus(
+    DNodePtr _n
+)
+{
+    return make(N_PLUS,
+                {},
+                { std::move(_n) });
+}
+
+// negate
+//   function: builds a negative lookahead: matches where the node does not.
+DNodePtr
+negate(
+    DNodePtr _n
+)
+{
+    return make(N_NOT,
+                {},
+                { std::move(_n) });
+}
 
 //------------------------------------------------------------------------------
 // compiler: syntax tree -> PEG program
@@ -114,10 +216,186 @@ struct DLabels
     }
 };
 
+// emit_instr
+//   function: appends one instruction, its target a label or -1.
+void emit_instr(
+    std::vector<DItem>& _out,
+    int                 _op,
+    int                 _label,
+    char                _ch
+)
+{
+    _out.push_back(DItem{ _op, false, _label, _ch, {} });
+
+    return;
+}
+
+// emit_label
+//   function: appends the place a label names, resolved by assemble.
+void emit_label(
+    std::vector<DItem>& _out,
+    int                 _id
+)
+{
+    _out.push_back(DItem{ peg::MATCH, true, _id, 0, {} });
+
+    return;
+}
+
 // emit
-//   function: appends the instructions for one subtree. The choice encodings are
-// the standard PEG ones - CHOICE/COMMIT cascades, with `!p` as CHOICE past p,
-// then a COMMIT into an unconditional FAIL.
+//   function: appends the instructions for one subtree. The choice encodings
+// are the standard PEG ones - CHOICE/COMMIT cascades, with `!p` as CHOICE past
+// p, then a COMMIT into an unconditional FAIL.
+void emit(
+    const DNodePtr&                   _n,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
+    const std::map<std::string, int>& _rule
+);
+
+// emit_choice
+//   function: appends an ordered choice as a cascade: each alternative but
+// the last tried under a CHOICE, committed to the end on a match.
+void emit_choice(
+    const DNodePtr&                   _n,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
+    const std::map<std::string, int>& _rule
+)
+{
+    const int end = _lab.next();
+
+    // each alternative but the last, abandoned for the next on a failure
+    for (std::size_t i = 0; (i + 1) < _n->m_kids.size(); ++i)
+    {
+        const int after = _lab.next();
+
+        emit_instr(_out,
+                   peg::CHOICE,
+                   after,
+                   0);
+        emit(_n->m_kids[i],
+             _out,
+             _lab,
+             _rule);
+        emit_instr(_out,
+                   peg::COMMIT,
+                   end,
+                   0);
+        emit_label(_out,
+                   after);
+    }
+
+    emit(_n->m_kids.back(),
+         _out,
+         _lab,
+         _rule);
+    emit_label(_out,
+               end);
+
+    return;
+}
+
+// emit_option
+//   function: appends an optional subtree: a CHOICE past it, committed past
+// it on a match.
+void emit_option(
+    const DNodePtr&                   _kid,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
+    const std::map<std::string, int>& _rule
+)
+{
+    const int after = _lab.next();
+
+    emit_instr(_out,
+               peg::CHOICE,
+               after,
+               0);
+    emit(_kid,
+         _out,
+         _lab,
+         _rule);
+    emit_instr(_out,
+               peg::COMMIT,
+               after,
+               0);
+    emit_label(_out,
+               after);
+
+    return;
+}
+
+// emit_loop
+//   function: appends zero or more of a subtree: a CHOICE around it, and a
+// COMMIT back to the top after each match.
+void emit_loop(
+    const DNodePtr&                   _kid,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
+    const std::map<std::string, int>& _rule
+)
+{
+    const int top = _lab.next();
+    const int end = _lab.next();
+
+    emit_label(_out,
+               top);
+    emit_instr(_out,
+               peg::CHOICE,
+               end,
+               0);
+    emit(_kid,
+         _out,
+         _lab,
+         _rule);
+    emit_instr(_out,
+               peg::COMMIT,
+               top,
+               0);
+    emit_label(_out,
+               end);
+
+    return;
+}
+
+// emit_not
+//   function: appends a negative lookahead: a CHOICE past the subtree, and a
+// COMMIT into an unconditional FAIL when it matches.
+void emit_not(
+    const DNodePtr&                   _kid,
+    std::vector<DItem>&                _out,
+    DLabels&                           _lab,
+    const std::map<std::string, int>& _rule
+)
+{
+    const int matched = _lab.next();
+    const int fail    = _lab.next();
+
+    emit_instr(_out,
+               peg::CHOICE,
+               matched,
+               0);
+    emit(_kid,
+         _out,
+         _lab,
+         _rule);
+    emit_instr(_out,
+               peg::COMMIT,
+               fail,
+               0);
+    emit_label(_out,
+               fail);
+    emit_instr(_out,
+               peg::FAIL,
+               -1,
+               0);
+    emit_label(_out,
+               matched);
+
+    return;
+}
+
 void emit(
     const DNodePtr&                   _n,
     std::vector<DItem>&                _out,
@@ -125,27 +403,24 @@ void emit(
     const std::map<std::string, int>& _rule
 )
 {
-    // (no default arguments: a lambda's are C++14)
-    auto instr_ = [&](int _op, int _label, char _ch)
-    {
-        _out.push_back(DItem{ _op, false, _label, _ch, {} });
-    };
-    auto label_ = [&](int _id)
-    {
-        _out.push_back(DItem{ peg::MATCH, true, _id, 0, {} });
-    };
-
     switch (_n->m_kind)
     {
         case N_LIT:
+            // each character of the literal in turn
             for (const char c : _n->m_text)
             {
-                instr_(peg::CHAR, -1, c);
+                emit_instr(_out,
+                           peg::CHAR,
+                           -1,
+                           c);
             }
             break;
 
         case N_ANY:
-            instr_(peg::ANY, -1, 0);
+            emit_instr(_out,
+                       peg::ANY,
+                       -1,
+                       0);
             break;
 
         case N_SET:
@@ -156,93 +431,69 @@ void emit(
         {
             const auto found = _rule.find(_n->m_text);
 
+            // a reference to a rule the grammar does not define
             if (found == _rule.end())
             {
                 throw std::runtime_error("rule not defined: " + _n->m_text);
             }
 
-            instr_(peg::CALL, found->second, 0);
+            emit_instr(_out,
+                       peg::CALL,
+                       found->second,
+                       0);
             break;
         }
 
         case N_SEQ:
+            // each part in order
             for (const DNodePtr& kid : _n->m_kids)
             {
-                emit(kid, _out, _lab, _rule);
+                emit(kid,
+                     _out,
+                     _lab,
+                     _rule);
             }
             break;
 
         case N_CHOICE:
-        {
-            const int end = _lab.next();
-
-            for (std::size_t i = 0; (i + 1) < _n->m_kids.size(); ++i)
-            {
-                const int after = _lab.next();
-
-                instr_(peg::CHOICE, after, 0);
-                emit(_n->m_kids[i], _out, _lab, _rule);
-                instr_(peg::COMMIT, end, 0);
-                label_(after);
-            }
-
-            emit(_n->m_kids.back(), _out, _lab, _rule);
-            label_(end);
+            emit_choice(_n,
+                        _out,
+                        _lab,
+                        _rule);
             break;
-        }
 
         case N_OPT:
-        {
-            const int after = _lab.next();
-
-            instr_(peg::CHOICE, after, 0);
-            emit(_n->m_kids[0], _out, _lab, _rule);
-            instr_(peg::COMMIT, after, 0);
-            label_(after);
+            emit_option(_n->m_kids[0],
+                        _out,
+                        _lab,
+                        _rule);
             break;
-        }
 
         case N_STAR:
-        {
-            const int top = _lab.next();
-            const int end = _lab.next();
-
-            label_(top);
-            instr_(peg::CHOICE, end, 0);
-            emit(_n->m_kids[0], _out, _lab, _rule);
-            instr_(peg::COMMIT, top, 0);
-            label_(end);
+            emit_loop(_n->m_kids[0],
+                      _out,
+                      _lab,
+                      _rule);
             break;
-        }
 
         case N_PLUS:
-        {
-            emit(_n->m_kids[0], _out, _lab, _rule);
-
-            const int top = _lab.next();
-            const int end = _lab.next();
-
-            label_(top);
-            instr_(peg::CHOICE, end, 0);
-            emit(_n->m_kids[0], _out, _lab, _rule);
-            instr_(peg::COMMIT, top, 0);
-            label_(end);
+            // one, then the loop of zero or more
+            emit(_n->m_kids[0],
+                 _out,
+                 _lab,
+                 _rule);
+            emit_loop(_n->m_kids[0],
+                      _out,
+                      _lab,
+                      _rule);
             break;
-        }
 
         case N_NOT:
-        {
-            const int matched = _lab.next();
-            const int fail    = _lab.next();
-
-            instr_(peg::CHOICE, matched, 0);
-            emit(_n->m_kids[0], _out, _lab, _rule);
-            instr_(peg::COMMIT, fail, 0);
-            label_(fail);
-            instr_(peg::FAIL, -1, 0);
-            label_(matched);
+            emit_not(_n->m_kids[0],
+                     _out,
+                     _lab,
+                     _rule);
             break;
-        }
 
         default:
             throw std::runtime_error("unknown syntax-tree node");
@@ -381,9 +632,106 @@ std::string character_at(
            HEX_DIGITS[lead & 0x0Fu];
 }
 
+// read_string
+//   function: reads a string literal whose opening quote is at `*_at`,
+// moving `*_at` past its closing quote; a backslash takes the next character
+// as it is.
+std::string read_string(
+    const std::string& _src,
+    std::size_t*       _at
+)
+{
+    const std::size_t n     = _src.size();
+    const char        quote = _src[*_at];
+    std::string       body;
+    std::size_t       i     = *_at + 1;
+
+    // to the closing quote
+    while ( (i < n) &&
+            (_src[i] != quote) )
+    {
+        // an escaped character, as it is
+        if ( (_src[i] == '\\')  &&
+             ((i + 1) < n) )
+        {
+            body += _src[i + 1];
+            i    += 2;
+        }
+        else
+        {
+            body += _src[i];
+            i++;
+        }
+    }
+
+    // the text ended inside the literal
+    if (i >= n)
+    {
+        throw std::runtime_error("unterminated string literal");
+    }
+
+    *_at = i + 1;
+
+    return body;
+}
+
+// read_class
+//   function: reads a character class whose `[` is at `*_at`, moving `*_at`
+// past its `]`; a range is expanded to its members, so the class becomes the
+// explicit membership string a SET instruction carries.
+std::string read_class(
+    const std::string& _src,
+    std::size_t*       _at
+)
+{
+    const std::size_t n = _src.size();
+    std::string       members;
+    std::size_t       i = *_at + 1;
+
+    // to the closing bracket
+    while ( (i < n) &&
+            (_src[i] != ']') )
+    {
+        // a range, `a-z`, its ends included
+        if ( ((i + 2) < n)         &&
+             (_src[i + 1] == '-')  &&
+             (_src[i + 2] != ']') )
+        {
+            // an int counter: a range ending at the top of char must
+            // terminate, which a char counter cannot guarantee
+            const int low  = static_cast<unsigned char>(_src[i]);
+            const int high = static_cast<unsigned char>(_src[i + 2]);
+
+            // each member of the range
+            for (int x = low; x <= high; ++x)
+            {
+                members += static_cast<char>(x);
+            }
+
+            i += 3;
+        }
+        else
+        {
+            members += _src[i];
+            i++;
+        }
+    }
+
+    // the text ended inside the class
+    if (i >= n)
+    {
+        throw std::runtime_error("unterminated character class");
+    }
+
+    *_at = i + 1;
+
+    return members;
+}
+
 // tokenize
-//   function: splits grammar text into tokens. Class ranges are expanded here to
-// an explicit membership string, which is the form a SET instruction carries.
+//   function: splits grammar text into tokens. Class ranges are expanded here
+// to an explicit membership string, which is the form a SET instruction
+// carries.
 std::vector<DToken> tokenize(
     const std::string& _src
 )
@@ -401,93 +749,44 @@ std::vector<DToken> tokenize(
         return (std::isalnum(static_cast<unsigned char>(_c)) || (_c == '_'));
     };
 
+    // each token, after the space and comments before it
     while (i < n)
     {
         const char c = _src[i];
 
-        if ( (c == ' ') || (c == '\t') || (c == '\r') || (c == '\n') )
+        // white space, a comment, a literal, a class, a name or a mark
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
+             (c == '\r')  ||
+             (c == '\n') )
         {
             i++;
         }
         else if (c == '#')
         {
             // a comment runs to the end of the line
-            while ( (i < n) && (_src[i] != '\n') )
+            while ( (i < n) &&
+                    (_src[i] != '\n') )
             {
                 i++;
             }
         }
-        else if ( (c == '"') || (c == '\'') )
+        else if ( (c == '"') ||
+                  (c == '\'') )
         {
-            const char  quote = c;
-            std::string body;
-
-            i++;
-
-            while ( (i < n) && (_src[i] != quote) )
-            {
-                if ( (_src[i] == '\\') && ((i + 1) < n) )
-                {
-                    body += _src[i + 1];
-                    i    += 2;
-                }
-                else
-                {
-                    body += _src[i];
-                    i++;
-                }
-            }
-
-            if (i >= n)
-            {
-                throw std::runtime_error("unterminated string literal");
-            }
-
-            i++;
-            out.push_back(DToken{ DTk::str, body });
+            out.push_back(DToken{ DTk::str, read_string(_src, &i) });
         }
         else if (c == '[')
         {
-            std::string members;
-
-            i++;
-
-            while ( (i < n) && (_src[i] != ']') )
-            {
-                if ( ((i + 2) < n) && (_src[i + 1] == '-') && (_src[i + 2] != ']') )
-                {
-                    // an int counter: a range ending at the top of char must
-                    // terminate, which a char counter cannot guarantee
-                    const int low  = static_cast<unsigned char>(_src[i]);
-                    const int high = static_cast<unsigned char>(_src[i + 2]);
-
-                    for (int x = low; x <= high; ++x)
-                    {
-                        members += static_cast<char>(x);
-                    }
-
-                    i += 3;
-                }
-                else
-                {
-                    members += _src[i];
-                    i++;
-                }
-            }
-
-            if (i >= n)
-            {
-                throw std::runtime_error("unterminated character class");
-            }
-
-            i++;
-            out.push_back(DToken{ DTk::set, members });
+            out.push_back(DToken{ DTk::set, read_class(_src, &i) });
         }
         else if (id_start(c))
         {
             const std::size_t j = i;
 
-            while ( (i < n) && id_cont(_src[i]) )
+            // the rest of the name
+            while ( (i < n) &&
+                    (id_cont(_src[i])) )
             {
                 i++;
             }

@@ -2,21 +2,35 @@
 * djinterp [parsegen]                                               analysis.hpp
 *
 *   The C++ face of grammar analysis declared in analysis.h.
-*   `DFacts` derives from dj_parsegen_facts, adds no data member, and is asserted
-* layout-identical, so a C stage reads C++-computed facts by taking their
-* address.  `DFixedFacts<Nodes, Rules>` carries its own storage and its own
-* scratch, for a build with no allocator.
+*   `DFacts` derives from dj_parsegen_facts, adds no data member, and is
+* asserted layout-identical, so a C stage reads C++-computed facts by taking
+* their address.  `DFixedFacts<Nodes, Rules>` carries its own storage and its
+* own scratch, for a build with no allocator.
 *
 *   The named queries are the point.  `disjoint()` answers the one question two
 * separate transforms depend on - whether a choice can be told apart by a
 * single symbol - and it answers it INCLUDING the nullability check that a
 * caller working from first sets alone would forget.
 *
+* HOW TO USE
+* ----------
+*   Compute a grammar's facts into a DFacts, or a DFixedFacts<Nodes, Rules>
+* where nothing may allocate, and ask its named queries, such as disjoint().
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSEGEN_GRAMMAR_HEAP, set in modules/parsegen/config/c/cfg_parsegen.h.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_ANALYSIS_HPP
@@ -29,14 +43,15 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>           // std::is_standard_layout
+#include <type_traits>  // std::is_standard_layout
 // djinterp
-#include "../../parse/cpp/charset.hpp" // parse::charset
-#include "../c/analysis.h"                               // the C analysis this layer faces
-#include "./grammar.hpp"         // parsegen::grammar, NS_PARSEGEN
+#include "../../parse/cpp/charset.hpp"  // parse::charset
+#include "../c/analysis.h"              // the C analysis this layer faces
+#include "./grammar.hpp"                // parsegen::grammar, NS_PARSEGEN
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t,
-                                             // uint8_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                       // uint32_t, uint8_t
+
 
 NS_DJINTERP
 NS_PARSEGEN

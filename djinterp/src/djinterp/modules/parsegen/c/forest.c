@@ -17,13 +17,14 @@
 * path:      /src/djinterp/modules/parsegen/c/forest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memset
 // djinterp
 #include "./forest_internal.h"  // the walk that orders a forest
+#include "../../../../../inc/djinterp/c/dckdint.h"       // d_sat_add_u64
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate_array
 
 
@@ -207,45 +208,6 @@ d_parsegen_forest_cyclic(
              (_forest->cyclic != 0u) ) ? 1 : 0;
 }
 
-/**
- * @brief Saturating addition.
- *
- * @param[in] _a  a value.
- * @param[in] _b  another.
- * @return Their sum, or UINT64_MAX past it.
- */
-static uint64_t
-d_internal_add(
-    uint64_t _a,
-    uint64_t _b
-)
-{
-    return (_a > UINT64_MAX - _b) ? UINT64_MAX : _a + _b;
-}
-
-/**
- * @brief Saturating multiplication.
- *
- * @param[in] _a  a value.
- * @param[in] _b  another.
- * @return Their product, or UINT64_MAX past it.
- */
-static uint64_t
-d_internal_multiply(
-    uint64_t _a,
-    uint64_t _b
-)
-{
-    // zero absorbs, and a product past the range saturates
-    if ( (_a == 0u) ||
-         (_b == 0u) )
-    {
-        return 0u;
-    }
-
-    return (_a > UINT64_MAX / _b) ? UINT64_MAX : _a * _b;
-}
-
 /*
 d_parsegen_forest_count
   Over the nodes in an order with children first, a node's ways are the sum over
@@ -331,14 +293,14 @@ d_parsegen_forest_count(
             // each child's count
             for (uint32_t c = 0u; c < family->child_count; c++)
             {
-                product = d_internal_multiply(
+                product = d_sat_mul_u64(
                               product,
                               ways[_forest->children[family->first_child +
                                                      c]]);
             }
 
-            total = d_internal_add(total,
-                                   product);
+            total = d_sat_add_u64(total,
+                                  product);
         }
 
         ways[order[at]] = total;

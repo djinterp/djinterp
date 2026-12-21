@@ -8,11 +8,24 @@
 * vparse parser wears the handle it composes with the combinator world through
 * the functional protocols the real parser.hpp specialises on parser<R, E>.
 *
+* HOW TO USE
+* ----------
+*   Wrap a compiled program with as_parser and use the result as any
+* parser<std::string, char>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_ADAPTER_HPP
@@ -25,10 +38,10 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "../../../parse/cpp/parser/parser.hpp"
-#include "./peg.hpp"
+#include "../../../parse/cpp/parser/parser.hpp"  // DParser
+#include "./peg.hpp"                             // DProgram
 
 
 NS_DJINTERP

@@ -6,17 +6,17 @@
 *
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+* author(s): vparse                                          created: 2026.06.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/adapter.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/adapter.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 
 
 NS_DJINTERP

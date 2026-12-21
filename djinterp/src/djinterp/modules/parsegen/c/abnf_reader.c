@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -476,23 +476,19 @@ d_internal_grow(
 {
     const uint32_t capacity = (*_capacity > 0u) ? *_capacity * 2u : 16u;
     void* const    grown    = (capacity > *_capacity)
-                              ? d_arena_allocate_array(_arena,
-                                                       capacity,
-                                                       _stride,
-                                                       8u)
+                              ? d_arena_grow_array(_arena,
+                                                   *_data,
+                                                   _count,
+                                                   *_capacity,
+                                                   capacity,
+                                                   _stride,
+                                                   8u)
                               : NULL;
 
+    // a capacity that wrapped, or an arena that refused
     if (!grown)
     {
         return -1;
-    }
-
-    // what the old array held, carried over
-    if (_count > 0u)
-    {
-        memcpy(grown,
-               *_data,
-               (size_t)_count * _stride);
     }
 
     *_data     = grown;

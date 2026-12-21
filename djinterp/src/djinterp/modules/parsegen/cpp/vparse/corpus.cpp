@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -188,6 +188,116 @@ std::size_t height_of(
     return out;
 }
 
+void walk(
+    DWalker&           _walker,
+    const ebnf::DNode& _node,
+    std::size_t       _depth,
+    std::string&      _out
+);
+
+/**
+ * @brief Picks the alternative of a choice a walk takes.
+ *
+ * @param[in,out] _walker  the corpus being made, whose generator draws.
+ * @param[in]     _node    the choice; one alternative at least ends.
+ * @param[in]     _cheap   whether the walk is past its depth or length.
+ * @return the alternative: past the limits the first of the lowest that end,
+ *         else any that ends, drawn.
+ */
+std::size_t choose(
+    DWalker&           _walker,
+    const ebnf::DNode& _node,
+    bool               _cheap
+)
+{
+    std::vector<std::size_t> ways;
+    std::size_t              lowest = NONE;
+
+    // the alternatives that end, and the height of the lowest
+    for (std::size_t at = 0u; at < _node.m_kids.size(); at++)
+    {
+        const std::size_t height = height_of(*_node.m_kids[at],
+                                             _walker);
+
+        // an alternative with no way out is never taken
+        if (height != NONE)
+        {
+            ways.push_back(at);
+            lowest = std::min(lowest,
+                              height);
+        }
+    }
+
+    // within the limits, any that ends
+    if (!_cheap)
+    {
+        return ways[below(_walker,
+                          ways.size())];
+    }
+
+    // past the depth or the length, the first of the lowest, in order
+    for (const std::size_t way : ways)
+    {
+        // the first that low
+        if (height_of(*_node.m_kids[way],
+                      _walker) == lowest)
+        {
+            return way;
+        }
+    }
+
+    return ways[0];
+}
+
+/**
+ * @brief Walks a repetition: up to the repeats, or once for `+`, and no more
+ *        than must be past the limits.
+ *
+ * @param[in,out] _walker  the corpus being made.
+ * @param[in]     _node    the star or the plus.
+ * @param[in]     _depth   how many rules the walk is inside.
+ * @param[in]     _cheap   whether the walk is past its depth or length.
+ * @param[in,out] _out     the text so far.
+ */
+void repeat(
+    DWalker&           _walker,
+    const ebnf::DNode& _node,
+    std::size_t       _depth,
+    bool               _cheap,
+    std::string&      _out
+)
+{
+    const bool        ends  = (height_of(*_node.m_kids[0],
+                                         _walker) != NONE);
+    const std::size_t least = (_node.m_kind == ebnf::N_PLUS) ? 1u
+                                                           : 0u;
+    const std::size_t most  = std::max(least,
+                                       _walker.m_how->m_repeats);
+    const std::size_t times = (!ends)  ? 0u
+                            : _cheap   ? least
+                                       : least +
+                                         below(_walker,
+                                               most - least + 1u);
+
+    // each round, while the text is short enough for another
+    for (std::size_t round = 0u; round < times; round++)
+    {
+        // the length reached: no more rounds than must be
+        if ( (round >= least) &&
+             (_out.size() >= _walker.m_how->m_length) )
+        {
+            break;
+        }
+
+        walk(_walker,
+             *_node.m_kids[0],
+             _depth,
+             _out);
+    }
+
+    return;
+}
+
 /**
  * @brief Walks one node at random, appending the text it derives.
  *
@@ -248,55 +358,13 @@ void walk(
 
         // the lowest way out, or any way out at all
         case ebnf::N_CHOICE:
-        {
-            std::vector<std::size_t> ways;
-            std::size_t              lowest = NONE;
-
-            // the alternatives that end, and the height of the lowest
-            for (std::size_t at = 0u; at < _node.m_kids.size(); at++)
-            {
-                const std::size_t height = height_of(*_node.m_kids[at],
-                                                     _walker);
-
-                // an alternative with no way out is never taken
-                if (height != NONE)
-                {
-                    ways.push_back(at);
-                    lowest = std::min(lowest,
-                                      height);
-                }
-            }
-
-            std::size_t chosen = ways[0];
-
-            // past the depth or the length, the first of the lowest
-            if (cheap)
-            {
-                // the alternatives that end, in order
-                for (const std::size_t way : ways)
-                {
-                    // the first that low
-                    if (height_of(*_node.m_kids[way],
-                                  _walker) == lowest)
-                    {
-                        chosen = way;
-
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                chosen = ways[below(_walker,
-                                    ways.size())];
-            }
-
             walk(_walker,
-                 *_node.m_kids[chosen],
+                 *_node.m_kids[choose(_walker,
+                                      _node,
+                                      cheap)],
                  _depth,
                  _out);
             break;
-        }
 
         // taken half the time, until the walk is past its depth or length,
         // where what it holds can end
@@ -323,36 +391,12 @@ void walk(
         // up to the repeats, or once for `+`, and none past the limits
         case ebnf::N_STAR:
         case ebnf::N_PLUS:
-        {
-            const bool        ends  = (height_of(*_node.m_kids[0],
-                                                 _walker) != NONE);
-            const std::size_t least = (_node.m_kind == ebnf::N_PLUS) ? 1u
-                                                                   : 0u;
-            const std::size_t most  = std::max(least,
-                                               _walker.m_how->m_repeats);
-            const std::size_t times = (!ends) ? 0u
-                                    : cheap   ? least
-                                              : least +
-                                                below(_walker,
-                                                      most - least + 1u);
-
-            // each round, while the text is short enough for another
-            for (std::size_t round = 0u; round < times; round++)
-            {
-                // the length reached: no more rounds than must be
-                if ( (round >= least) &&
-                     (_out.size() >= _walker.m_how->m_length) )
-                {
-                    break;
-                }
-
-                walk(_walker,
-                     *_node.m_kids[0],
-                     _depth,
-                     _out);
-            }
+            repeat(_walker,
+                   _node,
+                   _depth,
+                   cheap,
+                   _out);
             break;
-        }
 
         // a predicate derives no text
         default:
@@ -404,9 +448,10 @@ std::string near_miss(
         if ( (out[at] == with) &&
              (_walker.m_alphabet.size() > 1u) )
         {
-            const std::size_t was = _walker.m_alphabet.find(with);
+            const std::size_t was  = _walker.m_alphabet.find(with);
+            const std::size_t size = _walker.m_alphabet.size();
 
-            out[at] = _walker.m_alphabet[(was + 1u) % _walker.m_alphabet.size()];
+            out[at] = _walker.m_alphabet[(was + 1u) % size];
         }
         else
         {
@@ -466,6 +511,46 @@ ebnf::DNodePtr node_of(
     return out;
 }
 
+/**
+ * @brief Lowers each rule's height until none moves: the fewest rules a walk
+ *        from it must enter to end.
+ *
+ * @param[in,out] _walker  the corpus being made, its heights all NONE at
+ *                         first.
+ * @param[in]     _rules   the rules.
+ */
+void settle_heights(
+    DWalker&            _walker,
+    const ebnf::DRules& _rules
+)
+{
+    bool moved = true;
+
+    // the heights, lowered until none moves
+    while (moved)
+    {
+        moved = false;
+
+        // each rule, by its body as the others now stand
+        for (std::size_t at = 0u; at < _rules.size(); at++)
+        {
+            const std::size_t height = _rules[at].second
+                                           ? height_of(*_rules[at].second,
+                                                       _walker)
+                                           : NONE;
+
+            // lower than it was
+            if (height < _walker.m_heights[at])
+            {
+                _walker.m_heights[at] = height;
+                moved                 = true;
+            }
+        }
+    }
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -509,29 +594,8 @@ std::vector<DSample> generate(
                               : std::string(seen.begin(),
                                             seen.end());
 
-    bool moved = true;
-
-    // the heights, lowered until none moves
-    while (moved)
-    {
-        moved = false;
-
-        // each rule, by its body as the others now stand
-        for (std::size_t at = 0u; at < _rules.size(); at++)
-        {
-            const std::size_t height = _rules[at].second
-                                           ? height_of(*_rules[at].second,
-                                                       w)
-                                           : NONE;
-
-            // lower than it was
-            if (height < w.m_heights[at])
-            {
-                w.m_heights[at] = height;
-                moved         = true;
-            }
-        }
-    }
+    settle_heights(w,
+                   _rules);
 
     // nothing to walk from
     if ( (_rules.empty())          ||

@@ -11,11 +11,25 @@
 * asserted layout-identical.  `DStage` is an ALIAS rather than a derived type,
 * for the same reason `instr` is: a registry is an array of them.
 *
+* HOW TO USE
+* ----------
+*   Build a capability profile as a DFeatureSet, register stages in a DRegistry,
+* and ask the registry which stages a profile allows.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The D_CFG_ knobs it reads, each described where it is set:
+* D_CFG_PARSEGEN_REGISTRY_HEAP, set in modules/parsegen/config/c/cfg_parsegen.h.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_REGISTRY_HPP
@@ -28,14 +42,15 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>                  // std::size_t
-#include <type_traits>              // std::is_standard_layout
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_standard_layout
 // djinterp
-#include "../../parse/cpp/diagnostic.hpp" // parse::diagnostics
-#include "./parsegen.hpp"           // framework root, NS_PARSEGEN
-#include "../c/registry.h"                                  // the C registry this layer faces
+#include "../../parse/cpp/diagnostic.hpp"  // parse::diagnostics
+#include "./parsegen.hpp"                  // framework root, NS_PARSEGEN
+#include "../c/registry.h"                 // the C registry this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, uint32_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
+                                                       // uint32_t
 
 
 NS_DJINTERP

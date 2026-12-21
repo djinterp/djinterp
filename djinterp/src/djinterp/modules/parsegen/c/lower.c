@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -22,6 +22,7 @@
 #include <stdlib.h>  // free
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 // djinterp
+#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_text
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 
 
@@ -480,22 +481,15 @@ d_internal_digest(
     uint32_t                                 _extra
 )
 {
-    uint64_t digest = d_parsegen_expr_hash(_lower->in,
-                                           _node);
+    // the node's digest, then the tag's bytes and the extra's four bytes,
+    // least significant first, FNV-1a
+    const uint64_t node   = d_parsegen_expr_hash(_lower->in,
+                                                 _node);
+    const uint64_t tagged = d_hash_fnv1a64_text(node,
+                                                _tag);
 
-    // the tag's bytes, then the node, then the extra, FNV-1a
-    for (const char* at = _tag; *at != '\0'; at++)
-    {
-        digest = (digest ^ (unsigned char)*at) * 1099511628211ULL;
-    }
-
-    // the value's four bytes, least significant first
-    for (uint32_t shift = 0u; shift < 32u; shift += 8u)
-    {
-        digest = (digest ^ ((_extra >> shift) & 0xFFu)) * 1099511628211ULL;
-    }
-
-    return digest;
+    return d_hash_fnv1a64_u32(tagged,
+                              _extra);
 }
 
 /**

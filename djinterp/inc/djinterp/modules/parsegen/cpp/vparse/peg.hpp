@@ -17,11 +17,24 @@
 * profile says a memo pays for (worth_memoizing()), and a PEG's language does
 * not change.
 *
+* HOW TO USE
+* ----------
+*   Run a compiled program over a parse_state<char>; on a match the state
+* advances and the captures come back, on a failure it stays.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_PEG_HPP
@@ -38,8 +51,9 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "./machine.hpp"            // DMachine, DOpSet
-#include "../../../parse/cpp/parse.hpp" // DParseState, and the carrier's results
+#include "./machine.hpp"                 // DMachine, DOpSet
+#include "../../../parse/cpp/parse.hpp"  // DParseState,
+                                         // and the carrier's results
 
 
 NS_DJINTERP

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -28,12 +28,14 @@
 #include <vector>         // std::vector
 // djinterp
 #include "djinterp/modules/parse/cpp/parse.hpp"               // DParseState
-#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // the EBNF frontend
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // the EBNF frontend
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"       // gen::compile
 #include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // DOpSet
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // the metacircular notation
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // peg::run, peg::fmt
-#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // DRuleset, DRule, DTerm
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // peg::run,
+                                                              // peg::fmt
+#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // DRuleset,
+                                                              // DRule, DTerm
 
 
 NS_DJINTERP

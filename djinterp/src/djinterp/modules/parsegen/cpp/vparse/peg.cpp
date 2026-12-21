@@ -14,19 +14,19 @@
 *
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+* author(s): vparse                                          created: 2026.06.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std
-#include <algorithm>      // std::binary_search, std::max, std::min,
-                          // std::sort, std::unique
-#include <cstddef>        // std::ptrdiff_t, std::size_t
-#include <string>         // std::string, std::to_string
-#include <vector>         // std::vector
+#include <algorithm>  // std::binary_search, std::max, std::min, std::sort,
+                      // std::unique
+#include <cstddef>    // std::ptrdiff_t, std::size_t
+#include <string>     // std::string, std::to_string
+#include <vector>     // std::vector
 // re_std
 #include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -814,9 +814,10 @@ void op_memo(
             return;
         }
 
-        const std::ptrdiff_t first = static_cast<std::ptrdiff_t>(result.m_from);
-        const std::ptrdiff_t past  = first +
-                                     static_cast<std::ptrdiff_t>(result.m_count);
+        const std::ptrdiff_t first =
+            static_cast<std::ptrdiff_t>(result.m_from);
+        const std::ptrdiff_t past  =
+            first + static_cast<std::ptrdiff_t>(result.m_count);
 
         // the captures the rule made, if it made any
         if (result.m_count != 0u)
@@ -1197,6 +1198,83 @@ bool run(
                out);
 }
 
+/**
+ * @brief Runs one step of a program: the instruction at the ip, traced and
+ *        counted as asked, dispatched to its operator.
+ *
+ * @param[in,out] _machine  the machine.
+ * @param[in,out] _s        the run's state.
+ * @param[in]     _prog     the program.
+ * @param[in]     _ops      the operators.
+ * @return true while the machine runs on; false when the step limit, an ip
+ *         with no instruction, an opcode with no operator, a MATCH or a
+ *         failure with nowhere to go back to stopped it.
+ */
+bool step(
+    DMachine&       _machine,
+    DState&         _s,
+    const DProgram& _prog,
+    const DOpSet&   _ops
+)
+{
+    // the step limit stops the machine, the run unfinished
+    if (_machine.m_steps >= _machine.m_step_limit)
+    {
+        _machine.m_ok    = false;
+        _machine.m_error = "step limit";
+
+        return false;
+    }
+
+    // an ip with no instruction - the first of an empty program, which
+    // ebnf::compile returns for a grammar it cannot parse - is an
+    // ordinary failure, not a read past the end of the program
+    if ( (_s.m_ip < 0) ||
+         (static_cast<std::size_t>(_s.m_ip) >= _prog.size()) )
+    {
+        _machine.m_ok    = false;
+        _machine.m_error = _prog.empty() ? "empty program"
+                                       : "ip out of range";
+
+        return false;
+    }
+
+    const DInstr& ins = _prog[static_cast<std::size_t>(_s.m_ip)];
+
+    _s.m_cur = &ins;
+
+    // a line a dispatch, before the operator runs
+    if (_machine.m_trace != nullptr)
+    {
+        _machine.m_trace->push_back(describe(_s,
+                                           ins));
+    }
+
+    // and a count, as the line would have it
+    if (_s.m_count != nullptr)
+    {
+        count_step(*_s.m_count,
+                   _s);
+    }
+
+    const DVoperator* h = _ops.find(ins.m_op);
+
+    // an opcode the operators do not have stops the machine
+    if (h == nullptr)
+    {
+        _machine.m_halted = true;
+        _machine.m_error  = "no operator for opcode " +
+                          std::to_string(ins.m_op);
+
+        return false;
+    }
+
+    (*h)(_machine);
+
+    // a MATCH, or a failure with nowhere to go back to
+    return !_machine.m_halted;
+}
+
 /*
 run (sinks)
   The driver loop. The machine is the caller's, so its step limit and trace
@@ -1240,68 +1318,12 @@ bool run(
     _machine.m_ok     = false;
     _machine.m_error.clear();
 
-    while (true)
+    // each step, until the machine stops
+    while (step(_machine,
+                s,
+                _prog,
+                _ops))
     {
-        // the step limit stops the machine, the run unfinished
-        if (_machine.m_steps >= _machine.m_step_limit)
-        {
-            _machine.m_ok    = false;
-            _machine.m_error = "step limit";
-
-            break;
-        }
-
-        // an ip with no instruction - the first of an empty program, which
-        // ebnf::compile returns for a grammar it cannot parse - is an
-        // ordinary failure, not a read past the end of the program
-        if ( (s.m_ip < 0) ||
-             (static_cast<std::size_t>(s.m_ip) >= _prog.size()) )
-        {
-            _machine.m_ok    = false;
-            _machine.m_error = _prog.empty() ? "empty program"
-                                           : "ip out of range";
-
-            break;
-        }
-
-        const DInstr& ins = _prog[static_cast<std::size_t>(s.m_ip)];
-
-        s.m_cur = &ins;
-
-        // a line a dispatch, before the operator runs
-        if (_machine.m_trace != nullptr)
-        {
-            _machine.m_trace->push_back(describe(s,
-                                               ins));
-        }
-
-        // and a count, as the line would have it
-        if (s.m_count != nullptr)
-        {
-            count_step(*s.m_count,
-                       s);
-        }
-
-        const DVoperator* h = _ops.find(ins.m_op);
-
-        // an opcode the operators do not have stops the machine
-        if (h == nullptr)
-        {
-            _machine.m_halted = true;
-            _machine.m_error  = "no operator for opcode " +
-                              std::to_string(ins.m_op);
-
-            break;
-        }
-
-        (*h)(_machine);
-
-        // a MATCH, or a failure with nowhere to go back to
-        if (_machine.m_halted)
-        {
-            break;
-        }
-
         _machine.m_steps += 1;
     }
 

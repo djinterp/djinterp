@@ -7,61 +7,17 @@
 * path:      /src/djinterp/modules/parsegen/c/termset.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, memcpy
 // djinterp
+#include "../../../../../inc/djinterp/c/dbit.h"           // d_bit_count_ones64
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate_array
+#include "../../../../../inc/djinterp/c/util/dhash.h"    // d_hash_fnv1a64_u64
 
-
-/**
- * @brief The index of the lowest set bit of a non-zero word.
- *
- * @note A de Bruijn multiply rather than a compiler builtin, so the result is
- *       the same on every compiler the build supports and needs no detection.
- *
- * @param[in] _word  the word; must not be 0.
- * @return The bit index, 0 to 63.
- */
-static uint32_t
-d_internal_termset_ctz(
-    uint64_t _word
-)
-{
-    static const uint8_t table[64] =
-    {
-         0,  1,  2, 53,  3,  7, 54, 27,  4, 38, 41,  8, 34, 55, 48, 28,
-        62,  5, 39, 46, 44, 42, 22,  9, 24, 35, 59, 56, 49, 18, 29, 11,
-        63, 52,  6, 26, 37, 40, 33, 47, 61, 45, 43, 21, 23, 58, 17, 10,
-        51, 25, 36, 32, 60, 20, 57, 16, 50, 31, 19, 15, 30, 14, 13, 12
-    };
-
-    const uint64_t lowest = _word & (~_word + 1u);
-
-    return table[(uint32_t)((lowest * 0x022FDD63CC95386DULL) >> 58)];
-}
-
-/**
- * @brief The number of set bits in a word.
- *
- * @param[in] _word  the word.
- * @return The count, 0 to 64.
- */
-static uint32_t
-d_internal_termset_popcount(
-    uint64_t _word
-)
-{
-    _word = _word - ((_word >> 1) & 0x5555555555555555ULL);
-    _word = (_word & 0x3333333333333333ULL) +
-            ((_word >> 2) & 0x3333333333333333ULL);
-    _word = (_word + (_word >> 4)) & 0x0F0F0F0F0F0F0F0FULL;
-
-    return (uint32_t)((_word * 0x0101010101010101ULL) >> 56);
-}
 
 /**
  * @brief Whether two sets can be combined: both bound, and of one width.
@@ -491,7 +447,7 @@ d_parsegen_termset_count(
     // the members of every word
     for (uint32_t index = 0u; index < count; index++)
     {
-        total += d_internal_termset_popcount(_set->words[index]);
+        total += d_bit_count_ones64(_set->words[index]);
     }
 
     return total;
@@ -507,31 +463,22 @@ d_parsegen_termset_hash(
     const struct dj_parsegen_termset* _set
 )
 {
-    uint64_t digest = 1469598103934665603ULL;
-
+    // no set digests as the basis alone
     if ( (!_set)        ||
          (!_set->words) )
     {
-        return digest;
+        return D_HASH_FNV1A64_BASIS;
     }
 
-    const uint32_t count = D_PARSEGEN_TERMSET_WORDS(_set->width);
-
-    // the width first, a byte at a time
-    for (uint32_t shift = 0u; shift < 32u; shift += 8u)
-    {
-        digest ^= (uint64_t)((_set->width >> shift) & 0xFFu);
-        digest *= 1099511628211ULL;
-    }
+    const uint32_t count  = D_PARSEGEN_TERMSET_WORDS(_set->width);
+    uint64_t       digest = d_hash_fnv1a64_u32(D_HASH_FNV1A64_BASIS,
+                                               _set->width);
 
     // then every word, a byte at a time
     for (uint32_t index = 0u; index < count; index++)
     {
-        for (uint32_t shift = 0u; shift < 64u; shift += 8u)
-        {
-            digest ^= (_set->words[index] >> shift) & 0xFFu;
-            digest *= 1099511628211ULL;
-        }
+        digest = d_hash_fnv1a64_u64(digest,
+                                    _set->words[index]);
     }
 
     return digest;
@@ -566,7 +513,7 @@ d_parsegen_termset_next(
     {
         if (word != 0u)
         {
-            return (index * 64u) + d_internal_termset_ctz(word);
+            return (index * 64u) + d_bit_trailing_zeros64(word);
         }
 
         index++;

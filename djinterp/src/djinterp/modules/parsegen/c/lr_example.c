@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_example.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -32,6 +32,7 @@
 #include <string.h>  // memset
 // djinterp
 #include "./lr_internal.h"  // the generator's state
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_fold
 
 
 // D_INTERNAL_EX_INFINITE
@@ -109,37 +110,6 @@ struct dj_parsegen_internal_ex_pair
 };
 
 /**
- * @brief Zeroed storage from the search's arena.
- *
- * @param[in,out] _ex      the search.
- * @param[in]     _count   the entries.
- * @param[in]     _stride  the size of one.
- * @return The storage, or NULL when the arena refused.
- */
-static void*
-d_internal_alloc(
-    struct dj_parsegen_internal_ex* _ex,
-    uint32_t                        _count,
-    uint32_t                        _stride
-)
-{
-    void* const data = d_arena_allocate_array(_ex->arena,
-                                              (_count > 0u) ? _count : 1u,
-                                              _stride,
-                                              8u);
-
-    // scratch starts zeroed
-    if (data != NULL)
-    {
-        memset(data,
-               0,
-               (size_t)((_count > 0u) ? _count : 1u) * _stride);
-    }
-
-    return data;
-}
-
-/**
  * @brief Appends a zeroed entry to an arena array, doubling it when full.
  *
  * @param[in,out] _ex   the search.
@@ -157,22 +127,18 @@ d_internal_push(
     {
         const uint32_t capacity = (_vec->capacity > 0u) ? _vec->capacity * 2u
                                                         : 64u;
-        void* const    grown    = d_internal_alloc(_ex,
-                                                   capacity,
-                                                   _vec->stride);
+        void* const    grown    = d_arena_grow_array(_ex->arena,
+                                                     _vec->data,
+                                                     _vec->count,
+                                                     _vec->capacity,
+                                                     capacity,
+                                                     _vec->stride,
+                                                     8u);
 
         // the arena refused: the search stops
         if (!grown)
         {
             return NULL;
-        }
-
-        // what the old array held, carried over
-        if (_vec->count > 0u)
-        {
-            memcpy(grown,
-                   _vec->data,
-                   (size_t)_vec->count * (size_t)_vec->stride);
         }
 
         _vec->data     = grown;
@@ -249,13 +215,15 @@ d_internal_shortest(
     int changed = 1;
 
     _ex->min_length     =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->symbol_count,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->symbol_count,
+                                                 4u,
+                                                 8u);
     _ex->min_production =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->symbol_count,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->symbol_count,
+                                                 4u,
+                                                 8u);
 
     if ( (!_ex->min_length) ||
          (!_ex->min_production) )
@@ -387,17 +355,20 @@ d_internal_leading(
     int changed = 1;
 
     _ex->lead_length     =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->symbol_count,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->symbol_count,
+                                                 4u,
+                                                 8u);
     _ex->lead_production =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->symbol_count,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->symbol_count,
+                                                 4u,
+                                                 8u);
     _ex->lead_position   =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->symbol_count,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->symbol_count,
+                                                 4u,
+                                                 8u);
 
     if ( (!_ex->lead_length)      ||
          (!_ex->lead_production)  ||
@@ -454,9 +425,10 @@ d_internal_items(
     const struct dj_parsegen_tables* const t = _ex->t;
 
     _ex->item_base =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    t->production_count + 1u,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 t->production_count + 1u,
+                                                 4u,
+                                                 8u);
 
     if (!_ex->item_base)
     {
@@ -472,9 +444,10 @@ d_internal_items(
     }
 
     _ex->items           = _ex->item_base[t->production_count];
-    _ex->item_production = (uint32_t*)d_internal_alloc(_ex,
-                                                       _ex->items,
-                                                       4u);
+    _ex->item_production = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                    _ex->items,
+                                                                    4u,
+                                                                    8u);
 
     if (!_ex->item_production)
     {
@@ -511,14 +484,16 @@ d_internal_first(
     int                                    changed      = 1;
 
     _ex->first            =
-        (struct dj_parsegen_termset*)d_internal_alloc(
-            _ex,
+        (struct dj_parsegen_termset*)d_arena_allocate_zeroed_array(
+            _ex->arena,
             nonterminals,
-            (uint32_t)sizeof(struct dj_parsegen_termset));
+            (uint32_t)sizeof(struct dj_parsegen_termset),
+            8u);
     _ex->first_production =
-        (uint32_t*)d_internal_alloc(_ex,
-                                    nonterminals + 1u,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 nonterminals + 1u,
+                                                 4u,
+                                                 8u);
 
     if ( (!_ex->first)             ||
          (!_ex->first_production)  ||
@@ -651,9 +626,11 @@ d_internal_insert(
 
         grown.capacity = (_set->capacity > 0u) ? _set->capacity * 2u : 1024u;
         grown.count    = 0u;
-        grown.keys     = (uint64_t*)d_internal_alloc(_ex,
-                                                     grown.capacity,
-                                                     8u);
+        grown.keys     = (uint64_t*)d_arena_allocate_zeroed_array(
+                             _ex->arena,
+                             grown.capacity,
+                             8u,
+                             8u);
 
         if (!grown.keys)
         {
@@ -1141,25 +1118,31 @@ d_internal_prefix(
         length++;
     }
 
-    uint32_t* const path = (uint32_t*)d_internal_alloc(_ex,
-                                                       length,
-                                                       4u);
+    uint32_t* const path = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                    length,
+                                                                    4u,
+                                                                    8u);
 
-    _prefix->state     = (uint32_t*)d_internal_alloc(_ex,
-                                                     length + 1u,
-                                                     4u);
-    _prefix->symbol    = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
-    _chain->production = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
-    _chain->position   = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
-    _chain->dot        = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
+    _prefix->state     = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length + 1u,
+                                                                  4u,
+                                                                  8u);
+    _prefix->symbol    = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
+    _chain->production = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
+    _chain->position   = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
+    _chain->dot        = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
 
     if ( (!path)                ||
          (!_prefix->state)      ||
@@ -1248,15 +1231,18 @@ d_internal_unwind(
         length++;
     }
 
-    _chain->production = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
-    _chain->position   = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
-    _chain->dot        = (uint32_t*)d_internal_alloc(_ex,
-                                                     length,
-                                                     4u);
+    _chain->production = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
+    _chain->position   = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
+    _chain->dot        = (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                                  length,
+                                                                  4u,
+                                                                  8u);
 
     if ( (!_chain->production)  ||
          (!_chain->position)    ||
@@ -1491,15 +1477,17 @@ d_internal_backward(
     struct dj_parsegen_internal_ex_set     seen  = {0};
     struct dj_parsegen_lr_vec              nodes = {0};
     struct dj_parsegen_termset* const      sets  =
-        (struct dj_parsegen_termset*)d_internal_alloc(
-            _ex,
+        (struct dj_parsegen_termset*)d_arena_allocate_zeroed_array(
+            _ex->arena,
             depth + 1u,
-            (uint32_t)sizeof(struct dj_parsegen_termset));
+            (uint32_t)sizeof(struct dj_parsegen_termset),
+            8u);
     struct dj_parsegen_lr_vec* const       lists =
-        (struct dj_parsegen_lr_vec*)d_internal_alloc(
-            _ex,
+        (struct dj_parsegen_lr_vec*)d_arena_allocate_zeroed_array(
+            _ex->arena,
             depth + 1u,
-            (uint32_t)sizeof(struct dj_parsegen_lr_vec));
+            (uint32_t)sizeof(struct dj_parsegen_lr_vec),
+            8u);
 
     memset(&seen,
            0,
@@ -1758,9 +1746,11 @@ d_internal_order_suffix(
 {
     const uint32_t        pairs = _ex->scratch.count / 2u;
     const uint32_t* const stack = (const uint32_t*)_ex->scratch.data;
-    uint32_t* const       order = (uint32_t*)d_internal_alloc(_ex,
-                                                              pairs,
-                                                              4u);
+    uint32_t* const       order =
+        (uint32_t*)d_arena_allocate_zeroed_array(_ex->arena,
+                                                 pairs,
+                                                 4u,
+                                                 8u);
     uint32_t              count = 0u;
 
     if (!order)
@@ -1964,8 +1954,9 @@ d_internal_cell(
     entry->parent = _parent;
     entry->tree   = _tree;
     entry->depth  = (below != NULL) ? below->depth + 1u : 0u;
-    entry->hash   = (((below != NULL) ? below->hash : 1469598103934665603ULL)
-                     ^ (uint64_t)_state) * 1099511628211ULL;
+    entry->hash   = d_hash_fnv1a64_fold((below != NULL) ? below->hash
+                                                    : D_HASH_FNV1A64_BASIS,
+                                        _state);
 
     return _ex->entries.count - 1u;
 }
@@ -2593,10 +2584,10 @@ d_internal_advance(
         const int fresh = d_internal_insert(_ex,
                                             _seen,
                                             d_internal_pair_key(
-                                                (x.hash ^ (uint64_t)to_x) *
-                                                1099511628211ULL,
-                                                (y.hash ^ (uint64_t)to_y) *
-                                                1099511628211ULL,
+                                                d_hash_fnv1a64_fold(x.hash,
+                                                                    to_x),
+                                                d_hash_fnv1a64_fold(y.hash,
+                                                                    to_y),
                                                 _shifts + 1u));
 
         // a pair met before is not queued again

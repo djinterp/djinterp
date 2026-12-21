@@ -6,14 +6,15 @@
 *
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.12
+* author(s): vparse                                          created: 2026.06.19
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen::compile
-#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"  // DMachine, the reader's limit
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"  // DMachine,
+                                                             // step limits
 
 // std
 #include <cstddef>  // std::size_t
@@ -29,9 +30,12 @@ namespace notation {
 namespace {
 
 const std::string WS      = " \t\n\r";
-const std::string IDSTART = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_";
+const std::string IDSTART = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                            "abcdefghijklmnopqrstuvwxyz_";
 const std::string IDREST  = IDSTART + "0123456789";
-const std::string CLASSCH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-";
+const std::string CLASSCH = "0123456789"
+                            "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                            "abcdefghijklmnopqrstuvwxyz-";
 
 // expand_class
 //   expand a notation class body into explicit membership: `0-9` -> the ten
@@ -42,15 +46,29 @@ std::string expand_class(
 {
     std::string out;
     std::size_t i = 0;
+
+    // each range or character of the body
     while (i < _body.size())
     {
-        if ( ((i + 2) < _body.size()) && (_body[i + 1] == '-') )
+        // a range, `a-z`, its ends included
+        if ( ((i + 2) < _body.size()) &&
+             (_body[i + 1] == '-') )
         {
-            for (char c = _body[i]; c <= _body[i + 2]; ++c) { out.push_back(c); }
+            // each character of the range
+            for (char c = _body[i]; c <= _body[i + 2]; ++c)
+            {
+                out.push_back(c);
+            }
+
             i += 3;
         }
-        else { out.push_back(_body[i]); i += 1; }
+        else
+        {
+            out.push_back(_body[i]);
+            i += 1;
+        }
     }
+
     return out;
 }
 
@@ -177,7 +195,8 @@ DRuleset read_ruleset(
         }
         else if (c.m_tag == LITCH)
         {
-            out.m_rules[curi].m_alts[curalt].push_back(lit(txt.empty() ? '\0' : txt[0]));
+            out.m_rules[curi].m_alts[curalt].push_back(
+                lit(txt.empty() ? '\0' : txt[0]));
         }
         else if (c.m_tag == STAR)
         {

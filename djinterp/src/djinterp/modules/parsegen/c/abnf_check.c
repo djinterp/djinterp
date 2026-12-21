@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_check.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -131,38 +131,6 @@ d_internal_undefined(
 }
 
 /**
- * @brief Zeroed storage from an arena.
- *
- * @param[in,out] _arena   the arena.
- * @param[in]     _count   the entries.
- * @param[in]     _stride  an entry's size.
- * @return The storage, or NULL.
- */
-static void*
-d_internal_alloc(
-    struct dj_arena* _arena,
-    uint32_t         _count,
-    size_t           _stride
-)
-{
-    const size_t count = (_count > 0u) ? _count : 1u;
-    void* const  data  = d_arena_allocate_array(_arena,
-                                                count,
-                                                _stride,
-                                                8u);
-
-    // scratch starts zeroed
-    if (data != NULL)
-    {
-        memset(data,
-               0,
-               count * _stride);
-    }
-
-    return data;
-}
-
-/**
  * @brief Facts sized for a grammar, from an arena.
  *
  * @param[in]     _grammar  the grammar.
@@ -183,23 +151,28 @@ d_internal_facts(
     const uint32_t rules      =
         (_grammar->rule_count > 0u) ? _grammar->rule_count
                                     : 1u;
-    void* const    node_facts = d_internal_alloc(
+    void* const    node_facts = d_arena_allocate_zeroed_array(
                                     _arena,
                                     nodes,
-                                    sizeof(struct dj_parsegen_node_facts));
-    void* const    rule_facts = d_internal_alloc(
+                                    sizeof(struct dj_parsegen_node_facts),
+                                    8u);
+    void* const    rule_facts = d_arena_allocate_zeroed_array(
                                     _arena,
                                     rules,
-                                    sizeof(struct dj_parsegen_rule_facts));
-    void* const    work       = d_internal_alloc(_arena,
-                                                 rules * 2u,
-                                                 sizeof(uint32_t));
-    void* const    mark       = d_internal_alloc(_arena,
-                                                 rules,
-                                                 1u);
-    void* const    stack      = d_internal_alloc(_arena,
-                                                 nodes,
-                                                 sizeof(int32_t));
+                                    sizeof(struct dj_parsegen_rule_facts),
+                                    8u);
+    void* const    work       = d_arena_allocate_zeroed_array(_arena,
+                                                              rules * 2u,
+                                                              sizeof(uint32_t),
+                                                              8u);
+    void* const    mark       = d_arena_allocate_zeroed_array(_arena,
+                                                              rules,
+                                                              1u,
+                                                              8u);
+    void* const    stack      = d_arena_allocate_zeroed_array(_arena,
+                                                              nodes,
+                                                              sizeof(int32_t),
+                                                              8u);
 
     if ( (!node_facts)  ||
          (!rule_facts)  ||
@@ -519,45 +492,55 @@ d_internal_cycles_arrays(
     const uint32_t nodes = _cycles->g->node_count;
 
     _cycles->from     =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    nodes,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 nodes,
+                                                 4u,
+                                                 8u);
     _cycles->to       =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    nodes,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 nodes,
+                                                 4u,
+                                                 8u);
     _cycles->index    =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules + 1u,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules + 1u,
+                                                 4u,
+                                                 8u);
     _cycles->order    =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules,
+                                                 4u,
+                                                 8u);
     _cycles->low      =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules,
+                                                 4u,
+                                                 8u);
     _cycles->stack    =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules,
+                                                 4u,
+                                                 8u);
     _cycles->calls    =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules,
+                                                 4u,
+                                                 8u);
     _cycles->cursor   =
-        (uint32_t*)d_internal_alloc(_arena,
-                                    rules,
-                                    4u);
+        (uint32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                 rules,
+                                                 4u,
+                                                 8u);
     _cycles->on_stack =
-        (unsigned char*)d_internal_alloc(_arena,
-                                         rules,
-                                         1u);
+        (unsigned char*)d_arena_allocate_zeroed_array(_arena,
+                                                      rules,
+                                                      1u,
+                                                      8u);
     _cycles->cyclic   =
-        (unsigned char*)d_internal_alloc(_arena,
-                                         rules,
-                                         1u);
+        (unsigned char*)d_arena_allocate_zeroed_array(_arena,
+                                                      rules,
+                                                      1u,
+                                                      8u);
 
     if ( (!_cycles->from)      ||
          (!_cycles->to)        ||
@@ -597,9 +580,10 @@ d_internal_cycles(
     const uint32_t                          rules        = _grammar->rule_count;
     const uint32_t                          nodes        = _grammar->node_count;
     int32_t* const                          stack        =
-        (int32_t*)d_internal_alloc(_arena,
-                                   nodes,
-                                   sizeof(int32_t));
+        (int32_t*)d_arena_allocate_zeroed_array(_arena,
+                                                nodes,
+                                                sizeof(int32_t),
+                                                8u);
     uint32_t                                clock        = 0u;
     char                                    message[200] = {0};
 

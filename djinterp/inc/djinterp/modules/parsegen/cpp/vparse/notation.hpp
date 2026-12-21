@@ -15,11 +15,24 @@
 *       Alt     := Term*
 *       Term    := ( '[' class ']' | 'c' | name ) ('*' | '+')?
 *
+* HOW TO USE
+* ----------
+*   Call parse_grammar on grammar text to get a ruleset, or read_ruleset on
+* spans already captured; meta_grammar() is the notation's own grammar.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_NOTATION_HPP
@@ -33,11 +46,11 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <string>
-#include <vector>
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "./peg.hpp"
-#include "./ruleset.hpp"
+#include "./peg.hpp"      // DCapture
+#include "./ruleset.hpp"  // DRuleset
 
 
 NS_DJINTERP

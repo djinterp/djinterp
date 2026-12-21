@@ -19,11 +19,25 @@
 * reference to nothing into a call that never returns, so that check is made
 * here.
 *
+* HOW TO USE
+* ----------
+*   Give a session grammar text in either notation, then run the parser it
+* built; the source, the program and any error stay on the session.
+*
+* OPTIONS
+* -------
+*   DFrontend: which frontend reads the grammar text - the notation or EBNF -
+* chosen at run time for each grammar.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_SESSION_HPP
@@ -38,8 +52,8 @@
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "./peg.hpp"           // peg::program
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "./peg.hpp"                     // peg::program
 
 
 NS_DJINTERP

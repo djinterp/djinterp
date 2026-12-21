@@ -13,11 +13,24 @@
 * item on the roadmap.
 *   Consolidated from the standalone prototype's lr module.
 *
+* HOW TO USE
+* ----------
+*   Give the driver an LR table and a stream of token kinds; it shifts and
+* reduces, and hands back the result.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_LR_HPP
@@ -30,13 +43,13 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <functional>       // std::function
-#include <map>              // std::map
-#include <string>           // std::string
-#include <utility>          // std::pair
-#include <vector>           // std::vector
+#include <functional>  // std::function
+#include <map>         // std::map
+#include <string>      // std::string
+#include <utility>     // std::pair
+#include <vector>      // std::vector
 // djinterp
-#include "./machine.hpp"    // DMachine, DOpSet, NS_VPARSE
+#include "./machine.hpp"  // DMachine, DOpSet, NS_VPARSE
 
 
 NS_DJINTERP
