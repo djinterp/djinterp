@@ -565,6 +565,12 @@ namespace en {
     static const DConstruction<lang::english> obj_pronoun = { "obj.pronoun", "OBJ" };
     // COMP comp : {CCOORD} => $1
     static const DConstruction<lang::english> comp = { "comp", "COMP" };
+    // ARG arg.on.top say : on top => (onto (np top))
+    static const DConstruction<lang::english> arg_on_top = { "arg.on.top", "ARG" };
+    // ARG arg.on.top.of say : on top of {COORD} => (onto (np top (of $1)))
+    static const DConstruction<lang::english> arg_on_top_of = { "arg.on.top.of", "ARG" };
+    // ARG arg.on.top.of.it say : on top of {pronoun.acc} => (onto (np top (of...
+    static const DConstruction<lang::english> arg_on_top_of_it = { "arg.on.top.of.it", "ARG" };
     // ARG arg : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::english> arg = { "arg", "ARG" };
     // ARG arg.pronoun : {prep} {pronoun.acc} => ($1 (pronoun $2))

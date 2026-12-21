@@ -656,8 +656,8 @@ is the top between 1 and 5?
 the box is between the door and the wall
 
 ## everyday sentences to the stack (DS98 A): its other words for what it
-## does, its questions' other shapes, and requests asked politely. "put" and
-## "place" keep "on" (DS97 A), so "on top" is written back as itself
+## does, its questions' other shapes, and requests asked politely; "on top"
+## written back as it was said, whatever the verb (DS135 B)
 how many elements are in the stack?
 what's the size of the stack? => what is the size of the stack?
 how many items does the stack have?
@@ -668,7 +668,7 @@ how many elements does it contain?
 what is the stack's length?
 how deep is the stack?
 add 5 to the stack
-put 5 on the stack
+put 5 on the stack => put 5 onto the stack
 place 5 on top of the stack
 insert 5 into the stack
 add 5
