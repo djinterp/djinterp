@@ -177,8 +177,8 @@ NS_END  // internal
 //   Cols...: the column types; the width is their count.
 //
 // Example:
-//   using grid = table_shape<3, int, int, int>; // 3 x 3, homogeneous (int)
-//   using rec = table_shape<dynamic_extent, int, std::string, double>;
+//   using grid = DTableShape<3, int, int, int>; // 3 x 3, homogeneous (int)
+//   using rec = DTableShape<dynamic_extent, int, std::string, double>;
 //                                                 // n x 3 record,
 // heterogeneous
 template<std::size_t Height,
@@ -228,11 +228,6 @@ struct DTableShape
     using column_type_t = internal::pack_type_at_t<C, Cols...>;
 };
 
-// old name, until 0.9.0-rc.1
-template<std::size_t Height,
-         typename... Cols>
-using table_shape = DTableShape<Height, Cols...>;
-
 
 //==============================================================================
 // 4.  realization_kind
@@ -256,9 +251,6 @@ enum class DRealizationKind
     static_record,
     dynamic_record
 };
-
-// old name, until 0.9.0-rc.1
-using realization_kind = DRealizationKind;
 
 
 //==============================================================================
@@ -309,7 +301,7 @@ NS_INTERNAL
     struct is_table_shape_impl : std::false_type
     {};
 
-    // is_table_shape_impl<table_shape<Height, Cols...>>
+    // is_table_shape_impl<DTableShape<Height, Cols...>>
     //   trait: the `DTableShape<Height, Cols...>` case; it reports true.
     template<std::size_t Height,
              typename... Cols>

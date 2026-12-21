@@ -189,7 +189,7 @@ struct DLinuxScanner
 #ifdef DT_DIR
             DFileType type = DBsdScanner::type_from_dtype(ent->d_type);
 #else
-            file_type type = file_type_unknown;
+            DFileType type = file_type_unknown;
 #endif  // DT_DIR
             re_std::uint64_t sz = 0;
 
@@ -219,9 +219,6 @@ struct DLinuxScanner
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using linux_scanner = DLinuxScanner;
 
 NS_END  // djinterp
 

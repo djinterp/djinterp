@@ -25,12 +25,10 @@ NS_TESTING
 
 /*
 tests_arena_node_id
-  DNodeId is a 32-bit index, null_node names no node, and node_id is DNodeId's
-  old name
+  DNodeId is a 32-bit index, and null_node names no node
   Tests the following:
   - DNodeId is unsigned and four bytes wide
   - null_node is the largest DNodeId, every bit set
-  - node_id names the same type as DNodeId, until 0.9.0-rc.1
 */
 bool
 tests_arena_node_id()
@@ -38,7 +36,6 @@ tests_arena_node_id()
     D_AN_CHECK(sizeof(DNodeId) == 4);
     D_AN_CHECK(std::is_unsigned<DNodeId>::value);
     D_AN_CHECK(null_node == std::numeric_limits<DNodeId>::max());
-    D_AN_CHECK(std::is_same<node_id, DNodeId>::value);
 
     return true;
 }

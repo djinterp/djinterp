@@ -130,9 +130,6 @@ struct DLifetime
     };
 };
 
-// old name, until 0.9.0-rc.1
-using lifetime = DLifetime;
-
 
 //==============================================================================
 // 2.  LIFETIME ALGEBRA
@@ -411,10 +408,10 @@ using lifetime_of_t = typename lifetime_of<Type>::type;
 // emitted by hand rather than via D_TYPE_TRAIT_VALUE_BOOL - same degradation).
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
-    inline constexpr lifetime::value lifetime_of_v = lifetime_of<Type>::value;
+    inline constexpr DLifetime::value lifetime_of_v = lifetime_of<Type>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    constexpr lifetime::value lifetime_of_v = lifetime_of<Type>::value;
+    constexpr DLifetime::value lifetime_of_v = lifetime_of<Type>::value;
 #endif
 
 

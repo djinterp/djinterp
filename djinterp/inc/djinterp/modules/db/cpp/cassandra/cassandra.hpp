@@ -43,7 +43,7 @@
 *                              DDatabaseType::cassandra>
 *         -> DConnectionTemplate<DCassandraConnection,
 *                                DDatabaseType::cassandra>
-*           -> connection<DCassandraConnection>
+*           -> DConnection<DCassandraConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include the DataStax
@@ -181,9 +181,6 @@ enum class DCassandraType : re_std::uint16_t
     unknown      = 0xFF
 };
 
-// old name, until 0.9.0-rc.1
-using cassandra_type = DCassandraType;
-
 
 //==============================================================================
 // 2.  CASSANDRA-TYPE-TO-FIELD_TYPE MAPPING
@@ -279,9 +276,6 @@ struct DCassandraTypeName
     const char*    m_name;  // the name
     DCassandraType m_type;  // what it names
 };
-
-// old name, until 0.9.0-rc.1
-using cassandra_type_name = DCassandraTypeName;
 
 // cassandra_type_names
 //   constant: the names cassandra_type_from_name matches whole.
@@ -714,9 +708,6 @@ struct DCassandraVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using cassandra_version_info = DCassandraVersionInfo;
-
 
 //==============================================================================
 // 5.  CASSANDRA MODE / CONSISTENCY ENUMERATIONS
@@ -739,9 +730,6 @@ enum class DCassandraConsistencyLevel : re_std::uint8_t
     local_one     = 0x0A
 };
 
-// old name, until 0.9.0-rc.1
-using cassandra_consistency_level = DCassandraConsistencyLevel;
-
 // DCassandraBatchType
 //   enumeration: CQL batch dispatch type.
 enum class DCassandraBatchType : re_std::uint8_t
@@ -750,9 +738,6 @@ enum class DCassandraBatchType : re_std::uint8_t
     unlogged = 1,       // best-effort group
     counter  = 2        // counter-only batch
 };
-
-// old name, until 0.9.0-rc.1
-using cassandra_batch_type = DCassandraBatchType;
 
 // DCassandraProtocolVersion
 //   enumeration: native protocol version negotiated with the
@@ -765,9 +750,6 @@ enum class DCassandraProtocolVersion : re_std::uint8_t
     v5             = D_CASSANDRA_PROTOCOL_VERSION_V5_V
 };
 
-// old name, until 0.9.0-rc.1
-using cassandra_protocol_version = DCassandraProtocolVersion;
-
 // DCassandraCompression
 //   enumeration: wire-level compression algorithm.
 enum class DCassandraCompression : re_std::uint8_t
@@ -776,9 +758,6 @@ enum class DCassandraCompression : re_std::uint8_t
     lz4    = 1,
     snappy = 2
 };
-
-// old name, until 0.9.0-rc.1
-using cassandra_compression = DCassandraCompression;
 
 
 //==============================================================================
@@ -884,9 +863,6 @@ struct DCassandraConnectConfig
         }
     }
 };
-
-// old name, until 0.9.0-rc.1
-using cassandra_connect_config = DCassandraConnectConfig;
 
 
 //==============================================================================
@@ -2075,9 +2051,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using cassandra_connection = DCassandraConnection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -2088,9 +2061,6 @@ using cassandra_connection = DCassandraConnection;
 // implementation (wraps CassResult / CassIterator from the DataStax
 // driver).
 struct DCassandraResultSetImpl;
-
-// old name, until 0.9.0-rc.1
-using cassandra_result_set_impl = DCassandraResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

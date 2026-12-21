@@ -307,20 +307,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Record,
-         typename    KeyProj,
-         typename    ValueProj,
-         typename    KeyCompare     = std::less<>,
-         bool        UniqueKeys     = true,
-         bool        KeyDisjoint    = false,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using fixed_registry =
-    DFixedRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys,
-                   KeyDisjoint, SizeType, DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  fixed_kv_registry
@@ -341,13 +327,6 @@ using DFixedKvRegistry = DFixedRegistry<DKvPair<Key, Value>,
                                         KeyCompare,
                                         UniqueKeys,
                                         /*KeyDisjoint=*/true>;
-
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value,
-         typename KeyCompare = std::less<>,
-         bool     UniqueKeys = true>
-using fixed_kv_registry = DFixedKvRegistry<Key, Value, KeyCompare, UniqueKeys>;
 
 NS_END  // djinterp
 

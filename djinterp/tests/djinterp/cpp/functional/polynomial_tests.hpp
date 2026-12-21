@@ -148,7 +148,7 @@ DTestMaybe<_Value> t_nothing()
 // nat_f
 //   alias: the Peano base functor 1 + X, assembled from the poly_* vocabulary
 // (poly_unit is the Zero arm, poly_var the Succ arm).  A single-argument
-// template, so mu<nat_f> is a well-formed fixed point whose fold/unfold the
+// template, so DMu<nat_f> is a well-formed fixed point whose fold/unfold the
 // cata / ana integration test drives through the poly functor instances.
 template<typename _X>
 using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;

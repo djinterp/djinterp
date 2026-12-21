@@ -686,19 +686,6 @@ private:
     storage_type m_cells;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Type,
-         std::size_t Rows,
-         std::size_t Cols,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType       = std::size_t,
-         typename    Iterator       = Type*,
-         typename    ConstIterator  = const Type*,
-         typename... Options>
-using fixed_table =
-    DFixedTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator,
-                ConstIterator, Options...>;
-
 
 //==============================================================================
 // 3.  AXIS CONFORMANCE
@@ -709,9 +696,6 @@ using fixed_table =
 namespace table_axis_conformance
 {
     using DFixedTableProbe = DFixedTable<int, 2, 3>;
-
-    // old name, until 0.9.0-rc.1
-    using fixed_table_probe = DFixedTableProbe;
 
     // Iterability: iterable, and non-const (element-mutable -> settable
     // cursor).

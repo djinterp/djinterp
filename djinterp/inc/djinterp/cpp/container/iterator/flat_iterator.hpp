@@ -325,11 +325,6 @@ private:
     pointer m_ptr;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type,
-         bool     Const = false>
-using flat_iterator = DFlatIterator<Type, Const>;
-
 // operator+ (n + it)
 //   the symmetric scalar-plus-iterator form.
 template<typename Type,

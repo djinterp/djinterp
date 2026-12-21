@@ -139,7 +139,7 @@ public:
      *         `DLensError::unsupported_mode` when there is no lens.
      */
     D_NODISCARD
-    result<DScene, DLensError> build_scene(
+    DResult<DScene, DLensError> build_scene(
         std::size_t _frame
     ) const
     {

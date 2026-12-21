@@ -364,11 +364,6 @@ NS_DJINTERP
         index_type m_root_id;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename    ValueType,
-             typename... NodeTypes>
-    using poly_tree = DPolyTree<ValueType, NodeTypes...>;
-
 NS_END  // djinterp
 
 #endif  // floor, for now

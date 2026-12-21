@@ -18,7 +18,7 @@
 *       -> DMysqlCommonConnection<DMysqlConnection, DDatabaseType::mysql>
 *         -> DDatabaseConnection<DMysqlConnection, DDatabaseType::mysql>
 *           -> DConnectionTemplate<DMysqlConnection, DDatabaseType::mysql>
-*             -> connection<DMysqlConnection>
+*             -> DConnection<DMysqlConnection>
 *   The leaf's hooks are defined in mysql.cpp, which instantiates the
 * family's members for it. The header needs C++17 and includes no client
 * header: env includes mysql.h only where a program asks for env's
@@ -559,9 +559,6 @@ struct DMysqlVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using mysql_version_info = DMysqlVersionInfo;
-
 
 //==============================================================================
 // 3.  CONNECTION CONFIGURATION
@@ -580,9 +577,6 @@ enum class DMysqlSslMode : re_std::uint8_t
     verify_ca       = 4,    // SSL_MODE_VERIFY_CA
     verify_identity = 5     // SSL_MODE_VERIFY_IDENTITY
 };
-
-// old name, until 0.9.0-rc.1
-using mysql_ssl_mode = DMysqlSslMode;
 
 // 3.2    The configuration
 //------------------------------------------------------------------------------
@@ -655,9 +649,6 @@ struct DOracleMysqlConnectConfig
         m_common.m_base = _base;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using oracle_mysql_connect_config = DOracleMysqlConnectConfig;
 
 
 //==============================================================================
@@ -839,9 +830,6 @@ public:
 private:
     DOracleMysqlConnectConfig m_oracle_config;
 };
-
-// old name, until 0.9.0-rc.1
-using mysql_connection = DMysqlConnection;
 
 // 4.1.2
 // DMysqlCommonConnection<DMysqlConnection, ...>

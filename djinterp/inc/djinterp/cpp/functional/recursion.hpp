@@ -24,7 +24,7 @@
 * recursive_traits<C> with its base functor and a project; it is made buildable
 * by specialising corecursive_traits<C> with embed. A native carrier (say
 * std::vector) participates without being rewritten as a fixed point - project
-* just exposes its head/tail as an F-layer. The canonical fixed point mu<F> is
+* just exposes its head/tail as an F-layer. The canonical fixed point DMu<F> is
 * provided here with blanket instances (project = out, embed = In), so code that
 * wants an explicit initial algebra has one, and code that has its own recursive
 * type keeps it.
@@ -36,11 +36,11 @@
 * instruction functor. The three coexist because the specific folds are cheaper
 * to state for their shapes; cata is the general instrument.
 *   Contents:
-*     1.  mu<F>                       the least fixed point μF
+*     1.  DMu<F>                      the least fixed point μF
 *     2.  recursive_traits<C>         base functor + project (fold side)
 *         corecursive_traits<C>       base functor + embed   (build side)
 *     3.  is_recursive / is_corecursive + concepts
-*     4.  recursive_traits<mu<F>> / corecursive_traits<mu<F>>  instances
+*     4.  recursive_traits<DMu<F>> / corecursive_traits<DMu<F>>  instances
 *     5.  cata[φ]                     the universal fold
 *     6.  ana[ψ]                      the universal unfold
 *     7.  hylo                        refold (cata ∘ ana, deforested)
@@ -49,7 +49,7 @@
 * ----------
 *   Include it and fold with cata(algebra, value), unfold with ana(coalgebra,
 * seed), or refold with hylo; a type joins by specializing recursive_traits and
-* corecursive_traits, or uses mu<F>.
+* corecursive_traits, or uses DMu<F>.
 *
 * OPTIONS
 * -------
@@ -107,29 +107,29 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  mu<F>  -  THE LEAST FIXED POINT μF
+// 1.  DMu<F>  -  THE LEAST FIXED POINT μF
 //==============================================================================
 
 // DMu
 //   class: the least fixed point of the functor F.  A value is one
-// F-layer whose recursive holes contain further mu<F> values —
+// F-layer whose recursive holes contain further DMu<F> values —
 // In : F(μF) → μF is the initial algebra, out : μF → F(μF) its
 // inverse.  The layer is held behind a shared_ptr so the recursive
 // type has finite size and a type-erased destructor (which lets the
-// class be named before F<mu<F>> is complete — the standard
+// class be named before F<DMu<F>> is complete — the standard
 // fixed-point encoding).
 //
 //   F is a single-argument template-template parameter (the same
 // shape functional::free and the poly_* functors use), and must be
-// a registered Functor for mu<F> to be foldable via cata.
+// a registered Functor for DMu<F> to be foldable via cata.
 template<template<typename> class F>
 class DMu
 {
 public:
     // layer_type
     //   alias: one unrolled layer, F(μF).  Naming this type does
-    // not instantiate F<mu<F>> — instantiation is deferred to In
-    // / out bodies, by which point mu<F> is complete.
+    // not instantiate F<DMu<F>> — instantiation is deferred to In
+    // / out bodies, by which point DMu<F> is complete.
     using layer_type = F<DMu<F> >;
 
     DMu()
@@ -168,10 +168,6 @@ public:
 private:
     std::shared_ptr<layer_type> m_out;
 };
-
-// old name, until 0.9.0-rc.1
-template<template<typename> class F>
-using mu = DMu<F>;
 
 
 //==============================================================================
@@ -307,10 +303,10 @@ struct is_corecursive
 
 
 //==============================================================================
-// 4.  mu<F> INSTANCES
+// 4.  DMu<F> INSTANCES
 //==============================================================================
 
-// recursive_traits<mu<F>>
+// recursive_traits<DMu<F>>
 //   specialisation: the canonical fixed point folds via out.
 template<template<typename> class F>
 struct recursive_traits<DMu<F>, void>
@@ -329,7 +325,7 @@ struct recursive_traits<DMu<F>, void>
     }
 };
 
-// corecursive_traits<mu<F>>
+// corecursive_traits<DMu<F>>
 //   specialisation: the canonical fixed point builds via In.
 template<template<typename> class F>
 struct corecursive_traits<DMu<F>, void>

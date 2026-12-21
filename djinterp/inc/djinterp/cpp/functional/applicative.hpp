@@ -29,12 +29,12 @@
 *   Include it and lift a value with pure<F>(x), apply a wrapped function with
 * ap(f, x), or lift a binary function with lift_a2; every monad is an
 * applicative already, and other types specialize applicative_traits.
-*     maybe<int> a = just(2);
-*     maybe<int> b = just(3);
+*     DMaybe<int> a = just(2);
+*     DMaybe<int> b = just(3);
 *     auto s = lift_a2(a, b, [](int x, int y){ return x + y; });   // just(5)
 *
 *     // apply a wrapped function to a wrapped argument
-*     auto f = just(times2{});                 // maybe<times2>
+*     auto f = just(times2{});                 // DMaybe<times2>
 *     auto r = ap(f, just(21));                // just(42)
 *
 *     // lift a bare value into a chosen applicative
@@ -428,7 +428,7 @@ NS_END  // internal
 // applicative type Applicative must be supplied explicitly because there
 // is no way to deduce F<T> from T alone (the dual of monad_unit).
 //
-//   Example: pure<maybe<int>>(5) -> just(5)
+//   Example: pure<DMaybe<int>>(5) -> just(5)
 template<typename Applicative,
          typename Value>
 D_NODISCARD D_CONSTEXPR

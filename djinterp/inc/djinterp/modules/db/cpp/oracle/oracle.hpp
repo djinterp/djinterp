@@ -35,7 +35,7 @@
 *     DOracleConnection (this file)
 *       -> DDatabaseConnection<DOracleConnection, DDatabaseType::oracle>
 *         -> DConnectionTemplate<DOracleConnection, DDatabaseType::oracle>
-*           -> connection<DOracleConnection>
+*           -> DConnection<DOracleConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include <oci.h>; the
@@ -155,9 +155,6 @@ enum class DOciSqlt : re_std::uint16_t
     sqlt_bol           = D_OCI_SQLT_BOL_V,
     sqlt_xml           = D_OCI_SQLT_XML_V
 };
-
-// old name, until 0.9.0-rc.1
-using oci_sqlt = DOciSqlt;
 
 
 //==============================================================================
@@ -316,9 +313,6 @@ enum class DOciSessionMode : re_std::uint32_t
     sysrac       = D_OCI_SESSION_MODE_SYSRAC_V,
     prelim_auth  = D_OCI_SESSION_MODE_PRELIM_AUTH_V
 };
-
-// old name, until 0.9.0-rc.1
-using oci_session_mode = DOciSessionMode;
 
 
 //==============================================================================
@@ -732,9 +726,6 @@ struct DOraVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using ora_version_info = DOraVersionInfo;
-
 
 //==============================================================================
 // 6.  ORACLE CONNECTION CONFIGURATION
@@ -833,9 +824,6 @@ struct DOraConnectConfig
         return config;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using ora_connect_config = DOraConnectConfig;
 
 
 //==============================================================================
@@ -1301,9 +1289,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using oracle_connection = DOracleConnection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -1313,16 +1298,10 @@ using oracle_connection = DOracleConnection;
 //   struct: forward declaration of the Oracle result set implementation.
 struct DOracleResultSetImpl;
 
-// old name, until 0.9.0-rc.1
-using oracle_result_set_impl = DOracleResultSetImpl;
-
 // DOracleStatementImpl
 //   struct: forward declaration of the Oracle prepared statement
 // implementation.
 struct DOracleStatementImpl;
-
-// old name, until 0.9.0-rc.1
-using oracle_statement_impl = DOracleStatementImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

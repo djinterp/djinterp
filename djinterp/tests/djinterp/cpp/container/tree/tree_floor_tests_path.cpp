@@ -30,7 +30,7 @@ namespace
     {
         DComponentView operator()(
             const DNodeArena<std::string>& _arena,
-            node_id                        _id
+            DNodeId                        _id
         ) const
         {
             const std::string& name = _arena.data(_id);
@@ -44,11 +44,11 @@ namespace
     struct DTfArena
     {
         DNodeArena<std::string> m_arena;
-        node_id                 m_root;
-        node_id                 m_src;
-        node_id                 m_main;
-        node_id                 m_util;
-        node_id                 m_docs;
+        DNodeId                 m_root;
+        DNodeId                 m_src;
+        DNodeId                 m_main;
+        DNodeId                 m_util;
+        DNodeId                 m_docs;
 
         DTfArena()
             : m_arena(),

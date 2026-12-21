@@ -24,19 +24,19 @@ tests_self_is_self_positive
 bool tests_self_is_self_positive()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using ::djinterp::is_self;
 
-    D_DT_CHECK(_ok, is_self<self>::value == true);
-    D_DT_CHECK(_ok, ::djinterp::is_self_v<self> == true);
-    D_DT_CHECK(_ok, (std::is_base_of<std::true_type, is_self<self>>::value));
+    D_DT_CHECK(_ok, is_self<DSelf>::value == true);
+    D_DT_CHECK(_ok, ::djinterp::is_self_v<DSelf> == true);
+    D_DT_CHECK(_ok, (std::is_base_of<std::true_type, is_self<DSelf>>::value));
 
     // self is an empty, trivial marker
-    D_DT_CHECK(_ok, std::is_empty<self>::value == true);
-    D_DT_CHECK(_ok, std::is_trivial<self>::value == true);
+    D_DT_CHECK(_ok, std::is_empty<DSelf>::value == true);
+    D_DT_CHECK(_ok, std::is_trivial<DSelf>::value == true);
 
-    static_assert(is_self<self>::value, "");
-    static_assert(::djinterp::is_self_v<self>, "");
+    static_assert(is_self<DSelf>::value, "");
+    static_assert(::djinterp::is_self_v<DSelf>, "");
     return _ok;
 }
 
@@ -51,24 +51,24 @@ tests_self_is_self_negative
 bool tests_self_is_self_negative()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using ::djinterp::is_self;
 
     D_DT_CHECK(_ok, is_self<int>::value == false);
     D_DT_CHECK(_ok, is_self<void>::value == false);
     D_DT_CHECK(_ok, is_self<probe_target>::value == false);
-    D_DT_CHECK(_ok, (is_self<std::tuple<self>>::value) == false);
+    D_DT_CHECK(_ok, (is_self<std::tuple<DSelf>>::value) == false);
     D_DT_CHECK(_ok, ::djinterp::is_self_v<int> == false);
 
-    // exact-match semantics: each of these is a distinct type from `self`
-    D_DT_CHECK(_ok, is_self<const self>::value == false);
-    D_DT_CHECK(_ok, is_self<volatile self>::value == false);
-    D_DT_CHECK(_ok, is_self<self&>::value == false);
-    D_DT_CHECK(_ok, is_self<self&&>::value == false);
-    D_DT_CHECK(_ok, is_self<self*>::value == false);
+    // exact-match semantics: each of these is a distinct type from `DSelf`
+    D_DT_CHECK(_ok, is_self<const DSelf>::value == false);
+    D_DT_CHECK(_ok, is_self<volatile DSelf>::value == false);
+    D_DT_CHECK(_ok, is_self<DSelf&>::value == false);
+    D_DT_CHECK(_ok, is_self<DSelf&&>::value == false);
+    D_DT_CHECK(_ok, is_self<DSelf*>::value == false);
 
     static_assert(!is_self<int>::value, "");
-    static_assert(!::djinterp::is_self_v<self*>, "");
+    static_assert(!::djinterp::is_self_v<DSelf*>, "");
     return _ok;
 }
 

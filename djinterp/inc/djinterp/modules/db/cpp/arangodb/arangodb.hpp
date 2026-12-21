@@ -35,7 +35,7 @@
 *     DArangoConnection (this file)
 *       -> DDatabaseConnection<DArangoConnection, DDatabaseType::arangodb>
 *         -> DConnectionTemplate<DArangoConnection, DDatabaseType::arangodb>
-*           -> connection<DArangoConnection>
+*           -> DConnection<DArangoConnection>
 *
 *   Note: ArangoDB uses execute_aql() instead of execute_query() for its
 * native query language. The generic execute_query() is mapped to
@@ -146,9 +146,6 @@ enum class DVpackType : re_std::uint8_t
     type_custom      = D_VPACK_TYPE_CUSTOM_V
 };
 
-// old name, until 0.9.0-rc.1
-using vpack_type = DVpackType;
-
 
 //==============================================================================
 // 2.  COLLECTION TYPES
@@ -163,9 +160,6 @@ enum class DArangoCollectionType : int
     document = 2,
     edge     = 3
 };
-
-// old name, until 0.9.0-rc.1
-using arango_collection_type = DArangoCollectionType;
 
 
 //==============================================================================
@@ -672,9 +666,6 @@ struct DArangoVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using arango_version_info = DArangoVersionInfo;
-
 
 //==============================================================================
 // 6.  ARANGODB CONNECTION CONFIGURATION
@@ -688,9 +679,6 @@ enum class DArangoAuthMethod : re_std::uint8_t
     basic    = 1,       // HTTP Basic
     jwt      = 2        // JWT token
 };
-
-// old name, until 0.9.0-rc.1
-using arango_auth_method = DArangoAuthMethod;
 
 // DArangoConnectConfig
 //   struct: ArangoDB-specific connection configuration.
@@ -770,9 +758,6 @@ struct DArangoConnectConfig
         return config;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using arango_connect_config = DArangoConnectConfig;
 
 
 //==============================================================================
@@ -1502,9 +1487,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using arango_connection = DArangoConnection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -1514,9 +1496,6 @@ using arango_connection = DArangoConnection;
 //   struct: forward declaration of the ArangoDB result set
 // implementation.
 struct DArangoResultSetImpl;
-
-// old name, until 0.9.0-rc.1
-using arango_result_set_impl = DArangoResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

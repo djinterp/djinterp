@@ -27,30 +27,30 @@ bool tests_abs_value_struct()
     bool _ok = true;
 
     // negative inputs -> magnitude
-    D_DT_CHECK(_ok, (::djinterp::abs_value<int, -5>::value) == 5);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<int, -1>::value) == 1);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<long, -123456L>::value) == 123456L);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<long long, -9000000000LL>::value) == 9000000000LL);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<short, -7>::value) == 7);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<signed char, -42>::value) == 42);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<int, -5>::value) == 5);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<int, -1>::value) == 1);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<long, -123456L>::value) == 123456L);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<long long, -9000000000LL>::value) == 9000000000LL);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<short, -7>::value) == 7);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<signed char, -42>::value) == 42);
 
     // positive and zero inputs -> identity
-    D_DT_CHECK(_ok, (::djinterp::abs_value<int, 5>::value) == 5);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<int, 0>::value) == 0);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<long long, 9000000000LL>::value) == 9000000000LL);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<int, 5>::value) == 5);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<int, 0>::value) == 0);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<long long, 9000000000LL>::value) == 9000000000LL);
 
     // unsigned: condition is never taken, value passes through
-    D_DT_CHECK(_ok, (::djinterp::abs_value<unsigned, 7u>::value) == 7u);
-    D_DT_CHECK(_ok, (::djinterp::abs_value<unsigned, 0u>::value) == 0u);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<unsigned, 7u>::value) == 7u);
+    D_DT_CHECK(_ok, (::djinterp::DAbsValue<unsigned, 0u>::value) == 0u);
 
     // the member's underlying type is exactly the trait's first parameter
-    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::abs_value<int, -5>::value)>, int>::value));
-    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::abs_value<long long, -5LL>::value)>, long long>::value));
-    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::abs_value<unsigned, 5u>::value)>, unsigned>::value));
+    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::DAbsValue<int, -5>::value)>, int>::value));
+    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::DAbsValue<long long, -5LL>::value)>, long long>::value));
+    D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::DAbsValue<unsigned, 5u>::value)>, unsigned>::value));
 
     // compile-time contract
-    static_assert(::djinterp::abs_value<int, -5>::value == 5, "");
-    static_assert(::djinterp::abs_value<int, 0>::value == 0, "");
+    static_assert(::djinterp::DAbsValue<int, -5>::value == 5, "");
+    static_assert(::djinterp::DAbsValue<int, 0>::value == 0, "");
 
     return _ok;
 }
@@ -75,7 +75,7 @@ bool tests_abs_value_v()
     D_DT_CHECK(_ok, (::djinterp::abs_value_v<unsigned, 9u>) == 9u);
 
     // the variable template result matches the struct member
-    D_DT_CHECK(_ok, (::djinterp::abs_value_v<int, -123>) == (::djinterp::abs_value<int, -123>::value));
+    D_DT_CHECK(_ok, (::djinterp::abs_value_v<int, -123>) == (::djinterp::DAbsValue<int, -123>::value));
 
     // type of the variable template is T
     D_DT_CHECK(_ok, (std::is_same<std::remove_cv_t<decltype(::djinterp::abs_value_v<int, -5>)>, int>::value));

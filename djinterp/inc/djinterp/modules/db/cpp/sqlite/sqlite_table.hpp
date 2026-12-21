@@ -339,10 +339,6 @@ protected:
     bool m_strict;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Config = void>
-using sqlite_table = DSqliteTable<Config>;
-
 }  // namespace sqlite
 NS_END  // db
 NS_END  // djinterp

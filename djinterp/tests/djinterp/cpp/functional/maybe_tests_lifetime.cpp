@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 maybe_tests_lifetime.cpp
 *
-* Lifetime, value access, and mutation tests for maybe<T> (section I of
+* Lifetime, value access, and mutation tests for DMaybe<T> (section I of
 * maybe.hpp: the primitive itself).
 *
 *   test_construction  - empty / nothing-tag / value copy / value move /

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                result_tests_equality.cpp
 *
-* Equality-operator tests for result<T, E>.
+* Equality-operator tests for DResult<T, E>.
 *
 *   test_equality - result == / != result across ok/err combinations.
 *

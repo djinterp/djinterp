@@ -5,7 +5,7 @@
 *   A foldable here is a type constructor F<T> - a context holding zero or more
 * values of type T - that can be collapsed to a single accumulated result by
 * threading a binary reducer through its elements. Where Functor unified the
-* per-type map, Foldable unifies the per-type fold: maybe<T> and result<T, E>
+* per-type map, Foldable unifies the per-type fold: DMaybe<T> and DResult<T, E>
 * fold over their zero-or-one carried value, a lazy view or a producer folds
 * over its sequence, and one generic fold_left expresses all of them with a
 * single call.
@@ -27,7 +27,7 @@
 *   Include it and fold with fold_left, fold_right or fold_map, or ask length,
 * emptiness and the any/all reductions; a type joins by specializing
 * foldable_traits.
-*     maybe<int> m = just(21);
+*     DMaybe<int> m = just(21);
 *     int n = fold_left(m, 0, [](int acc, int v){ return acc + v; });   // 21
 *
 *     // generic over ANY foldable: maybe, result, view, producer, ...

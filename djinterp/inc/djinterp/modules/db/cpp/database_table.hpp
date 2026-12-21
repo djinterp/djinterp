@@ -158,9 +158,6 @@ enum class DTableKind
     temporary
 };
 
-// old name, until 0.9.0-rc.1
-using table_kind = DTableKind;
-
 // 1.1.2
 // DSyncPolicy
 //   enum: when the cache follows the database without being told to.
@@ -179,9 +176,6 @@ enum class DSyncPolicy
     periodic
 };
 
-// old name, until 0.9.0-rc.1
-using sync_policy = DSyncPolicy;
-
 // 1.1.3
 // DModifyAction
 //   enum: the kinds of change to the cache, which DSyncConfig tracks for
@@ -196,9 +190,6 @@ enum class DModifyAction
     clear_all,
     bulk_insert
 };
-
-// old name, until 0.9.0-rc.1
-using modify_action = DModifyAction;
 
 // 1.2    Columns
 //------------------------------------------------------------------------------
@@ -261,9 +252,6 @@ struct DColumnInfo
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using column_info = DColumnInfo;
-
 // 1.2.2
 // DTableSchema
 //   struct: a table's description: its name, the schema it lives in - the
@@ -312,9 +300,6 @@ struct DTableSchema
     }
 };
 
-// old name, until 0.9.0-rc.1
-using table_schema = DTableSchema;
-
 // 1.3    Synchronization
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -361,9 +346,6 @@ struct DSyncConfig
                           _action) != m_tracked_actions.end());
     }
 };
-
-// old name, until 0.9.0-rc.1
-using sync_config = DSyncConfig;
 
 // 1.4    Rows
 //------------------------------------------------------------------------------
@@ -474,10 +456,6 @@ private:
     // none
     re_std::uint64_t m_origin = 0u;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename ValueType>
-using table_row = DTableRow<ValueType>;
 
 
 //==============================================================================
@@ -2587,9 +2565,6 @@ protected:
         std::string                  m_deferred;
         bool                         m_initially_deferred = false;
     };
-
-    // old name, until 0.9.0-rc.1
-    using commit_plan = DCommitPlan;
 
     // adopt_read_row - numbers a row the database now holds as a row read,
     // for a vendor's table that adds one to the cache and to the rows read
@@ -5141,12 +5116,6 @@ private:
         return true;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Connection,
-         typename ValueType = DValue,
-         typename Config    = void>
-using database_table = DDatabaseTable<Connection, ValueType, Config>;
 
 NS_END  // db
 NS_END  // djinterp

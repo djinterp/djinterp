@@ -473,10 +473,6 @@ namespace oracle {
         std::string m_flashback_clause;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename Config = void>
-    using oracle_table = DOracleTable<Config>;
-
 }  // namespace oracle
 NS_END  // db
 NS_END  // djinterp

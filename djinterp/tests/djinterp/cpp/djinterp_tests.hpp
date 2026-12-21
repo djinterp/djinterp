@@ -65,7 +65,7 @@ NS_TESTING
 // ===========================================================================
 
 // probe_target
-//   type: concrete stand-in that `self` markers are resolved to in the
+//   type: concrete stand-in that `DSelf` markers are resolved to in the
 // resolve_self tests.
 struct probe_target
 {};

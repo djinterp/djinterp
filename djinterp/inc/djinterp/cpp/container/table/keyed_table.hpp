@@ -517,18 +517,6 @@ private:
     KeyCompare   m_cmp;    // strict-weak order on keys
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    RowType,
-         typename    KeyProj,
-         typename    KeyCompare     = std::less<>,
-         bool        UniqueKeys     = true,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using keyed_table =
-    DKeyedTable<RowType, KeyProj, KeyCompare, UniqueKeys, SizeType,
-                DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  make_keyed_table

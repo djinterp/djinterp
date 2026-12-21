@@ -395,10 +395,6 @@ private:
     std::optional<DResult<Result>>                 m_result;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Result>
-using async_operation = DAsyncOperation<Result>;
-
 
 //==============================================================================
 // 2.  AWAITING
@@ -440,9 +436,6 @@ private:
     function_type m_function;
     void*         m_context;
 };
-
-// old name, until 0.9.0-rc.1
-using db_wakeup = DDbWakeup;
 
 NS_CONCEPTS
 
@@ -503,10 +496,6 @@ private:
     Loop*                    m_loop;
     std::coroutine_handle<>  m_handle;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Result, typename Loop>
-using async_awaitable = DAsyncAwaitable<Result, Loop>;
 
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
 

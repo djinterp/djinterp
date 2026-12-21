@@ -25,7 +25,7 @@ bool tests_tree_is_test_tree_true_for_instantiation()
 {
     using tree_no_rank =
         DTestTree<DBasicTest,
-                  nary_tree<DBasicTest>,
+                  DNaryTree<DBasicTest>,
                   std::vector<DTestKind>,
                   false>;
 
@@ -51,12 +51,12 @@ bool tests_tree_is_test_tree_false_for_non_tree()
     static_assert(!is_test_tree<int>::value, "");
     static_assert(!is_test_tree<DBasicTest>::value, "");
     static_assert(!is_test_tree<std::vector<DTestKind>>::value, "");
-    static_assert(!is_test_tree<nary_tree<DBasicTest>>::value, "");
+    static_assert(!is_test_tree<DNaryTree<DBasicTest>>::value, "");
 
     return ( !is_test_tree<int>::value                     &&
              !is_test_tree<DBasicTest>::value              &&
              !is_test_tree<std::vector<DTestKind>>::value  &&
-             !is_test_tree<nary_tree<DBasicTest>>::value );
+             !is_test_tree<DNaryTree<DBasicTest>>::value );
 }
 
 /*

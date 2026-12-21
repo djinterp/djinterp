@@ -416,10 +416,6 @@ struct DMementoCapability
           has_serialization );
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using memento_capability = DMementoCapability<Type>;
-
 
 //==============================================================================
 // 3.  SNAPSHOT STRATEGIES (POLICIES)
@@ -479,9 +475,6 @@ struct DDeepCopySnapshot
     }
 };
 
-// old name, until 0.9.0-rc.1
-using deep_copy_snapshot = DDeepCopySnapshot;
-
 // 3.2    DCloneSnapshot
 //------------------------------------------------------------------------------
 // DCloneSnapshot
@@ -528,9 +521,6 @@ struct DCloneSnapshot
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using clone_snapshot = DCloneSnapshot;
 
 // 3.3    DSerializedSnapshot
 //------------------------------------------------------------------------------
@@ -579,9 +569,6 @@ struct DSerializedSnapshot
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using serialized_snapshot = DSerializedSnapshot;
 
 // 3.4    DDeltaSnapshot
 //------------------------------------------------------------------------------
@@ -722,9 +709,6 @@ struct DDeltaSnapshot
     }
 };
 
-// old name, until 0.9.0-rc.1
-using delta_snapshot = DDeltaSnapshot;
-
 // 3.5    DExternalSnapshot
 //------------------------------------------------------------------------------
 // DExternalSnapshot
@@ -778,11 +762,6 @@ struct DExternalSnapshot
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename CaptureCallable,
-         typename RestoreCallable>
-using external_snapshot = DExternalSnapshot<CaptureCallable, RestoreCallable>;
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -857,9 +836,6 @@ struct DUnlimitedHistory
     }
 };
 
-// old name, until 0.9.0-rc.1
-using unlimited_history = DUnlimitedHistory;
-
 // 4.2    DBoundedHistory
 //------------------------------------------------------------------------------
 // DBoundedHistory
@@ -908,10 +884,6 @@ struct DBoundedHistory
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<std::size_t MaxSize = D_MEMENTO_DEFAULT_HISTORY_CAPACITY>
-using bounded_history = DBoundedHistory<MaxSize>;
-
 // 4.3    DCoalescingHistory
 //------------------------------------------------------------------------------
 // DCoalescingHistory
@@ -958,9 +930,6 @@ struct DCoalescingHistory
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using coalescing_history = DCoalescingHistory;
 
 
 //==============================================================================
@@ -1024,9 +993,6 @@ struct DMementoMetadata
 #endif
 };
 
-// old name, until 0.9.0-rc.1
-using memento_metadata = DMementoMetadata;
-
 // 5.2    DMemento
 //------------------------------------------------------------------------------
 // DMemento
@@ -1063,10 +1029,6 @@ struct DMemento
           m_meta(_m)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Snapshot>
-using memento = DMemento<Snapshot>;
 
 // 5.3    DMementoOriginator (CRTP)
 //------------------------------------------------------------------------------
@@ -1184,11 +1146,6 @@ public:
 private:
     mutable std::size_t m_sequence = 0;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename SnapshotPolicy = DDeepCopySnapshot>
-using memento_originator = DMementoOriginator<Derived, SnapshotPolicy>;
 
 // 5.4    DMementoCaretaker
 //------------------------------------------------------------------------------
@@ -1376,11 +1333,6 @@ public:
 private:
     container_type m_history;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Snapshot,
-         typename HistoryPolicy = DUnlimitedHistory>
-using memento_caretaker = DMementoCaretaker<Snapshot, HistoryPolicy>;
 
 
 //==============================================================================
@@ -1647,12 +1599,6 @@ private:
     DMementoCaretaker<snapshot_type, HistoryPolicy> m_redo;
     std::size_t m_sequence = 0;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename State,
-         typename SnapshotPolicy = DDeepCopySnapshot,
-         typename HistoryPolicy   = DUnlimitedHistory>
-using undo_redo_stack = DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>;
 
 
 //==============================================================================
@@ -1928,9 +1874,6 @@ private:
     DMementoMetadata m_meta;
 };
 
-// old name, until 0.9.0-rc.1
-using any_memento = DAnyMemento;
-
 // 7.2    DAnyMementoCaretaker
 //------------------------------------------------------------------------------
 // DAnyMementoCaretaker
@@ -2072,10 +2015,6 @@ public:
 private:
     std::vector<DAnyMemento> m_history;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename HistoryPolicy = DUnlimitedHistory>
-using any_memento_caretaker = DAnyMementoCaretaker<HistoryPolicy>;
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

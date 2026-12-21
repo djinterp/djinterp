@@ -124,9 +124,6 @@ struct DMongoDocument
     std::string                m_document;
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_document = DMongoDocument;
-
 
 //==============================================================================
 // 2.  MONGODB TABLE
@@ -1183,10 +1180,6 @@ private:
     storage_type                       m_documents;
     std::map<std::string, std::string> m_read;     // key: document, as read
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Config = void>
-using mongo_table = DMongoTable<Config>;
 
 }  // namespace mongodb
 NS_END  // db

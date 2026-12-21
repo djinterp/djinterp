@@ -53,8 +53,8 @@ using rowmajor = DTableBuilder< DRows<T1,T2,T3>, DColumn<a1,b1,c1>, DColumn<a2,b
 
 // a column-major declaration normalizes to itself
 
-//    column-wise: row<a1, merged_cell<1,2,b1>>  -> a 1x2 merge at (0,1)
-//    row-wise:    column<a1, merged_cell<2,1,b1>> -> transposes to the same
+//    column-wise: row<a1, DMergedCell<1,2,b1>>  -> a 1x2 merge at (0,1)
+//    row-wise:    column<a1, DMergedCell<2,1,b1>> -> transposes to the same
 using merged_col = DTableBuilder< DColumns<T1,T2,T3>, DRow<a1, DMergedCell<1,2,b1>> >;
 
 using merged_row = DTableBuilder< DRows<T1,T2,T3>, DColumn<a1, DMergedCell<2,1,b1>> >;

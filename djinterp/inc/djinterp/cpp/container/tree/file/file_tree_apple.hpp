@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"  // DFileNodeId, file_type
+#include "./file_tree_common.hpp"  // DFileNodeId, DFileType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                           // uint64_t
@@ -112,7 +112,7 @@ struct DAppleScanner
 
     // map_objtype
     static
-    file_type map_objtype(
+    DFileType map_objtype(
         fsobj_type_t _t
     )
     {
@@ -178,7 +178,7 @@ struct DAppleScanner
                 field += sizeof(attribute_set_t);
 
                 const char* name = nullptr;
-                file_type   type = file_type_other;
+                DFileType   type = file_type_other;
                 re_std::uint64_t sz = 0;
 
                 if (returned.commonattr & ATTR_CMN_NAME)
@@ -249,9 +249,6 @@ struct DAppleScanner
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using apple_scanner = DAppleScanner;
 
 NS_END  // djinterp
 

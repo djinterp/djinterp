@@ -1124,11 +1124,6 @@ private:
     size_type m_capacity;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename GrowthPolicy = DDefaultGrowthPolicy,
-         typename CursorPolicy = DWriteOnlyCursorPolicy>
-using text_buffer = DTextBuffer<GrowthPolicy, CursorPolicy>;
-
 // --- ostream operator (out-of-class definition) ---
 
 template<typename GP, typename CP>

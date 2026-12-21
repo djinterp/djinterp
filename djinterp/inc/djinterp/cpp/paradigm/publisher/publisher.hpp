@@ -145,9 +145,6 @@ NS_DJINTERP
 //   typedef: classifies the outcome of a publish operation.
 typedef re_std::int32_t DPubSubStatus;
 
-// old name, until 0.9.0-rc.1
-typedef DPubSubStatus pubsub_status;
-
 // DPubSubStatus*
 //   constants: standard publish status codes.  Derived brokers may
 // define additional codes at or above DPubSubStatusUserBase.
@@ -239,9 +236,6 @@ struct DSubscriptionToken
         return !(_a == _b);
     }
 };
-
-// old name, until 0.9.0-rc.1
-using subscription_token = DSubscriptionToken;
 
 
 //==============================================================================
@@ -359,9 +353,6 @@ private:
     std::shared_ptr<bool> m_alive;
     token_type            m_token;
 };
-
-// old name, until 0.9.0-rc.1
-using subscription = DSubscription;
 
 // DScopedSubscription
 //   class: RAII guard that revokes its subscription on destruction.
@@ -493,9 +484,6 @@ private:
     DSubscription m_sub;
 };
 
-// old name, until 0.9.0-rc.1
-using scoped_subscription = DScopedSubscription;
-
 // DScopedSubscriptions
 //   class: holds any number of subscriptions and revokes them all on
 // destruction.  Useful when one owner manages many registrations.
@@ -597,9 +585,6 @@ private:
     std::vector<DSubscription> m_subs;
 };
 
-// old name, until 0.9.0-rc.1
-using scoped_subscriptions = DScopedSubscriptions;
-
 
 //==============================================================================
 // 4.  MESSAGE ENVELOPE
@@ -658,11 +643,6 @@ struct DPubsubMessage
           m_payload(std::move(_payload))
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Topic,
-         typename Payload>
-using pubsub_message = DPubsubMessage<Topic, Payload>;
 
 
 //==============================================================================
@@ -1167,11 +1147,6 @@ private:
     std::vector<bucket> m_buckets;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Topic,
-         typename Handler>
-using subscriber_registry = DSubscriberRegistry<Topic, Handler>;
-
 
 //==============================================================================
 // 6.  BROKER (CRTP BASE)
@@ -1627,13 +1602,6 @@ private:
     token_type::id_type m_next_id;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename Topic,
-         typename Payload,
-         typename Handler = std::function<void(const Topic&, const Payload&)>>
-using broker = DBroker<Derived, Topic, Payload, Handler>;
-
 
 //==============================================================================
 // 7.  BUS (DEFAULT CONCRETE BROKER)
@@ -1678,12 +1646,6 @@ public:
         : base_type()
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Topic,
-         typename Payload,
-         typename Handler = std::function<void(const Topic&, const Payload&)>>
-using bus = DBus<Topic, Payload, Handler>;
 
 
 //==============================================================================

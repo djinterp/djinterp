@@ -149,9 +149,6 @@ enum class DTableStrictness
     lenient     // either a surplus or a shortfall is accepted silently
 };
 
-// old name, until 0.9.0-rc.1
-using table_strictness = DTableStrictness;
-
 // DTypePolicy
 //   enum: whether a text cell must yield its declared column type. Governs the
 // text front end's cell-to-type step (an axis-typed table only).
@@ -161,9 +158,6 @@ enum class DTypePolicy
     coerce,     // parse if possible, otherwise fall back to the raw cell
     ignore      // do not type cells (a cell-homogeneous / string table)
 };
-
-// old name, until 0.9.0-rc.1
-using type_policy = DTypePolicy;
 
 // DShapePolicy
 //   enum: which domain shapes I_T a declaration admits (Rectangular, jagged,
@@ -176,9 +170,6 @@ enum class DShapePolicy
     sparse         // interior holes permitted (absent cells, not blank)
 };
 
-// old name, until 0.9.0-rc.1
-using shape_policy = DShapePolicy;
-
 // DHeaderPolicy
 //   enum: how header rows and the header/body separator are treated.
 enum class DHeaderPolicy
@@ -187,9 +178,6 @@ enum class DHeaderPolicy
     optional_separator,  // headers allowed but not required
     no_headers           // reject header rows outright
 };
-
-// old name, until 0.9.0-rc.1
-using header_policy = DHeaderPolicy;
 
 // DDomainPolicy
 //   enum: whether a cell-value domain (a closed interval delta_I; Overlays) is
@@ -200,9 +188,6 @@ enum class DDomainPolicy
     enforce    // every cell must lie in the declared interval, else an error
 };
 
-// old name, until 0.9.0-rc.1
-using domain_policy = DDomainPolicy;
-
 // DTrimPolicy
 //   enum: whether surrounding whitespace is stripped from a text cell.
 enum class DTrimPolicy
@@ -210,9 +195,6 @@ enum class DTrimPolicy
     trim,      // strip leading and trailing whitespace from each cell
     keep       // preserve cell text verbatim
 };
-
-// old name, until 0.9.0-rc.1
-using trim_policy = DTrimPolicy;
 
 // DPipePolicy
 //   enum: whether the leading and trailing row delimiters are mandatory.
@@ -222,9 +204,6 @@ enum class DPipePolicy
     optional_borders   // outer delimiters may be omitted
 };
 
-// old name, until 0.9.0-rc.1
-using pipe_policy = DPipePolicy;
-
 // DAnchorPolicy
 //   enum: which position names a merged cell - its anchor (containers.tex:
 // anchor(C) = min_lex R_C; covered positions defer to it).
@@ -233,9 +212,6 @@ enum class DAnchorPolicy
     lexicographic_least,   // the formal default: the lex-least covered index
     declared               // the position at which the merge is declared
 };
-
-// old name, until 0.9.0-rc.1
-using anchor_policy = DAnchorPolicy;
 
 
 //==============================================================================
@@ -311,9 +287,6 @@ enum class DTableOptKey
     anchor             // anchor_policy:    merged-cell anchor
 };
 
-// old name, until 0.9.0-rc.1
-using table_opt_key = DTableOptKey;
-
 
 //==============================================================================
 // 4.  OPTION SURFACE
@@ -333,17 +306,9 @@ template<DTableStrictness S>
 using DCellCountOpt =
     DOption<DTableOptKey::cell_count, table_opt_arg<S>>;
 
-// old name, until 0.9.0-rc.1
-template<DTableStrictness S>
-using cell_count_opt = DCellCountOpt<S>;
-
 template<DTableStrictness S>
 using DPlaceholderFitOpt =
     DOption<DTableOptKey::placeholder_fit, table_opt_arg<S>>;
-
-// old name, until 0.9.0-rc.1
-template<DTableStrictness S>
-using placeholder_fit_opt = DPlaceholderFitOpt<S>;
 
 // DTypeOpt / shape_opt / header_opt / domain_opt / trim_opt / pipe_opt /
 //   anchor_opt option: bind a policy grade to its category.
@@ -351,148 +316,75 @@ template<DTypePolicy P>
 using DTypeOpt =
     DOption<DTableOptKey::type_conformance, table_opt_arg<P>>;
 
-// old name, until 0.9.0-rc.1
-template<DTypePolicy P>
-using type_opt = DTypeOpt<P>;
-
 template<DShapePolicy P>
 using DShapeOpt =
     DOption<DTableOptKey::shape, table_opt_arg<P>>;
-
-// old name, until 0.9.0-rc.1
-template<DShapePolicy P>
-using shape_opt = DShapeOpt<P>;
 
 template<DHeaderPolicy P>
 using DHeaderOpt =
     DOption<DTableOptKey::header, table_opt_arg<P>>;
 
-// old name, until 0.9.0-rc.1
-template<DHeaderPolicy P>
-using header_opt = DHeaderOpt<P>;
-
 template<DDomainPolicy P>
 using DDomainOpt =
     DOption<DTableOptKey::domain, table_opt_arg<P>>;
-
-// old name, until 0.9.0-rc.1
-template<DDomainPolicy P>
-using domain_opt = DDomainOpt<P>;
 
 template<DTrimPolicy P>
 using DTrimOpt =
     DOption<DTableOptKey::trim, table_opt_arg<P>>;
 
-// old name, until 0.9.0-rc.1
-template<DTrimPolicy P>
-using trim_opt = DTrimOpt<P>;
-
 template<DPipePolicy P>
 using DPipeOpt =
     DOption<DTableOptKey::pipe, table_opt_arg<P>>;
 
-// old name, until 0.9.0-rc.1
-template<DPipePolicy P>
-using pipe_opt = DPipeOpt<P>;
-
 template<DAnchorPolicy P>
 using DAnchorOpt =
     DOption<DTableOptKey::anchor, table_opt_arg<P>>;
-
-// old name, until 0.9.0-rc.1
-template<DAnchorPolicy P>
-using anchor_opt = DAnchorOpt<P>;
 
 
 //==============================================================================
 // 5.  NAMED OPTIONS
 //==============================================================================
 //   Ready-made options for the common choices, so a declaration reads plainly:
-//     table_builder<columns<...>, allow_jagged, lenient_counts>
+//     DTableBuilder<columns<...>, allow_jagged, lenient_counts>
 //   Only the frequent picks are named; the section-4 aliases cover the rest.
 
 using DStrictCounts     = DCellCountOpt<DTableStrictness::exact>;
 
-// old name, until 0.9.0-rc.1
-using strict_counts = DStrictCounts;
 using DTruncateCounts   = DCellCountOpt<DTableStrictness::truncate>;
 
-// old name, until 0.9.0-rc.1
-using truncate_counts = DTruncateCounts;
 using DPadCounts        = DCellCountOpt<DTableStrictness::pad>;
 
-// old name, until 0.9.0-rc.1
-using pad_counts = DPadCounts;
 using DLenientCounts    = DCellCountOpt<DTableStrictness::lenient>;
-
-// old name, until 0.9.0-rc.1
-using lenient_counts = DLenientCounts;
 
 using DStrictTypes      = DTypeOpt<DTypePolicy::require>;
 
-// old name, until 0.9.0-rc.1
-using strict_types = DStrictTypes;
 using DCoerceTypes      = DTypeOpt<DTypePolicy::coerce>;
 
-// old name, until 0.9.0-rc.1
-using coerce_types = DCoerceTypes;
 using DUntypedCells     = DTypeOpt<DTypePolicy::ignore>;
-
-// old name, until 0.9.0-rc.1
-using untyped_cells = DUntypedCells;
 
 using DRectangularOnly  = DShapeOpt<DShapePolicy::rectangular>;
 
-// old name, until 0.9.0-rc.1
-using rectangular_only = DRectangularOnly;
 using DAllowJagged      = DShapeOpt<DShapePolicy::jagged>;
 
-// old name, until 0.9.0-rc.1
-using allow_jagged = DAllowJagged;
 using DAllowSparse      = DShapeOpt<DShapePolicy::sparse>;
-
-// old name, until 0.9.0-rc.1
-using allow_sparse = DAllowSparse;
 
 using DRequireHeaders   = DHeaderOpt<DHeaderPolicy::require_separator>;
 
-// old name, until 0.9.0-rc.1
-using require_headers = DRequireHeaders;
 using DOptionalHeaders  = DHeaderOpt<DHeaderPolicy::optional_separator>;
 
-// old name, until 0.9.0-rc.1
-using optional_headers = DOptionalHeaders;
 using DNoHeaders        = DHeaderOpt<DHeaderPolicy::no_headers>;
-
-// old name, until 0.9.0-rc.1
-using no_headers = DNoHeaders;
 
 using DEnforceDomain    = DDomainOpt<DDomainPolicy::enforce>;
 
-// old name, until 0.9.0-rc.1
-using enforce_domain = DEnforceDomain;
 using DIgnoreDomain     = DDomainOpt<DDomainPolicy::ignore>;
-
-// old name, until 0.9.0-rc.1
-using ignore_domain = DIgnoreDomain;
 
 using DTrimCells        = DTrimOpt<DTrimPolicy::trim>;
 
-// old name, until 0.9.0-rc.1
-using trim_cells = DTrimCells;
 using DKeepWhitespace   = DTrimOpt<DTrimPolicy::keep>;
-
-// old name, until 0.9.0-rc.1
-using keep_whitespace = DKeepWhitespace;
 
 using DRequireBorders   = DPipeOpt<DPipePolicy::require_borders>;
 
-// old name, until 0.9.0-rc.1
-using require_borders = DRequireBorders;
 using DOptionalBorders  = DPipeOpt<DPipePolicy::optional_borders>;
-
-// old name, until 0.9.0-rc.1
-using optional_borders = DOptionalBorders;
 
 
 //==============================================================================
@@ -704,10 +596,6 @@ D_CONSTEXPR bool is_table_option_pack_v =
 //   static_assert(cell_count_of<opts> == table_strictness::lenient);
 template<typename... Options>
 using DTableOptionSet = DOptionSet<Options...>;
-
-// old name, until 0.9.0-rc.1
-template<typename... Options>
-using table_option_set = DTableOptionSet<Options...>;
 
 
 //==============================================================================

@@ -26,7 +26,7 @@
 *     DMongoConnection (this file)
 *       -> DDatabaseConnection<DMongoConnection, DDatabaseType::mongodb>
 *         -> DConnectionTemplate<DMongoConnection, DDatabaseType::mongodb>
-*           -> connection<DMongoConnection>
+*           -> DConnection<DMongoConnection>
 *   With it, BSON's types and how they map to DFieldType, and what the
 * driver's header and the target server env names have, at compile time
 * from env_mongodb.h: the client's capabilities. What the server connected
@@ -231,9 +231,6 @@ enum class DBsonType : re_std::uint8_t
     type_maxkey     = D_BSON_TYPE_MAXKEY_V,
     type_minkey     = D_BSON_TYPE_MINKEY_V
 };
-
-// old name, until 0.9.0-rc.1
-using bson_type = DBsonType;
 
 // 1.2    To and from DFieldType
 //------------------------------------------------------------------------------
@@ -863,9 +860,6 @@ struct DMongoVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_version_info = DMongoVersionInfo;
-
 
 //==============================================================================
 // 4.  SETTINGS
@@ -888,9 +882,6 @@ enum class DMongoReadConcern : re_std::uint8_t
     snapshot     = 4   // a point in time, in a transaction or from 5.0
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_read_concern = DMongoReadConcern;
-
 // 4.1.2
 // DMongoWriteConcern
 //   enum: the write concerns for a count of members: one, or a majority. A
@@ -903,9 +894,6 @@ enum class DMongoWriteConcern : re_std::uint8_t
     majority     = 2   // w: "majority"
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_write_concern = DMongoWriteConcern;
-
 // 4.1.3
 // DMongoReadPreference
 //   enum: the read preference's modes: which members a read may use.
@@ -917,9 +905,6 @@ enum class DMongoReadPreference : re_std::uint8_t
     secondary_preferred = 3,
     nearest             = 4
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_read_preference = DMongoReadPreference;
 
 // 4.2    Documents
 //------------------------------------------------------------------------------
@@ -937,9 +922,6 @@ enum class DMongoDocumentFormat : re_std::uint8_t
     bson      = 2
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_document_format = DMongoDocumentFormat;
-
 // 4.3    Deployments
 //------------------------------------------------------------------------------
 // 4.3.1
@@ -954,9 +936,6 @@ enum class DMongoTopology : re_std::uint8_t
     sharded       = 3,  // a mongos, in front of shards
     load_balanced = 4   // a load balancer, in front of mongos
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_topology = DMongoTopology;
 
 // 4.4    Authentication
 //------------------------------------------------------------------------------
@@ -976,9 +955,6 @@ enum class DMongoAuthMechanism : re_std::uint8_t
                         // driver's from 2.0)
     aws           = 7   // MONGODB-AWS, AWS's credentials
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_auth_mechanism = DMongoAuthMechanism;
 
 
 //==============================================================================
@@ -1110,9 +1086,6 @@ struct DMongoConnectConfig
     }
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_connect_config = DMongoConnectConfig;
-
 
 //==============================================================================
 // 6.  MONGODB CONNECTION
@@ -1135,9 +1108,6 @@ struct DMongoWriteResult
     re_std::int64_t m_upserted = 0;
 };
 
-// old name, until 0.9.0-rc.1
-using mongo_write_result = DMongoWriteResult;
-
 // 6.1.2
 // DMongoValidation
 //   struct: what validate found of a collection: whether it is sound, and
@@ -1147,9 +1117,6 @@ struct DMongoValidation
     bool        m_valid = false;
     std::string m_report;
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_validation = DMongoValidation;
 
 // 6.2    The layer
 //------------------------------------------------------------------------------
@@ -1244,9 +1211,6 @@ struct DMongodbLayer
     );
 };
 
-// old name, until 0.9.0-rc.1
-using mongodb_layer = DMongodbLayer;
-
 // 6.3    Cursors and change streams
 //------------------------------------------------------------------------------
 class DMongoConnection;
@@ -1335,9 +1299,6 @@ private:
     struct ::dj_mongodb*                m_db;
     face::DMongodbCursor               m_cursor;
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_cursor = DMongoCursor;
 
 // 6.3.2
 // DMongoChangeStream
@@ -1428,9 +1389,6 @@ private:
     struct ::dj_mongodb*                m_db;
     face::DMongodbChangeStream        m_stream;
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_change_stream = DMongoChangeStream;
 
 // 6.4    The class
 //------------------------------------------------------------------------------
@@ -2269,9 +2227,6 @@ private:
     face::DMongodb             m_db;
     std::optional<DAdoption>   m_adopting;
 };
-
-// old name, until 0.9.0-rc.1
-using mongo_connection = DMongoConnection;
 
 
 //==============================================================================

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            result_tests_monad_traits.cpp
 *
-* Tests for the monad_traits<result<_T, _E>> specialization defined in
+* Tests for the monad_traits<DResult<_T, _E>> specialization defined in
 * result.hpp section V. The generic monad protocol (monad_bind / map_with /
 * ... in monad.hpp) is covered by the monad module's own suite; here we test
 * only the specialization's own surface as declared in result.hpp:

@@ -252,9 +252,6 @@ struct DPathComponent
     }
 };
 
-// old name, until 0.9.0-rc.1
-using path_component = DPathComponent;
-
 // 2.3    path_split
 //------------------------------------------------------------------------------
 // path_split

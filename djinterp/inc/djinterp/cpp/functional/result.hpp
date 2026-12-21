@@ -1,13 +1,14 @@
 /*******************************************************************************
 * djinterp [functional]                                               result.hpp
 *
-* result<T, E>: a value or an error, inside the monad protocol.
+* DResult<T, E>: a value or an error, inside the monad protocol.
 *   Represents the outcome of a fallible computation: either a value of type
 * Type (success / ok) or an error of type Error (err). Equivalent in purpose to
 * Rust's Result, Haskell's Either, std::expected (C++23). The error type is
-* explicit, unlike maybe<T>, so the caller knows what kind of failure to handle.
-*   result<T, E> participates in the djinterp monad protocol on its success type
-* Type: bind, map, and the operator| combinators all propagate the err case
+* explicit, unlike DMaybe<T>, so the caller knows what kind of failure to
+* handle.
+*   DResult<T, E> participates in the djinterp monad protocol on its success
+* type Type: bind, map, and the operator| combinators all propagate the err case
 * unchanged. To transform or inspect the error side, use map_err, or_else, or
 * pattern-match via match().
 *   Storage uses a union (via aligned_storage) with a discriminator. Type and
@@ -19,7 +20,7 @@
 *   Include it, make values with ok(x) and err(e), inspect them with is_ok,
 * value_or, expect or match, and chain them with map, map_err, and_then and the
 * operator| combinators.
-*     result<int, std::string> parse(std::string s)
+*     DResult<int, std::string> parse(std::string s)
 *     {
 *         try { return ok<int, std::string>(std::stoi(s)); }
 *         catch (...) { return err<int, std::string>("not a number"); }
@@ -596,7 +597,7 @@ private:
     // ---- C++20 tagged-union storage ----
     //   Direct union of Type and Error with explicit lifetime management via
     // std::construct_at / std::destroy_at (both constexpr in C++20). No
-    // aligned_storage, placement-new, or void* casts - so result<T,E>
+    // aligned_storage, placement-new, or void* casts - so DResult<T,E>
     // is usable in a constant expression.
     union storage_t
     {
@@ -767,11 +768,6 @@ private:
     bool m_is_ok;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type,
-         typename Error>
-using result = DResult<Type, Error>;
-
 ///////////////////////////////////////////////////////////////////////////////
 //                            EQUALITY OPERATORS                             //
 ///////////////////////////////////////////////////////////////////////////////
@@ -816,7 +812,7 @@ operator!=(
 //==============================================================================
 // 2.  RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
-//   Self-contained detection vocabulary for result<T, E>: is a type a result,
+//   Self-contained detection vocabulary for DResult<T, E>: is a type a result,
 // what are its value / error types, and is a callable a valid value-side or
 // error-side handler for it.  These complement the generic monad traits in
 // monad.hpp (is_monad, monad_value_type, is_mappable, ...) with result-
@@ -828,7 +824,7 @@ operator!=(
 NS_INTERNAL
 
     // is_result_helper
-    //   helper: primary is std::false_type; the result<Type, Error> partial
+    //   helper: primary is std::false_type; the DResult<Type, Error> partial
     // specialization lifts it to std::true_type. Kept internal so the
     // public is_result can decay its argument before matching.
     template<typename Type>
@@ -844,7 +840,7 @@ NS_INTERNAL
 
     // DResultDecomposeHelper
     //   helper: primary exposes no members (soft failure for non-result
-    // types); the result<Type, Error> specialization exposes the value and
+    // types); the DResult<Type, Error> specialization exposes the value and
     // error types. Used by the SFINAE-friendly extractors below.
     template<typename Type>
     struct DResultDecomposeHelper
@@ -893,7 +889,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_result
-//   trait: true if Type is a result<U, F> specialization, after
+//   trait: true if Type is a DResult<U, F> specialization, after
 // stripping cv-qualifiers and references. False for every other type.
 template<typename Type>
 struct is_result
@@ -901,7 +897,7 @@ struct is_result
 {};
 
 // result_value_type
-//   trait: the success type Type of a result<Type, Error>. SFINAE-friendly:
+//   trait: the success type Type of a DResult<Type, Error>. SFINAE-friendly:
 // has a `::type` only when Result is (a cv/ref-qualified) result.
 template<typename Result>
 struct result_value_type
@@ -916,7 +912,7 @@ template<typename Result>
 using result_value_type_t = typename result_value_type<Result>::type;
 
 // result_error_type
-//   trait: the error type Error of a result<Type, Error>. SFINAE-friendly.
+//   trait: the error type Error of a DResult<Type, Error>. SFINAE-friendly.
 template<typename Result>
 struct result_error_type
 {
@@ -973,7 +969,7 @@ struct is_result_error_mapper
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // result_type
-    //   concept: satisfied by any result<U, F> specialization (cv-ref
+    //   concept: satisfied by any DResult<U, F> specialization (cv-ref
     // stripped). The C++20 parallel of is_result.
     template<typename Type>
     concept result_type = is_result<Type>::value;
@@ -1206,7 +1202,7 @@ operator|(
 // 5.  MONAD TRAITS SPECIALIZATION
 //==============================================================================
 
-// monad_traits<result<Type, Error>>
+// monad_traits<DResult<Type, Error>>
 //   specialization: makes result participate in the generic
 // monad protocol over the success type Type. The error type Error is
 // preserved across map/bind (errors propagate unchanged).
@@ -1254,13 +1250,13 @@ struct monad_traits<DResult<Type, Error>>
     }
 };
 
-// foldable_traits<result<Type, Error>>
+// foldable_traits<DResult<Type, Error>>
 //   specialization: makes result participate in the generic foldable
 // protocol over its success type Type. An ok folds its one value; an err is
 // treated as empty (the error is not an element), so fold_left is the
 // identity on err - consistent with map / bind, which propagate err
 // untouched. Keyed on is_result so the single instance covers every
-// result<T, E>.
+// DResult<T, E>.
 template<typename Result>
 struct foldable_traits<
     Result,
@@ -1296,7 +1292,7 @@ NS_INTERNAL
 
     // DTraversableOkHelper
     //   helper: wraps a bare value into an ok, used by result's traverse to
-    // turn F<B> into F<result<B,Error>> via functor_map. A named functor so it
+    // turn F<B> into F<DResult<B,Error>> via functor_map. A named functor so it
     // can appear in trailing return types on every floor.
     template<typename Value,
              typename Error>
@@ -1313,10 +1309,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// traversable_traits<result<Type, Error>>
+// traversable_traits<DResult<Type, Error>>
 //   specialization: result is Traversable over its success side. Traversing an
 // ok runs the effect on its value and re-wraps the result in an ok inside the
-// effect (F<B> -> F<result<B,Error>>); traversing an err injects that same err
+// effect (F<B> -> F<DResult<B,Error>>); traversing an err injects that same err
 // into the effect with pure - the effect F being recovered from the type of
 // f's result, so the err branch is well-typed even though f is never called.
 // Keyed on is_result.
@@ -1330,7 +1326,7 @@ struct traversable_traits<
     using error_type     = typename Result::error_type;
 
     // traverse
-    //   F<result<B,Error>> from a result<A,Error> and f : A -> F<B>.
+    //   F<DResult<B,Error>> from a DResult<A,Error> and f : A -> F<B>.
     template<typename Function>
     static D_CONSTEXPR_CPP14
     auto traverse(
@@ -1349,7 +1345,7 @@ struct traversable_traits<
             decltype(_function(std::declval<const value_type&>()));      // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using wrap_t   = internal::DTraversableOkHelper<inner_t, error_type>;
-        // F<result<B,Error>>
+        // F<DResult<B,Error>>
         using result_t = decltype(::djinterp::functor_map(
             std::declval<effect_t>(), std::declval<wrap_t>()));
 
@@ -1363,7 +1359,7 @@ struct traversable_traits<
     }
 };
 
-// bifunctor_traits<result<Type, Error>>
+// bifunctor_traits<DResult<Type, Error>>
 //   specialization: result is a Bifunctor over (success, error). bimap maps
 // the success side with f and the error side with g - exactly map followed by
 // map_err - so the one-sided map_first / map_second recover result's own map
@@ -1378,7 +1374,7 @@ struct bifunctor_traits<
     using second_type    = typename Result::error_type;
 
     // bimap
-    //   result<f(T), g(E)> from result<T, E>.
+    //   result<f(T), g(E)> from DResult<T, E>.
     template<typename First,
              typename Second>
     static D_CONSTEXPR
@@ -1401,13 +1397,13 @@ struct bifunctor_traits<
 //==============================================================================
 
 // collect (container of result)
-//   function: turns a container of result<T, E> into
-// result<vector<T>, E>. Returns ok(vector) if every element is
+//   function: turns a container of DResult<T, E> into
+// DResult<vector<T>, E>. Returns ok(vector) if every element is
 // ok, otherwise the first err encountered (short-circuit).
 //   SFINAE-constrained (via is_result on the element type) so this
 // overload is viable only for containers of result. Without the
 // constraint it would collide with the equally-unconstrained
-// collect in maybe.hpp - a result<T, E> element exposes a nested
+// collect in maybe.hpp - a DResult<T, E> element exposes a nested
 // value_type, which is all maybe's collect requires, so both
 // overloads would otherwise be ambiguous for a container of result.
 template<typename Container,

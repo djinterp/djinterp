@@ -15,11 +15,8 @@
 *        ladder; the sentinels and the compile-time pairs.
 *     2. The traits: each over every member of its enum, and the relation
 *        properties' bit operations.
-*     3. The names: every name that left djinterp::math is still there,
-*        until 0.9.0-rc.1, as the same entity; math's ordering enum is
-*        DOrderStrength, a different type from container's DOrderingKind,
-*        both in one unit; graph's multiplicity enum is in djinterp::math
-*        alone.
+*     3. The names: math's ordering enum is DOrderStrength, a different
+*        type from container's DOrderingKind, both in one unit.
 *
 * CONTENTS
 *   I.    VALUES   (math_vocabulary_tests_values.cpp)
@@ -30,7 +27,7 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.20
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MATH_VOCABULARY_TESTS_
@@ -107,11 +104,7 @@ bool tests_traits_algebraic_structure();
 bool tests_traits_relation_property_bits();
 
 // III. NAMES    (math_vocabulary_tests_names.cpp)
-bool tests_names_old_types_are_the_new();
-bool tests_names_old_templates_are_the_new();
-bool tests_names_old_constants_and_function();
 bool tests_names_order_strength_beside_ordering_kind();
-bool tests_names_multiplicity_stays_in_math();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -125,8 +118,7 @@ dt::DModuleSpec math_vocabulary_spec()
         "math_vocabulary",
         "The math vocabulary in djinterp: its enums' values and underlying "
         "types, its traits over every member, the relation properties' bit "
-        "operations, and the old names in djinterp::math, each the same "
-        "entity as its new name until 0.9.0-rc.1.",
+        "operations, and math's ordering enum beside container's.",
         {
             dt::DBlockSpec{
                 "values",
@@ -183,30 +175,12 @@ dt::DModuleSpec math_vocabulary_spec()
             },
             dt::DBlockSpec{
                 "names",
-                "The old names in djinterp::math, and the two ordering "
-                "enums in one unit.",
+                "The two ordering enums in one unit.",
                 {
-                    { "tests_names_old_types_are_the_new",
-                      "Each type's old names in djinterp::math, its snake "
-                      "name and its D name, are the type in djinterp.",
-                      &tests_names_old_types_are_the_new },
-                    { "tests_names_old_templates_are_the_new",
-                      "Each template's old name in djinterp::math gives the "
-                      "same type, and each trait the same value.",
-                      &tests_names_old_templates_are_the_new },
-                    { "tests_names_old_constants_and_function",
-                      "math's constants and has_relation_property are the "
-                      "same objects and function as djinterp's.",
-                      &tests_names_old_constants_and_function },
                     { "tests_names_order_strength_beside_ordering_kind",
-                      "math::ordering_kind is DOrderStrength, a different "
-                      "type from container's DOrderingKind, and both are "
-                      "usable in one unit.",
+                      "DOrderStrength is a different type from container's "
+                      "DOrderingKind, and both are usable in one unit.",
                       &tests_names_order_strength_beside_ordering_kind },
-                    { "tests_names_multiplicity_stays_in_math",
-                      "graph's multiplicity enum is in djinterp::math, "
-                      "under its two old names, with its four members.",
-                      &tests_names_multiplicity_stays_in_math },
                 }
             },
         }

@@ -15,7 +15,7 @@
 *                      concrete_visitor makes each visit() pure virtual to force
 *                      it.  An unhandled element is a program error -> throws.
 *
-*     acyclic   (III)  runtime, via dynamic_cast to visitor_of<T>.
+*     acyclic   (III)  runtime, via dynamic_cast to DVisitorOf<T>.
 *                      OPEN set: a visitor handles what it cares about and
 *                      ignores the rest.  An unhandled element returns a
 *                      default.
@@ -56,11 +56,11 @@
 *     C.  acyclic_visitable's second template parameter,
 *         `_ReturnType _DefaultReturn = _ReturnType()`, is a NON-TYPE parameter
 *         of type _ReturnType.  void is not a permitted type for one, so
-*         acyclic_visitable<void> - both the default AND the spelling the
+*         DAcyclicVisitable<void> - both the default AND the spelling the
 *         header's own usage example gives - is ill-formed.  The parameter was
 *         never referenced.
 *
-*     D.  D_VISITABLE static_casts visitor_base<R>& to visitor_of_impl<R,This>&.
+*     D.  D_VISITABLE static_casts DVisitorBase<R>& to visitor_of_impl<R,This>&.
 *         Those are SIBLING bases within the concrete visitor, not base and
 *         derived, so the cast is between unrelated types and is ill-formed.
 *         A cross-cast requires dynamic_cast.
@@ -119,7 +119,7 @@ class classic_tri;
 
 // classic_shape
 //   fixture: the element root.  accept() is pure virtual and takes the visitor
-// type-erased as visitor_base<std::string>& - which is the whole difficulty the
+// type-erased as DVisitorBase<std::string>& - which is the whole difficulty the
 // classic form has to solve, since that type declares no visit() at all.
 class classic_shape : public DVisitableBase<std::string>
 {
@@ -316,7 +316,7 @@ class acyclic_tri;
 
 // acyclic_circle / acyclic_rect / acyclic_tri
 //   fixture: three independent elements.  They share no element root beyond
-// acyclic_visitable<> and, crucially, the VISITOR base knows nothing about them
+// DAcyclicVisitable<> and, crucially, the VISITOR base knows nothing about them
 // - that is the acyclicity.  acyclic_tri exists to be the element the partial
 // visitor below does not handle.
 class acyclic_circle : public DAcyclicVisitable<>

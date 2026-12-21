@@ -72,9 +72,6 @@ struct DFlat
     }
 };
 
-// old name, until 0.9.0-rc.1
-typedef DFlat flat;
-
 NS_END  // djinterp
 
 #endif  // DJINTERP_META_FLAT_HPP

@@ -18,7 +18,7 @@
 *     DSqliteConnection (this file)
 *       -> DDatabaseConnection<DSqliteConnection, DDatabaseType::sqlite>
 *         -> DConnectionTemplate<DSqliteConnection, DDatabaseType::sqlite>
-*           -> connection<DSqliteConnection>
+*           -> DConnection<DSqliteConnection>
 *   The hooks are defined in sqlite.cpp. The header needs C++17 and includes
 * no client header: env_sqlite.h includes sqlite3.h only where a program asks
 * for env's detection (D_CFG_ENV_USING_SQLITE), which the client's
@@ -205,9 +205,6 @@ enum class DSqliteAffinity : re_std::uint8_t
     type_null      = 5      // NULL
 };
 
-// old name, until 0.9.0-rc.1
-using sqlite_affinity = DSqliteAffinity;
-
 // 1.1.2
 // DSqliteDeclaredType
 //   enumeration: common declared column types and how they map to
@@ -256,9 +253,6 @@ enum class DSqliteDeclaredType : re_std::uint8_t
     // unrecognized
     dt_unknown      = 0x00
 };
-
-// old name, until 0.9.0-rc.1
-using sqlite_declared_type = DSqliteDeclaredType;
 
 
 //==============================================================================
@@ -449,9 +443,6 @@ enum class DSqliteOpenFlag : int
     read_write    = D_SQLITE_OPEN_FLAG_READ_WRITE_V
 };
 
-// old name, until 0.9.0-rc.1
-using sqlite_open_flag = DSqliteOpenFlag;
-
 // 3.2    Operators
 //------------------------------------------------------------------------------
 // 3.2.1
@@ -514,9 +505,6 @@ enum class DSqliteJournalMode : re_std::uint8_t
     mode_off       = 5      // journaling disabled (unsafe)
 };
 
-// old name, until 0.9.0-rc.1
-using sqlite_journal_mode = DSqliteJournalMode;
-
 // 4.1.2
 // DSqliteTransactionMode
 //   enumeration: SQLite BEGIN TRANSACTION modes.
@@ -526,9 +514,6 @@ enum class DSqliteTransactionMode : re_std::uint8_t
     immediate      = 1,     // acquire RESERVED lock immediately
     exclusive      = 2      // acquire EXCLUSIVE lock immediately
 };
-
-// old name, until 0.9.0-rc.1
-using sqlite_transaction_mode = DSqliteTransactionMode;
 
 
 //==============================================================================
@@ -985,9 +970,6 @@ struct DSqliteVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using sqlite_version_info = DSqliteVersionInfo;
-
 
 //==============================================================================
 // 7.  CONNECTION CONFIGURATION
@@ -1093,9 +1075,6 @@ struct DSqliteConnectConfig
     }
 };
 
-// old name, until 0.9.0-rc.1
-using sqlite_connect_config = DSqliteConnectConfig;
-
 
 //==============================================================================
 // 8.  SQLITE CONNECTION
@@ -1152,9 +1131,6 @@ struct DSqliteLayer
         int          _result
     );
 };
-
-// old name, until 0.9.0-rc.1
-using sqlite_layer = DSqliteLayer;
 
 }  // namespace sqlite
 
@@ -1787,9 +1763,6 @@ private:
     face::DSqlite          m_db;
     bool                   m_main_deserialized;  // deserialize replaced main
 };
-
-// old name, until 0.9.0-rc.1
-using sqlite_connection = DSqliteConnection;
 
 
 //==============================================================================

@@ -957,10 +957,6 @@ struct DMapClass
         has_map_erase_key_v<C>;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using map_class = DMapClass<Type>;
-
 NS_END  // traits
 NS_END  // container
 NS_END  // djinterp

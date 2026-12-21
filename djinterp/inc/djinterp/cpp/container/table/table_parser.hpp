@@ -136,9 +136,6 @@ struct DParseGridOptions
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using parse_grid_options = DParseGridOptions;
-
 
 //==============================================================================
 // 2.  grid_line
@@ -169,9 +166,6 @@ struct DGridLine
         return m_cells.size();
     }
 };
-
-// old name, until 0.9.0-rc.1
-using grid_line = DGridLine;
 
 
 //==============================================================================

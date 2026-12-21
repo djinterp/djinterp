@@ -34,7 +34,7 @@
 *     DDb2Connection (this file)
 *       -> DDatabaseConnection<DDb2Connection, DDatabaseType::db2>
 *         -> DConnectionTemplate<DDb2Connection, DDatabaseType::db2>
-*           -> connection<DDb2Connection>
+*           -> DConnection<DDb2Connection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include the Db2 CLI
@@ -176,9 +176,6 @@ enum class DDb2Type : re_std::uint16_t
     unknown      = 0xFF
 };
 
-// old name, until 0.9.0-rc.1
-using db2_type = DDb2Type;
-
 
 //==============================================================================
 // 2.  DB2-TYPE-TO-FIELD_TYPE MAPPING
@@ -260,9 +257,6 @@ struct DDb2TypeName
     const char* m_name;  // the name
     DDb2Type    m_type;  // what it names
 };
-
-// old name, until 0.9.0-rc.1
-using db2_type_name = DDb2TypeName;
 
 // db2_type_names
 //   constant: the names db2_type_from_name matches whole.
@@ -592,9 +586,6 @@ struct DDb2VersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using db2_version_info = DDb2VersionInfo;
-
 
 //==============================================================================
 // 5.  DB2 SECURITY / ISOLATION ENUMERATIONS
@@ -610,9 +601,6 @@ enum class DDb2IsolationLevel : re_std::uint8_t
     repeatable_read  = 3    // RR — serializable
 };
 
-// old name, until 0.9.0-rc.1
-using db2_isolation_level = DDb2IsolationLevel;
-
 // DDb2SecurityMechanism
 //   enumeration: Db2 client authentication mechanism.
 enum class DDb2SecurityMechanism : re_std::uint8_t
@@ -623,9 +611,6 @@ enum class DDb2SecurityMechanism : re_std::uint8_t
     gss_plugin     = 3,     // GSSPLUGIN
     data_encrypt   = 4      // DATA_ENCRYPT — encrypted userid + data
 };
-
-// old name, until 0.9.0-rc.1
-using db2_security_mechanism = DDb2SecurityMechanism;
 
 
 //==============================================================================
@@ -711,9 +696,6 @@ struct DDb2ConnectConfig
         , m_connection_string(_conn_string)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using db2_connect_config = DDb2ConnectConfig;
 
 
 //==============================================================================
@@ -1325,9 +1307,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using db2_connection = DDb2Connection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -1338,16 +1317,10 @@ using db2_connection = DDb2Connection;
 // (wraps the CLI statement handle and bound column buffers).
 struct DDb2ResultSetImpl;
 
-// old name, until 0.9.0-rc.1
-using db2_result_set_impl = DDb2ResultSetImpl;
-
 // DDb2StatementImpl
 //   struct: forward declaration of the Db2 prepared statement
 // implementation (wraps an SQLHSTMT handle).
 struct DDb2StatementImpl;
-
-// old name, until 0.9.0-rc.1
-using db2_statement_impl = DDb2StatementImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

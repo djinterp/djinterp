@@ -231,10 +231,6 @@ private:
     Acc m_acc;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Acc>
-using reduced = DReduced<Acc>;
-
 // DReducingState
 //   class: pairs an accumulator with a stop-flag. Step functions
 // receive this by reference so they can both mutate the value

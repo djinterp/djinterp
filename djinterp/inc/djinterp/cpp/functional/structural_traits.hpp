@@ -24,7 +24,7 @@
 *     DProducesOptionalLike<T>
 *         Does T (a nullary callable) return something usable as an unfold
 *         step - i.e. contextually convertible to bool and dereferenceable?
-*         Recognises the maybe<>/pointer "more values?" protocol that drives
+*         Recognises the DMaybe<>/pointer "more values?" protocol that drives
 *         a pull-based source.
 *     is_nullary_callable<T> / is_unary_callable<T, Arg>
 *         Arity-plus-invocability checks expressed once, reused by the
@@ -265,7 +265,7 @@ NS_INTERNAL
     // return value is both contextually convertible to bool (is
     // there a value?) and dereferenceable (give me the value).
     // This is exactly the protocol an unfold source yields on each
-    // pull: maybe<T>, T*, and std::optional<T> all satisfy it.
+    // pull: DMaybe<T>, T*, and std::optional<T> all satisfy it.
     template<typename Type>
     struct produces_optional_like_helper<
         Type,

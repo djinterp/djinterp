@@ -120,10 +120,6 @@ NS_DJINTERP
 template<std::size_t... Ns>
 using DSizes = std::index_sequence<Ns...>;
 
-// old name, until 0.9.0-rc.1
-template<std::size_t... Ns>
-using sizes = DSizes<Ns...>;
-
 
 //==============================================================================
 // 2.  TYPE-LEVEL PARTITIONING - VARIABLE SIZES

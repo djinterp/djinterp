@@ -105,7 +105,7 @@ namespace
 
     // plain_acyclic
     //   fixture: a well-formed acyclic visitor - derives from the root AND from
-    // a visitor_of<E> for each element it handles.
+    // a DVisitorOf<E> for each element it handles.
     struct plain_acyclic : DAcyclicVisitor,
                            DVisitorOf<acyclic_circle>,
                            DVisitorOf<acyclic_rect>
@@ -331,7 +331,7 @@ tests_concept_acyclic_visitor_for_rejects_plain_visitor
 bool tests_concept_acyclic_visitor_for_rejects_plain_visitor()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    // has visitor_of<acyclic_circle>, but not the root
+    // has DVisitorOf<acyclic_circle>, but not the root
     static_assert(
         !acyclic_visitor_for<rootless_acyclic, acyclic_circle>,
         "no acyclic_visitor root - rejected, however many interfaces");

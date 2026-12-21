@@ -248,10 +248,6 @@ struct DNestingDepth
             elem_type>::value;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using nesting_depth = DNestingDepth<Type>;
-
 template<typename Type>
 inline constexpr std::size_t nesting_depth_v =
     DNestingDepth<Type>::value;
@@ -335,9 +331,6 @@ enum class DFlattenStrategy
     // not flattenable
     unsupported
 };
-
-// old name, until 0.9.0-rc.1
-using flatten_strategy = DFlattenStrategy;
 
 NS_INTERNAL
 
@@ -423,10 +416,6 @@ struct DLeafElementType
             elem_type>::type;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using leaf_element_type = DLeafElementType<Type>;
-
 // leaf_element_type_t
 //   type: the carrier of leaf_element_type - its `::type`, for use where a
 // type rather than a value is wanted.
@@ -470,10 +459,6 @@ struct DNeedsRecursiveFlatten
           s == DFlattenStrategy::bfs );
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using needs_recursive_flatten = DNeedsRecursiveFlatten<Type>;
-
 template<typename Type>
 inline constexpr bool needs_recursive_flatten_v =
     DNeedsRecursiveFlatten<Type>::value;
@@ -514,10 +499,6 @@ struct DFlatIteratorClass
     static constexpr bool recursive =
         needs_recursive_flatten_v<Type>;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using flat_iterator_class = DFlatIteratorClass<Type>;
 
 NS_END  // traits
 NS_END  // container

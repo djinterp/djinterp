@@ -38,7 +38,7 @@
 *                      sum<int>(3) }).m_value;                    // 6
 *
 *     // fold any Foldable through a monoid:
-*     maybe<int> m = just(5);
+*     DMaybe<int> m = just(5);
 *     int s = fold_monoid(m, [](int x){ return sum<int>(x); }).m_value;  // 5
 *
 *     std::string j = mconcat(std::vector<std::string>{ "a", "b", "c" });
@@ -125,10 +125,6 @@ struct DSum
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using sum = DSum<Type>;
-
 // DProduct
 //   struct: the multiplicative monoid over Type - combine is *, identity 1.
 template<typename Type>
@@ -149,10 +145,6 @@ struct DProduct
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using product = DProduct<Type>;
-
 // DAll
 //   struct: the conjunctive monoid over bool - combine is &&, identity true.
 struct DAll
@@ -171,9 +163,6 @@ struct DAll
         : m_value(_value)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using all = DAll;
 
 // DAny
 //   struct: the disjunctive monoid over bool - combine is ||, identity false.
@@ -194,9 +183,6 @@ struct DAny
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using any = DAny;
-
 // DMin
 //   struct: the minimum monoid over Type - combine keeps the smaller,
 // identity is the largest representable Type. Intended for numeric
@@ -214,10 +200,6 @@ struct DMin
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using min = DMin<Type>;
-
 // DMax
 //   struct: the maximum monoid over Type - combine keeps the larger,
 // identity is the smallest representable Type. Intended for numeric
@@ -234,10 +216,6 @@ struct DMax
         : m_value(_value)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using max = DMax<Type>;
 
 
 //==============================================================================

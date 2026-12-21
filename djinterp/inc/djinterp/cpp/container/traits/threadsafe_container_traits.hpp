@@ -318,10 +318,6 @@ struct DPolicyIsThreadsafe
           policy::is_threadsafe );
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using policy_is_threadsafe = DPolicyIsThreadsafe<Type>;
-
 template<typename Type>
 inline constexpr bool policy_is_threadsafe_v =
     DPolicyIsThreadsafe<Type>::value;

@@ -10,7 +10,7 @@
 * call that failed, so that nothing the database said is lost on the way.
 *   The interfaces are CRTP bases - connection, statement, DResultSet - each
 * forwarding to the class that derives from it, so code written against
-* connection<Derived> runs on any vendor's connection with no virtual call.
+* DConnection<Derived> runs on any vendor's connection with no virtual call.
 * database_connection.hpp implements connection's operations once for every
 * vendor; database_statement.hpp implements statement and DResultSet over
 * the C layers' prepared statements and rows. transaction is the scope guard
@@ -57,7 +57,7 @@
 *     }
 *
 *   A program includes a vendor's header, which brings this one; code written
-* against connection<Derived> runs on any vendor's connection. Each member
+* against DConnection<Derived> runs on any vendor's connection. Each member
 * that can fail says so in its result, which the program checks; a guard
 * not committed rolls back as it goes. Link database.cpp.
 *
@@ -218,9 +218,6 @@ enum class DDatabaseType : re_std::uint16_t
     dynamodb   = 0x0F
 };
 
-// old name, until 0.9.0-rc.1
-using database_type = DDatabaseType;
-
 // 1.1.2
 // DIsolationLevel
 //   enum: the SQL standard's transaction isolation levels, and the
@@ -235,9 +232,6 @@ enum class DIsolationLevel
     serializable,
     default_level
 };
-
-// old name, until 0.9.0-rc.1
-using isolation_level = DIsolationLevel;
 
 // 1.1.3
 // DConnectionState
@@ -279,9 +273,6 @@ enum class DFieldType
     custom
 };
 
-// old name, until 0.9.0-rc.1
-using field_type = DFieldType;
-
 // 1.2    Values
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -300,32 +291,20 @@ using DValue = std::variant<
     std::chrono::system_clock::time_point   // a point in time
 >;
 
-// old name, until 0.9.0-rc.1
-using value = DValue;
-
 // 1.2.2
 // DParameterMap
 //   type: values by parameter name.
 using DParameterMap = std::map<std::string, DValue>;
-
-// old name, until 0.9.0-rc.1
-using parameter_map = DParameterMap;
 
 // 1.2.3
 // DRow
 //   type: one row's values by column name.
 using DRow = std::map<std::string, DValue>;
 
-// old name, until 0.9.0-rc.1
-using row = DRow;
-
 // 1.2.4
 // DResultRows
 //   type: rows, in the order a query returned them.
 using DResultRows = std::vector<DRow>;
-
-// old name, until 0.9.0-rc.1
-using result_rows = DResultRows;
 
 
 //==============================================================================
@@ -462,9 +441,6 @@ struct DConnectionConfig
     DConnectionConfig();
 };
 
-// old name, until 0.9.0-rc.1
-using connection_config = DConnectionConfig;
-
 // 3.1.2
 // DPoolConfig
 //   struct: how many connections a DConnectionPool keeps, how long, and when
@@ -490,9 +466,6 @@ struct DPoolConfig
     DPoolConfig();
 };
 
-// old name, until 0.9.0-rc.1
-using pool_config = DPoolConfig;
-
 // 3.2    Vendors
 //------------------------------------------------------------------------------
 // 3.2.1
@@ -516,9 +489,6 @@ struct DVendorInfo
           m_supports_ssl(false)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using vendor_info = DVendorInfo;
 
 // 3.2.2
 // vendor_traits
@@ -1584,10 +1554,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using result_set = DResultSet<Derived>;
-
 // 4.3    Statements
 //------------------------------------------------------------------------------
 // 4.3.1
@@ -1983,10 +1949,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using statement = DStatement<Derived>;
-
 // 4.4    Transactions
 //------------------------------------------------------------------------------
 // 4.4.1
@@ -2235,10 +2197,6 @@ private:
     DResult<void>   m_result;
     bool            m_active;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Connection>
-using transaction = DTransaction<Connection>;
 
 // 4.5    Connections
 //------------------------------------------------------------------------------
@@ -2725,10 +2683,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using connection = DConnection<Derived>;
-
 // 4.6    Pools
 //------------------------------------------------------------------------------
 // DConnectionPool is defined below, and referred to first by
@@ -2849,10 +2803,6 @@ private:
     DConnectionPool<Connection>* m_pool;
     std::unique_ptr<Connection>  m_connection;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Connection>
-using pooled_connection = DPooledConnection<Connection>;
 
 // 4.6.2
 // DConnectionPool
@@ -3290,10 +3240,6 @@ private:
     std::vector<DLentSlot> m_active_connections;
     DResult<void>          m_result;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Connection>
-using connection_pool = DConnectionPool<Connection>;
 
 
 //==============================================================================

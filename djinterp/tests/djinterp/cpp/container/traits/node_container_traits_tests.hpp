@@ -927,8 +927,7 @@ node_container_traits_spec()
                       &tests_has_root_method },
                     { "tests_has_has_root_method",
                       "Verifies the probe for has_root() - the interrogative "
-                      "that reports whether a tree's root is populated (and "
-                      "that its old name, has_root_member_method, agrees)",
+                      "that reports whether a tree's root is populated",
                       &tests_has_has_root_method },
                     { "tests_has_head_method",
                       "Verifies the probe for head() - the entry that marks a "

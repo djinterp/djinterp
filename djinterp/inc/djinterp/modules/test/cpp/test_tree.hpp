@@ -147,7 +147,7 @@ NS_TEST
 //
 //     const bool ok = tree.all_passed();
 template<typename Element,
-         typename Underlying    = ::djinterp::nary_tree<Element>,
+         typename Underlying    = ::djinterp::DNaryTree<Element>,
          typename KindContainer = ::std::vector<DTestKind>,
          bool     ValidateRank  = true>
 class DTestTree

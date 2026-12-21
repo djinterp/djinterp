@@ -309,10 +309,10 @@ bool operator!=(
 // inherited form is reachable via functional::to_maybe on the base.
 template<typename ValueType>
 class DParseResult
-    : public functional::result<ValueType, DParseError>
+    : public functional::DResult<ValueType, DParseError>
 {
 private:
-    using base_type = functional::result<ValueType, DParseError>;
+    using base_type = functional::DResult<ValueType, DParseError>;
 
 public:
     using value_type = ValueType;

@@ -323,7 +323,7 @@ NS_INTERNAL
     DContentResolver
     shared_resolver_helper()
     {
-        return [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
+        return [](const DLayoutAtom& _ref) -> DMaybe<DRenderAction>
         {
             // the introduction's prose
             if (_ref.key == "intro.body")
@@ -429,7 +429,7 @@ NS_INTERNAL
     DContentResolver
     demo_resolver_helper()
     {
-        return [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
+        return [](const DLayoutAtom& _ref) -> DMaybe<DRenderAction>
         {
             // the introduction's prose
             if (_ref.key == "intro.body")

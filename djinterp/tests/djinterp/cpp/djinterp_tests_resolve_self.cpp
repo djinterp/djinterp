@@ -44,13 +44,13 @@ tests_resolve_self_marker
 bool tests_resolve_self_marker()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self, probe_target>, probe_target >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self, int>, int >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self, std::tuple<int, char>>, std::tuple<int, char> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf, probe_target>, probe_target >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf, int>, int >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf, std::tuple<int, char>>, std::tuple<int, char> >::value));
 
-    static_assert(std::is_same< ::djinterp::resolve_self_t<self, probe_target>, probe_target >::value, "");
+    static_assert(std::is_same< ::djinterp::resolve_self_t<DSelf, probe_target>, probe_target >::value, "");
     return _ok;
 }
 
@@ -65,16 +65,16 @@ tests_resolve_self_smart_pointers
 bool tests_resolve_self_smart_pointers()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using T = probe_target;
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::unique_ptr<self>, T>, std::unique_ptr<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::shared_ptr<self>, T>, std::shared_ptr<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::weak_ptr<self>, T>, std::weak_ptr<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::unique_ptr<DSelf>, T>, std::unique_ptr<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::shared_ptr<DSelf>, T>, std::shared_ptr<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::weak_ptr<DSelf>, T>, std::weak_ptr<T> >::value));
 
     // nested: the dedicated unique_ptr<self> spec does not match; the variadic
     // catch-all recurses through unique_ptr and vector instead
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::unique_ptr<std::vector<self>>, T>, std::unique_ptr<std::vector<T>> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::unique_ptr<std::vector<DSelf>>, T>, std::unique_ptr<std::vector<T>> >::value));
 
     return _ok;
 }
@@ -88,15 +88,15 @@ tests_resolve_self_raw_pointer
 bool tests_resolve_self_raw_pointer()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using T = probe_target;
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self*, T>, T* >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self*, int>, int* >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf*, T>, T* >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf*, int>, int* >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<int*, T>, int* >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<probe_target*, int>, probe_target* >::value));
 
-    static_assert(std::is_same< ::djinterp::resolve_self_t<self*, probe_target>, probe_target* >::value, "");
+    static_assert(std::is_same< ::djinterp::resolve_self_t<DSelf*, probe_target>, probe_target* >::value, "");
     return _ok;
 }
 
@@ -113,21 +113,21 @@ tests_resolve_self_variadic_templates
 bool tests_resolve_self_variadic_templates()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using T = probe_target;
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<self>, T>, std::vector<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::optional<self>, T>, std::optional<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::pair<int, self>, T>, std::pair<int, T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::pair<self, int>, T>, std::pair<T, int> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::tuple<self, int, self>, T>, std::tuple<T, int, T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<user_template<self>, T>, user_template<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<user_template<int, self, char>, T>, user_template<int, T, char> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<DSelf>, T>, std::vector<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::optional<DSelf>, T>, std::optional<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::pair<int, DSelf>, T>, std::pair<int, T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::pair<DSelf, int>, T>, std::pair<T, int> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::tuple<DSelf, int, DSelf>, T>, std::tuple<T, int, T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<user_template<DSelf>, T>, user_template<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<user_template<int, DSelf, char>, T>, user_template<int, T, char> >::value));
 
     // nesting
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<std::pair<int, self>>, T>, std::vector<std::pair<int, T>> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::optional<std::vector<self>>, T>, std::optional<std::vector<T>> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::tuple<std::vector<self>, std::pair<self, self>>, T>, std::tuple<std::vector<T>, std::pair<T, T>> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<std::pair<int, DSelf>>, T>, std::vector<std::pair<int, T>> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::optional<std::vector<DSelf>>, T>, std::optional<std::vector<T>> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::tuple<std::vector<DSelf>, std::pair<DSelf, DSelf>>, T>, std::tuple<std::vector<T>, std::pair<T, T>> >::value));
 
     // no self -> unchanged
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<int>, T>, std::vector<int> >::value));
@@ -148,14 +148,14 @@ tests_resolve_self_repeat
 bool tests_resolve_self_repeat()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using ::djinterp::repeat_type;
     using T = probe_target;
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<self, 3>, T>, std::tuple<T, T, T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<self, 1>, T>, std::tuple<T> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<self, 0>, T>, std::tuple<> >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<std::vector<self>, 2>, T>, std::tuple<std::vector<T>, std::vector<T>> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<DSelf, 3>, T>, std::tuple<T, T, T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<DSelf, 1>, T>, std::tuple<T> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<DSelf, 0>, T>, std::tuple<> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<std::vector<DSelf>, 2>, T>, std::tuple<std::vector<T>, std::vector<T>> >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<repeat_type<int, 3>, T>, std::tuple<int, int, int> >::value));
 
     return _ok;
@@ -173,19 +173,19 @@ tests_resolve_self_limitations
 bool tests_resolve_self_limitations()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
     using T = probe_target;
 
     // std::array<T,N> has a non-type parameter -> catch-all does not apply
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::array<self, 3>, T>, std::array<self, 3> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::array<DSelf, 3>, T>, std::array<DSelf, 3> >::value));
 
     // cv / reference qualified self is not the exact self specialization
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<const self, T>, const self >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self&, T>, self& >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<const DSelf, T>, const DSelf >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf&, T>, DSelf& >::value));
 
     // alias parity with the underlying trait
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<self, T>, typename ::djinterp::resolve_self<self, T>::type >::value));
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<self>, T>, typename ::djinterp::resolve_self<std::vector<self>, T>::type >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<DSelf, T>, typename ::djinterp::resolve_self<DSelf, T>::type >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::resolve_self_t<std::vector<DSelf>, T>, typename ::djinterp::resolve_self<std::vector<DSelf>, T>::type >::value));
 
     return _ok;
 }

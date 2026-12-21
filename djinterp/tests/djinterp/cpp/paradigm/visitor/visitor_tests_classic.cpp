@@ -7,8 +7,8 @@
 *
 *   The hard part of this strategy is a structural one, and it is worth stating
 * plainly because it is what both of this section's bugs came from.  The
-* element's accept() receives the visitor TYPE-ERASED, as visitor_base<R>& - and
-* visitor_base<R> declares no visit() at all.  So accept() has to recover the
+* element's accept() receives the visitor TYPE-ERASED, as DVisitorBase<R>& - and
+* DVisitorBase<R> declares no visit() at all.  So accept() has to recover the
 * concrete per-type interface, visitor_of_impl<R, ThisType>, from a reference to
 * a base that knows nothing about it.  Those two are SIBLING bases within the
 * concrete visitor, not base and derived, so the recovery is a CROSS-CAST - and
@@ -243,7 +243,7 @@ bool tests_concrete_visitor_is_a_visitor_base()
 
     shape_namer v;
 
-    // the conversion is unambiguous: exactly one visitor_base<R> subobject
+    // the conversion is unambiguous: exactly one DVisitorBase<R> subobject
     static_assert(std::is_convertible<shape_namer*,
                                       DVisitorBase<std::string>*>::value,
                   "and the base subobject is unique");

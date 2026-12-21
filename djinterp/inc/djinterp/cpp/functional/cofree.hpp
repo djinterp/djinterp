@@ -52,7 +52,7 @@
 *     // build a non-empty descending chain with F = maybe:
 *     //     3 :< just(2 :< just(1 :< nothing))
 *     struct head_of { int operator()(int s) const { return s; } };
-*     struct next_of { maybe<int> operator()(int s) const {
+*     struct next_of { DMaybe<int> operator()(int s) const {
 *         return s > 1 ? just(s - 1) : nothing<int>(); } };
 *     cofree<maybe, int> chain = unfold_cofree<maybe>(3, head_of{}, next_of{});
 *
@@ -64,7 +64,7 @@
 *
 *     // fold the annotated tree: sum the heads, children already folded to int
 *     int total = annotated_cata<int>(
-*         [](int _head, const maybe<int>& _folded) -> int
+*         [](int _head, const DMaybe<int>& _folded) -> int
 *         {
 *             return _head + (_folded.has_value() ? _folded.value() : 0);
 *         },

@@ -114,9 +114,6 @@ enum class DBufferGrowthStrategy
     page_aligned
 };
 
-// old name, until 0.9.0-rc.1
-using buffer_growth_strategy = DBufferGrowthStrategy;
-
 
 //==============================================================================
 // 2.  CURSOR MODEL ENUM
@@ -134,9 +131,6 @@ enum class DBufferCursorModel
     // advance()/consume()
     dual
 };
-
-// old name, until 0.9.0-rc.1
-using buffer_cursor_model = DBufferCursorModel;
 
 
 //==============================================================================
@@ -172,9 +166,6 @@ struct DFixedGrowthPolicy
         return _current;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using fixed_growth_policy = DFixedGrowthPolicy;
 
 // DLinearGrowthPolicy
 //   struct: grow by a constant increment. The increment
@@ -243,9 +234,6 @@ struct DExponentialGrowthPolicy
         return cap;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using exponential_growth_policy = DExponentialGrowthPolicy;
 
 // DPageGrowthPolicy
 //   struct: grow in multiples of the OS page size. The page size defaults to
@@ -355,9 +343,6 @@ struct DWriteOnlyCursorPolicy
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using write_only_cursor_policy = DWriteOnlyCursorPolicy;
 
 // DDualCursorPolicy
 //   struct: paired write + read cursors. Supports incremental production and
@@ -490,9 +475,6 @@ struct DDualCursorPolicy
         return pending;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using dual_cursor_policy = DDualCursorPolicy;
 
 
 //==============================================================================
@@ -1033,8 +1015,6 @@ using select_cursor_policy_t = typename select_cursor_policy<Model>::type;
 
 using DDefaultGrowthPolicy = DExponentialGrowthPolicy;
 
-// old name, until 0.9.0-rc.1
-using default_growth_policy = DDefaultGrowthPolicy;
 using DDefaultCursorPolicy = DDualCursorPolicy;
 
 NS_END  // djinterp

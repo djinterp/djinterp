@@ -131,9 +131,6 @@ enum class DOrderingKind
     ordered         // positional identity (a sequence)
 };
 
-// old name, until 0.9.0-rc.1
-using ordering_kind = DOrderingKind;
-
 // ordering_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
@@ -221,9 +218,6 @@ enum class DSequentialLayout
     forward_list_like,  // forward only (forward_list)
     string_like         // a text buffer (has c_str())
 };
-
-// old name, until 0.9.0-rc.1
-using sequential_layout = DSequentialLayout;
 
 // sequential_layout_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.

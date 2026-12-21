@@ -507,7 +507,7 @@ NS_END  // internal
 // refolds it (all from recursion.hpp), with no further registration.
 template<typename OpId,
          typename Atom>
-using DExpression = mu<internal::DExprCarrier<OpId, Atom>::template layer>;
+using DExpression = DMu<internal::DExprCarrier<OpId, Atom>::template layer>;
 
 // =================================================================
 //  2. constructors

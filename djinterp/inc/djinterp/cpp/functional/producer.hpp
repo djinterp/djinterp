@@ -110,7 +110,7 @@ NS_DJINTERP
 //   struct: result of one pull from a producer. has_value indicates
 // whether a value was produced; value is meaningful only when
 // has_value is true. This is a minimal Maybe<T> dedicated to the
-// producer protocol; producers do not depend on a full maybe<T>
+// producer protocol; producers do not depend on a full DMaybe<T>
 // module to avoid circular include order.
 template<typename Type>
 struct DProducerStep

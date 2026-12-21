@@ -2,9 +2,9 @@
 * djinterp [meta]                                               fixed_string.hpp
 *
 * A string literal as a structural type, usable as a C++20 NTTP.
-*   fixed_string<N>: structural string-literal carrier suitable for use as a
+*   DFixedString<N>: structural string-literal carrier suitable for use as a
 * C++20 class-type NTTP. Raw const char[N] doesn't satisfy the structural-type
-* constraints for NTTPs; fixed_string<N> does (public data, no user-provided
+* constraints for NTTPs; DFixedString<N> does (public data, no user-provided
 * assignment / move / destructor, no virtuals).
 *   Lives in /meta because it is consumed by multiple unrelated subsystems
 * (options, cli, ...) and belongs to neither. N includes the terminating null,
@@ -12,7 +12,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include it and take a DFixedString (fixed_string<N>) as a template
+*   Include it and take a DFixedString (DFixedString<N>) as a template
 * parameter, passing a string literal; in C++20 template<DFixedString S> deduces
 * N, which counts the terminating null.
 *
@@ -95,10 +95,6 @@ struct DFixedString
         return std::string_view{m_data, N - 1};
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<std::size_t N>
-using fixed_string = DFixedString<N>;
 
 // deduction guide
 template<std::size_t N>

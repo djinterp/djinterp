@@ -37,12 +37,12 @@
 * fold a Foldable of alternatives with asum; a type joins by specializing
 * alternative_traits.
 *     using namespace djinterp;
-*     maybe<int> a = nothing<int>(), b = just(7);
+*     DMaybe<int> a = nothing<int>(), b = just(7);
 *     maybe<int> r = alt(a, b);                       // just(7)
 *     maybe<int> z = aempty<maybe<int> >();           // nothing
 *
 *     // first option that holds a value, from a list of options:
-*     std::vector<maybe<int> > opts{ nothing<int>(), just(3), just(9) };
+*     std::vector<DMaybe<int> > opts{ nothing<int>(), just(3), just(9) };
 *     maybe<int> first = asum(opts);                  // just(3)
 *
 * OPTIONS
@@ -225,7 +225,7 @@ using alternative_value_type_t =
 // Alternative must be supplied explicitly (it cannot be deduced), as with
 // mempty. For maybe this is nothing; for a sequence it is the empty sequence.
 //
-//   Example: aempty<maybe<int>>() -> nothing
+//   Example: aempty<DMaybe<int>>() -> nothing
 template<typename Alternative>
 D_NODISCARD D_CONSTEXPR
 auto
@@ -289,7 +289,7 @@ NS_END  // internal
 // the first element that "succeeds" (for maybe, the first just); aempty if the
 // foldable is empty. The Alternative counterpart of mconcat.
 //
-//   Example: asum(vector<maybe<int>>{ nothing, just(3), just(9) }) -> just(3)
+//   Example: asum(vector<DMaybe<int>>{ nothing, just(3), just(9) }) -> just(3)
 template<typename Foldable>
 D_NODISCARD D_CONSTEXPR
 foldable_value_type_t<Foldable>

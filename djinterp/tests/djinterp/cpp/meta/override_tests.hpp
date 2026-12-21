@@ -34,7 +34,7 @@
 * belongs to whichever module owns a container shape.  Reading a policy's
 * aliases back therefore only half-tests it; the other half is that the
 * three hooks compose into a coherent override when a real walk drives
-* them, including the `dropped` filtering and the LAZY on_delta_only the
+* them, including the `DDropped` filtering and the LAZY on_delta_only the
 * header's contract requires of any engine.  ov_apply is that walk, over a
 * deliberately trivial keyed list, and it is what lets the engine section
 * state end-to-end results such as "DDropUnmatchedBase filters base down
@@ -292,7 +292,7 @@ struct ov_swap_sides
 // ov_to_third
 //   metafn: unary metafunction yielding ov_third regardless of argument.
 // Feeds DWithOnBaseOnly / DWithOnDeltaOnly where a check needs a
-// replacement result distinct from `dropped` and from either operand.
+// replacement result distinct from `DDropped` and from either operand.
 template<typename>
 struct ov_to_third
 {
@@ -312,7 +312,7 @@ struct ov_identity_trampoline
 // ov_merge_payloads
 //   metafn: binary metafunction for DWithOnBoth - yields an entry carrying
 // the shared key and a payload naming both sides.  The primary template
-// yields `dropped` rather than hard-erroring so that a policy built from it
+// yields `DDropped` rather than hard-erroring so that a policy built from it
 // still satisfies OverridePolicy, whose probe forms on_both<int, int>; this
 // mirrors the documented reason merge_args_union in option_override.hpp has
 // a neutral primary.
@@ -643,7 +643,7 @@ struct ov_list_find<_Key, ov_list<_Head, _Tail...>>
 };
 
 // ov_append_kept
-//   trait: appends _Type to a list unless it is the `dropped` sentinel.
+//   trait: appends _Type to a list unless it is the `DDropped` sentinel.
 // This is the filtering the header makes the engine responsible for.
 template<typename _List,
          typename _Type>
@@ -659,7 +659,7 @@ struct ov_append_kept<ov_list<_Kept...>, _Type>
 };
 
 // ov_append_kept (drop case)
-//   trait: `dropped` leaves the accumulator untouched.
+//   trait: `DDropped` leaves the accumulator untouched.
 template<typename... _Kept>
 struct ov_append_kept<ov_list<_Kept...>, DDropped>
 {

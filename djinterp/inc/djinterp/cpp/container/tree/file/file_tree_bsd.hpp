@@ -78,7 +78,7 @@ NS_DJINTERP
 struct DBsdScanner
 {
     // type_from_dtype
-    //   maps a dirent d_type onto a file_type, or file_type_unknown if the
+    //   maps a dirent d_type onto a DFileType, or file_type_unknown if the
     // type is not directly representable (caller stats).
     static
     DFileType type_from_dtype(
@@ -136,7 +136,7 @@ struct DBsdScanner
 #ifdef DT_DIR
             DFileType type = type_from_dtype(ent->d_type);
 #else
-            file_type type = file_type_unknown;
+            DFileType type = file_type_unknown;
 #endif  // DT_DIR
             re_std::uint64_t sz = 0;
 
@@ -178,9 +178,6 @@ struct DBsdScanner
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using bsd_scanner = DBsdScanner;
 
 NS_END  // djinterp
 

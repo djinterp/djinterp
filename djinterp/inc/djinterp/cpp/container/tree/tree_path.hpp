@@ -107,7 +107,7 @@ class DArenaPathPolicy
 {
 public:
     using container_type = DNodeArena<Payload>;
-    using index_type     = node_id;
+    using index_type     = DNodeId;
     using component_type = ComponentType;
 
     // 1.1    Construction
@@ -183,13 +183,6 @@ private:
     ComponentAccessor m_accessor;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Payload,
-         typename ComponentAccessor,
-         typename ComponentType>
-using arena_path_policy =
-    DArenaPathPolicy<Payload, ComponentAccessor, ComponentType>;
-
 
 //==============================================================================
 // 2.  tree_path
@@ -251,8 +244,8 @@ public:
     // resolve
     //   resolves a component sequence from _root.
     template<typename Iter>
-    node_id resolve(
-        node_id _root,
+    DNodeId resolve(
+        DNodeId _root,
         Iter    _begin,
         Iter    _end
     ) const
@@ -268,8 +261,8 @@ public:
     // resolve (pointer + count overload)
     //   resolves from a contiguous array of components.
     template<typename Component>
-    node_id resolve(
-        node_id          _root,
+    DNodeId resolve(
+        DNodeId          _root,
         const Component* _components,
         std::size_t      _count
     ) const
@@ -285,8 +278,8 @@ public:
     // resolve (vector overload)
     //   resolves from a vector of components.
     template<typename Component>
-    node_id resolve(
-        node_id                       _root,
+    DNodeId resolve(
+        DNodeId                       _root,
         const std::vector<Component>& _components
     ) const
     {
@@ -302,8 +295,8 @@ public:
     // resolve
     //   resolves a string path from _root. Requires component_type to be
     // comparable with component_view.
-    node_id resolve(
-        node_id     _root,
+    DNodeId resolve(
+        DNodeId     _root,
         const char* _path,
         std::size_t _path_len
     ) const
@@ -318,8 +311,8 @@ public:
 
     // resolve (std::string overload)
     //   function: resolves a path given as std::string.
-    node_id resolve(
-        node_id            _root,
+    DNodeId resolve(
+        DNodeId            _root,
         const std::string& _path
     ) const
     {
@@ -331,7 +324,7 @@ public:
     // collect
     //   returns the component sequence from root to _id.
     std::vector<component_type> collect(
-        node_id _id
+        DNodeId _id
     ) const
     {
         return container_path_collect(
@@ -346,7 +339,7 @@ public:
     //   constructs the full path string from root to _id. Requires
     // component_type to be component_view.
     std::string build(
-        node_id _id,
+        DNodeId _id,
         char    _sep = path_separator
     ) const
     {
@@ -362,7 +355,7 @@ public:
     // depth
     //   returns the depth of _id (root = 0).
     std::size_t depth(
-        node_id _id
+        DNodeId _id
     ) const
     {
         return container_path_depth(
@@ -375,8 +368,8 @@ public:
     //--------------------------------------------------------------------------
     // ancestors
     //   returns all ancestors of _id (parent first, root last).
-    std::vector<node_id> ancestors(
-        node_id _id
+    std::vector<DNodeId> ancestors(
+        DNodeId _id
     ) const
     {
         return container_path_ancestors(
@@ -387,8 +380,8 @@ public:
 
     // ancestor_chain
     //   returns the full chain from root to _id (root first, _id last).
-    std::vector<node_id> ancestor_chain(
-        node_id _id
+    std::vector<DNodeId> ancestor_chain(
+        DNodeId _id
     ) const
     {
         return container_path_ancestor_chain(
@@ -401,9 +394,9 @@ public:
     //--------------------------------------------------------------------------
     // lca
     //   computes the lowest common ancestor of _a and _b.
-    node_id lca(
-        node_id _a,
-        node_id _b
+    DNodeId lca(
+        DNodeId _a,
+        DNodeId _b
     ) const
     {
         return container_path_lca(
@@ -418,8 +411,8 @@ public:
     // relative
     //   computes the relative path from _from to _to as a path_address.
     DPathAddress<component_type> relative(
-        node_id _from,
-        node_id _to
+        DNodeId _from,
+        DNodeId _to
     ) const
     {
         return container_path_relative(
@@ -433,8 +426,8 @@ public:
     //   computes the relative path as a string with ".." segments. Requires
     // component_type to be component_view.
     std::string relative_string(
-        node_id _from,
-        node_id _to,
+        DNodeId _from,
+        DNodeId _to,
         char    _sep = path_separator
     ) const
     {
@@ -451,8 +444,8 @@ public:
     // is_ancestor
     //   returns true if _ancestor is an ancestor of _descendant.
     bool is_ancestor(
-        node_id _ancestor,
-        node_id _descendant
+        DNodeId _ancestor,
+        DNodeId _descendant
     ) const
     {
         return container_path_is_ancestor(
@@ -482,12 +475,6 @@ private:
     const container_type& m_arena;
     policy_type           m_policy;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Payload,
-         typename ComponentAccessor,
-         typename ComponentType>
-using tree_path = DTreePath<Payload, ComponentAccessor, ComponentType>;
 
 
 //==============================================================================

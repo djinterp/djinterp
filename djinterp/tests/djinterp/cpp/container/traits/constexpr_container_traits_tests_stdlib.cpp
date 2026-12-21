@@ -107,7 +107,7 @@ bool tests_stdlib_vector_string()
 #else
 
     D_CCT_CHECK(!has_constexpr_size_expression<std::vector<int>>::value);
-    D_CCT_LIFE(lifetime::runtime, DSizeLifetime<std::vector<int>>::value);
+    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<std::vector<int>>::value);
 
 #endif  // __cpp_lib_constexpr_vector
 
@@ -123,7 +123,7 @@ bool tests_stdlib_vector_string()
 #else
 
     D_CCT_CHECK(!has_constexpr_size_expression<std::string>::value);
-    D_CCT_LIFE(lifetime::runtime, DSizeLifetime<std::string>::value);
+    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<std::string>::value);
     D_CCT_CHECK(!has_constexpr_size_expression<DSizeWithStringMember>::value);
 
 #endif  // __cpp_lib_constexpr_string
@@ -169,9 +169,9 @@ bool tests_stdlib_node_containers()
         D_CCT_CHECK(!has_tuple_size<__VA_ARGS__>::value);                     \
         D_CCT_CHECK(!has_constexpr_size_expression<__VA_ARGS__>::value);      \
         D_CCT_CHECK(!has_constexpr_iteration<__VA_ARGS__>::value);            \
-        D_CCT_CHECK(DSizeLifetime<__VA_ARGS__>::value == lifetime::runtime);  \
+        D_CCT_CHECK(DSizeLifetime<__VA_ARGS__>::value == DLifetime::runtime);  \
         D_CCT_CHECK(container_lifetime_of<__VA_ARGS__>::value ==                 \
-                    lifetime::runtime);                                       \
+                    DLifetime::runtime);                                       \
         D_CCT_CHECK(!is_constexpr_container<__VA_ARGS__>::value);             \
         D_CCT_CHECK(is_not_constexpr_container<__VA_ARGS__>::value)
 

@@ -508,15 +508,6 @@ private:
     Type         m_hi;          // domain upper bound (inclusive)
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Type,
-         std::size_t MaxRows,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using constrained_table =
-    DConstrainedTable<Type, MaxRows, SizeType, DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  make_constrained_table
@@ -557,9 +548,6 @@ make_domain_table(
 namespace table_axis_conformance
 {
     using DConstrainedTableProbe = DConstrainedTable<int, 4>;
-
-    // old name, until 0.9.0-rc.1
-    using constrained_table_probe = DConstrainedTableProbe;
 
     static_assert(is_iterable_container_v<DConstrainedTableProbe>,
                   "constrained_table must classify as iterable.");

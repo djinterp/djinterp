@@ -7,7 +7,7 @@
 * all consume key functions; this module elevates those key functions to
 * first-class values with their own combinators: composition, fan-out (produce a
 * tuple), defaulting, predicate-gating, post-mapping, and try-extract
-* (exceptions captured into maybe<T>).
+* (exceptions captured into DMaybe<T>).
 *   Where accumulators absorb a stream into a value and producers spin a stream
 * from nothing, an extractor reads a single value from a single value. It is the
 * smallest unit in the dataflow vocabulary: a read-only "lens" over its source.
@@ -41,7 +41,7 @@
 *                                              extractors::from_member(
 *                                                  &person::dept));
 *
-*     // safe extraction with predicate -> maybe<int>
+*     // safe extraction with predicate -> DMaybe<int>
 *     auto e_adult_age = extractors::filtered(e_age,
 *                                             [](int a) { return a >= 18; });
 *
@@ -512,7 +512,7 @@ NS_INTERNAL
     // DDefaultedHelper
     //   helper: lifts a maybe-returning extractor back to a total
     // extractor by substituting a stored default whenever the
-    // inner returns nothing. The inner MUST return a maybe<T> -
+    // inner returns nothing. The inner MUST return a DMaybe<T> -
     // this is the dual of filtered/guarded/try_extract.
     template<typename Extractor,
              typename Default>
@@ -546,7 +546,7 @@ NS_INTERNAL
 
     // DTryHelper
     //   helper: invokes the inner extractor inside a try/catch
-    // and wraps the outcome as maybe<T>: just(...) on success,
+    // and wraps the outcome as DMaybe<T>: just(...) on success,
     // nothing() on any exception. NOT constexpr because try/catch
     // is forbidden in constant evaluation pre-C++26; everything
     // else in this header remains usable in constexpr contexts.
@@ -658,7 +658,7 @@ NS_INTERNAL
 
     // DFilteredAdapter
     //   helper: pipeline RHS for `e | filtered(p)`. Yields a
-    // DFilteredHelper that returns maybe<T>.
+    // DFilteredHelper that returns DMaybe<T>.
     template<typename Predicate>
     class DFilteredAdapter
     {
@@ -890,7 +890,7 @@ mapped(
 // filtered
 //   function: turns a total extractor into a partial one
 // gated by a predicate on the extracted value. The returned
-// extractor produces maybe<T>; nothing is returned when the
+// extractor produces DMaybe<T>; nothing is returned when the
 // predicate is false.
 template<typename Extractor,
          typename Predicate>
@@ -1023,7 +1023,7 @@ operator|(
 
 // operator| (extractor | DFilteredAdapter)
 //   function: pipeline composition. Yields a DFilteredHelper
-// which returns maybe<T>.
+// which returns DMaybe<T>.
 template<typename Extractor,
          typename Predicate>
 D_NODISCARD D_CONSTEXPR
@@ -1213,7 +1213,7 @@ group_by_extractor(
 //   Compile-time structural detection for the shape this module produces and
 // consumes. An extractor is a unary callable Target(const Source&) reading
 // a feature out of a source; the partial forms (filtered / guarded /
-// try_extract) yield maybe<Target>. These traits answer "is this type
+// try_extract) yield DMaybe<Target>. These traits answer "is this type
 // callable in the extractor shape over the given source?" without requiring
 // the callable to advertise any nested typedefs, so they recognise raw
 // lambdas and std functors as readily as this module's own helpers.
@@ -1296,14 +1296,14 @@ public:
 
 // is_maybe
 //   trait: reused from maybe.hpp (djinterp::is_maybe) - true when Type is a
-// maybe<T> specialization after cv/ref are stripped.  This header includes
+// DMaybe<T> specialization after cv/ref are stripped.  This header includes
 // maybe.hpp, so the trait is taken from there rather than redefined (reuse,
 // not recreate); is_maybe_extractor and the is_maybe_v shorthand below resolve
 // to that one definition.
 
 // is_maybe_extractor
 //   trait: true when Fn is an extractor over Source whose result is a
-// maybe<T>. The partial / safe extractors (filtered, guarded, try_extract)
+// DMaybe<T>. The partial / safe extractors (filtered, guarded, try_extract)
 // model this; the total extractors do not.
 template<typename Fn,
          typename Source>
@@ -1357,7 +1357,7 @@ concept extractor_c =
 
 // maybe_extractor_c
 //   concept: satisfied when Fn is an extractor over Source whose result is
-// a maybe<T>. Concept parallel of is_maybe_extractor.
+// a DMaybe<T>. Concept parallel of is_maybe_extractor.
 template<typename Fn,
          typename Source>
 concept maybe_extractor_c =

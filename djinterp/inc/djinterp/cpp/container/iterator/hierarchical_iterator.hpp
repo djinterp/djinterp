@@ -225,11 +225,6 @@ private:
     inner_iterator m_inner;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename OuterIter,
-         bool     Const = false>
-using hierarchical_iterator = DHierarchicalIterator<OuterIter, Const>;
-
 
 //==============================================================================
 // 1.  RANGE WRAPPER + FACTORIES
@@ -278,11 +273,6 @@ private:
     outer_iterator m_begin;
     outer_iterator m_end;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Container,
-         bool     Const = false>
-using hierarchical_view = DHierarchicalView<Container, Const>;
 
 // make_hierarchical_iterator
 //   factory: the flattening iterator at the first leaf of [_outer,

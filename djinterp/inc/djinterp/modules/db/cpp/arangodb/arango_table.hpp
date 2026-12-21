@@ -96,9 +96,6 @@ namespace arangodb {
         edge
     };
 
-    // old name, until 0.9.0-rc.1
-    using arango_collection_kind = DArangoCollectionKind;
-
     // =========================================================================
     // II.  ARANGO TABLE
     // =========================================================================
@@ -505,10 +502,6 @@ namespace arangodb {
         bool                   m_return_new;
         bool                   m_return_old;
     };
-
-    // old name, until 0.9.0-rc.1
-    template<typename Config = void>
-    using arango_table = DArangoTable<Config>;
 
 }  // namespace arangodb
 NS_END  // db

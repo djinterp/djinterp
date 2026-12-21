@@ -1037,10 +1037,6 @@ struct DEnumMapClass
         is_underlying_container_v<C>;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Map>
-using enum_map_class = DEnumMapClass<Map>;
-
 NS_END  // traits
 NS_END  // container
 NS_END  // djinterp

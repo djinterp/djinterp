@@ -17,7 +17,7 @@
 *
 *   The generic monad protocol (monad_bind / map_with / ... in monad.hpp) is
 * exercised by the monad module's own suite; here we test only the surface
-* result.hpp itself defines, including its monad_traits<result<_T, _E>>
+* result.hpp itself defines, including its monad_traits<DResult<_T, _E>>
 * specialization's direct members.
 *
 *
@@ -156,7 +156,7 @@ void run_unit_test(
 ///////////////////////////////////////////////////////////////////////////////
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
-// supported language standard.  result<int, std::string> is the canonical
+// supported language standard.  DResult<int, std::string> is the canonical
 // instantiation under test; the helpers below are shaped to its value (int)
 // and error (std::string) sides.
 
@@ -210,7 +210,7 @@ struct DFnErrPrefix
 };
 
 // DFnSafeHalve
-//   helper: int -> result<int, std::string>; ok(v/2) when even, err("odd")
+//   helper: int -> DResult<int, std::string>; ok(v/2) when even, err("odd")
 // otherwise. An and_then / bind arrow on the success side.
 struct DFnSafeHalve
 {
@@ -228,7 +228,7 @@ struct DFnSafeHalve
 };
 
 // DFnRecoverZero
-//   helper: std::string -> result<int, std::string>; recovers any error to
+//   helper: std::string -> DResult<int, std::string>; recovers any error to
 // ok(0). An or_else recovery that succeeds.
 struct DFnRecoverZero
 {
@@ -241,7 +241,7 @@ struct DFnRecoverZero
 };
 
 // DFnRewrapErr
-//   helper: std::string -> result<int, std::string>; an or_else recovery
+//   helper: std::string -> DResult<int, std::string>; an or_else recovery
 // that maps to a different error.
 struct DFnRewrapErr
 {

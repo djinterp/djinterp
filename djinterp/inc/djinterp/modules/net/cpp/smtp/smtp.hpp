@@ -23,7 +23,7 @@
 *   C++98 and later. A client opens its session in place at every level, and
 * from C++11 connect() and attach() also return one, which only C++11 can
 * move; results are re_std::expected, named per payload (DReplyResult and
-* the rest) at every level and also result<T> from C++11. Handlers are
+* the rest) at every level and also DResult<T> from C++11. Handlers are
 * re_std::function, message bodies re_std::string_view, and the server's
 * threads, lock and condition are dmutex.h's. Enumerations are scoped in
 * structs (decision 3.4): smtp::DError::value. Link smtp's C sources,

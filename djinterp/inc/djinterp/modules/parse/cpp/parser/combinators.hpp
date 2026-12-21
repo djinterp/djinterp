@@ -1022,7 +1022,7 @@ public:
     using input_type   = internal::child_input<P>;
     using element_type = input_type;
     using inner_result = internal::child_result<P>;
-    using result_type  = functional::maybe<inner_result>;
+    using result_type  = functional::DMaybe<inner_result>;
     using value_type   = result_type;
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;

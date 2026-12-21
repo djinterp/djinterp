@@ -2,7 +2,7 @@
 * djinterp [functional]                                                monad.hpp
 *
 * The monad protocol: unit, bind and join, and what derives from them.
-*   Defines a trait-based protocol that maybe<T>, result<T, E>, and any future
+*   Defines a trait-based protocol that DMaybe<T>, DResult<T, E>, and any future
 * monadic types can implement. A monad here is a type constructor M<T> plus
 * three operations: unit<T>(x) producing M<T>, bind(M<T>, f) threading a value
 * through f : T -> M<U>, and join(M<M<T>>) flattening one layer. From these, map
@@ -24,7 +24,7 @@
 *   Include it and use monad_unit, monad_bind, monad_map, monad_join,
 * kleisli_compose and lift_m2, or the operator| combinators bind_with, map_with
 * and then_with; a type joins by specializing monad_traits.
-*     maybe<int> x = just(5);
+*     DMaybe<int> x = just(5);
 *
 *     auto r = x
 *            | bind_with([](int v) { return safe_divide(100, v); })  // maybe
@@ -440,7 +440,7 @@ struct is_monad_combinator
 // monad type Monad must be supplied explicitly because there is
 // no way to deduce M<T> from T alone.
 //
-//   Example: monad_unit<maybe<int>>(5) -> just(5)
+//   Example: monad_unit<DMaybe<int>>(5) -> just(5)
 template<typename Monad,
          typename Value>
 D_NODISCARD D_CONSTEXPR

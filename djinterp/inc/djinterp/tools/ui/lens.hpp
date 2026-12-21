@@ -98,7 +98,7 @@ public:
      * @return the scene, or the reason it could not be built.
      */
     D_NODISCARD virtual
-    result<DScene, DLensError> build(
+    DResult<DScene, DLensError> build(
         const DStateSource& _state,
         const DConfig&      _config,
         std::size_t         _frame

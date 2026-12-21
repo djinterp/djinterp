@@ -224,10 +224,6 @@ private:
     const std::string* m_names;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Tree>
-using file_tree_path_policy = DFileTreePathPolicy<Tree>;
-
 
 //==============================================================================
 // 2.  file_tree_path
@@ -675,10 +671,6 @@ private:
     const tree_type& m_tree;
     policy_type      m_policy;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Tree = DFileTreeDefault>
-using file_tree_path = DFileTreePath<Tree>;
 
 // make_file_tree_path
 //   factory: deduces the tree type. Class-template argument deduction only

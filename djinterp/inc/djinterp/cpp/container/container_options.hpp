@@ -127,9 +127,6 @@ enum class DContainerLifetime
     mutable_storage
 };
 
-// old name, until 0.9.0-rc.1
-using container_lifetime = DContainerLifetime;
-
 // DContainerOrdering
 enum class DContainerOrdering
 {
@@ -158,9 +155,6 @@ enum class DContainerStructure
     flat,
     hierarchical
 };
-
-// old name, until 0.9.0-rc.1
-using container_structure = DContainerStructure;
 
 // DContainerStorageKind
 enum class DContainerStorageKind
@@ -196,9 +190,6 @@ enum class DContainerIterability
     non_iterable
 };
 
-// old name, until 0.9.0-rc.1
-using container_iterability = DContainerIterability;
-
 
 //==============================================================================
 // 2.  PER-AXIS OPTION KEYS
@@ -227,9 +218,6 @@ enum class DContainerAxis
     element_type,
     extent
 };
-
-// old name, until 0.9.0-rc.1
-using container_axis = DContainerAxis;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -303,7 +291,7 @@ using DContainerOptLockPolicy = DOption<DContainerAxis::lock_policy, Policy>;
 //   container_axis::element_type and container_axis::extent are the two keys
 // of a container whose element type and capacity are options rather than
 // template parameters - array<>, whose module spells them array_type_key and
-// array_extent_key and wraps them as array_opt_type<T> (the value position is
+// array_extent_key and wraps them as DArrayOptType<T> (the value position is
 // the element type) and DArrayOptExtent<N> (an integral_constant<size_t, N>).
 // They are container_axis enumerators, not keys of an array-local enum,
 // because DOptionSet takes one key type per set and an array's pack mixes
@@ -371,10 +359,6 @@ protected:
 
     ~DOptionsContainerBase() = default;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Options>
-using options_container_base = DOptionsContainerBase<Options...>;
 
 
 //==============================================================================
@@ -514,10 +498,6 @@ protected:
 
     ~DOptionsContainerBase() = default;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Options>
-using options_container_base = DOptionsContainerBase<Options...>;
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

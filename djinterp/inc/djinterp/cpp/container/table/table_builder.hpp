@@ -3,22 +3,22 @@
 *
 * The type DSL: a table declared as a C++ type and folded to its model.
 *   The type DSL - the compile-time front end for declaring a table. A
-* table_builder<...> is a table written as a type: a list of declarators naming
-* the axes (columns<> / rows<>) and the cells (row<>, cell<>, merged_cell<>,
-* split_cell<>), which this header folds into the table model - a table_shape
+* DTableBuilder<...> is a table written as a type: a list of declarators naming
+* the axes (columns<> / rows<>) and the cells (row<>, cell<>, DMergedCell<>,
+* DSplitCell<>), which this header folds into the table model - a table_shape
 * (the domain I_T and the cell types tau_c) and a layout (the overlay Gamma) -
 * whence a concrete container is realized. It is the compose leg of the prism
 * (ch-parsing.tex) with C++ types, rather than text, as the surface; the text
 * leg is table_parser, and both meet at the same model.
 *   Every declarator is a type. A cell entry is a type, uniformly - so a row may
-* mix a bare cell with a merged_cell<> or a split_cell<> in one pack (a C++ pack
+* mix a bare cell with a DMergedCell<> or a DSplitCell<> in one pack (a C++ pack
 * cannot mix types and values, and the declarators must interleave freely). A
 * compile-time value rides in a cell as a value-carrying type: val_t<V>,
 * meta/carrier.hpp's value carrier, lifts an NTTP (C++17), and any other carrier
 * / integral_constant / tag type serves as well. This keeps the whole surface at
 * the C++11 baseline of table_shape.
 *   A cell advances the column cursor by its span. This is the whole fold. A
-* plain cell spans one column; a merged_cell<R, C, V> spans C of them (and R
+* plain cell spans one column; a DMergedCell<R, C, V> spans C of them (and R
 * rows). So
 *       row<a, merged_cell<1, 2, b>, w, x, y, z> // 1+2+1+1+1+1 = 7 columns
 * is a row of a seven-column table, and a merge is registered at the cursor
@@ -138,10 +138,6 @@ struct DColumns
     using types_type = std::tuple<Types...>;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Types>
-using columns = DColumns<Types...>;
-
 // DRows
 //   type: the transposed counterpart of columns<> when it LEADS a declaration
 // (the rows become the independent axis); otherwise, a flat run of cell
@@ -155,23 +151,15 @@ struct DRows
     using types_type = std::tuple<Types...>;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Types>
-using rows = DRows<Types...>;
-
 // DRow
 //   type: exactly one row of the table, given by its cell entries. An entry
-// may be a bare cell type, a cell<>, a merged_cell<>, or a split_cell<>; the
+// may be a bare cell type, a cell<>, a DMergedCell<>, or a DSplitCell<>; the
 // row's width is the sum of their column spans.
 template<typename... Cells>
 struct DRow
 {
     static D_CONSTEXPR std::size_t count = sizeof...(Cells);
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Cells>
-using row = DRow<Cells...>;
 
 // DColumn
 //   type: exactly one COLUMN of the table, given by its cell entries - the
@@ -183,10 +171,6 @@ struct DColumn
     static D_CONSTEXPR std::size_t count = sizeof...(Cells);
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Cells>
-using column = DColumn<Cells...>;
-
 // DCell
 //   type: one atomic cell holding Value - the trivial layout cell (Gamma_0,
 // span 1x1). Superfluous inside a row<> (a bare entry is already a cell) and
@@ -196,10 +180,6 @@ struct DCell
 {
     using value_type = Value;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using cell = DCell<Value>;
 
 // DMergedCell
 //   type: a cell spanning Rows x Cols atomic positions and holding one value
@@ -215,12 +195,6 @@ struct DMergedCell
     static D_CONSTEXPR std::size_t rows = Rows;
     static D_CONSTEXPR std::size_t cols = Cols;
 };
-
-// old name, until 0.9.0-rc.1
-template<std::size_t Rows,
-         std::size_t Cols,
-         typename    Value>
-using merged_cell = DMergedCell<Rows, Cols, Value>;
 
 // DSplitCell
 //   type: a cell spanning Rows x Cols, refined into Pieces sub-cells whose
@@ -238,13 +212,6 @@ struct DSplitCell
     static D_CONSTEXPR std::size_t cols   = Cols;
     static D_CONSTEXPR std::size_t pieces = Pieces;
 };
-
-// old name, until 0.9.0-rc.1
-template<std::size_t Rows,
-         std::size_t Cols,
-         std::size_t Pieces,
-         typename    Content>
-using split_cell = DSplitCell<Rows, Cols, Pieces, Content>;
 
 //   A value cell is meta/carrier.hpp's val_t<V> (C++17): it lifts a
 // compile-time VALUE into the type-level cell vocabulary, so a value cell reads
@@ -375,7 +342,7 @@ struct cell_cols<DSplitCell<R, C, P, Content>>
 
 // cell_value_t
 //   type: the value a cell entry holds. A bare entry is its own value; cell<>,
-// merged_cell<> unwrap to their Value. (A split_cell holds a refinement, not
+// DMergedCell<> unwrap to their Value. (A split_cell holds a refinement, not
 // a single value, so it keeps its content type.)
 template<typename Cell>
 struct cell_value
@@ -459,9 +426,6 @@ enum class DTableAxis
     column_major,   // columns<> leads: the columns are the independent axis
     row_major       // rows<> leads: the transpose reading
 };
-
-// old name, until 0.9.0-rc.1
-using table_axis = DTableAxis;
 
 
 //==============================================================================
@@ -982,10 +946,10 @@ NS_END  // internal
 //     rows<...> a flat run of cell entries (wrapped at the width), or,
 //                       when it LEADS, the transposed axis declarator
 //     row<...> exactly one row of cell entries
-//   with merged_cell<> / split_cell<> / cell<> / bare types as the entries.
+//   with DMergedCell<> / DSplitCell<> / cell<> / bare types as the entries.
 // Example (a 3-column table, one row, with a two-column merge):
-//   using t = table_builder<columns<int, int, int>,
-//                           row<val_t<1>, merged_cell<1, 2, val_t<2>>>>;
+//   using t = DTableBuilder<columns<int, int, int>,
+//                           row<val_t<1>, DMergedCell<1, 2, val_t<2>>>>;
 //   static_assert(t::width == 3, "");
 //   static_assert(t::height == 1, "");
 //   static_assert(t::has_merges, "");
@@ -1155,10 +1119,6 @@ public:
         "overlap.  A layout cell's region must lie within the table and no two "
         "may share an atomic position.");
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Decls>
-using table_builder = DTableBuilder<Decls...>;
 
 
 //==============================================================================

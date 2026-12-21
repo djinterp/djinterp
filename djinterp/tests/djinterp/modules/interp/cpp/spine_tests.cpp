@@ -181,7 +181,7 @@ reader_argv()
 void
 grammar_pipeline()
 {
-    result<DCommandPipeline, DCliStatus> p =
+    DResult<DCommandPipeline, DCliStatus> p =
         parse_line("tar -xvf --out=a.tar f1 f2 | gzip --best");
 
     D_SP_CHECK(( (p.is_ok()) &&
@@ -233,7 +233,7 @@ registry()
     r.define("add",
              [](const DParsedOptions& _o, const int& _in)
              {
-                 const maybe<std::string> n = _o.value_of("n");
+                 const DMaybe<std::string> n = _o.value_of("n");
 
                  return ok<int, DCliStatus>(
                      _in + (n.has_value() ? std::stoi(n.value()) : 1));
@@ -263,19 +263,19 @@ void
 fold_threads()
 {
     const DCommandRegistry<int> r = registry();
-    result<int, DCliStatus>     a = evaluate("add --n=2 | twice | add",
+    DResult<int, DCliStatus>     a = evaluate("add --n=2 | twice | add",
                                              r,
                                              1);
-    result<int, DCliStatus>     b = evaluate("add | nonesuch | add",
+    DResult<int, DCliStatus>     b = evaluate("add | nonesuch | add",
                                              r,
                                              0);
-    result<int, DCliStatus>     c = evaluate("add | fail | add",
+    DResult<int, DCliStatus>     c = evaluate("add | fail | add",
                                              r,
                                              0);
-    result<int, DCliStatus>     d = evaluate("| add",
+    DResult<int, DCliStatus>     d = evaluate("| add",
                                              r,
                                              0);
-    result<int, DCliStatus>     e = evaluate_argv({ "twice", "|", "twice" },
+    DResult<int, DCliStatus>     e = evaluate_argv({ "twice", "|", "twice" },
                                                   r,
                                                   3);
 

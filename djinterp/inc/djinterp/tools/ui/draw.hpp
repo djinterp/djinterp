@@ -994,7 +994,7 @@ project_field(
  * @return the cell, or nothing when the point is outside the panel.
  */
 D_NODISCARD inline
-maybe<DFieldCell>
+DMaybe<DFieldCell>
 pick_field(
     const DScalarField&     _field,
     const DVec<2, DScalar>& _size,

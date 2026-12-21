@@ -111,7 +111,7 @@ bool tests_fixed_string_deduction_guide()
     D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{"hello"}),
                                   DFixedString<6>>);
 
-    // ... including for the empty literal, which is fixed_string<1>
+    // ... including for the empty literal, which is DFixedString<1>
     D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{""}),
                                   DFixedString<1>>);
     D_FS_CHECK(ok, !std::is_same_v<decltype(DFixedString{""}),

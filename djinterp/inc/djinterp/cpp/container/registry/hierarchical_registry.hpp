@@ -909,14 +909,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value,
-         typename KeyCompare = std::less<>,
-         typename SizeType   = std::size_t>
-using hierarchical_registry =
-    DHierarchicalRegistry<Key, Value, KeyCompare, SizeType>;
-
 // swap (free) - ADL swap for hierarchical_registry.
 template<typename K,
          typename V,
@@ -945,12 +937,6 @@ template<typename Key,
          typename Value,
          typename KeyCompare = std::less<>>
 using DHkeyRegistry = DHierarchicalRegistry<Key, Value, KeyCompare>;
-
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value,
-         typename KeyCompare = std::less<>>
-using hkey_registry = DHkeyRegistry<Key, Value, KeyCompare>;
 
 NS_END  // djinterp
 

@@ -364,9 +364,6 @@ enum class DAccessCapability
     read_write   // both observation and mutation
 };
 
-// old name, until 0.9.0-rc.1
-using access_capability = DAccessCapability;
-
 // access_capability_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr

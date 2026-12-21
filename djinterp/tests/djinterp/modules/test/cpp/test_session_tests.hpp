@@ -88,7 +88,7 @@ using ::djinterp::test::DTestKind;
 using ::djinterp::test::DTestStatus;
 using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
-using ::djinterp::nary_tree;
+using ::djinterp::DNaryTree;
 
 // ---------------------------------------------------------------------------
 //  shared aliases and helpers
@@ -97,7 +97,7 @@ using ::djinterp::nary_tree;
 // session_type
 //   alias: the session instantiation under test - DBasicTest elements over
 // the default n-ary tree backing.
-using session_type = DTestSession<DBasicTest, nary_tree<DBasicTest>>;
+using session_type = DTestSession<DBasicTest, DNaryTree<DBasicTest>>;
 
 // make_status_test
 //   helper: builds a DBasicTest of the given type id whose status is forced

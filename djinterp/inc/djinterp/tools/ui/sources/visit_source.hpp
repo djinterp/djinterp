@@ -204,7 +204,7 @@ public:
      *         outside the space.
      */
     D_NODISCARD
-    maybe<std::size_t> first_visit(
+    DMaybe<std::size_t> first_visit(
         const std::vector<std::size_t>& _indices
     ) const
     {
@@ -276,7 +276,7 @@ public:
      *         0, since visits are recorded at full resolution.
      */
     D_NODISCARD
-    maybe<DScalar> value_at(
+    DMaybe<DScalar> value_at(
         const DCellAddress& _cell,
         std::size_t         _frame
     ) const override

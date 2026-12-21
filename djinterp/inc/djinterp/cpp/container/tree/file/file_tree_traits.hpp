@@ -87,15 +87,15 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type, std::true_type, std::decay
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
-#include "./file_tree_common.hpp"                  // file_node_id, file_type -
+#include "./file_tree_common.hpp"                  // DFileNodeId, DFileType -
                                                    // probes name them
 #include "../../traits/node_container_traits.hpp"  // the shared tree probes
 
 NS_DJINTERP
 
-// file_node_id and file_type appear in every has_*_method probe below -
-// name(file_node_id), resolve(...) -> file_node_id, add_child(file_node_id,
-// const char*, file_type) - and this header imported them from NOWHERE: it
+// DFileNodeId and DFileType appear in every has_*_method probe below -
+// name(DFileNodeId), resolve(...) -> DFileNodeId, add_child(DFileNodeId,
+// const char*, DFileType) - and this header imported them from NOWHERE: it
 // included only <cstddef>, <cstdint>, <type_traits> and djinterp.hpp. Every
 // probe was a hard error the moment it was instantiated, which is why nothing
 // ever caught it: an uninstantiated template is never checked.
@@ -240,12 +240,12 @@ struct has_resolve_method<Type, void_t<decltype(
 
 // has_name_method
 //   node_container_traits.hpp's (decisions L1 and X5), given a file tree's
-// argument at the use: has_name_method<const Type, file_node_id>, the
-// `name(file_node_id, ...)` accessor returning a pooled name pointer (the
+// argument at the use: has_name_method<const Type, DFileNodeId>, the
+// `name(DFileNodeId, ...)` accessor returning a pooled name pointer (the
 // length out-param defaults).
 
 // has_name_str_method
-//   trait: evaluates to true if Type exposes a `name_str(file_node_id)`
+//   trait: evaluates to true if Type exposes a `name_str(DFileNodeId)`
 // accessor returning a std::string.
 template<typename Type,
          typename = void>
@@ -253,9 +253,9 @@ struct has_name_str_method : std::false_type
 {};
 
 // has_name_str_method<Type, void_t<decltype( std::declval<const
-// Type&>().name_str(std::declval<file_node_id>()) )>>
+// Type&>().name_str(std::declval<DFileNodeId>()) )>>
 //   trait: the `void_t<decltype( std::declval<const
-// Type&>().name_str(std::declval<file_node_id>()) )>` case; it reports true.
+// Type&>().name_str(std::declval<DFileNodeId>()) )>` case; it reports true.
 template<typename Type>
 struct has_name_str_method<Type, void_t<decltype(
     std::declval<const Type&>().name_str(std::declval<DFileNodeId>())
@@ -269,7 +269,7 @@ struct has_name_str_method<Type, void_t<decltype(
 #endif
 
 // has_full_path_method
-//   trait: evaluates to true if Type exposes a `full_path(file_node_id, ...)`
+//   trait: evaluates to true if Type exposes a `full_path(DFileNodeId, ...)`
 // accessor reconstructing a path string.
 template<typename Type,
          typename = void>
@@ -277,9 +277,9 @@ struct has_full_path_method : std::false_type
 {};
 
 // has_full_path_method<Type, void_t<decltype( std::declval<const
-// Type&>().full_path(std::declval<file_node_id>()) )>>
+// Type&>().full_path(std::declval<DFileNodeId>()) )>>
 //   trait: the `void_t<decltype( std::declval<const
-// Type&>().full_path(std::declval<file_node_id>()) )>` case; it reports true.
+// Type&>().full_path(std::declval<DFileNodeId>()) )>` case; it reports true.
 template<typename Type>
 struct has_full_path_method<Type, void_t<decltype(
     std::declval<const Type&>().full_path(std::declval<DFileNodeId>())
@@ -302,7 +302,7 @@ struct has_full_path_method<Type, void_t<decltype(
 NS_INTERNAL
 
     // file_tree_noop_visitor
-    //   helper: a callable matching the _fn(file_node_id, depth) shape expected
+    //   helper: a callable matching the _fn(DFileNodeId, depth) shape expected
     // by visit_depth_first / visit_breadth_first.
     struct file_tree_noop_visitor
     {
@@ -312,7 +312,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // has_depth_first_method
-//   trait: evaluates to true if Type exposes a `visit_depth_first(file_node_id,
+//   trait: evaluates to true if Type exposes a `visit_depth_first(DFileNodeId,
 // fn)` traversal.
 template<typename Type,
          typename = void>
@@ -320,10 +320,10 @@ struct has_depth_first_method : std::false_type
 {};
 
 // has_depth_first_method<Type, void_t<decltype( std::declval<const
-// Type&>().visit_depth_first( std::declval<file_node_id>(),
+// Type&>().visit_depth_first( std::declval<DFileNodeId>(),
 // std::declval<internal::file_tree_noop_visitor>()) )>>
 //   trait: the `void_t<decltype( std::declval<const
-// Type&>().visit_depth_first( std::declval<file_node_id>(),
+// Type&>().visit_depth_first( std::declval<DFileNodeId>(),
 // std::declval<internal::file_tree_noop_visitor>()) )>` case; it reports true.
 template<typename Type>
 struct has_depth_first_method<Type, void_t<decltype(
@@ -341,17 +341,17 @@ struct has_depth_first_method<Type, void_t<decltype(
 
 // has_breadth_first_method
 //   trait: evaluates to true if Type exposes a
-// `visit_breadth_first(file_node_id, fn)` traversal.
+// `visit_breadth_first(DFileNodeId, fn)` traversal.
 template<typename Type,
          typename = void>
 struct has_breadth_first_method : std::false_type
 {};
 
 // has_breadth_first_method<Type, void_t<decltype( std::declval<const
-// Type&>().visit_breadth_first( std::declval<file_node_id>(),
+// Type&>().visit_breadth_first( std::declval<DFileNodeId>(),
 // std::declval<internal::file_tree_noop_visitor>()) )>>
 //   trait: the `void_t<decltype( std::declval<const
-// Type&>().visit_breadth_first( std::declval<file_node_id>(),
+// Type&>().visit_breadth_first( std::declval<DFileNodeId>(),
 // std::declval<internal::file_tree_noop_visitor>()) )>` case; it reports true.
 template<typename Type>
 struct has_breadth_first_method<Type, void_t<decltype(
@@ -374,8 +374,8 @@ struct has_breadth_first_method<Type, void_t<decltype(
 
 // has_add_child_method
 //   node_container_traits.hpp's (decision L1), given a file tree's arguments
-// at the use: has_add_child_method<Type, file_node_id, const char*,
-// file_type>, the `add_child(file_node_id, const char*, file_type)` mutator.
+// at the use: has_add_child_method<Type, DFileNodeId, const char*,
+// DFileType>, the `add_child(DFileNodeId, const char*, DFileType)` mutator.
 
 // has_clear_method
 //   trait: evaluates to true if Type exposes a `clear()` mutator.
@@ -552,10 +552,6 @@ struct DFileTreeClass
         is_file_entry_payload<
             file_payload_type_of_t<Type>>::value;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using file_tree_class = DFileTreeClass<Type>;
 
 NS_END  // djinterp
 

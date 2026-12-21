@@ -57,7 +57,7 @@
 *     mi0             a mutable iterable array<int> with extent 0.
 *     ms3             a mutable iterable array<std::string> with extent 3.
 *     atomic4, cow4, rcu4, ts4
-*                     the wrappers over array_opt_type<int>, extent 4.
+*                     the wrappers over DArrayOptType<int>, extent 4.
 *     ay_throws       a value type whose converting constructor may throw.
 *     ay_*_t          expression aliases for is_detected, to ask whether a
 *                     gated member exists on a cell.

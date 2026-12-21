@@ -26,8 +26,8 @@
 * is well-formed, preferring the capture-aware form. Capture-oblivious clauses
 * skip extraction entirely. A handler's result must be convertible to the
 * matcher's Output.
-*   Outcomes. apply() yields maybe<Output> (nothing == no clause matched);
-* apply_result() yields result<Output, DMatchStatus> (err == no match) for
+*   Outcomes. apply() yields DMaybe<Output> (nothing == no clause matched);
+* apply_result() yields DResult<Output, DMatchStatus> (err == no match) for
 * callers that want a typed reason. A void-returning (side-effecting) matcher
 * uses a unit Output type, per result.hpp's convention.
 *   Not here. Mapping a matcher across a collection is a filter/range concern;
@@ -37,7 +37,7 @@
 * HOW TO USE
 * ----------
 *   Include it, build a matcher<Input, Output>, add its clauses in precedence
-* order, then apply() an input for a maybe<Output>, or apply_result() for a
+* order, then apply() an input for a DMaybe<Output>, or apply_result() for a
 * result that says why nothing matched; match_clause gives the same without
 * erasure.
 *
@@ -124,9 +124,6 @@ NS_DJINTERP
 //   typedef: classifies the outcome of a match operation.  Mirrors
 // DPatternStatus / DParseStatus so the three status vocabularies read alike.
 typedef re_std::int32_t DMatchStatus;
-
-// old name, until 0.9.0-rc.1
-typedef DMatchStatus match_status;
 
 // DMatchStatus*
 //   constants: standard match status codes.  Callers may define
@@ -509,11 +506,6 @@ private:
     Pattern m_pattern;
     Handler m_handler;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Pattern,
-         typename Handler>
-using match_clause = DMatchClause<Pattern, Handler>;
 
 // 3.2    when
 //------------------------------------------------------------------------------
@@ -946,11 +938,6 @@ private:
     std::vector<erased_clause>                    m_clauses;
     std::function<output_type(const input_type&)> m_otherwise;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Input,
-         typename Output>
-using matcher = DMatcher<Input, Output>;
 
 
 //==============================================================================

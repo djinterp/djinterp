@@ -179,11 +179,6 @@ private:
     std::variant<A, layer_type> m_node;
 };
 
-// old name, until 0.9.0-rc.1
-template<template<typename> class F,
-         typename                 A>
-using free = DFree<F, A>;
-
 
 //==============================================================================
 // 2.  FREE OPERATIONS

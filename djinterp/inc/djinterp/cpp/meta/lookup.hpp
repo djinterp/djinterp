@@ -193,10 +193,6 @@ struct DNaturalLess
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Key>
-using natural_less = DNaturalLess<Key>;
-
 // DCiLess
 //   struct: case-insensitive ordering over NUL-terminated strings, folding
 // ASCII only.
@@ -214,9 +210,6 @@ struct DCiLess
         return (::d_lookup_compare_string(_lhs, _rhs, true) < 0);
     }
 };
-
-// old name, until 0.9.0-rc.1
-using ci_less = DCiLess;
 
 
 //==============================================================================
@@ -242,10 +235,6 @@ struct DLookupResult
         return m_found;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Record>
-using lookup_result = DLookupResult<Record>;
 
 
 //==============================================================================
@@ -456,11 +445,6 @@ private:
     Compare           m_compare;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Field,
-         typename Compare = DNaturalLess<typename Field::member_type>>
-using typed_view = DTypedView<Field, Compare>;
-
 // make_typed_view
 //   function: deduce a view from an array, so the record count is not written
 // out and cannot disagree with the array.
@@ -585,9 +569,6 @@ public:
         return *this;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using lookup_view = DLookupView;
 
 
 //==============================================================================

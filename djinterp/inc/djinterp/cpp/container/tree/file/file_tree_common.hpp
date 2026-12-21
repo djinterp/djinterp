@@ -86,7 +86,7 @@
 * this index follows the bytes. find_child() is public so a caller who needs the
 * host's folding can descend on their own terms.
 *   Contents:
-*     - file_type           kind of filesystem entry
+*     - DFileType           kind of filesystem entry
 *     - file_entry          fixed-size arena payload (pooled name + type + size)
 *     - scan_context        narrow builder interface handed to a scanner policy
 *     - null_scanner        fallback policy (no OS support; scans nothing)
@@ -119,7 +119,7 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  file_type
+1.  DFileType
     ---------
 2.  file_entry
     ----------
@@ -199,7 +199,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  file_type
+// 1.  DFileType
 //==============================================================================
 
 // DFileType
@@ -213,9 +213,6 @@ enum DFileType : re_std::uint8_t
     file_type_other     = 4
 };
 
-// old name, until 0.9.0-rc.1
-using file_type = DFileType;
-
 
 //==============================================================================
 // 2.  file_entry
@@ -227,7 +224,7 @@ using file_type = DFileType;
 // cache-dense. NOTE. A file_entry does NOT carry its name; it carries a
 // REFERENCE into the pool. So a predicate over a bare file_entry can test type
 // and size but cannot see the name - which is why the useful predicate shape
-// here is bool(file_node_id), taking the tree along. filter() accepts both (see
+// here is bool(DFileNodeId), taking the tree along. filter() accepts both (see
 // section 6.7).
 struct DFileEntry
 {
@@ -261,9 +258,6 @@ struct DFileEntry
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using file_entry = DFileEntry;
-
 
 //==============================================================================
 // 3.  NODE STORAGE (arena -> pool)
@@ -273,8 +267,8 @@ using file_entry = DFileEntry;
 // (acquire()) and never moves one, so a node HANDLE is a POINTER, not a
 // dense uint32 index into a vector.
 //
-//   file_node_id therefore changes meaning: it is still the opaque handle every
-// caller passes around, resolve() returns, and every bool(file_node_id)
+//   DFileNodeId therefore changes meaning: it is still the opaque handle every
+// caller passes around, resolve() returns, and every bool(DFileNodeId)
 // predicate takes - so the public surface survives - but it no longer indexes
 // anything. The two places that cared:
 //     - lookup_key() seeded the hash with the parent's INDEX; it now seeds with
@@ -287,7 +281,7 @@ using file_entry = DFileEntry;
 
 // DFileNode
 //   struct: a node of the tree. Lives in the pool; linked to its neighbours by
-// pointer. Was arena_node<file_entry>, whose links were dense indices.
+// pointer. Was DArenaNode<file_entry>, whose links were dense indices.
 struct DFileNode
 {
     DFileEntry data;
@@ -308,15 +302,9 @@ struct DFileNode
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using file_node = DFileNode;
-
 // DFileNodeId / null_file_node
 //   the node HANDLE. A pointer into the pool, not an index.
 using DFileNodeId = DFileNode*;
-
-// old name, until 0.9.0-rc.1
-using file_node_id = DFileNodeId;
 
 D_STATIC_CONSTEXPR DFileNodeId null_file_node = nullptr;
 
@@ -338,7 +326,7 @@ class DFileTreeCore;
 //   class: the narrow interface a scanner policy uses to build the tree. It
 // owns no state of its own - it is a thin, non-owning view onto a
 // file_tree_core that exposes exactly two operations: intern_child(parent,
-// name, len, type, size) -> file_node_id interns the UTF-8 name, allocates a
+// name, len, type, size) -> DFileNodeId interns the UTF-8 name, allocates a
 // node, links it under parent, registers the (parent, name) lookup, and returns
 // the new node id. recurse(dir_path, node) re-enters the active scanner policy
 // for a child directory. Routed through the context so the policy never needs a
@@ -392,10 +380,6 @@ private:
     core_type& m_core;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Core>
-using scan_context = DScanContext<Core>;
-
 
 //==============================================================================
 // 5.  null_scanner
@@ -404,7 +388,7 @@ using scan_context = DScanContext<Core>;
 // DNullScanner
 //   policy: the fallback scanner. Compiles everywhere and scans nothing.
 // Selected when a requested operating_system has no backend compiled into the
-// current build, so that file_tree<operating_system::X> always instantiates.
+// current build, so that DFileTree<operating_system::X> always instantiates.
 struct DNullScanner
 {
     // scan
@@ -420,9 +404,6 @@ struct DNullScanner
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using null_scanner = DNullScanner;
 
 
 //==============================================================================
@@ -459,19 +440,19 @@ public:
     // Read this one.
     //   Every link in this tree - parent, first_child, last_child, and both
     // sibling pointers - is a RAW POINTER into the pool, and so is every
-    // file_node_id the caller is holding. So the pool must never move a slot.
+    // DFileNodeId the caller is holding. So the pool must never move a slot.
     //
     //   The djinterp pool (memory/pool.hpp, over the C kernel dj_pool) grows
     // by taking another block from its source and never moves a slot: every
     // block holds the same number of slots, and only the table of blocks is
     // ever reallocated. So any djinterp pool will do, and the guard checks
     // that the Pool IS one - a pool of some other kind that grew by moving
-    // its storage would turn every link, every file_node_id you are holding
+    // its storage would turn every link, every DFileNodeId you are holding
     // and the root itself into dangling pointers, and would usually appear to
     // work while it did.
     static_assert(
         std::is_base_of<DRawPool, pool_type>::value,
-        "file_tree stores every node link and every file_node_id as a raw "
+        "file_tree stores every node link and every DFileNodeId as a raw "
         "pointer into the pool, so the pool must never move a slot. Use a "
         "djinterp pool (memory/pool.hpp): it grows by taking another block and "
         "never moves a slot.");
@@ -491,7 +472,7 @@ public:
 
     // keep_set
     //   the set filter() marks its ancestor-closure into. It was a vector
-    // indexed by file_node_id; a file_node_id is a pointer now and indexes
+    // indexed by DFileNodeId; a DFileNodeId is a pointer now and indexes
     // nothing.
     using keep_set = std::unordered_set<DFileNodeId>;
 
@@ -574,7 +555,7 @@ public:
 
     // scan
     //   populates the tree from the directory at _path using the bound scanner
-    // policy. Clears existing content first. Returns the root file_node_id, or
+    // policy. Clears existing content first. Returns the root DFileNodeId, or
     // null_file_node on failure.
     //
     //   The SCANNED PATH IS RETAINED (m_root_path). It used to be thrown away
@@ -1068,7 +1049,7 @@ public:
     // operator[]
     //   dereferences the handle. Kept so file_tree_path.hpp and
     // file_tree_filter.hpp read a node the same way they always did; a
-    // file_node_id is simply a pointer now, so this is the indirection the
+    // DFileNodeId is simply a pointer now, so this is the indirection the
     // arena used to do.
     node_type& operator[](
         DFileNodeId _id
@@ -1110,7 +1091,7 @@ public:
     }
 
     // visit_depth_first
-    //   invokes _fn(file_node_id, level) in pre-order.
+    //   invokes _fn(DFileNodeId, level) in pre-order.
     //
     //   The second argument is the LEVEL - the distance DOWN FROM THE ROOT,
     // and the length of the node's address. It is not the depth; see height().
@@ -1151,7 +1132,7 @@ public:
     }
 
     // visit_breadth_first
-    //   invokes _fn(file_node_id, level) in level order - the strata L_0, L_1,
+    //   invokes _fn(DFileNodeId, level) in level order - the strata L_0, L_1,
     // ...
     template<typename Fn>
     void visit_breadth_first(
@@ -1210,8 +1191,8 @@ public:
     // other does not build a tree to preserve it in. TWO PREDICATE SHAPES. A
     // file_entry carries a name OFFSET, not a name, so a predicate over a bare
     // payload can test type and size but CANNOT SEE THE NAME. The useful shape
-    // is therefore bool(file_node_id) - it takes the tree along. Both are
-    // accepted, disjointly: bool(file_node_id) the useful one; sees names,
+    // is therefore bool(DFileNodeId) - it takes the tree along. Both are
+    // accepted, disjointly: bool(DFileNodeId) the useful one; sees names,
     // paths, levels bool(const file_entry&) the payload one - and the shape the
     // framework's native_filter_helper probes for, which is what makes this
     // container's filter strategy NATIVE
@@ -1248,7 +1229,7 @@ public:
         // about its DESCENDANTS, so they must be settled first. The arena has
         // no free list, so we decide BEFORE building rather than building and
         // undoing.
-        //     A file_node_id is a POINTER now, so it indexes nothing: the
+        //     A DFileNodeId is a POINTER now, so it indexes nothing: the
         //     keep-set that used to be a vector sized by arena.size() is a
         //     hash set.
         keep_set keep;
@@ -1286,7 +1267,7 @@ public:
     //
     //   Note what it can and cannot ask: a file_entry knows its type and size,
     // and does NOT know its name. For anything that reads a name, use the
-    // bool(file_node_id) form above.
+    // bool(DFileNodeId) form above.
     template<typename Pred,
              typename std::enable_if<
                  !is_invocable_with<Pred, DFileNodeId>::value &&
@@ -1909,12 +1890,6 @@ private:
     std::unordered_map<re_std::uint64_t, DFileNodeId> m_lookup;
     std::string                                m_root_path;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename    Scanner,
-         typename    Pool    = ::djinterp::DPool<DFileNode>,
-         typename... Options>
-using file_tree_core = DFileTreeCore<Scanner, Pool, Options...>;
 
 NS_END  // djinterp
 

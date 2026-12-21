@@ -116,9 +116,6 @@ NS_DJINTERP
         }
     };
 
-    // old name, until 0.9.0-rc.1
-    using dfs_policy = DDfsPolicy;
-
     // DBfsPolicy
     //   struct: Breadth-First Search (level-order) policy. State requirement:
     // FIFO queue. Implemented via vector with a read-head for constexpr safety.
@@ -156,9 +153,6 @@ NS_DJINTERP
             return val;
         }
     };
-
-    // old name, until 0.9.0-rc.1
-    using bfs_policy = DBfsPolicy;
 
     // DPostOrderPolicy
     //   struct: Depth-First Post-Order policy. Uses a two-stack approach: push
@@ -224,9 +218,6 @@ NS_DJINTERP
             return val;
         }
     };
-
-    // old name, until 0.9.0-rc.1
-    using post_order_policy = DPostOrderPolicy;
 
     //==========================================================================
     // 2.  ITERATOR STATE WRAPPERS
@@ -490,14 +481,6 @@ NS_DJINTERP
         state_type m_state;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename ArenaType,
-             typename ValueType,
-             typename Policy    = DDfsPolicy,
-             bool     IsConst   = false>
-    using arena_iterator =
-        DArenaIterator<ArenaType, ValueType, Policy, IsConst>;
-
     //==========================================================================
     // 4.  CONVENIENCE ALIASES
     //==========================================================================
@@ -509,13 +492,6 @@ NS_DJINTERP
              typename Policy = DDfsPolicy>
     using DConstArenaIterator =
         DArenaIterator<ArenaType, ValueType, Policy, true>;
-
-    // old name, until 0.9.0-rc.1
-    template<typename ArenaType,
-             typename ValueType,
-             typename Policy = DDfsPolicy>
-    using const_arena_iterator =
-        DConstArenaIterator<ArenaType, ValueType, Policy>;
 
 NS_END  // djinterp
 

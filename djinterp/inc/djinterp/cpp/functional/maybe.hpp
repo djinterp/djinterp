@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [functional]                                                maybe.hpp
 *
-* maybe<T>: a value or nothing, inside the monad protocol.
+* DMaybe<T>: a value or nothing, inside the monad protocol.
 *   Represents a value that may or may not be present. Equivalent in purpose to
 * std::optional<T> (C++17) but available on C++11+, integrated with the djinterp
 * monad protocol, and with a richer fluent API for functional pipelines.
-*   maybe<T> is "nothing" or "just(x)". All inspection methods are explicit (no
+*   DMaybe<T> is "nothing" or "just(x)". All inspection methods are explicit (no
 * implicit bool conversion that would defeat type safety), and value access on a
 * "nothing" yields default-constructed Type (use value_or, expect, or
 * pattern-match via match() for safer access).
@@ -17,8 +17,8 @@
 *   Include it, make values with just(x) and nothing<T>(), inspect them with
 * has_value, value_or, expect or match, and chain them with map, and_then and
 * the operator| combinators.
-*     maybe<int> a = just(5);
-*     maybe<int> b = nothing<int>();
+*     DMaybe<int> a = just(5);
+*     DMaybe<int> b = nothing<int>();
 *
 *     if (a.has_value()) { ...use a.value()... }
 *     int x = b.value_or(0);                          // 0
@@ -35,7 +35,7 @@
 *         []      { return std::string("none"); });
 *
 *     // conversion from pointer / std::optional-like sources
-*     maybe<int> p = from_pointer(some_int_ptr);
+*     DMaybe<int> p = from_pointer(some_int_ptr);
 *
 * OPTIONS
 * -------
@@ -108,7 +108,7 @@ NS_DJINTERP
 
 // nothing_t
 //   struct: tag type used to construct an empty maybe. Distinct
-// from a value-constructor parameter so that maybe<T>(nothing_v)
+// from a value-constructor parameter so that DMaybe<T>(nothing_v)
 // is unambiguously the empty case.
 struct nothing_t
 {
@@ -669,10 +669,6 @@ private:
     bool m_has_value;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using maybe = DMaybe<Type>;
-
 ///////////////////////////////////////////////////////////////////////////////
 //                            EQUALITY OPERATORS                             //
 ///////////////////////////////////////////////////////////////////////////////
@@ -741,7 +737,7 @@ operator==(
 NS_INTERNAL
 
     // is_maybe_helper
-    //   helper: primary is std::false_type; the maybe<Type> partial
+    //   helper: primary is std::false_type; the DMaybe<Type> partial
     // specialization lifts it to std::true_type. Kept internal so the
     // public is_maybe can decay its argument before matching.
     template<typename Type>
@@ -791,7 +787,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_maybe
-//   trait: true if Type is a maybe<U> specialization, after
+//   trait: true if Type is a DMaybe<U> specialization, after
 // stripping cv-qualifiers and references. False for every other
 // type, including unrelated optional-like types.
 template<typename Type>
@@ -828,7 +824,7 @@ static constexpr bool is_maybe_predicate_v =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // maybe_type
-//   concept: satisfied by any maybe<U> specialization (cv-ref
+//   concept: satisfied by any DMaybe<U> specialization (cv-ref
 // stripped). The C++20 parallel of is_maybe. Named maybe_type to
 // avoid clashing with djinterp::predicate (the std concept already
 // re-exported in concepts.hpp).
@@ -851,7 +847,7 @@ concept maybe_predicate_for = is_maybe_predicate<Pred, Type>::value;
 
 // just
 //   function: builds a maybe holding _value. Equivalent to
-// maybe<T>(value) but reads more clearly at call sites.
+// DMaybe<T>(value) but reads more clearly at call sites.
 template<typename Type>
 D_NODISCARD D_CONSTEXPR
 DMaybe<typename std::decay<Type>::type>
@@ -1086,7 +1082,7 @@ auto operator|
 // 5.  MONAD TRAITS SPECIALIZATION
 //==============================================================================
 
-// monad_traits<maybe<Type>>
+// monad_traits<DMaybe<Type>>
 //   specialization: makes maybe participate in the generic monad
 // protocol. Exposes value_type, rebind, unit, and bind.
 template<typename Type>
@@ -1127,11 +1123,11 @@ struct monad_traits<DMaybe<Type>>
     }
 };
 
-// foldable_traits<maybe<Type>>
+// foldable_traits<DMaybe<Type>>
 //   specialization: makes maybe participate in the generic foldable
 // protocol. A maybe folds over its zero-or-one carried value: fold_left
 // applies the reducer once when just, and is the identity when nothing.
-// Keyed on is_maybe so the single instance covers every maybe<T>.
+// Keyed on is_maybe so the single instance covers every DMaybe<T>.
 template<typename Maybe>
 struct foldable_traits<
     Maybe,
@@ -1200,7 +1196,7 @@ zip_with(
 }
 
 // flatten (maybe)
-//   function: collapses maybe<maybe<T>> to maybe<T>. Equivalent
+//   function: collapses DMaybe<DMaybe<T>> to DMaybe<T>. Equivalent
 // to monad_join for maybe.
 template<typename Type>
 D_NODISCARD
@@ -1218,7 +1214,7 @@ flatten(
 }
 
 // collect (container of maybe)
-//   function: turns a container of maybe<T> into maybe<container<T>>.
+//   function: turns a container of DMaybe<T> into DMaybe<container<T>>.
 // Returns just(vector) if every element is just, otherwise nothing.
 // Equivalent to Haskell's sequence for the maybe monad.
 //   SFINAE-constrained (via is_maybe on the element type), as
@@ -1262,7 +1258,7 @@ collect(
 // together with the next state (some) or signals exhaustion (none).
 //
 //   Reuses the framework's existing carriers of optionality and pairing rather
-// than introducing a new type: optionality is maybe<>, the (value, next_state)
+// than introducing a new type: optionality is DMaybe<>, the (value, next_state)
 // pairing is DKvPair<>.  Under C++20 a step is a constant expression - maybe's
 // union storage and destructor are both constexpr there - so an unfold can be
 // materialized at compile time.  On the C++17 floor maybe has a non-trivial

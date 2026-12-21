@@ -34,7 +34,7 @@ bool tests_override_identity_t()
     // the basic contract
     D_OV_CHECK(ok, std::is_same_v<identity_t<ov_base>::type, ov_base>);
     D_OV_CHECK(ok, std::is_same_v<identity_t<int>::type, int>);
-    D_OV_CHECK(ok, std::is_same_v<identity_t<DDropped>::type, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<identity_t<DDropped>::type, DDropped>);
 
     // qualifiers and non-object types survive intact - no decay
     D_OV_CHECK(ok, std::is_same_v<identity_t<const int>::type, const int>);
@@ -94,7 +94,7 @@ bool tests_override_always_drop()
     D_OV_CHECK(ok, std::is_same_v<always_drop<ov_base>::type, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<always_drop<int>::type, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<always_drop<void>::type, DDropped>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<DDropped>::type, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<DDropped>::type, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<always_drop<int(int)>::type, DDropped>);
 
     // and the sentinel it yields is the one the filter recognises
@@ -103,11 +103,11 @@ bool tests_override_always_drop()
                        ov_always_drop_holds,
                        D_TEST_HOSTILE_TYPES>::value);
 
-    // it is the exact opposite of identity_t everywhere but at `dropped`
+    // it is the exact opposite of identity_t everywhere but at `DDropped`
     D_OV_CHECK(ok, !std::is_same_v<always_drop<ov_base>::type,
                                    identity_t<ov_base>::type>);
     D_OV_CHECK(ok, std::is_same_v<always_drop<DDropped>::type,
-                                  identity_t<dropped>::type>);
+                                  identity_t<DDropped>::type>);
 
     // accepted as a unary metafunction slot, and it makes a hook drop
     D_OV_CHECK(ok, ov_binds_unary<always_drop>::value);
@@ -148,7 +148,7 @@ bool tests_override_always_keep_left()
     D_OV_CHECK(ok, std::is_same_v<
                        always_keep_left<void, int>::type, void>);
     D_OV_CHECK(ok, std::is_same_v<
-                       always_keep_left<dropped, ov_base>::type, dropped>);
+                       always_keep_left<DDropped, ov_base>::type, DDropped>);
 
     // every type works in the kept position, and in the ignored one
     D_OV_CHECK(ok, ::djinterp::test::holds_for_all<
@@ -194,7 +194,7 @@ bool tests_override_always_keep_right()
     D_OV_CHECK(ok, std::is_same_v<
                        always_keep_right<int, void>::type, void>);
     D_OV_CHECK(ok, std::is_same_v<
-                       always_keep_right<ov_base, dropped>::type, dropped>);
+                       always_keep_right<ov_base, DDropped>::type, DDropped>);
 
     // every type works in the kept position, and in the ignored one
     D_OV_CHECK(ok, ::djinterp::test::holds_for_all<

@@ -268,10 +268,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using list_base = DListBase<Derived>;
-
 
 //==============================================================================
 // 2.  FREE FUNCTIONS

@@ -37,7 +37,7 @@
 * dereferenceable - so DSrcInt (testable, not dereferenceable) and DSrcDeref
 * (dereferenceable, not testable) each fail on exactly one.
 *
-*   Fixtures are named functors rather than lambdas, and maybe<T> is a plain
+*   Fixtures are named functors rather than lambdas, and DMaybe<T> is a plain
 * aggregate, so the suite builds on every floor the module claims: C++11 through
 * C++20.  std::optional appears only under a C++17 gate.
 *
@@ -433,7 +433,7 @@ struct DSrcVoid
     void operator()() const {}
 };
 
-// step_count: an unfold step - State -> maybe<next State>; terminates at 3.
+// step_count: an unfold step - State -> DMaybe<next State>; terminates at 3.
 struct step_count
 {
     maybe<int> operator()(

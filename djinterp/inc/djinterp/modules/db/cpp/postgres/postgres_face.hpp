@@ -593,9 +593,6 @@ private:
     struct dj_postgres_statement* m_statement;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DPostgresStatement postgres_statement;
-
 // 1.2    The connection
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -4560,9 +4557,6 @@ private:
 
     struct pg_conn* m_db;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DPostgres postgres;
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------

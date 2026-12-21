@@ -3,7 +3,7 @@
 *
 * DOperatingSystem: the selector that picks a filesystem backend.
 *   Defines the operating_system enum - the public selector shared by the
-* filesystem layer (file_tree<>, file_attributes<>) to choose a backend. Its
+* filesystem layer (DFileTree<>, DFileAttributes<>) to choose a backend. Its
 * values mirror the env.h D_ENV_OS_FLAG_* families so a detected D_ENV_OS_ID can
 * be folded onto one of them, and so cfg_filesys.h's D_CFG_FILESYS_ALLOW_*
 * gating lines up one-to-one with the members here.
@@ -65,8 +65,8 @@ NS_DJINTERP
 //==============================================================================
 
 // DOperatingSystem
-//   enum: selects which backend a filesystem facility uses (file_tree<>,
-// file_attributes<>). Values intentionally mirror the env.h D_ENV_OS_FLAG_*
+//   enum: selects which backend a filesystem facility uses (DFileTree<>,
+// DFileAttributes<>). Values intentionally mirror the env.h D_ENV_OS_FLAG_*
 // families so a detected D_ENV_OS_ID can be folded onto one of these.
 //
 //   The enum is the *public selector*; each facility maps a value onto a
@@ -93,9 +93,6 @@ enum class DOperatingSystem : re_std::uint8_t
     // explicit no-op
     none            = 255   // null backend; never touches the OS
 };
-
-// old name, until 0.9.0-rc.1
-using operating_system = DOperatingSystem;
 
 NS_END  // djinterp
 

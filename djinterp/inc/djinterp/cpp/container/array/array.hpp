@@ -135,7 +135,7 @@ using re_std::dynamic_extent;
 // type per set, and an array's pack mixes these with the universal axes
 // (lifetime, iterability), so both are container_axis enumerators, named
 // here as the module has always named them: `DOption<array_type_key, T>` is
-// what array_opt_type<T> spells.
+// what DArrayOptType<T> spells.
 D_CONSTEXPR_INLINE_VAR DContainerAxis array_type_key =
     DContainerAxis::element_type;
 D_CONSTEXPR_INLINE_VAR DContainerAxis array_extent_key =
@@ -700,10 +700,6 @@ private:
         value_type[m_storage_n]
     >::type m_data;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Options>
-using array = DArray<Options...>;
 
 // is_contiguous_array<array<Options...>>
 //   trait: every cell of array<> stores its elements in one contiguous

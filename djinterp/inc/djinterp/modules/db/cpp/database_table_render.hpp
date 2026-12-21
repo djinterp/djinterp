@@ -19,7 +19,7 @@
 * and the rest, through the faces), quote_identifier (database.hpp) quotes
 * its names, and commit() writes its rows. So store_table, for a DDatabaseTable,
 * is its commit(), and load_table, the adjoint direction, its refresh().
-*   A DDatabaseTable is not a table_base: table_base<Derived, Type> is a
+*   A DDatabaseTable is not a table_base: DTableBase<Derived, Type> is a
 * CRTP mixin over one contiguous buffer of one type of cell, row by row,
 * reached through data(), and a DDatabaseTable holds rows apart, each a
 * vector of values typed by column. A relational table is the rank-2,
@@ -216,9 +216,6 @@ public:
         std::string m_target_column;
     };
 
-    // old name, until 0.9.0-rc.1
-    using foreign_ref = DForeignRef;
-
     explicit DRelationalTableView(
         const Table& _table
     ) noexcept
@@ -381,10 +378,6 @@ public:
 private:
     const Table* m_table;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Table>
-using relational_table_view = DRelationalTableView<Table>;
 
 // 2.1.2
 // make_relational_table_view

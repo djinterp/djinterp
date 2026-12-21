@@ -118,7 +118,7 @@ NS_DJINTERP
 // be. This is what a table_builder IS, once its declarators are folded;
 // keeping it a separate type lets the parser name the same thing.
 //
-//   Shape : a table_shape<Height, Cols...>
+//   Shape : a DTableShape<Height, Cols...>
 //   Layout : a layout<Regions...> (trivial_layout = the ordinary table)
 //   TableOpts : the table policy set (an DOptionSet; C++17)
 //   AxisOpts : the container axis set (an DOptionSet; C++17)
@@ -190,13 +190,6 @@ struct DTableModel
         "runs past the extents, or two merges overlap.");
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Shape,
-         typename Layout    = DTrivialLayout,
-         typename TableOpts = void,
-         typename AxisOpts  = void>
-using table_model = DTableModel<Shape, Layout, TableOpts, AxisOpts>;
-
 
 //==============================================================================
 // 2.  model_of
@@ -209,8 +202,8 @@ using table_model = DTableModel<Shape, Layout, TableOpts, AxisOpts>;
 // that can name a shape and a layout can produce a model the same way.
 //
 // Usage:
-//   using t = table_builder<columns<int,int>, row<a, b>>;
-//   using m = model_of_t<t>; // == table_model<table_shape<1,int,int>, ...>
+//   using t = DTableBuilder<columns<int,int>, row<a, b>>;
+//   using m = model_of_t<t>; // == table_model<DTableShape<1,int,int>, ...>
 template<typename Builder,
          typename = void>
 struct model_of;
@@ -490,11 +483,6 @@ private:
     Metadata       m_metadata;   // headers + open key-value entries
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Cell     = std::string,
-         typename Metadata = DTableMetadata<>>
-using table_model_value = DTableModelValue<Cell, Metadata>;
-
 // D_CFG_TABLE_RENDER compiles the compose leg; the parser's round-trip laws
 // need it, so cfg_table.h turns it on wherever the parser is on.
 #if D_INTERNAL_TABLE_RENDER
@@ -542,9 +530,6 @@ struct DRenderOptions
           m_min_width(1)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using render_options = DRenderOptions;
 
 NS_INTERNAL
 

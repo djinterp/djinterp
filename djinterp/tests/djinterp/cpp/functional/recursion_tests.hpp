@@ -4,10 +4,10 @@
 *   Unit-test declarations for core/functional/recursion.hpp.  One declaration
 * group per section of the module under test:
 *
-*     recursion_tests_mu.cpp        - I.        mu<F>, the least fixed point
+*     recursion_tests_mu.cpp        - I.        DMu<F>, the least fixed point
 *     recursion_tests_traits.cpp    - II-IV.    recursive_traits /
 *                                                corecursive_traits, detection,
-*                                                the mu<F> instances
+*                                                the DMu<F> instances
 *     recursion_tests_cata.cpp      - V.        cata[phi], the universal fold
 *     recursion_tests_ana.cpp       - VI.       ana[psi], the universal unfold
 *     recursion_tests_hylo.cpp      - VII.      hylo, the deforested refold

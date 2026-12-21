@@ -679,7 +679,7 @@ public:
      *         none.
      */
     D_NODISCARD
-    maybe<std::string> value_of(
+    DMaybe<std::string> value_of(
         const std::string& _key
     ) const
     {
@@ -930,7 +930,7 @@ build_command_parser()
  * @return the command term, or the parse's failure as a DCliStatus.
  */
 D_NODISCARD inline
-result<DCommandPipeline, DCliStatus>
+DResult<DCommandPipeline, DCliStatus>
 parse_tokens(
     const std::vector<DArgToken>& _tokens
 )
@@ -958,7 +958,7 @@ parse_tokens(
  * @return the command term, or the parse's failure as a DCliStatus.
  */
 D_NODISCARD inline
-result<DCommandPipeline, DCliStatus>
+DResult<DCommandPipeline, DCliStatus>
 parse_line(
     const std::string& _line
 )
@@ -973,7 +973,7 @@ parse_line(
  * @return the command term, or the parse's failure as a DCliStatus.
  */
 D_NODISCARD inline
-result<DCommandPipeline, DCliStatus>
+DResult<DCommandPipeline, DCliStatus>
 parse_argv(
     const std::vector<std::string>& _args
 )
@@ -998,7 +998,7 @@ class DCommandSpec
 public:
     using value_type   = Value;
     using handler_type =
-        std::function<result<Value, DCliStatus>(
+        std::function<DResult<Value, DCliStatus>(
             const DParsedOptions&,
             const Value&)>;
 
@@ -1033,7 +1033,7 @@ public:
      * @return the handler's value, or its failure.
      */
     D_NODISCARD
-    result<Value, DCliStatus> invoke(
+    DResult<Value, DCliStatus> invoke(
         const DParsedOptions& _options,
         const Value&          _input
     ) const
@@ -1093,7 +1093,7 @@ public:
      * @return the first command registered under the name, or nothing.
      */
     D_NODISCARD
-    maybe<spec_type> resolve(
+    DMaybe<spec_type> resolve(
         const std::string& _name
     ) const
     {
@@ -1167,14 +1167,14 @@ private:
  */
 template<typename Value>
 D_NODISCARD
-result<Value, DCliStatus>
+DResult<Value, DCliStatus>
 run(
     const DCommandPipeline&        _pipeline,
     const DCommandRegistry<Value>& _registry,
     const Value&                   _seed
 )
 {
-    result<Value, DCliStatus> acc = ok<Value, DCliStatus>(_seed);
+    DResult<Value, DCliStatus> acc = ok<Value, DCliStatus>(_seed);
 
     // each stage, the last one's value its input
     for (std::size_t i = 0; i < _pipeline.size(); ++i)
@@ -1186,7 +1186,7 @@ run(
         }
 
         const DCommandInvocation&  inv  = _pipeline[i];
-        maybe<DCommandSpec<Value>> spec = _registry.resolve(inv.verb);
+        DMaybe<DCommandSpec<Value>> spec = _registry.resolve(inv.verb);
 
         // no command of the verb's name
         if (spec.is_nothing())
@@ -1212,14 +1212,14 @@ run(
  */
 template<typename Value>
 D_NODISCARD
-result<Value, DCliStatus>
+DResult<Value, DCliStatus>
 evaluate(
     const std::string&             _line,
     const DCommandRegistry<Value>& _registry,
     const Value&                   _seed
 )
 {
-    result<DCommandPipeline, DCliStatus> parsed = parse_line(_line);
+    DResult<DCommandPipeline, DCliStatus> parsed = parse_line(_line);
 
     // the line did not parse
     if (parsed.is_err())
@@ -1243,14 +1243,14 @@ evaluate(
  */
 template<typename Value>
 D_NODISCARD
-result<Value, DCliStatus>
+DResult<Value, DCliStatus>
 evaluate_argv(
     const std::vector<std::string>& _args,
     const DCommandRegistry<Value>&  _registry,
     const Value&                    _seed
 )
 {
-    result<DCommandPipeline, DCliStatus> parsed = parse_argv(_args);
+    DResult<DCommandPipeline, DCliStatus> parsed = parse_argv(_args);
 
     // the vector did not parse
     if (parsed.is_err())

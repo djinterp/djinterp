@@ -771,9 +771,6 @@ enum class DLinkedListOption : unsigned
     hierarchical   = 0x800u
 };
 
-// old name, until 0.9.0-rc.1
-using linked_list_option = DLinkedListOption;
-
 // operator|
 //   operator: bitwise OR of linked_list_option flags.
 inline constexpr
@@ -953,10 +950,6 @@ struct DLinkedListClass
     static constexpr bool is_intrusive  = is_intrusive_list<Type>::value;
     static constexpr bool is_owning     = !is_intrusive;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using linked_list_class = DLinkedListClass<Type>;
 
 
 //==============================================================================

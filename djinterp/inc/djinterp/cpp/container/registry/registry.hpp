@@ -652,21 +652,6 @@ private:
     KeyCompare   m_cmp;       // strict-weak order on keys
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Record,
-         typename    KeyProj,
-         typename    ValueProj,
-         typename    KeyCompare     = std::less<>,
-         bool        UniqueKeys     = true,
-         bool        KeyDisjoint    = false,
-         typename    RekeyPolicy    = DRejectRekey,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using registry =
-    DRegistry<Record, KeyProj, ValueProj, KeyCompare, UniqueKeys, KeyDisjoint,
-              RekeyPolicy, SizeType, DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  KV PROJECTIONS + kv_registry
@@ -688,9 +673,6 @@ struct DKvKey
     }
 };
 
-// old name, until 0.9.0-rc.1
-using kv_key = DKvKey;
-
 struct DKvValue
 {
     template<typename Pair>
@@ -702,9 +684,6 @@ struct DKvValue
         return static_cast<Pair&&>(_p).value;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using kv_value = DKvValue;
 
 // DKvRegistry
 //   alias: the common registry - a map/multimap of DKvPair<Key, Value> keyed
@@ -723,15 +702,6 @@ using DKvRegistry = DRegistry<DKvPair<Key, Value>,
                              UniqueKeys,
                              /*KeyDisjoint=*/true,
                              RekeyPolicy>;
-
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value,
-         typename KeyCompare  = std::less<>,
-         bool     UniqueKeys  = true,
-         typename RekeyPolicy = DRejectRekey>
-using kv_registry =
-    DKvRegistry<Key, Value, KeyCompare, UniqueKeys, RekeyPolicy>;
 
 
 //==============================================================================

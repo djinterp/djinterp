@@ -126,10 +126,10 @@ NS_INTERNAL
     //     user's pack with a re-emitted four-option canonical
     //     form breaks that contract whenever the user
     //     passes fewer than four options (e.g.
-    //     `DThreadsafeArray<array_opt_type<int>,
+    //     `DThreadsafeArray<DArrayOptType<int>,
     //                       DArrayOptExtent<8>>::
     //                       underlying_type` is expected to
-    //     equal `array<array_opt_type<int>,
+    //     equal `array<DArrayOptType<int>,
     //                  DArrayOptExtent<8>>`).
     //   - At the same time, the lambda-parameter contract
     //     for `apply()` / `apply_read()` / `optimistic()` /

@@ -318,7 +318,7 @@ template<typename B,
          typename D>
 struct merge_args_union
 {
-    using type = dropped;
+    using type = DDropped;
 };
 
 // 2.1.2
@@ -394,7 +394,7 @@ NS_INTERNAL
              typename D>
     struct lazy_delta_only<true, Policy, D>
     {
-        using type = dropped;
+        using type = DDropped;
     };
 
     // 3.1.3
@@ -413,7 +413,7 @@ NS_INTERNAL
     // append_if_kept<...>
     //   trait: a dropped position: the tuple as it was.
     template<typename Tup>
-    struct append_if_kept<Tup, dropped>
+    struct append_if_kept<Tup, DDropped>
     {
         using type = Tup;
     };
@@ -655,7 +655,7 @@ using DOverrideReplace = DKeepDelta;
 
 // DOverrideKeep
 //   type: keep_base: the base wins, the delta ignored.
-using DOverrideKeep = keep_base;
+using DOverrideKeep = DKeepBase;
 
 // DOverrideSubset
 //   type: DDropExtras: the delta must overlap the base.

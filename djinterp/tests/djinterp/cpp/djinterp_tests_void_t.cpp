@@ -98,7 +98,7 @@ bool tests_void_t_detection_idiom()
     D_DT_CHECK(_ok, dt_has_type_member< ::djinterp::clean<int> >::value == true);
 
     // abs_value<int,-3> exposes a static ::value member
-    D_DT_CHECK(_ok, dt_has_value_member< ::djinterp::abs_value<int, -3> >::value == true);
+    D_DT_CHECK(_ok, dt_has_value_member< ::djinterp::DAbsValue<int, -3> >::value == true);
     D_DT_CHECK(_ok, dt_has_value_member<dt_carrier_empty>::value == false);
 
     return _ok;

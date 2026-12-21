@@ -143,9 +143,6 @@ struct DMultiplicityKind
     };
 };
 
-// old name, until 0.9.0-rc.1
-typedef DMultiplicityKind multiplicity_kind;
-
 // multiplicity_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 D_CONSTEXPR_REQ

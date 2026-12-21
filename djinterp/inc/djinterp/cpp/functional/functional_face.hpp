@@ -162,9 +162,6 @@ private:
     dj_reducer m_core;
 };
 
-// old name, until 0.9.0-rc.1
-using reducer = DReducer;
-
 // DSemigroup
 //   Wraps `dj_semigroup`. `mappend` forwards to `d_mappend`, so associativity
 // is whatever the C instance says it is - there is no second combine here to
@@ -231,9 +228,6 @@ public:
 private:
     dj_semigroup m_core;
 };
-
-// old name, until 0.9.0-rc.1
-using semigroup = DSemigroup;
 
 // DMonoid
 //   Wraps `dj_monoid`. The forgetful map to the semigroup is the C one, so the
@@ -330,9 +324,6 @@ private:
     dj_monoid m_core;
 };
 
-// old name, until 0.9.0-rc.1
-using monoid = DMonoid;
-
 // DProducer
 //   Wraps `dj_producer`. Pulling is destructive on both sides, because it is
 // the same state being advanced.
@@ -392,9 +383,6 @@ public:
 private:
     dj_producer m_core;
 };
-
-// old name, until 0.9.0-rc.1
-using producer = DProducer;
 
 // Pattern 2 - expand the SHARED layout macro, restate nothing
 
@@ -523,10 +511,6 @@ private:
     dj_maybe m_view;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename T>
-using maybe = DMaybe<T>;
-
 // DResult<T, E>
 //   Likewise: the members come from `D_RESULT_FIELDS`, shared with C.
 template<typename T,
@@ -639,11 +623,6 @@ private:
     cell     m_cell;
     dj_result m_view;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename T,
-         typename E>
-using result = DResult<T, E>;
 
 // Cost law - a wrapper adds no members and no indirection
 //   Goal 10: "A wrapper's sizeof equals the wrapped type's; abstraction adds no

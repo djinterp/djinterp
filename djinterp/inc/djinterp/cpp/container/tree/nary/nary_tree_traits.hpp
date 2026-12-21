@@ -24,7 +24,7 @@
 *     C++11: all traits via struct::value
 *     C++14: _v variable templates where feature-gated
 *     C++17: if constexpr in strategy selection (consumer-side)
-*     C++20: concept wrappers available behind feature gate
+*     C++20: the concepts over these traits are nary_tree_concepts.hpp's
 *
 * HOW TO USE
 * ----------
@@ -87,8 +87,6 @@ TABLE OF CONTENTS
     9.  Identity / Versioning
     10. Structural Queries
     11. Policy Awareness
-14. C++20 CONCEPT WRAPPERS
-    ----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_TRAITS_HPP
@@ -813,10 +811,6 @@ struct DUsesIndexHandles
           !std::is_void<handle>::value );
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using uses_index_handles = DUsesIndexHandles<Type>;
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
     D_CONSTEXPR bool uses_index_handles_v =
@@ -833,10 +827,6 @@ struct DUsesPointerHandles
     static D_CONSTEXPR bool value =
         ( std::is_pointer<handle>::value );
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using uses_pointer_handles = DUsesPointerHandles<Type>;
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -867,10 +857,6 @@ struct DUsesSmartPointerHandles
     static D_CONSTEXPR bool value =
         internal::is_any_smart_ptr<handle>::value;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using uses_smart_pointer_handles = DUsesSmartPointerHandles<Type>;
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1124,9 +1110,6 @@ enum class DNaryChildAccess
     none
 };
 
-// old name, until 0.9.0-rc.1
-using nary_child_access = DNaryChildAccess;
-
 NS_INTERNAL
 
     template<typename Type>
@@ -1198,9 +1181,6 @@ enum class DNaryHandleForm
     unknown
 };
 
-// old name, until 0.9.0-rc.1
-using nary_handle_form = DNaryHandleForm;
-
 template<typename Type>
 struct handle_form_strategy
 {
@@ -1236,9 +1216,6 @@ enum class DNaryMemoryModel
     // no allocator detected (node-level only, or opaque)
     undetected
 };
-
-// old name, until 0.9.0-rc.1
-using nary_memory_model = DNaryMemoryModel;
 
 template<typename Type>
 struct memory_model_strategy
@@ -1500,23 +1477,6 @@ struct DNaryTreeClass
     //--------------------------------------------------------------------------
     static D_CONSTEXPR bool policy_driven = has_link_policy_type<Type>::value;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using nary_tree_class = DNaryTreeClass<Type>;
-
-
-//==============================================================================
-// 14.  C++20 CONCEPT WRAPPERS
-//==============================================================================
-//   The seven wrappers that stood here were exact twins of
-// nary_tree_concepts.hpp's nary_tree_container_type, nary_tree_node_like,
-// rooted_nary_tree_type, mutable_nary_tree_type, fully_navigable_nary_tree,
-// pool_backed_nary_tree and change_tracked_nary_tree. Their old names are
-// aliases there, until 0.9.0-rc.1.
-//   (arena_nary_tree, an arena-backed n-ary tree, went earlier:
-// arena_tree.hpp's arena_nary_tree names the arena tree type, and
-// nary_tree_concepts.hpp's arena_backed_nary_tree is the same constraint.)
 
 NS_END  // djinterp
 

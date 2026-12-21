@@ -439,12 +439,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Connection,
-         typename ValueType = DValue,
-         typename Config    = void>
-using mysql_common_table = DMysqlCommonTable<Connection, ValueType, Config>;
-
 }  // namespace mysql
 NS_END  // db
 NS_END  // djinterp

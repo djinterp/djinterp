@@ -147,11 +147,11 @@ bool tests_override_concept_laziness()
     D_OV_CHECK(ok, std::is_same_v<
                        ov_lazy_delta_only<true, DStrictSubset,
                                           ov_delta>::type,
-                       dropped>);
+                       DDropped>);
     D_OV_CHECK(ok, std::is_same_v<
                        ov_lazy_delta_only<true, ov_hostile_delta,
                                           ov_delta>::type,
-                       dropped>);
+                       DDropped>);
 
     // and with _Drop false it really does consult the policy
     D_OV_CHECK(ok, std::is_same_v<
@@ -161,7 +161,7 @@ bool tests_override_concept_laziness()
     D_OV_CHECK(ok, std::is_same_v<
                        ov_lazy_delta_only<false, DKeepBase,
                                           ov_delta>::type,
-                       dropped>);
+                       DDropped>);
 
     return ok;
 }

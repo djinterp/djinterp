@@ -147,9 +147,6 @@ struct DMemoryDiscipline
     };
 };
 
-// old name, until 0.9.0-rc.1
-using memory_discipline = DMemoryDiscipline;
-
 
 //==============================================================================
 // 2.  DISCIPLINE ALGEBRA

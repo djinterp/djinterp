@@ -920,11 +920,6 @@ private:
     size_type m_capacity;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename GrowthPolicy = DDefaultGrowthPolicy,
-         typename CursorPolicy = DWriteOnlyCursorPolicy>
-using byte_buffer = DByteBuffer<GrowthPolicy, CursorPolicy>;
-
 // --- ostream operator (out-of-class definition) ---
 
 template<typename GP, typename CP>
@@ -954,9 +949,6 @@ std::ostream& operator<<(
 // get<T>()/advance()/peek() and the incremental read protocol are available.
 using DByteStream = DByteBuffer<DDefaultGrowthPolicy,
                                 DDualCursorPolicy>;
-
-// old name, until 0.9.0-rc.1
-using byte_stream = DByteStream;
 
 // make_byte_buffer
 //   creates a byte_buffer with default policies and the specified initial

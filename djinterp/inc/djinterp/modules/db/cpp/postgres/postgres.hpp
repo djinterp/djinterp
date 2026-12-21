@@ -17,7 +17,7 @@
 *     DPgConnection (this file)
 *       -> DDatabaseConnection<DPgConnection, DDatabaseType::postgresql>
 *         -> DConnectionTemplate<DPgConnection, DDatabaseType::postgresql>
-*           -> connection<DPgConnection>
+*           -> DConnection<DPgConnection>
 *   The hooks are defined in postgres.cpp. The header needs C++17 and
 * includes no client header: env_postgres.h includes libpq-fe.h only where a
 * program asks for env's detection (D_CFG_ENV_USING_POSTGRESQL), which the
@@ -262,9 +262,6 @@ enum class DPgOid : unsigned int
     oid_tsquery        = D_PG_OID_TSQUERY_V,
     oid_pg_lsn         = D_PG_OID_PG_LSN_V
 };
-
-// old name, until 0.9.0-rc.1
-using pg_oid = DPgOid;
 
 
 //==============================================================================
@@ -886,9 +883,6 @@ struct DPgVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using pg_version_info = DPgVersionInfo;
-
 
 //==============================================================================
 // 5.  SSL MODES
@@ -908,9 +902,6 @@ enum class DPgSslMode : re_std::uint8_t
     verify_ca     = 4,      // require SSL + verify CA
     verify_full   = 5       // require SSL + verify CA + hostname
 };
-
-// old name, until 0.9.0-rc.1
-using pg_ssl_mode = DPgSslMode;
 
 
 //==============================================================================
@@ -1009,9 +1000,6 @@ struct DPgConnectConfig
     }
 };
 
-// old name, until 0.9.0-rc.1
-using pg_connect_config = DPgConnectConfig;
-
 
 //==============================================================================
 // 7.  POSTGRESQL CONNECTION
@@ -1031,9 +1019,6 @@ struct DPgNotification
     int         m_backend_pid;
 };
 
-// old name, until 0.9.0-rc.1
-using pg_notification = DPgNotification;
-
 // 7.2    Pipelines
 //------------------------------------------------------------------------------
 // 7.2.1
@@ -1048,9 +1033,6 @@ enum class DPgPipelineStatus : re_std::uint8_t
     aborted = 2   // a statement failed: the server skips the rest, to the
                   // next synchronization point
 };
-
-// old name, until 0.9.0-rc.1
-using pg_pipeline_status = DPgPipelineStatus;
 
 // 7.3    The layer
 //------------------------------------------------------------------------------
@@ -1172,9 +1154,6 @@ struct DPostgresLayer
         handle_type _db
     );
 };
-
-// old name, until 0.9.0-rc.1
-using postgres_layer = DPostgresLayer;
 
 }  // namespace postgres
 
@@ -1840,9 +1819,6 @@ private:
                                         // the setup being sent, 2 its
                                         // results being read, 3 done
 };
-
-// old name, until 0.9.0-rc.1
-using pg_connection = DPgConnection;
 
 
 //==============================================================================

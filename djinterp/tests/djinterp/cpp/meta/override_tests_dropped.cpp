@@ -53,7 +53,6 @@ bool tests_override_dropped_shape()
     D_OV_CHECK(ok, !std::is_same_v<DDropped, ov_base>);
     D_OV_CHECK(ok, !std::is_same_v<DDropped, ov_delta>);
     D_OV_CHECK(ok, !std::is_same_v<DDropped, void>);
-    D_OV_CHECK(ok, std::is_same_v<DDropped, dropped>);
 
     // no silent conversion to a truth value
     D_OV_CHECK(ok, !std::is_convertible_v<DDropped, bool>);
@@ -86,14 +85,14 @@ bool tests_override_is_dropped_trait()
     D_OV_CHECK(ok, !is_dropped<void>::value);
 
     // documented implementation: it IS std::is_same against the sentinel
-    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<DDropped, dropped>,
-                                     is_dropped<dropped>>);
+    D_OV_CHECK(ok, std::is_base_of_v<std::is_same<DDropped, DDropped>,
+                                     is_dropped<DDropped>>);
     D_OV_CHECK(ok, std::is_base_of_v<std::is_same<int, DDropped>,
                                      is_dropped<int>>);
 
     // the bool-trait contract, both polarities
     D_OV_CHECK(ok, ::djinterp::test::is_bool_trait<
-                       is_dropped<dropped>>::value);
+                       is_dropped<DDropped>>::value);
     D_OV_CHECK(ok, ::djinterp::test::is_bool_trait<
                        is_dropped<int>>::value);
 
@@ -147,9 +146,9 @@ bool tests_override_is_dropped_cvref()
 
     // and every one of those answers is exactly std::is_same's
     D_OV_CHECK(ok, is_dropped_v<const DDropped> ==
-                   (std::is_same_v<const dropped, dropped>));
+                   (std::is_same_v<const DDropped, DDropped>));
     D_OV_CHECK(ok, is_dropped_v<DDropped&> ==
-                   (std::is_same_v<dropped&, dropped>));
+                   (std::is_same_v<DDropped&, DDropped>));
 
     return ok;
 }
@@ -181,14 +180,14 @@ bool tests_override_is_dropped_hostile()
 
     // the positive battery
     D_OV_CHECK(ok, ::djinterp::test::holds_for_all<
-                       is_dropped, dropped, dropped>::value);
+                       is_dropped, DDropped, DDropped>::value);
     D_OV_CHECK(ok, ::djinterp::test::holds_for_any<
-                       is_dropped, int, dropped, ov_base>::value);
+                       is_dropped, int, DDropped, ov_base>::value);
 
     // exactly one hit in a mixed pack - not vacuous, not over-eager
     D_OV_CHECK(ok, (::djinterp::test::count_holds<
                         is_dropped,
-                        ov_base, dropped, ov_delta, int>::value == 1));
+                        ov_base, DDropped, ov_delta, int>::value == 1));
     D_OV_CHECK(ok, (::djinterp::test::count_holds<
                         is_dropped, D_TEST_HOSTILE_TYPES>::value == 0));
 

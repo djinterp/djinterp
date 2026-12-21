@@ -6,7 +6,7 @@
 * policy" is the abstract notion of "given a base element and a delta element
 * keyed at the same position, what survives in the result?". This module
 * defines:
-*     1. The `dropped` sentinel a policy returns to mean "produce nothing".
+*     1. The `DDropped` sentinel a policy returns to mean "produce nothing".
 *     2. The `OverridePolicy` concept (the policy shape contract).
 *     3. Atomic primitives: keep_base, DKeepDelta, DDropExtras,
 *        DStrictSubset, DDropUnmatchedBase.
@@ -23,7 +23,7 @@
 *       template<typename D> using on_delta_only = ...;
 *       template<typename B, typename D>
 *       using on_both = ...;
-*   Each alias yields either an element-shaped result or the `dropped` sentinel
+*   Each alias yields either an element-shaped result or the `DDropped` sentinel
 * (meaning "filter this position out of the result"). Strict policies are
 * allowed to make on_delta_only ill-formed for unwanted delta types - the engine
 * is expected to detect on_delta_only via SFINAE and to invoke it lazily (only
@@ -103,9 +103,6 @@ NS_DJINTERP
 // responsible for filtering dropped values out of its accumulator.
 struct DDropped
 {};
-
-// old name, until 0.9.0-rc.1
-using dropped = DDropped;
 
 // is_dropped
 //   trait: detects the dropped sentinel.
@@ -199,9 +196,6 @@ struct DKeepBase
              typename D>
     using on_both = B;
 };
-
-// old name, until 0.9.0-rc.1
-using keep_base = DKeepBase;
 
 // DKeepDelta
 //   primitive: on_both = delta; on_base_only = base; on_delta_only = delta.

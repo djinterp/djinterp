@@ -141,7 +141,7 @@ namespace dt = ::djinterp::test;
 
 // the trait-testing toolkit, by name.  The traits under test need no
 // qualification: djinterp::testing nests inside djinterp, so `is_constexpr_
-// container`, `lifetime`, `lifetime_name` and friends are found by ordinary
+// container`, `DLifetime`, `lifetime_name` and friends are found by ordinary
 // unqualified lookup.
 using ::djinterp::test::count_holds;
 using ::djinterp::test::holds_for_all;
@@ -205,7 +205,7 @@ void cct_report_failure(
 #define D_CCT_LIFE(EXPECTED, ...)                                             \
     do                                                                        \
     {                                                                         \
-        D_CONSTEXPR ::djinterp::lifetime::value cct_actual = (__VA_ARGS__);          \
+        D_CONSTEXPR ::djinterp::DLifetime::value cct_actual = (__VA_ARGS__);          \
                                                                               \
         if (cct_actual != (EXPECTED))                                         \
         {                                                                     \

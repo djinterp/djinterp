@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "./file_tree_common.hpp"  // DFileNodeId, file_type
+#include "./file_tree_common.hpp"  // DFileNodeId, DFileType
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -143,7 +143,7 @@ struct DBasicWindowsScanner
 
     // classify
     static
-    file_type classify(
+    DFileType classify(
         DWORD _attrs
     )
     {
@@ -229,7 +229,7 @@ struct DBasicWindowsScanner
 
             std::string child_name = narrow(fd.cFileName);
 
-            file_type type = classify(fd.dwFileAttributes);
+            DFileType type = classify(fd.dwFileAttributes);
 
             re_std::uint64_t sz =
                 (static_cast<re_std::uint64_t>(fd.nFileSizeHigh) << 32) |
@@ -271,24 +271,14 @@ struct DBasicWindowsScanner
 #endif  // _WIN32
 };
 
-// old name, until 0.9.0-rc.1
-template<bool LargeFetch>
-using basic_windows_scanner = DBasicWindowsScanner<LargeFetch>;
-
 // DWindowsScanner
 //   policy: standard Win32 enumeration.
 using DWindowsScanner = DBasicWindowsScanner<false>;
-
-// old name, until 0.9.0-rc.1
-using windows_scanner = DWindowsScanner;
 
 // DWindows10Scanner
 //   policy: Win32 enumeration with FindExInfoBasic +
 // FIND_FIRST_EX_LARGE_FETCH. Also the Windows 11 backend.
 using DWindows10Scanner = DBasicWindowsScanner<true>;
-
-// old name, until 0.9.0-rc.1
-using windows10_scanner = DWindows10Scanner;
 
 NS_END  // djinterp
 

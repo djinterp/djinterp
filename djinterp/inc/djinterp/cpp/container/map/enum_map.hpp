@@ -116,11 +116,6 @@ template<typename Enum,
          typename Value>
 using DEnumEntry = DMapEntry<Enum, Value>;
 
-// old name, until 0.9.0-rc.1
-template<typename Enum,
-         typename Value>
-using enum_entry = DEnumEntry<Enum, Value>;
-
 
 //==============================================================================
 // 2.  enum_map CLASS
@@ -380,13 +375,6 @@ public:
 private:
     Backing m_backing;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Enum,
-         typename Value,
-         typename Backing = std::vector< std::pair<const Enum, Value>>,
-         typename Compare = std::less<Enum>>
-using enum_map = DEnumMap<Enum, Value, Backing, Compare>;
 
 
 //==============================================================================

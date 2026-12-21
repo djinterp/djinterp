@@ -416,9 +416,6 @@ private:
     re_std::int64_t  m_cursor;
 };
 
-// old name, until 0.9.0-rc.1
-using buffered_result_set = DBufferedResultSet;
-
 // 2.2    Streaming result sets
 //------------------------------------------------------------------------------
 // DPreparedStatement, declared for the streams that run over it (3.1.1)
@@ -640,10 +637,6 @@ private:
     bool                                       m_open;
     std::optional<DFailure>                    m_failure;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Layer>
-using streaming_result_set = DStreamingResultSet<Layer>;
 
 
 //==============================================================================
@@ -1011,10 +1004,6 @@ private:
     DStreamingResultSet<Layer>*        m_stream;
     const void*                        m_operation;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Layer>
-using prepared_statement = DPreparedStatement<Layer>;
 
 // 3.2    Definitions
 //------------------------------------------------------------------------------

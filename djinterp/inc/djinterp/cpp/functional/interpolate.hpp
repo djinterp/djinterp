@@ -112,9 +112,6 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-#endif
-
 
 // std::string_view is the spine of the piece views; below C++17 this module
 // contributes nothing rather than failing to compile.
@@ -160,10 +157,6 @@ struct DPiece
         return (m_kind == DPieceKind::key);
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type = char>
-using piece = DPiece<Type>;
 
 
 //==============================================================================
@@ -621,10 +614,6 @@ struct DResolution
         return _alt();
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using resolution = DResolution<Value>;
 
 // resolved / unresolved
 //   function: build a hit / a miss.

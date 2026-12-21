@@ -499,10 +499,6 @@ private:
     bool m_has_end;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Int>
-using iota_view = DIotaView<Int>;
-
 NS_INTERNAL
     // DRepeatIterator
     //   helper: iterator that emits the same stored value forever (or

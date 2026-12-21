@@ -150,7 +150,7 @@ NS_INTERNAL
      *         range.
      */
     D_NODISCARD inline
-    result<std::vector<std::size_t>, DLensError>
+    DResult<std::vector<std::size_t>, DLensError>
     checked_display_axes(
         const DStateSource& _state,
         const DConfig&      _config,

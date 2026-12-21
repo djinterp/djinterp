@@ -145,16 +145,9 @@ struct DRegion
     static D_CONSTEXPR bool merged_along_cols = (Cols > 1);
 };
 
-// old name, until 0.9.0-rc.1
-template<std::size_t Row0,
-         std::size_t Col0,
-         std::size_t Rows,
-         std::size_t Cols>
-using region = DRegion<Row0, Col0, Rows, Cols>;
-
 // DMerge
 //   type: a region intended as a merged cell - an alias for region, named for
-// the call site (a merged_cell<Rows, Cols, V> declaration places one of these
+// the call site (a DMergedCell<Rows, Cols, V> declaration places one of these
 // at the atomic position it is declared at). It carries no extra data; whether
 // it is truly a merge (extent > 1) is region::is_merge.
 template<std::size_t Row0,
@@ -162,13 +155,6 @@ template<std::size_t Row0,
          std::size_t Rows,
          std::size_t Cols>
 using DMerge = DRegion<Row0, Col0, Rows, Cols>;
-
-// old name, until 0.9.0-rc.1
-template<std::size_t Row0,
-         std::size_t Col0,
-         std::size_t Rows,
-         std::size_t Cols>
-using merge = DMerge<Row0, Col0, Rows, Cols>;
 
 
 //==============================================================================
@@ -275,16 +261,9 @@ struct DTableLayout
         typename internal::find_owner<Row, Col, Regions...>::type;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Regions>
-using layout = DTableLayout<Regions...>;
-
 // DTrivialLayout
 //   type: the trivial cover Gamma_0 - no merges, every position its own cell.
 using DTrivialLayout = DTableLayout<>;
-
-// old name, until 0.9.0-rc.1
-using trivial_layout = DTrivialLayout;
 
 
 //==============================================================================
@@ -443,11 +422,6 @@ struct DSplit
     static D_CONSTEXPR std::size_t piece_count = sizeof...(Pieces);
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Parent,
-         typename... Pieces>
-using split = DSplit<Parent, Pieces...>;
-
 NS_INTERNAL
 
     // split_valid_impl
@@ -558,9 +532,6 @@ struct DRegionValue
         return m_col0;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using region_value = DRegionValue;
 
 // regions_overlap (runtime)
 //   function: whether two runtime regions share any atomic position.
@@ -692,9 +663,6 @@ public:
 private:
     merge_store m_merges;
 };
-
-// old name, until 0.9.0-rc.1
-using runtime_layout = DRuntimeLayout;
 
 
 //==============================================================================

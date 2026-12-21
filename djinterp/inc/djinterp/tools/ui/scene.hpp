@@ -73,7 +73,7 @@ struct DRenderCell
     DRgba            color;
     bool             highlighted = false;
     DCellAddress     source;
-    maybe<DScalar>   value;
+    DMaybe<DScalar>   value;
 };
 
 // DRenderPathNode
@@ -129,7 +129,7 @@ struct DScene
     re_std::uint32_t             dimensions = 3;
     std::vector<DRenderCell>     cells;
     DRenderPath                  path;
-    maybe<DScalarField>          field;
+    DMaybe<DScalarField>          field;
     std::vector<DAxisDecoration> axes;
     DAabb3<DScalar>              bounds     = DAabb3<DScalar>::empty();
 };

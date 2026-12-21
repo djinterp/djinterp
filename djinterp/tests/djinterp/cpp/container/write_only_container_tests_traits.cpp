@@ -160,8 +160,8 @@ bool tests_write_only_capability_tag_semantics()
     D_WO_CHECK(!dj::DWriteOnly::can_read && dj::DWriteOnly::can_write);
 
     // and the three names are distinct
-    D_WO_CHECK(std::string(dj::read_only::name()) != std::string(cap::name()));
-    D_WO_CHECK(std::string(dj::read_write::name()) !=
+    D_WO_CHECK(std::string(dj::DReadOnly::name()) != std::string(cap::name()));
+    D_WO_CHECK(std::string(dj::DReadWrite::name()) !=
                std::string(cap::name()));
 
     return true;

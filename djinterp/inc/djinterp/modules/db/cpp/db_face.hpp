@@ -349,9 +349,6 @@ private:
     const char* m_text;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DStringArg string_arg;
-
 // 2.2    Variadic forms
 //------------------------------------------------------------------------------
 // A layer's `f` form takes its values through C's `...`, which carries
@@ -443,9 +440,6 @@ public:
         : DStringArg(_format)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using runtime_format_text = DRuntimeFormatText;
 
 // 2.3.2
 // runtime_format
@@ -1310,10 +1304,6 @@ private:
     const char* m_text;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Dialect, typename... Args>
-using checked_format = DCheckedFormat<Dialect, Args...>;
-
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
 
 // 2.5    Format parameters
@@ -1354,9 +1344,6 @@ private:
     const char* m_text;
 };
 
-// old name, until 0.9.0-rc.1
-using unchecked_format = DUncheckedFormat;
-
 // 2.5.2
 // DFormatArg
 //   type: an `f` form's format parameter, for a dialect and the arguments
@@ -1368,17 +1355,11 @@ template<typename    Dialect,
          typename... Args>
 using DFormatArg = DCheckedFormat<Dialect, std::type_identity_t<Args>...>;
 
-// old name, until 0.9.0-rc.1
-template<typename Dialect, typename... Args>
-using format_arg = DFormatArg<Dialect, Args...>;
 #else
 template<typename    Dialect,
          typename... Args>
 using DFormatArg = DUncheckedFormat;
 
-// old name, until 0.9.0-rc.1
-template<typename Dialect, typename... Args>
-using format_arg = DFormatArg<Dialect, Args...>;
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1547,9 +1528,6 @@ private:
 
     char* m_text;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DText text;
 
 // 3.2    Lists
 //------------------------------------------------------------------------------
@@ -1724,9 +1702,6 @@ private:
     struct dj_db_name_list m_list;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DNameList name_list;
-
 // 3.2.2
 // DColumnList
 //   class: the columns of a table, as a layer described them, released when
@@ -1884,9 +1859,6 @@ private:
 
     struct dj_db_column_list m_list;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DColumnList column_list;
 
 // 3.3    Rows
 //------------------------------------------------------------------------------
@@ -2058,9 +2030,6 @@ private:
 
     struct dj_db_rows m_rows;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DRows rows;
 
 // 3.3.2
 // Conversions
@@ -2354,12 +2323,6 @@ private:
     bool      m_active;
 };
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-// old name, until 0.9.0-rc.1
-template<typename Database>
-using transaction = DTransaction<Database>;
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 // 5.2    Savepoints
 //------------------------------------------------------------------------------
 // 5.2.1
@@ -2511,12 +2474,6 @@ private:
     int         m_result;
     bool        m_active;
 };
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-// old name, until 0.9.0-rc.1
-template<typename Database>
-using savepoint = DSavepoint<Database>;
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // 5.3    Deduction
 //------------------------------------------------------------------------------

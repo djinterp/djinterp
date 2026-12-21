@@ -195,9 +195,6 @@ enum class DIterationMode
     non_const       // non-const traversal (subsumes const observation)
 };
 
-// old name, until 0.9.0-rc.1
-using iteration_mode = DIterationMode;
-
 // iteration_mode_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr

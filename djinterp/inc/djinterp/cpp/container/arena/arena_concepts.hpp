@@ -188,7 +188,7 @@ concept o1_append_link_policy =
 
 // arena_node_type
 //   concept: a type with the arena node protocol. Not named arena_node,
-// which arena.hpp gives DArenaNode's old name, in the same namespace.
+// which was DArenaNode's old name.
 template<typename Type>
 concept arena_node_type = is_arena_node<clean_t<Type>>::value;
 

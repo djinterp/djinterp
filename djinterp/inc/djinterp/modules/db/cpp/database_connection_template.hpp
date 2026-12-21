@@ -409,7 +409,7 @@ struct vendor_traits<DDatabaseType::mssql>
 //------------------------------------------------------------------------------
 // 2.1.1
 // DConnectionTemplate
-//   class template: connection<Derived> with a vendor's traits: its
+//   class template: DConnection<Derived> with a vendor's traits: its
 // metadata at compile time, its default configuration, and its native
 // handle. Derived lends the handle through native_handle_impl(), which
 // returns native_handle_type, and is needed only where get_native_handle()
@@ -523,10 +523,6 @@ protected:
         DConnectionTemplate&&
     ) noexcept = default;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived, DDatabaseType DbType>
-using connection_template = DConnectionTemplate<Derived, DbType>;
 
 NS_END  // db
 NS_END  // djinterp

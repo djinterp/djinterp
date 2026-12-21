@@ -5,7 +5,7 @@
 *   A functor here is a type constructor F<T> - a context holding values of type
 * T - together with one operation, map : (T -> U) -> F<T> -> F<U>, that applies
 * a plain function to the contained value(s) without disturbing the surrounding
-* context. maybe<T>, result<T, E>, lazy views, and producers are all functors;
+* context. DMaybe<T>, DResult<T, E>, lazy views, and producers are all functors;
 * this header gives that shared shape a single name so generic code can map over
 * any of them with one call, functor_map.
 *   Because C++ has no native type classes, a functor is recognized by
@@ -30,7 +30,7 @@
 * ----------
 *   Include it and map with functor_map(fa, f); every monad is a functor
 * already, and other types specialize functor_traits.
-*     maybe<int> m = just(21);
+*     DMaybe<int> m = just(21);
 *     auto n = functor_map(m, [](int v) { return v * 2; });  // just(42)
 *
 *     // generic over ANY functor: maybe, result, view, producer, ...
@@ -270,7 +270,7 @@ using functor_value_type_t = typename functor_value_type<Functor>::type;
 //   function: functorial map (fmap). Applies _function : T -> U to the
 // value(s) inside the functor, yielding the same context over U. The exact
 // result type is whatever the instance's map produces - F<U> for a concrete
-// context (maybe<U>, result<U, E>), or the instance's transformed view /
+// context (DMaybe<U>, DResult<U, E>), or the instance's transformed view /
 // producer otherwise - so it is deduced rather than named.
 template<typename Functor,
          typename Function>

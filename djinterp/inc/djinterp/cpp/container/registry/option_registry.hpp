@@ -180,9 +180,6 @@ enum class DOptionApplyStatus
     absent
 };
 
-// old name, until 0.9.0-rc.1
-using option_apply_status = DOptionApplyStatus;
-
 // DOptionApplyResult
 //   struct: the status plus the entry's index afterwards (npos when absent).
 template<typename SizeType = std::size_t>
@@ -191,10 +188,6 @@ struct DOptionApplyResult
     DOptionApplyStatus m_status;
     SizeType            m_index;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename SizeType = std::size_t>
-using option_apply_result = DOptionApplyResult<SizeType>;
 
 
 //==============================================================================

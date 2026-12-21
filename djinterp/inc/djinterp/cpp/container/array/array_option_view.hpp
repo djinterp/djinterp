@@ -271,10 +271,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using array_options_constexpr_base = DArrayOptionsConstexprBase<Derived>;
-
 
 //==============================================================================
 // 2.  array_options_immutable_base (CRTP) - RUNTIME IMMUTABLE
@@ -555,10 +551,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using array_options_immutable_base = DArrayOptionsImmutableBase<Derived>;
-
 
 //==============================================================================
 // 3.  array_options_mutable_base (CRTP) - MUTATING LAYER
@@ -821,10 +813,6 @@ public:
         return c;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using array_options_mutable_base = DArrayOptionsMutableBase<Derived>;
 
 
 //==============================================================================

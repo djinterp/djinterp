@@ -304,10 +304,6 @@ private:
     mutable protected_type m_protected;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Options>
-using rcu_array = DRcuArray<Options...>;
-
 
 //==============================================================================
 // 2.  TRAIT SPECIALIZATIONS (axis preservation)

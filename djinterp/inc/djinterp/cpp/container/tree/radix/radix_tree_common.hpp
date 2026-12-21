@@ -387,9 +387,6 @@ enum class DRadixKeyCategory : unsigned
     custom = 2u    // user-supplied radix extractor (reserved)
 };
 
-// old name, until 0.9.0-rc.1
-using radix_key_category = DRadixKeyCategory;
-
 NS_INTERNAL
 
     template<typename Type,
@@ -674,9 +671,6 @@ enum class DContainerOption : unsigned
     dynamic_size = 0x40u
 };
 
-// old name, until 0.9.0-rc.1
-using container_option = DContainerOption;
-
 // --- bitwise operators ---
 
 D_CONSTEXPR_INLINE
@@ -960,9 +954,6 @@ struct DTextPrefixMatchResult
     bool m_exact;
 };
 
-// old name, until 0.9.0-rc.1
-using text_prefix_match_result = DTextPrefixMatchResult;
-
 // common_prefix_length
 //   THE MEET, as a length.  |lcp(a, b)| - the greatest lower bound of the two
 // keys in the prefix order.  Everything else in a radix tree is bookkeeping
@@ -1109,10 +1100,6 @@ struct DRadixTerminal
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using radix_terminal = DRadixTerminal<Value>;
-
 // DRadixNodeBase
 //   struct: CRTP base carrying what both node kinds share. Derived is the
 // concrete node, which gives a typed parent pointer without a vtable.
@@ -1138,10 +1125,6 @@ struct DRadixNodeBase
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using radix_node_base = DRadixNodeBase<Derived>;
-
 
 //==============================================================================
 // 9.  TRAVERSAL FRAME
@@ -1164,10 +1147,6 @@ struct DRadixTraversalFrame
           m_child_index(0u)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename NodePtr>
-using radix_traversal_frame = DRadixTraversalFrame<NodePtr>;
 
 
 //==============================================================================

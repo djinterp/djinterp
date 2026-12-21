@@ -120,9 +120,6 @@ enum class DOrderRelation
     incomparable    // each stands somewhere the other does not
 };
 
-// old name, until 0.9.0-rc.1
-using order_relation = DOrderRelation;
-
 // order_relation_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
@@ -175,9 +172,6 @@ enum class DContentLevel
     str         // shape and values        (=str)  - a nested container's native
                 // rung
 };
-
-// old name, until 0.9.0-rc.1
-using content_level = DContentLevel;
 
 // content_level_name
 constexpr

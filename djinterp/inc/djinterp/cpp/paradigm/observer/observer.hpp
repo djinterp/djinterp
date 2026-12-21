@@ -199,9 +199,6 @@ private:
     std::shared_ptr<bool> m_alive;
 };
 
-// old name, until 0.9.0-rc.1
-using connection = DConnection;
-
 // DScopedConnection
 //   class: RAII wrapper that disconnects on destruction; move-only.
 class DScopedConnection
@@ -315,9 +312,6 @@ private:
     DConnection m_conn;
 };
 
-// old name, until 0.9.0-rc.1
-using scoped_connection = DScopedConnection;
-
 // DScopedConnections
 //   class: holds several connections and disconnects them all on destruction.
 class DScopedConnections
@@ -394,9 +388,6 @@ public:
 private:
     std::vector<DConnection> m_conns;
 };
-
-// old name, until 0.9.0-rc.1
-using scoped_connections = DScopedConnections;
 
 
 //==============================================================================
@@ -623,11 +614,6 @@ private:
     Callable m_fn{};
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Signature,
-         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
-using delegate = DDelegate<Signature, Callable>;
-
 
 //==============================================================================
 // 4.  TIER 1 - EVENT
@@ -658,9 +644,6 @@ class event;
 // just an integer.  The user is responsible for not using a stale id after
 // disconnection (it will simply address a null slot, which is a safe no-op).
 using DSlotId = std::size_t;
-
-// old name, until 0.9.0-rc.1
-using slot_id = DSlotId;
 
 // sentinel for "no free slot"
 D_CONSTEXPR_INLINE_VAR DSlotId no_slot = static_cast<DSlotId>(-1);
@@ -1569,10 +1552,6 @@ D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v =
 //   Named to communicate intent: "I'm a single observation point."
 template<typename Signature>
 using DObserverPtr = DDelegate<Signature>;
-
-// old name, until 0.9.0-rc.1
-template<typename Signature>
-using observer_ptr = DObserverPtr<Signature>;
 
 NS_END  // djinterp
 

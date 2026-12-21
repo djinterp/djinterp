@@ -222,9 +222,6 @@ enum class DCapacityBound
     unbounded   // kappa = inf
 };
 
-// old name, until 0.9.0-rc.1
-using capacity_bound = DCapacityBound;
-
 // capacity_bound_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr

@@ -39,9 +39,9 @@ bool tests_produces_optional_like_positive()
 {
     bool ok = true;
 
-    ok = ok && (DProducesOptionalLike<DSrcPull>::value);    // maybe<>, stateful
-    ok = ok && (DProducesOptionalLike<DSrcConst>::value);   // maybe<>, const
-    ok = ok && (DProducesOptionalLike<src_ptr>::value);     // T*
+    ok = ok && (DProducesOptionalLike<DSrcPull>::value);   // DMaybe<>, stateful
+    ok = ok && (DProducesOptionalLike<DSrcConst>::value);  // DMaybe<>, const
+    ok = ok && (DProducesOptionalLike<src_ptr>::value);    // T*
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std::optional is bool-testable (explicitly) and dereferenceable.

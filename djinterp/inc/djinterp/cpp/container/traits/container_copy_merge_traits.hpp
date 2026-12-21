@@ -267,9 +267,6 @@ enum class DMergeDiscipline
     multimap    // keyed, repeatable keys(keyed merge)
 };
 
-// old name, until 0.9.0-rc.1
-using merge_discipline = DMergeDiscipline;
-
 // merge_discipline_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
@@ -378,9 +375,6 @@ enum class DMergeKind
     keyed_merge,     // two maps, merged by key
     incompatible     // disciplines disagree, or elements do not combine
 };
-
-// old name, until 0.9.0-rc.1
-using merge_kind = DMergeKind;
 
 // merge_kind_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.

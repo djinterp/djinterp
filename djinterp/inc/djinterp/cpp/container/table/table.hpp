@@ -1313,16 +1313,6 @@ private:
     size_type    m_cols;    // extent along coordinate 2 (m_2 + 1)
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Type,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType       = std::size_t,
-         typename    Iterator       = Type*,
-         typename    ConstIterator  = const Type*,
-         typename... Options>
-using table =
-    DTable<Type, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
-
 
 //==============================================================================
 // 3.  AXIS CONFORMANCE
@@ -1333,9 +1323,6 @@ using table =
 namespace table_axis_conformance
 {
     using DTableProbe = DTable<int>;
-
-    // old name, until 0.9.0-rc.1
-    using table_probe = DTableProbe;
 
     // Iterability: iterable, and non-const (fully mutable -> settable cursor).
     static_assert(is_iterable_container_v<DTableProbe>,

@@ -232,7 +232,7 @@ NS_INTERNAL
     // expression_grammar takes them: its atom, its operator, and whether it
     // opens a bracket, and whether it closes one, which no token it is given
     // does: each group is an atom by then (S215).
-    inline maybe<expr_atom>
+    inline DMaybe<expr_atom>
     expr_atom_of_token(
         const expr_parse_token& _token
     )
@@ -246,7 +246,7 @@ NS_INTERNAL
         return nothing<expr_atom>();
     }
 
-    inline maybe<expr_op>
+    inline DMaybe<expr_op>
     expr_op_of_token(
         const expr_parse_token& _token
     )

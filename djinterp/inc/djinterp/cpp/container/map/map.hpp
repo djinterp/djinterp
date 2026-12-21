@@ -160,11 +160,6 @@ template<typename Key,
          typename Value>
 using DMapEntry = std::pair<const Key, Value>;
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value>
-using map_entry = DMapEntry<Key, Value>;
-
 // DMapResult
 //   struct: result of a lookup or insertion operation.
 // Holds an iterator to the element and a boolean indicating whether insertion
@@ -175,10 +170,6 @@ struct DMapResult
     Iterator m_iterator;
     bool      m_inserted;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Iterator>
-using map_result = DMapResult<Iterator>;
 
 NS_END  // map
 
@@ -692,12 +683,6 @@ struct DMapOverlayClass
     static constexpr bool is_fundamental =
         is_fundamental_container_v<C>;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Container,
-         typename Key,
-         typename Value>
-using map_overlay_class = DMapOverlayClass<Container, Key, Value>;
 
 
 //==============================================================================
@@ -1348,14 +1333,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename Key,
-         typename Value,
-         typename Backing,
-         typename Compare = std::less<Key>>
-using map_overlay_base = DMapOverlayBase<Derived, Key, Value, Backing, Compare>;
-
 
 //==============================================================================
 // 11.  KEY-PROJECTED ITERATORS
@@ -1470,10 +1447,6 @@ private:
     Iterator m_it;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Iterator>
-using key_iterator = DKeyIterator<Iterator>;
-
 
 //==============================================================================
 // 12.  VALUE-PROJECTED ITERATORS
@@ -1585,10 +1558,6 @@ public:
 private:
     Iterator m_it;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Iterator>
-using value_iterator = DValueIterator<Iterator>;
 
 
 //==============================================================================

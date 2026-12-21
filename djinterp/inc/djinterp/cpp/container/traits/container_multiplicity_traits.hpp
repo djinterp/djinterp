@@ -220,11 +220,11 @@ using multiplicity_kind_of_t = typename multiplicity_kind_of<Type>::type;
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
-    inline constexpr multiplicity_kind::value multiplicity_kind_of_v =
+    inline constexpr DMultiplicityKind::value multiplicity_kind_of_v =
         multiplicity_kind_of<Type>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    constexpr multiplicity_kind::value multiplicity_kind_of_v =
+    constexpr DMultiplicityKind::value multiplicity_kind_of_v =
         multiplicity_kind_of<Type>::value;
 #endif
 

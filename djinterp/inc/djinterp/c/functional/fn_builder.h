@@ -53,13 +53,6 @@ TABLE OF CONTENTS
          1.  d_fn_builder_execute
     4.  Cleanup
          1.  d_fn_builder_free
-3.  DEPRECATED NAMES
-    ----------------
-    1.  Old names
-         1.  d_funtional_builder_map
-         2.  d_funtional_builder_filter
-         3.  d_funtional_builder_and_then
-         4.  d_funtional_builder_where
 */
 
 #ifndef DJINTERP_C_FUNCTIONAL_FN_BUILDER_H
@@ -255,34 +248,5 @@ void
 d_fn_builder_free(
     struct dj_fn_builder* _builder
 );
-
-
-//==============================================================================
-// 3.  DEPRECATED NAMES
-//==============================================================================
-// the fluent operations' first, misspelt names. They name the same functions,
-// and go at 0.9.0-rc.1.
-
-// 3.1    Old names
-//------------------------------------------------------------------------------
-// 3.1.1
-// d_funtional_builder_map
-//   macro: d_fn_builder_map by its first, misspelt name.
-#define d_funtional_builder_map      d_fn_builder_map
-
-// 3.1.2
-// d_funtional_builder_filter
-//   macro: d_fn_builder_filter by its first, misspelt name.
-#define d_funtional_builder_filter   d_fn_builder_filter
-
-// 3.1.3
-// d_funtional_builder_and_then
-//   macro: d_fn_builder_and_then by its first, misspelt name.
-#define d_funtional_builder_and_then d_fn_builder_and_then
-
-// 3.1.4
-// d_funtional_builder_where
-//   macro: d_fn_builder_where by its first, misspelt name.
-#define d_funtional_builder_where    d_fn_builder_where
 
 #endif  // DJINTERP_C_FUNCTIONAL_FN_BUILDER_H

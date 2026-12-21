@@ -144,10 +144,6 @@ public:
     static constexpr const char*    kind_name = structure_kind_name(kind);
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using flat_container_class = DFlatContainerClass<Type>;
-
 NS_END  // djinterp
 
 #endif  // floor, for now

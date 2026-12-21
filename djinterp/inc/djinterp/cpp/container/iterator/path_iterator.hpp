@@ -476,11 +476,6 @@ private:
     std::size_t       m_level;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Policy,
-         typename Container>
-using path_iterator = DPathIterator<Policy, Container>;
-
 
 //==============================================================================
 // 3.  PATH VIEW AND FACTORIES
@@ -571,11 +566,6 @@ private:
     index_type        m_node;
     index_type        m_anchor;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Policy,
-         typename Container>
-using path_view = DPathView<Policy, Container>;
 
 // make_path_view
 //   factory: a range over path(_node) anchored at _anchor - the components

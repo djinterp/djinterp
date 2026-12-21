@@ -821,10 +821,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Config = void>
-using mariadb_table = DMariadbTable<Config>;
-
 }  // namespace mariadb
 NS_END  // db
 NS_END  // djinterp

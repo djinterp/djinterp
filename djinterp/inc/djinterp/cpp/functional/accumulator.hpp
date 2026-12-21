@@ -258,14 +258,6 @@ private:
     Final m_finalize;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename State,
-         typename Input,
-         typename Output,
-         typename Step,
-         typename Final>
-using accumulator = DAccumulator<State, Input, Output, Step, Final>;
-
 // make_accumulator
 //   function: factory building an accumulator from an initial state,
 // a step functor, and a finalize functor. Input and Output are

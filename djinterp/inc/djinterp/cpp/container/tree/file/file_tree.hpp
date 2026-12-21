@@ -282,21 +282,12 @@ using DFileTree =
                    Pool,
                    Options...>;
 
-// old name, until 0.9.0-rc.1
-template<DOperatingSystem OS      = DOperatingSystem::automatic,
-         typename         Pool    = ::djinterp::DPool<DFileNode>,
-         typename...      Options>
-using file_tree = DFileTree<OS, Pool, Options...>;
-
 // DFileTreeDefault
 //   type: the detected-backend file tree, for code that wants a plain
 // non-template name. NOTE that `DFileTree` is a template ALIAS - naming it
-// bare, as `const file_tree&`, is ill-formed. Use this, or file_tree<>, or
+// bare, as `const file_tree&`, is ill-formed. Use this, or DFileTree<>, or
 // template on the tree type.
 using DFileTreeDefault = DFileTree<DOperatingSystem::automatic>;
-
-// old name, until 0.9.0-rc.1
-using file_tree_default = DFileTreeDefault;
 
 NS_END  // djinterp
 

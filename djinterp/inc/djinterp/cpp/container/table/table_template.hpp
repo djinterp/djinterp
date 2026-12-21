@@ -131,9 +131,6 @@ struct DTemplateSyntax
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using template_syntax = DTemplateSyntax;
-
 
 //==============================================================================
 // 2.  PLACEHOLDER DETECTION
@@ -299,9 +296,6 @@ public:
 private:
     store_type m_entries;
 };
-
-// old name, until 0.9.0-rc.1
-using multi_bindings = DMultiBindings;
 
 
 //==============================================================================

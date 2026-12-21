@@ -94,7 +94,7 @@ NS_DJINTERP
 
 // DPolyVar
 //   struct: the recursive position.  F(X) = X.  When F is applied
-// to μF, an inhabitant of poly_var<μF> *is* the recursive subtree.
+// to μF, an inhabitant of DPolyVar<μF> *is* the recursive subtree.
 template<typename X>
 struct DPolyVar
 {
@@ -114,10 +114,6 @@ struct DPolyVar
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename X>
-using poly_var = DPolyVar<X>;
-
 // DPolyUnit
 //   struct: the unit variant.  F(X) = 1.  Carries no payload; the
 // X parameter is phantom and exists only to satisfy the functor
@@ -131,10 +127,6 @@ struct DPolyUnit
     DPolyUnit()
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename X>
-using poly_unit = DPolyUnit<X>;
 
 // DPolyConst
 //   struct: a constant variant.  F(X) = K_C, a fixed value of type
@@ -160,11 +152,6 @@ struct DPolyConst
         : m_content(_content)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename C,
-         typename X>
-using poly_const = DPolyConst<C, X>;
 
 // DPolySum
 //   struct: a binary sum.  F(X) = L(X) + R(X).  Tagged union of two
@@ -218,11 +205,6 @@ struct DPolySum
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Left,
-         typename Right>
-using poly_sum = DPolySum<Left, Right>;
-
 // DPolyProduct
 //   struct: a binary product.  F(X) = First(X) × Second(X).
 // Encodes a production's RHS string (or a constructor's argument
@@ -258,11 +240,6 @@ struct DPolyProduct
           m_second(_second)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename First,
-         typename Second>
-using poly_product = DPolyProduct<First, Second>;
 
 
 //==============================================================================
@@ -343,7 +320,7 @@ struct poly_mu_t
 
 // --- poly_var --------------------------------------------------
 
-// functor_traits<poly_var<X>>
+// functor_traits<DPolyVar<X>>
 //   specialisation: the identity functor.  map applies f to the stored value.
 template<typename X>
 struct functor_traits<DPolyVar<X>, void>
@@ -368,7 +345,7 @@ struct functor_traits<DPolyVar<X>, void>
     }
 };
 
-// traversable_traits<poly_var<X>>
+// traversable_traits<DPolyVar<X>>
 //   specialisation: the identity functor as a Traversable.
 // traverse(fa, f) runs f on the single value and rebuilds.
 template<typename X>
@@ -405,7 +382,7 @@ struct traversable_traits<DPolyVar<X>, void>
 
 // --- poly_unit -------------------------------------------------
 
-// functor_traits<poly_unit<X>>
+// functor_traits<DPolyUnit<X>>
 //   specialisation: the constant-at-1 functor.  map probes f for
 // its return type and returns the unit at the new X.
 template<typename X>
@@ -435,7 +412,7 @@ struct functor_traits<DPolyUnit<X>, void>
     }
 };
 
-// traversable_traits<poly_unit<X>>
+// traversable_traits<DPolyUnit<X>>
 //   specialisation: traverse never invokes _function (no X
 // inhabitants); the effect is recovered from the function's
 // declared return shape and the empty unit lifted via pure.
@@ -472,7 +449,7 @@ struct traversable_traits<DPolyUnit<X>, void>
 
 // --- poly_const ------------------------------------------------
 
-// functor_traits<poly_const<C, X>>
+// functor_traits<DPolyConst<C, X>>
 //   specialisation: the constant-at-C functor.  map preserves the
 // constant payload; X is phantom.
 template<typename C,
@@ -502,7 +479,7 @@ struct functor_traits<DPolyConst<C, X>, void>
     }
 };
 
-// traversable_traits<poly_const<C, X>>
+// traversable_traits<DPolyConst<C, X>>
 //   specialisation: traverse never invokes _function (X is
 // phantom); the constant payload threads through unchanged.
 template<typename C,
@@ -540,7 +517,7 @@ struct traversable_traits<DPolyConst<C, X>, void>
 
 // --- poly_sum --------------------------------------------------
 
-// functor_traits<poly_sum<L, R>>
+// functor_traits<DPolySum<L, R>>
 //   specialisation: maps through the active arm.  Requires both
 // arms to be Functors (asserted by the rebind requirements).
 template<typename L,
@@ -581,7 +558,7 @@ struct functor_traits<DPolySum<L, R>, void>
 
 // --- poly_product ----------------------------------------------
 
-// functor_traits<poly_product<F, G>>
+// functor_traits<DPolyProduct<F, G>>
 //   specialisation: maps both components.
 template<typename F,
          typename G>

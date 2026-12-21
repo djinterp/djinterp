@@ -490,11 +490,6 @@ private:
     index_type        m_node;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Policy,
-         typename Container>
-using tree_child_iterator = DTreeChildIterator<Policy, Container>;
-
 
 //==============================================================================
 // 4.  SUBTREE ITERATOR
@@ -910,12 +905,6 @@ private:
     std::size_t       m_level;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename   Policy,
-         typename   Container,
-         DTreeOrder Order = DTreeOrder::pre>
-using tree_iterator = DTreeIterator<Policy, Container, Order>;
-
 
 //==============================================================================
 // 5.  VIEWS AND FACTORIES
@@ -983,11 +972,6 @@ private:
     index_type        m_parent;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Policy,
-         typename Container>
-using tree_child_view = DTreeChildView<Policy, Container>;
-
 // DTreeView
 //   class: a range over the subtree rooted at a node, in one of the three
 // orders, so a traversal may drive a range-for. Holds a policy, a container
@@ -1053,12 +1037,6 @@ private:
     const Container* m_container;
     index_type        m_root;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename   Policy,
-         typename   Container,
-         DTreeOrder Order = DTreeOrder::pre>
-using tree_view = DTreeView<Policy, Container, Order>;
 
 // make_tree_iterator
 //   factory: an iterator at the first node of the traversal of the subtree

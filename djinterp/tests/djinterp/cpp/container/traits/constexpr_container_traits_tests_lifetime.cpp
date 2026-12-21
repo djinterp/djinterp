@@ -129,8 +129,8 @@ bool tests_size_lifetime_is_binary()
     bool ok = true;
 
     #define D_CCT_BINARY(...)                                                 \
-        D_CCT_CHECK((DSizeLifetime<__VA_ARGS__>::value == lifetime::both) ||  \
-                    (DSizeLifetime<__VA_ARGS__>::value == lifetime::runtime))
+        D_CCT_CHECK((DSizeLifetime<__VA_ARGS__>::value == DLifetime::both) ||  \
+                    (DSizeLifetime<__VA_ARGS__>::value == DLifetime::runtime))
 
     D_CCT_BINARY(DTagTrue);
     D_CCT_BINARY(tag_false);

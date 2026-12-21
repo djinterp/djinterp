@@ -137,27 +137,16 @@ NS_DJINTERP
 //   type: one octet of the binary medium.
 using DByte = unsigned char;
 
-// old name, until 0.9.0-rc.1
-using byte = DByte;
-
 // 1.1.2
 // DByteString
 //   type: a finite run of bytes - the concrete realisation of B*.
 using DByteString = std::vector<DByte>;
-
-// byte_string
-//   type: DByteString's old name, until 0.9.0-rc.1.
-using byte_string = DByteString;
 
 // 1.1.3
 // DDecodeLengthType
 //   type: the width-fixed unsigned integer a container decoder reads as the
 // leading size (element count) - the inverse of encode's leading count.
 using DDecodeLengthType = re_std::uint64_t;
-
-// decode_length_type
-//   type: DDecodeLengthType's old name, until 0.9.0-rc.1.
-using decode_length_type = DDecodeLengthType;
 
 
 //==============================================================================

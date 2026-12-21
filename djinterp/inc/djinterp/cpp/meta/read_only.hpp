@@ -59,9 +59,6 @@ struct DReadOnly
     }
 };
 
-// old name, until 0.9.0-rc.1
-typedef DReadOnly read_only;
-
 NS_END  // djinterp
 
 #endif  // DJINTERP_META_READ_ONLY_HPP

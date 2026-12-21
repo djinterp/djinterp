@@ -146,9 +146,6 @@ enum class DSortedness
                       // opt-in)
 };
 
-// old name, until 0.9.0-rc.1
-using sortedness = DSortedness;
-
 // sortedness_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr

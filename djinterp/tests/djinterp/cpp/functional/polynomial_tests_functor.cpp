@@ -187,7 +187,7 @@ bool tests_functor_map_poly_unit()
     ok = ok && (called == false);
     (void)r;
 
-    // same-type map keeps poly_unit<int>.
+    // same-type map keeps DPolyUnit<int>.
     auto r2 = functor_map(DPolyUnit<int>(), [](int _x){ return _x; });
     ok = ok && (std::is_same<decltype(r2), DPolyUnit<int> >::value);
 

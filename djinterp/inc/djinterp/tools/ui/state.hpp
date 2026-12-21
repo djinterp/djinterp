@@ -114,7 +114,7 @@ struct DCellAddress
 struct DPathNode
 {
     std::vector<DScalar> coords;
-    maybe<DScalar>       value;
+    DMaybe<DScalar>       value;
 };
 
 // DPath
@@ -172,7 +172,7 @@ public:
      * @return the metric, or nothing where the source has none for the cell.
      */
     D_NODISCARD virtual
-    maybe<DScalar> value_at(
+    DMaybe<DScalar> value_at(
         const DCellAddress& _cell,
         std::size_t         _frame
     ) const = 0;
@@ -203,7 +203,7 @@ public:
     //   type: the on-demand value provider — maps a cell address and frame
     // index to an optional scalar metric.
     using value_fn =
-        std::function<maybe<DScalar>(const DCellAddress&, std::size_t)>;
+        std::function<DMaybe<DScalar>(const DCellAddress&, std::size_t)>;
 
     /**
      * @brief A source over stored axes and per-frame paths, with each cell's
@@ -270,7 +270,7 @@ public:
      * @return the metric, or nothing where none is stored for the cell.
      */
     D_NODISCARD
-    maybe<DScalar> value_at(
+    DMaybe<DScalar> value_at(
         const DCellAddress& _cell,
         std::size_t         _frame
     ) const override

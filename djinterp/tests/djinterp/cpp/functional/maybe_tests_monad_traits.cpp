@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             maybe_tests_monad_traits.cpp
 *
-* Tests for the monad_traits<maybe<_T>> specialization defined in maybe.hpp
+* Tests for the monad_traits<DMaybe<_T>> specialization defined in maybe.hpp
 * section V.  The generic monad protocol (free bind/map_with/etc. in
 * monad.hpp) is covered by the monad module's own suite; here we test only the
 * specialization's own surface as declared in maybe.hpp:

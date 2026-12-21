@@ -19,7 +19,7 @@ NS_TESTING
 // false), otherwise identical to the default instantiation.
 using tree_no_rank =
     DTestTree<DBasicTest,
-              nary_tree<DBasicTest>,
+              DNaryTree<DBasicTest>,
               std::vector<DTestKind>,
               false>;
 

@@ -17,7 +17,7 @@
 *       -> DMysqlCommonConnection<leaf, X>     this file
 *         -> DDatabaseConnection<leaf, X>
 *           -> DConnectionTemplate<leaf, X>
-*             -> connection<leaf>
+*             -> DConnection<leaf>
 *   Each leaf adds its settings and its session set-up through two hooks
 * (DMysqlCommonConnection's description), and instantiates this template's
 * members explicitly in its source. The header needs C++17 and includes no
@@ -205,9 +205,6 @@ enum class DMysqlClientFlag : unsigned long
     remember_options  = D_MYSQL_CLIENT_FLAG_REMEMBER_OPTIONS_V
 };
 
-// old name, until 0.9.0-rc.1
-using mysql_client_flag = DMysqlClientFlag;
-
 // 1.2    Operators
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -299,9 +296,6 @@ struct DMysqlConnectConfig
           m_multi_statements(false)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using mysql_connect_config = DMysqlConnectConfig;
 
 
 //==============================================================================
@@ -430,9 +424,6 @@ struct DMariadbLayer
         handle_type _db
     );
 };
-
-// old name, until 0.9.0-rc.1
-using mariadb_layer = DMariadbLayer;
 
 }  // namespace mysql
 
@@ -650,9 +641,6 @@ enum class DMysqlSessionTrack : re_std::uint8_t
                                       // the transaction's states
                                       // (session_track_transaction_info)
 };
-
-// old name, until 0.9.0-rc.1
-using mysql_session_track = DMysqlSessionTrack;
 
 // 3.4    The class
 //------------------------------------------------------------------------------
@@ -1194,10 +1182,6 @@ private:
     face::DMariadb                            m_opening;
     std::vector<std::pair<int, const void*>>  m_native_options;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived, DDatabaseType DbType>
-using mysql_common_connection = DMysqlCommonConnection<Derived, DbType>;
 
 
 //==============================================================================

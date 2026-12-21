@@ -103,13 +103,13 @@ namespace domain
 struct DCrossRefEntry
 {
     DDomainId   m_domain;
-    node_id     m_id;
+    DNodeId     m_id;
 
     DCrossRefEntry();
 
     DCrossRefEntry(
         DDomainId _domain,
-        node_id   _id
+        DNodeId   _id
     );
 
     bool operator==(
@@ -135,18 +135,18 @@ public:
     void bind(
         re_std::uint64_t _stable_id,
         DDomainId        _domain,
-        node_id          _id
+        DNodeId          _id
     );
     void unbind(
         DDomainId _domain,
-        node_id   _id
+        DNodeId   _id
     );
 
     // forward lookup: stable_id -> entries
     const std::vector<DCrossRefEntry>* find(
         re_std::uint64_t _stable_id
     ) const;
-    node_id find_in_domain(
+    DNodeId find_in_domain(
         re_std::uint64_t _stable_id,
         DDomainId        _domain
     ) const;
@@ -154,7 +154,7 @@ public:
     // reverse lookup: (domain, node_id) -> stable_id
     re_std::uint64_t stable_id_of(
         DDomainId _domain,
-        node_id   _id
+        DNodeId   _id
     ) const;
 
     // bulk operations
@@ -173,7 +173,7 @@ public:
     {
         for (std::size_t i = 0; i < _arena.size(); ++i)
         {
-            node_id id = static_cast<node_id>(i);
+            DNodeId id = static_cast<DNodeId>(i);
 
             bind(_arena[id].stable_id,
                  _domain,
@@ -188,7 +188,7 @@ private:
     D_STATIC
     re_std::uint64_t make_reverse_key(
         DDomainId _domain,
-        node_id   _id
+        DNodeId   _id
     );
 
     std::unordered_map<

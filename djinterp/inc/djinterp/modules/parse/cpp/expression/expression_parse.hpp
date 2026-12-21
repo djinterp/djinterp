@@ -215,7 +215,7 @@ NS_INTERNAL
         const Token& _token = *_state.current();
 
         // an atom - a leaf
-        maybe<atom_t> _atom = _grammar.m_atom_of(_token);
+        DMaybe<atom_t> _atom = _grammar.m_atom_of(_token);
 
         if (_atom.has_value())
         {
@@ -250,7 +250,7 @@ NS_INTERNAL
         }
 
         // a prefix operator - applied to the operand that follows
-        maybe<op_id_t> _op = _grammar.m_op_of(_token);
+        DMaybe<op_id_t> _op = _grammar.m_op_of(_token);
 
         if (_op.has_value())
         {
@@ -321,7 +321,7 @@ NS_INTERNAL
                 break;
             }
 
-            maybe<op_id_t> _op = _grammar.m_op_of(*_state.current());
+            DMaybe<op_id_t> _op = _grammar.m_op_of(*_state.current());
 
             if (!_op.has_value())
             {

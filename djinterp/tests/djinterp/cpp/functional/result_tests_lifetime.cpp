@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                result_tests_lifetime.cpp
 *
-* Lifetime, value/error access tests for result<T, E> (section I: the
+* Lifetime, value/error access tests for DResult<T, E> (section I: the
 * primitive itself).
 *
 *   test_construction - ok/err copy & move constructors, plus copy/move of

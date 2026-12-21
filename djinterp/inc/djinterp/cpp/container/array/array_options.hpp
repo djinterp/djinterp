@@ -101,10 +101,6 @@ NS_DJINTERP
 template<typename Type>
 using DArrayOptType = DOption<array_type_key, Type>;
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using array_opt_type = DArrayOptType<Type>;
-
 // DArrayOptExtent
 //   alias: `DOption<array_extent_key, integral_constant<size_t, N>>` for the
 // static-extent axis.
@@ -154,12 +150,12 @@ using array_from_options_t = typename array_from_options<Options...>::type;
 // first-match rule.
 //
 // Example (extent deduced from args):
-//   auto a = make_array_from_options<array_opt_type<int>>(1, 2, 3);
-//   // a is array<array_opt_type<int>, ...> with extent 3
+//   auto a = make_array_from_options<DArrayOptType<int>>(1, 2, 3);
+//   // a is array<DArrayOptType<int>, ...> with extent 3
 //
 // Example (extent supplied explicitly):
 //   auto b = make_array_from_options<
-//                array_opt_type<int>,
+//                DArrayOptType<int>,
 //                DArrayOptExtent<8>,
 //                DContainerOptLifetime<container_lifetime::immutable>>();
 //   // b is the immutable, extent-8 array

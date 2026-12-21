@@ -70,11 +70,6 @@ d_tests_fn_builder_grow(
 );
 
 bool
-d_tests_fn_builder_deprecated_names(
-    struct dj_test_suite* _suite
-);
-
-bool
 d_tests_fn_builder_operations_all(
     struct dj_test_suite* _suite
 );

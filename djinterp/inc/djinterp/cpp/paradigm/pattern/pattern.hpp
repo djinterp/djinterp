@@ -786,10 +786,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using pattern = DPattern<Derived>;
-
 
 //==============================================================================
 // 5.  PATTERN TRAITS

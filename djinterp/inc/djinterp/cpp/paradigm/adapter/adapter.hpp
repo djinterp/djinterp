@@ -215,9 +215,6 @@ struct DByReference
     };
 };
 
-// old name, until 0.9.0-rc.1
-using by_reference = DByReference;
-
 // 2.2    DByPointer
 //------------------------------------------------------------------------------
 // DByPointer
@@ -247,9 +244,6 @@ struct DByPointer
         }
     };
 };
-
-// old name, until 0.9.0-rc.1
-using by_pointer = DByPointer;
 
 // 2.3    DByValue
 //------------------------------------------------------------------------------
@@ -296,9 +290,6 @@ struct DByValue
     };
 };
 
-// old name, until 0.9.0-rc.1
-using by_value = DByValue;
-
 // 2.4    DBySharedPtr
 //------------------------------------------------------------------------------
 // DBySharedPtr
@@ -344,9 +335,6 @@ struct DBySharedPtr
     };
 };
 
-// old name, until 0.9.0-rc.1
-using by_shared_ptr = DBySharedPtr;
-
 // 2.5    DByUniquePtr
 //------------------------------------------------------------------------------
 // DByUniquePtr
@@ -391,9 +379,6 @@ struct DByUniquePtr
         }
     };
 };
-
-// old name, until 0.9.0-rc.1
-using by_unique_ptr = DByUniquePtr;
 
 
 //==============================================================================
@@ -631,11 +616,6 @@ struct DAdaptationClass
           structurally_adaptable );
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Adaptee,
-         typename Target>
-using adaptation_class = DAdaptationClass<Adaptee, Target>;
-
 
 //==============================================================================
 // 4.  OBJECT ADAPTER (C++11+)
@@ -663,7 +643,7 @@ using adaptation_class = DAdaptationClass<Adaptee, Target>;
 //           { return c.element_at(i); }
 //   };
 //
-//   object_adapter<legacy_container, my_policy> adapted(legacy);
+//   DObjectAdapter<legacy_container, my_policy> adapted(legacy);
 //   adapted.size();      // calls legacy.num_elements()
 //   adapted.get(0);      // calls legacy.element_at(0)
 template<typename Adaptee,
@@ -792,14 +772,6 @@ private:
     stored_type m_adaptee;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Adaptee,
-         typename AdaptationPolicy,
-         typename OwnershipPolicy = DByReference>
-using object_adapter = DObjectAdapter<Adaptee,
-                                      AdaptationPolicy,
-                                      OwnershipPolicy>;
-
 
 //==============================================================================
 // 5.  CLASS ADAPTER (C++11+)
@@ -885,12 +857,6 @@ public:
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Target,
-         typename Adaptee,
-         typename Derived>
-using class_adapter = DClassAdapter<Target, Adaptee, Derived>;
-
 
 //==============================================================================
 // 6.  INTERFACE ADAPTER - CRTP (C++11+)
@@ -974,12 +940,6 @@ private:
     stored_type m_adaptee;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename Adaptee,
-         typename OwnershipPolicy = DByValue>
-using interface_adapter = DInterfaceAdapter<Derived, Adaptee, OwnershipPolicy>;
-
 
 //==============================================================================
 // 7.  METHOD FORWARDING POLICIES
@@ -1018,9 +978,6 @@ struct DForwardAsIs
     }
 };
 
-// old name, until 0.9.0-rc.1
-using forward_as_is = DForwardAsIs;
-
 // 7.2    DForwardWithTransform
 //------------------------------------------------------------------------------
 // DForwardWithTransform
@@ -1053,10 +1010,6 @@ struct DForwardWithTransform
         return (_a.*_m)(_xform(std::forward<Args>(_args))...);
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Transform>
-using forward_with_transform = DForwardWithTransform<Transform>;
 
 
 //==============================================================================
@@ -1134,11 +1087,6 @@ private:
     Fn         m_fn;
     Transform m_xform;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Fn,
-         typename Transform = void>
-using function_adapter = DFunctionAdapter<Fn, Transform>;
 
 // function_adapter (no transform specialization)
 //   class: passthrough adapter that simply wraps a callable with no
@@ -1264,11 +1212,6 @@ private:
     ResultTransform m_xform;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Fn,
-         typename ResultTransform>
-using result_adapter = DResultAdapter<Fn, ResultTransform>;
-
 // 8.3    DArgumentAdapter
 //------------------------------------------------------------------------------
 // DArgumentAdapter
@@ -1344,11 +1287,6 @@ private:
     ArgTransformTuple m_xforms;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Fn,
-         typename ArgTransformTuple>
-using argument_adapter = DArgumentAdapter<Fn, ArgTransformTuple>;
-
 // 8.4    DComposeAdapter
 //------------------------------------------------------------------------------
 // DComposeAdapter
@@ -1411,11 +1349,6 @@ private:
     Inner m_inner;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Outer,
-         typename Inner>
-using compose_adapter = DComposeAdapter<Outer, Inner>;
-
 
 //==============================================================================
 // 9.  VIEW ADAPTERS (C++11+)
@@ -1426,7 +1359,7 @@ using compose_adapter = DComposeAdapter<Outer, Inner>;
 // DAdaptedRef
 //   class: non-owning mutable reference adapter. Holds a reference to
 // an adaptee and exposes the target interface by delegating through
-// an AdaptationPolicy - identical to object_adapter<by_reference>
+// an AdaptationPolicy - identical to DObjectAdapter<by_reference>
 // but with a lighter, view-semantic API.
 template<typename Adaptee,
          typename AdaptationPolicy>
@@ -1523,11 +1456,6 @@ private:
     Adaptee& m_ref;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Adaptee,
-         typename AdaptationPolicy>
-using adapted_ref = DAdaptedRef<Adaptee, AdaptationPolicy>;
-
 // 9.2    DAdaptedConstRef
 //------------------------------------------------------------------------------
 // DAdaptedConstRef
@@ -1598,11 +1526,6 @@ public:
 private:
     const Adaptee& m_ref;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Adaptee,
-         typename AdaptationPolicy>
-using adapted_const_ref = DAdaptedConstRef<Adaptee, AdaptationPolicy>;
 
 // 9.3    DAdaptedView
 //------------------------------------------------------------------------------
@@ -1783,11 +1706,6 @@ private:
     Adaptee&   m_ref;
     Projection m_proj;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Adaptee,
-         typename Projection>
-using adapted_view = DAdaptedView<Adaptee, Projection>;
 
 
 //==============================================================================

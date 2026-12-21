@@ -324,10 +324,6 @@ private:
     const Type* m_ptr;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using constexpr_iterator = DConstexprIterator<Type>;
-
 
 //==============================================================================
 // 3.  DConstexprRange

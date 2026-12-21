@@ -83,7 +83,7 @@ tests_tree_construct_from_kinds_and_forest
 */
 bool tests_tree_construct_from_kinds_and_forest()
 {
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(1, DTestStatus::passed));
 
@@ -116,7 +116,7 @@ bool tests_tree_type_aliases()
 
     static_assert(
         std::is_same<tree::underlying_container_type,
-                     nary_tree<DBasicTest>>::value,
+                     DNaryTree<DBasicTest>>::value,
         "underlying_container_type should default to nary_tree<_Element>");
 
     static_assert(
@@ -130,7 +130,7 @@ bool tests_tree_type_aliases()
 
     static_assert(
         std::is_same<tree::node_type,
-                     nary_tree<DBasicTest>::node_type>::value,
+                     DNaryTree<DBasicTest>::node_type>::value,
         "node_type should forward from the backing");
 
     return true;

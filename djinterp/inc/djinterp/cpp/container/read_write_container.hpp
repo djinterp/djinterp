@@ -286,10 +286,6 @@ private:
     Container m_container;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Container>
-using read_write_container = DReadWriteContainer<Container>;
-
 // make_read_write
 //   function: wraps a container value under the read_write capability,
 // deducing the container type from the argument.

@@ -479,10 +479,6 @@ private:
     const underlying_container_type& m_underlying;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Container>
-using overlay_base = DOverlayBase<Container>;
-
 
 //==============================================================================
 // 5.  NAMED OVERLAYS
@@ -547,19 +543,6 @@ class DUnboundedOverlay
 public:
     using DOverlayBase<Container>::DOverlayBase;
 };
-
-// old names, until 0.9.0-rc.1
-template<typename Container>
-using immutable_overlay = DImmutableOverlay<Container>;
-
-template<typename Container>
-using unsorted_overlay = DUnsortedOverlay<Container>;
-
-template<typename Container>
-using multi_overlay = DMultiOverlay<Container>;
-
-template<typename Container>
-using unbounded_overlay = DUnboundedOverlay<Container>;
 
 
 //==============================================================================

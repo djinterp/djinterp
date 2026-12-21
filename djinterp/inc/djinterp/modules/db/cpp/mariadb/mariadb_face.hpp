@@ -591,9 +591,6 @@ private:
     struct dj_mariadb_statement* m_statement;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DMariadbStatement mariadb_statement;
-
 // 1.2    The connection
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -3876,9 +3873,6 @@ private:
 
     struct dj_mariadb* m_db;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DMariadb mariadb;
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------

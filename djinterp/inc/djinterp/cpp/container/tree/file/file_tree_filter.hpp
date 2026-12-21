@@ -4,10 +4,10 @@
 * Predicates and a pipeline query over a file tree.
 *   This header bridges file_tree and the functional module, providing
 * arena-aware predicate factories and a pipeline-compatible query interface.
-* Predicates operate on (const file_tree&, file_node_id) pairs, capturing the
+* Predicates operate on (const file_tree&, DFileNodeId) pairs, capturing the
 * tree reference so they compose freely with predicate_and, predicate_or,
 * predicate_not, and the variadic all_of / any_of / none_of combinators.
-*   The query class (file_tree_query) produces DFunctionPipeline<file_node_id>
+*   The query class (file_tree_query) produces DFunctionPipeline<DFileNodeId>
 * results, enabling full pipeline chaining (map, take, skip, fold, group_by,
 * etc.) on the filtered node set.
 *   Contents:
@@ -132,9 +132,9 @@ NS_DJINTERP
 // the file could not compile. The core, the umbrella, the traits, the concepts
 // and all six scanners are in flat djinterp; so is this now.
 
-// bring in the types we depend on. file_node_id / null_file_node come from
-// file_tree_common.hpp (via file_tree.hpp). The arena is gone: a file_node_id
-// is a POINTER into the pool, not an index. Every bool(file_node_id) predicate
+// bring in the types we depend on. DFileNodeId / null_file_node come from
+// file_tree_common.hpp (via file_tree.hpp). The arena is gone: a DFileNodeId
+// is a POINTER into the pool, not an index. Every bool(DFileNodeId) predicate
 // below is unaffected - the handle changed type, not role - and _tree[id].data
 // still dereferences it. The functional module is FLAT in djinterp - there is
 // no djinterp::functional namespace, and the eager pipeline is
@@ -154,12 +154,9 @@ NS_DJINTERP
 
 // DFileNodePredicate
 //   typedef: the canonical predicate signature for file tree filtering.
-// Predicates are evaluated against a file_node_id with the file_tree captured
+// Predicates are evaluated against a DFileNodeId with the file_tree captured
 // by reference inside the callable.
 using DFileNodePredicate = std::function<bool(DFileNodeId)>;
-
-// old name, until 0.9.0-rc.1
-using file_node_predicate = DFileNodePredicate;
 
 
 //==============================================================================
@@ -317,7 +314,7 @@ by_any_ext(
 //==============================================================================
 
 // by_type
-//   factory: matches nodes of the given file_type.
+//   factory: matches nodes of the given DFileType.
 template<typename Tree>
 inline
 DFileNodePredicate
@@ -911,7 +908,7 @@ by_path_glob(
 
 // by_custom
 //   factory: wraps a user-provided function that receives the tree and
-// file_node_id. Useful for predicates that need to inspect multiple fields.
+// DFileNodeId. Useful for predicates that need to inspect multiple fields.
 template<typename Tree>
 inline
 DFileNodePredicate
@@ -1000,7 +997,7 @@ count_matching(
 }
 
 // first_matching
-//   returns the first file_node_id satisfying _predicate (DFS), or
+//   returns the first DFileNodeId satisfying _predicate (DFS), or
 // null_file_node if none found.
 template<typename Tree>
 inline
@@ -1051,7 +1048,7 @@ first_matching(
 // DFileTreeQuery
 //   class: pipeline-producing query interface for file_tree.
 // Wraps a file_tree reference and provides fluent filtering
-// that returns DFunctionPipeline<file_node_id> results compatible with the full
+// that returns DFunctionPipeline<DFileNodeId> results compatible with the full
 // functional module pipeline API.
 //   TEMPLATED ON THE TREE. file_tree is a template ALIAS (file_tree.hpp maps
 // an operating_system onto a scanner policy), so the bare `const file_tree&`
@@ -1252,7 +1249,7 @@ public:
     }
 
     // to_pipeline
-    //   converts the query result to a DFunctionPipeline<file_node_id> for full
+    //   converts the query result to a DFunctionPipeline<DFileNodeId> for full
     // functional module integration.
     DFunctionPipeline<DFileNodeId> to_pipeline() const
     {
@@ -1290,7 +1287,7 @@ public:
     }
 
     // for_each
-    //   invokes _fn on each matching file_node_id.
+    //   invokes _fn on each matching DFileNodeId.
     template<typename Fn>
     const DFileTreeQuery& for_each(
         Fn _fn
@@ -1389,7 +1386,7 @@ public:
     }
 
     // first
-    //   returns the first file_node_id, or null_file_node if empty.
+    //   returns the first DFileNodeId, or null_file_node if empty.
     DFileNodeId first() const
     {
         return m_ids.empty() ? null_file_node : m_ids.front();
@@ -1479,10 +1476,6 @@ private:
     DFileNodeId              m_root;
     std::vector<DFileNodeId> m_ids;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Tree = DFileTreeDefault>
-using file_tree_query = DFileTreeQuery<Tree>;
 
 // make_file_tree_query
 //   factory: deduces the tree type. Class-template argument deduction only

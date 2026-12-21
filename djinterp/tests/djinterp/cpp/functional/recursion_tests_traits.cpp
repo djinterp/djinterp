@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
 //   Sections II-IV - recursive_traits / corecursive_traits, the detection
-//   traits and concepts, and the canonical mu<F> instances.
+//   traits and concepts, and the canonical DMu<F> instances.
 
 // std
 #include <type_traits>

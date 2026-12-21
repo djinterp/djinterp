@@ -118,10 +118,6 @@ struct DTupleAt
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<std::size_t I>
-using tuple_at = DTupleAt<I>;
-
 // DWholeRecord
 //   projection: the identity value projection - the value region IS the
 // entire record. This is trichotomy option (C); paired with a key projection
@@ -147,9 +143,6 @@ struct DWholeRecord
         return _r;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using whole_record = DWholeRecord;
 
 
 //==============================================================================
@@ -371,9 +364,6 @@ enum class DUpdateStatus
     moved
 };
 
-// old name, until 0.9.0-rc.1
-using update_status = DUpdateStatus;
-
 // DUpdateResult
 //   struct: the outcome of update_at - the status and the entry's index
 // afterwards (its unchanged position on commit/reject, its new position on a
@@ -384,9 +374,6 @@ struct DUpdateResult
     DUpdateStatus m_status;
     std::size_t   m_index;
 };
-
-// old name, until 0.9.0-rc.1
-using update_result = DUpdateResult;
 
 // DRejectRekey
 //   strategy (guarded): a value edit that would move the key is refused. The
@@ -403,10 +390,6 @@ struct DRejectRekey
 // primitives - no new structural machinery.
 struct DRepositionRekey
 {};
-
-// old names, until 0.9.0-rc.1
-using reject_rekey     = DRejectRekey;
-using reposition_rekey = DRepositionRekey;
 
 NS_INTERNAL
 

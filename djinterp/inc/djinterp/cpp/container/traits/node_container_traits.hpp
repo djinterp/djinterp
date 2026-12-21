@@ -144,20 +144,8 @@ D_TYPE_TRAIT_TRUE(has_root_method,
 D_TYPE_TRAIT_TRUE(has_has_root_method,
     decltype(std::declval<const Type&>().has_root()))
 
-// has_root_member_method
-//   trait: has_has_root_method under its older name. The trait engine's
-// has_<method>_method names are canonical.
-// old name, until 0.9.0-rc.1
-template<typename Type,
-         typename = void>
-struct has_root_member_method : has_has_root_method<Type>
-{};
-
-D_TYPE_TRAIT_VALUE_BOOL(has_root_member_method)
-
 // has_parent_method
-//   in node_probes.hpp, from C++11, so that container_traits'
-// has_parent_accessor can still be its alias.
+//   in node_probes.hpp, from C++11.
 
 // has_head_method
 //   trait: true if Type has a head() method.

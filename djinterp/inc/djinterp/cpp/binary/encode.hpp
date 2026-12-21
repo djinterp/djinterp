@@ -135,18 +135,11 @@ NS_DJINTERP
 //   type: one octet of the binary medium - the unit into which B* is grouped.
 using DByte = unsigned char;
 
-// old name, until 0.9.0-rc.1
-using byte = DByte;
-
 // 1.1.2
 // DByteString
 //   type: a finite run of bytes - the concrete realisation of the model's B*,
 // the flat structureless form a value is folded into.
 using DByteString = std::vector<DByte>;
-
-// byte_string
-//   type: DByteString's old name, until 0.9.0-rc.1.
-using byte_string = DByteString;
 
 // 1.1.3
 // DEncodeLengthType
@@ -155,10 +148,6 @@ using byte_string = DByteString;
 // encoded as a leaf; container_encode.hpp writes one before a container's
 // components.
 using DEncodeLengthType = re_std::uint64_t;
-
-// encode_length_type
-//   type: DEncodeLengthType's old name, until 0.9.0-rc.1.
-using encode_length_type = DEncodeLengthType;
 
 
 //==============================================================================

@@ -163,10 +163,6 @@ private:
     Container m_container;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Container>
-using read_only_container = DReadOnlyContainer<Container>;
-
 // make_read_only
 //   function: wraps a container value under the read_only capability, deducing
 // the container type from the argument.

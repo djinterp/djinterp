@@ -609,11 +609,6 @@ struct DArenaClass
           has_next_sibling );
 };
 
-// arena_class
-//   type: DArenaClass's old name, until 0.9.0-rc.1.
-template<typename Type>
-using arena_class = DArenaClass<Type>;
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

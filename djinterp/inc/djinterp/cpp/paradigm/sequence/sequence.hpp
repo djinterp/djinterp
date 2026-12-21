@@ -686,10 +686,6 @@ private:
     std::vector<Type> m_data;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using sequence = DSequence<Type>;
-
 
 //==============================================================================
 // 3.  FACTORIES

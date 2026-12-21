@@ -116,7 +116,7 @@ let a combinator's base-typed output flow back into the parse vocabulary.
 */
 bool tests_parse_result_base_construction()
 {
-    using base_type = pa_fn::result<int, dp::DParseError>;
+    using base_type = pa_fn::DResult<int, dp::DParseError>;
 
     // a base success converts through the const-reference overload
     const base_type base_ok = pa_fn::ok<int, dp::DParseError>(21);
@@ -167,7 +167,7 @@ tests_parse_result_type_surface
 bool tests_parse_result_type_surface()
 {
     using result_type = dp::DParseResult<int>;
-    using base_type   = pa_fn::result<int, dp::DParseError>;
+    using base_type   = pa_fn::DResult<int, dp::DParseError>;
 
     // the published aliases
     D_PA_CHECK((std::is_same<result_type::value_type, int>::value));
@@ -206,7 +206,7 @@ performs so that call sites read as the formal definition does.
 bool tests_parse_result_ok_shadowing()
 {
     using result_type = dp::DParseResult<int>;
-    using base_type   = pa_fn::result<int, dp::DParseError>;
+    using base_type   = pa_fn::DResult<int, dp::DParseError>;
 
     // the derived ok() is the boolean predicate the parse vocabulary wants
     D_PA_CHECK((std::is_same<
@@ -559,7 +559,7 @@ bool tests_parse_result_inherited_map()
     int calls = 0;
 
     // the success branch is transformed
-    pa_fn::result<int, dp::DParseError> doubled =
+    pa_fn::DResult<int, dp::DParseError> doubled =
         success.map([&calls](const int& _v) { ++calls; return _v * 2; });
 
     D_PA_CHECK(doubled.is_ok());
@@ -567,7 +567,7 @@ bool tests_parse_result_inherited_map()
     D_PA_CHECK(calls == 1);
 
     // the failure branch propagates untouched, and the function is not run
-    pa_fn::result<int, dp::DParseError> propagated =
+    pa_fn::DResult<int, dp::DParseError> propagated =
         failure.map([&calls](const int& _v) { ++calls; return _v * 2; });
 
     D_PA_CHECK(propagated.is_err());
@@ -577,7 +577,7 @@ bool tests_parse_result_inherited_map()
     D_PA_CHECK(propagated.error().message() == std::string("bad"));
 
     // the mapped type may differ from the source type
-    pa_fn::result<std::string, dp::DParseError> rendered =
+    pa_fn::DResult<std::string, dp::DParseError> rendered =
         success.map(
             [](const int& _v)
             {
@@ -591,7 +591,7 @@ bool tests_parse_result_inherited_map()
     // expression is the base, not parse_result
     D_PA_CHECK((std::is_same<
         decltype(success.map(std::declval<int (*)(const int&)>())),
-        pa_fn::result<int, dp::DParseError> >::value));
+        pa_fn::DResult<int, dp::DParseError> >::value));
     D_PA_CHECK(!(std::is_same<
         decltype(success.map(std::declval<int (*)(const int&)>())),
         dp::DParseResult<int> >::value));
@@ -618,7 +618,7 @@ bool tests_parse_result_inherited_map_err()
     int calls = 0;
 
     // the failure branch is transformed into a plain status code
-    pa_fn::result<int, dp::DParseStatus> mapped =
+    pa_fn::DResult<int, dp::DParseStatus> mapped =
         failure.map_err([&calls](const dp::DParseError& _e)
                         { ++calls; return _e.status(); });
 
@@ -627,7 +627,7 @@ bool tests_parse_result_inherited_map_err()
     D_PA_CHECK(calls == 1);
 
     // the success branch passes through untouched, function not invoked
-    pa_fn::result<int, dp::DParseStatus> untouched =
+    pa_fn::DResult<int, dp::DParseStatus> untouched =
         success.map_err([&calls](const dp::DParseError& _e)
                         { ++calls; return _e.status(); });
 
@@ -636,7 +636,7 @@ bool tests_parse_result_inherited_map_err()
     D_PA_CHECK(calls == 1);
 
     // the error side may become any type, including a string
-    pa_fn::result<int, std::string> described =
+    pa_fn::DResult<int, std::string> described =
         failure.map_err([](const dp::DParseError& _e)
                         { return _e.message(); });
 
@@ -667,7 +667,7 @@ bool tests_parse_result_inherited_and_then()
     int calls = 0;
 
     // the success branch runs the callable and adopts its outcome
-    pa_fn::result<int, dp::DParseError> chained =
+    pa_fn::DResult<int, dp::DParseError> chained =
         success.and_then([&calls](const int& _v)
                          {
                              ++calls;
@@ -679,7 +679,7 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(calls == 1);
 
     // the failure branch short-circuits without invoking the callable
-    pa_fn::result<int, dp::DParseError> short_circuit =
+    pa_fn::DResult<int, dp::DParseError> short_circuit =
         failure.and_then([&calls](const int& _v)
                          {
                              ++calls;
@@ -693,7 +693,7 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(short_circuit.error().message() == std::string("stop"));
 
     // a callable may also introduce a failure of its own
-    pa_fn::result<int, dp::DParseError> rejected =
+    pa_fn::DResult<int, dp::DParseError> rejected =
         success.and_then([](const int&)
                          {
                              return pa_fn::err<int, dp::DParseError>(
@@ -707,7 +707,7 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(rejected.error().offset() == 9u);
 
     // binds compose left to right
-    pa_fn::result<int, dp::DParseError> composed =
+    pa_fn::DResult<int, dp::DParseError> composed =
         success
             .and_then([](const int& _v)
                       { return pa_fn::ok<int, dp::DParseError>(_v * 2); })
@@ -739,7 +739,7 @@ bool tests_parse_result_inherited_or_else()
     int calls = 0;
 
     // the failure branch is recovered, using information from the error
-    pa_fn::result<int, dp::DParseError> recovered =
+    pa_fn::DResult<int, dp::DParseError> recovered =
         failure.or_else([&calls](const dp::DParseError& _e)
                         {
                             ++calls;
@@ -752,7 +752,7 @@ bool tests_parse_result_inherited_or_else()
     D_PA_CHECK(calls == 1);
 
     // the success branch passes through without invoking the callable
-    pa_fn::result<int, dp::DParseError> untouched =
+    pa_fn::DResult<int, dp::DParseError> untouched =
         success.or_else([&calls](const dp::DParseError& _e)
                         {
                             ++calls;
@@ -765,7 +765,7 @@ bool tests_parse_result_inherited_or_else()
     D_PA_CHECK(calls == 1);
 
     // recovery may decide the failure is not recoverable and re-fail
-    pa_fn::result<int, dp::DParseError> re_failed =
+    pa_fn::DResult<int, dp::DParseError> re_failed =
         failure.or_else([](const dp::DParseError& _e)
                         {
                             return pa_fn::err<int, dp::DParseError>(
@@ -911,7 +911,7 @@ bool tests_parse_result_pipeline_combinators()
     D_PA_CHECK((failure | pa_fn::or_value_with(-1)) == -1);
 
     // map_err_with: the error side is transformed, the branch preserved
-    pa_fn::result<int, dp::DParseStatus> mapped =
+    pa_fn::DResult<int, dp::DParseStatus> mapped =
         failure | pa_fn::map_err_with([](const dp::DParseError& _e)
                                       { return _e.status(); });
 
@@ -919,7 +919,7 @@ bool tests_parse_result_pipeline_combinators()
     D_PA_CHECK(mapped.error() == dp::DParseStatusOverflow);
 
     // a success passes through map_err_with untouched
-    pa_fn::result<int, dp::DParseStatus> passed =
+    pa_fn::DResult<int, dp::DParseStatus> passed =
         success | pa_fn::map_err_with([](const dp::DParseError& _e)
                                       { return _e.status(); });
 
@@ -965,7 +965,7 @@ instead, which is the property that would have to change to fix it.
 */
 bool tests_parse_result_tagged_constructors_absent()
 {
-    using base_type   = pa_fn::result<int, dp::DParseError>;
+    using base_type   = pa_fn::DResult<int, dp::DParseError>;
     using result_type = dp::DParseResult<int>;
     using ok_tag_t    = pa_fn::internal::DOkTag;
     using err_tag_t   = pa_fn::internal::DErrTag;

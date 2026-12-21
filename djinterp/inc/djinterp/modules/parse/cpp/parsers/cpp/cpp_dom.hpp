@@ -91,15 +91,15 @@ NS_DJINTERP
 //   Allocator   — STL allocator for arena storage
 
 template<typename DomNode,
-         typename LinkPolicy = full_nary_link_policy,
+         typename LinkPolicy = DFullNaryLinkPolicy,
          typename Allocator   = std::allocator<
-             arena_node<DomNode, LinkPolicy>>>
-class DDomTreeBase : public arena_tree<DomNode,
+             DArenaNode<DomNode, LinkPolicy>>>
+class DDomTreeBase : public DArenaTree<DomNode,
                                          LinkPolicy,
                                          Allocator>
 {
 private:
-    using base_type = arena_tree<DomNode, LinkPolicy, Allocator>;
+    using base_type = DArenaTree<DomNode, LinkPolicy, Allocator>;
 
 public:
     using typename base_type::payload_type;
@@ -164,13 +164,13 @@ public:
     // payload
     //   method: returns a mutable reference to the payload at _id.
     DomNode&
-    payload(node_id _id)
+    payload(DNodeId _id)
     {
         return base_type::data(_id);
     }
 
     const DomNode&
-    payload(node_id _id) const
+    payload(DNodeId _id) const
     {
         return base_type::data(_id);
     }
@@ -182,7 +182,7 @@ public:
     // name_of
     //   method: returns the unqualified name string for _id.
     const std::string&
-    name_of(node_id _id) const
+    name_of(DNodeId _id) const
     {
         return m_strings.resolve(payload(_id).m_name);
     }
@@ -190,7 +190,7 @@ public:
     // type_of
     //   method: returns the type spelling string for _id.
     const std::string&
-    type_of(node_id _id) const
+    type_of(DNodeId _id) const
     {
         return m_strings.resolve(payload(_id).type_spelling);
     }
@@ -198,7 +198,7 @@ public:
     // comment_of
     //   method: returns the documentation comment for _id.
     const std::string&
-    comment_of(node_id _id) const
+    comment_of(DNodeId _id) const
     {
         return m_strings.resolve(payload(_id).comment);
     }
@@ -210,7 +210,7 @@ public:
     // set_location
     //   method: sets the source location on an existing node.
     void
-    set_location(node_id            _id,
+    set_location(DNodeId            _id,
                  const std::string& _file,
                  re_std::uint32_t      _line,
                  re_std::uint32_t      _column)
@@ -226,7 +226,7 @@ public:
     // set_comment
     //   method: sets the documentation comment on a node.
     void
-    set_comment(node_id            _id,
+    set_comment(DNodeId            _id,
                 const std::string& _text)
     {
         payload(_id).comment = m_strings.intern(_text);
@@ -237,7 +237,7 @@ public:
     // set_qualifiers
     //   method: replaces the qualifier bitfield on a node.
     void
-    set_qualifiers(node_id       _id,
+    set_qualifiers(DNodeId       _id,
                    re_std::uint64_t _quals)
     {
         payload(_id).qualifiers = _quals;
@@ -248,7 +248,7 @@ public:
     // add_qualifier
     //   method: ORs a qualifier flag into the existing field.
     void
-    add_qualifier(node_id       _id,
+    add_qualifier(DNodeId       _id,
                   re_std::uint64_t _flag)
     {
         payload(_id).m_qualifiers |= _flag;
@@ -259,7 +259,7 @@ public:
     // set_stable_id
     //   method: sets the persistent identity hash.
     void
-    set_stable_id(node_id       _id,
+    set_stable_id(DNodeId       _id,
                   re_std::uint64_t _stable)
     {
         payload(_id).stable_id = _stable;
@@ -270,7 +270,7 @@ public:
     // mark_definition
     //   method: marks a node as a definition (not just a decl).
     void
-    mark_definition(node_id _id)
+    mark_definition(DNodeId _id)
     {
         payload(_id).is_definition = true;
 
@@ -283,10 +283,10 @@ public:
 
     // find_by_name
     //   method: returns all node_ids whose name matches _name.
-    std::vector<node_id>
+    std::vector<DNodeId>
     find_by_name(const std::string& _name) const
     {
-        std::vector<node_id> result;
+        std::vector<DNodeId> result;
         DDomStringId        target;
 
         target = m_strings.resolve(D_DOM_NULL_STRING) == _name
@@ -317,7 +317,7 @@ public:
             base_type::visit_depth_first(
                 base_type::root(),
                 [this, target, &result]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if (this->payload(_nid).name == target)
                     {
@@ -331,17 +331,17 @@ public:
 
     // find_by_kind
     //   method: returns all node_ids with the given symbol_kind.
-    std::vector<node_id>
+    std::vector<DNodeId>
     find_by_kind(re_std::uint16_t _kind) const
     {
-        std::vector<node_id> result;
+        std::vector<DNodeId> result;
 
         if (base_type::has_root())
         {
             base_type::visit_depth_first(
                 base_type::root(),
                 [this, _kind, &result]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if (this->payload(_nid).m_kind == _kind)
                     {
@@ -356,17 +356,17 @@ public:
     // find_by_stable_id
     //   method: returns the first node with the given stable_id,
     // or null_node if not found.
-    node_id
+    DNodeId
     find_by_stable_id(re_std::uint64_t _stable) const
     {
-        node_id found = null_node;
+        DNodeId found = null_node;
 
         if (base_type::has_root())
         {
             base_type::visit_depth_first(
                 base_type::root(),
                 [this, _stable, &found]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if ( (found == null_node) &&
                          (this->payload(_nid).stable_id ==
@@ -383,16 +383,16 @@ public:
     // children_of_kind
     //   method: returns the immediate children of _parent
     // whose kind matches _kind.
-    std::vector<node_id>
-    children_of_kind(node_id       _parent,
+    std::vector<DNodeId>
+    children_of_kind(DNodeId       _parent,
                      re_std::uint16_t _kind) const
     {
-        std::vector<node_id> all_children;
-        std::vector<node_id> result;
+        std::vector<DNodeId> all_children;
+        std::vector<DNodeId> result;
 
         base_type::collect_children(_parent, all_children);
 
-        for (node_id cid : all_children)
+        for (DNodeId cid : all_children)
         {
             if (payload(cid).m_kind == _kind)
             {
@@ -451,7 +451,7 @@ public:
     // qualified_name_of
     //   method: returns the fully qualified name for _id.
     const std::string& qualified_name_of(
-        node_id _id
+        DNodeId _id
     ) const
     {
         DDomStringId qn = payload(_id).m_qualified_name;
@@ -467,7 +467,7 @@ public:
     // return_type_of
     //   method: returns the return type spelling for _id.
     const std::string& return_type_of(
-        node_id _id
+        DNodeId _id
     ) const
     {
         return resolve(payload(_id).m_return_type);
@@ -476,7 +476,7 @@ public:
     // signature_of
     //   method: returns the full signature text for _id.
     const std::string& signature_of(
-        node_id _id
+        DNodeId _id
     ) const
     {
         return resolve(payload(_id).m_signature);
@@ -485,7 +485,7 @@ public:
     // underlying_type_of
     //   method: returns the underlying type for typedefs/aliases.
     const std::string& underlying_type_of(
-        node_id _id
+        DNodeId _id
     ) const
     {
         return resolve(payload(_id).m_underlying_type);
@@ -498,7 +498,7 @@ public:
     // set_qualified_name
     //   method: sets the fully qualified name on a node.
     void set_qualified_name(
-        node_id            _id,
+        DNodeId            _id,
         const std::string& _qname
     )
     {
@@ -510,7 +510,7 @@ public:
     // set_return_type
     //   method: sets the return type on a function/method node.
     void set_return_type(
-        node_id            _id,
+        DNodeId            _id,
         const std::string& _type
     )
     {
@@ -522,7 +522,7 @@ public:
     // set_signature
     //   method: sets the full signature text.
     void set_signature(
-        node_id            _id,
+        DNodeId            _id,
         const std::string& _sig
     )
     {
@@ -534,7 +534,7 @@ public:
     // set_mangled_name
     //   method: sets the linker-mangled name.
     void set_mangled_name(
-        node_id            _id,
+        DNodeId            _id,
         const std::string& _mangled
     )
     {
@@ -547,7 +547,7 @@ public:
     //   method: sets the underlying type for typedefs/aliases/
     // enums.
     void set_underlying_type(
-        node_id            _id,
+        DNodeId            _id,
         const std::string& _type
     )
     {
@@ -559,7 +559,7 @@ public:
     // mark_deleted
     //   method: sets the = delete marker.
     void mark_deleted(
-        node_id _id
+        DNodeId _id
     )
     {
         add_qualifier(_id, qualifier::deleted_);
@@ -570,7 +570,7 @@ public:
     // mark_defaulted
     //   method: sets the = default marker.
     void mark_defaulted(
-        node_id _id
+        DNodeId _id
     )
     {
         add_qualifier(_id, qualifier::defaulted_);
@@ -581,7 +581,7 @@ public:
     // mark_deprecated
     //   method: sets the D_DEPRECATED marker.
     void mark_deprecated(
-        node_id _id
+        DNodeId _id
     )
     {
         add_qualifier(_id, qualifier::deprecated_);
@@ -595,7 +595,7 @@ public:
 
     // add_translation_unit
     //   method: creates the root node representing a parsed file.
-    node_id add_translation_unit(
+    DNodeId add_translation_unit(
         const std::string& _filename
     )
     {
@@ -614,8 +614,8 @@ public:
     // add_namespace
     //   method: adds a namespace declaration as a child of
     // _parent.
-    node_id add_namespace(
-        node_id            _parent,
+    DNodeId add_namespace(
+        DNodeId            _parent,
         const std::string& _name
     )
     {
@@ -628,8 +628,8 @@ public:
 
     // add_class
     //   method: adds a class declaration.
-    node_id add_class(
-        node_id            _parent,
+    DNodeId add_class(
+        DNodeId            _parent,
         const std::string& _name,
         re_std::uint64_t   _quals = qualifier::none,
         re_std::uint8_t    _access = access_specifier::unspecified
@@ -640,7 +640,7 @@ public:
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -648,8 +648,8 @@ public:
 
     // add_struct
     //   method: adds a struct declaration.
-    node_id add_struct(
-        node_id            _parent,
+    DNodeId add_struct(
+        DNodeId            _parent,
         const std::string& _name,
         re_std::uint64_t   _quals = qualifier::none,
         re_std::uint8_t    _access = access_specifier::unspecified
@@ -660,7 +660,7 @@ public:
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -668,8 +668,8 @@ public:
 
     // add_enum
     //   method: adds an enum declaration.
-    node_id add_enum(
-        node_id            _parent,
+    DNodeId add_enum(
+        DNodeId            _parent,
         const std::string& _name,
         re_std::uint8_t    _access = access_specifier::unspecified
     )
@@ -678,7 +678,7 @@ public:
                         intern(_name));
         nd.m_access = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -690,8 +690,8 @@ public:
 
     // add_function
     //   method: adds a free function declaration.
-    node_id add_function(
-        node_id            _parent,
+    DNodeId add_function(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _return_type,
         re_std::uint64_t   _quals = qualifier::none
@@ -707,8 +707,8 @@ public:
 
     // add_method
     //   method: adds a class method declaration.
-    node_id add_method(
-        node_id            _parent,
+    DNodeId add_method(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _return_type,
         re_std::uint64_t   _quals = qualifier::none,
@@ -721,7 +721,7 @@ public:
         nd.m_qualifiers  = _quals;
         nd.m_access      = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -729,8 +729,8 @@ public:
 
     // add_constructor
     //   method: adds a constructor declaration.
-    node_id add_constructor(
-        node_id          _parent,
+    DNodeId add_constructor(
+        DNodeId          _parent,
         re_std::uint64_t _quals = qualifier::none,
         re_std::uint8_t  _access = access_specifier::public_
     )
@@ -743,7 +743,7 @@ public:
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -751,8 +751,8 @@ public:
 
     // add_destructor
     //   method: adds a destructor declaration.
-    node_id add_destructor(
-        node_id          _parent,
+    DNodeId add_destructor(
+        DNodeId          _parent,
         re_std::uint64_t _quals = qualifier::none,
         re_std::uint8_t  _access = access_specifier::public_
     )
@@ -766,7 +766,7 @@ public:
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -778,8 +778,8 @@ public:
 
     // add_field
     //   method: adds a class/struct field (data member).
-    node_id add_field(
-        node_id            _parent,
+    DNodeId add_field(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _type,
         re_std::uint64_t   _quals = qualifier::none,
@@ -792,7 +792,7 @@ public:
         nd.m_qualifiers    = _quals;
         nd.m_access        = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -801,8 +801,8 @@ public:
     // add_variable
     //   method: adds a variable declaration (namespace or local
     // scope).
-    node_id add_variable(
-        node_id            _parent,
+    DNodeId add_variable(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _type,
         re_std::uint64_t   _quals = qualifier::none
@@ -818,8 +818,8 @@ public:
 
     // add_enum_constant
     //   method: adds an enumerator as a child of an enum node.
-    node_id add_enum_constant(
-        node_id            _parent,
+    DNodeId add_enum_constant(
+        DNodeId            _parent,
         const std::string& _name
     )
     {
@@ -836,8 +836,8 @@ public:
     // add_parameter
     //   method: adds a function/method parameter as a child of
     // a callable node.
-    node_id add_parameter(
-        node_id            _parent,
+    DNodeId add_parameter(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _type
     )
@@ -846,7 +846,7 @@ public:
                         intern(_name));
         nd.m_type_spelling = intern(_type);
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         payload(_parent).m_param_count++;
 
         return id;
@@ -855,8 +855,8 @@ public:
     // add_template_param
     //   method: adds a template parameter (type, non-type, or
     // template-template) as a child of a template-bearing node.
-    node_id add_template_param(
-        node_id            _parent,
+    DNodeId add_template_param(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _type = "typename"
     )
@@ -865,7 +865,7 @@ public:
                         intern(_name));
         nd.m_type_spelling = intern(_type);
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         payload(_parent).m_template_param_count++;
         add_qualifier(_parent, qualifier::template_);
 
@@ -875,8 +875,8 @@ public:
     // add_base_specifier
     //   method: adds a base class specifier as a child of a
     // class/struct node.
-    node_id add_base_specifier(
-        node_id            _parent,
+    DNodeId add_base_specifier(
+        DNodeId            _parent,
         const std::string& _base_name,
         re_std::uint8_t    _access = access_specifier::public_,
         bool               _is_virtual = false
@@ -891,7 +891,7 @@ public:
             nd.m_qualifiers |= qualifier::virtual_;
         }
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         payload(_parent).m_base_count++;
 
         return id;
@@ -903,8 +903,8 @@ public:
 
     // add_typedef
     //   method: adds a typedef declaration.
-    node_id add_typedef(
-        node_id            _parent,
+    DNodeId add_typedef(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _underlying,
         re_std::uint8_t    _access = access_specifier::unspecified
@@ -915,7 +915,7 @@ public:
         nd.m_underlying_type = intern(_underlying);
         nd.m_access          = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -923,8 +923,8 @@ public:
 
     // add_type_alias
     //   method: adds a C++ using type alias.
-    node_id add_type_alias(
-        node_id            _parent,
+    DNodeId add_type_alias(
+        DNodeId            _parent,
         const std::string& _name,
         const std::string& _underlying,
         re_std::uint8_t    _access = access_specifier::unspecified
@@ -935,7 +935,7 @@ public:
         nd.m_underlying_type = intern(_underlying);
         nd.m_access          = _access;
 
-        node_id id = base_type::add_child(_parent, nd);
+        DNodeId id = base_type::add_child(_parent, nd);
         m_bump_member_count(_parent);
 
         return id;
@@ -943,8 +943,8 @@ public:
 
     // add_friend
     //   method: adds a friend declaration.
-    node_id add_friend(
-        node_id            _parent,
+    DNodeId add_friend(
+        DNodeId            _parent,
         const std::string& _name
     )
     {
@@ -960,23 +960,23 @@ public:
 
     // namespaces
     //   method: returns all namespace nodes in the tree.
-    std::vector<node_id> namespaces() const
+    std::vector<DNodeId> namespaces() const
     {
         return find_by_kind(symbol_kind::namespace_decl);
     }
 
     // classes
     //   method: returns all class and struct nodes.
-    std::vector<node_id> classes() const
+    std::vector<DNodeId> classes() const
     {
-        std::vector<node_id> result;
+        std::vector<DNodeId> result;
 
         if (has_root())
         {
             visit_depth_first(
                 root(),
                 [this, &result]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if (is_class_like_kind(
                             this->payload(_nid).m_kind))
@@ -992,23 +992,23 @@ public:
     // functions
     //   method: returns all free function nodes (excludes
     // methods).
-    std::vector<node_id> functions() const
+    std::vector<DNodeId> functions() const
     {
         return find_by_kind(symbol_kind::function_decl);
     }
 
     // methods
     //   method: returns method children of _class_node.
-    std::vector<node_id> methods(
-        node_id _class_node
+    std::vector<DNodeId> methods(
+        DNodeId _class_node
     ) const
     {
-        std::vector<node_id> all_children;
-        std::vector<node_id> result;
+        std::vector<DNodeId> all_children;
+        std::vector<DNodeId> result;
 
         collect_children(_class_node, all_children);
 
-        for (node_id cid : all_children)
+        for (DNodeId cid : all_children)
         {
             if (is_method_kind(payload(cid).m_kind))
             {
@@ -1021,8 +1021,8 @@ public:
 
     // fields
     //   method: returns field children of _class_node.
-    std::vector<node_id> fields(
-        node_id _class_node
+    std::vector<DNodeId> fields(
+        DNodeId _class_node
     ) const
     {
         return children_of_kind(_class_node,
@@ -1031,8 +1031,8 @@ public:
 
     // parameters
     //   method: returns parameter children of a callable node.
-    std::vector<node_id> parameters(
-        node_id _callable
+    std::vector<DNodeId> parameters(
+        DNodeId _callable
     ) const
     {
         return children_of_kind(
@@ -1041,8 +1041,8 @@ public:
 
     // template_params
     //   method: returns template parameter children.
-    std::vector<node_id> template_params(
-        node_id _node
+    std::vector<DNodeId> template_params(
+        DNodeId _node
     ) const
     {
         return children_of_kind(
@@ -1051,8 +1051,8 @@ public:
 
     // base_specifiers
     //   method: returns base class specifier children.
-    std::vector<node_id> base_specifiers(
-        node_id _class_node
+    std::vector<DNodeId> base_specifiers(
+        DNodeId _class_node
     ) const
     {
         return children_of_kind(
@@ -1061,8 +1061,8 @@ public:
 
     // enum_constants
     //   method: returns enum constant children of an enum node.
-    std::vector<node_id> enum_constants(
-        node_id _enum_node
+    std::vector<DNodeId> enum_constants(
+        DNodeId _enum_node
     ) const
     {
         return children_of_kind(
@@ -1076,11 +1076,11 @@ public:
     // find_by_qualified_name
     //   method: returns the first node whose qualified_name
     // matches _qname, or null_node if not found.
-    node_id find_by_qualified_name(
+    DNodeId find_by_qualified_name(
         const std::string& _qname
     ) const
     {
-        node_id found = null_node;
+        DNodeId found = null_node;
 
         // intern won't modify the table since we're const,
         // so we search the string table manually.
@@ -1107,7 +1107,7 @@ public:
             visit_depth_first(
                 root(),
                 [this, target, &found]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if ( (found == null_node) &&
                          (this->payload(_nid)
@@ -1124,16 +1124,16 @@ public:
     // callables
     //   method: returns all callable nodes (functions +
     // methods + constructors + destructors) in the tree.
-    std::vector<node_id> callables() const
+    std::vector<DNodeId> callables() const
     {
-        std::vector<node_id> result;
+        std::vector<DNodeId> result;
 
         if (has_root())
         {
             visit_depth_first(
                 root(),
                 [this, &result]
-                (node_id _nid, std::size_t)
+                (DNodeId _nid, std::size_t)
                 {
                     if (is_callable_kind(
                             this->payload(_nid).m_kind))
@@ -1151,16 +1151,16 @@ public:
     // class/struct (fields + methods + nested types + aliases),
     // excluding subordinate nodes like parameters and base
     // specifiers.
-    std::vector<node_id> members(
-        node_id _class_node
+    std::vector<DNodeId> members(
+        DNodeId _class_node
     ) const
     {
-        std::vector<node_id> all_children;
-        std::vector<node_id> result;
+        std::vector<DNodeId> all_children;
+        std::vector<DNodeId> result;
 
         collect_children(_class_node, all_children);
 
-        for (node_id cid : all_children)
+        for (DNodeId cid : all_children)
         {
             re_std::uint16_t k = payload(cid).m_kind;
 
@@ -1182,7 +1182,7 @@ private:
     //   method: increments the member_count on a class-like
     // parent.  No-op if the parent is not class-like.
     void m_bump_member_count(
-        node_id _parent
+        DNodeId _parent
     )
     {
         if (is_class_like_kind(payload(_parent).m_kind))

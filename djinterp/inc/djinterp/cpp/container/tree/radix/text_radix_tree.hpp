@@ -476,10 +476,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Node>
-using radix_child_map = DRadixChildMap<Node>;
-
 
 //==============================================================================
 // 2.  text_radix_node
@@ -565,10 +561,6 @@ struct DTextRadixNode
         return children.sole();
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using text_radix_node = DTextRadixNode<Value>;
 
 
 //==============================================================================
@@ -2178,12 +2170,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename         Value,
-         std::size_t      Capacity = 0,
-         DContainerOption Flags    = DContainerOption::none>
-using text_radix_tree = DTextRadixTree<Value, Capacity, Flags>;
-
 
 //==============================================================================
 // 5.  NAMED SUBTYPES
@@ -2197,10 +2183,6 @@ using DDynTextRadixTree =
                     DContainerOption::writable |
                     DContainerOption::dynamic_size>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using dyn_text_radix_tree = DDynTextRadixTree<Value>;
-
 // DFixedTextRadixTree
 //   a slab of Capacity nodes; insertion throws bad_alloc when exhausted.
 template<typename    Value,
@@ -2210,11 +2192,6 @@ using DFixedTextRadixTree =
                     DContainerOption::writable |
                     DContainerOption::fixed_size>;
 
-// old name, until 0.9.0-rc.1
-template<typename    Value,
-         std::size_t Capacity>
-using fixed_text_radix_tree = DFixedTextRadixTree<Value, Capacity>;
-
 // DImmutableTextRadixTree
 //   read-only: the mutators are SFINAE'd away.
 template<typename Value>
@@ -2222,10 +2199,6 @@ using DImmutableTextRadixTree =
     DTextRadixTree<Value, 0,
                     DContainerOption::immutable |
                     DContainerOption::dynamic_size>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using immutable_text_radix_tree = DImmutableTextRadixTree<Value>;
 
 NS_END  // djinterp
 

@@ -144,10 +144,6 @@ private:
     Container m_container;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Container>
-using write_only_container = DWriteOnlyContainer<Container>;
-
 // make_write_only
 //   function: wraps a container value under the write_only capability,
 // deducing the container type from the argument.

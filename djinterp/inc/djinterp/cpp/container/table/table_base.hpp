@@ -19,7 +19,7 @@
 *     2. row_cursor / column_cursor - proxy iterators that sweep rows and
 *        columns; dereferencing yields a view by value (a cursor, not a handle
 *        onto a stored reference).
-*     3. table_base<Derived, ...> - a CRTP mixin supplying every read-only
+*     3. DTableBase<Derived, ...> - a CRTP mixin supplying every read-only
 *        operation a rank-2 table has, written once against a contiguous cell
 *        buffer. The derived container supplies exactly three hooks - data(),
 *        rows(), cols() - and inherits rank/shape/size, checked and unchecked
@@ -1161,13 +1161,6 @@ public:
         return true;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename Type,
-         typename SizeType,
-         typename DifferenceType>
-using table_base = DTableBase<Derived, Type, SizeType, DifferenceType>;
 
 NS_END  // djinterp
 

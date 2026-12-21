@@ -279,11 +279,11 @@ using container_lifetime_of_t = typename container_lifetime_of<Type>::type;
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
-    inline constexpr lifetime::value container_lifetime_of_v =
+    inline constexpr DLifetime::value container_lifetime_of_v =
         container_lifetime_of<Type>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    constexpr lifetime::value container_lifetime_of_v =
+    constexpr DLifetime::value container_lifetime_of_v =
         container_lifetime_of<Type>::value;
 #endif
 

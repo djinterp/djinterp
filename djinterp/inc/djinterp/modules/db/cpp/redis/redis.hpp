@@ -31,7 +31,7 @@
 *     DRedisConnection (this file)
 *       -> DDatabaseConnection<DRedisConnection, DDatabaseType::redis>
 *         -> DConnectionTemplate<DRedisConnection, DDatabaseType::redis>
-*           -> connection<DRedisConnection>
+*           -> DConnection<DRedisConnection>
 *
 *   PORTABILITY:
 *   This header requires C++17 or later. It does not include <hiredis.h>;
@@ -151,9 +151,6 @@ enum class DRedisType : re_std::uint16_t
     // -----------------------------------------------------------------
     unknown        = 0xFF
 };
-
-// old name, until 0.9.0-rc.1
-using redis_type = DRedisType;
 
 
 //==============================================================================
@@ -650,9 +647,6 @@ struct DRedisVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using redis_version_info = DRedisVersionInfo;
-
 
 //==============================================================================
 // 5.  REDIS CONNECTION MODE / TLS ENUMERATIONS
@@ -667,9 +661,6 @@ enum class DRedisConnectionMode : re_std::uint8_t
     cluster    = 2      // Redis Cluster
 };
 
-// old name, until 0.9.0-rc.1
-using redis_connection_mode = DRedisConnectionMode;
-
 // DRedisRespVersion
 //   enumeration: wire protocol version to negotiate via HELLO.
 // Values: redis_codes.hpp, 1.
@@ -680,9 +671,6 @@ enum class DRedisRespVersion : re_std::uint8_t
     resp3          = D_REDIS_RESP_VERSION_RESP3_V
 };
 
-// old name, until 0.9.0-rc.1
-using redis_resp_version = DRedisRespVersion;
-
 // DRedisTlsMode
 //   enumeration: TLS negotiation modes.
 enum class DRedisTlsMode : re_std::uint8_t
@@ -691,9 +679,6 @@ enum class DRedisTlsMode : re_std::uint8_t
     enable      = 1,        // TLS required, no peer verification
     verify_peer = 2         // TLS required + peer cert verification
 };
-
-// old name, until 0.9.0-rc.1
-using redis_tls_mode = DRedisTlsMode;
 
 
 //==============================================================================
@@ -773,9 +758,6 @@ struct DRedisConnectConfig
         }
     }
 };
-
-// old name, until 0.9.0-rc.1
-using redis_connect_config = DRedisConnectConfig;
 
 
 //==============================================================================
@@ -2001,9 +1983,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using redis_connection = DRedisConnection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -2013,9 +1992,6 @@ using redis_connection = DRedisConnection;
 //   struct: forward declaration of the Redis result set
 // implementation.
 struct DRedisResultSetImpl;
-
-// old name, until 0.9.0-rc.1
-using redis_result_set_impl = DRedisResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)

@@ -196,9 +196,6 @@ enum class DObservationalLevel
     str     // positional shape readable  - at(.)+shape -> =str
 };
 
-// old name, until 0.9.0-rc.1
-using observational_level = DObservationalLevel;
-
 // observational_level_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
@@ -417,11 +414,11 @@ using observed_access_stage_of_t =
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
-    inline constexpr lifetime::value observed_access_stage_of_v =
+    inline constexpr DLifetime::value observed_access_stage_of_v =
         observed_access_stage_of<Type>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
-    constexpr lifetime::value observed_access_stage_of_v =
+    constexpr DLifetime::value observed_access_stage_of_v =
         observed_access_stage_of<Type>::value;
 #endif
 
@@ -452,12 +449,12 @@ using observational_stage_of_t =
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Left,
              typename Right>
-    inline constexpr lifetime::value observational_stage_of_v =
+    inline constexpr DLifetime::value observational_stage_of_v =
         observational_stage_of<Left, Right>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Left,
              typename Right>
-    constexpr lifetime::value observational_stage_of_v =
+    constexpr DLifetime::value observational_stage_of_v =
         observational_stage_of<Left, Right>::value;
 #endif
 

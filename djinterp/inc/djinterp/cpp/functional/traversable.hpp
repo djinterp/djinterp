@@ -11,13 +11,13 @@
 * which the surrounding headers provide. traverse_sequence is the special case
 * traverse(ta, identity): it turns T<F<A>> inside out into F<T<A>>.
 *   The whole point is to run effects and invert the nesting. Traversing a maybe
-* with a result-producing function turns maybe<A> into result<maybe<B>,E> - the
-* error is hoisted out, the optional preserved. Sequencing a vector of maybes,
-* vector<maybe<A>>, yields maybe<vector<A>> that is just(...) only if every
-* element was a value. For the effect F this layer ships maybe and result (the
-* applicatives, via the monad bridge); the traversable structures are maybe,
-* result, and - materialising their elements - the lazy sequences view and
-* producer.
+* with a result-producing function turns DMaybe<A> into DResult<DMaybe<B>,E> -
+* the error is hoisted out, the optional preserved. Sequencing a vector of
+* maybes, vector<DMaybe<A>>, yields DMaybe<vector<A>> that is just(...) only if
+* every element was a value. For the effect F this layer ships maybe and result
+* (the applicatives, via the monad bridge); the traversable structures are
+* maybe, result, and - materialising their elements - the lazy sequences view
+* and producer.
 *   Because C++ has no native type classes, a traversable is recognized by
 * specializing traversable_traits<T> with a single traverse. traverse_sequence
 * is then derived once, generically. Specializations live in each structure's
@@ -35,15 +35,15 @@
 * into F<T<A>>; a structure joins by specializing traversable_traits.
 *     using namespace djinterp;
 *     // traverse a maybe with a result-producing function (hoist the error):
-*     maybe<int> m = just(4);
-*     result<maybe<int>, const char*> r =
-*         traverse(m, [](int x) -> result<int, const char*> {
+*     DMaybe<int> m = just(4);
+*     DResult<DMaybe<int>, const char*> r =
+*         traverse(m, [](int x) -> DResult<int, const char*> {
 *             return x > 0 ? ok<int, const char*>(x * 2)
 *                          : err<int, const char*>("neg");
 *         });                                   // ok(just(8))
 *
 *     // traverse_sequence over a vector of maybes (all-or-nothing):
-*     std::vector<maybe<int> > v{ just(1), just(2), just(3) };
+*     std::vector<DMaybe<int> > v{ just(1), just(2), just(3) };
 *     maybe<std::vector<int> > s = traverse_sequence(v);     // just({1,2,3})
 *
 * OPTIONS
@@ -316,8 +316,8 @@ struct traversable_traits<std::vector<Type>, void>
 //   function: walks the traversable ta left-to-right, applying f : A -> F<B>
 // at each element and collecting the effects into F<T'<B>> via the applicative
 // F. The result type is whatever the instance produces, so it is deduced. For
-// maybe / result the shape is preserved (F<maybe<B>> / F<result<B,E>>); for the
-// lazy sequences the elements are materialised (F<std::vector<B>>).
+// maybe / result the shape is preserved (F<DMaybe<B>> / F<DResult<B,E>>); for
+// the lazy sequences the elements are materialised (F<std::vector<B>>).
 template<typename Traversable,
          typename Function>
 D_NODISCARD D_CONSTEXPR
@@ -338,8 +338,9 @@ traverse(
 
 // traverse_sequence
 //   function: turns a traversable of effects inside out - T<F<A>> -> F<T<A>>
-// - by traversing with the identity function. maybe<F<A>> becomes F<maybe<A>>;
-// a vector<F<A>> becomes F<vector<A>>, succeeding only if every effect does.
+// - by traversing with the identity function. DMaybe<F<A>> becomes
+// F<DMaybe<A>>; a vector<F<A>> becomes F<vector<A>>, succeeding only if every
+// effect does.
 template<typename Traversable>
 D_NODISCARD D_CONSTEXPR
 auto

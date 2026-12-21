@@ -293,13 +293,6 @@ struct DMemberField
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename         Record,
-         typename         Member,
-         Member Record::* Pointer,
-         std::size_t      Offset = kv_offset_unknown>
-using member_field = DMemberField<Record, Member, Pointer, Offset>;
-
 // D_KV_MEMBER_TYPE
 //   macro: the declared type of a member. The sizeof/decltype operand is
 // unevaluated, so the null pointer is never dereferenced.

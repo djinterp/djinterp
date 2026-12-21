@@ -159,12 +159,6 @@ struct DClosedBounds
                     "closed_bounds: the lower bound exceeds the upper bound");
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         Value    Lower,
-         Value    Upper>
-using closed_bounds = DClosedBounds<Value, Lower, Upper>;
-
 // the static members' definitions, which an odr-use needs below C++17; from
 // C++17 a constexpr static member is inline, and a definition is redundant
 #if !D_ENV_LANG_IS_CPP17_OR_HIGHER

@@ -1247,10 +1247,6 @@ namespace cassandra {
         cache_type                      m_cache;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename Config = void>
-    using cassandra_table = DCassandraTable<Config>;
-
 }  // namespace cassandra
 NS_END  // db
 NS_END  // djinterp

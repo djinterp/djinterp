@@ -84,7 +84,7 @@ NS_DJINTERP
 struct DPosixScanner
 {
     // classify
-    //   maps a struct stat mode onto a file_type.
+    //   maps a struct stat mode onto a DFileType.
     static
     DFileType classify(
         mode_t _mode
@@ -181,9 +181,6 @@ struct DPosixScanner
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using posix_scanner = DPosixScanner;
 
 NS_END  // djinterp
 

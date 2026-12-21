@@ -966,10 +966,6 @@ namespace dynamodb {
         std::map<std::string, item_type> m_cache;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename Config = void>
-    using dynamodb_table = DDynamodbTable<Config>;
-
 }  // namespace dynamodb
 NS_END  // db
 NS_END  // djinterp

@@ -260,7 +260,7 @@ make_report_resolver(
 
     return ::djinterp::DContentResolver(
         [borrowed](const ::djinterp::DLayoutAtom& _ref)
-            -> ::djinterp::maybe< ::djinterp::DRenderAction>
+            -> ::djinterp::DMaybe< ::djinterp::DRenderAction>
         {
             const std::string key = _ref.key;
 

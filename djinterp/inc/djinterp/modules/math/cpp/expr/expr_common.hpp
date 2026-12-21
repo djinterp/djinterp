@@ -222,7 +222,7 @@ operator!=(
 // expr_result
 //   type: what a step that can fail returns: its answer, or an expr_error.
 template<typename Type>
-using expr_result = result<Type, expr_error>;
+using expr_result = DResult<Type, expr_error>;
 
 // 1.2.2
 // expr_not_yet

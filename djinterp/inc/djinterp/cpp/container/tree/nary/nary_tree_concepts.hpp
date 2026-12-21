@@ -55,8 +55,6 @@ TABLE OF CONTENTS
     ----------------------------
 9.  AGGREGATE CLASSIFICATION CONCEPTS
     ---------------------------------
-10. THE OLD NAMES OF nary_tree_traits.hpp's CONCEPT WRAPPERS
-    --------------------------------------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_CONCEPTS_HPP
@@ -404,44 +402,6 @@ template<typename Type>
 concept edge_children_nary_tree =
     ( nary_tree_container_type<Type> &&
       DNaryTreeClass<Type>::has_edges );
-
-
-//==============================================================================
-// 10.  THE OLD NAMES OF nary_tree_traits.hpp's CONCEPT WRAPPERS
-//==============================================================================
-//   Each of the seven was an exact twin of the concept it now names. They
-// stay until 0.9.0-rc.1. A concept takes no attribute, so they stay plain
-// when the other old names start to warn, on 12-11, and go at rc.1.
-
-// nary_tree_type - old name, until 0.9.0-rc.1
-template<typename Type>
-concept nary_tree_type = nary_tree_container_type<Type>;
-
-// nary_node_type - old name, until 0.9.0-rc.1
-template<typename Type>
-concept nary_node_type = nary_tree_node_like<Type>;
-
-// rooted_nary_tree - old name, until 0.9.0-rc.1
-template<typename Type>
-concept rooted_nary_tree = rooted_nary_tree_type<Type>;
-
-// mutable_nary_tree - old name, until 0.9.0-rc.1
-template<typename Type>
-concept mutable_nary_tree = mutable_nary_tree_type<Type>;
-
-// navigable_nary_tree - old name, until 0.9.0-rc.1
-template<typename Type>
-concept navigable_nary_tree = fully_navigable_nary_tree<Type>;
-
-// pool_nary_tree - old name, until 0.9.0-rc.1
-template<typename Type>
-concept pool_nary_tree = pool_backed_nary_tree<Type>;
-
-// versioned_nary_tree - old name, until 0.9.0-rc.1
-//   (change tracking: stable identity and versioning, not
-// versioned_nary_tree_type, which asks for versioning alone)
-template<typename Type>
-concept versioned_nary_tree = change_tracked_nary_tree<Type>;
 
 #endif  // __cpp_concepts >= 201907L
 

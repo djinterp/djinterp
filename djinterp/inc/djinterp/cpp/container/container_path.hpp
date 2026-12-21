@@ -229,9 +229,6 @@ struct DComponentView
     }
 };
 
-// old name, until 0.9.0-rc.1
-using component_view = DComponentView;
-
 
 //==============================================================================
 // 3.  path_address
@@ -273,10 +270,6 @@ struct DPathAddress
           m_valid(false)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Component>
-using path_address = DPathAddress<Component>;
 
 
 //==============================================================================

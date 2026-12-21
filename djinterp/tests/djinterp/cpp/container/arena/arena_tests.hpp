@@ -542,8 +542,7 @@ arena_spec()
                 "generator and the presets.",
                 {
                     { "tests_arena_node_id",
-                      "DNodeId is 32 bits, null_node is no node, and node_id "
-                      "is DNodeId's old name.",
+                      "DNodeId is 32 bits, and null_node is no node.",
                       &tests_arena_node_id },
                     { "tests_arena_link_flags",
                       "The seven link flags are distinct single bits.",

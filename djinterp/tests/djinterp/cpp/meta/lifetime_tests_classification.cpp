@@ -174,7 +174,7 @@ bool tests_classification_value_companion()
     static_assert(lifetime_of_v<int> == DLifetime::both, "companion is constexpr");
     static_assert(lifetime_of_v<opt_rt> == DLifetime::runtime, "override is constexpr");
 #else
-    D_LT_CHECK(lifetime_of<int>::value == lifetime::both);
+    D_LT_CHECK(lifetime_of<int>::value == DLifetime::both);
 #endif
 
     return true;

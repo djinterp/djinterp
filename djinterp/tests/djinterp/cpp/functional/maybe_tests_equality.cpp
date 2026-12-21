@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 maybe_tests_equality.cpp
 *
-* Equality-operator tests for maybe<T>.
+* Equality-operator tests for DMaybe<T>.
 *
 *   test_equality - maybe == / != maybe across present/absent combinations,
 *                    plus the two maybe/nothing_t overloads.

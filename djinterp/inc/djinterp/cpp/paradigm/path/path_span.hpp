@@ -487,9 +487,6 @@ private:
     dj_path_span m_span;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DPathSpan path_span;
-
 NS_END  // djinterp
 
 #endif  // DJINTERP_PARADIGM_PATH_SPAN_HPP

@@ -83,12 +83,12 @@ bool tests_session_type_aliases()
 
     static_assert(
         std::is_same<session_type::underlying_type,
-                     nary_tree<DBasicTest>>::value,
+                     DNaryTree<DBasicTest>>::value,
         "underlying_type should be the backing forest type");
 
     static_assert(
         std::is_same<session_type::tree_type,
-                     DTestTree<DBasicTest, nary_tree<DBasicTest>>>::value,
+                     DTestTree<DBasicTest, DNaryTree<DBasicTest>>>::value,
         "tree_type should be DTestTree<_Element, _Underlying>");
 
     static_assert(

@@ -11,7 +11,7 @@
 * categories are strongly-typed enumerations, and text encodings are a closed
 * enum. All types are trivially copyable and fixed-size, suitable for storage in
 * arena_node payloads.
-*   Metadata population is OS-selectable, mirroring file_tree<>. The backend is
+*   Metadata population is OS-selectable, mirroring DFileTree<>. The backend is
 * a policy chosen by an operating_system selector and gated by cfg_filesys.h:
 * the native backend is always available, and naming a foreign one (e.g. the
 * Win32 populator on Linux) is a compile error unless the matching
@@ -29,7 +29,7 @@
 *     - posix_attr_populator   POSIX metadata backend (policy)
 *     - null_attr_populator    no-op backend (policy)
 *     - basic_file_attributes  population class, templated on a populator
-*     - file_attributes<OS>    OS-selectable alias over basic_file_attributes
+*     - DFileAttributes<OS>    OS-selectable alias over basic_file_attributes
 *     - file_attributes        back-compat alias = detected-backend form
 *   Platform support:
 *     - Win32    GetFileAttributesExW, GetFileInformationByHandle
@@ -206,9 +206,6 @@ enum DFileEncoding : re_std::uint8_t
     // binary / non-text
     file_encoding_binary        = 255
 };
-
-// old name, until 0.9.0-rc.1
-using file_encoding = DFileEncoding;
 
 
 //==============================================================================
@@ -447,9 +444,6 @@ enum DFileAttrFlag : re_std::uint32_t
     file_attr_none              = 0x00000000
 };
 
-// old name, until 0.9.0-rc.1
-using file_attr_flag = DFileAttrFlag;
-
 // D_FILE_ATTR_HAS
 //   macro: tests whether a flag set contains a specific flag.
 #define D_FILE_ATTR_HAS(_flags, _flag) \
@@ -651,9 +645,6 @@ enum DFileDetail : re_std::uint16_t
     file_detail_none                    = 0x0000
 };
 
-// old name, until 0.9.0-rc.1
-using file_detail = DFileDetail;
-
 
 //==============================================================================
 // 6.  file_detail_group
@@ -675,9 +666,6 @@ enum DFileDetailGroup : re_std::uint8_t
     file_detail_group_version       = 0x08,
     file_detail_group_unknown       = 0xFF
 };
-
-// old name, until 0.9.0-rc.1
-using file_detail_group = DFileDetailGroup;
 
 // file_detail_to_group
 //   returns the group of a file_detail value.
@@ -747,9 +735,6 @@ struct DFileTimestamps
           m_changed   (0)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using file_timestamps = DFileTimestamps;
 
 
 //==============================================================================
@@ -863,9 +848,6 @@ struct DFileMetadata
     }
 };
 
-// old name, until 0.9.0-rc.1
-using file_metadata = DFileMetadata;
-
 
 //==============================================================================
 // 9.  basic_file_attributes (population)
@@ -875,7 +857,7 @@ using file_metadata = DFileMetadata;
 //   class: metadata population, parameterized on a populator policy. The
 // populator supplies populate_impl(path, out); this class adds the public,
 // OS-independent surface (the populate() entry points and the
-// encoding-detection helpers). file_attributes<OS> below binds a concrete
+// encoding-detection helpers). DFileAttributes<OS> below binds a concrete
 // populator chosen by an operating_system selector.
 template<typename Populator>
 class DBasicFileAttributes
@@ -1002,10 +984,6 @@ public:
         return file_encoding_unknown;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Populator>
-using basic_file_attributes = DBasicFileAttributes<Populator>;
 
 
 //==============================================================================
@@ -1210,9 +1188,6 @@ struct DWin32AttrPopulator
     }
 };
 
-// old name, until 0.9.0-rc.1
-using win32_attr_populator = DWin32AttrPopulator;
-
 #endif  // D_FILESYS_ENABLE_WINDOWS && _WIN32
 
 
@@ -1386,9 +1361,6 @@ struct DPosixAttrPopulator
     }
 };
 
-// old name, until 0.9.0-rc.1
-using posix_attr_populator = DPosixAttrPopulator;
-
 #endif  // posix family enabled && !_WIN32
 
 
@@ -1412,9 +1384,6 @@ struct DNullAttrPopulator
         return false;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using null_attr_populator = DNullAttrPopulator;
 
 
 //==============================================================================
@@ -1579,27 +1548,20 @@ NS_END  // internal
 // opt in.
 //
 // Usage:
-//   file_attributes<> fa; // detected backend
+//   DFileAttributes<> fa; // detected backend
 //   file_metadata m;
-//   file_attributes<>::populate("/etc/hosts", m);
+//   DFileAttributes<>::populate("/etc/hosts", m);
 //
 //   // explicit (requires opt-in if foreign):
-//   file_attributes<operating_system::windows>::populate(p, m);
+//   DFileAttributes<operating_system::windows>::populate(p, m);
 template<DOperatingSystem OS = DOperatingSystem::automatic>
 using DFileAttributes =
     DBasicFileAttributes<
         typename internal::resolve_attr_os<OS>::type>;
 
-// old name, until 0.9.0-rc.1
-template<DOperatingSystem OS = DOperatingSystem::automatic>
-using file_attributes = DFileAttributes<OS>;
-
 // DFileAttributesDefault
 //   type: the detected-backend populator under a plain non-template name.
 using DFileAttributesDefault = DFileAttributes<DOperatingSystem::automatic>;
-
-// old name, until 0.9.0-rc.1
-using file_attributes_default = DFileAttributesDefault;
 
 NS_END  // djinterp
 

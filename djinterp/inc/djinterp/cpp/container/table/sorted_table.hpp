@@ -610,18 +610,6 @@ private:
     CellCompare m_cmp;    // the cell comparator applied to the key column
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Type,
-         std::size_t KeyCol         = 0,
-         typename    CellCompare    = std::less<Type>,
-         bool        UniqueKeys     = false,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using sorted_table =
-    DSortedTable<Type, KeyCol, CellCompare, UniqueKeys, SizeType,
-                 DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  make_sorted_table
@@ -651,9 +639,6 @@ make_sorted_table(
 namespace table_axis_conformance
 {
     using DSortedTableProbe = DSortedTable<int>;
-
-    // old name, until 0.9.0-rc.1
-    using sorted_table_probe = DSortedTableProbe;
 
     static_assert(is_iterable_container_v<DSortedTableProbe>,
                   "sorted_table must classify as iterable.");

@@ -8,7 +8,7 @@
 *
 *   WHAT IS TESTED, AND HOW:
 *   The module's reason for existing is a claim the type system cannot be
-* asked about directly.  "fixed_string<N> is a structural type, so it may
+* asked about directly.  "DFixedString<N> is a structural type, so it may
 * be a C++20 class-type NTTP" has no corresponding trait - there is no
 * std::is_structural - so the only way to state it is to USE the type in
 * every template-parameter position and let the build decide.  Section IV
@@ -35,7 +35,7 @@
 * else.
 *
 *   WHAT IS DELIBERATELY NOT TESTED:
-*   fixed_string<0> is unreachable and untestable.  It cannot arise
+*   DFixedString<0> is unreachable and untestable.  It cannot arise
 * through the deduction guide - a string literal's array always includes
 * its terminating null, so _N is at least 1 - and instantiating it
 * directly declares `char data[0]`, which ISO C++ forbids (GCC accepts it

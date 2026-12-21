@@ -37,7 +37,7 @@
 *       -> DDatabaseConnection<DDynamodbConnection, DDatabaseType::dynamodb>
 *         -> DConnectionTemplate<DDynamodbConnection,
 *                                DDatabaseType::dynamodb>
-*           -> connection<DDynamodbConnection>
+*           -> DConnection<DDynamodbConnection>
 *
 *   NOTE: DDatabaseType::dynamodb must be present in the DDatabaseType
 * enumeration in database.hpp (e.g. dynamodb = 0x0F). The corresponding
@@ -163,9 +163,6 @@ enum class DDynamodbAttributeType : re_std::uint16_t
     // -----------------------------------------------------------------
     unknown     = 0xFF
 };
-
-// old name, until 0.9.0-rc.1
-using dynamodb_attribute_type = DDynamodbAttributeType;
 
 
 //==============================================================================
@@ -552,9 +549,6 @@ struct DDynamodbVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using dynamodb_version_info = DDynamodbVersionInfo;
-
 
 //==============================================================================
 // 5.  DYNAMODB MODE / CONSISTENCY ENUMERATIONS
@@ -568,9 +562,6 @@ enum class DDynamodbCapacityMode : re_std::uint8_t
     on_demand   = 1     // pay-per-request
 };
 
-// old name, until 0.9.0-rc.1
-using dynamodb_capacity_mode = DDynamodbCapacityMode;
-
 // DDynamodbReadConsistency
 //   enumeration: read consistency model for reads that support it.
 enum class DDynamodbReadConsistency : re_std::uint8_t
@@ -578,9 +569,6 @@ enum class DDynamodbReadConsistency : re_std::uint8_t
     eventual = 0,       // eventually consistent (default, cheaper)
     strong   = 1        // strongly consistent
 };
-
-// old name, until 0.9.0-rc.1
-using dynamodb_read_consistency = DDynamodbReadConsistency;
 
 // DDynamodbEndpointMode
 //   enumeration: which endpoint the connection targets.
@@ -590,9 +578,6 @@ enum class DDynamodbEndpointMode : re_std::uint8_t
     dax      = 1,       // DynamoDB Accelerator (DAX) cluster
     local    = 2        // DynamoDB Local (dev/test)
 };
-
-// old name, until 0.9.0-rc.1
-using dynamodb_endpoint_mode = DDynamodbEndpointMode;
 
 // DDynamodbReturnValues
 //   enumeration: ReturnValues option controlling what a write returns.
@@ -604,9 +589,6 @@ enum class DDynamodbReturnValues : re_std::uint8_t
     all_new     = 3,    // ALL_NEW
     updated_new = 4     // UPDATED_NEW
 };
-
-// old name, until 0.9.0-rc.1
-using dynamodb_return_values = DDynamodbReturnValues;
 
 
 //==============================================================================
@@ -689,9 +671,6 @@ struct DDynamodbConnectConfig
     }
 };
 
-// old name, until 0.9.0-rc.1
-using dynamodb_connect_config = DDynamodbConnectConfig;
-
 
 //==============================================================================
 // 7.  DYNAMODB CONNECTION
@@ -714,16 +693,10 @@ using dynamodb_connect_config = DDynamodbConnectConfig;
 // key-value model, as the usage above builds it.
 using DDynamodbItem = DRow;
 
-// old name, until 0.9.0-rc.1
-using dynamodb_item = DDynamodbItem;
-
 // DDynamodbKey
 //   type: an item's primary key - its partition key attribute and, for a
 // composite key, its sort key attribute - by name.
 using DDynamodbKey = DRow;
-
-// old name, until 0.9.0-rc.1
-using dynamodb_key = DDynamodbKey;
 
 class DDynamodbConnection
     : public DDatabaseConnection<DDynamodbConnection,
@@ -1776,9 +1749,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-using dynamodb_connection = DDynamodbConnection;
-
 
 //==============================================================================
 // 8.  FORWARD DECLARATIONS
@@ -1788,9 +1758,6 @@ using dynamodb_connection = DDynamodbConnection;
 //   struct: forward declaration of the DynamoDB result set
 // implementation (used by the PartiQL surface).
 struct DDynamodbResultSetImpl;
-
-// old name, until 0.9.0-rc.1
-using dynamodb_result_set_impl = DDynamodbResultSetImpl;
 
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
@@ -1813,16 +1780,10 @@ using dynamodb_result_set_impl = DDynamodbResultSetImpl;
 //   type: a DynamoDB item as a map of attribute name to value.
 using DDynamodbItem = std::map<std::string, DValue>;
 
-// old name, until 0.9.0-rc.1
-using dynamodb_item = DDynamodbItem;
-
 // DDynamodbKey
 //   type: a DynamoDB primary key (partition key, plus optional sort key)
 // as a map of attribute name to value.
 using DDynamodbKey = std::map<std::string, DValue>;
-
-// old name, until 0.9.0-rc.1
-using dynamodb_key = DDynamodbKey;
 
 
 //==============================================================================

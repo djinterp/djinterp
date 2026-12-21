@@ -628,14 +628,6 @@ private:
     DNodeId m_root;  // the root, or null_node
 };
 
-// arena_tree
-//   type: DArenaTree's old name, until 0.9.0-rc.1.
-template<typename Payload,
-         typename LinkPolicy = DFullNaryLinkPolicy,
-         typename Allocator  = std::allocator<DArenaNode<Payload,
-                                                         LinkPolicy>>>
-using arena_tree = DArenaTree<Payload, LinkPolicy, Allocator>;
-
 
 //==============================================================================
 // 2.  ALIASES
@@ -651,41 +643,21 @@ using arena_tree = DArenaTree<Payload, LinkPolicy, Allocator>;
 template<typename Payload>
 using DArenaNaryTree = DArenaTree<Payload, DFullNaryLinkPolicy>;
 
-// arena_nary_tree
-//   type: DArenaNaryTree's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using arena_nary_tree = DArenaNaryTree<Payload>;
-
 // DArenaLcrsTree
 //   type: an arena tree with the two left-child/right-sibling links: the
 // smallest node.
 template<typename Payload>
 using DArenaLcrsTree = DArenaTree<Payload, DLcrsLinkPolicy>;
 
-// arena_lcrs_tree
-//   type: DArenaLcrsTree's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using arena_lcrs_tree = DArenaLcrsTree<Payload>;
-
 // DArenaParentedTree
 //   type: an arena tree with left-child/right-sibling links and a parent link.
 template<typename Payload>
 using DArenaParentedTree = DArenaTree<Payload, DParentedLcrsLinkPolicy>;
 
-// arena_parented_tree
-//   type: DArenaParentedTree's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using arena_parented_tree = DArenaParentedTree<Payload>;
-
 // DArenaBinaryTree
 //   type: an arena tree with left, right and parent links.
 template<typename Payload>
 using DArenaBinaryTree = DArenaTree<Payload, DParentedBinaryLinkPolicy>;
-
-// arena_binary_tree
-//   type: DArenaBinaryTree's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using arena_binary_tree = DArenaBinaryTree<Payload>;
 
 NS_END  // djinterp
 

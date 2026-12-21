@@ -231,9 +231,6 @@ enum class DMutability
     fully_mutable       // both
 };
 
-// old name, until 0.9.0-rc.1
-using mutability = DMutability;
-
 // mutability_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
 constexpr
@@ -356,9 +353,6 @@ using mutability_of_t = typename mutability_of<Type>::type;
 // dimension, for callers that pair the grade with the access dimension below.
 using DMutabilityGrade = DMutability;
 
-// old name, until 0.9.0-rc.1
-using mutability_grade = DMutabilityGrade;
-
 template<typename Type>
 using mutability_grade_of = mutability_of<Type>;
 
@@ -409,9 +403,6 @@ enum class DAccessRestriction
     element_const,  // the element coordinate is held const (set / multiset)
     key_const       // the key held const, the value settable (map / multimap)
 };
-
-// old name, until 0.9.0-rc.1
-using access_restriction = DAccessRestriction;
 
 // access_restriction_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.

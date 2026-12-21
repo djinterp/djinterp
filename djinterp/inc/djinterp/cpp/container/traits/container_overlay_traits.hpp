@@ -220,9 +220,6 @@ struct DOverlay
     bool                     m_domain_bounded;   // delta (bag-level)
 };
 
-// old name, until 0.9.0-rc.1
-using overlay = DOverlay;
-
 // overlay_top
 //   function: the empty overlay (top) - no restrictions, worn by everything.
 constexpr
@@ -365,9 +362,6 @@ enum class DCanonicalOverlay
     map,         // {eta, mu_1^E_key}        keyed, unique
     multimap     // {eta, mu_m^E_key}, m>1   keyed, repeatable
 };
-
-// old name, until 0.9.0-rc.1
-using canonical_overlay = DCanonicalOverlay;
 
 // canonical_overlay_name
 constexpr

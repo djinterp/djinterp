@@ -21,11 +21,11 @@
 * "does dispatch work" test in either section, which is exactly why neither
 * section's dispatch tests are sufficient on their own.
 *
-*   acyclic_visitable<> is also where bug C lived: the class carried a second
+*   DAcyclicVisitable<> is also where bug C lived: the class carried a second
 * template parameter, `_ReturnType _DefaultReturn = _ReturnType()`, which is a
 * NON-TYPE parameter of type _ReturnType.  void is not a permitted type for one,
 * so the default spelling - and the one the header's own usage example gives -
-* was ill-formed.  Every fixture in this section uses acyclic_visitable<>, so
+* was ill-formed.  Every fixture in this section uses DAcyclicVisitable<>, so
 * the section as a whole would not compile against the shipped header.
 *
 *

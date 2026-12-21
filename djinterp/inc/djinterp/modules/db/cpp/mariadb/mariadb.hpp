@@ -15,7 +15,7 @@
 *       -> DMysqlCommonConnection<DMariadbConnection, DDatabaseType::mariadb>
 *         -> DDatabaseConnection<DMariadbConnection, DDatabaseType::mariadb>
 *           -> DConnectionTemplate<DMariadbConnection, ...>
-*             -> connection<DMariadbConnection>
+*             -> DConnection<DMariadbConnection>
 *   The leaf's hooks are defined in mariadb.cpp, which instantiates the
 * family's members for it. The header needs C++17 and includes no client
 * header: env includes mysql.h only where a program asks for env's
@@ -195,9 +195,6 @@ enum class DMysqlFieldType : re_std::uint16_t
     type_geometry    = D_MYSQL_FIELD_TYPE_GEOMETRY_V
 };
 
-// old name, until 0.9.0-rc.1
-using mysql_field_type = DMysqlFieldType;
-
 
 //==============================================================================
 // 2.  MARIADB EXTENDED FIELD TYPES
@@ -231,9 +228,6 @@ enum class DMariadbFieldType : re_std::uint16_t
     // distinction. Available since MariaDB 10.2.7.
     json_alias     = 0x0102
 };
-
-// old name, until 0.9.0-rc.1
-using mariadb_field_type = DMariadbFieldType;
 
 
 //==============================================================================
@@ -920,9 +914,6 @@ struct DMariadbVersionInfo
     }
 };
 
-// old name, until 0.9.0-rc.1
-using mariadb_version_info = DMariadbVersionInfo;
-
 
 //==============================================================================
 // 6.  CONNECTION CONFIGURATION
@@ -970,9 +961,6 @@ struct DMariadbConnectConfig
           m_galera_wsrep_causal_reads(false)
     {}
 };
-
-// old name, until 0.9.0-rc.1
-using mariadb_connect_config = DMariadbConnectConfig;
 
 
 //==============================================================================
@@ -1160,9 +1148,6 @@ public:
 private:
     DMariadbConnectConfig m_mariadb_config;
 };
-
-// old name, until 0.9.0-rc.1
-using mariadb_connection = DMariadbConnection;
 
 }  // namespace mariadb
 

@@ -117,9 +117,9 @@ using DDigitList = std::vector<char>;
 // lets cata fold it.
 template<typename A>
 using DListBase =
-    poly_sum< poly_unit<A>,
-              poly_product< poly_const<char, A>,
-                            poly_var<A> > >;
+    DPolySum< DPolyUnit<A>,
+              DPolyProduct< DPolyConst<char, A>,
+                            DPolyVar<A> > >;
 
 }  // namespace example
 
@@ -161,10 +161,10 @@ struct recursive_traits< ::djinterp::parse::example::DDigitList, void>
         namespace ps = ::djinterp::parse;
 
         using carrier = ex::DDigitList;
-        using nil_t   = ::djinterp::poly_unit<carrier>;
-        using head_t  = ::djinterp::poly_const<char, carrier>;
-        using tail_t  = ::djinterp::poly_var<carrier>;
-        using cons_t  = ::djinterp::poly_product<head_t, tail_t>;
+        using nil_t   = ::djinterp::DPolyUnit<carrier>;
+        using head_t  = ::djinterp::DPolyConst<char, carrier>;
+        using tail_t  = ::djinterp::DPolyVar<carrier>;
+        using cons_t  = ::djinterp::DPolyProduct<head_t, tail_t>;
         using layer_t = ex::DListBase<carrier>;
 
         if (_v.empty())
@@ -295,10 +295,10 @@ DListBase<std::string> digit_coalgebra(
     const std::string& _s
 )
 {
-    using nil_t   = poly_unit<std::string>;
-    using head_t  = poly_const<char, std::string>;
-    using tail_t  = poly_var<std::string>;
-    using cons_t  = poly_product<head_t, tail_t>;
+    using nil_t   = DPolyUnit<std::string>;
+    using head_t  = DPolyConst<char, std::string>;
+    using tail_t  = DPolyVar<std::string>;
+    using cons_t  = DPolyProduct<head_t, tail_t>;
     using layer_t = DListBase<std::string>;
 
     if (_s.empty())

@@ -74,9 +74,6 @@ struct DHierarchical
     }
 };
 
-// old name, until 0.9.0-rc.1
-typedef DHierarchical hierarchical;
-
 NS_END  // djinterp
 
 #endif  // DJINTERP_META_HIERARCHICAL_HPP

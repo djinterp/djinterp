@@ -122,18 +122,10 @@ struct DHeaderCell
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Label>
-using header_cell = DHeaderCell<Label>;
-
 // DHeaderLevel
 //   type: one level of a header - a run of cells covering the dimension once.
 template<typename Label>
 using DHeaderLevel = std::vector<DHeaderCell<Label>>;
-
-// old name, until 0.9.0-rc.1
-template<typename Label>
-using header_level = DHeaderLevel<Label>;
 
 // DHeaderStack
 //   type: a stack of header levels, outermost first. Its size is the NUMBER of
@@ -142,10 +134,6 @@ using header_level = DHeaderLevel<Label>;
 // table_metadata.
 template<typename Label>
 using DHeaderStack = std::vector<DHeaderLevel<Label>>;
-
-// old name, until 0.9.0-rc.1
-template<typename Label>
-using header_stack = DHeaderStack<Label>;
 
 // make_header_level
 //   function: a single level of unit-span cells from a list of labels - the
@@ -446,15 +434,6 @@ private:
     bool           m_has_column_headers;
     bool           m_has_row_headers;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Key           = std::string,
-         typename Value         = std::string,
-         typename ColumnHeaders = DHeaderStack<std::string>,
-         typename RowHeaders    = DHeaderStack<std::string>,
-         typename Store         = std::vector<std::pair<Key, Value>> >
-using table_metadata =
-    DTableMetadata<Key, Value, ColumnHeaders, RowHeaders, Store>;
 
 
 //==============================================================================

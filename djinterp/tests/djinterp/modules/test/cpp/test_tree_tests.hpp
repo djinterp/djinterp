@@ -78,7 +78,7 @@ using ::djinterp::test::DTestStatus;
 using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
 using ::djinterp::test::make_test_kind;
-using ::djinterp::nary_tree;
+using ::djinterp::DNaryTree;
 
 // ---------------------------------------------------------------------------
 //  shared helpers

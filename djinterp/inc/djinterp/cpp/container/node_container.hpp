@@ -220,9 +220,6 @@ struct DNonOwningPolicy
     }
 };
 
-// old name, until 0.9.0-rc.1
-using non_owning_policy = DNonOwningPolicy;
-
 // ─── unique_owning_policy ───────────────────────────────────────────────────
 
 // DUniqueOwningPolicy
@@ -343,9 +340,6 @@ struct DUniqueOwningPolicy
     }
 };
 
-// old name, until 0.9.0-rc.1
-using unique_owning_policy = DUniqueOwningPolicy;
-
 // ─── shared_owning_policy ───────────────────────────────────────────────────
 
 // DSharedOwningPolicy
@@ -463,9 +457,6 @@ struct DSharedOwningPolicy
         return _src;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using shared_owning_policy = DSharedOwningPolicy;
 
 
 //==============================================================================

@@ -367,10 +367,6 @@ public:
         discipline_siting_consistent(discipline, siting);
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Container>
-using container_memory_class = DContainerMemoryClass<Container>;
-
 NS_END  // djinterp
 
 #endif  // floor, for now

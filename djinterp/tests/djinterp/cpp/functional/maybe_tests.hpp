@@ -17,7 +17,7 @@
 *
 *   The maybe.hpp monad protocol combinators (bind_with, map_with, ...) are
 * exercised by the monad module's own suite; here we test only the surface
-* that maybe.hpp itself defines, including its monad_traits<maybe<_T>>
+* that maybe.hpp itself defines, including its monad_traits<DMaybe<_T>>
 * specialization's direct members.
 *
 *
@@ -245,7 +245,7 @@ struct DFnNothingLabel
 };
 
 // DFnHalfIfEven
-//   helper: int -> maybe<int>; just(v/2) when even, nothing otherwise.
+//   helper: int -> DMaybe<int>; just(v/2) when even, nothing otherwise.
 // A bind/and_then function (returns a maybe).
 struct DFnHalfIfEven
 {
@@ -273,7 +273,7 @@ struct DFnMakeJust
 };
 
 // DFnMakeNothing
-//   helper: nullary callable returning an empty maybe<int>.
+//   helper: nullary callable returning an empty DMaybe<int>.
 struct DFnMakeNothing
 {
     DMaybe<int> operator()() const

@@ -385,9 +385,6 @@ private:
     struct dj_mongodb_cursor* m_cursor;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DMongodbCursor mongodb_cursor;
-
 // 1.2    The change stream
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -666,9 +663,6 @@ private:
 
     struct dj_mongodb_change_stream* m_stream;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DMongodbChangeStream mongodb_change_stream;
 
 // 1.3    The connection
 //------------------------------------------------------------------------------
@@ -4415,9 +4409,6 @@ private:
 
     struct dj_mongodb* m_db;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DMongodb mongodb;
 
 // 1.4    Swapping
 //------------------------------------------------------------------------------

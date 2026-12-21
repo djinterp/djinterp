@@ -133,10 +133,6 @@ NS_DJINTERP
 // survives the storage growing.
 using DNodeId = re_std::uint32_t;
 
-// node_id
-//   type: DNodeId's old name, until 0.9.0-rc.1.
-using node_id = DNodeId;
-
 // 1.1.2
 // null_node
 //   constant: the DNodeId of no node.
@@ -170,10 +166,6 @@ struct DTreeLink
     static D_CONSTEXPR_VAR unsigned left         = 32u;
     static D_CONSTEXPR_VAR unsigned right        = 64u;
 };
-
-// tree_link
-//   type: DTreeLink's old name, until 0.9.0-rc.1.
-using tree_link = DTreeLink;
 
 // 2.2    The policy generator
 //------------------------------------------------------------------------------
@@ -303,11 +295,6 @@ struct DTreeLinkPolicy
     static D_CONSTEXPR_VAR unsigned flags = Flags;
 };
 
-// tree_link_policy
-//   type: DTreeLinkPolicy's old name, until 0.9.0-rc.1.
-template<unsigned Flags>
-using tree_link_policy = DTreeLinkPolicy<Flags>;
-
 // 2.3    Preset policies
 //------------------------------------------------------------------------------
 // 2.3.1
@@ -316,10 +303,6 @@ using tree_link_policy = DTreeLinkPolicy<Flags>;
 using DLcrsLinkPolicy = DTreeLinkPolicy<DTreeLink::first_child |
                                         DTreeLink::next_sibling>;
 
-// lcrs_link_policy
-//   type: DLcrsLinkPolicy's old name, until 0.9.0-rc.1.
-using lcrs_link_policy = DLcrsLinkPolicy;
-
 // 2.3.2
 // DParentedLcrsLinkPolicy
 //   type: left-child/right-sibling with a parent link, for walking up the
@@ -327,10 +310,6 @@ using lcrs_link_policy = DLcrsLinkPolicy;
 using DParentedLcrsLinkPolicy = DTreeLinkPolicy<DTreeLink::first_child  |
                                                 DTreeLink::next_sibling |
                                                 DTreeLink::parent>;
-
-// parented_lcrs_link_policy
-//   type: DParentedLcrsLinkPolicy's old name, until 0.9.0-rc.1.
-using parented_lcrs_link_policy = DParentedLcrsLinkPolicy;
 
 // 2.3.3
 // DFullNaryLinkPolicy
@@ -342,19 +321,11 @@ using DFullNaryLinkPolicy = DTreeLinkPolicy<DTreeLink::first_child  |
                                             DTreeLink::prev_sibling |
                                             DTreeLink::last_child>;
 
-// full_nary_link_policy
-//   type: DFullNaryLinkPolicy's old name, until 0.9.0-rc.1.
-using full_nary_link_policy = DFullNaryLinkPolicy;
-
 // 2.3.4
 // DBinaryLinkPolicy
 //   type: a binary tree's left and right children.
 using DBinaryLinkPolicy = DTreeLinkPolicy<DTreeLink::left |
                                           DTreeLink::right>;
-
-// binary_link_policy
-//   type: DBinaryLinkPolicy's old name, until 0.9.0-rc.1.
-using binary_link_policy = DBinaryLinkPolicy;
 
 // 2.3.5
 // DParentedBinaryLinkPolicy
@@ -362,10 +333,6 @@ using binary_link_policy = DBinaryLinkPolicy;
 using DParentedBinaryLinkPolicy = DTreeLinkPolicy<DTreeLink::left  |
                                                   DTreeLink::right |
                                                   DTreeLink::parent>;
-
-// parented_binary_link_policy
-//   type: DParentedBinaryLinkPolicy's old name, until 0.9.0-rc.1.
-using parented_binary_link_policy = DParentedBinaryLinkPolicy;
 
 
 //==============================================================================
@@ -943,12 +910,6 @@ private:
 
     bool m_has_payload;  // whether m_payload is constructed
 };
-
-// arena_node
-//   type: DArenaNode's old name, until 0.9.0-rc.1.
-template<typename Payload,
-         typename LinkPolicy = DFullNaryLinkPolicy>
-using arena_node = DArenaNode<Payload, LinkPolicy>;
 
 
 //==============================================================================
@@ -2955,31 +2916,16 @@ private:
 template<typename Payload>
 using DDefaultArena = DNodeArena<Payload, DFullNaryLinkPolicy>;
 
-// default_arena
-//   type: DDefaultArena's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using default_arena = DDefaultArena<Payload>;
-
 // DLcrsArena
 //   type: an arena with the two left-child/right-sibling links: the
 // smallest node.
 template<typename Payload>
 using DLcrsArena = DNodeArena<Payload, DLcrsLinkPolicy>;
 
-// lcrs_arena
-//   type: DLcrsArena's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using lcrs_arena = DLcrsArena<Payload>;
-
 // DParentedArena
 //   type: an arena with left-child/right-sibling links and a parent link.
 template<typename Payload>
 using DParentedArena = DNodeArena<Payload, DParentedLcrsLinkPolicy>;
-
-// parented_arena
-//   type: DParentedArena's old name, until 0.9.0-rc.1.
-template<typename Payload>
-using parented_arena = DParentedArena<Payload>;
 
 NS_END  // djinterp
 

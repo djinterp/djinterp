@@ -450,11 +450,6 @@ struct DArenaTreeClass
     static D_CONSTEXPR_VAR unsigned    link_flags = policy::flags;
 };
 
-// arena_tree_class
-//   type: DArenaTreeClass's old name, until 0.9.0-rc.1.
-template<typename Type>
-using arena_tree_class = DArenaTreeClass<Type>;
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

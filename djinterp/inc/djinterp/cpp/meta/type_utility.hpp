@@ -122,20 +122,9 @@ struct DAbsValue
                                         : N;
 };
 
-// old name, until 0.9.0-rc.1
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-template<typename Type,
-         Type     N>
-using abs_value = DAbsValue<Type, N>;
-#else
-template<typename Type,
-         Type     N>
-struct abs_value : DAbsValue<Type, N> {};
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 // 1.2.2
 // abs_value_v
-//   value: convenience variable template for abs_value<Type, N>::value.
+//   value: convenience variable template for DAbsValue<Type, N>::value.
 // Requires variable templates (C++14).
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type,
@@ -404,9 +393,6 @@ using repeat_type_t = typename repeat_type<Type, NumTimes>::type;
 //   type: self-reference marker for recursive type definitions.
 struct DSelf
 {};
-
-// old name, until 0.9.0-rc.1
-typedef DSelf self;
 
 // 1.6.2
 // is_self

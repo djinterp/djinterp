@@ -521,9 +521,6 @@ private:
     struct sqlite3_stmt* m_statement;
 };
 
-// old name, until 0.9.0-rc.1
-typedef DSqliteStatement sqlite_statement;
-
 // 1.2    The connection
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -3018,9 +3015,6 @@ private:
 
     struct sqlite3* m_db;
 };
-
-// old name, until 0.9.0-rc.1
-typedef DSqlite sqlite;
 
 // 1.3    Swapping
 //------------------------------------------------------------------------------

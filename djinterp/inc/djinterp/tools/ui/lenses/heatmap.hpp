@@ -109,13 +109,13 @@ public:
      * @return the scene, or the reason it could not be built.
      */
     D_NODISCARD
-    result<DScene, DLensError> build(
+    DResult<DScene, DLensError> build(
         const DStateSource& _state,
         const DConfig&      _config,
         std::size_t         _frame
     ) const override
     {
-        result<std::vector<std::size_t>, DLensError> checked =
+        DResult<std::vector<std::size_t>, DLensError> checked =
             internal::checked_display_axes(_state,
                                            _config,
                                            _frame,
@@ -265,7 +265,7 @@ private:
             // each cell of the row
             for (std::size_t i = 0; i < _grid.width; ++i)
             {
-                maybe<DScalar> v = _state.value_at(m_address(_grid,
+                DMaybe<DScalar> v = _state.value_at(m_address(_grid,
                                                              i,
                                                              j),
                                                    _frame);

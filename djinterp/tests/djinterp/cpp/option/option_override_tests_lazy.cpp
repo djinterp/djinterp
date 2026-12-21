@@ -53,7 +53,7 @@ bool lazy_drop_true_yields_dropped()
         std::is_same<
             typename ih::lazy_delta_only<true, DKeepDelta,
                                          DOption<ov_key::a, DOvP>>::type,
-            dropped>::value;
+            DDropped>::value;
 
     static_assert(ok,
                   "lazy_delta_only<true, ...> -> dropped (policy hook untouched)");
@@ -80,9 +80,9 @@ bool lazy_false_keep_base_drops()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, keep_base,
+            typename ih::lazy_delta_only<false, DKeepBase,
                                          DOption<ov_key::a, DOvP>>::type,
-            dropped>::value;
+            DDropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, keep_base, D> -> dropped");
     return ok;
@@ -96,7 +96,7 @@ bool lazy_false_drop_extras_drops()
         std::is_same<
             typename ih::lazy_delta_only<false, DDropExtras,
                                          DOption<ov_key::a, DOvP>>::type,
-            dropped>::value;
+            DDropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, drop_extras, D> -> dropped");
     return ok;
@@ -128,7 +128,7 @@ bool lazy_true_guards_strict_assert()
         std::is_same<
             typename ih::lazy_delta_only<true, DStrictSubset,
                                          DOption<ov_key::a, DOvP>>::type,
-            dropped>::value;
+            DDropped>::value;
 
     static_assert(ok,
                   "lazy_delta_only<true, strict_subset, D> -> dropped without firing the assert");
@@ -159,10 +159,10 @@ bool append_if_kept_skips_dropped()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::append_if_kept<std::tuple<DOvP, DOvQ>, dropped>::type,
+            typename ih::append_if_kept<std::tuple<DOvP, DOvQ>, DDropped>::type,
             std::tuple<DOvP, DOvQ>>::value &&
         std::is_same<
-            typename ih::append_if_kept<std::tuple<>, dropped>::type,
+            typename ih::append_if_kept<std::tuple<>, DDropped>::type,
             std::tuple<>>::value;
 
     static_assert(ok, "append_if_kept<Tup, dropped> -> Tup (unchanged)");

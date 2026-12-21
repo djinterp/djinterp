@@ -397,23 +397,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Record,
-         typename    KeyProj,
-         typename    ValueProj,
-         std::size_t Capacity,
-         typename    KeyCompare     = std::less<>,
-         bool        UniqueKeys     = true,
-         bool        KeyDisjoint    = false,
-         typename    RekeyPolicy    = DRejectRekey,
-         typename    SizeType       = std::size_t,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename... Options>
-using bounded_registry =
-    DBoundedRegistry<Record, KeyProj, ValueProj, Capacity, KeyCompare,
-                     UniqueKeys, KeyDisjoint, RekeyPolicy, SizeType,
-                     DifferenceType, Options...>;
-
 
 //==============================================================================
 // 3.  bounded_kv_registry
@@ -437,17 +420,6 @@ using DBoundedKvRegistry = DBoundedRegistry<DKvPair<Key, Value>,
                                             UniqueKeys,
                                             /*KeyDisjoint=*/true,
                                             RekeyPolicy>;
-
-// old name, until 0.9.0-rc.1
-template<typename    Key,
-         typename    Value,
-         std::size_t Capacity,
-         typename    KeyCompare  = std::less<>,
-         bool        UniqueKeys  = true,
-         typename    RekeyPolicy = DRejectRekey>
-using bounded_kv_registry =
-    DBoundedKvRegistry<Key, Value, Capacity, KeyCompare, UniqueKeys,
-                       RekeyPolicy>;
 
 NS_END  // djinterp
 

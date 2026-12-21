@@ -595,9 +595,6 @@ enum class DHierarchicalStrategy
     unsupported
 };
 
-// old name, until 0.9.0-rc.1
-using hierarchical_strategy = DHierarchicalStrategy;
-
 NS_INTERNAL
 
     template<typename Type>
@@ -743,10 +740,6 @@ struct DHierarchicalIteratorClass
     static constexpr bool is_tree_iterable =
         is_tree_iterable_v<Type>;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Type>
-using hierarchical_iterator_class = DHierarchicalIteratorClass<Type>;
 
 NS_END  // traits
 NS_END  // container

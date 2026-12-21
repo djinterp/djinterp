@@ -24,11 +24,11 @@
 * and other types specialize bifunctor_traits.
 *     using namespace djinterp;
 *     // map both sides of a result: double the value, tag the error
-*     result<int, const char*> r = ok<int, const char*>(21);
+*     DResult<int, const char*> r = ok<int, const char*>(21);
 *     auto r2 = bimap(r,
 *                     [](int x){ return x * 2; },
 *                     [](const char* e){ return std::string("err: ") + e; });
-*                                     // ok(42), a result<int, std::string>
+*                                     // ok(42), a DResult<int, std::string>
 *
 *     // map just one side of a pair:
 *     std::pair<int, int> p(3, 4);

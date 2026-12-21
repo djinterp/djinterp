@@ -125,12 +125,12 @@ bool tests_session_run_handler_and_tree_prebuilt_passed()
 
     // pre-build a forest whose root is an evaluated passed leaf (id 0), with a
     // passed leaf child - no pending conjunctive root is fabricated
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(0, DTestStatus::passed));
 
     session_type::tree_type built(std::vector<DTestKind>(),
-                                  static_cast<nary_tree<DBasicTest>&&>(f));
+                                  static_cast<DNaryTree<DBasicTest>&&>(f));
 
     const DSessionVerdict v =
         s.run(h, static_cast<session_type::tree_type&&>(built));
@@ -191,12 +191,12 @@ bool tests_session_run_handler_and_tree_not_idle_no_move()
     // make the session non-idle with an empty owned tree
     s.run();   // idle -> running
 
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(0, DTestStatus::passed));
 
     session_type::tree_type built(std::vector<DTestKind>(),
-                                  static_cast<nary_tree<DBasicTest>&&>(f));
+                                  static_cast<DNaryTree<DBasicTest>&&>(f));
 
     const DSessionVerdict v =
         s.run(h, static_cast<session_type::tree_type&&>(built));

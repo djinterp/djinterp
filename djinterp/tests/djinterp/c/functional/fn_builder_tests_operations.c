@@ -851,59 +851,6 @@ d_tests_fn_builder_grow(
 }
 
 /*
-d_tests_fn_builder_deprecated_names
-  Tests the misspelt d_funtional_builder_* names, kept until 0.9.0-rc.1.
-  Tests the following:
-  - each names the same function as its d_fn_builder_* replacement
-  - a chain built through them is the chain the new names build
-*/
-bool
-d_tests_fn_builder_deprecated_names(
-    struct dj_test_suite* _suite
-)
-{
-    d_test_suite_test(_suite,
-                      "fn_builder_deprecated_names");
-
-    bool all_passed = true;
-
-    // ---- the same functions ----
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "deprecated: the four names are aliases",
-                                   (d_funtional_builder_map ==
-                                        d_fn_builder_map)       &&
-                                   (d_funtional_builder_filter ==
-                                        d_fn_builder_filter)    &&
-                                   (d_funtional_builder_and_then ==
-                                        d_fn_builder_and_then)  &&
-                                   (d_funtional_builder_where ==
-                                        d_fn_builder_where),
-                                   "each should name its replacement");
-
-    // ---- a chain through the old names ----
-    struct dj_fn_builder* builder = d_fn_builder_new();
-    struct dj_fn_builder* result =
-        d_funtional_builder_where(d_funtional_builder_map(
-                                      builder,
-                                      test_helper_double_int),
-                                  test_helper_is_even);
-
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "deprecated: old names build the same chain",
-                                   (result == builder)                &&
-                                   (builder->count == 2)              &&
-                                   (builder->steps[0].kind ==
-                                        D_FN_BUILDER_STEP_TRANSFORM)  &&
-                                   (builder->steps[1].kind ==
-                                        D_FN_BUILDER_STEP_PREDICATE),
-                                   "map then where, in call order");
-
-    d_fn_builder_free(builder);
-
-    return all_passed;
-}
-
-/*
 d_tests_fn_builder_operations_all
   Runs all fluent operation tests.
   Tests the following:
@@ -913,7 +860,6 @@ d_tests_fn_builder_operations_all
   - d_fn_builder_where
   - fluent chaining patterns
   - internal grow mechanism
-  - the deprecated d_funtional_builder_* names
 */
 bool
 d_tests_fn_builder_operations_all(
@@ -932,7 +878,6 @@ d_tests_fn_builder_operations_all(
     all_passed &= d_tests_fn_builder_where(_suite);
     all_passed &= d_tests_fn_builder_chaining(_suite);
     all_passed &= d_tests_fn_builder_grow(_suite);
-    all_passed &= d_tests_fn_builder_deprecated_names(_suite);
 
     return all_passed;
 }

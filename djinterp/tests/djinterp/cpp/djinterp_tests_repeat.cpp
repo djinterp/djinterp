@@ -73,12 +73,12 @@ tests_repeat_t_alias_and_types
 bool tests_repeat_t_alias_and_types()
 {
     bool _ok = true;
-    using ::djinterp::self;
+    using ::djinterp::DSelf;
 
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<int, 0>, typename ::djinterp::repeat_type<int, 0>::type >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<int, 4>, typename ::djinterp::repeat_type<int, 4>::type >::value));
 
-    D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<self, 2>, std::tuple<self, self> >::value));
+    D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<DSelf, 2>, std::tuple<DSelf, DSelf> >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<int*, 2>, std::tuple<int*, int*> >::value));
     D_DT_CHECK(_ok, (std::is_same< ::djinterp::repeat_type_t<int&, 3>, std::tuple<int&, int&, int&> >::value));
 

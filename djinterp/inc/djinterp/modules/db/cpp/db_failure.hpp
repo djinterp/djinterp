@@ -108,7 +108,7 @@ NS_DB
 // 1.1.1
 // DFailureKind
 //   enum: what failed. A failed call names its own kind, unless its result
-// means the database dropped the connection, which is always `connection`.
+// means the database dropped the connection, which is always `DConnection`.
 enum class DFailureKind
 {
     connection,   // opening, closing, settings, a connection dropped
@@ -116,9 +116,6 @@ enum class DFailureKind
     transaction,  // transactions and savepoints
     conversion    // a value read as a type it neither is nor converts to
 };
-
-// old name, until 0.9.0-rc.1
-using failure_kind = DFailureKind;
 
 // 1.2    The value
 //------------------------------------------------------------------------------
@@ -210,9 +207,6 @@ enum class DPrecondition
     logic_error,      // std::logic_error: a call out of its order
     invalid_argument  // std::invalid_argument: an argument no call can take
 };
-
-// old name, until 0.9.0-rc.1
-using precondition = DPrecondition;
 
 // 2.2    The guard
 //------------------------------------------------------------------------------

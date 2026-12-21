@@ -141,10 +141,6 @@ public:
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using linked_list_node_base = DLinkedListNodeBase<Derived>;
-
 // DSinglyLinkedListNode
 //   struct: a node carrying only a forward pointer. The .next member is
 // mandatory for has_next_link to succeed. The .value member is the payload
@@ -220,10 +216,6 @@ public:
     ) = delete;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using singly_linked_list_node = DSinglyLinkedListNode<Value>;
-
 // DDoublyLinkedListNode
 //   struct: a node carrying both forward and backward pointers.
 template<typename Value>
@@ -293,10 +285,6 @@ public:
     ) = delete;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using doubly_linked_list_node = DDoublyLinkedListNode<Value>;
-
 // DXorLinkedListNode
 //   struct: a node carrying a single .link member that holds the XOR of (prev,
 // next) pointers. Halves per-node link storage in exchange for stateful
@@ -362,10 +350,6 @@ public:
         const DXorLinkedListNode&
     ) = delete;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using xor_linked_list_node = DXorLinkedListNode<Value>;
 
 
 //==============================================================================
@@ -941,15 +925,6 @@ private:
     size_type    m_count;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename          Value,
-         DLinkedListOption LinkFlags      = DLinkedListOption::none,
-         unsigned          ContainerFlags = 0u,
-         std::size_t       Capacity       = 0u,
-         typename          Allocator      = std::allocator<Value>>
-using linked_list =
-    DLinkedList<Value, LinkFlags, ContainerFlags, Capacity, Allocator>;
-
 
 //==============================================================================
 // 4.  NAMED SUBTYPES
@@ -966,11 +941,6 @@ using DSinglyLinkedList = DLinkedList<
     DLinkedListOption::singly | DLinkedListOption::head_only,
     0u, 0u, Allocator>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using singly_linked_list = DSinglyLinkedList<Value, Allocator>;
-
 // DSinglyLinkedListWithTail
 //   alias: forward-only links but also tracks tail for O(1) push_back.
 template<typename Value,
@@ -979,12 +949,6 @@ using DSinglyLinkedListWithTail = DLinkedList<
     Value,
     DLinkedListOption::singly | DLinkedListOption::head_and_tail,
     0u, 0u, Allocator>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using singly_linked_list_with_tail =
-    DSinglyLinkedListWithTail<Value, Allocator>;
 
 // DDoublyLinkedList
 //   alias: classic two-direction list — std::list-equivalent default.
@@ -995,11 +959,6 @@ using DDoublyLinkedList = DLinkedList<
     DLinkedListOption::doubly | DLinkedListOption::head_and_tail,
     0u, 0u, Allocator>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using doubly_linked_list = DDoublyLinkedList<Value, Allocator>;
-
 // DXorLinkedList
 //   alias: bidirectional traversal with single-pointer-per-node memory savings.
 template<typename Value,
@@ -1008,11 +967,6 @@ using DXorLinkedList = DLinkedList<
     Value,
     DLinkedListOption::xor_linked | DLinkedListOption::head_and_tail,
     0u, 0u, Allocator>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using xor_linked_list = DXorLinkedList<Value, Allocator>;
 
 // 4.2    Circular variants
 //------------------------------------------------------------------------------
@@ -1027,11 +981,6 @@ using DCircularSinglyLinkedList = DLinkedList<
         DLinkedListOption::circular,
     0u, 0u, Allocator>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using circular_singly_linked_list = DCircularSinglyLinkedList<Value, Allocator>;
-
 // DCircularDoublyLinkedList
 //   alias: bidirectional ring — head's prev == tail.
 template<typename Value,
@@ -1042,11 +991,6 @@ using DCircularDoublyLinkedList = DLinkedList<
         DLinkedListOption::head_and_tail  |
         DLinkedListOption::circular,
     0u, 0u, Allocator>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using circular_doubly_linked_list = DCircularDoublyLinkedList<Value, Allocator>;
 
 // 4.3    Sentinel variants
 //------------------------------------------------------------------------------
@@ -1062,11 +1006,6 @@ using DSentinelSinglyLinkedList = DLinkedList<
         DLinkedListOption::head_sentinel,
     0u, 0u, Allocator>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using sentinel_singly_linked_list = DSentinelSinglyLinkedList<Value, Allocator>;
-
 // DSentinelDoublyLinkedList
 //   alias: doubly-linked list with both head and tail sentinels. Mirrors
 // libstdc++'s std::list layout (single sentinel that doubles
@@ -1081,11 +1020,6 @@ using DSentinelDoublyLinkedList = DLinkedList<
         DLinkedListOption::both_sentinels,
     0u, 0u, Allocator>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using sentinel_doubly_linked_list = DSentinelDoublyLinkedList<Value, Allocator>;
-
 // 4.4    Fixed-capacity variants
 //------------------------------------------------------------------------------
 // DFixedSinglyLinkedList
@@ -1099,12 +1033,6 @@ using DFixedSinglyLinkedList = DLinkedList<
     DLinkedListOption::singly | DLinkedListOption::head_only,
     0x020u, N, Allocator>;   // 0x020u = DContainerOption::fixed_size
 
-// old name, until 0.9.0-rc.1
-template<typename    Value,
-         std::size_t N,
-         typename    Allocator = std::allocator<Value>>
-using fixed_singly_linked_list = DFixedSinglyLinkedList<Value, N, Allocator>;
-
 // DFixedDoublyLinkedList
 //   alias: stack-allocated, doubly-linked node pool.
 template<typename    Value,
@@ -1114,12 +1042,6 @@ using DFixedDoublyLinkedList = DLinkedList<
     Value,
     DLinkedListOption::doubly | DLinkedListOption::head_and_tail,
     0x020u, N, Allocator>;
-
-// old name, until 0.9.0-rc.1
-template<typename    Value,
-         std::size_t N,
-         typename    Allocator = std::allocator<Value>>
-using fixed_doubly_linked_list = DFixedDoublyLinkedList<Value, N, Allocator>;
 
 // 4.5    Intrusive variants
 //------------------------------------------------------------------------------
@@ -1134,10 +1056,6 @@ using DIntrusiveSinglyLinkedList = DLinkedList<
         DLinkedListOption::intrusive,
     0u, 0u, std::allocator<Value>>;
 
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using intrusive_singly_linked_list = DIntrusiveSinglyLinkedList<Value>;
-
 // DIntrusiveDoublyLinkedList
 //   alias: bidirectional intrusive list — the workhorse for boost-
 // intrusive-style scenarios where allocator overhead is unwanted.
@@ -1148,10 +1066,6 @@ using DIntrusiveDoublyLinkedList = DLinkedList<
         DLinkedListOption::head_and_tail  |
         DLinkedListOption::intrusive,
     0u, 0u, std::allocator<Value>>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using intrusive_doubly_linked_list = DIntrusiveDoublyLinkedList<Value>;
 
 // 4.6    Non-iterable variants
 //------------------------------------------------------------------------------
@@ -1166,12 +1080,6 @@ using DNonIterableDoublyLinkedList = DLinkedList<
     DLinkedListOption::doubly | DLinkedListOption::head_and_tail,
     0x100u, 0u, Allocator>;   // 0x100u = DContainerOption::non_iterable
 
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using non_iterable_doubly_linked_list =
-    DNonIterableDoublyLinkedList<Value, Allocator>;
-
 // 4.7    Immutable variant
 //------------------------------------------------------------------------------
 // DImmutableDoublyLinkedList
@@ -1183,12 +1091,6 @@ using DImmutableDoublyLinkedList = DLinkedList<
     Value,
     DLinkedListOption::doubly | DLinkedListOption::head_and_tail,
     0x002u, 0u, Allocator>;   // 0x002u = DContainerOption::immutable
-
-// old name, until 0.9.0-rc.1
-template<typename Value,
-         typename Allocator = std::allocator<Value>>
-using immutable_doubly_linked_list =
-    DImmutableDoublyLinkedList<Value, Allocator>;
 
 
 //==============================================================================

@@ -162,7 +162,7 @@ tests_tree_all_passed_true_skipped_allowed
 */
 bool tests_tree_all_passed_true_skipped_allowed()
 {
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(1, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(2, DTestStatus::skipped));
@@ -204,7 +204,7 @@ tests_tree_error_tree_all_passed_false_any_failed_true
 */
 bool tests_tree_error_tree_all_passed_false_any_failed_true()
 {
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));   // non-pending
     f.append_child(f.root(), make_status_test(1, DTestStatus::error));
 
@@ -225,7 +225,7 @@ tests_tree_any_failed_false_when_none
 */
 bool tests_tree_any_failed_false_when_none()
 {
-    nary_tree<DBasicTest> f;
+    DNaryTree<DBasicTest> f;
     f.emplace_root(make_status_test(0, DTestStatus::passed));
     f.append_child(f.root(), make_status_test(1, DTestStatus::passed));
 

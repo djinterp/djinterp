@@ -41,7 +41,7 @@ struct w1{}; struct x1{}; struct y1{}; struct z1{};
 struct w2{}; struct x2{}; struct y2{}; struct z2{};
 struct t1{}; struct t2{}; struct t3{}; struct t4{};
 
-//    table_builder<columns<..4..>, columns<..3..>, columns<..5..>>
+//    DTableBuilder<columns<..4..>, columns<..3..>, columns<..5..>>
 using empty4d = DTableBuilder< DColumns<t1, t2, t3, t4>,
                                DColumns<t1, t2, t3>,
                                DColumns<t1, t2, t3, t4, t1> >;
@@ -61,7 +61,7 @@ using mixed = DTableBuilder< DColumns<t1, t2, t3>,
                              DRows< a1, b1, c1, w1, x1, y1, z1,
                                    a2, b2, c2, w2, x2, y2, z2 > >;
 
-//    row<a2, merged_cell<1,2,b2>, w2, x2, y2, z2>  ==  1+2+1+1+1+1 = 7
+//    row<a2, DMergedCell<1,2,b2>, w2, x2, y2, z2>  ==  1+2+1+1+1+1 = 7
 using merged = DTableBuilder< DColumns<t1, t2, t3>,
                               DColumns<t1, t2, t3, t4>,
                               DRow< a1, b1, c1, w1, x1, y1, z1 >,
@@ -72,7 +72,7 @@ using merged = DTableBuilder< DColumns<t1, t2, t3>,
 // the cell after the merge resumed at column 3, not column 2
 // row 0 is untouched: all singletons
 
-//    row<a4, b4, c4, split_cell<1,3,3,row<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
+//    row<a4, b4, c4, DSplitCell<1,3,3,row<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
 using with_split = DTableBuilder< DColumns<t1, t2, t3>,
                                   DColumns<t1, t2, t3, t4>,
                                   DRow< a1, b1, c1,

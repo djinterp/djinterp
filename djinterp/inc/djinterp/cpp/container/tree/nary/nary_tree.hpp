@@ -2389,15 +2389,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    ValueType,
-         typename    Allocator       = std::allocator<DNaryTreeNode<ValueType>>,
-         typename    LockPolicy      = void,
-         typename    OwnershipPolicy = DUniqueOwningPolicy,
-         typename... Options>
-using nary_tree =
-    DNaryTree<ValueType, Allocator, LockPolicy, OwnershipPolicy, Options...>;
-
 
 //==============================================================================
 // 3.  CONVENIENCE ALIASES

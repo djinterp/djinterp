@@ -205,10 +205,6 @@ public:
     {}
 };
 
-// old name, until 0.9.0-rc.1
-template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
-using visitor_base = DVisitorBase<ReturnType>;
-
 // 2.2    DVisitableBase
 //------------------------------------------------------------------------------
 // DVisitableBase
@@ -245,10 +241,6 @@ public:
     ) = 0;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
-using visitable_base = DVisitableBase<ReturnType>;
-
 // 2.3    D_VISITABLE (macro)
 //------------------------------------------------------------------------------
 // D_VISITABLE
@@ -263,9 +255,9 @@ using visitable_base = DVisitableBase<ReturnType>;
 //       D_VISITABLE(void)
 //   };
 //
-//   NOTE ON THE CAST: the visitor arrives type-erased as visitor_base<R>&,
+//   NOTE ON THE CAST: the visitor arrives type-erased as DVisitorBase<R>&,
 // which declares no visit() at all. The concrete interface for this element
-// type, visitor_of_impl<R, ThisType>, is a SIBLING base of visitor_base<R>
+// type, visitor_of_impl<R, ThisType>, is a SIBLING base of DVisitorBase<R>
 // within the concrete visitor - not a derived class of it - so recovering it is
 // a cross-cast. static_cast cannot express that (the two types are unrelated,
 // and the cast is simply ill-formed); only dynamic_cast can, and both types are
@@ -403,11 +395,6 @@ public:
     typedef ReturnType return_type;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    ReturnType,
-         typename... ElementTypes>
-using concrete_visitor = DConcreteVisitor<ReturnType, ElementTypes...>;
-
 
 //==============================================================================
 // 3.  ACYCLIC VISITOR (C++11+)
@@ -436,15 +423,12 @@ public:
     {}
 };
 
-// old name, until 0.9.0-rc.1
-using acyclic_visitor = DAcyclicVisitor;
-
 // 3.2    DVisitorOf
 //------------------------------------------------------------------------------
 // DVisitorOf
 //   class: per-type acyclic visitor interface. Provides a single
 // virtual visit() method for ElementType. A concrete acyclic visitor
-// inherits from visitor_of<T> for each type it wishes to handle.
+// inherits from DVisitorOf<T> for each type it wishes to handle.
 template<typename ElementType,
          typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 class DVisitorOf
@@ -475,16 +459,11 @@ public:
     ) = 0;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename ElementType,
-         typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
-using visitor_of = DVisitorOf<ElementType, ReturnType>;
-
 // 3.3    DAcyclicVisitable
 //------------------------------------------------------------------------------
 // DAcyclicVisitable
 //   class: base for elements in the acyclic visitor pattern. Uses
-// dynamic_cast internally to find the correct visitor_of<T> interface
+// dynamic_cast internally to find the correct DVisitorOf<T> interface
 // on the visiting object. Returns DefaultReturn if the visitor does
 // not handle this element type.
 //
@@ -492,7 +471,7 @@ using visitor_of = DVisitorOf<ElementType, ReturnType>;
 // is NOT a template parameter: a second parameter of the form
 // `ReturnType DefaultReturn = ReturnType()` is a NON-TYPE parameter whose type
 // is ReturnType, and void is not a permitted type for one - so it made
-// acyclic_visitable<void>, both the default and the documented spelling, ill-
+// DAcyclicVisitable<void>, both the default and the documented spelling, ill-
 // formed.  It was also never referenced by the class or the macro.
 template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
 class DAcyclicVisitable
@@ -525,19 +504,15 @@ public:
     ) = 0;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename ReturnType = D_VISITOR_DEFAULT_RETURN_TYPE>
-using acyclic_visitable = DAcyclicVisitable<ReturnType>;
-
 // 3.4    D_ACYCLIC_VISITABLE (macro)
 //------------------------------------------------------------------------------
 // D_ACYCLIC_VISITABLE
 //   macro: injects an accept() implementation for the acyclic visitor
 // pattern into a concrete element class. Uses dynamic_cast to locate
-// the matching visitor_of<ThisType> on the visitor.
+// the matching DVisitorOf<ThisType> on the visitor.
 //
 // Usage:
-//   class circle : public acyclic_visitable<void>
+//   class circle : public DAcyclicVisitable<void>
 //   {
 //   public:
 //       D_ACYCLIC_VISITABLE(circle, void)
@@ -667,10 +642,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using static_visitor = DStaticVisitor<Derived>;
-
 // 4.3    DStaticVisitable
 //------------------------------------------------------------------------------
 // DStaticVisitable
@@ -712,10 +683,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived>
-using static_visitable = DStaticVisitable<Derived>;
-
 #endif  // D_VISITOR_HAS_VARIADIC_TEMPLATES
 
 
@@ -747,10 +714,6 @@ struct DOverloaded : Fns...
 {
     using Fns::operator()...;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename... Fns>
-using overloaded = DOverloaded<Fns...>;
 
 #if D_VISITOR_HAS_DEDUCTION_GUIDES
     // overloaded deduction guide
@@ -961,7 +924,7 @@ concept visitor_for =
 //------------------------------------------------------------------------------
 // acyclic_visitor_for
 //   concept: constrains a type that is both an acyclic_visitor and
-// provides visitor_of<T> interfaces for all specified element types.
+// provides DVisitorOf<T> interfaces for all specified element types.
 template<typename    Visitor,
          typename... Elements>
 concept acyclic_visitor_for =

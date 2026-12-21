@@ -349,9 +349,6 @@ struct mediator_capability
 //   type: opaque identifier for a registered colleague.
 using DColleagueId = std::size_t;
 
-// old name, until 0.9.0-rc.1
-using colleague_id = DColleagueId;
-
 // 3.2    DMediatorBase
 //------------------------------------------------------------------------------
 // DMediatorBase
@@ -383,9 +380,6 @@ public:
         const re_std::any& _event
     ) = 0;
 };
-
-// old name, until 0.9.0-rc.1
-using mediator_base = DMediatorBase;
 
 // 3.3    DColleagueBase
 //------------------------------------------------------------------------------
@@ -494,9 +488,6 @@ private:
     DColleagueId   m_id;
 };
 
-// old name, until 0.9.0-rc.1
-using colleague_base = DColleagueBase;
-
 // 3.4    DConcreteMediator
 //------------------------------------------------------------------------------
 // DConcreteMediator
@@ -587,9 +578,6 @@ private:
     std::vector<DColleagueBase*> m_colleagues;
     DColleagueId                 m_next_id = 0;
 };
-
-// old name, until 0.9.0-rc.1
-using concrete_mediator = DConcreteMediator;
 
 
 //==============================================================================
@@ -697,9 +685,6 @@ NS_END  // internal
 //   type: opaque handle returned by event_bus::subscribe, used
 // to unsubscribe a specific handler.
 using DSubscriptionId = std::size_t;
-
-// old name, until 0.9.0-rc.1
-using subscription_id = DSubscriptionId;
 
 // 4.3    DEventBus
 //------------------------------------------------------------------------------
@@ -899,9 +884,6 @@ private:
     DSubscriptionId            m_next_token = 0;
 };
 
-// old name, until 0.9.0-rc.1
-using event_bus = DEventBus;
-
 
 //==============================================================================
 // 5.  VARIANT EVENT BUS (C++17+)
@@ -1069,10 +1051,6 @@ private:
     DSubscriptionId            m_next_token = 0;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename... Events>
-using variant_event_bus = DVariantEventBus<Events...>;
-
 #endif  // D_MEDIATOR_HAS_VARIANT
 
 
@@ -1090,9 +1068,6 @@ using variant_event_bus = DVariantEventBus<Events...>;
 // DSignalId
 //   type: channel identifier.
 using DSignalId = std::string;
-
-// old name, until 0.9.0-rc.1
-using signal_id = DSignalId;
 
 // 6.2    DSignalHub
 //------------------------------------------------------------------------------
@@ -1389,9 +1364,6 @@ private:
     DSubscriptionId         m_next_token = 0;
 };
 
-// old name, until 0.9.0-rc.1
-using signal_hub = DSignalHub;
-
 
 //==============================================================================
 // 7.  STATIC MEDIATOR - CRTP (C++11+)
@@ -1470,11 +1442,6 @@ protected:
 private:
     Mediator* m_mediator;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename Mediator>
-using static_colleague = DStaticColleague<Derived, Mediator>;
 
 // 7.2    DStaticMediator
 //------------------------------------------------------------------------------
@@ -1616,11 +1583,6 @@ private:
     std::tuple<Colleagues*...> m_colleagues;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Derived,
-         typename... Colleagues>
-using static_mediator = DStaticMediator<Derived, Colleagues...>;
-
 
 //==============================================================================
 // 8.  DISPATCH POLICIES
@@ -1660,9 +1622,6 @@ struct DBroadcastPolicy
     }
 };
 
-// old name, until 0.9.0-rc.1
-using broadcast_policy = DBroadcastPolicy;
-
 // 8.2    DTargetedPolicy
 //------------------------------------------------------------------------------
 // DTargetedPolicy
@@ -1699,9 +1658,6 @@ struct DTargetedPolicy
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using targeted_policy = DTargetedPolicy;
 
 // 8.3    DFilteredPolicy
 //------------------------------------------------------------------------------
@@ -1740,9 +1696,6 @@ struct DFilteredPolicy
         return;
     }
 };
-
-// old name, until 0.9.0-rc.1
-using filtered_policy = DFilteredPolicy;
 
 
 //==============================================================================

@@ -314,7 +314,7 @@ bool tests_parse_integration_monadic_chain()
 
     // parse a digit, then map and bind on the base carrier the parse
     // returns; the callables use the base result, per the pinned limitation
-    pa_fn::result<int, dp::DParseError> chained =
+    pa_fn::DResult<int, dp::DParseError> chained =
         pa_parse_digit(state)
             .map([](const int& _v) { return _v + 1; })
             .and_then([](const int& _v)
@@ -360,7 +360,7 @@ bool tests_parse_integration_error_propagates_untouched()
 
     // the parse fails at the first character; the chain must not run its
     // callables and must carry the failure straight through
-    pa_fn::result<int, dp::DParseError> outcome =
+    pa_fn::DResult<int, dp::DParseError> outcome =
         pa_parse_digit(state)
             .map([&map_calls](const int& _v) { ++map_calls; return _v; })
             .and_then([&bind_calls](const int& _v)

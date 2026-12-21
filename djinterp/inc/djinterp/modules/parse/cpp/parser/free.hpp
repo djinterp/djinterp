@@ -159,7 +159,7 @@ struct DParserLayer
 template<typename R,
          typename E = char>
 using DParsingProgram =
-    ::djinterp::free<DParserLayer<E>::template at, R>;
+    ::djinterp::DFree<DParserLayer<E>::template at, R>;
 
 
 //==============================================================================
@@ -286,7 +286,7 @@ template<template<typename> class F,
          typename E = typename F<R>::input_type>
 D_NODISCARD
 DParser<R, E> to_parser(
-    const ::djinterp::free<F, R>& _program
+    const ::djinterp::DFree<F, R>& _program
 )
 {
     return to_parser<R, E>(_program);

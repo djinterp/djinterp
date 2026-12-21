@@ -163,7 +163,7 @@ using DRenderAction = std::function<void(DDocumentRenderer&)>;
 // computation closed over here).  A missing binding is a graceful hole, not a
 // crash.
 using DContentResolver =
-    std::function<maybe<DRenderAction>(const DLayoutAtom& /*_ref*/)>;
+    std::function<DMaybe<DRenderAction>(const DLayoutAtom& /*_ref*/)>;
 
 // DRenderCtx
 //   struct: what the emit pass threads to every lowering - the body resolver,
@@ -329,7 +329,7 @@ NS_INTERNAL
         // body content named by the leaf, resolved late
         if (_atom.kind == DLayoutAtom::kind_body_ref)
         {
-            maybe<DRenderAction> _act =
+            DMaybe<DRenderAction> _act =
                 _ctx.body
                     ? _ctx.body(_atom)
                     : nothing<DRenderAction>();

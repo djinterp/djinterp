@@ -239,11 +239,11 @@ bool tests_override_strict_subset()
     D_OV_CHECK(ok, std::is_same_v<
                        ov_lazy_delta_only<true, DStrictSubset,
                                           ov_delta>::type,
-                       dropped>);
+                       DDropped>);
     D_OV_CHECK(ok, std::is_same_v<
                        ov_lazy_delta_only<true, DStrictSubset,
                                           void>::type,
-                       dropped>);
+                       DDropped>);
 
     // and the type is still an ordinary empty policy tag
     D_OV_CHECK(ok, std::is_empty_v<DStrictSubset>);

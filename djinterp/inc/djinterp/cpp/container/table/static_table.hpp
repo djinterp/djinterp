@@ -493,19 +493,6 @@ private:
     storage_type m_cells;
 };
 
-// old name, until 0.9.0-rc.1
-template<typename    Type,
-         std::size_t Rows,
-         std::size_t Cols,
-         typename    DifferenceType = std::ptrdiff_t,
-         typename    SizeType       = std::size_t,
-         typename    Iterator       = const Type*,
-         typename    ConstIterator  = const Type*,
-         typename... Options>
-using static_table =
-    DStaticTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator,
-                 ConstIterator, Options...>;
-
 
 //==============================================================================
 // 3.  AXIS CONFORMANCE
@@ -517,9 +504,6 @@ using static_table =
 namespace table_axis_conformance
 {
     using DStaticTableProbe = DStaticTable<int, 2, 3>;
-
-    // old name, until 0.9.0-rc.1
-    using static_table_probe = DStaticTableProbe;
 
     // Iterability: iterable, and const-only (immutable -> no settable cursor).
     static_assert(is_iterable_container_v<DStaticTableProbe>,

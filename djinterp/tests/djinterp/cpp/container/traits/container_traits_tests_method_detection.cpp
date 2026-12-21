@@ -119,17 +119,17 @@ bool tests_hierarchical_detection()
 {
     bool _ct_ok = true;
 
-    D_CT_CHECK( (has_parent_accessor<DHier>::value) );
+    D_CT_CHECK( (has_parent_method<const DHier&>::value) );
     D_CT_CHECK( (has_children_accessor<DHier>::value) );
-    D_CT_CHECK( (has_root_accessor<DHier>::value) );
+    D_CT_CHECK( (has_root_method<DHier>::value) );
     D_CT_CHECK( (has_depth_accessor<DHier>::value) );
     D_CT_CHECK( (has_max_depth_accessor<DHier>::value) );
     D_CT_CHECK( (has_min_depth_accessor<DHier>::value) );
 
     // flat containers expose none of these
-    D_CT_CHECK( (!has_parent_accessor<std::vector<int>>::value) );
+    D_CT_CHECK( (!has_parent_method<const std::vector<int>&>::value) );
     D_CT_CHECK( (!has_children_accessor<std::vector<int>>::value) );
-    D_CT_CHECK( (!has_root_accessor<std::map<int, int>>::value) );
+    D_CT_CHECK( (!has_root_method<std::map<int, int>>::value) );
     D_CT_CHECK( (!has_depth_accessor<std::set<int>>::value) );
 
     return _ct_ok;

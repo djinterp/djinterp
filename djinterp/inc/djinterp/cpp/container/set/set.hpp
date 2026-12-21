@@ -1318,12 +1318,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Compare   = std::less<Key>,
-         typename Allocator = std::allocator<Key>>
-using set = DSet<Key, Compare, Allocator>;
-
 
 //==============================================================================
 // 12.  MULTISET - MONOTONE MULTI
@@ -1750,12 +1744,6 @@ public:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Compare   = std::less<Key>,
-         typename Allocator = std::allocator<Key>>
-using multiset = DMultiset<Key, Compare, Allocator>;
-
 
 //==============================================================================
 // 13.  unordered_set - HASHED UNIQUE
@@ -2151,13 +2139,6 @@ public:
         return _lhs.m_data != _rhs.m_data;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Hash      = std::hash<Key>,
-         typename KeyEqual  = std::equal_to<Key>,
-         typename Allocator = std::allocator<Key>>
-using unordered_set = DUnorderedSet<Key, Hash, KeyEqual, Allocator>;
 
 
 //==============================================================================
@@ -2555,13 +2536,6 @@ public:
         return _lhs.m_data != _rhs.m_data;
     }
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Hash      = std::hash<Key>,
-         typename KeyEqual  = std::equal_to<Key>,
-         typename Allocator = std::allocator<Key>>
-using unordered_multiset = DUnorderedMultiset<Key, Hash, KeyEqual, Allocator>;
 
 NS_END  // djinterp
 

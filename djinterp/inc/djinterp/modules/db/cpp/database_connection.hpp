@@ -37,7 +37,7 @@
 *     vendor class (DSqliteConnection, ...)
 *       DDatabaseConnection<vendor class, X>    this header
 *         DConnectionTemplate<vendor class, X>   the vendor's traits
-*           connection<vendor class>             the interface
+*           DConnection<vendor class>            the interface
 *
 * HOW TO USE
 * ----------
@@ -813,10 +813,6 @@ private:
     mutable std::string                m_last_error;
     std::string                        m_server_version;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename Derived, DDatabaseType DbType>
-using database_connection = DDatabaseConnection<Derived, DbType>;
 
 // 1.2    Definitions
 //------------------------------------------------------------------------------

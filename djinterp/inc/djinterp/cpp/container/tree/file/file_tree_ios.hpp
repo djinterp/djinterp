@@ -93,9 +93,6 @@ struct DIosScanner
     }
 };
 
-// old name, until 0.9.0-rc.1
-using ios_scanner = DIosScanner;
-
 NS_END  // djinterp
 
 #else  // !D_FILESYS_ENABLE_IOS

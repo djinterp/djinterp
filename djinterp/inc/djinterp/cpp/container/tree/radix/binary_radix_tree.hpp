@@ -180,12 +180,6 @@ struct DBinaryRadixNode
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value,
-         typename AliasParam3 = enable_if_binary_key<Key>>
-using binary_radix_node = DBinaryRadixNode<Key, Value, AliasParam3>;
-
 
 //==============================================================================
 // 2.  binary_radix_tree
@@ -1403,15 +1397,6 @@ private:
     }
 };
 
-// old name, until 0.9.0-rc.1
-template<typename         Key,
-         typename         Value,
-         std::size_t      Capacity = 0,
-         DContainerOption Flags    = DContainerOption::none,
-         typename         KeyGuard = enable_if_binary_key<Key>>
-using binary_radix_tree =
-    DBinaryRadixTree<Key, Value, Capacity, Flags, KeyGuard>;
-
 
 //==============================================================================
 // 3.  NAMED SUBTYPES
@@ -1424,11 +1409,6 @@ using DDynBinaryRadixTree =
                       DContainerOption::writable |
                       DContainerOption::dynamic_size>;
 
-// old name, until 0.9.0-rc.1
-template<typename Key,
-         typename Value>
-using dyn_binary_radix_tree = DDynBinaryRadixTree<Key, Value>;
-
 template<typename    Key,
          typename    Value,
          std::size_t Capacity>
@@ -1437,12 +1417,6 @@ using DFixedBinaryRadixTree =
                       DContainerOption::writable |
                       DContainerOption::fixed_size>;
 
-// old name, until 0.9.0-rc.1
-template<typename    Key,
-         typename    Value,
-         std::size_t Capacity>
-using fixed_binary_radix_tree = DFixedBinaryRadixTree<Key, Value, Capacity>;
-
 // DIpRadixTree
 //   a routing-table-shaped tree over 32-bit addresses.
 template<typename Value>
@@ -1450,10 +1424,6 @@ using DIpRadixTree =
     DBinaryRadixTree<re_std::uint32_t, Value, 0,
                       DContainerOption::writable |
                       DContainerOption::dynamic_size>;
-
-// old name, until 0.9.0-rc.1
-template<typename Value>
-using ip_radix_tree = DIpRadixTree<Value>;
 
 NS_END  // djinterp
 

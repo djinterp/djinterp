@@ -661,12 +661,6 @@ private:
     node_pointer m_origin;    // origin node for circular end-detect
 };
 
-// old name, until 0.9.0-rc.1
-template<typename Node,
-         bool     IsConst   = false,
-         bool     IsReverse = false>
-using linked_list_iterator = DLinkedListIterator<Node, IsConst, IsReverse>;
-
 
 //==============================================================================
 // 3.  CONVENIENCE ALIASES
@@ -678,30 +672,17 @@ template<typename Node>
 using DConstLinkedListIterator =
     DLinkedListIterator<Node, true, false>;
 
-// old name, until 0.9.0-rc.1
-template<typename Node>
-using const_linked_list_iterator = DConstLinkedListIterator<Node>;
-
 // DReverseLinkedListIterator
 //   alias: reverse variant (only valid for doubly- or xor-linked nodes).
 template<typename Node>
 using DReverseLinkedListIterator =
     DLinkedListIterator<Node, false, true>;
 
-// old name, until 0.9.0-rc.1
-template<typename Node>
-using reverse_linked_list_iterator = DReverseLinkedListIterator<Node>;
-
 // DConstReverseLinkedListIterator
 //   alias: const + reverse variant.
 template<typename Node>
 using DConstReverseLinkedListIterator =
     DLinkedListIterator<Node, true, true>;
-
-// old name, until 0.9.0-rc.1
-template<typename Node>
-using const_reverse_linked_list_iterator =
-    DConstReverseLinkedListIterator<Node>;
 
 
 //==============================================================================
@@ -751,10 +732,6 @@ public:
 private:
     List* m_list;
 };
-
-// old name, until 0.9.0-rc.1
-template<typename List>
-using linked_list_reverse_view = DLinkedListReverseView<List>;
 
 // reversed
 //   factory: range adaptor producing a reverse view of _list. Compatible with

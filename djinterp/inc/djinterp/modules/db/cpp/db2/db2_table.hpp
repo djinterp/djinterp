@@ -438,10 +438,6 @@ namespace db2 {
         std::string m_schema_name;
     };
 
-    // old name, until 0.9.0-rc.1
-    template<typename Config = void>
-    using db2_table = DDb2Table<Config>;
-
 }  // namespace db2
 NS_END  // db
 NS_END  // djinterp
