@@ -17,6 +17,8 @@
 ;     word NAME "TEXT"         a word the sentences use: {NAME}
 ;     ask NAME KIND "PROMPT"   a question; KIND judge, pick, one or type
 ;     choice NAME "TEXT"       a choice of the last question before it
+;     choice NAME "TEXT" at "PLACE"  the same, and where its word stands in
+;                              what its sentence means (DS104 A)
 ;     pattern "TEXT"           what the last question's choices are made from
 ;     pattern perfect "TEXT"   the same, for a phrase said in the perfect
 ;     role NAME "TEXT"         what a phrase in that role says
@@ -36,15 +38,19 @@
 ; refuses questions that lack one), and that where a phrase is in the
 ; perfect each question about prepositions has a pattern in the perfect; that a slot names a form, a part of what
 ; a sentence is filled with, or a word line.
+;   What ABNF does not say of a choice's place: that it is one term, a list
+; written as desc writes a meaning, with slots as a sentence has them, in
+; which the word "..." stands for any run of items (desc_elicit.c says).
 ;   Where the reader takes more: desc_gen joins a quoted text a line break
-; splits. Where it takes less, by limits it counts: 64 lines of a kind, 40
-; choices a question, and a name of 63 bytes and a text of 191.
+; splits. Where it takes less, by limits it counts: D_CFG_DESC_ELICIT_LINES
+; lines of a kind (256 by default), D_CFG_DESC_ELICIT_CHOICES choices a
+; question (64), and a name of 63 bytes and a text or a place of 191.
 ;
 ;
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.16
+;                                                            revised: 2026.12.21
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
@@ -59,6 +65,7 @@ el-word      = %s"word" fsp el-name fsp el-text
 el-ask       = %s"ask" fsp el-ask-name fsp el-kind fsp el-text
 el-kind      = %s"judge" / %s"pick" / %s"one" / %s"type"
 el-choice    = %s"choice" fsp el-choice-name fsp el-text
+               [ fsp %s"at" fsp el-text ]
 el-pattern   = %s"pattern" [ fsp %s"perfect" ] fsp el-text
 el-role      = %s"role" fsp el-name fsp el-text
 el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )

@@ -14,7 +14,11 @@
 * a name; an adjective's complements; an adverb's position and kind) it asks
 * too, for the review Sheet only (DS36 C). It then
 * shows the sentences the settled line should take, and those it should not,
-* to confirm, having read each through a session with the line loaded.
+* to confirm, having read each through a session with the line loaded: a
+* sentence reads when its first reading puts the word where the sentence
+* puts it and holds no word desc does not know, whatever its cost (DS104 A).
+* Its check sentences are its other questions' and those each category's
+* check question gives every word of it (DS102 A).
 *   The machine has no input or output of its own: a program asks it for the
 * next question and gives it the answer, so that desc's djin, a batch run over
 * the review Sheet's rows and the tests all drive the same machine. Its
@@ -42,7 +46,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it.
+*   D_CFG_DESC_ELICIT_CHOICES (64), the most choices a question has, and
+* D_CFG_DESC_ELICIT_LINES (256), the most lines of a kind its questions
+* have (cfg_desc_session.h, section 1.8).
 *
 *
 * requires:  C99   <--> C23, or
@@ -107,8 +113,9 @@ D_EXTERN_C_BEGIN
 // 1.2    Limits
 //------------------------------------------------------------------------------
 // D_DESC_ELICIT_CHOICES
-//   constant: the most choices a question has.
-#define D_DESC_ELICIT_CHOICES 40u
+//   constant: the most choices a question has, and the most sentences its
+// check reads, D_CFG_DESC_ELICIT_CHOICES (DS102 A).
+#define D_DESC_ELICIT_CHOICES ((unsigned)D_CFG_DESC_ELICIT_CHOICES)
 
 // D_DESC_ELICIT_TEXT
 //   constant: the most bytes of a question's prompt or a choice, its end

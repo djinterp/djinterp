@@ -24,7 +24,10 @@
 * (and those its language gives every word of the category), keeps what does
 * not read as judged, and asks people to pick, among them all, those they can
 * say: a choice they pick that they had rejected, or one they leave that they
-* had accepted, asks the question it came from again.
+* had accepted, asks the question it came from again. A sentence reads when
+* its first reading puts the word where the sentence puts it, as its choice
+* says (at "(subj (np {base} ...))"), or anywhere where it says nothing, and
+* holds no word desc does not know, whatever its cost (DS104 A).
 *
 *
 * requires:  C99 <--> C23
@@ -54,8 +57,9 @@
 //------------------------------------------------------------------------------
 // D_INTERNAL_DESC_ELICIT_ITEMS
 //   constant: the most lines of each kind a language's questions hold: words,
-// asks, choices, roles, marks, phrases and groups, each.
-#define D_INTERNAL_DESC_ELICIT_ITEMS    64u
+// asks, choices, roles, marks, phrases and groups, each,
+// D_CFG_DESC_ELICIT_LINES (DS102 A).
+#define D_INTERNAL_DESC_ELICIT_ITEMS    ((size_t)D_CFG_DESC_ELICIT_LINES)
 
 // D_INTERNAL_DESC_ELICIT_TABLES
 //   constant: how many kinds of line a form keeps a table of.
@@ -75,8 +79,19 @@
 #define D_INTERNAL_DESC_ELICIT_CHECKS   D_DESC_ELICIT_CHOICES
 
 // D_INTERNAL_DESC_ELICIT_FINDINGS
-//   constant: the bytes of what the check found.
-#define D_INTERNAL_DESC_ELICIT_FINDINGS 1024u
+//   constant: the bytes of what the check found: room for a finding of each
+// of a noun's 42 sentences (DS97 A's sweep).
+#define D_INTERNAL_DESC_ELICIT_FINDINGS 4096u
+
+// D_INTERNAL_DESC_ELICIT_REST
+//   constant: the word that stands for any run of items in a choice's place,
+// "(subj (np {base} ...))" (DS104 A).
+#define D_INTERNAL_DESC_ELICIT_REST     "..."
+
+// D_INTERNAL_DESC_ELICIT_DEPTH
+//   constant: the deepest a reading's meaning is searched for a choice's
+// place, which no sentence of a form comes near.
+#define D_INTERNAL_DESC_ELICIT_DEPTH    32u
 
 // D_INTERNAL_DESC_ELICIT_SENSES
 //   constant: the most entries of a noun's spelling the form tells apart.
@@ -97,11 +112,14 @@ struct dj_internal_desc_slice
 // (a phrase's and a mark's: its preposition), and its text (a mark's: its
 // roles, a group's: its prepositions, one space apart), and whether a phrase's
 // sentences are said in the perfect; an ask's name and prompt, with its kind,
-// its patterns and its choices; a choice's name and text.
+// its patterns and its choices; a choice's name and text, and where its word
+// stands in the sentence's meaning, where it says (DS104 A).
 struct dj_internal_desc_pair
 {
     struct dj_internal_desc_slice name;
     struct dj_internal_desc_slice text;
+    struct dj_internal_desc_slice place;    // a choice's: at "(...)", or
+                                            // none
     struct dj_internal_desc_slice pattern;  // an ask's
     struct dj_internal_desc_slice perfect;  // an ask's pattern in the perfect
                                             // (DS68 A)
@@ -360,13 +378,17 @@ struct dj_internal_desc_answer
 // dj_internal_desc_check
 //   struct: a sentence the form checks at its end: its text, the question it
 // came from ("" for one the language gives every word of the category),
-// whether people accepted it, and whether desc reads it.
+// whether people accepted it, and how desc read it: whether its first reading
+// puts the word where the sentence puts it and holds no word desc does not
+// know (DS104 A), whether it read at all, and that reading's cost.
 struct dj_internal_desc_check
 {
-    char text[D_DESC_ELICIT_TEXT];
-    char from[D_DESC_ELICIT_NAME];
-    int  accepted;
-    int  reads;
+    char     text[D_DESC_ELICIT_TEXT];
+    char     from[D_DESC_ELICIT_NAME];
+    int      accepted;
+    int      reads;     // 1: read as the sentence says
+    int      read;      // 1: a reading at all
+    unsigned cost;      // the first reading's penalty
 };
 
 // dj_desc_elicit
@@ -1020,6 +1042,40 @@ d_internal_desc_elicit_perfect(
 }
 
 /**
+ * @brief Reads the place a choice may have after its text (DS104 A): the word
+ *        "at", then a quoted text; a token that is not "at" is left to be
+ *        read.
+ *
+ * @param[in,out] _at  where to read from: past the place, where it is there.
+ * @param[out]    _p   the fields: place set where it is.
+ * @return NULL when read or not there, else why not.
+ */
+static
+const char*
+d_internal_desc_elicit_place(
+    const char**                  _at,
+    struct dj_internal_desc_pair* _p
+)
+{
+    struct dj_internal_desc_slice w    = { NULL, 0u };
+    const char*                   from = *_at;
+
+    // no "at": nothing to read
+    if ( (d_internal_desc_elicit_token(_at,
+                                       &w) != 1) ||
+         (!d_internal_desc_elicit_is(w,
+                                     "at")) )
+    {
+        *_at = from;
+
+        return NULL;
+    }
+
+    return d_internal_desc_elicit_text(_at,
+                                       &_p->place);
+}
+
+/**
  * @brief Reads a line's fields past its kind, as its kind has them: a word's,
  *        a role's or a choice's name and text; an ask's name, kind and text;
  *        a pattern's text, "perfect" before it or not; a phrase's preposition
@@ -1108,6 +1164,14 @@ d_internal_desc_elicit_fields(
     {
         d_internal_desc_elicit_perfect(&_at,
                                        _p);
+    }
+
+    // a choice may say where its word stands, after its text
+    if ( (_kind == D_INTERNAL_DESC_ELICIT_CHOICE) &&
+         ((bad = d_internal_desc_elicit_place(&_at,
+                                              _p)) != NULL) )
+    {
+        return bad;
     }
 
     return (d_internal_desc_elicit_token(&_at,
@@ -1223,8 +1287,9 @@ d_internal_desc_elicit_line(
         return "more lines of a kind than a form holds";
     }
 
-    // a name or text too long
-    if ( (p.text.n >= D_DESC_ELICIT_TEXT) ||
+    // a name, text or place too long
+    if ( (p.text.n >= D_DESC_ELICIT_TEXT)   ||
+         (p.place.n >= D_DESC_ELICIT_TEXT)  ||
          (p.name.n >= D_DESC_ELICIT_NAME) )
     {
         return "a name or a text longer than a form holds";
@@ -5473,13 +5538,395 @@ d_internal_desc_elicit_settle(
 //==============================================================================
 
 /**
+ * @brief Whether a term holds a word desc does not know, one marked new (a *
+ *        where it is written), at any depth.
+ *
+ * @param[in] _term   the term.
+ * @param[in] _depth  how deep the search is; past
+ *                    D_INTERNAL_DESC_ELICIT_DEPTH, taken as holding one.
+ * @return 1 when it does, else 0.
+ */
+static
+int
+d_internal_desc_elicit_unknown(
+    const struct dj_desc_term* _term,
+    size_t                     _depth
+)
+{
+    // too deep to say: as a word not known
+    if (_depth > D_INTERNAL_DESC_ELICIT_DEPTH)
+    {
+        return 1;
+    }
+
+    // a word desc did not know
+    if ( (_term != NULL) &&
+         ((_term->flags & D_DESC_TERM_FLAG_NEW) != 0u) )
+    {
+        return 1;
+    }
+
+    // a list: each item
+    for (size_t i = 0;
+         ( (_term != NULL)                    &&
+           (_term->kind == D_DESC_TERM_LIST)  &&
+           (i < _term->count) );
+         ++i)
+    {
+        // an item holding one
+        if (d_internal_desc_elicit_unknown(_term->items[i],
+                                           _depth + 1u))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a term fits an item of a place that is no list: the same
+ *        word, by its symbol, whatever senses it has in other domains, and
+ *        one desc knows; anything else the same term (d_desc_term_equal).
+ *
+ * @param[in] _place  the place's item.
+ * @param[in] _term   the term.
+ * @return 1 when it fits, else 0.
+ */
+static
+int
+d_internal_desc_elicit_fits_atom(
+    const struct dj_desc_term* _place,
+    const struct dj_desc_term* _term
+)
+{
+    // two symbols: one word, known
+    if ( (_place->kind == D_DESC_TERM_SYMBOL)  &&
+         (_term->kind == D_DESC_TERM_SYMBOL) )
+    {
+        return ( (_place->symbol == _term->symbol)                &&
+                 ((_term->flags & D_DESC_TERM_FLAG_NEW) == 0u) ) ? 1 : 0;
+    }
+
+    return d_desc_term_equal(_place,
+                             _term);
+}
+
+/**
+ * @brief Whether a list's items, from one on, fit a place's items, from one
+ *        on: each in its turn, a list's by its own items and anything else by
+ *        d_internal_desc_elicit_fits_atom, the rest word standing for any run
+ *        of items, as few as let the others fit.
+ *
+ * @param[in] _place  the place, a list.
+ * @param[in] _i      its first item to fit.
+ * @param[in] _term   the term, a list.
+ * @param[in] _j      its first item to fit.
+ * @param[in] _rest   the rest word's symbol.
+ * @param[in] _depth  how deep the search is; past
+ *                    D_INTERNAL_DESC_ELICIT_DEPTH, no fit.
+ * @return 1 when they fit, else 0.
+ */
+static
+int
+d_internal_desc_elicit_fits_items(
+    const struct dj_desc_term* _place,
+    size_t                     _i,
+    const struct dj_desc_term* _term,
+    size_t                     _j,
+    uint32_t                   _rest,
+    size_t                     _depth
+)
+{
+    // each of the place's items in its turn
+    while (_i < _place->count)
+    {
+        const struct dj_desc_term* const p = _place->items[_i];
+
+        // the rest word: any run of items, the fewest first
+        if ( (p->kind == D_DESC_TERM_SYMBOL) &&
+             (p->symbol == _rest) )
+        {
+            // each run, from none to every item left
+            for (size_t k = _j; k <= _term->count; ++k)
+            {
+                // the place's other items fit after it
+                if (d_internal_desc_elicit_fits_items(_place,
+                                                      _i + 1u,
+                                                      _term,
+                                                      k,
+                                                      _rest,
+                                                      _depth))
+                {
+                    return 1;
+                }
+            }
+
+            return 0;
+        }
+
+        const struct dj_desc_term* const t = (_j < _term->count)
+                                                 ? _term->items[_j]
+                                                 : NULL;
+
+        // no item left; a list that is not one, too deep, or whose items do
+        // not fit; or anything else that does not fit
+        if ( (t == NULL)                                                ||
+             ( (p->kind == D_DESC_TERM_LIST) &&
+               ( (t->kind != D_DESC_TERM_LIST)             ||
+                 (_depth >= D_INTERNAL_DESC_ELICIT_DEPTH)  ||
+                 (!d_internal_desc_elicit_fits_items(p,
+                                                     0u,
+                                                     t,
+                                                     0u,
+                                                     _rest,
+                                                     _depth + 1u)) ) )  ||
+             ( (p->kind != D_DESC_TERM_LIST) &&
+               (!d_internal_desc_elicit_fits_atom(p,
+                                                  t)) ) )
+        {
+            return 0;
+        }
+
+        ++_i;
+        ++_j;
+    }
+
+    return (_j == _term->count) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a term fits a place: a list by its items in order
+ *        (d_internal_desc_elicit_fits_items), anything else as
+ *        d_internal_desc_elicit_fits_atom says.
+ *
+ * @param[in] _place  the place.
+ * @param[in] _term   the term.
+ * @param[in] _rest   the rest word's symbol.
+ * @param[in] _depth  how deep the search is.
+ * @return 1 when it fits, else 0.
+ */
+static
+int
+d_internal_desc_elicit_fits(
+    const struct dj_desc_term* _place,
+    const struct dj_desc_term* _term,
+    uint32_t                   _rest,
+    size_t                     _depth
+)
+{
+    // nothing, or too deep, fits nothing
+    if ( (_place == NULL)  ||
+         (_term == NULL)   ||
+         (_depth > D_INTERNAL_DESC_ELICIT_DEPTH) )
+    {
+        return 0;
+    }
+
+    // a list: a list whose items fit
+    if (_place->kind == D_DESC_TERM_LIST)
+    {
+        return (_term->kind == D_DESC_TERM_LIST)
+                   ? d_internal_desc_elicit_fits_items(_place,
+                                                       0u,
+                                                       _term,
+                                                       0u,
+                                                       _rest,
+                                                       _depth)
+                   : 0;
+    }
+
+    return d_internal_desc_elicit_fits_atom(_place,
+                                            _term);
+}
+
+/**
+ * @brief Whether a term, or any term within it, fits a place
+ *        (d_internal_desc_elicit_fits): where the word stands in a reading's
+ *        meaning.
+ *
+ * @param[in] _place  the place.
+ * @param[in] _term   the meaning.
+ * @param[in] _rest   the rest word's symbol.
+ * @param[in] _depth  how deep the search is.
+ * @return 1 when one fits, else 0.
+ */
+static
+int
+d_internal_desc_elicit_holds(
+    const struct dj_desc_term* _place,
+    const struct dj_desc_term* _term,
+    uint32_t                   _rest,
+    size_t                     _depth
+)
+{
+    // the term itself
+    if (d_internal_desc_elicit_fits(_place,
+                                    _term,
+                                    _rest,
+                                    _depth))
+    {
+        return 1;
+    }
+
+    // a list: each item, and within it
+    for (size_t i = 0;
+         ( (_term != NULL)                          &&
+           (_term->kind == D_DESC_TERM_LIST)        &&
+           (_depth < D_INTERNAL_DESC_ELICIT_DEPTH)  &&
+           (i < _term->count) );
+         ++i)
+    {
+        // an item that holds it
+        if (d_internal_desc_elicit_holds(_place,
+                                         _term->items[i],
+                                         _rest,
+                                         _depth + 1u))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Reads a sentence of the check through the session, the settled line
+ *        loaded, as DS104 A says: read when its first reading's meaning holds
+ *        the place (where the word stands; the word itself, anywhere, for a
+ *        sentence whose choice says none) and no word desc does not know,
+ *        whatever its cost, which is kept.
+ *
+ * @param[in,out] _form   the form.
+ * @param[in]     _text   the sentence.
+ * @param[in]     _place  where its word stands, filled, or NULL or "" for the
+ *                        word anywhere.
+ * @param[out]    _c      the check's record: reads, read and cost.
+ */
+static
+void
+d_internal_desc_elicit_check_read(
+    struct dj_desc_elicit*         _form,
+    const char*                    _text,
+    const char*                    _place,
+    struct dj_internal_desc_check* _c
+)
+{
+    struct dj_desc_report* r     = (struct dj_desc_report*)calloc(1u,
+                                                                  sizeof(*r));
+    const char*            where = ( (_place != NULL) &&
+                                     (_place[0] != '\0') )
+                                       ? _place
+                                       : _form->lemma;
+
+    _c->reads = 0;
+    _c->read  = ( (r != NULL) &&
+                  (d_desc_read(_form->session,
+                               _text,
+                               strlen(_text),
+                               r) == D_DESC_OK) );
+    _c->cost  = (_c->read) ? (unsigned)r->readings[0].penalty : 0u;
+
+    // read: its first reading's meaning holds the place, every word known
+    if (_c->read)
+    {
+        const struct dj_desc_term* const place =
+            d_desc_term_read(_form->session,
+                             where,
+                             strlen(where));
+        const uint32_t                   rest  =
+            d_desc_symbol(_form->session,
+                          D_INTERNAL_DESC_ELICIT_REST,
+                          strlen(D_INTERNAL_DESC_ELICIT_REST));
+
+        // every word known, and the place held: a word of more than one
+        // word, which is no one term, held anywhere
+        _c->reads = ( (rest != 0u)  &&
+                      (!d_internal_desc_elicit_unknown(
+                           r->readings[0].meaning,
+                           0u))     &&
+                      ( ( (place == NULL) &&
+                          (where == _form->lemma) )            ||
+                        (d_internal_desc_elicit_holds(
+                             place,
+                             r->readings[0].meaning,
+                             rest,
+                             0u)) ) );
+    }
+
+    free(r);
+
+    return;
+}
+
+/**
+ * @brief Notes one finding of the check: a sentence accepted that desc does
+ *        not read, or reads otherwise than it says; or one rejected that it
+ *        reads, with that reading's cost where it has one (DS104 A).
+ *
+ * @param[in,out] _form  the form.
+ * @param[in]     _c     the sentence, as checked.
+ */
+static
+void
+d_internal_desc_elicit_finding(
+    struct dj_desc_elicit*               _form,
+    const struct dj_internal_desc_check* _c
+)
+{
+    char   cost[32] = { 0 };
+    size_t at       = strlen(_form->findings);
+
+    // read as judged: nothing to note
+    if (_c->reads == _c->accepted)
+    {
+        return;
+    }
+
+    // a rejected one read at a cost: the cost said
+    if ( (!_c->accepted) &&
+         (_c->cost != 0u) )
+    {
+        (void)snprintf(cost,
+                       sizeof(cost),
+                       " (cost %u)",
+                       _c->cost);
+    }
+
+    d_internal_desc_elicit_puts(_form->findings,
+                                sizeof(_form->findings),
+                                &at,
+                                (!_c->accepted) ? "desc reads: "
+                                : (_c->read)    ? "desc reads otherwise: "
+                                                : "desc does not read: ");
+    d_internal_desc_elicit_puts(_form->findings,
+                                sizeof(_form->findings),
+                                &at,
+                                _c->text);
+    d_internal_desc_elicit_puts(_form->findings,
+                                sizeof(_form->findings),
+                                &at,
+                                cost);
+    d_internal_desc_elicit_puts(_form->findings,
+                                sizeof(_form->findings),
+                                &at,
+                                "; ");
+
+    return;
+}
+
+/**
  * @brief Adds a sentence to the check, with whether it was accepted and the
  *        question it came from, once, and reads it through the session with
- *        the settled line loaded: kept as reading when its best reading costs
- *        nothing; noted among the findings when that is not as judged.
+ *        the settled line loaded (d_internal_desc_elicit_check_read); one a
+ *        question made is noted among the findings when it is not read as
+ *        judged, one the language gives every word of the category when its
+ *        answer is in (d_internal_desc_elicit_rechecked).
  *
  * @param[in,out] _form      the form.
  * @param[in]     _text      the sentence.
+ * @param[in]     _place     where its word stands, filled, or NULL for the
+ *                           word anywhere.
  * @param[in]     _from      the question it came from, or "".
  * @param[in]     _accepted  1 when people said it.
  */
@@ -5488,12 +5935,11 @@ void
 d_internal_desc_elicit_check_one(
     struct dj_desc_elicit* _form,
     const char*            _text,
+    const char*            _place,
     const char*            _from,
     int                    _accepted
 )
 {
-    size_t at = strlen(_form->findings);
-
     // no room for another sentence
     if (_form->check_count >= D_INTERNAL_DESC_ELICIT_CHECKS)
     {
@@ -5521,33 +5967,16 @@ d_internal_desc_elicit_check_one(
                    "%s",
                    _from);
     c->accepted = _accepted;
-    struct dj_desc_report* r = (struct dj_desc_report*)calloc(1u,
-                                                              sizeof(*r));
-    c->reads    = ( (r != NULL)  &&
-                    (d_desc_read(_form->session,
-                                 _text,
-                                 strlen(_text),
-                                 r) ==
-                     D_DESC_OK)  &&
-                    (r->readings[0].penalty == 0u) );
-    free(r);
+    d_internal_desc_elicit_check_read(_form,
+                                      _text,
+                                      _place,
+                                      c);
 
-    // one desc reads otherwise than people said: a finding
-    if (c->reads != c->accepted)
+    // one a question made, read otherwise than people said: a finding
+    if (_from[0] != '\0')
     {
-        d_internal_desc_elicit_puts(_form->findings,
-                                    sizeof(_form->findings),
-                                    &at,
-                                    c->accepted ? "desc does not read: "
-                                                : "desc reads: ");
-        d_internal_desc_elicit_puts(_form->findings,
-                                    sizeof(_form->findings),
-                                    &at,
-                                    _text);
-        d_internal_desc_elicit_puts(_form->findings,
-                                    sizeof(_form->findings),
-                                    &at,
-                                    "; ");
+        d_internal_desc_elicit_finding(_form,
+                                       c);
     }
 
     return;
@@ -5598,6 +6027,7 @@ d_internal_desc_elicit_check_seen(
         {
             d_internal_desc_elicit_check_one(_form,
                                              q.choices[c],
+                                             NULL,
                                              name,
                                              yes);
         }
@@ -5606,6 +6036,7 @@ d_internal_desc_elicit_check_seen(
         {
             d_internal_desc_elicit_check_one(_form,
                                              q.choices[c],
+                                             NULL,
                                              name,
                                              1);
         }
@@ -5657,24 +6088,36 @@ d_internal_desc_elicit_check(
                                           &_form->kind->seen[k]);
     }
 
-    // each sentence the language gives every word of it
+    // each sentence the language gives every word of it, with where its
+    // word stands
     for (size_t c = 0; c < ask->count; ++c)
     {
-        char text[D_DESC_ELICIT_TEXT] = { 0 };
+        const struct dj_internal_desc_pair* choice                    =
+            d_internal_desc_elicit_choice(_form,
+                                          ask,
+                                          c);
+        const struct dj_internal_desc_fill  fill                      =
+            { NULL, NULL, NULL, D_INTERNAL_DESC_ELICIT_FORMS };
+        char                                text[D_DESC_ELICIT_TEXT]  = { 0 };
+        char                                place[D_DESC_ELICIT_TEXT] = { 0 };
 
-        // one made: checked as said
-        if (d_internal_desc_elicit_sentence(_form,
-                                            ask,
-                                            d_internal_desc_elicit_choice(_form,
-                                                                          ask,
-                                                                          c),
-                                            NULL,
-                                            D_INTERNAL_DESC_ELICIT_FORMS,
-                                            text,
-                                            sizeof(text)) == 0)
+        // one made, its place filled: checked as said
+        if ( (d_internal_desc_elicit_sentence(_form,
+                                              ask,
+                                              choice,
+                                              NULL,
+                                              D_INTERNAL_DESC_ELICIT_FORMS,
+                                              text,
+                                              sizeof(text)) == 0) &&
+             (d_internal_desc_elicit_fill(_form,
+                                          choice->place,
+                                          &fill,
+                                          place,
+                                          sizeof(place)) == 0) )
         {
             d_internal_desc_elicit_check_one(_form,
                                              text,
+                                             place,
                                              "",
                                              1);
         }
@@ -5691,9 +6134,10 @@ d_internal_desc_elicit_check(
  * @brief Takes the check's answer: each sentence picked that had been
  *        rejected, or left that had been accepted, asks the question it came
  *        from again (d_internal_desc_elicit_forget); one the language gives
- *        every word of the category, left, is noted among the findings, as
- *        no question explains it; with nothing to ask again, the word is
- *        settled.
+ *        every word of the category is judged by the answer alone, and noted
+ *        among the findings where desc reads it otherwise (DS104 A), or,
+ *        left and not read, as not said, which no question explains; with
+ *        nothing to ask again, the word is settled.
  *
  * @param[in,out] _form  the form.
  * @param[in]     _kept  the sentences picked, by their names.
@@ -5712,39 +6156,49 @@ d_internal_desc_elicit_rechecked(
     // each sentence checked
     for (size_t i = 0; i < _form->check_count; ++i)
     {
-        const struct dj_internal_desc_check* c        = &_form->checks[i];
-        char                                 name[24] = { 0 };
+        struct dj_internal_desc_check* c        = &_form->checks[i];
+        char                           name[24] = { 0 };
 
         (void)snprintf(name,
                        sizeof(name),
                        "s%lu",
                        (unsigned long)(i + 1u));
+        const int picked = d_internal_desc_elicit_has(_kept,
+                                                      name,
+                                                      strlen(name));
 
-        // picked as it was
-        if (d_internal_desc_elicit_has(_kept,
-                                       name,
-                                       strlen(name)) ==
-            c->accepted)
+        // one no question made: judged by the answer, its finding noted
+        if (c->from[0] == '\0')
         {
+            c->accepted = picked;
+            d_internal_desc_elicit_finding(_form,
+                                           c);
+            at = strlen(_form->findings);
+
+            // left and not read so: not said, which no question explains
+            if ( (!picked) &&
+                 (!c->reads) )
+            {
+                d_internal_desc_elicit_puts(_form->findings,
+                                            sizeof(_form->findings),
+                                            &at,
+                                            "not said: ");
+                d_internal_desc_elicit_puts(_form->findings,
+                                            sizeof(_form->findings),
+                                            &at,
+                                            c->text);
+                d_internal_desc_elicit_puts(_form->findings,
+                                            sizeof(_form->findings),
+                                            &at,
+                                            "; ");
+            }
+
             continue;
         }
 
-        // one no question made: a finding
-        if (c->from[0] == '\0')
+        // picked as it was
+        if (picked == c->accepted)
         {
-            d_internal_desc_elicit_puts(_form->findings,
-                                        sizeof(_form->findings),
-                                        &at,
-                                        "not said: ");
-            d_internal_desc_elicit_puts(_form->findings,
-                                        sizeof(_form->findings),
-                                        &at,
-                                        c->text);
-            d_internal_desc_elicit_puts(_form->findings,
-                                        sizeof(_form->findings),
-                                        &at,
-                                        "; ");
-
             continue;
         }
 

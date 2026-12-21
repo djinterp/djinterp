@@ -33,8 +33,8 @@
 * language's knob, D_CFG_DESC_ and its name as desc_gen names it from
 * res/desc/<tag>/language.def); the bounds a sentence, a session and a pack may
 * reach; a verb's frames; the features' width; the style's defaults
-* (D_CFG_DESC_STYLE_*); the ties' defaults; and the tree whose lexicons desc's
-* djin reads.
+* (D_CFG_DESC_STYLE_*); the ties' defaults; the tree whose lexicons desc's
+* djin reads; and the word form's limits (D_CFG_DESC_ELICIT_*, DS102 A).
 *
 *
 * requires:  C99   <--> C23, or
@@ -106,6 +106,9 @@ TABLE OF CONTENTS
          1.  D_CFG_DESC_CLARIFY
          2.  D_CFG_DESC_CLARIFY_LIST
          3.  D_CFG_DESC_GROUP
+    8.  The word form
+         1.  D_CFG_DESC_ELICIT_CHOICES
+         2.  D_CFG_DESC_ELICIT_LINES
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -113,6 +116,7 @@ TABLE OF CONTENTS
     3.  The ties' defaults
     4.  The tree
     5.  Asking which is meant
+    6.  The word form
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -632,6 +636,33 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_GROUP 16
 #endif  // D_CFG_DESC_GROUP
 
+// 1.8    The word form
+//------------------------------------------------------------------------------
+//   how much a language's questions may hold (desc_elicit.h): its choices
+// for one question, and its lines of one kind (DS102 A).
+
+// 1.8.1
+// D_CFG_DESC_ELICIT_CHOICES
+//   configuration: the most choices a question of the word form has, and the
+// most sentences its check reads: a class's check asks its own sentences
+// and those its other questions made. Each question the form gives holds
+// this many choices, about 256 bytes each. 8 to 255; 64 by default: a
+// noun's check reads 42 (DS97 A's sweep).
+#ifndef D_CFG_DESC_ELICIT_CHOICES
+    #define D_CFG_DESC_ELICIT_CHOICES 64
+#endif  // D_CFG_DESC_ELICIT_CHOICES
+
+// 1.8.2
+// D_CFG_DESC_ELICIT_LINES
+//   configuration: the most lines of one kind (choices, asks, phrases and so
+// on) a language's questions may have; a language's file with more is
+// refused as a form reads it. About 112 bytes a line of each of seven kinds,
+// in every form. 64 to 4,096; 256 by default: English's questions have 93
+// choices.
+#ifndef D_CFG_DESC_ELICIT_LINES
+    #define D_CFG_DESC_ELICIT_LINES 256
+#endif  // D_CFG_DESC_ELICIT_LINES
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -812,6 +843,17 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_GROUP < 2) ||                                                \
       (D_CFG_DESC_GROUP > 255) )
     #error "D_CFG_DESC_GROUP must be 2 to 255"
+#endif
+
+// 2.6    The word form
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_ELICIT_CHOICES < 8) ||                                       \
+      (D_CFG_DESC_ELICIT_CHOICES > 255) )
+    #error "D_CFG_DESC_ELICIT_CHOICES must be 8 to 255"
+#endif
+#if ( (D_CFG_DESC_ELICIT_LINES < 64) ||                                        \
+      (D_CFG_DESC_ELICIT_LINES > 4096) )
+    #error "D_CFG_DESC_ELICIT_LINES must be 64 to 4096"
 #endif
 
 

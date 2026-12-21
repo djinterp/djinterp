@@ -8,9 +8,11 @@
 * double; a noun's plural and flags (mass, plural-only, invariant, a and an)
 * and its sense where the lexicons have more than one; an adjective's and an
 * adverb's questions; answers refused, and why; the check, which asks a
-* question again where it is answered otherwise; the line, the corpus lines
-* and the review row. Each word is asked about by answers scripted by the
-* questions' names, as a batch run over the review Sheet would give them.
+* question again where it is answered otherwise, and reads a noun's
+* constructions, each where its word stands, whatever their cost (DS102 A,
+* DS104 A); the line, the corpus lines and the review row. Each word is asked
+* about by answers scripted by the questions' names, as a batch run over the
+* review Sheet would give them.
 *
 *
 * requires:  C17
@@ -1842,6 +1844,226 @@ d_tests_desc_elicit_check(
     return;
 }
 
+// D_TESTS_DESC_ELICIT_LINES
+//   constant: the most question lines a test's own questions hold.
+#define D_TESTS_DESC_ELICIT_LINES 512
+
+/**
+ * @brief Drives a form on a noun by a script, keeping what its check asked
+ *        and what the form found (its review row).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _elicit   the questions, NULL-ended.
+ * @param[in]     _lemma    the noun.
+ * @param[in]     _script   the script, "NAME=answer" lines, NULL-ended.
+ * @param[out]    _q        the check as it was last asked.
+ * @param[out]    _row      the review row.
+ * @param[in]     _cap      _row's size, in bytes.
+ * @return 1 when the noun was settled, every answer taken; else 0.
+ */
+static int
+d_internal_tests_desc_elicit_checked(
+    struct dj_desc*                 _session,
+    const char* const*              _elicit,
+    const char*                     _lemma,
+    const char* const*              _script,
+    struct dj_desc_elicit_question* _q,
+    char*                           _row,
+    size_t                          _cap
+)
+{
+    const unsigned                  noun     = D_DESC_CATEGORY_NOUN;
+    struct dj_tests_desc_elicit_run run      = { 0 };
+    struct dj_desc_elicit_question  q        = { 0 };
+    char                            why[256] = { 0 };
+    struct dj_desc_elicit*          form     = d_desc_elicit_new(_session,
+                                                                 _elicit,
+                                                                 noun,
+                                                                 _lemma,
+                                                                 why,
+                                                                 sizeof(why));
+    int                             last     = -1;
+    int                             taken    = 1;
+
+    memset(_q,
+           0,
+           sizeof(*_q));
+    _row[0] = '\0';
+
+    // each question, answered from the script, the check kept
+    while ( (form != NULL)                           &&
+            (run.count < D_TESTS_DESC_ELICIT_STEPS)  &&
+            ((last = d_desc_elicit_next(form,
+                                        &q)) == 1) )
+    {
+        ++run.count;
+
+        // the check: kept
+        if (strcmp(q.name,
+                   "noun.check") == 0)
+        {
+            *_q = q;
+        }
+
+        taken = taken &&
+                (d_desc_elicit_answer(form,
+                                      d_internal_tests_desc_elicit_answer(
+                                          _script,
+                                          &q,
+                                          &run),
+                                      why,
+                                      sizeof(why)) == 0);
+    }
+
+    (void)d_desc_elicit_row(form,
+                            _row,
+                            _cap);
+    d_desc_elicit_free(form);
+
+    return ( (last == 0)  &&
+             (taken)      &&
+             (!run.unscripted) );
+}
+
+/*
+d_tests_desc_elicit_sweep
+  The check of DS97 A's sweep: a noun's constructions, each choice saying
+where its word stands (DS102 A); a sentence read when its first reading puts
+the word there and holds no word desc does not know, whatever its cost
+(DS104 A).
+  Tests the following:
+  - a noun's check: its other questions' sentences, then its own 39
+  - a count noun's right sentences picked: settled; those read at a cost are
+    read, and what desc reads that was not said is found, with its cost
+  - a choice's place its first reading does not hold: read otherwise, found
+  - a sentence with a word desc does not know: not read so, found
+*/
+static void
+d_tests_desc_elicit_sweep(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const    script[] =
+    {
+        "noun.article=a",
+        "noun.count=one",
+        "noun.forms=plural",
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.gloss=a thing",
+        "noun.check=s1 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 "
+            "s18 s19 s20 s21 s22 s23 s24 s25 s26 s27 s28 s29 s30 s31 s32 s33 "
+            "s34 s35 s36 s37 s38 s39",
+        NULL
+    };
+    static const char* const    own[] =
+    {
+        "noun.article=a",
+        "noun.count=one",
+        "noun.forms=plural",
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.gloss=a thing",
+        "noun.check=s1 s3 s4 s5",
+        NULL
+    };
+    static const char*          lines[D_TESTS_DESC_ELICIT_LINES] = { NULL };
+    struct dj_desc_elicit_question q         = { 0 };
+    char                           row[8192] = { 0 };
+    struct dj_desc*                session   = d_desc_new(&dj_desc_en);
+    size_t                         n         = 0u;
+    int                            skipping  = 0;
+
+    (void)d_test_suite_test(_suite,
+                            "a noun's check: its other questions' "
+                            "sentences, then its own 39");
+    const int settled = d_internal_tests_desc_elicit_checked(session,
+                                                             dj_desc_en_elicit,
+                                                             "crate",
+                                                             script,
+                                                             &q,
+                                                             row,
+                                                             sizeof(row));
+    D_TEST_CHECK(_suite,
+                 ( (q.count == 42u)                     &&
+                   (strcmp(q.choices[1],
+                           "much crate is here") == 0)  &&
+                   (strcmp(q.choices[3],
+                           "the crate is here") == 0)   &&
+                   (strcmp(q.choices[41],
+                           "how much crate is here?") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "a count noun's right sentences: settled, the "
+                            "costed read, what was not said found");
+    D_TEST_CHECK(_suite,
+                 ( (settled)                                                 &&
+                   (strstr(row,
+                           "desc reads: much crate is here; ") != NULL)      &&
+                   (strstr(row,
+                           "desc reads: crate is here (cost 1); ") != NULL)  &&
+                   (strstr(row,
+                           "not said: some crate is here; ") != NULL)        &&
+                   (strstr(row,
+                           "crate box") == NULL)                             &&
+                   (strstr(row,
+                           "with the crate") == NULL) ));
+
+    // English's questions, the noun's check given two choices of its own
+    for (size_t i = 0;
+         ( (dj_desc_en_elicit[i] != NULL) &&
+           (n + 3u < D_TESTS_DESC_ELICIT_LINES) );
+         ++i)
+    {
+        // the noun's own choices left out, the test's put in their place
+        if ( (skipping) &&
+             (strncmp(dj_desc_en_elicit[i],
+                      "choice ",
+                      7u) == 0) )
+        {
+            continue;
+        }
+
+        skipping     = 0;
+        lines[n++]   = dj_desc_en_elicit[i];
+
+        // the noun's check: two choices of the test's
+        if (strncmp(dj_desc_en_elicit[i],
+                    "ask noun.check ",
+                    15u) == 0)
+        {
+            lines[n++] = "choice held \"the {base} is here\" at "
+                         "\"(obj (np {base} ...))\"";
+            lines[n++] = "choice odd \"the {base} is frobbed\"";
+            skipping   = 1;
+        }
+    }
+
+    lines[n] = NULL;
+    (void)d_test_suite_test(_suite,
+                            "a place not held, and a word desc does not "
+                            "know: found");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_elicit_checked(session,
+                                                         lines,
+                                                         "crate",
+                                                         own,
+                                                         &q,
+                                                         row,
+                                                         sizeof(row)))  &&
+                   (q.count == 5u)                                      &&
+                   (strstr(row,
+                           "desc reads otherwise: the crate is here; ") !=
+                    NULL)                                               &&
+                   (strstr(row,
+                           "the crate is frobbed; ") != NULL)           &&
+                   (strstr(row,
+                           "not said") == NULL) ));
+    d_desc_free(session);
+
+    return;
+}
+
 
 //==============================================================================
 // 6.  THE SECTION
@@ -1862,6 +2084,7 @@ d_tests_desc_elicit
   - d_tests_desc_elicit_adj_adv
   - d_tests_desc_elicit_answers
   - d_tests_desc_elicit_check
+  - d_tests_desc_elicit_sweep
   - d_tests_desc_elicit_names
 */
 void
@@ -1883,6 +2106,7 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_adj_adv(_suite);
     d_tests_desc_elicit_answers(_suite);
     d_tests_desc_elicit_check(_suite);
+    d_tests_desc_elicit_sweep(_suite);
     d_tests_desc_elicit_names(_suite);
 
     return;

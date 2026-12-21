@@ -1083,6 +1083,8 @@ form on its new words (S3) instead of writing their lines by hand.
 <pre><code>word NAME &quot;TEXT&quot;        ; a word the sentences use: {NAME}
 ask NAME KIND &quot;PROMPT&quot;  ; a question; KIND judge, pick, one or type
 choice NAME &quot;TEXT&quot;      ; a choice of the question above it
+choice NAME &quot;TEXT&quot; at &quot;PLACE&quot;  ; the same, and where its word stands in
+                        ; what the sentence means (DS104 A)
 pattern &quot;TEXT&quot;          ; what a question about prepositions is made of
 pattern perfect &quot;TEXT&quot;  ; the same, for a phrase said in the perfect
 role NAME &quot;TEXT&quot;        ; what a phrase in that role says
@@ -1106,6 +1108,20 @@ has its sentences said in the perfect, from a question's
 pushed it since the start&quot; (DS68 A). Where a phrase is in the
 perfect, each question about prepositions has a pattern in the perfect,
 or the form refuses the questions.</li>
+<li><strong>Q5.</strong> A category&#39;s last question, its
+<code>check</code>, reads the sentences its other questions made and
+those its own choices give every word of the category: the
+constructions the category stands in (DS97 A&#39;s sweep, DS102 A). A
+sentence reads when its first reading puts the word where its
+choice&#39;s place says, <code>at &quot;(subj (np {base} (det the)
+...))&quot;</code>, <code>...</code> standing for any run of items, or
+anywhere where it says none, and holds no word desc does not know,
+whatever its cost (DS104 A). People pick those they can say, by their
+form and the word&#39;s gloss (DS103 A); each that desc reads otherwise
+is a finding. A question holds
+<code>D_CFG_DESC_ELICIT_CHOICES</code> (64) choices at most, and a
+language&#39;s questions <code>D_CFG_DESC_ELICIT_LINES</code> (256)
+lines of a kind.</li>
 </ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>

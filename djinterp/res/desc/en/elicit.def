@@ -6,6 +6,10 @@
 #     word NAME "TEXT"        a word or phrase the sentences use: {NAME}
 #     ask NAME KIND "PROMPT"  a question; KIND judge, pick, one or type
 #     choice NAME "TEXT"      a choice of the question above it
+#     choice NAME "TEXT" at "PLACE"
+#                             the same, and where its word stands in what
+#                             the sentence means (DS104 A): "(subj (np
+#                             {base} ...))", "..." any run of items
 #     pattern "TEXT"          the sentence each of its choices is made from
 #     pattern perfect "TEXT"  the same, for a phrase said in the perfect
 #     role NAME "TEXT"        what a phrase in that role says, in plain words
@@ -24,6 +28,14 @@
 # the verb takes one and nothing when it does not; {prep} and {phrase} are a
 # choice's preposition and what follows it; {blank} is a sentence with the
 # form asked for left out; {sentence} the sentence a question is about.
+#   The check (each category's last question) reads, with the settled line,
+# the sentences its other questions made and those its own choices give
+# every word of the category: each reads when its first reading puts the
+# word where its place says, or anywhere where it has none, and holds no word
+# desc does not know, whatever its cost (DS104 A); people then pick those
+# they can say, judged by their form and the word's gloss (DS103 A). A
+# check's choices are DS97 A's sweep: every construction the category stands
+# in (DS102 A).
 
 # ---- the words the sentences are made of -------------------------------------
 word subject "you"
@@ -131,8 +143,60 @@ ask noun.name judge
 # its gloss, in words the lexicon has (L23 A)
 ask noun.gloss type "What does “{base}” mean, in words the lexicon has?"
 
-# the sentences it should take, and those it should not, to confirm
+# the sentences it should take, and those it should not, to confirm: with
+# those count, forms and article made, every construction English puts a
+# noun in (DS97 A, DS102 A), where it stands said by the place
 ask noun.check pick "Which of these can you say?"
+choice subj_the "the {base} is here" at "(subj (np {base} (det the) ...))"
+choice obj_the "you see the {base}" at "(obj (np {base} (det the) ...))"
+choice obj_a "you see {a} {base}" at "(obj (np {base} (det a) ...))"
+choice there "there is {a} {base}"
+    at "(clause exist (subj (np {base} (det a) ...)) ...)"
+choice where "where is the {base}?" at "(subj (np {base} (det the) ...))"
+choice what "what is the {base}?" at "(subj (np {base} (det the) ...))"
+choice is "is the {base} here?" at "(subj (np {base} (det the) ...))"
+choice not "the {base} is not here" at "(subj (np {base} (det the) ...))"
+choice in "it is in the {base}" at "(in (np {base} (det the) ...))"
+choice on "it is on the {base}" at "(on (np {base} (det the) ...))"
+choice with "you see it with the {base}" at "(with (np {base} (det the) ...))"
+choice of "the size of the {base} is big" at "(of (np {base} (det the) ...))"
+choice poss "the {base}'s size is big" at "(poss (np {base} (det the) ...))"
+choice before "the {base} box is here" at "(np box ... (noun {base}) ...)"
+choice after "the box {base} is here" at "(np {base} ... (noun box) ...)"
+choice adj "the big {base} is here" at "(np {base} ... (adj big) ...)"
+choice is_adj "the {base} is big" at "(subj (np {base} (det the) ...))"
+choice that "the {base} that is here is big"
+    at "(subj (np {base} (det the) ... (rel ...) ...))"
+choice this "this {base} is here" at "(subj (np {base} (det this) ...))"
+choice that_det "that {base} is here" at "(subj (np {base} (det that) ...))"
+choice every "every {base} is here" at "(subj (np {base} (det every) ...))"
+choice each "each {base} is here" at "(subj (np {base} (det each) ...))"
+choice no "no {base} is here" at "(subj (np {base} (det no) ...))"
+choice my "my {base} is here" at "(subj (np {base} (det (poss I)) ...))"
+choice its "its {base} is here" at "(subj (np {base} (det (poss it)) ...))"
+choice another "another {base} is here"
+    at "(subj (np {base} (det another) ...))"
+choice either "either {base} is here" at "(subj (np {base} (det either) ...))"
+choice pl_the "the {plural} are here"
+    at "(subj (np {base} (det the) ... (plural) ...))"
+choice pl "{plural} are here" at "(subj (np {base} ... (plural) ...))"
+choice pl_these "these {plural} are here"
+    at "(subj (np {base} (det these) ... (plural) ...))"
+choice pl_some "some {plural} are here"
+    at "(subj (np {base} (det some) ... (plural) ...))"
+choice pl_many "many {plural} are here"
+    at "(subj (np {base} (det many) ... (plural) ...))"
+choice pl_all "all {plural} are here"
+    at "(subj (np {base} (det all) ... (plural) ...))"
+choice pl_both "both {plural} are here"
+    at "(subj (np {base} (det both) ... (plural) ...))"
+choice pl_obj "you see the {plural}"
+    at "(obj (np {base} (det the) ... (plural) ...))"
+choice pl_many_q "how many {plural} are here?"
+    at "(subj (np {base} (det how-many) ... (plural) ...))"
+choice mass "{base} is here" at "(subj (np {base} ...))"
+choice mass_some "some {base} is here" at "(subj (np {base} (det some) ...))"
+choice mass_q "how much {base} is here?" at "(subj (np {base} ...))"
 
 # ---- an adjective ----------------------------------------------------------
 

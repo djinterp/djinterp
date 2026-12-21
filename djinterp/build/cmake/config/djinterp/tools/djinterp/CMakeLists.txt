@@ -19,7 +19,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.15
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -564,9 +564,11 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
 
     # desc's djin, a command group of the program's (DS39 A): its command
     # described; its word form (DS38 B) asked about a noun and a verb, the
-    # answers a file each, and what it settled; an answer it does not take,
-    # asked again; answers that end first; a category it does not know, and
-    # no word
+    # answers a file each, and what it settled; the noun's check, its
+    # constructions read with a cost where their lines have one, and what
+    # desc reads that was not said (DS102 A, DS104 A); an answer it does not
+    # take, asked again; answers that end first; a category it does not
+    # know, and no word
     set(_answers "${DJINTERP_ROOT}/tests/djinterp/tools/djinterp")
 
     djinterp_program_test(djinterp_describe_desc plain
@@ -578,7 +580,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_desc_form_noun plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_box.txt"
-        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\n# review\n")
+        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\nthe box is here\n.*\nyou see it with the box\n.*\nthe box box is here\n.*\nx how much box is here[?]\n# review\n.*\nfound\tdesc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?]; \n")
     djinterp_program_test(djinterp_desc_form_verb plain
         COMMAND desc form lift --category=verb STATUS 0
         INPUT_FILE "${_answers}/desc_form_lift.txt"
