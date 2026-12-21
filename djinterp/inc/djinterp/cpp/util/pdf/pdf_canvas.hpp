@@ -55,7 +55,8 @@
 * OPTIONS
 * -------
 *   The page size and margins, the DCanvasStyle of each call, and the
-* DTableOptions of a table, at run time.
+* DTableOptions of a table, at run time; pdf_canvas_options.hpp holds the
+* style and the table's options.
 *
 * CONFIGURATION
 * -------------
@@ -67,19 +68,15 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DOCUMENT STYLE
-    --------------
-2.  TABLE OPTIONS
-    -------------
-3.  PDF CANVAS
+1.  PDF CANVAS
     ----------
-4.  CONVENIENCE FACTORIES
+2.  CONVENIENCE FACTORIES
     ---------------------
 */
 
@@ -94,15 +91,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>     // std::size_t
-#include <functional>  // std::function
-#include <memory>      // std::unique_ptr
-#include <string>      // std::string
-#include <vector>      // std::vector
+#include <cstddef>  // std::size_t
+#include <memory>   // std::unique_ptr
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "./pdf.hpp"                    // font, text_color, DPdfDocument,
                                         // metadata, size, save
+#include "./pdf_canvas_options.hpp"     // DCanvasStyle, DTableOptions
 #include "./pdf_metrics.hpp"            // wrap_to_width, truncate_ellipsis,
                                         // text_width
 #include "../output/output_stream.hpp"  // DOutputStream: save_to
@@ -112,171 +109,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DOCUMENT STYLE
-//==============================================================================
-
-// DCanvasStyle
-//   struct: presentation parameters for a flowed text run - font,
-// color, alignment, line leading, a left indent in points, and the
-// vertical space added after the run.
-struct DCanvasStyle
-{
-    DPdfFont      font;
-    DPdfColor     color;
-    DPdfTextAlign align;
-    DPdfUnit      leading;
-    DPdfUnit      indent;
-    DPdfUnit      space_after;
-
-    /**
-     * @brief Constructs the body style: 11-point Helvetica, black,
-     *        left-aligned, 14-point leading, no indent, 6 points after.
-     */
-    DCanvasStyle()
-        : font(DPdfBaseFont::helvetica,
-               11.0),
-          color(DPdfColor::black()),
-          align(DPdfTextAlign::left),
-          leading(14.0),
-          indent(0.0),
-          space_after(6.0)
-    {}
-
-    /**
-     * @brief Constructs a black, left-aligned style in a font, with leading 1.3
-     *        and space after 0.5 times its size.
-     *
-     * @param[in] _font  the font.
-     */
-    explicit
-    DCanvasStyle(
-        const DPdfFont& _font
-    )
-        : font(_font),
-          color(DPdfColor::black()),
-          align(DPdfTextAlign::left),
-          leading(_font.size * 1.3),
-          indent(0.0),
-          space_after(_font.size * 0.5)
-    {}
-
-    /**
-     * @brief Projects this style onto the foundation's DPdfTextOptions.
-     *
-     * @return the font, colour, alignment and leading, as text options.
-     */
-    DPdfTextOptions to_text_options() const
-    {
-        DPdfTextOptions o(font);
-
-        o.color   = color;
-        o.align   = align;
-        o.leading = leading;
-
-        return o;
-    }
-};
-
-
-//==============================================================================
-// 2.  TABLE OPTIONS
-//==============================================================================
-
-// DCellFormat
-//   struct: the PER-CELL overrides a table may carry on top of its row style -
-// a background fill, a text color, an alignment, and a font.  Each is opt-in
-// (the has_* flag), so an untouched DCellFormat changes nothing and the default
-// table path is byte-identical to what it was before this existed.
-//
-//   WHY IT IS HERE.  A report table wants a zebra stripe, a tinted failure row,
-// and colored pass/fail chips - per-cell fills and colors the single-style grid
-// could not express, which is why such tables were painted by hand directly on
-// DPdfDocument.  Expressing them here means one table engine serves the plain
-// grid and the styled report alike.
-struct DCellFormat
-{
-    bool          has_fill;
-    DPdfColor     fill;
-    bool          has_text_color;
-    DPdfColor     text_color;
-    bool          has_align;
-    DPdfTextAlign align;
-    bool          has_font;
-    DPdfFont      font;
-
-    /**
-     * @brief Constructs a format that overrides nothing: every has_* flag
-     *        false.
-     */
-    DCellFormat()
-        : has_fill      (false),
-          fill          (DPdfColor::white()),
-          has_text_color(false),
-          text_color    (DPdfColor::black()),
-          has_align     (false),
-          align         (DPdfTextAlign::left),
-          has_font      (false),
-          font          (DPdfBaseFont::helvetica, 10.0)
-    {}
-};
-
-// DCellFormatFn
-//   type: (row, column) -> the overrides that cell carries.  The row index is
-// the caller's own: the header, when present, is row 0 and data rows keep the
-// index they had in the supplied grid, so a zebra rule reads as plainly as
-// `(row % 2) == 0`.  A null function means "no overrides anywhere".
-using DCellFormatFn = std::function<DCellFormat(std::size_t /*_row*/,
-                                                std::size_t /*_col*/)>;
-
-// DTableOptions
-//   struct: rendering parameters for the basic table helper -
-// column widths (points), cell padding, the body and header text
-// styles, grid line color/width, whether the first supplied row is a
-// header, and an optional per-cell format callback.
-struct DTableOptions
-{
-    std::vector<DPdfUnit> column_widths;
-    DPdfUnit              padding;
-    DPdfUnit              row_height;
-    DCanvasStyle          body_style;
-    DCanvasStyle          header_style;
-    DPdfColor             grid_color;
-    DPdfUnit              grid_width;
-    bool                  has_header;
-    DPdfColor             header_fill;
-    bool                  fill_header;
-
-    // cells
-    //   optional per-cell overrides; null (the default) keeps the plain grid.
-    DCellFormatFn        cells;
-
-    /**
-     * @brief Constructs the default table: equal columns, 4-point padding,
-     *        18-point rows, 10-point Helvetica with a bold header on a light
-     *        gray fill, and a half-point gray grid.
-     */
-    DTableOptions()
-        : column_widths(),
-          padding(4.0),
-          row_height(18.0),
-          body_style(DPdfFont(DPdfBaseFont::helvetica,
-                              10.0)),
-          header_style(DPdfFont(DPdfBaseFont::helvetica_bold,
-                                10.0)),
-          grid_color(DPdfColor::gray()),
-          grid_width(0.5),
-          has_header(true),
-          header_fill(DPdfColor::from_rgb255(235,
-                                             235,
-                                             235)),
-          fill_header(true),
-          cells()
-    {}
-};
-
-
-//==============================================================================
-// 3.  PDF CANVAS
+// 1.  PDF CANVAS
 //==============================================================================
 
 // DPdfCanvas
@@ -1491,7 +1324,7 @@ private:
 
 
 //==============================================================================
-// 4.  CONVENIENCE FACTORIES
+// 2.  CONVENIENCE FACTORIES
 //==============================================================================
 
 /**
