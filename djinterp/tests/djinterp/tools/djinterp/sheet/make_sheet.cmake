@@ -7,14 +7,16 @@
 # as an .xlsx file. With VERBS on, the Sheet has a Verbs tab already, with
 # the answers of a verb that settles and of one that does not; with VERBS
 # set to TREE, a third row too, a verb no core has that settles, for the
-# runs that write a Sheet's lines into a tree (DS74 A).
+# runs that write a Sheet's lines into a tree (DS74 A). With NOUNS on too, a
+# Nouns tab as well, with the answers of a noun that settles (DS102 A).
 #
-#     cmake -DOUT=<file.xlsx> [-DVERBS=ON|TREE] -P make_sheet.cmake
+#     cmake -DOUT=<file.xlsx> [-DVERBS=ON|TREE] [-DNOUNS=ON]
+#           -P make_sheet.cmake
 #
 # path:      /tests/djinterp/tools/djinterp/sheet/make_sheet.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-#                                                            revised: 2026.12.17
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 get_filename_component(_parts "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 set(_folder "${OUT}.parts")
@@ -22,6 +24,10 @@ set(_suffix "")
 
 if(VERBS)
     set(_suffix "_verbs")
+endif()
+
+if(VERBS AND NOUNS)
+    set(_suffix "_nouns")
 endif()
 
 file(REMOVE_RECURSE "${_folder}")
@@ -45,6 +51,11 @@ if(VERBS STREQUAL "TREE")
 elseif(VERBS)
     configure_file("${_parts}/verbs.txt"
                    "${_folder}/xl/worksheets/sheet2.xml" COPYONLY)
+endif()
+
+if(VERBS AND NOUNS)
+    configure_file("${_parts}/nouns.txt"
+                   "${_folder}/xl/worksheets/sheet3.xml" COPYONLY)
 endif()
 
 file(REMOVE "${OUT}")

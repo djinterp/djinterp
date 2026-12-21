@@ -605,11 +605,14 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     if(ZLIB_FOUND)
         # each Sheet made
         # from text parts: one with no Verbs tab, which the run makes and sets
-        # up, every verb waiting at its first question; one with a Verbs tab, a
-        # verb settled and its review row written back to the Words tab, one
-        # waiting at an answer not taken; the settled verb refuses one phrase,
-        # written unquoted, which the run counts (DS72 A); that Sheet run
-        # again, and its strings read; and what --sheet refuses
+        # up, every verb waiting at its first question, and a Nouns tab for its
+        # noun (DS102 A); the same with --category=noun, the Nouns tab alone;
+        # one with a Verbs tab, a verb settled and its review row written back
+        # to the Words tab, one waiting at an answer not taken; the settled verb
+        # refuses one phrase, written unquoted, which the run counts (DS72 A);
+        # that Sheet run again, and its strings read; one with a Nouns tab
+        # too, its noun settled, its line and what its check found written
+        # back; and what --sheet refuses
         set(_sheets "${CMAKE_CURRENT_BINARY_DIR}/sheets")
         set(_make_sheet "${_answers}/sheet/make_sheet.cmake")
 
@@ -619,17 +622,52 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         add_test(NAME djinterp_desc_sheet_make_verbs
                  COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/verbs.xlsx"
                          -DVERBS=ON -P "${_make_sheet}")
+        add_test(NAME djinterp_desc_sheet_make_nouns
+                 COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/nouns.xlsx"
+                         -DVERBS=ON -DNOUNS=ON -P "${_make_sheet}")
+        add_test(NAME djinterp_desc_sheet_make_one
+                 COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/one.xlsx"
+                         -P "${_make_sheet}")
         set_tests_properties(djinterp_desc_sheet_make
-                             djinterp_desc_sheet_make_verbs PROPERTIES
+                             djinterp_desc_sheet_make_verbs
+                             djinterp_desc_sheet_make_nouns
+                             djinterp_desc_sheet_make_one PROPERTIES
             FIXTURES_SETUP djinterp_desc_sheets)
         djinterp_program_test(djinterp_desc_sheet_setup plain
             COMMAND desc form "--sheet=${_sheets}/new.xlsx" STATUS 1
             NEEDS djinterp_desc_sheets
-            MATCHES "^verbs: 2, 0 settled, 2 waiting for answers [(]their Next[)]\n$")
+            MATCHES "^verbs: 2, 0 settled, 2 waiting for answers [(]their Next[)]\nnouns: 1, 0 settled, 1 waiting for answers [(]their Next[)]\n$")
+        djinterp_program_test(djinterp_desc_sheet_class plain
+            COMMAND desc form "--sheet=${_sheets}/one.xlsx" --category=noun
+                    STATUS 1
+            NEEDS djinterp_desc_sheets
+            MATCHES "^nouns: 1, 0 settled, 1 waiting for answers [(]their Next[)]\n$")
         djinterp_program_test(djinterp_desc_sheet_run plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheets SETUP djinterp_desc_sheet_ran
-            MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 1\n$")
+            MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\nnouns: 1, 0 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 1\n$")
+        djinterp_program_test(djinterp_desc_sheet_nouns plain
+            COMMAND desc form "--sheet=${_sheets}/nouns.xlsx" STATUS 1
+            NEEDS djinterp_desc_sheets SETUP djinterp_desc_sheet_nouned
+            MATCHES "^verbs: 2, 1 settled, 1 waiting for answers [(]their Next[)]\nnouns: 1, 1 settled, 0 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 1\n$")
+        add_test(NAME djinterp_desc_sheet_nouns_open
+                 COMMAND "${CMAKE_COMMAND}" -E make_directory
+                         "${_sheets}/nouns")
+        add_test(NAME djinterp_desc_sheet_nouns_unzip
+                 COMMAND "${CMAKE_COMMAND}" -E chdir "${_sheets}/nouns"
+                         "${CMAKE_COMMAND}" -E tar xf ../nouns.xlsx)
+        set_tests_properties(djinterp_desc_sheet_nouns_open PROPERTIES
+            FIXTURES_REQUIRED djinterp_desc_sheet_nouned
+            FIXTURES_SETUP    djinterp_desc_sheet_nouns_dir)
+        set_tests_properties(djinterp_desc_sheet_nouns_unzip PROPERTIES
+            FIXTURES_REQUIRED djinterp_desc_sheet_nouns_dir
+            FIXTURES_SETUP    djinterp_desc_sheet_nouns_opened)
+        add_test(NAME djinterp_desc_sheet_nouns_strings
+                 COMMAND "${CMAKE_COMMAND}" -E cat
+                         "${_sheets}/nouns/xl/sharedStrings.xml")
+        set_tests_properties(djinterp_desc_sheet_nouns_strings PROPERTIES
+            FIXTURES_REQUIRED djinterp_desc_sheet_nouns_opened
+            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">noun box gloss=&quot;a thing to keep things in&quot;</t></si>.*<si><t xml:space=\"preserve\">desc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?];</t></si>")
         djinterp_program_test(djinterp_desc_sheet_again plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheet_ran SETUP djinterp_desc_sheet_again
@@ -648,7 +686,10 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">Form line</t></si>.*<si><t xml:space=\"preserve\">verb carry frame=obj[?] refuses=since gloss=&quot;hold while moving&quot;</t></si>")
         djinterp_program_test(djinterp_desc_sheet_word plain
             COMMAND desc form carry --sheet=any.xlsx STATUS 2
-            MATCHES "^djinterp: error: desc form: --sheet asks about the Sheet's verbs: no word with it, and no category but verb\n$")
+            MATCHES "^djinterp: error: desc form: --sheet asks about the Sheet's words: no word with it, and a category, if one, of verb, noun, adjective or adverb\n$")
+        djinterp_program_test(djinterp_desc_sheet_category plain
+            COMMAND desc form --sheet=any.xlsx --category=thing STATUS 2
+            MATCHES "^djinterp: error: desc form: --sheet asks about the Sheet's words: no word with it, and a category, if one, of verb, noun, adjective or adverb\n$")
         djinterp_program_test(djinterp_desc_sheet_missing plain
             COMMAND desc form "--sheet=${_sheets}/nosuch.xlsx" STATUS 2
             MATCHES "^djinterp: error: desc form: .*nosuch[.]xlsx: No such file or directory\n$")
@@ -681,7 +722,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
                     "--tree=${_sheet_trees}/one" STATUS 2
             NEEDS djinterp_desc_sheet_trees SETUP djinterp_desc_sheet_tree_k
-            MATCHES "^verbs: 3, 2 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 2\ndjinterp: error: desc form: [^\n]*core[.]lex has 1 of the settled words with another line, so it is left as it was; --replace puts each settled line in its place: carry\n$")
+            MATCHES "^verbs: 3, 2 settled, 1 waiting for answers [(]their Next[)]\nnouns: 1, 0 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 2\ndjinterp: error: desc form: [^\n]*core[.]lex has 1 of the settled words with another line, so it is left as it was; --replace puts each settled line in its place: carry\n$")
         djinterp_program_test(djinterp_desc_sheet_tree_replace plain
             COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
                     "--tree=${_sheet_trees}/one" --replace STATUS 1

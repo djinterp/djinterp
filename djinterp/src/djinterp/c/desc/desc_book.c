@@ -3562,9 +3562,92 @@ d_internal_desc_book_relate(
 }
 
 /**
+ * @brief The new tab's <sheet>, its '<' left to the insert, as the workbook
+ *        writes its own: its name, the next sheetId, and its relationship's
+ *        id in the workbook's prefix; and that prefix's namespace declared on
+ *        it where the workbook's first <sheet> declares it for itself, as
+ *        openpyxl writes them, since the workbook's root then does not.
+ *
+ * @param[in]  _book    the workbook.
+ * @param[in]  _name    the tab's name.
+ * @param[in]  _prefix  the prefix the workbook gives the relationships'
+ *                      namespace.
+ * @param[in]  _id      the relationship's id.
+ * @param[out] _out     the element.
+ * @return 0, or -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_sheet_tag(
+    const struct dj_desc_book*         _book,
+    const char*                        _name,
+    const char*                        _prefix,
+    const char*                        _id,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    const struct dj_archive_entry* const book =
+        &_book->entries[_book->workbook];
+    const char* const                 xml   = (const char*)book->data.data;
+    const size_t                      first = d_internal_desc_book_find(
+                                                  xml,
+                                                  0u,
+                                                  book->data.size,
+                                                  "sheet",
+                                                  0);
+    struct dj_internal_desc_book_text local = { NULL, 0u, 0u };
+    char                              line[160] = { 0 };
+
+    // the namespace the first <sheet> declares for its prefix, if it does
+    int held = ( (first != D_INTERNAL_DESC_BOOK_NONE) &&
+                 (d_internal_desc_book_attribute(
+                      xml,
+                      first,
+                      d_internal_desc_book_tag_end(xml,
+                                                   first,
+                                                   book->data.size),
+                      _prefix,
+                      &local) < 0) ) ? -1 : 0;
+
+    (void)snprintf(line,
+                   sizeof(line),
+                   "sheet xmlns:%s=\"",
+                   _prefix);
+    held = ( (held == 0) &&
+             (local.length > 0u) )
+        ? ( (d_internal_desc_book_put(_out,
+                                      line) == 0)           &&
+            (d_internal_desc_book_escape(_out,
+                                         local.data) == 0)  &&
+            (d_internal_desc_book_put(_out,
+                                      "\" name=\"") == 0) ) ? 0 : -1
+        : (held == 0) ? d_internal_desc_book_put(_out,
+                                                 "sheet name=\"")
+                      : held;
+    held = (held == 0) ? d_internal_desc_book_escape(_out,
+                                                     _name) : held;
+    (void)snprintf(line,
+                   sizeof(line),
+                   "\" sheetId=\"%lu\" %s:id=\"%s\"/>",
+                   d_internal_desc_book_largest(xml,
+                                                book->data.size,
+                                                "sheet",
+                                                "sheetId",
+                                                "") + 1ul,
+                   _prefix,
+                   _id);
+    held = (held == 0) ? d_internal_desc_book_put(_out,
+                                                  line) : held;
+    free(local.data);
+
+    return held;
+}
+
+/**
  * @brief Adds a new tab's parts: its <sheet> in the workbook, after the
- *        others; the relationship to its part; its content type; and the
- *        part, empty. Each is typed as the package's own parts are.
+ *        others (d_internal_desc_book_sheet_tag); the relationship to its
+ *        part; its content type; and the part, empty. Each is typed as the
+ *        package's own parts are.
  *
  * @param[in,out] _book       the workbook.
  * @param[in]     _name       the tab's name.
@@ -3586,14 +3669,11 @@ d_internal_desc_book_add_parts(
     const char*          _prefix
 )
 {
-    char                              line[160] = { 0 };
     char                              id[32]    = { 0 };
     struct dj_internal_desc_book_text type      = { NULL, 0u, 0u };
     struct dj_internal_desc_book_text kind      = { NULL, 0u, 0u };
     struct dj_internal_desc_book_text ns        = { NULL, 0u, 0u };
     struct dj_internal_desc_book_text out       = { NULL, 0u, 0u };
-
-    const struct dj_archive_entry* book = &_book->entries[_book->workbook];
 
     // the types and namespace the package's own parts use
     int held = d_internal_desc_book_kinds(_book,
@@ -3604,22 +3684,6 @@ d_internal_desc_book_add_parts(
                                           &ns);
 
     // the workbook's <sheet>, the relationship, the content type, the part
-    (void)snprintf(line,
-                   sizeof(line),
-                   "%lu",
-                   d_internal_desc_book_largest((const char*)book->data.data,
-                                                book->data.size,
-                                                "sheet",
-                                                "sheetId",
-                                                "") + 1ul);
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  "sheet name=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&out,
-                                                     _name) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  "\" sheetId=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  line) : held;
     (void)snprintf(id,
                    sizeof(id),
                    "rId%lu",
@@ -3629,13 +3693,11 @@ d_internal_desc_book_add_parts(
                        "Relationship",
                        "Id",
                        "rId") + 1ul);
-    (void)snprintf(line,
-                   sizeof(line),
-                   "\" %s:id=\"%s\"/>",
-                   _prefix,
-                   id);
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  line) : held;
+    held = (held == 0) ? d_internal_desc_book_sheet_tag(_book,
+                                                        _name,
+                                                        _prefix,
+                                                        id,
+                                                        &out) : held;
     held = (held == 0) ? d_internal_desc_book_relate(
                              _book,
                              _relations,

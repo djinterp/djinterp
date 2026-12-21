@@ -11,8 +11,9 @@
 * written to - a cell replaced, a cell added to a row, a row added - saved,
 * and opened again: what was set reads back, what was not reads as it did,
 * every part not written is the same bytes, and the shared strings' counts
-* are right. A worksheet with no rows, a tab added (DS42 B), and what the
-* unit refuses, after.
+* are right. A worksheet with no rows, a tab added (DS42 B), to the Excel
+* package and to the openpyxl one, whose sheets each declare the
+* relationships' namespace (DS102 A), and what the unit refuses, after.
 *   Built and run by the djinterp program's leaf, which links the archive
 * and compress modules and zlib.
 *
@@ -69,6 +70,19 @@ struct dj_tests_desc_book_part
     "<sheet name=\"Verbs &amp; more\" sheetId=\"2\" r:id=\"" _verbs "\"/>"   \
     "</sheets></workbook>"
 
+// D_TESTS_DESC_BOOK_WORKBOOK_OPENPYXL
+//   macro: the same workbook part as openpyxl writes it, each sheet
+// declaring the relationships' namespace for itself, and the root not.
+// A macro, so that the part is one string literal.
+#define D_TESTS_DESC_BOOK_WORKBOOK_OPENPYXL(_words, _verbs)                    \
+    "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/"      \
+    "2006/main\"><sheets><sheet xmlns:r=\"http://schemas.openxmlformats."     \
+    "org/officeDocument/2006/relationships\" name=\"Words\" sheetId=\"1\" "  \
+    "state=\"visible\" r:id=\"" _words "\"/><sheet xmlns:r=\"http://"         \
+    "schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\""  \
+    "Verbs &amp; more\" sheetId=\"2\" state=\"visible\" r:id=\"" _verbs     \
+    "\"/></sheets></workbook>"
+
 // dj_internal_tests_desc_book_calc
 //   constant: a package as LibreOffice Calc writes one: shared strings,
 // targets relative to xl/, a style on each cell, and a part never written.
@@ -122,7 +136,7 @@ static const struct dj_tests_desc_book_part dj_internal_tests_desc_book_calc[] =
 // dj_internal_tests_desc_book_openpyxl
 //   constant: a package as openpyxl writes one: inline strings, targets from
 // the package's root, a number, and a formula with no cached value; no
-// shared strings.
+// shared strings; each sheet declaring the relationships' namespace.
 static const struct dj_tests_desc_book_part
 dj_internal_tests_desc_book_openpyxl[] =
 {
@@ -142,8 +156,8 @@ dj_internal_tests_desc_book_openpyxl[] =
       "A3\" t=\"inlineStr\"><is><t>lift</t></is></c><c r=\"G3\"><f>1+2</f>"
       "<v></v></c></row></sheetData></worksheet>" },
     { "xl/workbook.xml",
-      D_TESTS_DESC_BOOK_WORKBOOK("rId1",
-                                 "rId2") },
+      D_TESTS_DESC_BOOK_WORKBOOK_OPENPYXL("rId1",
+                                          "rId2") },
     { "xl/_rels/workbook.xml.rels",
       "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/"
       "2006/relationships\"><Relationship Type=\"http://schemas."
@@ -152,6 +166,12 @@ dj_internal_tests_desc_book_openpyxl[] =
       "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/"
       "relationships/worksheet\" Target=\"/xl/worksheets/sheet2.xml\" Id=\""
       "rId2\"/></Relationships>" },
+    { "[Content_Types].xml",
+      "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/"
+      "content-types\"><Default Extension=\"xml\" ContentType=\""
+      "application/xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" "
+      "ContentType=\"application/vnd.openxmlformats-officedocument."
+      "spreadsheetml.worksheet+xml\"/></Types>" },
     { "_rels/.rels",
       D_TESTS_DESC_BOOK_RELS }
 };
@@ -919,6 +939,56 @@ d_tests_desc_book_add(void)
 }
 
 /*
+d_tests_desc_book_add_openpyxl
+  A tab added to a package as openpyxl writes one (DS102 A).
+  Tests the following:
+  - its <sheet> declares the relationships' namespace, as the others do,
+    so that the workbook part reads as XML
+  - the tab, read back
+*/
+static
+bool
+d_tests_desc_book_add_openpyxl(void)
+{
+    void*                      zip   = NULL;
+    size_t                     size  = 0u;
+    struct dj_desc_book* const book  = d_internal_tests_desc_book_round(
+        dj_internal_tests_desc_book_openpyxl,
+        D_TESTS_DESC_BOOK_COUNT(dj_internal_tests_desc_book_openpyxl),
+        d_internal_tests_desc_book_add_set,
+        &zip,
+        &size);
+    struct dj_desc_tab* const  nouns = d_desc_book_tab(book,
+                                                       "Nouns",
+                                                       NULL,
+                                                       0u);
+    char* const                work  =
+        d_internal_tests_desc_book_read(zip,
+                                        size,
+                                        "xl/workbook.xml");
+    bool                       held  = true;
+
+    held = D_TEST_EXPECT(nouns != NULL) && held;
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(nouns,
+                                                               1u,
+                                                               0u)),
+                              d_test_text_cstr("box")) && held;
+    held = D_TEST_EXPECT( (work != NULL) &&
+                          (strstr(work,
+                                  "<sheet xmlns:r=\"http://schemas."
+                                  "openxmlformats.org/officeDocument/2006/"
+                                  "relationships\" name=\"Nouns\" "
+                                  "sheetId=\"3\" r:id=\"rId3\"/>"
+                                  "</sheets>") != NULL) ) && held;
+
+    free(work);
+    free(zip);
+    d_desc_book_free(book);
+
+    return held;
+}
+
+/*
 d_tests_desc_book_refusals
   What the workbook refuses.
   Tests the following:
@@ -1017,6 +1087,9 @@ static const struct dj_test_case_spec dj_internal_tests_desc_book_cases[] =
     { "desc_book_add",
       "a tab added, as the package writes its own",
       d_tests_desc_book_add, 0 },
+    { "desc_book_add_openpyxl",
+      "a tab added to a package as openpyxl writes one",
+      d_tests_desc_book_add_openpyxl, 0 },
     { "desc_book_refusals",
       "what the workbook refuses",
       d_tests_desc_book_refusals, 0 }

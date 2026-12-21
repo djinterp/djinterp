@@ -25,15 +25,19 @@
 * where a question takes more than one), none, or the words a question asks
 * for. A blank line or the end of the input ends the form unsettled.
 *   `form --sheet=FILE`: the batch run over the review Sheet (DS34 A, DS42
-* B). Where the Sheet has no Verbs tab, the run makes it; it gives the tab a
-* Word column, a column for each question the form can ask of a verb, and
-* Next and Line, and a row for each verb of the Words tab it has none for.
-* Each row's verb is then asked from its cells, an answer as the command
-* line takes one: where every question is answered, Line gets the lexicon
-* line and the Words tab's Form line and Form found columns the review row;
-* else Next gets the question still to answer, its choices spelled out. The
-* Sheet is written back whole, and the run says how many verbs settled, how
-* many wait, and how many settled verbs refuse each phrase.
+* B, DS102 A). For each class the form asks about whose words the Words tab
+* has, verbs, nouns, adjectives and adverbs in that order, the run takes its
+* tab, Verbs, Nouns, Adjectives or Adverbs, making it where the Sheet has
+* none; it gives the tab a Word column, a column for each question the form
+* can ask of a word of the class, and Next and Line, and a row for each word
+* of the class the Words tab has and it has none for. With --category, the
+* run takes that class alone. Each row's word is then asked from its cells,
+* an answer as the command line takes one: where every question is
+* answered, Line gets the lexicon line and the Words tab's Form line and
+* Form found columns the review row; else Next gets the question still to
+* answer, its choices spelled out. The Sheet is written back whole, and the
+* run says, for each class it took, how many words settled and how many
+* wait, then how many settled verbs refuse each phrase.
 *   `form --sheet=FILE --tree=DIR`: as `form --sheet`, and each settled
 * row's line written into the tree, as one word's is (DS74 A): into its
 * core.lex, or with `--domain=DOMAIN` into DOMAIN.lex, in its place. A line
@@ -68,7 +72,7 @@
 * path:      /inc/djinterp/c/desc/desc_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -112,7 +116,8 @@ D_EXTERN_C_BEGIN
 
 // D_DESC_DJIN_SHEET
 //   constant: the form's option naming the review Sheet, for its batch run
-// over the Sheet's verbs (DS34 A, DS42 B).
+// over the Sheet's verbs, nouns, adjectives and adverbs (DS34 A, DS42 B,
+// DS102 A).
 #define D_DESC_DJIN_SHEET "--sheet"
 
 // D_DESC_DJIN_TREE
