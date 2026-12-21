@@ -660,6 +660,15 @@ PRE  pre.adj.nonempty read : nonempty => (adj empty non)
 PRE  pre.adj.sup    : {adj.sup}   => (adj $1 (most))
 PRE  pre.adj.most   : most {adj.base} => (adj $1 (most))
 POST post cost=1    : {prep} {COORD}        => ($1 $2)
+# the subject of a clause about a thing with no "that" (DS113 A): a person's
+# pronoun, as "the number I pushed" has it; "that", "this" and the rest are
+# not, so that "the test that failed" reads one way
+RSUBJ rsubj.i       : I                     => (pronoun I)
+RSUBJ rsubj.you     : you                   => (pronoun you)
+RSUBJ rsubj.he      : he                    => (pronoun he)
+RSUBJ rsubj.she     : she                   => (pronoun she)
+RSUBJ rsubj.we      : we                    => (pronoun we)
+RSUBJ rsubj.they    : they                  => (pronoun they)
 
 # what follows a noun that is one, and a noun that is more than one: a
 # phrase, or a clause about it whose verb agrees with it - "the number that
@@ -682,6 +691,18 @@ POSTS rels.obj      : {that|which|who} {SUBJ} {verb@1}            => (rel (claus
 POSTS rels.obj.args : {that|which|who} {SUBJ} {verb.framed@1} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) $3 $4...))
 POSTS rels.obj.past : {that|which|who} {SUBJ} {verb.past}         => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
 POSTS rels.obj.past.args : {that|which|who} {SUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
+# a clause about it as English often says it (DS113 A): its object missing
+# with no "that", its subject a person's pronoun ("the number I pushed", read
+# and written with "that"); done to it ("the file that was saved"); and
+# doing, with -ing ("the box holding the file", read as "that holds")
+POSTS rels.obj.zero read : {RSUBJ} {verb@1}                    => (rel (clause $2 (subj $1) (obj (gap))))
+POSTS rels.obj.zero.args read : {RSUBJ} {verb.framed@1} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) $3 $4...))
+POSTS rels.obj.past.zero read : {RSUBJ} {verb.past}              => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
+POSTS rels.obj.past.zero.args read : {RSUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
+POSTS rels.pass   : {that|which|who} is {verb.part.past} {many PP}   => (rel (clause $1 (obj (gap)) (voice passive) $2...))
+POSTS rels.pass.past : {that|which|who} was {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (tense past) (voice passive) $2...))
+POSTS rels.ing read : {verb.ger} {OBJ}                            => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTS rels.ing.intr read : {verb.ger.framed} {PP} {many PP}     => (rel (clause $1 (subj (gap)) $2 $3...))
 POSTP postp         : {POST}                                  => $1
 POSTP relp.be.where : {that|which|who} are {ARG}                  => (rel (clause be (subj (gap)) $1))
 POSTP relp.be       : {that|which|who} are {COMP}                 => (rel (clause be (subj (gap)) (comp $1)))
@@ -697,6 +718,16 @@ POSTP relp.obj      : {that|which|who} {SUBJ} {verb@1}            => (rel (claus
 POSTP relp.obj.args : {that|which|who} {SUBJ} {verb.framed@1} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) $3 $4...))
 POSTP relp.obj.past : {that|which|who} {SUBJ} {verb.past}         => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
 POSTP relp.obj.past.args : {that|which|who} {SUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
+# the same of things (DS113 A): "the numbers I pushed", "the files that were
+# saved", "the boxes holding the files"
+POSTP relp.obj.zero read : {RSUBJ} {verb@1}                    => (rel (clause $2 (subj $1) (obj (gap))))
+POSTP relp.obj.zero.args read : {RSUBJ} {verb.framed@1} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) $3 $4...))
+POSTP relp.obj.past.zero read : {RSUBJ} {verb.past}              => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
+POSTP relp.obj.past.zero.args read : {RSUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
+POSTP relp.pass   : {that|which|who} are {verb.part.past} {many PP}   => (rel (clause $1 (obj (gap)) (voice passive) $2...))
+POSTP relp.pass.past : {that|which|who} were {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (tense past) (voice passive) $2...))
+POSTP relp.ing read : {verb.ger} {OBJ}                            => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTP relp.ing.intr read : {verb.ger.framed} {PP} {many PP}     => (rel (clause $1 (subj (gap)) $2 $3...))
 
 # ---- the categories a pack may add constructions to (desc_pack.h): a
 # sentence, a question, a command, a clause, a thing, an item of a list or a
@@ -885,3 +916,33 @@ expect ds.any {many PRE} on most very non nonempty {adj.base} {adj.sup}
 expect np.named.pl shift on that which who {prep} # one noun, or a noun before a noun
 expect {many ARG} shift on down off out up # a verb's phrases end, or a particle before its object
 expect {many POSTP} shift on {number} # a noun, or things named by their values
+
+# a clause about a thing with no "that", or with -ing, or done to it (DS113
+# A): a phrase after its verb is that verb's, by its frames, or the outer
+# clause's, as with "that"
+expect rels.obj.zero.args shift on {prep} # inner verb's, or outer
+expect rels.obj.past.zero.args shift on {prep} # inner verb's, or outer
+expect rels.pass shift on {prep} # inner verb's, or outer
+expect rels.pass.past shift on {prep} # inner verb's, or outer
+expect rels.ing.intr shift on {prep} # inner verb's, or outer
+expect relp.obj.zero.args shift on {prep} # inner verb's, or outer
+expect relp.obj.past.zero.args shift on {prep} # inner verb's, or outer
+expect relp.pass shift on {prep} # inner verb's, or outer
+expect relp.pass.past shift on {prep} # inner verb's, or outer
+expect relp.ing.intr shift on {prep} # inner verb's, or outer
+# and after a thing, a person's pronoun or a verb's -ing begins a clause
+# about it ("the number I pushed", "the box holding it") or what the
+# sentence says next ("give the box I hold", "when the stack holds you"),
+# which the words after it decide
+expect np shift on he i she they we you {verb.framed.ger} {verb.ger} # a clause about it, or what follows
+expect np.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.pl shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.pl.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.bare shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.bare.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.mass shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.mass.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+expect np.named shift on he i she they we you {verb.framed.ger} {verb.ger} # the same, of a thing named by its value
+expect np.named.pl shift on he i she they we you {verb.framed.ger} {verb.ger} # the same, of things named so
+expect np.nn shift on he i she they we you {verb.framed.ger} {verb.ger} # the same, of a noun before a noun
+expect np.nn.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same

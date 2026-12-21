@@ -444,10 +444,12 @@ d_tests_desc_lr_core(
     // value or a noun before a noun ends or goes on, and 7 where a question's
     // word left in place ends; and 6 of the French line's shapes (DS105 C):
     // "please" said last, "any" asked alone, a plural named by its values
-    // and a particle before its object
+    // and a particle before its object; and 10 where a phrase may go with
+    // the verb of a clause about a thing said with no "that", with -ing or
+    // done to it (DS113 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 65u) ));
+                   (declared == 75u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

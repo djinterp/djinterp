@@ -781,3 +781,18 @@ you will not pop
 the number will be pushed
 I would push 5
 you might pop
+
+## a clause about a thing as English often says it (DS113 A): its object
+## missing with no "that", its subject a person's pronoun; done to it; and
+## doing, with -ing
+the number I pushed is on top => the number that I pushed is on top
+the numbers you pushed are big => the numbers that you pushed are big
+what is the number I pushed? => what is the number that I pushed?
+show me the file you saved => show me the file that you saved
+read the file we saved on the stack => read the file that we saved onto the stack
+the file that was saved is big
+the files that were saved are big
+the file that is saved in the folder is big => the file that is saved into the folder is big
+the box holding the file is red => the box that holds the file is red
+the boxes holding the files are red => the boxes that hold the files are red
+the test that failed ran again
