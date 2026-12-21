@@ -36,9 +36,10 @@
 *
 * OPTIONS
 * -------
-*   struct dj_test_race_probe_options and dj_test_observer_options; their
-* _INIT macros match the C++ face's defaults: two threads, 1000 iterations,
-* ten runs; two observers, 10000 looks each; no timeout.
+*   struct dj_test_race_probe_options and dj_test_observer_options,
+* test_race_options.h's; their _INIT macros match the C++ face's defaults: two
+* threads, 1000 iterations, ten runs; two observers, 10000 looks each; no
+* timeout.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_race.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -74,6 +75,7 @@ TABLE OF CONTENTS
 #include "../../../../c/sync/dmutex.h"  // dj_mutex_t
 #include "./test_stress.h"              // dj_test_stress_op_fn
 #include "./test_thread.h"              // dj_test_predicate_fn
+#include "./test_race_options.h"        // dj_test_race_probe_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
 
@@ -85,26 +87,8 @@ D_EXTERN_C_BEGIN
 // 1.  THE RACE PROBE
 //==============================================================================
 
-// dj_test_race_probe_options
-//   struct: a probe. Each of `runs` runs calls `setup` (when set), runs
-// `operation` `iterations` times on each of `thread_count` threads, then asks
-// `invariant`. Every step takes `context`.
-struct dj_test_race_probe_options
-{
-    size_t               thread_count;     // how many threads
-    size_t               iterations;       // how many times on each
-    size_t               runs;             // how many runs
-    dj_test_context_fn   setup;            // before each run; NULL for none
-    dj_test_stress_op_fn operation;        // what each thread runs
-    dj_test_predicate_fn invariant;        // after each run
-    void*                context;          // every step's context
-    uint64_t             join_timeout_ns;  // each run's; 0: for ever
-};
-
-// D_TEST_RACE_PROBE_OPTIONS_INIT
-//   constant: two threads, 1000 iterations, ten runs, nothing to run.
-#define D_TEST_RACE_PROBE_OPTIONS_INIT                                        \
-    { 2u, 1000u, 10u, NULL, NULL, NULL, NULL, 0u }
+// dj_test_race_probe_options and D_TEST_RACE_PROBE_OPTIONS_INIT are
+// test_race_options.h's, included above.
 
 // dj_test_race_probe_report
 //   struct: what a probe found.
@@ -162,22 +146,8 @@ d_test_race_probe_probability(
 // 2.  THE ATOMICITY OBSERVER
 //==============================================================================
 
-// dj_test_observer_options
-//   struct: `observer_count` threads each call `look` `observations` times;
-// `look` takes a snapshot of the shared state and returns whether it is a
-// state allowed. The writers are the caller's, running alongside.
-struct dj_test_observer_options
-{
-    size_t               observer_count;   // how many observers
-    size_t               observations;     // the looks each
-    dj_test_predicate_fn look;             // takes and judges a snapshot
-    void*                context;          // its context
-    uint64_t             join_timeout_ns;  // 0 waits for ever
-};
-
-// D_TEST_OBSERVER_OPTIONS_INIT
-//   constant: two observers, 10000 looks each, nothing to look at.
-#define D_TEST_OBSERVER_OPTIONS_INIT  { 2u, 10000u, NULL, NULL, 0u }
+// dj_test_observer_options and D_TEST_OBSERVER_OPTIONS_INIT are
+// test_race_options.h's.
 
 // dj_test_observer_report
 //   struct: what the observers saw.

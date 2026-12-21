@@ -44,9 +44,10 @@
 *
 * OPTIONS
 * -------
-*   DTestCounterOptions<V> sets how a counter starts: its step, how far one
-* occurrence moves it, and whether it is held at or above zero. Its defaults
-* are the knobs'; a tally hands its options to every counter it tracks.
+*   DTestCounterOptions<V>, test_counter_options.hpp's, sets how a counter
+* starts: its step, how far one occurrence moves it, and whether it is held at
+* or above zero. Its defaults are the knobs'; a tally hands its options to
+* every counter it tracks.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/cpp/util/counter/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -69,7 +70,7 @@ TABLE OF CONTENTS
     2.  test_key_has_name
 2.  THE TEST COUNTER
     ----------------
-    1.  DTestCounterOptions
+    1.  DTestCounterOptions (test_counter_options.hpp)
     2.  DTestCounter
 3.  THE TALLY
     ---------
@@ -99,6 +100,7 @@ TABLE OF CONTENTS
 #include "../../../../../cpp/djinterp.hpp"              // framework root
 #include "../../../config/c/cfg_test_counter.h"         // the knobs
 #include "../../../../../cpp/util/counter/counter.hpp"  // DCounter
+#include "./test_counter_options.hpp"                   // DTestCounterOptions
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -158,23 +160,7 @@ NS_END  // internal
 
 // 2.1    DTestCounterOptions
 //------------------------------------------------------------------------------
-// DTestCounterOptions
-//   struct: how a test counter starts. Value-initialized, it holds the knobs'
-// defaults; C's counterpart is struct dj_test_counter_options. For example:
-//
-//     DTestCounterOptions<> options;    // the knobs'
-//     options.step      = 2;
-//     options.has_floor = true;
-//     DTestCounter<>        c(options);
-//     DTestTally<>          t(options);
-template<typename ValueType = re_std::int64_t>
-struct DTestCounterOptions
-{
-    // how far one occurrence moves a counter; not 0
-    ValueType step      = static_cast<ValueType>(D_INTERNAL_TEST_COUNTER_STEP);
-    // hold the counter at or above zero
-    bool      has_floor = (D_INTERNAL_TEST_COUNTER_FLOOR != 0);
-};
+// DTestCounterOptions is test_counter_options.hpp's, included above.
 
 // 2.2    DTestCounter
 //------------------------------------------------------------------------------

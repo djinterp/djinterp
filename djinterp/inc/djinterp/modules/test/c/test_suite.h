@@ -56,25 +56,25 @@
 *
 * OPTIONS
 * -------
-*   struct dj_test_suite_options: how much the report shows
-* (D_TEST_SUITE_SHOW_*), whether each module prints its results table, a
+*   struct dj_test_suite_options, test_suite_options.h's: how much the report
+* shows (D_TEST_SUITE_SHOW_*), whether each module prints its results table, a
 * filter on test paths, and where the report goes: a C stream (stdout unless
-* set), a dj_ostream of c/util/ostream (a file, the console or a string),
-* which wins over the stream when set, or a path or nowhere by name.
-* The run's settings, too: colour, timing and its unit, stopping early,
-* repeating, and the update mode, which rewrites an expected text read from
-* a file. d_test_run_modules reads them from the command line: --failures,
-* --tests (the default), --checks, --no-table, --filter=TEXT,
+* set), a dj_ostream of c/util/ostream (a file, the console or a string), which
+* wins over the stream when set, or a path or nowhere by name. The run's
+* settings, too: colour, timing and its unit, stopping early, repeating, and
+* the update mode, which rewrites an expected text read from a file.
+* d_test_run_modules reads them from the command line: --failures, --tests (the
+* default), --checks, --no-table, --filter=TEXT,
 * --output=stdout|stderr|none|PATH, --color=auto|always|never, --timing,
-* --time-unit=ns|us|ms|s|auto, --stop-on-failure, --max-failures=N,
-* --repeat=N, --repeat-until=all|failure, --update, --timeout-ms=N,
+* --time-unit=ns|us|ms|s|auto, --stop-on-failure, --max-failures=N, --repeat=N,
+* --repeat-until=all|failure, --update, --timeout-ms=N,
 * --timeout-mode=after|watchdog|isolate, --no-listeners,
-* --hook-failure=skip|fail|stop, --paused-tests=report|omit,
-* --array-diffs=N, --report-junit=PATH and --help; and, for a report
-* builder (output/test_report_runner.h), the document it writes:
+* --hook-failure=skip|fail|stop, --paused-tests=report|omit, --array-diffs=N,
+* --report-junit=PATH and --help; and, for a report builder
+* (output/test_report_runner.h), the document it writes:
 * --document=pdf|html|markdown|tex|text|wiki|xml, --split=whole-run|per-module
-* and --output-file=PATH. The spec runner writes no document, and leaves
-* those three alone.
+* and --output-file=PATH. The spec runner writes no document, and leaves those
+* three alone.
 *   A run tells its listeners what happens in it, as the event alphabet's
 * kinds (test_event.h); runs the hooks a spec gives its modules and blocks;
 * can be paused and resumed; holds each test to a time limit; and compares
@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -155,8 +155,7 @@ TABLE OF CONTENTS
     1.  The suite and its summary
          1.  dj_test_suite
          2.  dj_test_summary
-    2.  Options
-         1.  dj_test_suite_options
+    2.  Options (test_suite_options.h)
     3.  Specs
          1.  fn_test_case
          2.  dj_test_case_spec
@@ -225,6 +224,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
 #if D_INTERNAL_TEST_SUITE_MACHINE
@@ -514,60 +514,8 @@ struct dj_test_summary
 
 // 2.2    Options
 //------------------------------------------------------------------------------
-// 2.2.1
-// dj_test_suite_options
-//   struct: what a run reports and where, and how it runs.
-// d_test_suite_options_init sets each from its knob (cfg_test_suite.h); a
-// build that sets none gets every test listed, the results table on,
-// stdout, colour on a terminal, no filter, untimed, no stopping early, one
-// run, and no update.
-//   The report goes to the first of these that is set: output, by name (a
-// path the run opens, writes and closes, or D_TEST_SUITE_OUTPUT_NONE for no
-// report); ostream; stream; and the knob's console stream. Neither text is
-// copied, and the stream, the ostream and the texts must outlive the run.
-//   A run stops early after a failing test when stop_on_failure is set, or
-// once max_failures tests have failed (0 is no limit); the tests it then
-// reaches are reported as not run. repeat and repeat_until are read by
-// d_test_run_modules, which runs its specs that many times.
-//   A test may run timeout_ms (0 is no limit), or its row's own limit, and
-// timeout_mode says what happens past it. listeners off keeps a run's
-// listeners quiet; hook_failure says what a failed setup does; paused_tests
-// how a paused run reports; array_diffs how many differences an
-// arrays-equal failure lists. report_junit, a path or "-" for stdout, is
-// read by d_test_run_modules, which writes the run's JUnit report there.
-//   document, split and output_file are a report builder's
-// (output/test_report_runner.h), as the C++ builder's option set has them:
-// the document's format, an enum dj_doc_format (text, the default, writes
-// none; pdf writes a PDF), one for the run or one a module
-// (D_TEST_SUITE_SPLIT_*), and the path of a whole run's document or of the
-// container it is packed in, or NULL for its name by pattern.
-struct dj_test_suite_options
-{
-    int                show;             // D_TEST_SUITE_SHOW_*
-    bool               table;            // print each module's results table
-    int                color;            // D_TEST_SUITE_COLOR_*
-    FILE*              stream;           // where the report goes
-    const char*        filter;           // run only spec tests matching it
-    struct dj_ostream* ostream;          // where the report goes, over stream
-    const char*        output;           // a path, or D_TEST_SUITE_OUTPUT_NONE
-    bool               timing;           // time each test, and the sums
-    int                time_unit;        // D_TEST_SUITE_TIME_*
-    bool               stop_on_failure;  // end the run after a failing test
-    size_t             max_failures;     // end it after this many; 0 for none
-    size_t             repeat;           // how many runs, at least 1
-    int                repeat_until;     // D_TEST_SUITE_REPEAT_*
-    bool               update;           // rewrite expected texts in files
-    unsigned long      timeout_ms;       // a test's time limit; 0 for none
-    int                timeout_mode;     // D_TEST_SUITE_TIMEOUT_*
-    bool               listeners;        // tell the listeners
-    int                hook_failure;     // D_TEST_SUITE_HOOK_*
-    int                paused_tests;     // D_TEST_SUITE_PAUSED_*
-    size_t             array_diffs;      // differences listed, 1 to 64
-    const char*        report_junit;     // a JUnit report's path, or "-"
-    int                document;         // a builder's dj_doc_format
-    int                split;            // D_TEST_SUITE_SPLIT_*
-    const char*        output_file;      // a builder's document's path
-};
+// dj_test_suite_options, what a run reports and where and how it runs, is
+// test_suite_options.h's, included above, with the calls that fill it in.
 
 // 2.3    Specs
 //------------------------------------------------------------------------------
@@ -775,61 +723,9 @@ d_test_suite_free(
     struct dj_test_suite* _suite
 );
 
-/**
- * @brief Sets options to the defaults: every test listed, the results table
- *        on, stdout, no filter, no ostream and no output.
- *
- * @param[out] _options  the options to set; `NULL` is ignored.
- */
-void
-d_test_suite_options_init(
-    struct dj_test_suite_options* _options
-);
-
-/**
- * @brief The options a runner starts from, before its command line: the
- *        knobs (d_test_suite_options_init); with D_CFG_TEST_MACHINE, the
- *        djin `test` (section 3.8), which, when the program has not
- *        registered it, is registered with the process's registry and has
- *        the environment's DJINTERP_TEST_* read into it. Both faces' runners
- *        call it.
- *
- * @param[out] _options  the options.
- * @param[in]  _program  the program's name, for a refusal's message; may be
- *                       `NULL`.
- * @return 0, or -1 when an environment value was refused (each said on
- *         stderr: the run should end with D_TEST_SUITE_EXIT_ERROR) or
- *         `_options` is `NULL`.
- */
-int
-d_test_suite_options_load(
-    struct dj_test_suite_options* _options,
-    const char*                   _program
-);
-
-/**
- * @brief Reads a runner's command line into options.
- *
- * @note The arguments are `--failures`, `--tests` and `--checks` (the report's
- *       detail), `--no-table`, `--filter=TEXT`,
- *       `--output=stdout|stderr|none|PATH` and `--help`. Anything else is
- *       refused. `--output` overrides what the program set: stdout or stderr
- *       becomes the stream, with no ostream or output; none or a path
- *       becomes the output, which points into `_argv`.
- *
- * @param[in,out] _options  the options, already initialized.
- * @param[in]     _argc     the argument count, as main received it.
- * @param[in]     _argv     the arguments, as main received them.
- * @return 0 when the arguments were read, 1 when `--help` printed the usage
- *         (the runner should exit with 0), or -1 when an argument was refused
- *         (the usage is printed to stderr).
- */
-int
-d_test_suite_options_parse(
-    struct dj_test_suite_options* _options,
-    int                           _argc,
-    char**                        _argv
-);
+// d_test_suite_options_init, d_test_suite_options_load and
+// d_test_suite_options_parse, which fill options in, are
+// test_suite_options.h's.
 
 /**
  * @brief Sets what a suite reports and where.

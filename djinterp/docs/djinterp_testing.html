@@ -1947,7 +1947,9 @@ for that side, <code>no text (NULL)</code> or
 <p>Beside what it lists and where it goes, a run has settings, each a
 member of <code>struct dj_test_suite_options</code>, a flag of the
 runners, and a knob of <code>modules/test/config/c/cfg_test_suite.h</code>
-that <code>d_test_suite_options_init</code> starts from. The C++ face's
+that <code>d_test_suite_options_init</code> starts from. The struct and its
+three calls are <code>test_suite_options.h</code>'s, which
+<code>test_suite.h</code> includes (added 2026-12-21). The C++ face's
 <code>DTestOptionSet</code> takes the same knobs and its runners carry
 the same settings out (Section 9).</p>
 <table>
@@ -2612,12 +2614,13 @@ of 16 that refuses a 17th key.</p>
 <li><p><em>Run-time options</em>: C's
 <code>struct dj_test_counter_options { step, has_floor }</code> and
 <code>struct dj_test_tally_options { limit, when_full, counter }</code>,
-whose <code>_options_init</code> functions read the knobs, passed to
+whose <code>_options_init</code> functions read the knobs, all four in
+<code>test_counter_options.h</code> (added 2026-12-21), passed to
 <code>d_test_counter_init_with</code> and
 <code>d_test_tally_init</code>. A tally's <code>limit</code> may be
 lower than its capacity, never higher. C++'s
-<code>DTestCounterOptions&lt;V&gt; { step, has_floor }</code> starts at
-the knobs and is taken by <code>test_counter</code>'s and
+<code>DTestCounterOptions&lt;V&gt; { step, has_floor }</code>, in
+<code>test_counter_options.hpp</code>, starts at the knobs and is taken by <code>test_counter</code>'s and
 <code>DTestTally</code>'s constructors.</p></li>
 <li><p><em>The abstract machine</em>, opt-in with
 <code>D_CFG_TEST_COUNTER_MACHINE</code>:

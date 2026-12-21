@@ -51,13 +51,13 @@
 *
 * OPTIONS
 * -------
-*   struct dj_test_counter_options (a counter's step and floor) and struct
-* dj_test_tally_options (a tally's limit, what it does when full, and the
-* options of each counter it tracks), passed to d_test_counter_init_with and
-* d_test_tally_init. Their _options_init functions start from the knobs. With
-* D_CFG_TEST_COUNTER_MACHINE, the same settings are an option_env schema
-* (d_test_counter_env_vars), so text, a script, the environment or the command
-* line can set them.
+*   test_counter_options.h's struct dj_test_counter_options (a counter's step
+* and floor) and struct dj_test_tally_options (a tally's limit, what it does
+* when full, and the options of each counter it tracks), passed to
+* d_test_counter_init_with and d_test_tally_init. Their _options_init
+* functions, there too, start from the knobs. With D_CFG_TEST_COUNTER_MACHINE,
+* the same settings are an option_env schema (d_test_counter_env_vars), so
+* text, a script, the environment or the command line can set them.
 *
 * CONFIGURATION
 * -------------
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/test/c/util/counter/test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -78,10 +78,7 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  Options
-         1.  dj_test_tally_when_full
-         2.  dj_test_counter_options
-         3.  dj_test_tally_options
+    1.  Options (test_counter_options.h)
     2.  Keys
          1.  dj_test_key
     3.  The test counter
@@ -119,6 +116,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../c/djinterp.h"              // framework root
 #include "../../../config/c/cfg_test_counter.h"     // the knobs
+#include "./test_counter_options.h"                 // dj_test_counter_options
 #include "../../../../../c/util/counter/counter.h"  // dj_counter_i64_bounded
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
@@ -138,36 +136,8 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Options
 //------------------------------------------------------------------------------
-// 1.1.1
-// dj_test_tally_when_full
-//   enum: what a full tally does with a key it cannot track.
-enum dj_test_tally_when_full
-{
-    D_TEST_TALLY_FULL_REFUSE   = 0,  // tracking fails; counting it fails
-    D_TEST_TALLY_FULL_OVERFLOW = 1   // counting it moves the overflow counter
-};
-
-// 1.1.2
-// dj_test_counter_options
-//   struct: how a test counter counts: what one occurrence moves it by, and
-// whether it is held at or above zero.
-struct dj_test_counter_options
-{
-    int64_t step;        // per occurrence; not 0
-    bool    has_floor;   // held at or above zero
-};
-
-// 1.1.3
-// dj_test_tally_options
-//   struct: how a tally keeps its counters, and the options each new one
-// starts with.
-struct dj_test_tally_options
-{
-    size_t                         limit;      // keys at most; 1 to
-                                               // D_TEST_TALLY_CAPACITY
-    enum dj_test_tally_when_full   when_full;  // past the limit
-    struct dj_test_counter_options counter;    // for each counter tracked
-};
+// dj_test_tally_when_full, dj_test_counter_options and dj_test_tally_options
+// are test_counter_options.h's, included above.
 
 // 1.2    Keys
 //------------------------------------------------------------------------------
@@ -247,17 +217,7 @@ struct dj_test_tally
 
 // 2.1    Options
 //------------------------------------------------------------------------------
-/**
- * @brief Sets counter options to the knobs' defaults.
- *
- * @param[out] _options  the options; `NULL` is ignored.
- * @post `step` is D_CFG_TEST_COUNTER_STEP and `has_floor` is
- *       D_CFG_TEST_COUNTER_FLOOR.
- */
-void
-d_test_counter_options_init(
-    struct dj_test_counter_options* _options
-);
+// d_test_counter_options_init is test_counter_options.h's.
 
 // 2.2    Initialization
 //------------------------------------------------------------------------------
@@ -414,18 +374,7 @@ d_test_counter_as_counter(
 
 // 3.1    Options and initialization
 //------------------------------------------------------------------------------
-/**
- * @brief Sets tally options to the knobs' defaults.
- *
- * @param[out] _options  the options; `NULL` is ignored.
- * @post `limit` is D_TEST_TALLY_CAPACITY, `when_full` is
- *       D_CFG_TEST_TALLY_WHEN_FULL, and `counter` is
- *       d_test_counter_options_init's.
- */
-void
-d_test_tally_options_init(
-    struct dj_test_tally_options* _options
-);
+// d_test_tally_options_init is test_counter_options.h's.
 
 /**
  * @brief Sets an empty tally with the given options.
