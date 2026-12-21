@@ -49,9 +49,10 @@
 *
 * OPTIONS
 * -------
-*   struct dj_pdf_builtin_options, from d_pdf_builtin_options_init: the
-* compression, D_PDF_COMPRESSION_BY_DEFAULT, D_PDF_COMPRESSION_FLATE or
-* D_PDF_COMPRESSION_NONE, and the zlib level, 0 for the build's.
+*   struct dj_pdf_builtin_options, in pdf_builtin_writer_options.h, from
+* d_pdf_builtin_options_init: the compression, D_PDF_COMPRESSION_BY_DEFAULT,
+* D_PDF_COMPRESSION_FLATE or D_PDF_COMPRESSION_NONE, and the zlib level, 0
+* for the build's.
 * d_pdf_builtin_set_compression changes both later; through the facade,
 * d_pdf_document_set_compression and _level change one each.
 *
@@ -64,22 +65,18 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_writer.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPTIONS
-    -------
-2.  LIFECYCLE
+1.  LIFECYCLE
     ---------
-3.  COMPRESSION
+2.  COMPRESSION
     -----------
-4.  OUTPUT
+3.  OUTPUT
     ------
-5.  LAYOUT ASSERTIONS
-    -----------------
 */
 
 #ifndef DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H
@@ -91,6 +88,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"                      // framework root
 #include "../../../config/c/util/pdf/cfg_pdf.h"  // D_CFG_PDF_COMPRESS,
                                                  // _LEVEL
+#include "./pdf_builtin_writer_options.h"        // dj_pdf_builtin_options
 #include "./pdf_document.h"                      // dj_pdf_backend
 #include "./pdf_primitives.h"                    // dj_pdf_size
 // re_std
@@ -98,29 +96,6 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
-
-// dj_pdf_compression
-//   type: how the backend writes its streams. Values are the C++ enum's,
-// DPdfCompression, in the same order. BY_DEFAULT follows D_CFG_PDF_COMPRESS;
-// FLATE writes each stream with FlateDecode, where the build has zlib; NONE
-// writes each raw, as for a diff.
-enum dj_pdf_compression
-{
-    D_PDF_COMPRESSION_BY_DEFAULT = 0,
-    D_PDF_COMPRESSION_FLATE      = 1,
-    D_PDF_COMPRESSION_NONE       = 2,
-
-    D_PDF_COMPRESSION_COUNT      = 3
-};
-
-// dj_pdf_builtin_options
-//   type: one backend's settings. A zeroed struct, or
-// d_pdf_builtin_options_init's, follows the knobs.
-struct dj_pdf_builtin_options
-{
-    int32_t compression;            // enum dj_pdf_compression
-    int32_t level;                  // Flate's, 1 to 9; 0 takes the knob's
-};
 
 // dj_pdf_builtin_page
 //   struct: a page's size and its operations, in order. Its layout is
@@ -158,32 +133,7 @@ struct dj_pdf_builtin
 
 
 //==============================================================================
-// 1.  OPTIONS
-//==============================================================================
-
-/**
- * @brief The built-in writer's default options: the build's compression, at the
- *        default level.
- *
- * @return the options.
- */
-struct dj_pdf_builtin_options
-d_pdf_builtin_options_init(void);
-
-/**
- * @brief Checks a set of options: a compression of the enum, and a level of
- *        0 to 9.
- * @param[in] _options  the options; NULL is the default set, and valid.
- * @return 1 when valid, else 0.
- */
-int32_t
-d_pdf_builtin_options_valid(
-    const struct dj_pdf_builtin_options* _options
-);
-
-
-//==============================================================================
-// 2.  LIFECYCLE
+// 1.  LIFECYCLE
 //==============================================================================
 
 /**
@@ -216,7 +166,7 @@ d_pdf_builtin_dispose(
 
 
 //==============================================================================
-// 3.  COMPRESSION
+// 2.  COMPRESSION
 //==============================================================================
 
 /**
@@ -260,7 +210,7 @@ d_pdf_builtin_level(
 
 
 //==============================================================================
-// 4.  OUTPUT
+// 3.  OUTPUT
 //==============================================================================
 
 /**
@@ -278,18 +228,6 @@ d_pdf_builtin_write(
     char**                       _out,
     size_t*                      _length
 );
-
-
-//==============================================================================
-// 5.  LAYOUT ASSERTIONS
-//==============================================================================
-
-D_STATIC_ASSERT(D_PDF_COMPRESSION_BY_DEFAULT == 0,
-                "a zeroed set of options must follow the knobs");
-
-D_STATIC_ASSERT(D_PDF_COMPRESSION_COUNT == 3,
-                "a compression was added - extend d_pdf_builtin_compressing "
-                "and the C++ DPdfCompression");
 
 D_EXTERN_C_END
 
