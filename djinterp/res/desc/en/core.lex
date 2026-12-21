@@ -166,10 +166,15 @@ particle cannot function
 particle very function
 particle always function
 particle never function
+particle let function
+particle right function
+particle well function
 particle often function
 particle sometimes function
 particle usually function
 particle rarely function
+particle ever function
+particle got function
 particle only function
 particle thank function
 particle thanks function
@@ -648,7 +653,9 @@ adj yellow gloss="of the color between red and green"
 
 # ---- circumstances, said after the verb and what it takes ("push 5 now")
 adv again gloss="one more time"
+adv also gloss="as well; with the rest"
 adv already gloss="before now"
+adv still gloss="now, as before"
 adv away gloss="to another place"
 adv back gloss="to where it was"
 adv carefully gloss="with thought, to make no mistakes"
@@ -667,6 +674,7 @@ adv today gloss="on this day"
 adv together gloss="with each other"
 adv tomorrow gloss="on the day after today"
 adv too gloss="more than needed; with the rest"
+adv yet gloss="before now; until now"
 adv twice gloss="two times"
 adv yesterday gloss="on the day before today"
 

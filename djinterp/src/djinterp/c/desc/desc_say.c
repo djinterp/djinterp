@@ -1166,9 +1166,13 @@ d_internal_desc_np_features(
                                             PL));
     }
 
-    // else the count's own number
-    if ( (part != NULL) &&
-         (part->count >= 2u) )
+    // else the count's own number, unless it is said to be more than one: a
+    // bound's, "more than 2 numbers" (DS114 A)
+    if ( (part != NULL)       &&
+         (part->count >= 2u)  &&
+         (d_desc_term_part(_w->session,
+                           _term,
+                           "plural") == NULL) )
     {
         return features | (d_internal_desc_term_features(_w,
                                                          part->items[1]) &

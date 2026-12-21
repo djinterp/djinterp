@@ -79,6 +79,16 @@ namespace en {
     static const DConstruction<lang::english> st_while = { "st.while", "S" };
     // S st.unless : {CL} unless {CL} => (statement (unless $2 $1))
     static const DConstruction<lang::english> st_unless = { "st.unless", "S" };
+    // S st.before.early read : before {CL} , {CL} => (statement (before $1 $2))
+    static const DConstruction<lang::english> st_before_early = { "st.before.early", "S" };
+    // S st.after.early read : after {CL} , {CL} => (statement (after $1 $2))
+    static const DConstruction<lang::english> st_after_early = { "st.after.early", "S" };
+    // S st.until.early read : until {CL} , {CL} => (statement (until $1 $2))
+    static const DConstruction<lang::english> st_until_early = { "st.until.early", "S" };
+    // S st.while.early read : while {CL} , {CL} => (statement (while $1 $2))
+    static const DConstruction<lang::english> st_while_early = { "st.while.early", "S" };
+    // S st.unless.early read : unless {CL} , {CL} => (statement (unless $1 $2))
+    static const DConstruction<lang::english> st_unless_early = { "st.unless.early", "S" };
     // S cmd : {IMPS} => (command $1)
     static const DConstruction<lang::english> cmd = { "cmd", "S" };
     // S cmd.not : do not {IMP} => (command (not $1))
@@ -101,6 +111,26 @@ namespace en {
     static const DConstruction<lang::english> cmd_after = { "cmd.after", "S" };
     // S cmd.while : {IMPS} while {CL} => (command (while $2 $1))
     static const DConstruction<lang::english> cmd_while = { "cmd.while", "S" };
+    // S cmd.because : {IMPS} because {CL} => (command (because $2 $1))
+    static const DConstruction<lang::english> cmd_because = { "cmd.because", "S" };
+    // S cmd.because.early read : because {CL} , {IMPS} => (command (because $...
+    static const DConstruction<lang::english> cmd_because_early = { "cmd.because.early", "S" };
+    // S cmd.unless.early read : unless {CL} , {IMPS} => (command (unless $1 $2))
+    static const DConstruction<lang::english> cmd_unless_early = { "cmd.unless.early", "S" };
+    // S cmd.until.early read : until {CL} , {IMPS} => (command (until $1 $2))
+    static const DConstruction<lang::english> cmd_until_early = { "cmd.until.early", "S" };
+    // S cmd.before.early read : before {CL} , {IMPS} => (command (before $1 $2))
+    static const DConstruction<lang::english> cmd_before_early = { "cmd.before.early", "S" };
+    // S cmd.after.early read : after {CL} , {IMPS} => (command (after $1 $2))
+    static const DConstruction<lang::english> cmd_after_early = { "cmd.after.early", "S" };
+    // S cmd.while.early read : while {CL} , {IMPS} => (command (while $1 $2))
+    static const DConstruction<lang::english> cmd_while_early = { "cmd.while.early", "S" };
+    // S cmd.never read : never {IMP} => (command (not $1))
+    static const DConstruction<lang::english> cmd_never = { "cmd.never", "S" };
+    // S cmd.lets read : let us {IMPS} => (command $1)
+    static const DConstruction<lang::english> cmd_lets = { "cmd.lets", "S" };
+    // S cmd.let.me read : let me {IMPS} => (command $1)
+    static const DConstruction<lang::english> cmd_let_me = { "cmd.let.me", "S" };
     // S cmd.could.please read : {could|would|can|will} you please {IMP} => (c...
     static const DConstruction<lang::english> cmd_could_please = { "cmd.could.please", "S" };
     // S cmd.please.late read : {IMPS} , please => (command $1)
@@ -157,6 +187,10 @@ namespace en {
     static const DConstruction<lang::english> imps_first = { "imps.first", "IMPS" };
     // IMP imp.dat : {verb.base} {DAT} {OBJ} {many ARG} => (clause $1 (obj $3)...
     static const DConstruction<lang::english> imp_dat = { "imp.dat", "IMP" };
+    // IMP imp.also : also {verb.base} {OBJ} {many ARG} => (clause $1 (obj $2)...
+    static const DConstruction<lang::english> imp_also = { "imp.also", "IMP" };
+    // IMP imp.also.intr : also {verb.base} {many ARG} => (clause $1 (adv also...
+    static const DConstruction<lang::english> imp_also_intr = { "imp.also.intr", "IMP" };
     // IMP imp : {verb.base} {many ARG} => (clause $1 $2...)
     static const DConstruction<lang::english> imp = { "imp", "IMP" };
     // IMP imp.obj : {verb.base} {OBJ} {many ARG} => (clause $1 (obj $2) $3...)
@@ -179,6 +213,12 @@ namespace en {
     static const DConstruction<lang::english> imp_obj_q = { "imp.obj.q", "IMP" };
     // IMP imp.q : {verb.base} {EQ} => (clause $1 (that $2))
     static const DConstruction<lang::english> imp_q = { "imp.q", "IMP" };
+    // Q q.do.mid : {=do@1} {SUBJ} {MID} {verb.base} {OBJ} {many ARG} => (ques...
+    static const DConstruction<lang::english> q_do_mid = { "q.do.mid", "Q" };
+    // Q q.do.mid.intr : {=do@1} {SUBJ} {MID} {verb.base} {many ARG} => (quest...
+    static const DConstruction<lang::english> q_do_mid_intr = { "q.do.mid.intr", "Q" };
+    // Q q.be.mid : {=be.pres@1} {SUBJ} {MID} {COMP} => (question (clause be (...
+    static const DConstruction<lang::english> q_be_mid = { "q.be.mid", "Q" };
     // Q q.be : {=be.pres@1} {SUBJ} {COMP} => (question (clause be (subj $1) (...
     static const DConstruction<lang::english> q_be = { "q.be", "Q" };
     // Q q.be.not : {=be.pres@1} {SUBJ} not {COMP} => (question (clause be (su...
@@ -193,6 +233,20 @@ namespace en {
     static const DConstruction<lang::english> q_be_where_or_not = { "q.be.where.or-not", "Q" };
     // Q q.do.or-not read : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG} or not...
     static const DConstruction<lang::english> q_do_or_not = { "q.do.or-not", "Q" };
+    // Q q.tag read : {CL} , {=be} not {it|they|you|he|she|we|i|there} => (que...
+    static const DConstruction<lang::english> q_tag = { "q.tag", "Q" };
+    // Q q.tag.do read : {CL} , {=do} not {it|they|you|he|she|we|i} => (questi...
+    static const DConstruction<lang::english> q_tag_do = { "q.tag.do", "Q" };
+    // Q q.tag.have read : {CL} , {=have} not {it|they|you|he|she|we|i|there} ...
+    static const DConstruction<lang::english> q_tag_have = { "q.tag.have", "Q" };
+    // Q q.tag.modal read : {CL} , {modal|will} not {it|they|you|he|she|we|i|t...
+    static const DConstruction<lang::english> q_tag_modal = { "q.tag.modal", "Q" };
+    // Q q.tag.cannot read : {CL} , cannot {it|they|you|he|she|we|i|there} => ...
+    static const DConstruction<lang::english> q_tag_cannot = { "q.tag.cannot", "Q" };
+    // Q q.tag.yes read : {CL} , {=be} {it|they|you|he|she|we|i|there} => (que...
+    static const DConstruction<lang::english> q_tag_yes = { "q.tag.yes", "Q" };
+    // Q q.tag.right read : {CL} , {right|correct} => (question $1)
+    static const DConstruction<lang::english> q_tag_right = { "q.tag.right", "Q" };
     // Q q.be.adv : {=be.pres@1} {SUBJ} {COMP} {adv} => (question (clause be (...
     static const DConstruction<lang::english> q_be_adv = { "q.be.adv", "Q" };
     // Q q.be.past.adv : {=be.past@1} {SUBJ} {COMP} {adv} => (question (clause...
@@ -217,6 +271,12 @@ namespace en {
     static const DConstruction<lang::english> q_do = { "q.do", "Q" };
     // Q q.do.intr : {=do@1} {SUBJ} {verb.base} {many ARG} => (question (claus...
     static const DConstruction<lang::english> q_do_intr = { "q.do.intr", "Q" };
+    // Q q.do.freq : {=do@1} {SUBJ} {FREQ} {verb.base} {OBJ} {many ARG} => (qu...
+    static const DConstruction<lang::english> q_do_freq = { "q.do.freq", "Q" };
+    // Q q.do.freq.intr : {=do@1} {SUBJ} {FREQ} {verb.base} {many ARG} => (que...
+    static const DConstruction<lang::english> q_do_freq_intr = { "q.do.freq.intr", "Q" };
+    // Q q.be.freq : {=be.pres@1} {SUBJ} {FREQ} {COMP} => (question (clause be...
+    static const DConstruction<lang::english> q_be_freq = { "q.be.freq", "Q" };
     // Q q.do.not : {=do@1} {SUBJ} not {verb.base} {OBJ} {many ARG} => (questi...
     static const DConstruction<lang::english> q_do_not = { "q.do.not", "Q" };
     // Q q.do.not.intr : {=do@1} {SUBJ} not {verb.base} {many ARG} => (questio...
@@ -305,6 +365,8 @@ namespace en {
     static const DConstruction<lang::english> q_perf = { "q.perf", "Q" };
     // Q q.perf.intr : {=have@1} {SUBJ} {verb.part.past} {many ARG} => (questi...
     static const DConstruction<lang::english> q_perf_intr = { "q.perf.intr", "Q" };
+    // Q q.have.got read : {=have@1} {SUBJ} got {OBJ} {many ARG} => (question ...
+    static const DConstruction<lang::english> q_have_got = { "q.have.got", "Q" };
     // Q q.pass : {=be.pres@1} {SUBJ} {verb.part.past} {many ARG} => (question...
     static const DConstruction<lang::english> q_pass = { "q.pass", "Q" };
     // Q q.pass.past : {=be.past@1} {SUBJ} {verb.part.past} {many ARG} => (que...
@@ -429,6 +491,12 @@ namespace en {
     static const DConstruction<lang::english> q_wha_pass_past = { "q.wha.pass.past", "Q" };
     // Q q : {CL} => (question $1)
     static const DConstruction<lang::english> q = { "q", "Q" };
+    // CL cl.verb.mid : {SUBJ} {MID} {verb@1} {OBJ} {many ARG} => (clause $3 (...
+    static const DConstruction<lang::english> cl_verb_mid = { "cl.verb.mid", "CL" };
+    // CL cl.verb.mid.intr : {SUBJ} {MID} {verb@1} {many ARG} => (clause $3 (s...
+    static const DConstruction<lang::english> cl_verb_mid_intr = { "cl.verb.mid.intr", "CL" };
+    // CL cl.be.mid : {SUBJ} {=be.pres@1} {MID} {COMP} => (clause be (subj $1)...
+    static const DConstruction<lang::english> cl_be_mid = { "cl.be.mid", "CL" };
     // CL cl.be : {SUBJ} {=be.pres@1} {COMP} => (clause be (subj $1) (comp $2))
     static const DConstruction<lang::english> cl_be = { "cl.be", "CL" };
     // CL cl.be.not : {SUBJ} {=be.pres@1} not {COMP} => (clause be (subj $1) (...
@@ -585,6 +653,8 @@ namespace en {
     static const DConstruction<lang::english> cl_perf = { "cl.perf", "CL" };
     // CL cl.perf.intr : {SUBJ} {=have@1} {verb.part.past} {many ARG} => (clau...
     static const DConstruction<lang::english> cl_perf_intr = { "cl.perf.intr", "CL" };
+    // CL cl.have.got read : {SUBJ} {=have@1} got {OBJ} {many ARG} => (clause ...
+    static const DConstruction<lang::english> cl_have_got = { "cl.have.got", "CL" };
     // CL cl.perf.not : {SUBJ} {=have@1} not {verb.part.past} {OBJ} {many ARG}...
     static const DConstruction<lang::english> cl_perf_not = { "cl.perf.not", "CL" };
     // CL cl.perf.past : {SUBJ} had {verb.part.past} {OBJ} {many ARG} => (clau...
@@ -623,6 +693,8 @@ namespace en {
     static const DConstruction<lang::english> arg_on_top_of_it = { "arg.on.top.of.it", "ARG" };
     // ARG arg : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::english> arg = { "arg", "ARG" };
+    // ARG arg.as.well read : as well => (adv too)
+    static const DConstruction<lang::english> arg_as_well = { "arg.as.well", "ARG" };
     // ARG arg.pronoun : {prep} {pronoun.acc} => ($1 (pronoun $2))
     static const DConstruction<lang::english> arg_pronoun = { "arg.pronoun", "ARG" };
     // ARG arg.adv : {adv} => (adv $1)
@@ -685,6 +757,14 @@ namespace en {
     static const DConstruction<lang::english> freq_usually = { "freq.usually", "FREQ" };
     // FREQ freq.rarely : rarely => rarely
     static const DConstruction<lang::english> freq_rarely = { "freq.rarely", "FREQ" };
+    // FREQ freq.ever : ever => ever
+    static const DConstruction<lang::english> freq_ever = { "freq.ever", "FREQ" };
+    // MID mid.still : still => still
+    static const DConstruction<lang::english> mid_still = { "mid.still", "MID" };
+    // MID mid.already : already => already
+    static const DConstruction<lang::english> mid_already = { "mid.already", "MID" };
+    // MID mid.also : also => also
+    static const DConstruction<lang::english> mid_also = { "mid.also", "MID" };
     // WHO who.what : what => (wh what)
     static const DConstruction<lang::english> who_what = { "who.what", "WHO" };
     // WHO who.who : who => (wh who)
@@ -731,6 +811,12 @@ namespace en {
     static const DConstruction<lang::english> c_and = { "c.and", "COORD" };
     // COORD c.or : {list ITEM or} => (or $1...)
     static const DConstruction<lang::english> c_or = { "c.or", "COORD" };
+    // COORD c.and.each read : {ITEM} and {ITEM} and {ITEM} => (and $1 $2 $3)
+    static const DConstruction<lang::english> c_and_each = { "c.and.each", "COORD" };
+    // COORD c.either read : either {ITEM} or {ITEM} => (or $1 $2)
+    static const DConstruction<lang::english> c_either = { "c.either", "COORD" };
+    // COORD c.both read : both {ITEM} and {ITEM} => (and $1 $2)
+    static const DConstruction<lang::english> c_both = { "c.both", "COORD" };
     // COORD c.colon : {NPC} => $1
     static const DConstruction<lang::english> c_colon = { "c.colon", "COORD" };
     // CCOORD cc : {CITEM} => $1
@@ -879,6 +965,16 @@ namespace en {
     static const DConstruction<lang::english> ds_several = { "ds.several", "DETS" };
     // DETS ds.other : other => (det other)
     static const DConstruction<lang::english> ds_other = { "ds.other", "DETS" };
+    // DETS ds.gt : more than {number} => (num (rel > $1))
+    static const DConstruction<lang::english> ds_gt = { "ds.gt", "DETS" };
+    // DETS ds.lt : fewer than {number} => (num (rel < $1))
+    static const DConstruction<lang::english> ds_lt = { "ds.lt", "DETS" };
+    // DETS ds.lt.less read : less than {number} => (num (rel < $1))
+    static const DConstruction<lang::english> ds_lt_less = { "ds.lt.less", "DETS" };
+    // DETS ds.ge : at least {number} => (num (rel >= $1))
+    static const DConstruction<lang::english> ds_ge = { "ds.ge", "DETS" };
+    // DETS ds.le : at most {number} => (num (rel <= $1))
+    static const DConstruction<lang::english> ds_le = { "ds.le", "DETS" };
     // DETS ds.poss : {POSS} => (det $1)
     static const DConstruction<lang::english> ds_poss = { "ds.poss", "DETS" };
     // POSS poss.my : my => (poss I)

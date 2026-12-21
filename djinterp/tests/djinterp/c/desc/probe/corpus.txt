@@ -796,3 +796,50 @@ the file that is saved in the folder is big => the file that is saved into the f
 the box holding the file is red => the box that holds the file is red
 the boxes holding the files are red => the boxes that hold the files are red
 the test that failed ran again
+
+## said as English also says it (DS114 A): a clause that follows said
+## first, "never" and "let us" for commands, a tag after a statement, lists
+## with "and" before each, "either" and "both", adverbs before the verb, how
+## often asked, counts with a bound, and "have got"
+after you push 5, pop => pop after you push 5
+before you pop, push 5 => push 5 before you pop
+unless the stack is empty, pop => pop unless the stack is empty
+while the stack holds 5, pop => pop while the stack holds 5
+until the stack is empty, pop => pop until the stack is empty
+because the stack is full, pop => pop because the stack is full
+pop because the stack is full
+after I pushed 5, the stack held 5 => the stack held 5 after I pushed 5
+unless the stack is empty, the top is 5 => the top is 5 unless the stack is empty
+never pop => do not pop
+let us push 5 => push 5
+let's push 5 => push 5
+let me push 5 => push 5
+the stack is empty, isn't it? => is the stack empty?
+the stack holds 5, doesn't it? => does the stack hold 5?
+the stack has got 5, hasn't it? => does the stack have 5?
+the stack can hold 5, can't it? => can the stack hold 5?
+the stack is empty, is it? => is the stack empty?
+the stack is empty, right? => is the stack empty?
+push 5 and 6 and 7 => push 5, 6, and 7
+push either 5 or 6 => push 5 or 6
+push both 5 and 6 => push 5 and 6
+also push 5
+push 5 as well => push 5 too
+the stack still holds 5
+the stack is already empty
+the stack also holds 6
+does the stack still hold 5?
+is the stack already empty?
+is the stack still empty?
+does the stack always hold 5?
+is the stack ever empty?
+is the stack empty yet?
+does the stack hold more than 3 numbers?
+does the stack hold fewer than 3 numbers?
+does the stack hold less than 3 numbers? => does the stack hold fewer than 3 numbers?
+does the stack hold at least 3 numbers?
+does the stack hold at most 3 numbers?
+are there more than 2 numbers on the stack?
+the stack holds at least 2 numbers
+has the stack got 5? => does the stack have 5?
+the stack has got 5 => the stack has 5

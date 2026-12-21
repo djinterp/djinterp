@@ -50,6 +50,13 @@ S st.after          : {CL} after {CL}            => (statement (after $2 $1))
 S st.until          : {CL} until {CL}            => (statement (until $2 $1))
 S st.while          : {CL} while {CL}            => (statement (while $2 $1))
 S st.unless         : {CL} unless {CL}           => (statement (unless $2 $1))
+# and those that follow said first, as the others can be (DS114 A): "after
+# you push 5, the stack holds 5"; written as they follow
+S st.before.early read : before {CL} , {CL}      => (statement (before $1 $2))
+S st.after.early read : after {CL} , {CL}        => (statement (after $1 $2))
+S st.until.early read : until {CL} , {CL}        => (statement (until $1 $2))
+S st.while.early read : while {CL} , {CL}        => (statement (while $1 $2))
+S st.unless.early read : unless {CL} , {CL}      => (statement (unless $1 $2))
 
 # ---- sentences: commands. A command wraps what it is said under, as a
 # statement does, and a command not to: (command (not CLAUSE)), so that a
@@ -65,6 +72,21 @@ S cmd.until         : {IMPS} until {CL}          => (command (until $2 $1))
 S cmd.before        : {IMPS} before {CL}         => (command (before $2 $1))
 S cmd.after         : {IMPS} after {CL}          => (command (after $2 $1))
 S cmd.while         : {IMPS} while {CL}          => (command (while $2 $1))
+S cmd.because       : {IMPS} because {CL}        => (command (because $2 $1))
+# said first (DS114 A): "unless the stack is empty, pop", "after you push 5,
+# pop"; written as they follow
+S cmd.because.early read : because {CL} , {IMPS} => (command (because $1 $2))
+S cmd.unless.early read : unless {CL} , {IMPS}   => (command (unless $1 $2))
+S cmd.until.early read : until {CL} , {IMPS}     => (command (until $1 $2))
+S cmd.before.early read : before {CL} , {IMPS}   => (command (before $1 $2))
+S cmd.after.early read : after {CL} , {IMPS}     => (command (after $1 $2))
+S cmd.while.early read : while {CL} , {IMPS}     => (command (while $1 $2))
+# a command not to, said with "never" (DS114 A), as "do not" says it; and
+# one asked with the one who asks, "let's" ("let us") or "let me", as the
+# command it is
+S cmd.never read    : never {IMP}                => (command (not $1))
+S cmd.lets read     : let us {IMPS}              => (command $1)
+S cmd.let.me read   : let me {IMPS}              => (command $1)
 # a request asked as a question, which "please" makes one: "could you push 5"
 # is asked of what you can do (Q q.modal), "could you please push 5" is asked
 # for
@@ -118,6 +140,10 @@ IMPS imps.first read : first {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
 # 5" is refused, "'push' does not take two objects." (desc_frames.c). Written
 # so where the receiver is a pronoun (DS109 C), the writer trying it first
 IMP imp.dat         : {verb.base} {DAT} {OBJ} {many ARG}      => (clause $1 (obj $3) $2 $4...)
+# "also" before the verb (DS114 A), the adverb it is after: "also push 5";
+# first, so that it is written where it is said
+IMP imp.also        : also {verb.base} {OBJ} {many ARG}     => (clause $1 (obj $2) (adv also) $3...)
+IMP imp.also.intr   : also {verb.base} {many ARG}        => (clause $1 (adv also) $2...)
 IMP imp             : {verb.base} {many ARG}         => (clause $1 $2...)
 IMP imp.obj         : {verb.base} {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
 # a verb's particle before its object, as "take the top off" says it after
@@ -139,6 +165,12 @@ IMP imp.obj.q       : {verb.base} {OBJ} {EQ}                  => (clause $1 (obj
 IMP imp.q           : {verb.base} {EQ}                        => (clause $1 (that $2))
 
 # ---- questions: yes or no, the auxiliary first
+# an adverb said before the verb or after "be" (DS114 A): "does the stack
+# still hold 5?", "is it already empty?"; first, so that these are written
+# where they are said, before what the adverbs said last are written by
+Q q.do.mid           : {=do@1} {SUBJ} {MID} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (adv $2) $5...))
+Q q.do.mid.intr      : {=do@1} {SUBJ} {MID} {verb.base} {many ARG}  => (question (clause $3 (subj $1) (adv $2) $4...))
+Q q.be.mid           : {=be.pres@1} {SUBJ} {MID} {COMP}              => (question (clause be (subj $1) (comp $3) (adv $2)))
 Q q.be              : {=be.pres@1} {SUBJ} {COMP}          => (question (clause be (subj $1) (comp $2)))
 Q q.be.not          : {=be.pres@1} {SUBJ} not {COMP}      => (question (clause be (subj $1) (comp $2) (not)))
 Q q.be.past.not     : {=be.past@1} {SUBJ} not {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (not)))
@@ -148,6 +180,15 @@ Q q.be.past         : {=be.past@1} {SUBJ} {COMP}     => (question (clause be (su
 Q q.be.or-not read  : {=be.pres@1} {SUBJ} {COMP} or not     => (question (clause be (subj $1) (comp $2)))
 Q q.be.where.or-not read : {=be.pres@1} {SUBJ} {ARG} or not => (question (clause be (subj $1) $2))
 Q q.do.or-not read  : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG} or not => (question (clause $2 (subj $1) (obj $3) $4...))
+# a statement with a tag after it, which asks it (DS114 A): "the stack is
+# empty, isn't it?", "it holds 5, doesn't it?", "it is empty, right?"
+Q q.tag read        : {CL} , {=be} not {it|they|you|he|she|we|i|there} => (question $1)
+Q q.tag.do read     : {CL} , {=do} not {it|they|you|he|she|we|i}       => (question $1)
+Q q.tag.have read   : {CL} , {=have} not {it|they|you|he|she|we|i|there} => (question $1)
+Q q.tag.modal read  : {CL} , {modal|will} not {it|they|you|he|she|we|i|there} => (question $1)
+Q q.tag.cannot read : {CL} , cannot {it|they|you|he|she|we|i|there}   => (question $1)
+Q q.tag.yes read    : {CL} , {=be} {it|they|you|he|she|we|i|there}     => (question $1)
+Q q.tag.right read  : {CL} , {right|correct}                           => (question $1)
 # an adverb after be's complement or phrase (DS111 A): "is the stack empty
 # now?", "is 5 on the stack now?"; "how many numbers are on the stack now?"
 # asks with it, below
@@ -163,6 +204,11 @@ Q q.exist           : {=be.pres@1} there {SUBJ} {many ARG}      => (question (cl
 Q q.exist.past      : {=be.past@1} there {SUBJ} {many ARG} => (question (clause exist (subj $1) (tense past) $2...))
 Q q.do              : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) $4...))
 Q q.do.intr         : {=do@1} {SUBJ} {verb.base} {many ARG}          => (question (clause $2 (subj $1) $3...))
+# how often, asked (DS114 A): "does the stack always hold 5?", "is it ever
+# empty?"
+Q q.do.freq         : {=do@1} {SUBJ} {FREQ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (freq $2) $5...))
+Q q.do.freq.intr    : {=do@1} {SUBJ} {FREQ} {verb.base} {many ARG}   => (question (clause $3 (subj $1) (freq $2) $4...))
+Q q.be.freq         : {=be.pres@1} {SUBJ} {FREQ} {COMP}             => (question (clause be (subj $1) (comp $3) (freq $2)))
 Q q.do.not          : {=do@1} {SUBJ} not {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) $4... (not)))
 Q q.do.not.intr     : {=do@1} {SUBJ} not {verb.base} {many ARG}       => (question (clause $2 (subj $1) $3... (not)))
 # "not" before the subject, as a contraction puts it ("isn't the stack
@@ -215,6 +261,8 @@ Q q.prog.intr       : {=be.pres@1} {SUBJ} {verb.ger} {many ARG}           => (qu
 Q q.prog.past.intr  : {=be.past@1} {SUBJ} {verb.ger} {many ARG}       => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3...))
 Q q.perf            : {=have@1} {SUBJ} {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4...))
 Q q.perf.intr       : {=have@1} {SUBJ} {verb.part.past} {many ARG}   => (question (clause $2 (subj $1) (aspect perfect) $3...))
+# "have got", which is "have" (DS114 A): "has the stack got 5?"
+Q q.have.got read   : {=have@1} {SUBJ} got {OBJ} {many ARG}          => (question (clause have (subj $1) (obj $2) $3...))
 Q q.pass            : {=be.pres@1} {SUBJ} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
 Q q.pass.past       : {=be.past@1} {SUBJ} {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (voice passive) $3...))
 
@@ -304,6 +352,12 @@ Q q.wha.pass.past   : {WHA} {=be.past@2} {SUBJ} {verb.part.past} {many ARG} => (
 Q q                 : {CL}                                         => (question $1)
 
 # ---- clauses: be
+# an adverb said before the verb or after "be" (DS114 A): "the stack still
+# holds 5", "it is already empty", "it also holds 6"; first, as in a
+# question
+CL cl.verb.mid       : {SUBJ} {MID} {verb@1} {OBJ} {many ARG}     => (clause $3 (subj $1) (obj $4) (adv $2) $5...)
+CL cl.verb.mid.intr  : {SUBJ} {MID} {verb@1} {many ARG}      => (clause $3 (subj $1) (adv $2) $4...)
+CL cl.be.mid         : {SUBJ} {=be.pres@1} {MID} {COMP}           => (clause be (subj $1) (comp $3) (adv $2))
 CL cl.be            : {SUBJ} {=be.pres@1} {COMP}                => (clause be (subj $1) (comp $2))
 CL cl.be.not        : {SUBJ} {=be.pres@1} not {COMP}            => (clause be (subj $1) (comp $2) (not))
 CL cl.be.past       : {SUBJ} {=be.past@1} {COMP}           => (clause be (subj $1) (comp $2) (tense past))
@@ -410,6 +464,7 @@ CL cl.prog.past.not.intr : {SUBJ} {=be.past@1} not {verb.ger} {many ARG} => (cla
 # done: have and the participle
 CL cl.perf          : {SUBJ} {=have@1} {verb.part.past} {OBJ} {many ARG}      => (clause $2 (subj $1) (obj $3) (aspect perfect) $4...)
 CL cl.perf.intr     : {SUBJ} {=have@1} {verb.part.past} {many ARG}            => (clause $2 (subj $1) (aspect perfect) $3...)
+CL cl.have.got read : {SUBJ} {=have@1} got {OBJ} {many ARG}          => (clause have (subj $1) (obj $2) $3...)
 CL cl.perf.not      : {SUBJ} {=have@1} not {verb.part.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (aspect perfect) $4... (not))
 CL cl.perf.past     : {SUBJ} had {verb.part.past} {OBJ} {many ARG}            => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4...)
 CL cl.perf.past.intr : {SUBJ} had {verb.part.past} {many ARG}                 => (clause $2 (subj $1) (tense past) (aspect perfect) $3...)
@@ -443,6 +498,8 @@ ARG  arg.on.top say        : on top                    => (onto (np top))
 ARG  arg.on.top.of say     : on top of {COORD}         => (onto (np top (of $1)))
 ARG  arg.on.top.of.it say  : on top of {pronoun.acc}   => (onto (np top (of (pronoun $1))))
 ARG  arg            : {prep} {COORD}       => ($1 $2)
+# "as well" said last, as "too" says it (DS114 A)
+ARG  arg.as.well read : as well            => (adv too)
 ARG  arg.pronoun    : {prep} {pronoun.acc} => ($1 (pronoun $2))
 ARG  arg.adv        : {adv}                => (adv $1)
 # a frame's phrase with what it marks left out, its preposition alone after
@@ -487,6 +544,10 @@ FREQ freq.often     : often                => often
 FREQ freq.sometimes : sometimes            => sometimes
 FREQ freq.usually   : usually              => usually
 FREQ freq.rarely    : rarely               => rarely
+FREQ freq.ever      : ever                 => ever
+MID  mid.still      : still                => still
+MID  mid.already    : already              => already
+MID  mid.also       : also                 => also
 
 # the words a question asks with: a thing, a thing of a kind, a circumstance
 WHO  who.what       : what                 => (wh what)
@@ -524,6 +585,11 @@ EQ   eq.whether     : whether {CL}                           => (question $1)
 COORD c             : {ITEM}             => $1
 COORD c.and         : {list ITEM and}    => (and $1...)
 COORD c.or          : {list ITEM or}     => (or $1...)
+# a list with "and" before each (DS114 A), and "either ... or", "both ...
+# and": "push 5 and 6 and 7", "push either 5 or 6"; written as lists are
+COORD c.and.each read : {ITEM} and {ITEM} and {ITEM} => (and $1 $2 $3)
+COORD c.either read : either {ITEM} or {ITEM}         => (or $1 $2)
+COORD c.both read   : both {ITEM} and {ITEM}          => (and $1 $2)
 COORD c.colon       : {NPC}              => $1
 CCOORD cc           : {CITEM}            => $1
 CCOORD cc.and       : {list CITEM and}   => (and $1...)
@@ -638,6 +704,14 @@ DETS ds.many        : many        => (det many)
 DETS ds.few         : a few       => (det few)
 DETS ds.several     : several     => (det several)
 DETS ds.other       : other       => (det other)
+# a count said with a bound (DS114 A): "more than 3 numbers", "at least 2
+# numbers", "fewer than 4 numbers"; the count is a comparison's, (num (rel >
+# 3)), as a comparison says it
+DETS ds.gt          : more than {number}   => (num (rel > $1))
+DETS ds.lt          : fewer than {number}  => (num (rel < $1))
+DETS ds.lt.less read : less than {number}  => (num (rel < $1))
+DETS ds.ge          : at least {number}    => (num (rel >= $1))
+DETS ds.le          : at most {number}     => (num (rel <= $1))
 DETS ds.poss        : {POSS}      => (det $1)
 POSS poss.my        : my          => (poss I)
 POSS poss.your      : your        => (poss you)
@@ -946,3 +1020,44 @@ expect np.named shift on he i she they we you {verb.framed.ger} {verb.ger} # the
 expect np.named.pl shift on he i she they we you {verb.framed.ger} {verb.ger} # the same, of things named so
 expect np.nn shift on he i she they we you {verb.framed.ger} {verb.ger} # the same, of a noun before a noun
 expect np.nn.of shift on he i she they we you {verb.framed.ger} {verb.ger} # the same
+
+# "both" and "either" begin a determiner or a list of two (DS114 A: "both the
+# numbers", "both 5 and 6"; "either box", "either 5 or 6"); a second "and"
+# goes on with a list or begins a list with "and" before each ("5 and 6 and
+# 7"); and "as" begins a verb's phrase or "as well". Each the words after
+# it decide
+expect [the] d.the on most non nonempty very {adj.base} {adj.sup} # the determiner's "the", or the first item's
+expect [the] ds.the on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect [the] {many PRE} on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect d.either {many PRE} on most non nonempty very {adj.base} {adj.sup} # a determiner, or a list of two
+expect d.either shift on {noun.sg} {number} # the same, its noun or the list's first item
+expect {list ITEM and} shift on and # the list goes on, or "and" before each
+expect {many ARG} shift on as # a phrase, or "as well"
+
+# a count with a bound (DS114 A) begins as a comparison does: "more than 3
+# numbers" is a count of numbers, or more than three numbers are; and it may
+# follow a clause that ends without its object ("the numbers that it holds
+# more than ..."). The words after it decide
+expect ds.gt i.number on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # a bound, or a comparison's item
+expect ds.lt i.number on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect ds.lt.less i.number on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect ds.ge i.number on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect ds.le i.number on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.pl} # the same
+expect ds.gt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect ds.lt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect ds.lt.less {many PRE} on most non nonempty very {adj.base}
+    {adj.sup} # the same
+expect ds.ge {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect ds.le {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect [that] shift on at fewer less more # a relative clause's end, or a bound
+expect rels.verb.intr shift on at fewer less more # the same
+expect rels.past.intr shift on at fewer less more # the same
+expect relp.verb.intr shift on at fewer less more # the same
+expect relp.past.intr shift on at fewer less more # the same

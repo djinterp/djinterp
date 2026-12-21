@@ -1331,23 +1331,24 @@ d_internal_min_stack_fill(
 
 /**
  * @brief M2 for a command: its first part that _parts does not name, or an
- *        adverb but "now", refused naming the part's word.
+ *        adverb but those passed by, refused naming the part's word.
  *
  * @param[in]  _s       the stack in words.
  * @param[in]  _clause  the command's clause.
  * @param[in]  _parts   the parts it may have, `NULL` after the last.
+ * @param[in]  _passed  the adverbs passed by, `NULL` after the last.
  * @param[out] _reply   the refusal, where there is one.
  * @return D_DESC_REFUSED when a part is refused, else 0.
  */
 static int
-d_internal_min_stack_as_said(
+d_internal_min_stack_as_said_with(
     struct dj_min_stack_desc*  _s,
     const struct dj_desc_term* _clause,
     const char* const*         _parts,
+    const char* const*         _passed,
     struct dj_desc_reply*      _reply
 )
 {
-    static const char* const     now[]   = { "now", NULL };
     static const char* const     words[] = { "adv", "freq", NULL };
     const struct dj_desc_term*   other = NULL;
     const char*                  word = NULL;
@@ -1357,7 +1358,7 @@ d_internal_min_stack_as_said(
                                        _clause,
                                        2,
                                        _parts,
-                                       now);
+                                       _passed);
 
     // nothing more than the command takes
     if (other == NULL)
@@ -1391,6 +1392,34 @@ d_internal_min_stack_as_said(
                                        other,
                                        NULL,
                                        why);
+}
+
+/**
+ * @brief d_internal_min_stack_as_said_with, "now", "also" and "too" the
+ *        adverbs passed by: what is done is done now, and with the rest
+ *        (DS114 A).
+ *
+ * @param[in]  _s       the stack in words.
+ * @param[in]  _clause  the command's clause.
+ * @param[in]  _parts   the parts it may have, `NULL` after the last.
+ * @param[out] _reply   the refusal, where there is one.
+ * @return D_DESC_REFUSED when a part is refused, else 0.
+ */
+static int
+d_internal_min_stack_as_said(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    const char* const*         _parts,
+    struct dj_desc_reply*      _reply
+)
+{
+    static const char* const now[] = { "now", "also", "too", NULL };
+
+    return d_internal_min_stack_as_said_with(_s,
+                                             _clause,
+                                             _parts,
+                                             now,
+                                             _reply);
 }
 
 /**
@@ -1840,14 +1869,18 @@ d_internal_min_stack_popped_as_said(
 {
     static const char* const     parts[] = { "obj", "from", "off", "adv",
                                              NULL };
+    static const char* const     passed[] = { "now", "also", "too", "away",
+                                              "out", NULL };
     const struct dj_desc_term*   from = NULL;
     size_t                       i = 0u;
 
-    // a pop that says more than it does is refused
-    if (d_internal_min_stack_as_said(_s,
-                                     _clause,
-                                     parts,
-                                     _reply) != 0)
+    // a pop that says more than it does is refused; "away" and "out" are
+    // the way a pop goes (DS112 A)
+    if (d_internal_min_stack_as_said_with(_s,
+                                          _clause,
+                                          parts,
+                                          passed,
+                                          _reply) != 0)
     {
         return 1;
     }
@@ -3321,7 +3354,8 @@ d_internal_min_stack_holding(
  * @brief M2 for a question: what it asks about is now, with be or exist, or
  *        hold, have or contain (DS90 A), and says nothing but its subject, what
  *        is held (obj), where (on, or in: DS90 A), what (comp), "not" and
- *        "now", which the question handler answers or refuses
+ *        "now" (or "yet", "still", "already": DS114 A), which the question
+ *        handler answers or refuses
  *        (d_internal_min_stack_question).
  *
  * @note The first part it says besides is refused: a time (past, will, an
@@ -3341,7 +3375,8 @@ d_internal_min_stack_asked(
 {
     static const char* const     parts[] = { "subj", "obj", "on", "in", "at",
                                              "comp", "adv", "not", NULL };
-    static const char* const     now[]   = { "now", NULL };
+    static const char* const     now[]   = { "now", "yet", "still",
+                                             "already", NULL };
     static const char* const     times[] = { "tense", "modal", "aspect",
                                              "voice", "freq", NULL };
     const struct dj_desc_term* verb = d_desc_term_item(_clause,
@@ -4369,6 +4404,246 @@ d_internal_min_stack_relation(
 }
 
 /**
+ * @brief The count a question asks whether the stack holds: (np number (num
+ *        X)) with X a number or a sum, or a bound, (rel OP X) or (rel
+ *        between X Y) (DS114 A); of numbers, items or things, and nothing
+ *        more.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _np       the noun phrase, or `NULL`.
+ * @return its (num X)'s X, or `NULL` where it asks no count.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_count_asked(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _np
+)
+{
+    static const char* const   counted[] = { "num", "plural", NULL };
+    const struct dj_desc_term* num = d_desc_term_part(_session,
+                                                      _np,
+                                                      "num");
+
+    // numbers, items or things, counted, and said with nothing more
+    if ( (num == NULL)                       ||
+         (num->count != 2u)                  ||
+         !( d_internal_min_stack_np(_session,
+                                    _np,
+                                    "number",
+                                    "item")  ||
+            d_internal_min_stack_np(_session,
+                                    _np,
+                                    "thing",
+                                    NULL) )  ||
+         (d_internal_min_stack_other(_session,
+                                     _np,
+                                     2u,
+                                     counted,
+                                     NULL) != NULL) )
+    {
+        return NULL;
+    }
+
+    return num->items[1];
+}
+
+/**
+ * @brief Whether the stack holds as many as a count asks: a number or a
+ *        sum's value, or a bound's, worked out exactly (DS114 A).
+ *
+ * @param[in]  _s      the stack in words.
+ * @param[in]  _count  the count: X, or (rel OP X), or (rel between X Y).
+ * @param[out] _holds  1 when it holds as many, else 0.
+ * @return 0, or -1 where the count has no exact value or no relation the
+ *         stack knows.
+ */
+static int
+d_internal_min_stack_count_holds(
+    const struct dj_min_stack_desc* _s,
+    const struct dj_desc_term*      _count,
+    int*                            _holds
+)
+{
+    static const char* const   ops[]    = { "<", "<=", "=", ">=", ">",
+                                            "between", NULL };
+    struct dj_desc*            session  = _s->session;
+    struct dj_desc_number      held     = { 0, 0, 0u, 0u };
+    struct dj_desc_number      value    = { 0, 0, 0u, 0u };
+    int                        cmp[2]   = { 0, 0 };
+    const int                  bound    = d_desc_term_is(session,
+                                                         _count,
+                                                         "rel");
+    size_t                     k        = bound ? 0u : 2u;
+    const size_t               first    = bound ? 2u : 0u;
+    const size_t               last     = bound ? _count->count : 1u;
+
+    // a bound's relation, by its index; a count alone is equal to
+    while ( bound             &&
+            (ops[k] != NULL)  &&
+            !d_internal_min_stack_symbol(session,
+                                         d_desc_term_item(_count,
+                                                          1),
+                                         ops[k]) )
+    {
+        ++k;
+    }
+
+    // none known, or a bound with too few or too many values
+    if ( (ops[k] == NULL)                                    ||
+         ( bound &&
+           (_count->count != ( (k == 5u) ? 4u : 3u )) ) )
+    {
+        return -1;
+    }
+
+    held.digits = (int64_t)_s->count;
+
+    // each value, a number or a sum worked out exactly, compared with the
+    // count held
+    for (size_t i = first; i < last; ++i)
+    {
+        const struct dj_desc_term* x = bound ? _count->items[i] : _count;
+
+        // no number, or a sum with no exact value
+        if (d_desc_calc_value(session,
+                              x,
+                              &value) != D_DESC_CALC_EXACT)
+        {
+            return -1;
+        }
+
+        cmp[i - first] = d_internal_min_stack_compare(&held,
+                                                      &value);
+    }
+
+    *_holds = d_internal_min_stack_stands(k,
+                                          cmp[0],
+                                          cmp[1]);
+
+    return 0;
+}
+
+/**
+ * @brief Does the stack hold 3 numbers? more than 3? at least 2? are there
+ *        fewer than 4 numbers on it? "Yes, there are three numbers on the
+ *        stack.", "No, there are two numbers on the stack." (DS114 A)
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the question's clause.
+ * @param[in]     _subj    its subject, or `NULL`.
+ * @param[in]     _on      what it asks about being on or in, or `NULL`.
+ * @param[in]     _comp    its complement, or `NULL`.
+ * @return the answer, or `NULL` for a question that asks no count.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_counts(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _on,
+    const struct dj_desc_term* _comp
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* count = NULL;
+    const struct dj_desc_term* said = NULL;
+    int                        holds = 0;
+
+    // nothing but on or in the stack, and nothing that it is
+    if ( (_comp != NULL)  ||
+         ( (_on != NULL) &&
+           !d_internal_min_stack_is_it(_s,
+                                       _on) ) )
+    {
+        return NULL;
+    }
+
+    // what is held, by the stack: does it hold 3 numbers?
+    if (d_internal_min_stack_holding(session,
+                                     _clause))
+    {
+        count = d_internal_min_stack_is_it(_s,
+                                           _subj)
+                    ? d_internal_min_stack_count_asked(
+                          session,
+                          d_internal_min_stack_role(session,
+                                                    _clause,
+                                                    "obj"))
+                    : NULL;
+    }
+    // what is there, or is on it: are there 3 numbers on the stack?
+    else if ( d_internal_min_stack_symbol(session,
+                                          d_desc_term_item(_clause,
+                                                           1),
+                                          "exist")  ||
+              ( d_internal_min_stack_symbol(session,
+                                            d_desc_term_item(_clause,
+                                                             1),
+                                            "be")  &&
+                (_on != NULL) ) )
+    {
+        count = d_internal_min_stack_count_asked(session,
+                                                 _subj);
+    }
+
+    // no count, or one with no exact value
+    if ( (count == NULL)  ||
+         (d_internal_min_stack_count_holds(_s,
+                                           count,
+                                           &holds) != 0) )
+    {
+        return NULL;
+    }
+
+    // how many there are, with yes or no before it
+    said = d_internal_min_stack_how_many(_s);
+
+    return d_internal_min_stack_make(session,
+                                     "statement",
+                                     d_desc_term_item(said,
+                                                      1),
+                                     d_internal_min_stack_read(
+                                         session,
+                                         holds ? "(yes)" : "(no)"),
+                                     NULL);
+}
+
+/**
+ * @brief The answer to a question asked without "not" that is not whether
+ *        the stack is empty nor how its top stands: a count first (DS114 A),
+ *        else the rest (d_internal_min_stack_answer).
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the clause.
+ * @param[in]     _subj    its subject, or `NULL`.
+ * @param[in]     _on      what it asks about being on or in, or `NULL`.
+ * @param[in]     _comp    its complement, or `NULL`.
+ * @return the answer, or `NULL` for a question the stack does not answer.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_answer_counted(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _on,
+    const struct dj_desc_term* _comp
+)
+{
+    const struct dj_desc_term* answer = d_internal_min_stack_counts(_s,
+                                                                    _clause,
+                                                                    _subj,
+                                                                    _on,
+                                                                    _comp);
+
+    return (answer != NULL) ? answer
+                            : d_internal_min_stack_answer(_s,
+                                                          _clause,
+                                                          _subj,
+                                                          _on,
+                                                          _comp);
+}
+
+/**
  * @brief Is the stack empty? Is it not empty? "No, the stack is empty."
  *        answers the second (L47 B). Is it non-empty? asks the second, and
  *        "Yes, the stack is non-empty." answers it (DS90 A).
@@ -4894,9 +5169,9 @@ d_internal_min_stack_plain_said(
 
 /**
  * @brief A clause in its plain form (DS97 A): a pop's "off" alone dropped,
- *        "take the top off" a pop of the top; and "there is" a number asked
- *        as where the number is, "is there a 5 on the stack?" as "is 5 on the
- *        stack?".
+ *        and its "out" (DS112 A), "take the top off" a pop of the top; and
+ *        "there is" a number asked as where the number is, "is there a 5 on
+ *        the stack?" as "is 5 on the stack?".
  *
  * @param[in,out] _s       the stack in words, for its session.
  * @param[in]     _clause  the clause, its parts plain.
@@ -4948,7 +5223,7 @@ d_internal_min_stack_plain_clause(
         changed   = (_items[1] != NULL);
     }
 
-    // a pop's "off" alone, the way a pop goes: dropped
+    // a pop's "off" or "out" alone, the way a pop goes: dropped (DS112 A)
     for (size_t i = 2u;
          ( (d_internal_min_stack_symbol(session,
                                         verb,
@@ -4956,9 +5231,12 @@ d_internal_min_stack_plain_clause(
            (i < *_count) );
          ++i)
     {
-        if ( d_desc_term_is(session,
-                            _items[i],
-                            "off")  &&
+        if ( ( d_desc_term_is(session,
+                              _items[i],
+                              "off") ||
+               d_desc_term_is(session,
+                              _items[i],
+                              "out") )  &&
              (_items[i]->count == 1u) )
         {
             changed = 1;
@@ -5292,15 +5570,16 @@ d_internal_min_stack_question(
                                              _dry,
                                              _reply);
     }
-    // the rest asks nothing with "not": refused below, as can-say
+    // the rest asks nothing with "not": refused below, as can-say. A count
+    // first: does it hold more than 3 numbers? (DS114 A)
     else if ( !negated  &&
               placed )
     {
-        answer = d_internal_min_stack_answer(_s,
-                                             _clause,
-                                             subj,
-                                             where,
-                                             comp);
+        answer = d_internal_min_stack_answer_counted(_s,
+                                                     _clause,
+                                                     subj,
+                                                     where,
+                                                     comp);
     }
 
     if (answer == NULL)

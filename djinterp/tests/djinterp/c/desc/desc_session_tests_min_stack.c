@@ -479,8 +479,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
     { "tell me the stack",        D_TESTS_DESC_CAN_SAY },
     { "push me 5",                "'push' does not take two objects." },
     { "push 5 onto",              "The sentence ended too soon: I expected a "
-                                  "determiner, a text, a pronoun, a number, a "
-                                  "noun, an adjective, a name, or 'her'." },
+                                  "determiner, a preposition, a text, a "
+                                  "pronoun, a number, a noun, a name, or an "
+                                  "adjective." },
     { "pop the stack top",        "I popped 5; the stack is empty." },
     // a near word is suggested for one no lexicon has, but not where the
     // sentence would read only as an answer, which nothing asked for
@@ -552,6 +553,16 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
     { NULL, NULL }
 };
 
+// a pop said with "away" or "out", the way it goes (DS112 A)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_pop_ways[] =
+{
+    { "push 1 and 2 and 3",       "I pushed 1, 2, and 3; 3 is on top." },
+    { "take the top away",        "I popped 3; 2 is on top." },
+    { "take the top out",         "I popped 2; 1 is on top." },
+    { "take out the top",         "I popped 1; the stack is empty." },
+    { NULL, NULL }
+};
+
 // a question said under a verb of telling or knowing, handed on by the
 // session as the question it asks (DS110 C): the stack answers each as it
 // answers the question
@@ -588,6 +599,68 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_british[] =
                                   "on top." },
     { "what is on top?",          "8 is on top." },
     { "pop",                      "I popped 8; 5 is on top." },
+    { NULL, NULL }
+};
+
+// English as it is also said (DS114 A): counts asked with a bound, a tag
+// after a statement, "have got", "yet", "still", "already", "also", "as well",
+// "let us", lists with "and" before each, "both"; and what the stack does not
+// yet do: a choice, "never", a command said with "unless" or "because", how
+// often
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
+{
+    { "push 1, 2 and 3",          "I pushed 1, 2, and 3; 3 is on top." },
+    { "does the stack hold more than 2 numbers?",
+                                  "Yes, there are three numbers on the "
+                                  "stack." },
+    { "are there at least 4 numbers on the stack?",
+                                  "No, there are three numbers on the "
+                                  "stack." },
+    { "does the stack hold fewer than 5 numbers?",
+                                  "Yes, there are three numbers on the "
+                                  "stack." },
+    { "does it have at most 3 numbers?",
+                                  "Yes, there are three numbers on the "
+                                  "stack." },
+    { "does the stack hold 3 numbers?",
+                                  "Yes, there are three numbers on the "
+                                  "stack." },
+    { "are there 2 numbers on the stack?",
+                                  "No, there are three numbers on the "
+                                  "stack." },
+    { "does the stack hold 2 plus 1 numbers?",
+                                  "Yes, there are three numbers on the "
+                                  "stack." },
+    { "the stack is empty, isn't it?",
+                                  "No, the stack is not empty." },
+    { "the stack holds 3, doesn't it?",
+                                  "Yes, the stack holds 3." },
+    { "the stack has got 2, hasn't it?",
+                                  "Yes, the stack has 2." },
+    { "has the stack got 9?",     "No, the stack does not have 9." },
+    { "is the stack empty yet?",  "No, the stack is not empty." },
+    { "does the stack still hold 1?",
+                                  "Yes, the stack holds 1." },
+    { "is the stack already empty?",
+                                  "No, the stack is not empty." },
+    { "also push 4",              "I pushed 4; 4 is on top." },
+    { "push 5 as well",           "I pushed 5; 5 is on top." },
+    { "push 6 too",               "I pushed 6; 6 is on top." },
+    { "pop too",                  "I popped 6; 5 is on top." },
+    { "let us push 7",            "I pushed 7; 7 is on top." },
+    { "let's pop",                "I popped 7; 5 is on top." },
+    { "push 8 and 9 and 10",      "I pushed 8, 9, and 10; 10 is on top." },
+    { "push both 11 and 12",      "I pushed 11 and 12; 12 is on top." },
+    { "push either 13 or 14",     "A stack of numbers takes numbers only." },
+    { "never pop",                "Nothing here is for the stack." },
+    { "unless the stack is empty, pop",
+                                  "Nothing here is for the stack." },
+    { "pop because the stack is full",
+                                  "Nothing here is for the stack." },
+    { "is the stack ever empty?", "I can say only how the stack is now." },
+    { "clear the stack",          "I cleared the stack; it is empty." },
+    { "does the stack hold more than 0 numbers?",
+                                  "No, there are no numbers on the stack." },
     { NULL, NULL }
 };
 
@@ -1356,12 +1429,28 @@ d_tests_desc_min_stack(
                           0);
 
     (void)d_test_suite_test(_suite,
+                            "a pop said with \"away\" or \"out\" (DS112 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_pop_ways,
+                          0);
+
+    (void)d_test_suite_test(_suite,
                             "a question said under a verb of telling or "
                             "knowing, handed on as the question it asks; "
                             "each answered (DS110 C)");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_asked_q,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "English as it is also said: counts with a "
+                            "bound, tags, adverbs before the verb, and lists "
+                            "(DS114 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_also,
                           0);
 
     (void)d_test_suite_test(_suite,
