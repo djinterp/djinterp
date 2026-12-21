@@ -29,8 +29,8 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_DESC_* knobs, each described where it is defined below, with its
-* default: the parts built (desc itself, English, suggestions, echo, and a
-* language's knob, D_CFG_DESC_ and its name as desc_gen names it from
+* default: the parts built (desc itself, English, French, suggestions, echo,
+* and a language's knob, D_CFG_DESC_ and its name as desc_gen names it from
 * res/desc/<tag>/language.def); the bounds a sentence, a session and a pack may
 * reach; a verb's frames; the features' width; the style's defaults
 * (D_CFG_DESC_STYLE_*); the ties' defaults; the tree whose lexicons desc's
@@ -56,6 +56,7 @@ TABLE OF CONTENTS
          3.  D_CFG_DESC_SUGGEST
          4.  D_CFG_DESC_SUGGEST_DISTANCE
          5.  D_CFG_DESC_ECHO
+         6.  D_CFG_DESC_FRENCH
     2.  Bounds
          1.  D_CFG_DESC_TOKENS
          2.  D_CFG_DESC_SLOTS
@@ -173,6 +174,14 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_ECHO
     #define D_CFG_DESC_ECHO 1
 #endif  // D_CFG_DESC_ECHO
+
+// 1.1.6
+// D_CFG_DESC_FRENCH
+//   configuration: 1 builds French (desc_fr.h): its profile, morphology,
+// numbers, core lexicon and core grammar (DS120). 1 by default.
+#ifndef D_CFG_DESC_FRENCH
+    #define D_CFG_DESC_FRENCH 1
+#endif  // D_CFG_DESC_FRENCH
 
 // 1.2    Bounds
 //------------------------------------------------------------------------------

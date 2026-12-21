@@ -44,11 +44,12 @@ for cc in gcc clang; do for std in c99 c11 c17 c2x; do
     w=$("$H/build.sh" "$N" $cc $std g++ c++17 2>&1 | grep -cE "warning|error")
     r=$(checks ./desc_session_tests)
     t=$(./desc_talk < "$H/english.txt" | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)
-    say "C $cc $std" "warnings $w;$r; transcript $t"
+    f=$(./desc_talk --lang fr < "$H/french.txt" | cmp -s - "$H/french.expected" && echo same || echo DIFFERS)
+    say "C $cc $std" "warnings $w;$r; transcript $t, French's $f"
 done; done
 
 # step 4's gate: English's grammars as LR tables, every conflict declared
-say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(core|stack): pass') of 2 pass; LALR(1) $(./desc_conflicts --lalr | grep -cE '^(core|stack): pass') of 2 pass"
+say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(fr\.)?(core|stack): pass') of 4 pass; LALR(1) $(./desc_conflicts --lalr | grep -cE '^(fr\.)?(core|stack): pass') of 4 pass"
 
 # step 7's gate: each pack in desc's tree, made as a session loads it, held
 # to its specs, the set it makes checked and its corpus read, its stamp the
@@ -60,7 +61,7 @@ say "packs (step 7)" "$(./desc_pack "$N"/res/desc/*/*.pack > packs.txt 2>&1; s=$
 # L23 A's gate: every lexicon's glosses in words a lexicon has, as the word
 # form holds a gloss typed to (d_desc_elicit_gloss; DS35 D)
 gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/desc_glosses.c" $("$H/units.sh" "$N" elicit files) -o desc_glosses > /dev/null 2>&1
-say "glosses (L23 A)" "$(last ./desc_glosses "$N"/res/desc/*/*.lex)"
+say "glosses (L23 A)" "$(last ./desc_glosses "$N"/res/desc/en/*.lex); French's $(last ./desc_glosses --lang fr "$N"/res/desc/fr/*.lex | sed 's/^glosses: //')"
 
 # step 5's gate: the corpus, read by step 5's parser, and again by the chart
 # reader it replaced, kept as its oracle, every sentence to the same meanings
@@ -70,6 +71,8 @@ gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$
 c=$(./corpus --stack --oracle < "$H/corpus.txt" 2>&1)
 say "corpus (step 5)" "$(echo "$c" | grep -oE '^[0-9]+ of [0-9]+ sentences' | sed 's/sentences/pass/'); $(echo "$c" | grep -c '^ORACLE') differ from the chart reader"
 say "oracle (step 5)" "$(echo "$c" | grep '^oracle:' | sed 's/^oracle: //')"
+c=$(./corpus --lang fr --stack --oracle < "$H/corpus_fr.txt" 2>&1)
+say "French corpus (DS120)" "$(echo "$c" | grep -oE '^[0-9]+ of [0-9]+ sentences' | sed 's/sentences/pass/'); $(echo "$c" | grep -c '^ORACLE') differ from the chart reader"
 
 # L19 A: the gate on reading time, the corpus at -O2, each sentence its
 # fastest of 50 readings, held to this machine's last record
@@ -119,6 +122,9 @@ cd ..
 f=0; for u in $("$H/units.sh" "$N" own); do
     gcc -std=c99 -pedantic -Wall -Wextra -Werror -DD_CFG_DESC_ENGLISH=0 -I"$N/inc" -c "$u" -o off.o 2>/dev/null || f=$((f+1)); done
 say "English switched off" "$f units fail"
+f=0; for u in $("$H/units.sh" "$N" own); do
+    gcc -std=c99 -pedantic -Wall -Wextra -Werror -DD_CFG_DESC_FRENCH=0 -I"$N/inc" -c "$u" -o off.o 2>/dev/null || f=$((f+1)); done
+say "French switched off" "$f units fail"
 
 say "negative compiles" "$("$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" g++ c++98 c++20 > neg_g.txt && "$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" clang++ c++98 c++20 > neg_c.txt && echo "all as meant ($(cat neg_g.txt neg_c.txt | wc -l) builds)" || echo WRONG)"
 

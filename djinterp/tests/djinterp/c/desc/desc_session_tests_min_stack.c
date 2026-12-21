@@ -21,6 +21,7 @@
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
+#include "../../../../inc/djinterp/c/desc/desc_fr.h"  // French
 #include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // the stack
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
@@ -661,6 +662,61 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
     { "clear the stack",          "I cleared the stack; it is empty." },
     { "does the stack hold more than 0 numbers?",
                                   "No, there are no numbers on the stack." },
+    { NULL, NULL }
+};
+
+// the stack spoken to in French (DS120): the transcript probe/french.txt
+// holds, its replies French's, its meanings English's; a command in vous's
+// imperative, and in tu's; a question with "est-ce que", inverted and with its
+// mark alone; a frame's prepositions said in French (DS126)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
+{
+    { "décrivez la pile",         "La pile est vide." },
+    { "empilez 5",                "J'ai empilé 5 ; 5 est au sommet." },
+    { "empilez 3, 8 et 13",       "J'ai empilé 3, 8 et 13 ; 13 est au "
+                                  "sommet." },
+    { "qu'est-ce qui est au sommet ?",
+                                  "13 est au sommet." },
+    { "combien de nombres sont sur la pile ?",
+                                  "Il y a quatre nombres sur la pile." },
+    { "montrez la pile",          "La pile contient quatre nombres : 13, 8, "
+                                  "3 et 5 ; 13 est au sommet." },
+    { "est-ce que la pile est vide ?",
+                                  "Non, la pile n'est pas vide." },
+    { "la pile est-elle vide ?",  "Non, la pile n'est pas vide." },
+    { "dépilez",                  "J'ai dépilé 13 ; 8 est au sommet." },
+    { "dépilez 2 nombres",        "J'ai dépilé 8 et 3 ; 5 est au sommet." },
+    { "empile 1,5",               "J'ai empilé 1,5 ; 1,5 est au sommet." },
+    { "empilez -3",               "J'ai empilé -3 ; -3 est au sommet." },
+    { "est-ce que 5 est sur la pile ?",
+                                  "Oui, 5 est sur la pile." },
+    { "est-ce que le sommet est supérieur à 5 ?",
+                                  "Non, le sommet n'est pas supérieur à 5." },
+    { "est-ce que le sommet est entre 1 et 5 ?",
+                                  "Non, le sommet n'est pas entre 1 et 5." },
+    { "est-ce que la pile contient plus de 2 nombres ?",
+                                  "Oui, il y a trois nombres sur la pile." },
+    { "videz la pile",            "J'ai vidé la pile ; elle est vide." },
+    { "dépilez",                  "La pile est vide. Il n'y a rien à "
+                                  "dépiler." },
+    { "empilez",                  "Empiler quoi ? Dites un nombre : empilez "
+                                  "5." },
+    { "empilez vingt et un",      "J'ai empilé 21 ; 21 est au sommet." },
+    { "appelez la pile todo",     "J'ai appelé la pile todo." },
+    { "empilez 4 sur todo",       "J'ai empilé 4 ; 4 est au sommet." },
+    { "quelle est la taille de todo ?",
+                                  "Il y a deux nombres sur la pile." },
+    { "pouvez-vous empiler 6 ?",  "J'ai empilé 6 ; 6 est au sommet." },
+    { "empilez 7, s'il vous plaît",
+                                  "J'ai empilé 7 ; 7 est au sommet." },
+    { "montrez-moi la pile",      "La pile contient quatre nombres : 7, 6, "
+                                  "4 et 21 ; 7 est au sommet." },
+    { "empilez 5 de la pile",     "« empiler » ne prend pas « de » ; il "
+                                  "prend « sur », « à » ou « dans »." },
+    { "dépilez -1 nombres",       "Je dépile un nombre entier de nombres, "
+                                  "au moins un." },
+    { "n'empilez pas 5",          "Rien ici n'est pour la pile." },
+    { "empilez psh",              "Je ne connais pas le mot « psh »." },
     { NULL, NULL }
 };
 
@@ -1442,6 +1498,13 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_asked_q,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "the stack spoken to in French (DS120)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_in_french,
                           0);
 
     (void)d_test_suite_test(_suite,

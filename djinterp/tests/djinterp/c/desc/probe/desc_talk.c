@@ -6,7 +6,7 @@
 * written back, indented, in the session's language. With --echo the replies
 * follow how the conversation has been written (number forms, the serial comma,
 * digit grouping). english.txt, beside it, gives english.expected.
-*   usage:   desc_talk [--echo] < SENTENCES
+*   usage:   desc_talk [--echo] [--lang TAG] < SENTENCES
 *
 *
 * requires:  C99 <--> C23
@@ -21,6 +21,7 @@
 #include <string.h>  // strlen, strcmp
 // djinterp
 #include "djinterp/c/desc/desc_en.h"                    // English
+#include "djinterp/c/desc/desc_fr.h"                    // French
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 // re_std
 #include "re_std/c/cstdint/dstdint.h"  // uint8_t
@@ -74,10 +75,22 @@ main(
         {
             echo = 1;
         }
+        // --lang fr, en-GB, en (DS120)
+        else if ( (strcmp(_argv[i],
+                          "--lang") == 0) &&
+                  (i + 1 < _argc) )
+        {
+            ++i;
+            language = (strcmp(_argv[i],
+                               "fr") == 0)    ? &dj_desc_fr
+                     : (strcmp(_argv[i],
+                               "en-GB") == 0) ? &dj_desc_en_gb
+                                              : &dj_desc_en;
+        }
         else
         {
             fprintf(stderr,
-                    "usage: desc_talk [--echo]\n");
+                    "usage: desc_talk [--echo] [--lang TAG]\n");
 
             return 2;
         }

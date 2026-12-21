@@ -1,0 +1,29 @@
+# what min_stack says in French besides what desc writes from terms: why it
+# will not do a thing (DS120), by the names English's container.stack.msg
+# gives them. not-exact, no-value and too-big follow the sum they are about,
+# as desc writes it: "1 divisé par 3 n'a pas de valeur exacte, ...". A mark
+# that French spaces (; : ? !) has its narrow no-break space before it.
+
+push-what    = Empiler quoi ? Dites un nombre : empilez 5.
+numbers-only = Une pile de nombres ne prend que des nombres.
+not-exact    = n'a pas de valeur exacte, et une pile de nombres ne contient que des nombres exacts.
+no-value     = n'a pas de valeur : cela divise par 0.
+too-big      = demande plus de chiffres qu'un nombre n'en contient : 18 au plus.
+onto-only    = J'empile sur la pile, et nulle part ailleurs.
+from-top     = Une pile se dépile par son sommet ; dites combien : dépilez 2 nombres.
+pop-numbers  = Je dépile des nombres de la pile.
+pop-whole    = Je dépile un nombre entier de nombres, au moins un.
+nothing      = Il n'y a rien à dépiler.
+at-most      = Je dépile au plus 64 nombres à la fois.
+one-stack    = Je connais une seule pile : dites la pile.
+can-say      = Je peux dire ce qui est au sommet, combien de nombres sont sur la pile, si elle est vide, si un nombre y est, et comment son sommet se compare à un nombre.
+tell-me      = Dites-moi quoi faire de la pile, ou posez-moi une question sur elle.
+call-what    = L'appeler comment ? Dites un nom : appelez la pile todo.
+known-word   = Je connais déjà « %s » comme mot ; appelez la pile autrement.
+now-only     = Je ne peux dire que ce qu'est la pile maintenant.
+once-now     = Je le fais une fois, maintenant ; dites-le sans « %s ».
+none-done    = Je n'en ai rien fait.
+not-stack    = Ce n'est pas pour la pile, donc je n'en ai rien fait.
+too-few-then = La pile en contiendrait alors trop peu, donc je n'en ai rien fait.
+name-alone   = Je ne nomme la pile que si c'est tout ce que vous dites, donc je n'en ai rien fait.
+at-most-do   = Je fais au plus %s choses à la fois, donc je n'en ai rien fait.

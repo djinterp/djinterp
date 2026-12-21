@@ -2,11 +2,11 @@
 * djinterp [desc]                                                 desc_glosses.c
 *
 *   L23 A's gate: every gloss of every lexicon named, read into one English
-* session with its core, held to the rule the word form holds a gloss typed to
-* (d_desc_elicit_gloss): each word one a lexicon has, or a number word. Prints
-* each gloss that is not, with its first word no lexicon has, then a count;
-* exits 1 when any is not.
-*   usage:   desc_glosses LEX...
+* session with its core (or a French one, with --lang fr: DS120), held to the
+* rule the word form holds a gloss typed to (d_desc_elicit_gloss): each word
+* one a lexicon has, or a number word. Prints each gloss that is not, with its
+* first word no lexicon has, then a count; exits 1 when any is not.
+*   usage:   desc_glosses [--lang fr] LEX...
 *
 *
 * requires:  C99 <--> C23
@@ -19,10 +19,12 @@
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // FILE, fread, printf
 #include <stdlib.h>  // free, malloc
+#include <string.h>  // strcmp
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_elicit.h"   // d_desc_elicit_gloss
 #include "djinterp/c/desc/desc_en.h"       // English
+#include "djinterp/c/desc/desc_fr.h"       // French
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
 #include "djinterp/c/desc/desc_session.h"  // sessions
 
@@ -88,7 +90,15 @@ main(
     char** _argv
 )
 {
-    struct dj_desc*         session = d_desc_new(&dj_desc_en);
+    const int                      french = ( (_argc > 2)              &&
+                                              (strcmp(_argv[1],
+                                                      "--lang") == 0)  &&
+                                              (strcmp(_argv[2],
+                                                      "fr") == 0) );
+    const struct dj_desc_language* language = french ? &dj_desc_fr
+                                                     : &dj_desc_en;
+    const int                      first = french ? 3 : 1;
+    struct dj_desc*         session = d_desc_new(language);
     struct dj_desc_lexicon* words[D_INTERNAL_PROBE_LEXICONS] = { NULL };
     char*                   texts[D_INTERNAL_PROBE_LEXICONS] = { NULL };
     int                     n       = 0;
@@ -96,25 +106,25 @@ main(
     unsigned long           bad     = 0u;
 
     // no session, no lexicon named, or too many
-    if ( (session == NULL)  ||
-         (_argc < 2)        ||
-         (_argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
+    if ( (session == NULL)    ||
+         (_argc < first + 1)  ||
+         (_argc - first > D_INTERNAL_PROBE_LEXICONS) )
     {
         fprintf(stderr,
-                "usage: desc_glosses LEX...\n");
+                "usage: desc_glosses [--lang fr] LEX...\n");
 
         return 2;
     }
 
     // each lexicon named
-    for (int i = 1; i < _argc; ++i)
+    for (int i = first; i < _argc; ++i)
     {
         size_t size     = 0u;
         char   why[256] = { 0 };
 
         texts[n] = d_internal_probe_file(_argv[i],
                                          &size);
-        words[n] = d_desc_lexicon_new(&dj_desc_en,
+        words[n] = d_desc_lexicon_new(language,
                                       _argv[i]);
 
         // one that cannot be read or does not load
@@ -164,7 +174,7 @@ main(
                                      sizeof(word)))
             {
                 printf("%s %s: \"%s\" lacks '%s'\n",
-                       _argv[k + 1],
+                       _argv[k + first],
                        e->lemma,
                        e->gloss,
                        word);

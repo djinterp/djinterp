@@ -1,0 +1,16 @@
+# the stack's French pack (DS120): what min_stack's receiver reads and says
+# in French beyond desc's core, as English's container.stack.pack is. Its
+# grammar is checked against the core grammar it extends: desc_pack --stamp
+# writes the digest below.
+pack container.stack
+version 1
+language fr
+ir 0
+checked 4ade76f8d70245cf
+receiver container.stack
+extends S CL ITEM
+defines NAMED
+lexicon container.stack.lex
+grammar container.stack.gram
+messages container.stack.msg
+corpus container.stack.corpus

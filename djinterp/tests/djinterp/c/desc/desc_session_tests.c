@@ -24,6 +24,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
+#include "../../../../inc/djinterp/c/desc/desc_fr.h"               // French
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s (DS81 A)
 #include "../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
@@ -734,6 +735,235 @@ d_tests_desc_british(
 
     d_desc_free(us);
     d_desc_free(gb);
+
+    return;
+}
+
+/*
+d_tests_desc_french
+  French, desc's second language (DS120).
+  Tests the following:
+  - its tag and name; a session; its grammar loads
+  - numbers in words, cardinal and ordinal, either gender, read back alike
+  - a French sentence and its English means the same
+  - it writes as French does: elided and joined words, a narrow no-break
+    space before a question's mark, its forms in each tense and mood, a
+    participle agreeing with its subject
+*/
+static void
+d_tests_desc_french(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct
+    {
+        long long   value;
+        int         feminine;
+        const char* cardinal;
+        const char* ordinal;
+    }
+    numbers[] =
+    {
+        { 0,       0, "zéro",                 "zéroième" },
+        { 1,       1, "une",                  "première" },
+        { 17,      0, "dix-sept",             "dix-septième" },
+        { 21,      1, "vingt et une",         "vingt et unième" },
+        { 71,      0, "soixante et onze",     "soixante et onzième" },
+        { 80,      0, "quatre-vingts",        "quatre-vingtième" },
+        { 81,      1, "quatre-vingt-une",     "quatre-vingt-unième" },
+        { 99,      0, "quatre-vingt-dix-neuf", "quatre-vingt-dix-neuvième" },
+        { 200,     0, "deux cents",           "deux centième" },
+        { 201,     0, "deux cent un",         "deux cent unième" },
+        { 1000,    0, "mille",                "millième" },
+        { 2000000, 0, "deux millions",        "deux millionième" },
+        { -5,      0, "moins cinq",           "moins cinquième" },
+        { 0,       0, NULL,                   NULL }
+    };
+    static const char* const both[] =
+    {
+        "la pile est vide",                  "the stack is empty",
+        "est-ce que la pile est vide ?",     "is the stack empty?",
+        "il y a trois nombres sur la pile",  "there are three numbers on "
+                                             "the stack",
+        "la pile n'est pas vide",            "the stack is not empty",
+        NULL
+    };
+    static const char* const own[] =
+    {
+        "L'élément est au sommet.",
+        "Cet élément est vide.",
+        "Mon idée est bonne.",
+        "Le sommet du fichier est vide.",
+        "Le sommet des piles est vide.",
+        "J'ai empilé 5.",
+        "La pile n'est pas vide.",
+        "Est-ce que la pile est vide ?",
+        "Qu'est-ce qui est au sommet ?",
+        "Empilez 1,5.",
+        "La pile était vide.",
+        "La pile sera pleine.",
+        "Vous empileriez 5.",
+        "Nous empilerons 5.",
+        "La pile a été vidée.",
+        "Les nombres sont empilés.",
+        NULL
+    };
+    struct dj_desc* const  fr     = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const  en     = d_desc_new(&dj_desc_en);
+    struct dj_desc_report  report = { 0 };
+    char                   meant[1024] = { 0 };
+    char                   said[256] = { 0 };
+    int                    words  = 1;
+    int                    alike  = 1;
+    int                    writes = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "its tag and name; a session; its grammar loads");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL)             &&
+                   (en != NULL)             &&
+                   (strcmp(dj_desc_fr.tag,
+                           "fr") == 0)      &&
+                   (strcmp(dj_desc_fr.name,
+                           "French") == 0)  &&
+                   (dj_desc_fr.grammar != dj_desc_en.grammar) ));
+
+    (void)d_test_suite_test(_suite,
+                            "numbers in words, cardinal and ordinal, either "
+                            "gender, read back alike");
+
+    // each number: its words, and its cardinal read back
+    for (size_t i = 0; numbers[i].cardinal != NULL; ++i)
+    {
+        char                  card[128] = { 0 };
+        char                  ord[128] = { 0 };
+        char                  copy[128] = { 0 };
+        const char*           token[32] = { NULL };
+        size_t                size[32] = { 0u };
+        size_t                n = 0u;
+        struct dj_desc_number back = { 0 };
+
+        (void)d_desc_fr_cardinal((int64_t)numbers[i].value,
+                                 numbers[i].feminine,
+                                 card,
+                                 sizeof(card));
+        (void)d_desc_fr_ordinal((int64_t)numbers[i].value,
+                                numbers[i].feminine,
+                                ord,
+                                sizeof(ord));
+        words = words                                         &&
+                (strcmp(card,
+                        numbers[i].cardinal) == 0)            &&
+                ( (numbers[i].value == 0) ||
+                  (strcmp(ord,
+                          numbers[i].ordinal) == 0) );
+
+        // the cardinal's words, a hyphen one of its own, read back
+        (void)snprintf(copy,
+                       sizeof(copy),
+                       "%s",
+                       card);
+
+        for (char* at = copy; ( (*at != '\0') && (n < 32u) ); )
+        {
+            if (*at == ' ')
+            {
+                *at++ = '\0';
+
+                continue;
+            }
+
+            if (*at == '-')
+            {
+                token[n]  = "-";
+                size[n++] = 1u;
+                *at++     = '\0';
+
+                continue;
+            }
+
+            token[n] = at;
+
+            while ( (*at != '\0')  &&
+                    (*at != ' ')   &&
+                    (*at != '-') )
+            {
+                ++at;
+            }
+
+            size[n] = (size_t)(at - token[n]);
+            ++n;
+        }
+
+        words = words                                         &&
+                (d_internal_desc_fr_number_read(&dj_desc_fr,
+                                                token,
+                                                size,
+                                                n,
+                                                &back) == n)  &&
+                (back.digits == (int64_t)numbers[i].value);
+    }
+
+    D_TEST_CHECK(_suite,
+                 words);
+
+    (void)d_test_suite_test(_suite,
+                            "a French sentence and its English means the "
+                            "same");
+
+    // each pair: the same meaning, read in each language
+    for (size_t i = 0;
+         ( (fr != NULL)  &&
+           (en != NULL)  &&
+           (both[i] != NULL) );
+         i += 2u)
+    {
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       d_internal_tests_desc_meaning(fr,
+                                                     both[i]));
+        alike = alike               &&
+                (meant[0] != '\0')  &&
+                (strcmp(meant,
+                        d_internal_tests_desc_meaning(en,
+                                                      both[i + 1u])) == 0);
+    }
+
+    D_TEST_CHECK(_suite,
+                 alike);
+
+    (void)d_test_suite_test(_suite,
+                            "it writes as French does: elided and joined "
+                            "words, a question's mark, its forms, a "
+                            "participle's agreement");
+
+    // each sentence: read, and written back as it was
+    for (size_t i = 0;
+         ( (fr != NULL) &&
+           (own[i] != NULL) );
+         ++i)
+    {
+        writes = writes                               &&
+                 (d_desc_read(fr,
+                              own[i],
+                              strlen(own[i]),
+                              &report) == D_DESC_OK)  &&
+                 (report.count != 0u)                 &&
+                 (d_desc_say(fr,
+                             report.readings[0].meaning,
+                             NULL,
+                             said,
+                             sizeof(said)) > 0u)      &&
+                 (strcmp(said,
+                         own[i]) == 0);
+    }
+
+    D_TEST_CHECK(_suite,
+                 writes);
+
+    d_desc_free(en);
+    d_desc_free(fr);
 
     return;
 }
@@ -2279,6 +2509,7 @@ d_tests_desc(
     d_tests_desc_place(_suite);
     d_tests_desc_root(_suite);
     d_tests_desc_british(_suite);
+    d_tests_desc_french(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

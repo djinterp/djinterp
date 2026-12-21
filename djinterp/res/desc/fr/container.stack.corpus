@@ -1,0 +1,21 @@
+# min_stack's corpus in French (DS120): sentences in its words that must read
+# one meaning, write back as they were (or as what follows "=>"), and read
+# back the same, which a session reads when it checks the stack's pack
+# (desc_pack.h). Naming the stack is not here: a name is a live word, which
+# only a stack gives, so the conversation tests read it. A question's mark
+# has the narrow no-break space before it that French writes.
+empilez 5
+empile 5 => empilez 5
+empiler 5 => empilez 5
+empilez 5 sur la pile
+dépilez
+dépilez 2 nombres => dépilez deux nombres
+dépilez 2 nombres de la pile => dépilez deux nombres de la pile
+videz la pile
+montrez la pile
+décrivez la pile
+ajoutez 5 à la pile
+la pile est vide
+est-ce que la pile est vide ?
+qu'est-ce qui est au sommet ?
+combien de nombres sont sur la pile ?

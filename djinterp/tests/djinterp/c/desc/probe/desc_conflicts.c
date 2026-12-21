@@ -28,6 +28,7 @@
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_en.h"                    // English
+#include "djinterp/c/desc/desc_fr.h"                    // French
 #include "djinterp/c/desc/desc_lr.h"                    // the tables
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 
@@ -36,6 +37,13 @@
 static const char* const dj_internal_texts[] =
 {
     "res/desc/en/core.gram", "res/desc/en/container.stack.gram"
+};
+
+// dj_internal_texts_fr
+//   constant: French's grammars' files, for the report's places (DS120).
+static const char* const dj_internal_texts_fr[] =
+{
+    "res/desc/fr/core.gram", "res/desc/fr/container.stack.gram"
 };
 
 /**
@@ -98,6 +106,7 @@ d_internal_write_bnf(
  * @brief One build, its counts and its findings, on standard output.
  *
  * @param[in] _name      the build's name, as printed.
+ * @param[in] _language  the language.
  * @param[in] _stack     nonzero for the stack's grammar, else the core's.
  * @param[in] _kind      the tables' kind: IELR(1) or LALR(1).
  * @param[in] _declared  nonzero to report the declared conflicts too, each with
@@ -107,14 +116,15 @@ d_internal_write_bnf(
  */
 static long
 d_internal_check(
-    const char* _name,
-    int         _stack,
-    unsigned    _kind,
-    int         _declared,
-    const char* _bnf
+    const char*                    _name,
+    const struct dj_desc_language* _language,
+    int                            _stack,
+    unsigned                       _kind,
+    int                            _declared,
+    const char*                    _bnf
 )
 {
-    struct dj_desc*             session = d_desc_new(&dj_desc_en);
+    struct dj_desc*             session = d_desc_new(_language);
     struct dj_min_stack_desc*   stack   = NULL;
     struct dj_desc_lr*          lr      = NULL;
     struct dj_desc_lr_counts    counts = { 0 };
@@ -162,7 +172,9 @@ d_internal_check(
            (unsigned long)counts.undeclared);
     const long failing = (lr != NULL) ? (long)d_desc_lr_failing(lr) : -1;
     const size_t need = d_desc_lr_report(lr,
-                                         dj_internal_texts,
+                                         (_language == &dj_desc_fr)
+                                             ? dj_internal_texts_fr
+                                             : dj_internal_texts,
                                          2u,
                                          _declared,
                                          NULL,
@@ -173,7 +185,8 @@ d_internal_check(
     if (report != NULL)
     {
         d_desc_lr_report(lr,
-                         dj_internal_texts,
+                         (_language == &dj_desc_fr) ? dj_internal_texts_fr
+                                                    : dj_internal_texts,
                          2u,
                          _declared,
                          report,
@@ -250,23 +263,41 @@ main(
     }
 
     const long a = d_internal_check("core",
+                                    &dj_desc_en,
                                     0,
                                     kind,
                                     declared,
                                     bnf);
     const long b = d_internal_check("stack",
+                                    &dj_desc_en,
+                                    1,
+                                    kind,
+                                    declared,
+                                    bnf);
+    const long c = d_internal_check("fr.core",
+                                    &dj_desc_fr,
+                                    0,
+                                    kind,
+                                    declared,
+                                    bnf);
+    const long d = d_internal_check("fr.stack",
+                                    &dj_desc_fr,
                                     1,
                                     kind,
                                     declared,
                                     bnf);
 
     // a check with no session, or no stack
-    if ( (a < 0) ||
-         (b < 0) )
+    if ( (a < 0)  ||
+         (b < 0)  ||
+         (c < 0)  ||
+         (d < 0) )
     {
         return 2;
     }
 
-    return ( (a == 0) &&
-             (b == 0) ) ? 0 : 1;
+    return ( (a == 0)  &&
+             (b == 0)  &&
+             (c == 0)  &&
+             (d == 0) ) ? 0 : 1;
 }

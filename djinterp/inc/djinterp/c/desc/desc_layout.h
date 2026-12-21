@@ -49,15 +49,20 @@
 
 
 /*
-THE LAYOUT, for en (English)
+THE LAYOUT, for en (English), fr (French)
 
 en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
-    unused bits 4 (0xF000); others' bits seen 0 (0x0)
-  number    bits  0-1   en
-  person    bits  2-3   en
-  tense     bits  4-5   en
-  verbform  bits  6-7   en
-  case      bits  8-9   en
+    unused bits 1 (0x8000); others' bits seen 3 (0x7000)
+fr (French): 3 octets, fields 0x37FFF, high 0x252AA, low 0x12D55
+    unused bits 7 (0xFC8000); others' bits seen 0 (0x0)
+  number    bits  0-1   en fr
+  person    bits  2-3   en fr
+  tense     bits  4-5   en fr
+  verbform  bits  6-7   en fr
+  mood      bits 10-12  fr
+  gender    bits 13-14  fr
+  case      bits  8-9   en fr
+  shape     bits 16-17  fr
   degree    bits 10-11  en
 */
 
@@ -86,10 +91,10 @@ en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
 #define D_DESC_HAS_PERSON                     1
 #define D_DESC_HAS_TENSE                      1
 #define D_DESC_HAS_VERBFORM                   1
-#define D_DESC_HAS_MOOD                       0
-#define D_DESC_HAS_GENDER                     0
+#define D_DESC_HAS_MOOD                       1
+#define D_DESC_HAS_GENDER                     1
 #define D_DESC_HAS_CASE                       1
-#define D_DESC_HAS_SHAPE                      0
+#define D_DESC_HAS_SHAPE                      1
 #define D_DESC_HAS_DEGREE                     1
 
 
@@ -102,51 +107,53 @@ en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
 // no built language's width reaches is left out, and a dimension no built
 // language has is 0 with all its values.
 
-// number: en
+// number: en, fr
 #define D_DESC_FEATURE_NUMBER                0x00000003u
 #define     D_DESC_FEATURE_SG                0x00000001u
 #define     D_DESC_FEATURE_PL                0x00000002u
 #define     D_DESC_FEATURE_DUAL              0x00000003u
 
-// person: en
+// person: en, fr
 #define D_DESC_FEATURE_PERSON                0x0000000Cu
 #define     D_DESC_FEATURE_FIRST             0x00000004u
 #define     D_DESC_FEATURE_SECOND            0x00000008u
 #define     D_DESC_FEATURE_THIRD             0x0000000Cu
 
-// tense: en
+// tense: en, fr
 #define D_DESC_FEATURE_TENSE                 0x00000030u
 #define     D_DESC_FEATURE_PRESENT           0x00000010u
 #define     D_DESC_FEATURE_PAST              0x00000020u
 #define     D_DESC_FEATURE_FUTURE            0x00000030u
 
-// verbform: en
+// verbform: en, fr
 #define D_DESC_FEATURE_VERBFORM              0x000000C0u
 #define     D_DESC_FEATURE_INFINITIVE        0x00000040u
 #define     D_DESC_FEATURE_PARTICIPLE        0x00000080u
 #define     D_DESC_FEATURE_GERUND            0x000000C0u
 
-// mood: no built language
-#define D_DESC_FEATURE_MOOD                  0x00000000u
-#define     D_DESC_FEATURE_INDICATIVE        0x00000000u
-#define     D_DESC_FEATURE_IMPERATIVE        0x00000000u
-#define     D_DESC_FEATURE_SUBJUNCTIVE       0x00000000u
+// mood: fr
+#define D_DESC_FEATURE_MOOD                  0x00001C00u
+#define     D_DESC_FEATURE_INDICATIVE        0x00000400u
+#define     D_DESC_FEATURE_IMPERATIVE        0x00000800u
+#define     D_DESC_FEATURE_SUBJUNCTIVE       0x00000C00u
+#define     D_DESC_FEATURE_CONDITIONAL       0x00001000u
 
-// gender: no built language
-#define D_DESC_FEATURE_GENDER                0x00000000u
-#define     D_DESC_FEATURE_MASC              0x00000000u
-#define     D_DESC_FEATURE_FEM               0x00000000u
-#define     D_DESC_FEATURE_NEUT              0x00000000u
+// gender: fr
+#define D_DESC_FEATURE_GENDER                0x00006000u
+#define     D_DESC_FEATURE_MASC              0x00002000u
+#define     D_DESC_FEATURE_FEM               0x00004000u
+#define     D_DESC_FEATURE_NEUT              0x00006000u
 
-// case: en
+// case: en, fr
 #define D_DESC_FEATURE_CASE                  0x00000300u
 #define     D_DESC_FEATURE_NOM               0x00000100u
 #define     D_DESC_FEATURE_ACC               0x00000200u
 #define     D_DESC_FEATURE_GEN               0x00000300u
 
-// shape: no built language
-#define D_DESC_FEATURE_SHAPE                 0x00000000u
-#define     D_DESC_FEATURE_ELIDED            0x00000000u
+// shape: fr
+#define D_DESC_FEATURE_SHAPE                 0x00030000u
+#define     D_DESC_FEATURE_ELIDED            0x00010000u
+#define     D_DESC_FEATURE_STRESSED          0x00020000u
 
 // degree: en
 #define D_DESC_FEATURE_DEGREE                0x00000C00u
@@ -172,6 +179,14 @@ en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
 #define D_DESC_EN_BITS                       12u
 typedef uint16_t dj_desc_en_features;
 
+// French
+#define D_DESC_FR_FIELDS                     0x00037FFFu
+#define D_DESC_FR_HI                         0x000252AAu
+#define D_DESC_FR_LO                         0x00012D55u
+#define D_DESC_FR_OCTETS                     3u
+#define D_DESC_FR_BITS                       18u
+typedef uint32_t dj_desc_fr_features;
+
 
 //==============================================================================
 // 4.  THE ENGINE'S WORD
@@ -181,7 +196,8 @@ typedef uint16_t dj_desc_en_features;
 //   constant: the narrowest feature word, 32 or 64 bits, that holds every
 // built language's word (D_CFG_DESC_<LANGUAGE>): D_CFG_DESC_FEATURE_BITS's
 // default.
-#if (D_CFG_DESC_ENGLISH && (D_DESC_EN_BITS > 32))
+#if (D_CFG_DESC_ENGLISH && (D_DESC_EN_BITS > 32)) || \
+     (D_CFG_DESC_FRENCH && (D_DESC_FR_BITS > 32))
     #define D_DESC_FEATURE_BITS_NEEDED 64
 #else
     #define D_DESC_FEATURE_BITS_NEEDED 32

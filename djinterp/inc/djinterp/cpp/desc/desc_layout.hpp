@@ -135,12 +135,13 @@ namespace dimension
             none = 0,
             indicative = 1,
             imperative = 2,
-            subjunctive = 3
+            subjunctive = 3,
+            conditional = 4
         };
 
         static const unsigned         id    = 4u;
         static const dj_desc_features mask  = D_DESC_FEATURE_MOOD;
-        static const unsigned         shift = 0u;
+        static const unsigned         shift = 10u;
     };
 
     // gender
@@ -159,7 +160,7 @@ namespace dimension
 
         static const unsigned         id    = 5u;
         static const dj_desc_features mask  = D_DESC_FEATURE_GENDER;
-        static const unsigned         shift = 0u;
+        static const unsigned         shift = 13u;
     };
 
     // case_
@@ -194,12 +195,13 @@ namespace dimension
         enum value
         {
             none = 0,
-            elided = 1
+            elided = 1,
+            stressed = 2
         };
 
         static const unsigned         id    = 7u;
         static const dj_desc_features mask  = D_DESC_FEATURE_SHAPE;
-        static const unsigned         shift = 0u;
+        static const unsigned         shift = 16u;
     };
 
     // degree
@@ -330,6 +332,9 @@ namespace lang
     // english
     //   struct: English, as a tag.
     struct english {};
+    // french
+    //   struct: French, as a tag.
+    struct french {};
 }  // namespace lang
 
 // language_traits
@@ -472,6 +477,151 @@ struct has_dimension<lang::english, dimension::case_>
 //   struct: English's words say degree.
 template<>
 struct has_dimension<lang::english, dimension::degree>
+{
+    static const bool value = true;
+};
+
+// language_traits<lang::french>
+//   struct: what French's word is.
+template<>
+struct language_traits<lang::french>
+{
+    // storage
+    //   type: the word, D_DESC_FR_OCTETS octets.
+    typedef uint32_t storage;
+
+    /**
+     * @brief The language's tag.
+     *
+     * @return "fr".
+     */
+    static const char*
+    tag()
+    {
+        return "fr";
+    }
+
+    /**
+     * @brief The language's name.
+     *
+     * @return "French".
+     */
+    static const char*
+    name()
+    {
+        return "French";
+    }
+
+    /**
+     * @brief A dimension's bits in its words.
+     *
+     * @param[in] _dimension  the dimension, D_DESC_DIMENSION_*.
+     * @return its bits; 0 where it has none.
+     */
+    static dj_desc_features
+    dimension_bits(
+        unsigned _dimension
+    )
+    {
+        static const dj_desc_features bits[9] =
+        {
+            D_DESC_FEATURE_NUMBER, D_DESC_FEATURE_PERSON, D_DESC_FEATURE_TENSE,
+            D_DESC_FEATURE_VERBFORM, D_DESC_FEATURE_MOOD, D_DESC_FEATURE_GENDER,
+            D_DESC_FEATURE_CASE, D_DESC_FEATURE_SHAPE, 0u
+        };
+
+        return (_dimension < 9u) ? bits[_dimension] : 0u;
+    }
+
+    /**
+     * @brief Whether its words use a value of a dimension: a bit per
+     *        code, by dimension.
+     *
+     * @param[in] _dimension  the dimension, D_DESC_DIMENSION_*.
+     * @param[in] _code       the value's code.
+     * @return true when they do.
+     */
+    static bool
+    uses(
+        unsigned _dimension,
+        unsigned _code
+    )
+    {
+        static const uint8_t used[9] =
+        {
+            0x06u, 0x0Eu, 0x0Eu, 0x0Eu, 0x16u, 0x06u, 0x06u, 0x06u, 0x00u
+        };
+
+        return (_dimension < 9u) && (_code < 8u) &&
+               ((used[_dimension] >> _code) & 1u);
+    }
+
+    static const dj_desc_features fields = D_DESC_FR_FIELDS;
+    static const dj_desc_features hi     = D_DESC_FR_HI;
+    static const dj_desc_features lo     = D_DESC_FR_LO;
+    static const unsigned         octets = D_DESC_FR_OCTETS;
+};
+
+// has_dimension<lang::french, dimension::number>
+//   struct: French's words say number.
+template<>
+struct has_dimension<lang::french, dimension::number>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::person>
+//   struct: French's words say person.
+template<>
+struct has_dimension<lang::french, dimension::person>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::tense>
+//   struct: French's words say tense.
+template<>
+struct has_dimension<lang::french, dimension::tense>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::verbform>
+//   struct: French's words say verbform.
+template<>
+struct has_dimension<lang::french, dimension::verbform>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::mood>
+//   struct: French's words say mood.
+template<>
+struct has_dimension<lang::french, dimension::mood>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::gender>
+//   struct: French's words say gender.
+template<>
+struct has_dimension<lang::french, dimension::gender>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::case_>
+//   struct: French's words say case_.
+template<>
+struct has_dimension<lang::french, dimension::case_>
+{
+    static const bool value = true;
+};
+
+// has_dimension<lang::french, dimension::shape>
+//   struct: French's words say shape.
+template<>
+struct has_dimension<lang::french, dimension::shape>
 {
     static const bool value = true;
 };

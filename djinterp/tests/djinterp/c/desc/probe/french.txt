@@ -1,0 +1,30 @@
+décrivez la pile
+empilez 5
+empilez 3, 8 et 13
+qu'est-ce qui est au sommet ?
+combien de nombres sont sur la pile ?
+montrez la pile
+est-ce que la pile est vide ?
+la pile est-elle vide ?
+dépilez
+dépilez 2 nombres
+empile 1,5
+empilez -3
+est-ce que 5 est sur la pile ?
+est-ce que le sommet est supérieur à 5 ?
+est-ce que le sommet est entre 1 et 5 ?
+est-ce que la pile contient plus de 2 nombres ?
+videz la pile
+dépilez
+empilez
+empilez vingt et un
+appelez la pile todo
+empilez 4 sur todo
+quelle est la taille de todo ?
+pouvez-vous empiler 6 ?
+empilez 7, s'il vous plaît
+montrez-moi la pile
+empilez 5 de la pile
+dépilez -1 nombres
+n'empilez pas 5
+empilez psh

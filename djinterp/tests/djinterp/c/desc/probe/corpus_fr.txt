@@ -1,0 +1,165 @@
+# desc's French corpus (DS120): sentences that must read one meaning, write
+# back as they were (or as what follows "=>"), and read back the same, as
+# corpus.txt is English's. Run: corpus --lang fr --stack --oracle <
+# corpus_fr.txt. A question is written with "est-ce que", and its mark with
+# the narrow no-break space before it that French writes; a command with
+# vous's imperative.
+
+## what a thing is, and where; there is; commands and questions, as the
+## stack hears them
+la pile est vide
+la pile n'est pas vide
+les piles sont vides
+le sommet est petit
+la pile était vide
+la pile sera pleine
+la grande pile est vide
+la pile vide est grande
+il y a trois nombres sur la pile
+il n'y a aucun nombre sur la pile
+est-ce que la pile est vide ? => est-ce que la pile est vide ?
+la pile est vide ? => est-ce que la pile est vide ?
+la pile est-elle vide ? => est-ce que la pile est vide ?
+le nombre est au sommet
+cinq est au sommet => 5 est au sommet
+qu'est-ce qui est au sommet ? => qu'est-ce qui est au sommet ?
+quel nombre est au sommet ? => quel nombre est au sommet ?
+quelle est la taille de la pile ? => quelle est la taille de la pile ?
+combien de nombres sont sur la pile ? => combien de nombres sont sur la pile ?
+la pile contient cinq => la pile contient 5
+la pile contient 5, 6 et 7
+la pile ne contient pas 5
+j'ai ajouté 5
+je l'ai ajouté
+ajoutez 5
+ajoute 5 => ajoutez 5
+ajouter 5 => ajoutez 5
+n'ajoutez pas 5
+ne l'ajoutez pas
+ajoutez-le
+montrez-moi la pile => montrez la pile à moi
+si la pile est vide, ajoutez 5
+ajoutez 5 si la pile est vide => si la pile est vide, ajoutez 5
+ajoutez 5, s'il vous plaît => ajoutez 5
+pouvez-vous ajouter 5 ? => est-ce que vous pouvez ajouter 5 ?
+je peux ajouter 5
+la pile est plus grande que la liste
+le sommet est supérieur à 5
+le sommet est entre 1 et 9
+le sommet de la pile est vide
+des nombres sont sur la pile
+merci
+d'accord
+
+## clauses in each tense and mood, done to, joined and said under another;
+## what is said before and after a noun; comparisons, bounds, counts; how
+## many, which, what; greetings
+la pile contient 5
+la pile contenait 5 => la pile a contenu 5
+la pile contiendra 5
+la pile contiendrait 5
+la pile peut contenir 5
+la pile pourrait contenir 5
+la pile doit contenir 5
+la pile devrait contenir 5
+je veux empiler 5
+j'empilerai 5
+j'empilais 5 => j'ai empilé 5
+nous avons empilé 5
+vous avez dépilé 5
+ils ont vidé la pile
+elle est vide => il est vide
+elles sont vides => ils sont vides
+le nombre a été empilé
+le nombre est empilé
+les nombres sont empilés
+la pile a été vidée
+empilez 5 et dépilez
+empilez 5, puis dépilez => empilez 5 et dépilez
+empilez 5 ; dépilez => empilez 5 et dépilez
+si la pile est pleine, dépilez
+quand la pile est vide, empilez 5
+dépilez parce que la pile est pleine
+empilez 5 après que la pile est vide
+la pile est vide parce que j'ai dépilé
+la pile est vide, mais le sommet est 5
+oui, la pile est vide
+non, la pile n'est pas vide
+le grand nombre est au sommet
+le nombre qui est au sommet est 5
+le nombre que j'ai empilé est au sommet
+les nombres qui sont sur la pile sont petits
+plusieurs nombres sont sur la pile
+tous les nombres sont sur la pile
+quelques nombres sont sur la pile
+mon nombre est au sommet
+votre pile est vide
+le sommet est plus petit que 5
+le sommet est moins grand que 5
+le sommet est aussi grand que 5
+le sommet est le plus grand
+la pile est très grande
+la pile est non vide
+le sommet est égal à 5
+le sommet est inférieur à 5
+le sommet est supérieur ou égal à 5
+le sommet est au moins 5 => le sommet est supérieur ou égal à 5
+la pile contient au moins 2 nombres
+la pile contient moins de 4 nombres
+il y avait trois nombres sur la pile
+il n'y a pas de nombres sur la pile
+la pile contient toujours 5
+la pile contient souvent 5
+la pile contient le nombre 5 => la pile contient 5
+la pile contient les nombres 5 et 6 => la pile contient 5 et 6
+la pile contient deux nombres : 5 et 6 => la pile contient deux nombres : 5 et 6
+empilez 5 maintenant
+empilez 5 aussi
+quels nombres sont sur la pile ? => quels nombres sont sur la pile ?
+que contient la pile ? => que contient la pile ?
+y a-t-il cinq nombres sur la pile ? => est-ce qu'il y a cinq nombres sur la pile ?
+qu'y a-t-il au sommet ? => qu'est-ce qui est au sommet ?
+la pile a-t-elle 5 ? => est-ce que la pile a 5 ?
+la pile contient-elle 5 ? => est-ce que la pile contient 5 ?
+combien de nombres la pile contient-elle ? => combien de nombres est-ce que la pile contient ?
+combien de nombres y a-t-il sur la pile ? => combien de nombres est-ce qu'il y a sur la pile ?
+est-ce que la pile contient 5 ? => est-ce que la pile contient 5 ?
+est-ce que vous pouvez empiler 5 ? => est-ce que vous pouvez empiler 5 ?
+pourriez-vous empiler 5 ? => est-ce que vous pourriez empiler 5 ?
+bonjour
+salut => bonjour
+ok => d'accord
+
+## numbers in words, the gender a count takes, ordinals; the forms words take
+## before a vowel (l', cet, mon), the contractions (du, des, au, aux), and
+## negation with a modal
+empilez vingt et un => empilez 21
+empilez soixante-dix => empilez 70
+empilez quatre-vingt-dix-neuf => empilez 99
+empilez deux cents => empilez 200
+empilez mille => empilez 1000
+empilez 1 000 => empilez 1000
+empilez 2,5
+empilez moins trois => empilez -3
+le premier nombre est au sommet
+la pile contient une liste
+la pile contient vingt et une listes => la pile contient 21 listes
+l'élément est au sommet
+cet élément est au sommet
+cette pile est vide
+ces piles sont vides
+mon élément est au sommet
+ma pile est vide
+mon idée est bonne
+la hauteur est petite
+le sommet du fichier est vide
+le sommet des piles est vide
+envoyez 5 au serveur
+empilez 5 aux piles => empilez 5 sur les piles
+il n'y a rien au sommet
+la pile n'a pas 5
+je ne peux pas empiler 5
+vous ne pouvez pas dépiler
+nous empilerons 5
+vous empileriez 5
+empilons 5 => empilez 5

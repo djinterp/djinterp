@@ -142,6 +142,8 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_clarify.c"
     "${_djinterp_sources}/c/desc/desc_en.c"
     "${_djinterp_sources}/c/desc/desc_en_data.c"
+    "${_djinterp_sources}/c/desc/desc_fr.c"
+    "${_djinterp_sources}/c/desc/desc_fr_data.c"
     "${_djinterp_sources}/c/desc/desc_grammar.c"
     "${_djinterp_sources}/c/desc/desc_lexicon.c"
     "${_djinterp_sources}/c/desc/desc_read.c"

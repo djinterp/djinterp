@@ -24,7 +24,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.11
+#                                                            revised: 2026.12.21
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
@@ -90,6 +90,8 @@ djinterp_add_test_executable(desc_session_tests
         "${_desc}/desc_specs_data.c"
         "${_desc}/desc_en.c"
         "${_desc}/desc_en_data.c"
+        "${_desc}/desc_fr.c"
+        "${_desc}/desc_fr_data.c"
         "${_stack}/min_stack.c"
         "${_stack}/min_stack_desc.c"
         "${_stack}/min_stack_desc_data.c"

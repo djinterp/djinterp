@@ -1,0 +1,33 @@
+# French's number words: what desc_fr.c's number reader and writer say and
+# read (d_desc_fr_cardinal, d_desc_fr_ordinal, d_internal_desc_fr_number_read).
+# How the words combine - "vingt et un", "soixante-dix", "quatre-vingts",
+# "deux cents", "mille", "deux millions" - is the code's; which words they
+# are is here. Each list is in order: units from zero to seize, tens from
+# vingt to soixante (soixante-dix and quatre-vingts are made), scales from
+# mille.
+
+units          zéro un deux trois quatre cinq six sept huit neuf dix onze
+               douze treize quatorze quinze seize
+tens           vingt trente quarante cinquante soixante
+hundred        cent
+scales         mille million milliard billion billiard trillion
+dix            dix
+
+# the feminine of un, the first ordinal in each gender, and the ending the
+# others take (deuxième, vingt et unième)
+une            une
+first          premier première
+ordinal        ième
+
+# a sign before a number (the first is the one written), "virgule" before
+# its decimals, and "et" between a ten and un (vingt et un)
+negative       moins
+point          virgule
+and            et
+
+# the words a suggestion may offer for a number word mistyped
+suggest        zéro un une deux trois quatre cinq six sept huit neuf dix onze
+               douze treize quatorze quinze seize vingt trente quarante
+               cinquante soixante cent cents mille million millions milliard
+               premier première deuxième troisième quatrième cinquième
+               sixième septième huitième neuvième dixième virgule moins

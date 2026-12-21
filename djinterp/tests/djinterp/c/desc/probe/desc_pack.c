@@ -30,6 +30,7 @@
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"  // sessions, packs
 #include "djinterp/c/desc/desc_en.h"       // English
+#include "djinterp/c/desc/desc_fr.h"       // French
 // re_std
 #include "re_std/c/cstdint/dstdint.h"  // uint64_t
 
@@ -389,7 +390,12 @@ d_internal_one(
         return 2;
     }
 
-    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    // the language its "language" line names: French's, or English's
+    // (DS120)
+    const struct dj_desc_language* language =
+        (strstr(text,
+                "\nlanguage fr\n") != NULL) ? &dj_desc_fr : &dj_desc_en;
+    struct dj_desc* session = d_desc_new(language);
     int status = (session != NULL)
                      ? d_desc_pack_load(session,
                                         text,

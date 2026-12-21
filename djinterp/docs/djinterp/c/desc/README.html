@@ -182,8 +182,10 @@ number stands, a sum may: "push 2 plus 3 times 4" means
 djinterp's expression core, worked out exactly by the receiver, and said
 back as "2 plus the product of 3 and 4".
 Languages are data. A generator turns each one's files into C, and a
-rule engine makes its words' forms. The core is English, with 285
-constructions and some 800 words.</p>
+rule engine makes its words' forms. There are two: English, with 514
+constructions and some 860 words (and British English, its variant), and
+French, with 229 constructions and some 800 words, whose meanings are
+English's, so that a receiver reads either alike (DS120).</p>
 <p><strong>Status.</strong> A prototype, outside djinterp's tree until
 it is ruled in, laid out as djinterp's tree so that it can be laid over
 a checkout, and developed on a branch of its own, <code>desc</code>. Its
@@ -210,7 +212,8 @@ step 6: parse's expression core reads them, desc works out their values
 and says them), writing, packs (<code>desc_pack</code>, step 7: a
 module's words, constructions, messages and corpus, loaded and unloaded
 while a session runs, each word's sense its receiver's), the English
-pack</td>
+and French packs (<code>desc_en.c</code>, <code>desc_fr.c</code>: their
+number words)</td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/cpp/desc/</code></td>
@@ -248,7 +251,8 @@ the parts it names</td>
 </tr>
 <tr class="odd">
 <td><code>src/djinterp/c/container/stack/min_stack_desc*</code></td>
-<td>the first binding: a stack of numbers, spoken to in English</td>
+<td>the first binding: a stack of numbers, spoken to in English or in
+French</td>
 </tr>
 <tr class="even">
 <td><code>tests/djinterp/c/desc/</code>,

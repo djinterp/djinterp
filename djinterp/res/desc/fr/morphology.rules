@@ -1,0 +1,155 @@
+# French's regular forms: what a word's forms are when its entry lists none
+# (core.lex lists the irregular: être je=suis), and what lemma a form no
+# lexicon has would come from ("piles": pile). desc_gen makes these tables;
+# desc_rules.c applies them, as it does English's (en/morphology.rules says
+# how a rule reads). A verb is of the first group (-er), the second (-ir:
+# finir, finissons) or the third (-re: vendre); a verb of the third group in
+# -ir, -oir or another ending lists its forms, and so does one whose stem
+# changes (appeler, acheter, préférer, essayer), its rules made from what it
+# lists: its nous, its future's je, its participle.
+
+class V = a e i o u y é è ê à â î ô û
+class C = !V
+
+list oux = bijou caillou chou genou hibou joujou pou
+
+head noun = before " de " | last
+
+# ---- a noun's plural: -s, but -x after -eau, -au and -eu (and the seven
+# -ou), -aux for -al; nothing added after -s, -x or -z
+noun plural          : flag=invariant|plural-only      => keep
+noun plural          : ends=s|x|z                      => keep
+noun plural          : ends=al                         => -2 +aux
+noun plural          : ends=eau|au|eu                  => +x
+noun plural          : in=oux                          => +x
+noun plural          :                                 => +s
+
+# ---- an adjective's feminine and plurals: -e, kept where it ends in one;
+# -euse for -eux, -ive for -if, -ère for -er, a doubled consonant for -el,
+# -eil, -en, -on and -et; its plural as a noun's, the feminine's with -s
+adj f                : flag=invariant                  => keep
+adj f                : ends=e                          => keep
+adj f                : ends=eux                        => -1 +se
+adj f                : ends=f                          => -1 +ve
+adj f                : ends=er                         => -2 +ère
+adj f                : ends=el|eil|en|on|et            => +@ +e
+adj f                :                                 => +e
+adj plural           : flag=invariant                  => keep
+adj plural           : ends=s|x                        => keep
+adj plural           : ends=al                         => -2 +aux
+adj plural           : ends=eau                        => +x
+adj plural           :                                 => +s
+adj fplural          : flag=invariant                  => keep
+adj fplural          : listed=f                        => =f +s
+adj fplural          :                                 => as=f +s
+adj el               :                                 => none
+
+# ---- a determiner lists its forms; its feminine is its lemma where it lists
+# none (votre, chaque), and its feminine plural its plural (vos)
+det f                :                                 => keep
+det fplural          : listed=plural                   => =plural
+det plural, det fplural, det el :                      => none
+
+# ---- a verb's present: -er (pousse, poussons, mangeons, plaçons), -ir
+# (finis, finissons), -re (vends, vend, vendons)
+verb je, verb il     : ends=er                         => -2 +e
+verb tu              : ends=er                         => -2 +es
+verb nous            : ends=ger                        => -2 +eons
+verb nous            : ends=cer                        => -3 +çons
+verb nous            : ends=er                         => -2 +ons
+verb vous            : ends=er                         => -2 +ez
+verb ils             : ends=er                         => -2 +ent
+verb je, verb tu     : ends=ir                         => -2 +is
+verb il              : ends=ir                         => -2 +it
+verb nous            : ends=ir                         => -2 +issons
+verb vous            : ends=ir                         => -2 +issez
+verb ils             : ends=ir                         => -2 +issent
+verb je, verb tu     : ends=re                         => -2 +s
+verb il              : ends=re                         => -2
+verb nous            : ends=re                         => -2 +ons
+verb vous            : ends=re                         => -2 +ez
+verb ils             : ends=re                         => -2 +ent
+
+# ---- its imparfait: the nous form's stem and -ais, -ait, -ions, -iez,
+# -aient (poussais, mangeais, finissais; faisais from faisons, listed)
+verb ije, verb itu, aux ije, aux itu : listed=nous     => =nous -3 +ais
+verb iil, aux iil    : listed=nous                     => =nous -3 +ait
+verb inous, aux inous : listed=nous                    => =nous -3 +ions
+verb ivous, aux ivous : listed=nous                    => =nous -3 +iez
+verb iils, aux iils  : listed=nous                     => =nous -3 +aient
+verb ije, verb itu   :                                 => as=nous -3 +ais
+verb iil             :                                 => as=nous -3 +ait
+verb iils            :                                 => as=nous -3 +aient
+verb inous           : ends=ir                         => -2 +issions
+verb inous           : ends=er|re                      => -2 +ions
+verb ivous           : ends=ir                         => -2 +issiez
+verb ivous           : ends=er|re                      => -2 +iez
+
+# ---- its future and conditional: the infinitive (less a final -e) and
+# -ai, -as, -a, -ons, -ez, -ont; -ais, -ais, -ait, -ions, -iez, -aient. A
+# verb whose future's stem is its own lists its future's je (ferai)
+verb fje, aux fje    : listed=fje                      => =fje
+verb fje             : ends=er|ir                      => +ai
+verb fje             : ends=re                         => -1 +ai
+verb ftu, aux ftu    : listed=fje                      => =fje -1 +s
+verb ftu             :                                 => as=fje -1 +s
+verb fil, aux fil    : listed=fje                      => =fje -1
+verb fil             :                                 => as=fje -1
+verb fnous, aux fnous : listed=fje                     => =fje -2 +ons
+verb fnous           :                                 => as=fje -2 +ons
+verb fvous, aux fvous : listed=fje                     => =fje -2 +ez
+verb fvous           :                                 => as=fje -2 +ez
+verb fils, aux fils  : listed=fje                      => =fje -2 +ont
+verb fils            :                                 => as=fje -2 +ont
+verb cje, verb ctu, aux cje, aux ctu : listed=fje      => =fje +s
+verb cje, verb ctu   :                                 => as=fje +s
+verb cil, aux cil    : listed=fje                      => =fje -1 +it
+verb cil             :                                 => as=fje -1 +it
+verb cnous, aux cnous : listed=fje                     => =fje -2 +ions
+verb cnous           :                                 => as=fje -2 +ions
+verb cvous, aux cvous : listed=fje                     => =fje -2 +iez
+verb cvous           :                                 => as=fje -2 +iez
+verb cils, aux cils  : listed=fje                      => =fje -2 +aient
+verb cils            :                                 => as=fje -2 +aient
+
+# ---- its imperative: tu's form, less its -s for -er (pousse); nous's and
+# vous's forms
+verb imptu           : ends=er                         => -2 +e
+verb imptu, aux imptu : listed=tu                      => =tu
+verb imptu           :                                 => as=tu
+verb impnous, aux impnous : listed=nous                => =nous
+verb impnous         :                                 => as=nous
+verb impvous, aux impvous : listed=vous                => =vous
+verb impvous         :                                 => as=vous
+
+# ---- its participle (poussé, fini, vendu), agreeing: -e, -s, -es (one that
+# ends in -s lists its plural: pris); and its gerund, the nous form's stem
+# and -ant
+verb participle      : ends=er                         => -2 +é
+verb participle      : ends=ir                         => -1
+verb participle      : ends=re                         => -2 +u
+verb participlef, aux participlef : listed=participle  => =participle +e
+verb participlef     :                                 => as=participle +e
+verb participles, aux participles : listed=participle  => =participle +s
+verb participles     :                                 => as=participle +s
+verb participlefs, aux participlefs : listed=participle => =participle +es
+verb participlefs    :                                 => as=participle +es
+verb ger, aux ger    : listed=nous                     => =nous -3 +ant
+verb ger             :                                 => as=nous -3 +ant
+
+# ---- an auxiliary lists its present, and the rest is made from what it
+# lists, as an irregular verb's is (être, avoir)
+aux je, aux tu, aux il, aux nous, aux vous, aux ils :  => none
+
+# ---- a pronoun, a preposition, a conjunction, a particle and a question
+# word list theirs
+pronoun f, pronoun acc, pronoun facc :    => none
+pronoun disj, pronoun fdisj, pronoun el, pronoun accel :  => none
+prep el, conj el, particle el, wh el, wh f :           => none
+
+# ---- the lemma an unknown plural would have
+lemma noun plural    : size<3                          => none
+lemma noun plural    : ends=aux size>4                 => -3 +al
+lemma noun plural    : ends=eaux|eux                   => -1
+lemma noun plural    : ends=s|x                        => -1
+lemma noun plural    :                                 => none

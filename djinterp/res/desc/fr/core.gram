@@ -1,0 +1,376 @@
+# desc's core French grammar (DS120): constructions from French into the
+# intermediate form (desc_session.h), read and written by the same lines, as
+# core.gram is English's (en/core.gram says how a line reads). The meanings
+# are English's, word for word: a French construction says in French what
+# the English one it stands beside says in English, so that a receiver reads
+# either alike. French writes a word that elides as its whole form, and the
+# orthography elides it ("ne est" is "n'est", "le arbre" "l'arbre"); a
+# pattern's literal that elides is written as both, {ne|n'}, since reading
+# sees what was written. A contraction is read as the words it stands for
+# ("au" is "à le") and written so, so a pattern says them apart.
+#
+# Its clauses agree as French's do: a verb with its subject ({=être@1}), a
+# determiner and an adjective with their noun ({DET@3}, {many POSTS@3}), a
+# complement's adjective with the subject ({COMP@1}). A command is written
+# with vous's imperative ("empilez 5"), and read with tu's, nous's or the
+# infinitive too ("empile 5", "empiler 5"); a question is written with
+# "est-ce que", and read with inversion or with its mark alone too (DS123).
+# The past is the passé composé (avoir and the participle) for a doing and
+# the imparfait for being (était); the future and the conditional are the
+# verb's own forms, (tense future) and (modal would) (DS121).
+
+# ---- sentences: statements
+S st                : {CL}                       => (statement $1)
+S st.yes            : oui , {CL}                 => (statement $1 (yes))
+S st.no             : non , {CL}                 => (statement $1 (no))
+S st.join           : {join CL ;}                => (statement (and $1...))
+S st.and read       : {CL} , et {CL}             => (statement (and $1 $2))
+S st.but            : {CL} , mais {CL}           => (statement (but $1 $2))
+S st.or             : {CL} , ou {CL}             => (statement (or $1 $2))
+
+# statements whose clause is said under another, as English's are; a clause
+# that follows said first is read too. A conjunction that takes the
+# subjunctive (avant que, jusqu'à ce que, à moins que, bien que) is not here
+# (DS124)
+S st.if             : si {CL} , {CL}             => (statement (if $1 $2))
+S st.if.late read   : {CL} si {CL}               => (statement (if $2 $1))
+S st.when           : quand {CL} , {CL}          => (statement (when $1 $2))
+S st.when.late read : {CL} quand {CL}            => (statement (when $2 $1))
+S st.lorsque read   : {lorsque|lorsqu'} {CL} , {CL} => (statement (when $1 $2))
+S st.because        : {CL} parce {que|qu'} {CL}  => (statement (because $2 $1))
+S st.because.early read : parce {que|qu'} {CL} , {CL} => (statement (because $1 $2))
+S st.after          : {CL} après {que|qu'} {CL}  => (statement (after $2 $1))
+S st.while          : {CL} pendant {que|qu'} {CL} => (statement (while $2 $1))
+
+# ---- sentences: commands, each wrapping what it is said under, and a
+# command not to, (command (not CLAUSE)), as English's do
+S cmd               : {IMPS}                     => (command $1)
+S cmd.not           : {IMPN}                     => (command (not $1))
+S cmd.if            : si {CL} , {IMPS}           => (command (if $1 $2))
+S cmd.if.not        : si {CL} , {IMPN}           => (command (if $1 (not $2)))
+S cmd.if.late read  : {IMPS} si {CL}             => (command (if $2 $1))
+S cmd.when          : quand {CL} , {IMPS}        => (command (when $1 $2))
+S cmd.when.late read : {IMPS} quand {CL}         => (command (when $2 $1))
+S cmd.because       : {IMPS} parce {que|qu'} {CL} => (command (because $2 $1))
+S cmd.after         : {IMPS} après {que|qu'} {CL} => (command (after $2 $1))
+S cmd.while         : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))
+# "s'il vous plaît" (si il, as it is read) before or after a command, or
+# after a comma: what is asked is the command
+S cmd.please read   : {IMPS} si il {vous|te} plaît       => (command $1)
+S cmd.please.late read : {IMPS} , si il {vous|te} plaît  => (command $1)
+
+# ---- sentences: what is said to thank, to greet and to agree
+S thanks            : merci                      => (thanks)
+S greeting          : bonjour                    => (greeting)
+S greeting.salut read : salut                    => (greeting)
+S ack               : {de|d'} accord             => (ack)
+S ack.ok read       : {ok|okay}                  => (ack)
+
+# ---- commands: one, or more joined
+IMPS imps           : {IMP}                      => $1
+IMPS imps.and       : {list IMP et}              => (and $1...)
+IMPS imps.join read : {join IMP ;}               => (and $1...)
+IMPS imps.then read : {IMP} [{,|;|et}] puis {IMP} => (and $1 $2)
+IMPS imps.next read : {IMP} [{,|;|et}] ensuite {IMP} => (and $1 $2)
+
+# the imperative's verb: vous's, written; tu's, nous's and the infinitive,
+# read
+IMPV impv           : {verb.imp.2.pl}            => $1
+IMPV impv.tu read   : {verb.imp.2.sg}            => $1
+IMPV impv.nous read : {verb.imp.1.pl}            => $1
+IMPV impv.inf read  : {verb.inf}                 => $1
+
+# a command: its verb, what it takes, and the phrases after; an object
+# pronoun after a hyphen ("empilez-le"), a person given to ("montrez-moi la
+# pile": to me)
+IMP imp.obj         : {IMPV} {OBJ} {many ARG}    => (clause $1 (obj $2) $3...)
+IMP imp             : {IMPV} {many ARG}          => (clause $1 $2...)
+IMP imp.clitic      : {IMPV} - {pronoun.acc} {many ARG}         => (clause $1 (obj (pronoun $2)) $3...)
+IMP imp.to.me       : {IMPV} - {PP} {OBJ} {many ARG}            => (clause $1 (obj $3) $2 $4...)
+IMP imp.be          : {=être.imp.2.pl} {COMP}    => (clause be (comp $1))
+IMP imp.that        : {IMPV} {que|qu'} {CL}      => (clause $1 (that $2))
+IMP imp.to          : {IMPV} {de|d'} {IMP}       => (clause $1 (to $2))
+
+# a command not to: "ne" before its verb, and "pas" after it ("n'empilez
+# pas 5"), an object pronoun before the verb ("ne le dépilez pas")
+IMPN impn.obj       : {ne|n'} {IMPV} pas {OBJ} {many ARG}       => (clause $1 (obj $2) $3...)
+IMPN impn           : {ne|n'} {IMPV} pas {many ARG}             => (clause $1 $2...)
+IMPN impn.clitic    : {ne|n'} {pronoun.acc} {IMPV} pas {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
+IMPN impn.never read : {ne|n'} {IMPV} jamais {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
+
+# a question asking for a thing, first, so that one is written so: what is
+# somewhere ("qu'est-ce qui est au sommet ?"), which thing is ("quel nombre
+# est au sommet ?"), what a thing is ("quelle est la taille de la pile ?"),
+# how many there are ("combien de nombres sont sur la pile ?", "combien de
+# nombres est-ce qu'il y a ?") or a thing holds
+Q q.what.where      : {que|qu'} est - ce qui {=être.pres.ind.3.sg} {ARG}     => (question (clause be (subj (wh what)) $1))
+Q q.what.where.y read : {que|qu'} y a - t - il {ARG}                          => (question (clause be (subj (wh what)) $1))
+Q q.which.where     : {WHNP} {=être.pres.ind@1} {ARG}                        => (question (clause be (subj $1) $2))
+Q q.what.is         : {=quel@1} {=être.pres.ind@1} {SUBJ}                   => (question (clause be (subj $1) (comp (wh what))))
+Q q.how.many        : combien {de|d'} {noun.new.pl} {=être.pres.ind.3.pl} {ARG} => (question (clause be (subj (np $1 (det how-many) (plural))) $2))
+Q q.how.many.exist  : combien {de|d'} {noun.new.pl} est - ce {que|qu'} il y {=avoir.pres.ind.3.sg} {many ARG} => (question (clause exist (subj (np $1 (det how-many) (plural))) $2...))
+Q q.how.many.exist.inv read : combien {de|d'} {noun.new.pl} y a - t - il {many ARG} => (question (clause exist (subj (np $1 (det how-many) (plural))) $2...))
+Q q.how.many.held   : combien {de|d'} {noun.new.pl} est - ce {que|qu'} {SUBJ} {verb.pres.ind@2} {many ARG} => (question (clause $3 (subj $2) (obj (np $1 (det how-many) (plural))) $4...))
+Q q.how.many.hold read : combien {de|d'} {noun.new.pl} {SUBJ} {verb.pres.ind@2} - {pronoun.nom} {many ARG} => (question (clause $3 (subj $2) (obj (np $1 (det how-many) (plural))) $5...))
+Q q.how.big read    : quelle est la taille {de|d'} {COORD}                   => (question (clause be (subj (np size (det the) (of $1))) (comp (wh what))))
+Q q.what.hold       : {que|qu'} {verb.pres.ind@2} {SUBJ}                    => (question (clause $1 (subj $2) (obj (wh what))))
+
+# ---- questions: asked with "est-ce que", written; with the mark alone, or
+# the subject after its verb ("la pile est-elle vide ?"), read
+Q q.esk             : est - ce {que|qu'} {CL}    => (question $1)
+Q q.mark read       : {CL}                       => (question $1)
+Q q.inv.be read     : {=être.pres.ind@1} - {pronoun.nom} {COMP@1}           => (question (clause be (subj (pronoun $1)) (comp $2)))
+Q q.inv.np.be read  : {SUBJ} {=être.pres.ind@1} - {pronoun.nom} {COMP@1}    => (question (clause be (subj $1) (comp $3)))
+Q q.inv.np.where read : {SUBJ} {=être.pres.ind@1} - {pronoun.nom} {ARG}     => (question (clause be (subj $1) $3))
+Q q.inv.np.verb read : {SUBJ} {verb.pres.ind@1} - {pronoun.nom} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $4) $5...))
+Q q.inv.np.verb.t read : {SUBJ} {verb.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $4) $5...))
+Q q.inv.np.have.t read : {SUBJ} {=avoir.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $3) $4...))
+Q q.inv.modal read  : {MOD@2} - {pronoun.nom} {verb.inf} {OBJ} {many ARG}   => (question (clause $3 (subj (pronoun $2)) (obj $4) $1 $5...))
+Q q.inv.modal.intr read : {MOD@2} - {pronoun.nom} {verb.inf} {many ARG}     => (question (clause $3 (subj (pronoun $2)) $1 $4...))
+Q q.inv.exist read  : y a - t - il {SUBJ} {many ARG}                          => (question (clause exist (subj $1) $2...))
+
+# ---- clauses: be, what a thing is and where; there is
+CL cl.be            : {SUBJ} {=être.pres.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2))
+CL cl.be.not        : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (not))
+CL cl.be.past       : {SUBJ} {=être.past.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2) (tense past))
+CL cl.be.past.not   : {SUBJ} {ne|n'} {=être.past.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (tense past) (not))
+CL cl.be.fut        : {SUBJ} {=être.fut.ind@1} {COMP@1}                     => (clause be (subj $1) (comp $2) (tense future))
+CL cl.be.where      : {SUBJ} {=être.pres.ind@1} {ARG}                       => (clause be (subj $1) $2)
+CL cl.be.where.not  : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {ARG}           => (clause be (subj $1) $2 (not))
+CL cl.be.where.past : {SUBJ} {=être.past.ind@1} {ARG}                       => (clause be (subj $1) $2 (tense past))
+CL cl.exist.none    : il {ne|n'} y {=avoir.pres.ind.3.sg} {NONE} {many ARG} => (clause exist (subj $1) $2...)
+CL cl.exist         : il y {=avoir.pres.ind.3.sg} {SUBJ} {many ARG}         => (clause exist (subj $1) $2...)
+CL cl.exist.nothing : il {ne|n'} y {=avoir.pres.ind.3.sg} rien {many ARG} => (clause exist (subj (pronoun nothing)) $1...)
+CL cl.exist.not     : il {ne|n'} y {=avoir.pres.ind.3.sg} pas {de|d'} {NPBARE} {many ARG} => (clause exist (subj $1) $2... (not))
+CL cl.exist.past    : il y {=avoir.past.ind.3.sg} {SUBJ} {many ARG}         => (clause exist (subj $1) (tense past) $2...)
+
+# ---- clauses: a verb, now; an object pronoun before it; not; then
+# (passé composé, and the imparfait read); later (the future); would (the
+# conditional); with a modal
+CL cl.verb          : {SUBJ} {verb.pres.ind@1} {OBJ} {many ARG}             => (clause $2 (subj $1) (obj $3) $4...)
+CL cl.verb.intr     : {SUBJ} {verb.pres.ind@1} {many ARG}                   => (clause $2 (subj $1) $3...)
+CL cl.verb.clitic   : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {many ARG}     => (clause $3 (subj $1) (obj (pronoun $2)) $4...)
+CL cl.verb.not      : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4... (not))
+CL cl.verb.not.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {many ARG}       => (clause $2 (subj $1) $3... (not))
+CL cl.verb.that     : {SUBJ} {verb.pres.ind@1} {que|qu'} {CL}               => (clause $2 (subj $1) (that $3))
+CL cl.verb.freq     : {SUBJ} {verb.pres.ind@1} {FREQ} {OBJ} {many ARG}      => (clause $2 (subj $1) (obj $4) (freq $3) $5...)
+CL cl.past          : {SUBJ} {=avoir.pres.ind@1} {verb.part} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) (tense past) $4...)
+CL cl.past.intr     : {SUBJ} {=avoir.pres.ind@1} {verb.part} {many ARG}             => (clause $2 (subj $1) (tense past) $3...)
+CL cl.past.clitic   : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4...)
+CL cl.past.not      : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) $4... (not))
+CL cl.past.not.intr : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
+CL cl.imparfait read : {SUBJ} {verb.past.ind@1} {OBJ} {many ARG}            => (clause $2 (subj $1) (obj $3) (tense past) $4...)
+CL cl.imparfait.intr read : {SUBJ} {verb.past.ind@1} {many ARG}             => (clause $2 (subj $1) (tense past) $3...)
+CL cl.fut           : {SUBJ} {verb.fut.ind@1} {OBJ} {many ARG}              => (clause $2 (subj $1) (obj $3) (tense future) $4...)
+CL cl.fut.intr      : {SUBJ} {verb.fut.ind@1} {many ARG}                    => (clause $2 (subj $1) (tense future) $3...)
+CL cl.cond          : {SUBJ} {verb.cond@1} {OBJ} {many ARG}                 => (clause $2 (subj $1) (obj $3) (modal would) $4...)
+CL cl.cond.intr     : {SUBJ} {verb.cond@1} {many ARG}                       => (clause $2 (subj $1) (modal would) $3...)
+CL cl.modal         : {SUBJ} {MOD@1} {verb.inf} {OBJ} {many ARG}            => (clause $3 (subj $1) (obj $4) $2 $5...)
+CL cl.modal.intr    : {SUBJ} {MOD@1} {verb.inf} {many ARG}                  => (clause $3 (subj $1) $2 $4...)
+CL cl.modal.not     : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))
+CL cl.modal.not.intr : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {many ARG}    => (clause $3 (subj $1) $2 $4... (not))
+CL cl.want          : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause want (subj $1) (to (clause $2 (obj $3) $4...)))
+# done to it: être and the participle, which agrees with the subject
+CL cl.pass          : {SUBJ} {=être.pres.ind@1} {verb.part@1} {many ARG}    => (clause $2 (obj $1) (voice passive) $3...)
+CL cl.pass.past     : {SUBJ} {=avoir.pres.ind@1} été {verb.part@1} {many ARG} => (clause $2 (obj $1) (tense past) (voice passive) $3...)
+
+# the one given to, after a command's hyphen ("montrez-moi"): a phrase, as
+# "à moi" is, so that the verb's frames govern it (desc_frames.c)
+PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))
+
+# a modal: pouvoir (can; could, its conditional), devoir (must; should)
+MOD  mod.can        : {=pouvoir.pres.ind}        => (modal can)
+MOD  mod.could      : {=pouvoir.cond}            => (modal could)
+MOD  mod.must       : {=devoir.pres.ind}         => (modal must)
+MOD  mod.should     : {=devoir.cond}             => (modal should)
+MOD  mod.will read  : {=aller.pres.ind}          => (tense future)
+
+# how often
+FREQ freq.always    : toujours                   => always
+FREQ freq.often     : souvent                    => often
+FREQ freq.sometimes : parfois                    => sometimes
+FREQ freq.rarely    : rarement                   => rarely
+
+# ---- the parts of a clause
+SUBJ subj           : {COORD}              => $1
+SUBJ subj.pronoun   : {pronoun.nom}        => (pronoun $1)
+OBJ  obj            : {COORD}              => $1
+COMP comp           : {CCOORD}             => $1
+
+# a phrase after the verb: where, at what, with what ("à la pile", "sur la
+# pile", "du sommet"); "au sommet" is on top (en haut, read), as the stack
+# says it (DS97 A), ranked first, as its words read another way too
+ARG  arg.top rank=-1 : à le sommet       => (on (np top))
+ARG  arg.top.onto rank=-1 : sur le sommet => (onto (np top))
+ARG  arg.top.en read rank=-1 : en haut    => (on (np top))
+ARG  arg            : {prep} {COORD}       => ($1 $2)
+ARG  arg.until      : {jusque|jusqu'} à {COORD} => (until $1)
+ARG  arg.pronoun    : {prep} {pronoun.stressed} => ($1 (pronoun $2))
+ARG  arg.adv        : {adv}                => (adv $1)
+
+# ---- what is asked for: which thing
+WHNP whnp.which     : {=quel@1} {noun.new.sg} {many POSTS@1}   => (np $1 (det which) $2...)
+WHNP whnp.which.pl  : {=quel@1} {noun.new.pl} {many POSTP@1}   => (np $1 (det which) (plural) $2...)
+
+# ---- things: one, or a list of them joined by "et" or "ou", with no comma
+# before the last (5, 6 et 7)
+COORD c             : {ITEM}             => $1
+COORD c.and         : {list ITEM et}     => (and $1...)
+COORD c.or          : {list ITEM ou}     => (or $1...)
+COORD c.colon       : {NPC}              => $1
+CCOORD cc           : {CITEM}            => $1
+CCOORD cc.and       : {list CITEM et}    => (and $1...)
+CCOORD cc.or        : {list CITEM ou}    => (or $1...)
+ITEM i.np           : {NP}               => $1
+ITEM i.number       : {number}           => $1
+ITEM i.text         : {text}             => $1
+
+# what a thing is: a thing, a quality ("vide", "très grande", "non vide"),
+# more or less so than another ("plus grand que 5"), as so as one; or how
+# it stands to a number ("supérieur à 5", "entre 1 et 9"), ranked first, as
+# English's are (DS66 A)
+CITEM ci            : {ITEM}             => $1
+CITEM ci.adj        : {adj}              => (adj $1)
+CITEM ci.adj.very   : très {adj}         => (adj $1 very)
+CITEM ci.adj.non    : non {adj}          => (adj $1 non)
+CITEM ci.adj.more   : plus {adj} {que|qu'} {ITEM}  => (adj $1 (more) (than $2))
+CITEM ci.adj.less   : moins {adj} {que|qu'} {ITEM} => (adj $1 (less) (than $2))
+CITEM ci.adj.as     : aussi {adj} {que|qu'} {ITEM} => (adj $1 (as $2))
+CITEM ci.adj.most   : {=le} plus {adj}   => (adj $1 (most))
+CITEM ci.rel.ge rank=-2 : {=supérieur} ou {=égal} à {ITEM} => (rel >= $1)
+CITEM ci.rel.le rank=-2 : {=inférieur} ou {=égal} à {ITEM} => (rel <= $1)
+CITEM ci.rel.gt rank=-1 : {=supérieur} à {ITEM}  => (rel > $1)
+CITEM ci.rel.lt rank=-1 : {=inférieur} à {ITEM}  => (rel < $1)
+CITEM ci.rel.eq rank=-1 : {=égal} à {ITEM}       => (rel = $1)
+CITEM ci.rel.ge.least read : à le moins {ITEM} => (rel >= $1)
+CITEM ci.rel.le.most read  : à le plus {ITEM}  => (rel <= $1)
+CITEM ci.rel.between rank=-1 : entre {ITEM} et {ITEM} => (rel between $1 $2)
+
+# ---- noun phrases: a determiner, the adjectives said before the noun, the
+# noun, and what is said after it, each agreeing with the noun; a count; a
+# thing's own (le sommet de la pile); a plural with no article of its own,
+# "des nombres" (de les, as it is read). A count costs one, so that "une
+# liste" is a list before it is one list
+NP np               : {DET@3} {many PRE@3} {noun.new.sg} {many POSTS@3}  => (np $3 $1 $2... $4...)
+NP np.pl            : {DET@3} {many PRE@3} {noun.new.pl} {many POSTP@3}  => (np $3 $1 (plural) $2... $4...)
+NP np.pls           : {DETS@3} {many PRE@3} {noun.new.pl} {many POSTP@3} => (np $3 $1 (plural) $2... $4...)
+NP np.count cost=1  : {number} {many PRE@3} {noun.new@1} {many POST@3}   => (np $3 (num $1) $2... $4...)
+NP np.bare          : de les {many PRE@2} {noun.new.pl} {many POSTP@2}   => (np $2 (plural) $1... $3...)
+NP np.of            : {DET@3} {many PRE@3} {noun.new.sg} {OF} {many POSTS@3}  => (np $3 $1 $2... (of $4) $5...)
+NP np.pl.of         : {DET@3} {many PRE@3} {noun.new.pl} {OF} {many POSTP@3} => (np $3 $1 (plural) $2... (of $4) $5...)
+NP np.number read   : le nombre {number}  => $1
+NP np.numbers read  : les nombres {list NUM et} => (and $1...)
+NUM num             : {number}           => $1
+OF  of              : {de|d'} {COORD}    => $1
+
+# a count of none ("aucun nombre"), where "il n'y a" says there is none,
+# and a plural after "pas de" ("il n'y a pas de nombres")
+NONE none           : {=aucun@1} {noun.new.sg} {many POSTS@1}  => (np $1 (det no) (plural) $2...)
+NPBARE npbare       : {noun.new.pl} {many POSTP@1}             => (np $1 (plural) $2...)
+
+# a noun phrase that lists what it holds, after a colon: "quatre nombres :
+# 13, 8, 3 et 5"
+NPC npc.count       : {number} {many PRE@3} {noun.new@1} ":" {COORD}  => (np $3 (num $1) $2... (apposition $4))
+NPC npc.pl          : {DET@3} {many PRE@3} {noun.new.pl} ":" {COORD}  => (np $3 $1 (plural) $2... (apposition $4))
+
+# determiners, each in its noun's gender and number: one a singular and a
+# plural share (le, les; ce, ces; mon, mes) is DET's, which the noun's own
+# number tells apart, so that "ces" is (det this) and (plural) (DS125); one
+# only a plural takes is DETS's
+DET  d.le           : {=le}       => (det the)
+DET  d.un           : {=un}       => (det a)
+DET  d.ce           : {=ce}       => (det this)
+DET  d.chaque       : chaque      => (det every)
+DET  d.aucun        : {=aucun}    => (det no)
+DET  d.autre        : un autre    => (det another)
+DET  d.poss         : {POSS}      => (det $1)
+DETS ds.all         : {=tout} {=le} => (det all)
+DETS ds.some        : {=quelque}  => (det some)
+DETS ds.several     : plusieurs   => (det several)
+DETS ds.many        : beaucoup {de|d'} => (det many)
+# a count with a bound (DS114 A): "plus de 3 nombres", "moins de 4", "au
+# moins 2" (à le moins, as it is read), "au plus 3"
+DETS ds.gt          : plus {de|d'} {number}  => (num (rel > $1))
+DETS ds.lt          : moins {de|d'} {number} => (num (rel < $1))
+DETS ds.ge          : à le moins {number}    => (num (rel >= $1))
+DETS ds.le          : à le plus {number}     => (num (rel <= $1))
+
+# whose: the possessive determiners, in their noun's gender and number
+POSS poss.my        : {=mon}      => (poss I)
+POSS poss.your      : {=votre}    => (poss you)
+POSS poss.your.tu read : {=ton}   => (poss you)
+POSS poss.its       : {=son}      => (poss it)
+POSS poss.our       : {=notre}    => (poss we)
+POSS poss.their     : {=leur}     => (poss they)
+
+# the adjectives said before the noun (core.lex's), each its meaning
+PRE  pre.good       : {=bon}      => (adj good)
+PRE  pre.bad        : {=mauvais}  => (adj bad)
+PRE  pre.big        : {=grand}    => (adj big)
+PRE  pre.small      : {=petit}    => (adj small)
+PRE  pre.same       : {=même}     => (adj same)
+PRE  pre.long       : {=long}     => (adj long)
+PRE  pre.first      : {=premier}  => (adj first)
+PRE  pre.high       : {=haut}     => (adj high)
+PRE  pre.last       : {=dernier}  => (adj last)
+PRE  pre.new        : {=nouveau}  => (adj new)
+PRE  pre.next       : {=prochain} => (adj next)
+PRE  pre.old        : {=vieux}    => (adj old)
+PRE  pre.second     : {=second}   => (adj second)
+PRE  pre.single     : {=seul}     => (adj single)
+PRE  pre.third      : {=troisième} => (adj third)
+
+# what is said after the noun: an adjective, which agrees with it; a phrase,
+# at a cost of one, so that one that could go with the verb goes with it
+# (as English's does); a relative clause, "qui" for its subject, "que" for
+# its object
+POST post.adj       : {adj}                 => (adj $1)
+POST post.adj.very  : très {adj}            => (adj $1 very)
+POST post.adj.non   : non {adj}             => (adj $1 non)
+POST post cost=1    : {prep} {COORD}        => ($1 $2)
+POSTS posts         : {POST}                => $1
+POSTS rels.be       : qui {=être.pres.ind.3.sg} {COMP}       => (rel (clause be (subj (gap)) (comp $1)))
+POSTS rels.be.where : qui {=être.pres.ind.3.sg} {ARG}        => (rel (clause be (subj (gap)) $1))
+POSTS rels.verb     : qui {verb.pres.ind.3.sg} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTS rels.verb.intr : qui {verb.pres.ind.3.sg}              => (rel (clause $1 (subj (gap))))
+POSTS rels.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))
+POSTS rels.obj.past : {que|qu'} {SUBJ} {=avoir.pres.ind@1} {verb.part} => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
+POSTP postp         : {POST}                => $1
+POSTP relp.be       : qui {=être.pres.ind.3.pl} {COMP}       => (rel (clause be (subj (gap)) (comp $1)))
+POSTP relp.be.where : qui {=être.pres.ind.3.pl} {ARG}        => (rel (clause be (subj (gap)) $1))
+POSTP relp.verb     : qui {verb.pres.ind.3.pl} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTP relp.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))
+
+# ---- what a pack may extend: a sentence, a question, a command, a clause,
+# a noun phrase, an item, a verb's argument and a possessive, as English's
+# core opens them. A pack's header names those it extends; every other
+# category is the core's alone, and a pack's own are its own.
+open S Q IMP CL NP ITEM ARG POSS
+
+# ---- the conflicts the grammar's LR tables have and mean to have (DS3 A),
+# French's as English's are: a list may go on after its first item, or end
+# where a comma begins what follows (", ensuite", ", s'il vous plaît"); what
+# is said after a noun ("non vide", "très grand", "qui", "que", a phrase)
+# may go with it or with a noun before it ("le sommet de la pile vide"),
+# which the near rule parts (DS5 A); a count with a bound begins as a
+# comparison does (DS114 A)
+expect c shift on , et ou # the list goes on, or a comma ends it
+expect cc shift on , et ou # the same, of what a thing is
+expect imps shift on , # the list goes on, or "s'il vous plaît" follows
+expect np shift on non qu' que qui très {adj} {prep} # this noun's, or one before
+expect np.bare shift on non qu' que qui très {adj} {prep} # the same
+expect np.count shift on non très {adj} {prep} # the same
+expect np.of shift on non qu' que qui très {adj} {prep} # the same
+expect np.pl shift on non qu' que qui très {adj} {prep} # the same
+expect np.pl.of shift on non qu' que qui très {adj} {prep} # the same
+expect np.pls shift on non qu' que qui très {adj} {prep} # the same
+expect none shift on {prep} # the noun's phrase, or the clause's
+expect npbare shift on {prep} # the same
+expect ds.ge {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
+    {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
+    {=seul} {=troisième} {=vieux} # a bound, or a comparison's item
+expect ds.le {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
+    {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
+    {=seul} {=troisième} {=vieux} # the same
+expect rels.verb.intr shift on à # its verb's end, or "au moins" before an object
+expect {many ARG} shift on à # "au sommet" after the verb, or "au moins" before its object

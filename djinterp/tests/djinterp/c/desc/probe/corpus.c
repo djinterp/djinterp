@@ -27,7 +27,8 @@
 * ranks, the same parts, and, where neither reads, those that stop at the
 * same token and those that say the same of it - the parser says why itself
 * (DS8 A), so its words may differ.
-*   usage:   corpus [--stack] [--terms] [--uses FILE] [--oracle] < corpus.txt
+*   usage:   corpus [--lang TAG] [--stack] [--terms] [--uses FILE] [--oracle]
+*                   < corpus.txt
 *
 *
 * requires:  C99 <--> C23
@@ -45,6 +46,7 @@
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"               // sessions
 #include "djinterp/c/desc/desc_en.h"                    // English
+#include "djinterp/c/desc/desc_fr.h"                    // French
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 
 
@@ -497,7 +499,7 @@ main(
     char** _argv
 )
 {
-    struct dj_desc*           s      = d_desc_new(&dj_desc_en);
+    struct dj_desc*           s      = NULL;
     struct dj_min_stack_desc* stack  = NULL;
     int                       terms  = 0;
     int                       check  = 0;
@@ -508,6 +510,24 @@ main(
     unsigned                  parted[D_DESC_TIE_RULE_COUNT] = { 0 };
     struct dj_internal_tally  alike  = { 0 };
     char                      line[1024] = { 0 };
+
+    const struct dj_desc_language* language = &dj_desc_en;
+
+    // the language first: --lang fr, en-GB, en (DS120)
+    for (int i = 1; i + 1 < _argc; ++i)
+    {
+        if (strcmp(_argv[i],
+                   "--lang") == 0)
+        {
+            language = (strcmp(_argv[i + 1],
+                               "fr") == 0)    ? &dj_desc_fr
+                     : (strcmp(_argv[i + 1],
+                               "en-GB") == 0) ? &dj_desc_en_gb
+                                              : &dj_desc_en;
+        }
+    }
+
+    s = d_desc_new(language);
 
     for (int i = 1; i < _argc; ++i)
     {

@@ -1,0 +1,14 @@
+# the stack's French constructions (DS120): what min_stack's receiver reads
+# beyond desc's core grammar, as English's container.stack.gram is: naming
+# the stack ("appelez la pile todo"), what it was named, and a name as a
+# thing ("la taille de todo", "empilez 5 sur todo").
+
+S     cmd.call    : {=appeler.imp.2.pl} {OBJ} {NAMED}       => (command (clause call (obj $1) (as $2)))
+S     cmd.call.tu read : {=appeler.imp.2.sg} {OBJ} {NAMED}  => (command (clause call (obj $1) (as $2)))
+S     cmd.call.inf read : {=appeler.inf} {OBJ} {NAMED}     => (command (clause call (obj $1) (as $2)))
+S     cmd.name read : {=nommer.imp.2.pl} {OBJ} {NAMED}      => (command (clause call (obj $1) (as $2)))
+S     cmd.name.tu read : {=nommer.imp.2.sg} {OBJ} {NAMED}   => (command (clause call (obj $1) (as $2)))
+CL    cl.called   : {SUBJ} {=avoir.pres.ind@1} {=appeler.part} {OBJ} {NAMED} => (clause call (subj $1) (obj $2) (as $3) (tense past))
+CL    cl.named read : {SUBJ} {=avoir.pres.ind@1} {=nommer.part} {OBJ} {NAMED} => (clause call (subj $1) (obj $2) (as $3) (tense past))
+NAMED named       : {name.new}                              => $1
+ITEM  i.name      : {name}                                  => $1

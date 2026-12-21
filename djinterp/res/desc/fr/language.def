@@ -1,0 +1,190 @@
+# French, as desc's engine needs it: what is not a word (core.lex), a
+# construction (core.gram), a rule of its forms (morphology.rules) or a
+# sentence the engine says (messages.msg). desc_gen makes all of it C, in
+# src/djinterp/c/desc/desc_fr_data.c. Its meanings are English's: a word's
+# sense is the English lemma it means (pile sense=stack), so that a receiver
+# that reads the intermediate form reads French as it reads English (DS120).
+
+language fr French
+
+# the profile: a clause's parts in the order subject, verb, object; most
+# adjectives after the noun ("la pile vide"), a few before (core.gram's PRE);
+# prepositions before; articles; no serial comma ("5, 6 et 7"); digits
+# grouped by a narrow no-break space, and a decimal comma ("1 000,5")
+order        svo
+adjectives   after
+adpositions  before
+articles     yes
+serial-comma no
+group        " "
+decimal      ","
+
+# the dimensions its words tell apart, and the values of each it uses:
+# gender in its nouns, and in the determiners, adjectives, pronouns and
+# participles that agree with them; mood in its verbs, the indicative, the
+# imperative and the conditional (je pousserais); case only in its pronouns
+# (je, me); and the shape a word takes before a vowel (l', cet), which
+# reading knows it by, or a pronoun's stressed form (moi, lui). Its past is the imparfait's form; the passé composé
+# is the grammar's, avoir and the participle (DS121)
+features number=sg,pl person=1,2,3 tense=pres,past,fut verbform=inf,part,ger
+         mood=ind,imp,cond gender=m,f case=nom,acc shape=elided,stressed
+
+# its forms: a category, the form's place, its name in .lex (- the lemma's,
+# which has none) and what it is (- nothing). A noun has two, its singular
+# and its plural; a verb its infinitive (its lemma), six persons in the
+# present, the imparfait, the future and the conditional, three in the
+# imperative, its participle in each gender and number, and its gerund; an
+# auxiliary (être, avoir) the same; an adjective its masculine (its lemma),
+# feminine, their plurals and the masculine before a vowel (bel); a
+# determiner the same, its form before a vowel either gender's (l', cet); a
+# pronoun its subject's and object's forms in each gender, its stressed
+# form's (moi, lui), and its forms before a vowel (j', m', l'); and a
+# preposition, a conjunction, a particle or a question word its form before
+# a vowel (d', qu', n'), and a question word its feminine (laquelle). A form's
+# name is its person's pronoun where it has one (je, nous)
+form noun 0 -           sg
+form noun 1 plural      pl
+form verb 0 -           inf
+form verb 1 je          pres.ind.1.sg
+form verb 2 tu          pres.ind.2.sg
+form verb 3 il          pres.ind.3.sg
+form verb 4 nous        pres.ind.1.pl
+form verb 5 vous        pres.ind.2.pl
+form verb 6 ils         pres.ind.3.pl
+form verb 7 ije         past.ind.1.sg
+form verb 8 itu         past.ind.2.sg
+form verb 9 iil         past.ind.3.sg
+form verb 10 inous      past.ind.1.pl
+form verb 11 ivous      past.ind.2.pl
+form verb 12 iils       past.ind.3.pl
+form verb 13 fje        fut.ind.1.sg
+form verb 14 ftu        fut.ind.2.sg
+form verb 15 fil        fut.ind.3.sg
+form verb 16 fnous      fut.ind.1.pl
+form verb 17 fvous      fut.ind.2.pl
+form verb 18 fils       fut.ind.3.pl
+form verb 19 cje        pres.cond.1.sg
+form verb 20 ctu        pres.cond.2.sg
+form verb 21 cil        pres.cond.3.sg
+form verb 22 cnous      pres.cond.1.pl
+form verb 23 cvous      pres.cond.2.pl
+form verb 24 cils       pres.cond.3.pl
+form verb 25 imptu      imp.2.sg
+form verb 26 impnous    imp.1.pl
+form verb 27 impvous    imp.2.pl
+form verb 28 participle part.m.sg
+form verb 29 participlef part.f.sg
+form verb 30 participles part.m.pl
+form verb 31 participlefs part.f.pl
+form verb 32 ger        ger
+form aux  0 -           inf
+form aux  1 je          pres.ind.1.sg
+form aux  2 tu          pres.ind.2.sg
+form aux  3 il          pres.ind.3.sg
+form aux  4 nous        pres.ind.1.pl
+form aux  5 vous        pres.ind.2.pl
+form aux  6 ils         pres.ind.3.pl
+form aux  7 ije         past.ind.1.sg
+form aux  8 itu         past.ind.2.sg
+form aux  9 iil         past.ind.3.sg
+form aux  10 inous      past.ind.1.pl
+form aux  11 ivous      past.ind.2.pl
+form aux  12 iils       past.ind.3.pl
+form aux  13 fje        fut.ind.1.sg
+form aux  14 ftu        fut.ind.2.sg
+form aux  15 fil        fut.ind.3.sg
+form aux  16 fnous      fut.ind.1.pl
+form aux  17 fvous      fut.ind.2.pl
+form aux  18 fils       fut.ind.3.pl
+form aux  19 cje        pres.cond.1.sg
+form aux  20 ctu        pres.cond.2.sg
+form aux  21 cil        pres.cond.3.sg
+form aux  22 cnous      pres.cond.1.pl
+form aux  23 cvous      pres.cond.2.pl
+form aux  24 cils       pres.cond.3.pl
+form aux  25 imptu      imp.2.sg
+form aux  26 impnous    imp.1.pl
+form aux  27 impvous    imp.2.pl
+form aux  28 participle part.m.sg
+form aux  29 participlef part.f.sg
+form aux  30 participles part.m.pl
+form aux  31 participlefs part.f.pl
+form aux  32 ger        ger
+form adj  0 -           m.sg
+form adj  1 f           f.sg
+form adj  2 plural      m.pl
+form adj  3 fplural     f.pl
+form adj  4 el          m.sg.elided
+form det  0 -           m.sg
+form det  1 f           f.sg
+form det  2 plural      m.pl
+form det  3 fplural     f.pl
+form det  4 el          sg.elided
+form pronoun 0 -        nom.m
+form pronoun 1 f        nom.f
+form pronoun 2 acc      acc.m
+form pronoun 3 facc     acc.f
+form pronoun 4 disj     stressed.m
+form pronoun 5 fdisj    stressed.f
+form pronoun 6 el       nom.elided
+form pronoun 7 accel    acc.elided
+form prep 0 -           -
+form prep 1 el          elided
+form conj 0 -           -
+form conj 1 el          elided
+form particle 0 -       -
+form particle 1 el      elided
+form wh   0 -           -
+form wh   1 el          elided
+form wh   2 f           f
+
+# the orthography: an ordinal in digits (1er, 1re, 2e), a narrow no-break
+# space before the marks that take one ("vide ?"), the forms words take
+# before a vowel or a mute h, written so and read back, those with an
+# apostrophe glued to what follows ("l'arbre", "j'ai") and those without a
+# word of their own ("cet arbre", "mon amie", "bel arbre"); and the
+# contractions written and read ("à le" is "au", "de les" "des", which is
+# also the plural's "des": de les, as French's grammar has it)
+ordinals     er re e
+space-before ";:?!"
+space        " "
+vowels       é è ê à â î ô û h
+elision      "l'" "le"
+elision      "l'" "la"
+elision      "j'" "je"
+elision      "m'" "me"
+elision      "t'" "te"
+elision      "s'" "se"
+elision      "n'" "ne"
+elision      "d'" "de"
+elision      "qu'" "que"
+elision      "jusqu'" "jusque"
+elision      "lorsqu'" "lorsque"
+elision      "puisqu'" "puisque"
+elision      "cet" "ce"
+elision      "mon" "ma"
+elision      "ton" "ta"
+elision      "son" "sa"
+elision      "bel" "beau"
+elision      "nouvel" "nouveau"
+elision      "vieil" "vieux"
+fuse         "au" "à le"
+fuse         "aux" "à les"
+fuse         "du" "de le"
+fuse         "des" "de les"
+fuse         "s'il" "si il"
+fuse         "s'ils" "si ils"
+
+# contractions read and never written (L30 B): "s'il" before its elision
+# would split it, so it is read whole first; "c'est" is "cela est", since
+# "ce" is the determiner's (DS120)
+contraction  "s'il"  "si il"
+contraction  "s'ils" "si ils"
+contraction  "c'est" "cela est"
+
+# what tables cannot hold: the functions, in desc_fr.c, that read and write
+# its numbers in words (from numbers.def). Its forms are morphology.rules',
+# applied by the engine; its determiners agree by the grammar, so it has no
+# article hook
+hook number-read  d_internal_desc_fr_number_read
+hook number-write d_internal_desc_fr_number_write

@@ -140,6 +140,8 @@ set(_session
     "${_desc}/desc_specs_data.c"
     "${_desc}/desc_en.c"
     "${_desc}/desc_en_data.c"
+    "${_desc}/desc_fr.c"
+    "${_desc}/desc_fr_data.c"
     "${_stack}/min_stack.c"
     "${_stack}/min_stack_desc.c"
     "${_stack}/min_stack_desc_data.c"

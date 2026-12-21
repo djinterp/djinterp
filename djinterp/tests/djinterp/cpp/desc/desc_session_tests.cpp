@@ -19,6 +19,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
+#include "../../../../inc/djinterp/cpp/desc/desc_fr.hpp"       // french
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
@@ -601,6 +602,64 @@ d_tests_desc_face_lexicons(
     return;
 }
 
+/*
+d_tests_desc_face_french
+  French through the face (DS120).
+  Tests the following:
+  - DFrench is French's C language, a DLanguage; a session reads French
+  - what it reads it writes back in French, its meaning English's
+  - French numbers as strings, in either gender
+*/
+static void
+d_tests_desc_face_french(
+    struct dj_test_suite* _suite
+)
+{
+    DFrench  language;
+    DSession session(language);
+
+    (void)d_test_suite_test(_suite,
+                            "DFrench is French's C language, a DLanguage; a "
+                            "session reads French");
+    D_TEST_CHECK(_suite,
+                 ( (&language.base() == &french())    &&
+                   (language.tag() == "fr")           &&
+                   (session.is_open())                &&
+                   (session.language() != D_NULLPTR)  &&
+                   (std::string(session.language()->tag) == "fr") ));
+
+    (void)d_test_suite_test(_suite,
+                            "what it reads it writes back in French, its "
+                            "meaning English's");
+
+    DReport report = session.read("est-ce que la pile est vide ?");
+    D_TEST_CHECK(_suite,
+                 ( (report.ok()) &&
+                   (report.count() >= 1u) ));
+    check_text(_suite,
+               "est-ce que la pile est vide ?",
+               report.reading().write(),
+               "(question (clause be (subj (np stack (det the))) (comp (adj "
+               "empty))))");
+    check_text(_suite,
+               "est-ce que la pile est vide ?",
+               session.say(report.reading()),
+               "Est-ce que la pile est vide ?");
+
+    (void)d_test_suite_test(_suite,
+                            "French numbers as strings, in either gender");
+    D_TEST_CHECK(_suite,
+                 ( (french_cardinal(21) == "vingt et un")     &&
+                   (french_cardinal(21,
+                                    true) == "vingt et une")  &&
+                   (french_cardinal(80) == "quatre-vingts")   &&
+                   (french_ordinal(1,
+                                   true) == "première")       &&
+                   (french_ordinal(21) == "vingt et unième") ));
+
+    return;
+}
+
 
 //==============================================================================
 // 4.  THE SECTION
@@ -615,6 +674,7 @@ d_tests_desc_face
   - d_tests_desc_face_reader
   - d_tests_desc_face_terms
   - d_tests_desc_face_lexicons
+  - d_tests_desc_face_french
 */
 void
 d_tests_desc_face(
@@ -638,6 +698,10 @@ d_tests_desc_face(
                              "desc_lexicon.hpp, desc_style.hpp, "
                              "desc_en.hpp");
     d_tests_desc_face_lexicons(_suite);
+
+    (void)d_test_suite_block(_suite,
+                             "desc_fr.hpp");
+    d_tests_desc_face_french(_suite);
 
     return;
 }
