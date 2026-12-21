@@ -47,6 +47,7 @@
 #include "../../../inc/djinterp/c/option/option_env.h"           // variables
 #include "../../../inc/djinterp/c/option/option_env_registry.h"  // registry
 #include "../../../inc/djinterp/config/env/cfg_env_printer.h"    // defaults
+#include "../../../inc/djinterp/env/env_printer_options.h"       // the djin
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 

@@ -81,7 +81,7 @@
 * -------
 *   style (text, json, markdown, csv, keyvalue), sections, select, title,
 * show_title, key_width, prefix, true_text, false_text and each part's template,
-* globally or in a section's scope.
+* globally or in a section's scope (env_printer_options.h).
 *
 * CONFIGURATION
 * -------------
@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -114,26 +114,19 @@ TABLE OF CONTENTS
          6.  dj_env_report
 2.  THE PRINTER
     -----------
-    1.  Its variables
-         1.  dj_env_style
-         2.  dj_env_features
-         3.  dj_env_template
-         4.  dj_env_printer_var
-         5.  D_ENV_PRINTER_ENV_PREFIX
-    2.  Its fields
+    1.  Its fields
          1.  dj_env_field
          2.  dj_env_item_kind
          3.  dj_env_item
          4.  dj_env_filter_fn
          5.  dj_env_field_fn
-    3.  The machine
+    2.  The machine
          1.  dj_env_printer_storage
          2.  dj_env_printer_error
          3.  dj_env_printer
-    4.  Setting up
-    5.  The djin
-    6.  Changing variables
-    7.  Printing
+    3.  Setting up
+    4.  Changing variables
+    5.  Printing
 3.  THE CALLER'S ENVIRONMENT
     ------------------------
     1.  Table entries
@@ -158,8 +151,8 @@ TABLE OF CONTENTS
 #include "../c/util/ostream/ostream_file.h"   // d_ostream_init_file
 #include "../c/text/ostream_template.h"       // the program's templates
 #include "../c/option/option_env.h"           // the machine's variables
-#include "../c/option/option_env_registry.h"  // the djin's registry
 #include "../config/env/cfg_env_printer.h"    // D_CFG_ENV_PRINTER_*
+#include "./env_printer_options.h"            // the variables, the djin
 #if D_ENV_LANG_USING_CPP
     #include "./cpp/env_cpp_features.h"       // D_ENV_CPP_FEATURE_*
 #endif
@@ -285,95 +278,9 @@ struct dj_env_report
 // 2.  THE PRINTER
 //==============================================================================
 
-// 2.1    Its variables
+// 2.1    Its fields
 //------------------------------------------------------------------------------
 // 2.1.1
-// dj_env_style
-//   enum: the presets: the values of the `style` variable, by name.
-enum dj_env_style
-{
-    D_ENV_STYLE_TEXT     = 0,  // "text": aligned lines, for people
-    D_ENV_STYLE_JSON     = 1,  // "json": one object, a member per section
-    D_ENV_STYLE_MARKDOWN = 2,  // "markdown": a table per section
-    D_ENV_STYLE_CSV      = 3,  // "csv": a row per item, with a header
-    D_ENV_STYLE_KEYVALUE = 4,  // "keyvalue": section.name=value lines
-    D_ENV_STYLE_COUNT    = 5
-};
-
-// 2.1.2
-// dj_env_features
-//   enum: the values of the `features` variable: which C++ features show.
-enum dj_env_features
-{
-    D_ENV_FEATURES_ALL         = 0,  // "all"
-    D_ENV_FEATURES_SUPPORTED   = 1,  // "supported": a value that is not 0
-    D_ENV_FEATURES_UNSUPPORTED = 2   // "unsupported"
-};
-
-// 2.1.3
-// dj_env_template
-//   enum: the parts of a report a template prints, in the order of their
-// variables. A part's variable unset, or null, uses the style's template.
-enum dj_env_template
-{
-    D_ENV_TEMPLATE_REPORT_BEGIN      = 0,  // once, first
-    D_ENV_TEMPLATE_REPORT_END        = 1,  // once, last
-    D_ENV_TEMPLATE_SECTION_BEGIN     = 2,  // before a shown section's items
-    D_ENV_TEMPLATE_SECTION_END       = 3,  // after them
-    D_ENV_TEMPLATE_SECTION_SEPARATOR = 4,  // between two shown sections
-    D_ENV_TEMPLATE_ENTRY             = 5,  // an entry
-    D_ENV_TEMPLATE_FEATURE           = 6,  // a C++ feature
-    D_ENV_TEMPLATE_NOTE              = 7,  // a section's note
-    D_ENV_TEMPLATE_ITEM_SEPARATOR    = 8,  // between two shown items
-    D_ENV_TEMPLATE_COUNT             = 9
-};
-
-// 2.1.4
-// dj_env_printer_var
-//   enum: the printer's variables, by index, in its schema's order. Their
-// names are the enumerators' lower-cased tails: D_ENV_PRINTER_KEY_WIDTH is
-// "key_width". A program's own variables follow D_ENV_PRINTER_VARS.
-enum dj_env_printer_var
-{
-    D_ENV_PRINTER_STYLE             = 0,   // choice: text, json, markdown,
-                                           // csv, keyvalue
-    D_ENV_PRINTER_SECTIONS          = 1,   // flags: the section slugs, core,
-                                           // cpp, all
-    D_ENV_PRINTER_SELECT            = 2,   // text: path rules
-    D_ENV_PRINTER_FEATURES          = 3,   // choice: all, supported,
-                                           // unsupported
-    D_ENV_PRINTER_TITLE             = 4,   // text: the report's title
-    D_ENV_PRINTER_SHOW_TITLE        = 5,   // bool
-    D_ENV_PRINTER_SHOW_STANDARDS    = 6,   // bool: a feature's standard
-    D_ENV_PRINTER_SHOW_DESCRIPTIONS = 7,   // bool: a feature's description
-    D_ENV_PRINTER_KEY_WIDTH         = 8,   // int: an entry's label column;
-                                           // 0 fits the section's longest
-    D_ENV_PRINTER_NAME_WIDTH        = 9,   // int: a feature's name column;
-                                           // 0 fits the longest
-    D_ENV_PRINTER_PREFIX            = 10,  // text: at the start of each line
-    D_ENV_PRINTER_TRUE_TEXT         = 11,  // text: how text styles say true
-    D_ENV_PRINTER_FALSE_TEXT        = 12,  // text: and false
-    D_ENV_PRINTER_REPORT_BEGIN      = 13,  // text: the templates, in
-    D_ENV_PRINTER_REPORT_END        = 14,  // enum dj_env_template's order
-    D_ENV_PRINTER_SECTION_BEGIN     = 15,
-    D_ENV_PRINTER_SECTION_END       = 16,
-    D_ENV_PRINTER_SECTION_SEPARATOR = 17,
-    D_ENV_PRINTER_ENTRY             = 18,
-    D_ENV_PRINTER_FEATURE           = 19,
-    D_ENV_PRINTER_NOTE              = 20,
-    D_ENV_PRINTER_ITEM_SEPARATOR    = 21,
-    D_ENV_PRINTER_VARS              = 22
-};
-
-// 2.1.5
-// D_ENV_PRINTER_ENV_PREFIX
-//   constant: the prefix d_env_printer_import is usually given: the printer's
-// variables then read from DJINTERP_ENV_PRINTER_STYLE and its kin.
-#define D_ENV_PRINTER_ENV_PREFIX  "DJINTERP_ENV_PRINTER_"
-
-// 2.2    Its fields
-//------------------------------------------------------------------------------
-// 2.2.1
 // dj_env_field
 //   enum: the fields a template can name for the part it prints, by index;
 // a printer variable is named by its own name and is field D_ENV_FIELDS plus
@@ -409,7 +316,7 @@ enum dj_env_field
     D_ENV_FIELDS              = 20
 };
 
-// 2.2.2
+// 2.1.2
 // dj_env_item_kind
 //   enum: what a template is printing.
 enum dj_env_item_kind
@@ -421,7 +328,7 @@ enum dj_env_item_kind
     D_ENV_ITEM_NOTE    = 4
 };
 
-// 2.2.3
+// 2.1.3
 // dj_env_item
 //   struct: the part being printed, as a filter or a field hook sees it.
 struct dj_env_item
@@ -439,7 +346,7 @@ struct dj_env_item
     int32_t                      kind;           // enum dj_env_item_kind
 };
 
-// 2.2.4
+// 2.1.4
 // dj_env_filter_fn
 //   function pointer: the last word on whether an entry, a feature or a note
 // shows, after `sections`, `select` and `features` let it: non-zero shows it.
@@ -449,7 +356,7 @@ struct dj_env_item
 typedef int32_t (*dj_env_filter_fn)(void*                     _context,
                                     const struct dj_env_item* _item);
 
-// 2.2.5
+// 2.1.5
 // dj_env_field_fn
 //   function pointer: a field's value, ahead of the printer's own: returns 1
 // when it wrote _value, 0 to leave the field to the printer, and a negative
@@ -462,9 +369,9 @@ typedef int32_t (*dj_env_field_fn)(void*                     _context,
                                    uint32_t                  _field,
                                    struct dj_ostream_value*  _value);
 
-// 2.3    The machine
+// 2.2    The machine
 //------------------------------------------------------------------------------
-// 2.3.1
+// 2.2.1
 // dj_env_printer_storage
 //   struct: the printer's environment's storage: room for
 // D_CFG_ENV_PRINTER_BINDINGS bindings, D_CFG_ENV_PRINTER_VARIABLES variables
@@ -474,7 +381,7 @@ D_OPTION_ENV_DECLARE(dj_env_printer_storage,
                      D_CFG_ENV_PRINTER_VARIABLES,
                      D_CFG_ENV_PRINTER_TEXT);
 
-// 2.3.2
+// 2.2.2
 // dj_env_printer_error
 //   struct: why the templates last failed to compile: which, where, and the
 // template status; `status` is D_OSTREAM_TEMPLATE_OK when they compiled.
@@ -485,7 +392,7 @@ struct dj_env_printer_error
     int32_t status;    // enum dj_ostream_template_status
 };
 
-// 2.3.3
+// 2.2.3
 // dj_env_printer
 //   struct: a printer: its environment, its compiled program, and the
 // program's hooks. A value the caller owns - static, or on a stack with
@@ -524,7 +431,7 @@ struct dj_env_printer
     int32_t                       compiled;    // 1: the program is current
 };
 
-// 2.4    Setting up
+// 2.3    Setting up
 //------------------------------------------------------------------------------
 /**
  * @brief Makes a printer: its variables at their defaults, no hooks.
@@ -658,42 +565,7 @@ d_env_printer_declare(
     const struct dj_option_env_var* _var
 );
 
-// 2.5    The djin
-//------------------------------------------------------------------------------
-//   the frame "env_printer": the printer's variables and the sections' scopes,
-// declared once for the whole program, and the bindings every printer made in
-// it reads. In a registry its variables are settings by full name -
-// "env_printer.style", "env_printer.cpp_features.key_width" - that a file,
-// the environment and the command line bind, each from its source. It is
-// written by one thread at a time, as the registry is: configure it before
-// the program starts its threads; then any number of printers made in it may
-// print at once, each printer in one thread at a time.
-
-/**
- * @brief The printer's djin: static, and ready before the program runs.
- *
- * @return its frame; never null.
- */
-struct dj_option_env*
-d_env_printer_djin(void);
-
-/**
- * @brief Registers the djin in a registry, so the registry reaches its
- *        settings by full name.
- *
- * @note Registering makes the djin the registry root's child, which a frame
- *       with children cannot become: register it before making a printer in
- *       it.
- *
- * @param[in,out] _registry  the registry; null for the program's.
- * @return as d_option_env_registry_add.
- */
-struct dj_option_result
-d_env_printer_register(
-    struct dj_option_env_registry* _registry
-);
-
-// 2.6    Changing variables
+// 2.4    Changing variables
 //------------------------------------------------------------------------------
 //   each is option_env.h's own, on the printer's frame, then the program's
 // compilation: a change that leaves a template that does not compile is made,
@@ -782,7 +654,7 @@ d_env_printer_set_template(
     const char*            _source
 );
 
-// 2.7    Printing
+// 2.5    Printing
 //------------------------------------------------------------------------------
 /**
  * @brief Prints a report onto a stream.
