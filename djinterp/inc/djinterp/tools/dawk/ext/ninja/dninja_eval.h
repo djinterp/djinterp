@@ -33,7 +33,8 @@
 *
 * OPTIONS
 * -------
-*   What a load takes as ninja's own, in its dj_ninja_options: the directory
+*   What a load takes as ninja's own, in its dj_ninja_options, in a header
+* of their own, dninja_eval_options.h, which this one includes: the directory
 * paths are read from, the ninja version to load as, and whether it runs on
 * Windows.
 *
@@ -45,7 +46,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -53,11 +54,8 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  Constants
-         1.  D_NINJA_VERSION
-    2.  Loading
-         1.  dj_ninja_options
-         2.  dj_ninja_graph
+    1.  Loading
+         1.  dj_ninja_graph
 2.  OPERATIONS
     ----------
     1.  Loading
@@ -75,37 +73,17 @@ TABLE OF CONTENTS
 #include <stdbool.h>   // bool
 #include <stddef.h>    // size_t
 // djinterp
-#include "./dninja.h"  // dj_ninja_section
+#include "./dninja.h"               // dj_ninja_section
+#include "./dninja_eval_options.h"  // dj_ninja_options, D_NINJA_VERSION
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
 
-// 1.1    Constants
+// 1.1    Loading
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_NINJA_VERSION
-//   constant: the ninja acted as when none is named: the newest, whose
-//   reading the others' are measured against.
-#define D_NINJA_VERSION "1.14.0"
-
-// 1.2    Loading
-//------------------------------------------------------------------------------
-// 1.2.1
-// dj_ninja_options
-//   struct: how a build is loaded: the directory ninja runs in, which the
-//   paths of the manifest and of its includes are read from, NULL or "" for
-//   the process's; the version of ninja acted as, NULL for D_NINJA_VERSION;
-//   and whether paths and escaping are Windows'.
-struct dj_ninja_options
-{
-    const char* directory;
-    const char* version;
-    bool        win32;
-};
-
-// 1.2.2
 // dj_ninja_graph
 //   struct: a build loaded: its files, scopes, rules, pools, edges and
 //   nodes, and its defaults.  Layout is private.

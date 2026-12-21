@@ -33,9 +33,11 @@
 *
 * OPTIONS
 * -------
-*   What d_git_repo_log lists, in its dj_git_log_options: the revisions to start
+*   In their own header, dgit_repo_options.h, which this one includes: what
+* d_git_repo_log lists, in its dj_git_log_options - the revisions to start
 * from, at most how many commits, only those touching a path, and whether to
-* follow first parents only.
+* follow first parents only - and what d_git_repo_status shows beside the
+* tracked, in its dj_git_status_options.
 *
 * CONFIGURATION
 * -------------
@@ -45,7 +47,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_repo.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -59,7 +61,6 @@ TABLE OF CONTENTS
     2.  Kinds
          1.  dj_git_object_type
          2.  dj_git_scope
-         3.  dj_git_untracked
     3.  Names and objects
          1.  dj_git_oid
          2.  dj_git_oids
@@ -74,11 +75,9 @@ TABLE OF CONTENTS
          3.  dj_git_ref
          4.  dj_git_refs
          5.  dj_git_index_entry
-         6.  dj_git_log_options
-         7.  dj_git_status_options
-         8.  dj_git_status_entry
-         9.  dj_git_status
-         10. dj_git_ignore_match
+         6.  dj_git_status_entry
+         7.  dj_git_status
+         8.  dj_git_ignore_match
 2.  OPERATIONS
     ----------
     1.  Repositories
@@ -99,7 +98,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>      // bool
 #include <stddef.h>       // size_t
 // djinterp
-#include "./dgit_text.h"  // dj_git_text_values, dj_git_buffer
+#include "./dgit_repo_options.h"  // dj_git_log_options, dj_git_status_options
+#include "./dgit_text.h"          // dj_git_text_values, dj_git_buffer
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                       // int64_t
@@ -145,17 +145,6 @@ enum dj_git_scope
     D_GIT_SCOPE_LOCAL,       // the repository's config
     D_GIT_SCOPE_WORKTREE,    // config.worktree, with extensions.worktreeConfig
     D_GIT_SCOPE_COMMAND      // GIT_CONFIG_COUNT and GIT_CONFIG_PARAMETERS
-};
-
-// 1.2.3
-// dj_git_untracked
-//   enum: how status shows files git does not track, as
-//   status.showUntrackedFiles says it.
-enum dj_git_untracked
-{
-    D_GIT_UNTRACKED_NORMAL = 0,  // a directory of them as the directory
-    D_GIT_UNTRACKED_NO,          // none
-    D_GIT_UNTRACKED_ALL          // every file
 };
 
 // 1.3    Names and objects
@@ -331,30 +320,6 @@ struct dj_git_index_entry
 };
 
 // 1.4.6
-// dj_git_log_options
-//   struct: what to walk: revisions to start from - one written ^rev
-//   excluding all it reaches - the most commits to give, 0 for all,
-//   whether to follow first parents only, and a path that limits the walk
-//   to commits that change it, NULL for none.
-struct dj_git_log_options
-{
-    const char* const* revisions;
-    size_t             revision_count;
-    size_t             most;
-    bool               first_parent;
-    const char*        path;
-};
-
-// 1.4.7
-// dj_git_status_options
-//   struct: what status shows: untracked files, how, and ignored files.
-struct dj_git_status_options
-{
-    enum dj_git_untracked untracked;
-    bool                  ignored;
-};
-
-// 1.4.8
 // dj_git_status_entry
 //   struct: one line of git status --porcelain: the index's state and
 //   the work tree's - ' ', 'M', 'A', 'D', 'T', 'U', '?', '!' - and the
@@ -366,7 +331,7 @@ struct dj_git_status_entry
     char* path;
 };
 
-// 1.4.9
+// 1.4.7
 // dj_git_status
 //   struct: status's lines, `count` of them, in git's order: the tracked
 //   by path, then the untracked, then the ignored.
@@ -377,7 +342,7 @@ struct dj_git_status
     size_t                      capacity;
 };
 
-// 1.4.10
+// 1.4.8
 // dj_git_ignore_match
 //   struct: what decided whether a path is ignored, as git check-ignore
 //   -v gives it: the file, from the top of the work tree or as it was
