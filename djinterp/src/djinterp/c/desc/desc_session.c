@@ -2966,6 +2966,141 @@ d_internal_desc_polite_said(
 }
 
 /**
+ * @brief Whether a term is a symbol, one of _words.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the term, or `NULL`.
+ * @param[in] _words    the words, `NULL` after the last.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_word_is(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _words
+)
+{
+    // not a symbol
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return 0;
+    }
+
+    // one of them
+    for (size_t i = 0; _words[i] != NULL; ++i)
+    {
+        if (strcmp(d_desc_symbol_text(_session,
+                                      _term->symbol),
+                   _words[i]) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A question said under a verb of telling or knowing, as the question
+ *        it asks, for every receiver (DS110 C). "tell me how big the stack
+ *        is" and "show me what the stack holds" mean (command (clause tell|show
+ *        (obj (pronoun I)) (that (question ...)))); "do you know what is on
+ *        top?", (question (clause know (subj (pronoun you)) (that (question
+ *        ...)))); and "I want to know what is on top", which DS98 A makes
+ *        (command (clause know (that (question ...)))). Each is handed on as
+ *        (question ...); the meaning read stays as it was said. "not", a
+ *        tense, a modal, anything else said, or another verb leaves it as it
+ *        is.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _meaning  the meaning, a request asked politely already its
+ *                      command (d_internal_desc_polite).
+ * @return the question; _meaning when it is no such request.
+ */
+static const struct dj_desc_term*
+d_internal_desc_asked(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _meaning
+)
+{
+    static const char* const   told[]  = { "tell", "show", NULL };
+    static const char* const   known[] = { "know", NULL };
+    static const char* const   you[]   = { "you", NULL };
+    static const char* const   me[]    = { "I", NULL };
+    const struct dj_desc_term* clause  = d_desc_term_item(_meaning,
+                                                          1);
+    const struct dj_desc_term* verb    = d_desc_term_item(clause,
+                                                          1);
+    const struct dj_desc_term* that    = d_desc_term_part(_session,
+                                                          clause,
+                                                          "that");
+    const struct dj_desc_term* asked   = d_desc_term_item(that,
+                                                          1);
+    const struct dj_desc_term* obj     = d_desc_term_part(_session,
+                                                          clause,
+                                                          "obj");
+    const struct dj_desc_term* subj    = d_desc_term_part(_session,
+                                                          clause,
+                                                          "subj");
+    const int                  command = d_desc_term_is(_session,
+                                                        _meaning,
+                                                        "command");
+    const int                  question = d_desc_term_is(_session,
+                                                         _meaning,
+                                                         "question");
+
+    // (command CLAUSE) or (question CLAUSE), what it says under its verb a
+    // question
+    if ( (_meaning == NULL)                  ||
+         (_meaning->count != 2u)             ||
+         ( (!command) &&
+           (!question) )                     ||
+         (!d_desc_term_is(_session,
+                          clause,
+                          "clause"))         ||
+         (verb == NULL)                      ||
+         (verb->kind != D_DESC_TERM_SYMBOL)  ||
+         (that == NULL)                      ||
+         (that->count != 2u)                 ||
+         (!d_desc_term_is(_session,
+                          asked,
+                          "question")) )
+    {
+        return _meaning;
+    }
+
+    // tell me, show me: the verb, "me" its object, and the question alone
+    if ( command                         &&
+         (subj == NULL)                  &&
+         (clause->count == 4u)           &&
+         d_internal_desc_polite_who(_session,
+                                    obj,
+                                    me)  &&
+         d_internal_desc_word_is(_session,
+                                 verb,
+                                 told) )
+    {
+        return asked;
+    }
+
+    // do you know, I want to know: know and the question, with "you" asked
+    // or nothing commanded
+    return ( d_internal_desc_word_is(_session,
+                                     verb,
+                                     known)  &&
+             (obj == NULL)                   &&
+             ( ( command         &&
+                 (subj == NULL)  &&
+                 (clause->count == 3u) )                     ||
+               ( question                         &&
+                 d_internal_desc_polite_who(_session,
+                                            subj,
+                                            you)  &&
+                 (clause->count == 4u) ) ) ) ? asked : _meaning;
+}
+
+/**
  * @brief A request asked politely, as the command it is, for every receiver
  *        (DS98 A). "can you push 5?", and "could you", "will you" and "would
  *        you", ask (question (clause V (subj (pronoun you)) ... (modal M))):
@@ -3079,11 +3214,14 @@ d_internal_desc_accept(
         return D_DESC_NO_MEMORY;
     }
 
-    // a request asked politely, as its command (DS98 A)
+    // a request asked politely, as its command (DS98 A), and a question
+    // said under a verb of telling or knowing, as that question (DS110 C)
     return _receiver->accept(_receiver->context,
                              _session,
-                             d_internal_desc_polite(_session,
-                                                    meaning),
+                             d_internal_desc_asked(
+                                 _session,
+                                 d_internal_desc_polite(_session,
+                                                        meaning)),
                              _dry,
                              _reply);
 }

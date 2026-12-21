@@ -725,6 +725,9 @@ tell me whether the stack is empty
 I know how big the stack is
 can you tell me how big the stack is?
 do you know what the stack holds?
+show me what the stack holds
+do you know whether the stack is empty?
+I want to know whether the stack is empty
 what is the top element?
 pop the top element
 delete the top number

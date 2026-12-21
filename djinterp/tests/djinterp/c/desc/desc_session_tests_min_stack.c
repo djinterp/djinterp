@@ -549,6 +549,32 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
     { NULL, NULL }
 };
 
+// a question said under a verb of telling or knowing, handed on by the
+// session as the question it asks (DS110 C): the stack answers each as it
+// answers the question
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked_q[] =
+{
+    { "push 5",                   "I pushed 5; 5 is on top." },
+    { "push 8",                   "I pushed 8; 8 is on top." },
+    { "tell me what is on top",   "8 is on top." },
+    { "tell me how many numbers are on the stack",
+                                  "There are two numbers on the stack." },
+    { "tell me whether the stack is empty",
+                                  "No, the stack is not empty." },
+    { "show me what the stack holds",
+                                  "The stack holds two numbers: 8 and 5; 8 "
+                                  "is on top." },
+    { "can you tell me what is on top?",
+                                  "8 is on top." },
+    { "do you know how big the stack is?",
+                                  "There are two numbers on the stack." },
+    { "I want to know whether the stack is empty",
+                                  "No, the stack is not empty." },
+    { "do you know whether the stack is empty?",
+                                  "No, the stack is not empty." },
+    { NULL, NULL }
+};
+
 // two stacks in one session, offered each sentence together (DS92 A to DS95
 // A); "@1 " or "@2 " offers a sentence to the first or second alone, to set
 // the scene. Where the session does not ask: what both would take refused,
@@ -1304,6 +1330,15 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_french,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "a question said under a verb of telling or "
+                            "knowing, handed on as the question it asks; "
+                            "each answered (DS110 C)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_asked_q,
                           0);
 
     (void)d_test_suite_test(_suite,

@@ -7,7 +7,8 @@
 # asks; what it holds; call or name it something.
 # Where the receiver asks back for what is left out ("push what?"), the frame
 # lets it be left out (obj?). An element is an item here (DS88 A). "show me
-# the top" says to whom first, as "+" lets (DS97 A).
+# the top" says to whom first, as "+" lets (DS97 A); "show me what the stack
+# holds" a question under it, which the session hands on (DS110 C).
 @domain container.stack
 
 noun stack
@@ -19,7 +20,7 @@ verb push frame="obj? onto>onto on>onto to>onto into>onto"
 verb pop frame="obj? from>from off>off"
 verb clear frame=obj?
 verb describe frame="obj? to>to"
-verb show participle=shown frame="obj? to>to+"
+verb show participle=shown frame="obj? to>to+" frame="obj that"
 verb hold past=held frame=obj
 verb call frame="obj? as?"
 verb name frame="obj? as?"

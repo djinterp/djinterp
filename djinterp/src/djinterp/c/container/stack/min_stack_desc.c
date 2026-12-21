@@ -5059,14 +5059,15 @@ d_internal_min_stack_plain(
 
 /**
  * @brief A command to tell, show or give the speaker something, as the stack
- *        takes it (DS97 A): "tell me Q" the question Q; "tell me X", "give me
- *        X", "show me X" what X is; "show me the stack" the stack shown.
+ *        takes it (DS97 A): "tell me X", "give me X", "show me X" what X is;
+ *        "show me the stack" the stack shown. "tell me Q", a question, comes
+ *        as the question Q, which the session hands on (DS110 C).
  *
  * @param[in,out] _s      the stack in words, for its session.
  * @param[in]     _plain  the command, in its plain form.
  * @param[in]     _verb   its verb: tell, show or give.
  * @param[in]     _obj    its object: (obj X).
- * @param[in]     _last   its last part: (that (question C)) or (to X).
+ * @param[in]     _last   its last part: (to X).
  * @return what the stack takes it as; the command itself where it is no such
  *         request or the scratch is spent.
  */
@@ -5084,22 +5085,6 @@ d_internal_min_stack_asked_me(
 
     me = d_internal_min_stack_read(session,
                                    "(pronoun I)");
-
-    // tell me Q: the question
-    if ( d_desc_term_is(session,
-                        _last,
-                        "that")  &&
-         d_desc_term_equal(d_desc_term_item(_obj,
-                                            1),
-                           me)   &&
-         d_desc_term_is(session,
-                        d_desc_term_item(_last,
-                                         1),
-                        "question") )
-    {
-        return d_desc_term_item(_last,
-                                1);
-    }
 
     // tell me X, give me X, show me X: what X is; the stack shown, shown
     if ( (!d_desc_term_is(session,
@@ -5156,11 +5141,11 @@ d_internal_min_stack_asked_me(
 /**
  * @brief A meaning in the stack's plain form (DS97 A), its terms plain
  *        (d_internal_min_stack_plain); and a request to be told or shown a
- *        thing a question of what it is: "tell me how big the stack is", (obj
- *        (pronoun I)) (that (question C)), is the question C, and "tell me the
- *        size of the stack", "give me its size", "show me the top", (obj X)
- *        (to (pronoun I)), is (question (clause be (subj X) (comp (wh
- *        what)))); "show me the stack" is "show the stack".
+ *        thing a question of what it is: "tell me the size of the stack",
+ *        "give me its size", "show me the top", (obj X) (to (pronoun I)), is
+ *        (question (clause be (subj X) (comp (wh what)))); "show me the stack"
+ *        is "show the stack". "tell me how big the stack is" comes as the
+ *        question it asks, which the session hands on (DS110 C).
  *
  * @param[in,out] _s        the stack in words, for its session.
  * @param[in]     _meaning  the meaning.
