@@ -16,7 +16,8 @@
 # the word form's batch run, once the row was checked (DS28 A, DS46 B,
 # DS71 B). A "+" after a phrase's role, "to>to+", lets what it marks be said
 # first, as an object, "give me the box" (DS97 A): on give, tell, show, send,
-# bring, offer, pass, teach and throw, for DS97's sweep to check.
+# bring, offer, pass, teach and throw, for DS97's sweep to check, and on pay,
+# read and write (DS109 C). A pronoun said so is written so.
 
 @domain core
 
@@ -501,7 +502,7 @@ verb open frame="obj? to>to" refuses="until since for" gloss="make open"
 verb order frame="that? from>from" frame="obj to? from>from" refuses="until since for" gloss="put in order; tell to do"
 verb own frame=obj refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="have as one's own"
 verb pass frame="obj? as? across>across along>along down>down from>from over>over past>past through>through to>to+ up>up" refuses="until since for" gloss="go past; hand over"
-verb pay past=paid frame="obj? to? from>from into>into to>to" refuses="until since for" gloss="give what something costs, to have it"
+verb pay past=paid frame="obj? to? from>from into>into to>to+" refuses="until since for" gloss="give what something costs, to have it"
 verb pick frame="obj? from>from off>off over>over" frame="obj as? from>from off>off over>over" refuses="until since for" gloss="choose; take up"
 verb place frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto" refuses="until since for" gloss="put in a place"
 verb plan frame=obj? frame=to? gloss="decide how to do"
@@ -515,7 +516,7 @@ verb provide frame="obj as? to>to" refuses="until since for" gloss="give what is
 verb pull frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" gloss="move something toward one, holding it"
 verb put past=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto" refuses="until since for" gloss=place
 verb reach frame=obj? refuses="until since for" gloss="come to"
-verb read past=read frame="that? from>from into>into to>to" frame="obj as? from>from into>into to>to" gloss="take in the meaning of writing"
+verb read past=read frame="that? from>from into>into to>to" frame="obj as? from>from into>into to>to+" gloss="take in the meaning of writing"
 verb receive frame="obj from>from" refuses="until since for" gloss="take what is sent or given"
 verb record frame="that? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto" gloss="keep in writing or data"
 verb reduce frame="obj? from>from to>to" refuses="until since for" gloss="make less"
@@ -560,7 +561,7 @@ verb watch frame="obj? from>from" gloss="look at for a time"
 verb win past=won frame="obj? from>from" refuses="until since for" gloss="be first; come to have by trying"
 verb wish frame=that? frame="obj? to?" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="want something that may not happen"
 verb work frame="obj? down>down like>like past>past through>through toward>toward up>up" frame="as? down>down like>like past>past through>through toward>toward up>up" gloss="do work; do what it should"
-verb write past=wrote participle=written frame="that? from>from into>into onto>onto over>over to>to in>into on>onto" frame="obj as? from>from into>into onto>onto over>over to>to in>into on>onto" gloss="put words or data down"
+verb write past=wrote participle=written frame="that? from>from into>into onto>onto over>over to>to in>into on>onto" frame="obj as? from>from into>into onto>onto over>over to>to+ in>into on>onto" gloss="put words or data down"
 
 # ---- qualities: an adjective's comparative and superlative are the rules'
 # (bigger, larger, easier; more careful) but where its entry lists them

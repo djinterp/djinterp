@@ -1406,7 +1406,8 @@ d_internal_desc_refused_marks(
 }
 
 /**
- * @brief What a refusal names, as the language says it: the phrase not
+ * @brief What a refusal names, as the language says it: two objects, for a
+ *        receiver said first that no frame lets (DS109 C); the phrase not
  *        taken; else, where a frame lacks a phrase it needs (DS79 A), the
  *        complements the other frames lack and that phrase, " or " between;
  *        else the complement not taken, or needed.
@@ -1425,6 +1426,18 @@ d_internal_desc_refused_part(
 )
 {
     char word[D_DESC_REPORT_TEXT] = { 0 };
+
+    // a receiver said first that no frame lets: two objects
+    if (_r->dative)
+    {
+        (void)snprintf(_out,
+                       _capacity,
+                       "%s",
+                       d_desc_message(_session,
+                                      D_DESC_MESSAGE_FRAME_TWO));
+
+        return;
+    }
 
     // a phrase not taken: its preposition
     if (_r->marker != 0u)
@@ -1543,9 +1556,10 @@ d_internal_desc_refused(
                                  part,
                                  sizeof(part));
     d_desc_message_fill(_session,
-                        ( (r->marker == 0u) &&
-                          (r->extra == 0u) ) ? D_DESC_MESSAGE_FRAME_NEEDS
-                                             : D_DESC_MESSAGE_FRAME_NOT,
+                        ( (r->marker == 0u)  &&
+                          (r->extra == 0u)   &&
+                          (!r->dative) ) ? D_DESC_MESSAGE_FRAME_NEEDS
+                                         : D_DESC_MESSAGE_FRAME_NOT,
                         r->verb,
                         strlen(r->verb),
                         _out,

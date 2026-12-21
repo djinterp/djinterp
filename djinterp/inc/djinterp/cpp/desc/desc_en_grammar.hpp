@@ -155,6 +155,8 @@ namespace en {
     static const DConstruction<lang::english> imps_then = { "imps.then", "IMPS" };
     // IMPS imps.first read : first {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
     static const DConstruction<lang::english> imps_first = { "imps.first", "IMPS" };
+    // IMP imp.dat : {verb.base} {DAT} {OBJ} {many ARG} => (clause $1 (obj $3)...
+    static const DConstruction<lang::english> imp_dat = { "imp.dat", "IMP" };
     // IMP imp : {verb.base} {many ARG} => (clause $1 $2...)
     static const DConstruction<lang::english> imp = { "imp", "IMP" };
     // IMP imp.obj : {verb.base} {OBJ} {many ARG} => (clause $1 (obj $2) $3...)
@@ -173,8 +175,6 @@ namespace en {
     static const DConstruction<lang::english> imp_obj_to = { "imp.obj.to", "IMP" };
     // IMP imp.obj.that : {verb.base} {OBJ} that {CL} => (clause $1 (obj $2) (...
     static const DConstruction<lang::english> imp_obj_that = { "imp.obj.that", "IMP" };
-    // IMP imp.dat read : {verb.base} {DAT} {OBJ} {many ARG} => (clause $1 (ob...
-    static const DConstruction<lang::english> imp_dat = { "imp.dat", "IMP" };
     // IMP imp.obj.q : {verb.base} {OBJ} {EQ} => (clause $1 (obj $2) (that $3))
     static const DConstruction<lang::english> imp_obj_q = { "imp.obj.q", "IMP" };
     // IMP imp.q : {verb.base} {EQ} => (clause $1 (that $2))
@@ -279,7 +279,7 @@ namespace en {
     static const DConstruction<lang::english> q_modal_obj_to = { "q.modal.obj.to", "Q" };
     // Q q.modal.obj.that : {modal} {SUBJ} {verb.base} {OBJ} that {CL} => (que...
     static const DConstruction<lang::english> q_modal_obj_that = { "q.modal.obj.that", "Q" };
-    // Q q.modal.dat read : {modal} {SUBJ} {verb.base} {DAT} {OBJ} {many ARG} ...
+    // Q q.modal.dat : {modal} {SUBJ} {verb.base} {DAT} {OBJ} {many ARG} => (q...
     static const DConstruction<lang::english> q_modal_dat = { "q.modal.dat", "Q" };
     // Q q.modal.obj.q : {modal} {SUBJ} {verb.base} {OBJ} {EQ} => (question (c...
     static const DConstruction<lang::english> q_modal_obj_q = { "q.modal.obj.q", "Q" };
@@ -461,6 +461,10 @@ namespace en {
     static const DConstruction<lang::english> cl_exist_past = { "cl.exist.past", "CL" };
     // CL cl.exist.modal : there {modal} be {SUBJ} {many ARG} => (clause exist...
     static const DConstruction<lang::english> cl_exist_modal = { "cl.exist.modal", "CL" };
+    // CL cl.dat : {SUBJ} {verb@1} {DAT} {OBJ} {many ARG} => (clause $2 (subj ...
+    static const DConstruction<lang::english> cl_dat = { "cl.dat", "CL" };
+    // CL cl.past.dat : {SUBJ} {verb.past} {DAT} {OBJ} {many ARG} => (clause $...
+    static const DConstruction<lang::english> cl_past_dat = { "cl.past.dat", "CL" };
     // CL cl.verb : {SUBJ} {verb@1} {OBJ} {many ARG} => (clause $2 (subj $1) (...
     static const DConstruction<lang::english> cl_verb = { "cl.verb", "CL" };
     // CL cl.verb.intr : {SUBJ} {verb@1} {many ARG} => (clause $2 (subj $1) $3...
@@ -501,10 +505,6 @@ namespace en {
     static const DConstruction<lang::english> cl_do_not_to = { "cl.do.not.to", "CL" };
     // CL cl.modal.to : {SUBJ} {modal} {verb.base} to {IMP} => (clause $3 (sub...
     static const DConstruction<lang::english> cl_modal_to = { "cl.modal.to", "CL" };
-    // CL cl.dat read : {SUBJ} {verb@1} {DAT} {OBJ} {many ARG} => (clause $2 (...
-    static const DConstruction<lang::english> cl_dat = { "cl.dat", "CL" };
-    // CL cl.past.dat read : {SUBJ} {verb.past} {DAT} {OBJ} {many ARG} => (cla...
-    static const DConstruction<lang::english> cl_past_dat = { "cl.past.dat", "CL" };
     // CL cl.q : {SUBJ} {verb@1} {EQ} => (clause $2 (subj $1) (that $3))
     static const DConstruction<lang::english> cl_q = { "cl.q", "CL" };
     // CL cl.past.q : {SUBJ} {verb.past} {EQ} => (clause $2 (subj $1) (tense p...
@@ -657,8 +657,10 @@ namespace en {
     static const DConstruction<lang::english> part_away = { "part.away", "PART" };
     // PART part.back : back => (adv back)
     static const DConstruction<lang::english> part_back = { "part.back", "PART" };
-    // DAT dat : {OBJ} => (to $1)
+    // DAT dat read : {OBJ} => (to $1)
     static const DConstruction<lang::english> dat = { "dat", "DAT" };
+    // DAT dat.pronoun say : {pronoun.acc} => (to (pronoun $1))
+    static const DConstruction<lang::english> dat_pronoun = { "dat.pronoun", "DAT" };
     // PP pp : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::english> pp = { "pp", "PP" };
     // PP pp.pronoun : {prep} {pronoun.acc} => ($1 (pronoun $2))

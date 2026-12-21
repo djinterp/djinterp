@@ -474,10 +474,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
     { "what is the stack top?",   "5 is on top." },
     { "show me the stack",        "The stack holds one number: 5." },
     { "tell me the stack",        D_TESTS_DESC_CAN_SAY },
-    { "push me 5",                "The sentence ended too soon: I expected a "
-                                  "preposition, a conjunction, a noun, an "
-                                  "adverb, an adjective, ',', 'most', or "
-                                  "'non'." },
+    { "push me 5",                "'push' does not take two objects." },
     { "push 5 onto",              "The sentence ended too soon: I expected a "
                                   "determiner, a text, a pronoun, a number, a "
                                   "noun, an adjective, a name, or 'her'." },

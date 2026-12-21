@@ -1395,7 +1395,48 @@ d_internal_desc_frames_short(
 }
 
 /**
+ * @brief The phrases of a clause said first, as an object, that a frame
+ *        lets so: a mark for its preposition with "+" (DS109 C).
+ *
+ * @param[in] _frame  the frame.
+ * @param[in] _c      the clause.
+ * @return a bit for each such phrase, by its index.
+ */
+static uint16_t
+d_internal_desc_frames_dative_let(
+    const struct dj_desc_frame*           _frame,
+    const struct dj_internal_desc_clause* _c
+)
+{
+    uint16_t let = 0u;
+
+    // each phrase said first, for a mark with "+" for its preposition
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        // each mark of the frame, where the phrase was said first
+        for (unsigned m = 0;
+             ( (_c->phrases[k].dative) &&
+               (m < _frame->count) );
+             ++m)
+        {
+            if ( (_frame->marks[m].dative)   &&
+                 (_frame->marks[m].marker_size ==
+                  _c->phrases[k].head_size)  &&
+                 (memcmp(_frame->marks[m].marker,
+                         _c->phrases[k].head,
+                         _c->phrases[k].head_size) == 0) )
+            {
+                let |= (uint16_t)(1u << k);
+            }
+        }
+    }
+
+    return let;
+}
+
+/**
  * @brief What is to blame when none of a verb's frames lets a clause be: a
+ *        receiver said first that no frame's "+" lets (DS109 C); else a
  *        phrase none of them lists that is no adjunct there; else a
  *        complement said that none takes; else one each of them needs and
  *        the clause lacks; else a phrase one of them needs and the clause
@@ -1421,6 +1462,7 @@ d_internal_desc_frames_blame(
     unsigned               needs = 0xFFu;
     unsigned               others = 0u;
     uint16_t               listed = 0u;
+    uint16_t               let = 0u;
     const char*            lacking = NULL;
     uint8_t                lacking_size = 0u;
 
@@ -1440,6 +1482,8 @@ d_internal_desc_frames_blame(
             needs  &= (unsigned)frame.need;
             listed |= d_internal_desc_frames_listed(&frame,
                                                     _c);
+            let    |= d_internal_desc_frames_dative_let(&frame,
+                                                        _c);
             d_internal_desc_frames_short(&frame,
                                          _c,
                                          &others,
@@ -1448,6 +1492,18 @@ d_internal_desc_frames_blame(
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    // a receiver said first that no frame's "+" lets is to blame (DS109 C)
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        if ( (_c->phrases[k].dative) &&
+             (!(let & (1u << k))) )
+        {
+            _why->dative = 1u;
+
+            return 1;
+        }
     }
 
     // each phrase no frame lists and no adjunct takes is to blame
@@ -1901,6 +1957,52 @@ d_internal_desc_frames_unmap_item(
                                       phrase);
 }
 
+/**
+ * @brief Whether one of a verb's frames lets "to" be said first, as an
+ *        object: a mark of "to" in its role "to" with "+" (DS109 C).
+ *
+ * @param[in] _frames  the verb's frames, "|" between.
+ * @return 1 when one does, else 0.
+ */
+static int
+d_internal_desc_frames_dative_to(
+    const char* _frames
+)
+{
+    struct dj_desc_frame frame;  // filled before it is read
+
+    // each of the verb's frames, between bars, for "to" marked "+"
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*    bar    = strchr(at,
+                                       '|');
+        const size_t   span   = (bar != NULL) ? (size_t)(bar - at)
+                                              : strlen(at);
+        const unsigned listed = (d_desc_internal_frame_read(at,
+                                                            span,
+                                                            &frame) == 0)
+                                    ? frame.count
+                                    : 0u;
+
+        // each mark the frame lists, for "to" in its role, marked "+"
+        for (unsigned m = 0; m < listed; ++m)
+        {
+            if ( (frame.marks[m].dative)           &&
+                 (frame.marks[m].role_size == 2u)  &&
+                 (memcmp(frame.marks[m].role,
+                         "to",
+                         2u) == 0) )
+            {
+                return 1;
+            }
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    return 0;
+}
+
 /*
 d_desc_internal_frames_unmap
   The clause where the construction's plan says, and its verb's frames
@@ -1943,6 +2045,16 @@ d_desc_internal_frames_unmap(
         d_desc_symbol_text(_session,
                            clause->items[1]->symbol),
         D_DESC_CATEGORY_VERB);
+
+    // a receiver said first only where a frame marks "to" with "+" (DS109
+    // C): another construction says the clause
+    if ( (_x->datives != 0u) &&
+         ( (verb == NULL)          ||
+           (verb->frames == NULL)  ||
+           (!d_internal_desc_frames_dative_to(verb->frames)) ) )
+    {
+        return NULL;
+    }
 
     // a verb with no frames: the term as it is
     if ( (verb == NULL) ||

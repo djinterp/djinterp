@@ -352,9 +352,16 @@ struct dj_desc_orthography
 // "I do that to one at a time; say which."
 #define D_DESC_MESSAGE_SAY_WHICH       39u
 
+// D_DESC_MESSAGE_FRAME_TWO
+//   constant: a receiver said first, as an object, where the verb's frames
+// let none (DS109 C): "two objects", as a part ("'push' does not take two
+// objects."). It follows the four parts above in what a frame refuses, but
+// is numbered last, so that the constants before it keep their values.
+#define D_DESC_MESSAGE_FRAME_TWO       40u
+
 // D_DESC_MESSAGES
 //   constant: how many messages a language gives.
-#define D_DESC_MESSAGES                40u
+#define D_DESC_MESSAGES                41u
 
 
 //==============================================================================

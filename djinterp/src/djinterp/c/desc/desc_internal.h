@@ -1307,8 +1307,9 @@ struct dj_desc_adjunct
 
 // dj_desc_refusal
 //   struct: what a verb's frames refused last in a reading, kept so that a
-// sentence nothing reads says why (desc_session.c): the verb, and a phrase
-// none of its frames lists, or a complement said that none takes, or one
+// sentence nothing reads says why (desc_session.c): the verb, and a receiver
+// said first that no frame's "+" lets (DS109 C), or a phrase none of its
+// frames lists, or a complement said that none takes, or one
 // each of them needs and is not said; or, where a frame lacks only a phrase
 // it needs (DS79 A), that phrase, with the complements the others lack; and
 // the token after the clause, where reading had to go on from.
@@ -1324,6 +1325,9 @@ struct dj_desc_refusal
                                  // (D_DESC_FRAME_*), or 0
     uint8_t       needs;         // a complement each needs, or 0; with
                                  // lacking, those the other frames lack
+    uint8_t       dative;        // 1 for a receiver said first, as an
+                                 // object, that no frame's "+" lets
+                                 // (DS109 C), else 0
     size_t        end;           // the token after the clause
 };
 

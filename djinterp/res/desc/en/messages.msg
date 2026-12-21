@@ -43,3 +43,4 @@ frame-to     = "'to' and a verb"
 frame-as     = "a name with 'as'"
 about-ones   = That could be about %s; say which.
 say-which    = I do that to one at a time; say which.
+frame-two    = two objects

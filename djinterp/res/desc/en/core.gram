@@ -112,6 +112,12 @@ IMPS imps.then read : {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
 IMPS imps.first read : first {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
 
 # the clause a command says: its verb's base, and no subject
+# a verb's receiver said first, as an object, and what it is given after it
+# (DS97 A): "give me the size", read as "give the size to me" does; only
+# where the verb's frame marks that phrase "+" ("to>to+"), so that "push me
+# 5" is refused, "'push' does not take two objects." (desc_frames.c). Written
+# so where the receiver is a pronoun (DS109 C), the writer trying it first
+IMP imp.dat         : {verb.base} {DAT} {OBJ} {many ARG}      => (clause $1 (obj $3) $2 $4...)
 IMP imp             : {verb.base} {many ARG}         => (clause $1 $2...)
 IMP imp.obj         : {verb.base} {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
 # a verb's particle before its object, as "take the top off" says it after
@@ -125,11 +131,6 @@ IMP imp.as          : {verb.base} as {COORD} {many ARG}       => (clause $1 (as 
 IMP imp.obj.as      : {verb.base} {OBJ} as {COORD} {many ARG} => (clause $1 (obj $2) (as $3) $4...)
 IMP imp.obj.to      : {verb.base} {OBJ} to {IMP}              => (clause $1 (obj $2) (to $3))
 IMP imp.obj.that    : {verb.base} {OBJ} that {CL}             => (clause $1 (obj $2) (that $3))
-# a verb's receiver said first, as an object, and what it is given after it
-# (DS97 A): "give me the size", read as "give the size to me" and written so;
-# only where the verb's frame marks that phrase "+" ("to>to+"), so that "push
-# me 5" is not read (desc_frames.c)
-IMP imp.dat read    : {verb.base} {DAT} {OBJ} {many ARG}      => (clause $1 (obj $3) $2 $4...)
 # a question said under a verb, in a statement's words (DS97 A): "tell me how
 # big the stack is", "tell me what is on top"; (that (question CLAUSE)), what
 # is said being the question's answer, so that the frames that take "that"
@@ -201,7 +202,7 @@ Q q.modal.obj.to    : {modal} {SUBJ} {verb.base} {OBJ} to {IMP}              => 
 Q q.modal.obj.that  : {modal} {SUBJ} {verb.base} {OBJ} that {CL}             => (question (clause $3 (subj $2) (obj $4) (modal $1) (that $5)))
 # the same with a receiver said first, or a question under the verb (DS97 A):
 # "can you give me the size?", "can you tell me how big the stack is?"
-Q q.modal.dat read  : {modal} {SUBJ} {verb.base} {DAT} {OBJ} {many ARG}      => (question (clause $3 (subj $2) (obj $5) (modal $1) $4 $6...))
+Q q.modal.dat       : {modal} {SUBJ} {verb.base} {DAT} {OBJ} {many ARG}      => (question (clause $3 (subj $2) (obj $5) (modal $1) $4 $6...))
 Q q.modal.obj.q     : {modal} {SUBJ} {verb.base} {OBJ} {EQ}                  => (question (clause $3 (subj $2) (obj $4) (modal $1) (that $5)))
 Q q.modal.q         : {modal} {SUBJ} {verb.base} {EQ}                        => (question (clause $3 (subj $2) (modal $1) (that $4)))
 Q q.do.q            : {=do@1} {SUBJ} {verb.base} {EQ}                        => (question (clause $2 (subj $1) (that $3)))
@@ -320,6 +321,10 @@ CL cl.exist.modal   : there {modal} be {SUBJ} {many ARG}   => (clause exist (sub
 
 # ---- clauses: a verb, with an object or without one; how often, before
 # the verb ("I always push 5"), as (freq always)
+# a receiver said first (DS97 A), "you give me the size", written so where
+# it is a pronoun (DS109 C), the writer trying these first
+CL cl.dat           : {SUBJ} {verb@1} {DAT} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $4) $3 $5...)
+CL cl.past.dat      : {SUBJ} {verb.past} {DAT} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $4) (tense past) $3 $5...)
 CL cl.verb          : {SUBJ} {verb@1} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) $4...)
 CL cl.verb.intr     : {SUBJ} {verb@1} {many ARG}           => (clause $2 (subj $1) $3...)
 CL cl.past          : {SUBJ} {verb.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (tense past) $4...)
@@ -344,10 +349,7 @@ CL cl.to            : {SUBJ} {verb@1} to {IMP}              => (clause $2 (subj 
 CL cl.past.to       : {SUBJ} {verb.past} to {IMP}           => (clause $2 (subj $1) (tense past) (to $3))
 CL cl.do.not.to     : {SUBJ} {=do@1} not {verb.base} to {IMP} => (clause $2 (subj $1) (to $3) (not))
 CL cl.modal.to      : {SUBJ} {modal} {verb.base} to {IMP}   => (clause $3 (subj $1) (modal $2) (to $4))
-# a receiver said first (DS97 A), "you give me the size", and a question
-# under the verb, "I know how big the stack is"
-CL cl.dat read      : {SUBJ} {verb@1} {DAT} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $4) $3 $5...)
-CL cl.past.dat read : {SUBJ} {verb.past} {DAT} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $4) (tense past) $3 $5...)
+# a question under the verb (DS97 A), "I know how big the stack is"
 CL cl.q             : {SUBJ} {verb@1} {EQ}                       => (clause $2 (subj $1) (that $3))
 CL cl.past.q        : {SUBJ} {verb.past} {EQ}                    => (clause $2 (subj $1) (tense past) (that $3))
 CL cl.obj.q         : {SUBJ} {verb@1} {OBJ} {EQ}                 => (clause $2 (subj $1) (obj $3) (that $4))
@@ -458,8 +460,11 @@ PART part.down      : down                 => (down)
 PART part.up        : up                   => (up)
 PART part.away      : away                 => (adv away)
 PART part.back      : back                 => (adv back)
-# a verb's receiver said first, as an object (DS97 A): the phrase "to" marks
-DAT  dat            : {OBJ}                => (to $1)
+# a verb's receiver said first, as an object (DS97 A): the phrase "to" marks;
+# written first only where it is a pronoun (DS109 C), "give me the size", and
+# after its "to" else, "give the size to the stack"
+DAT  dat read       : {OBJ}                => (to $1)
+DAT  dat.pronoun say : {pronoun.acc}       => (to (pronoun $1))
 # a phrase alone, a preposition and what it marks: what a relative clause's
 # verb takes after it, as its frames list (L32 B); an adverb there goes with
 # the clause the noun is in

@@ -699,7 +699,8 @@ I want you to push 2
 I would like to clear the stack
 
 ## DS97 A's six shapes. A question's word left in place, written back with
-## its word first; a receiver said first, written back after its "to"
+## its word first; a receiver said first, written back first where it is a
+## pronoun (DS109 C), after its "to" else
 the stack is how big? => how big is the stack?
 the stack's size is how large? => how large is the stack's size?
 the stack contains how many elements? => how many elements does the stack contain?
@@ -707,11 +708,14 @@ the stack is what size? => what size is the stack?
 the stack was what size? => what size was the stack?
 the top is what? => what is the top?
 the stack holds what? => what does the stack hold?
-tell me the size of the stack => tell the size of the stack to me
-give me the stack's size => give the stack's size to me
-show me the top => show the top to me
-I gave you the file => I gave the file to you
-you told me the answer => you told the answer to me
+tell me the size of the stack
+give me the stack's size
+show me the top
+give the stack the size => give the size to the stack
+pay me 5
+x push me 5
+I gave you the file
+you told me the answer
 ## a question said under a verb, a noun before a noun, a thing named by its
 ## value, a particle after its object
 tell me how big the stack is
