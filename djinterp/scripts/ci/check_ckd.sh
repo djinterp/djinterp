@@ -15,13 +15,16 @@
 #         (with D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS pre-defined to 0 too).
 #         A forced tier must be the one reached; the best must be the
 #         builtins' or <stdckdint.h>'s.
+#     tests/unintegrated/c/t_dckdint_wide.c
+#         the kit's uint64_t, intmax_t and saturating forms, in every
+#         configuration t_dckdint.c is built in.
 #     tests/unintegrated/c/container/t_container_overflow.c
 #         d_array_common_init_fill and d_vector_common_reserve, built with
 #         the container sources under AddressSanitizer and
 #         UndefinedBehaviorSanitizer, as C at C99, C11, C17 and C23, with GCC
 #         and Clang, at the best tier and at the portable one.
 #     tests/djinterp/c/text/text_template_overflow_tests.c
-#         lane D's DTest suite for text_template.c's overflow fixes (it
+#         the DTest suite for text_template.c's overflow fixes (it
 #         includes text_template.c), with its runner, built with the units
 #         it stands on under the same sanitizers, in the same
 #         configurations as the container harness. It passes when it exits
@@ -54,7 +57,7 @@
 # path:      /scripts/ci/check_ckd.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-#                                                            revised: 2026.12.03
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 set -u
 
@@ -82,6 +85,7 @@ tier_flags=( ""
              "$no_header -DD_TESTS_CKD_EXPECT_TIER=2"
              "$no_header $no_builtins -DD_TESTS_CKD_EXPECT_TIER=1" )
 kit_src="tests/unintegrated/c/t_dckdint.c"
+wide_src="tests/unintegrated/c/t_dckdint_wide.c"
 overflow_src="tests/unintegrated/c/container/t_container_overflow.c"
 tier_names=( best builtins portable )
 container_srcs="src/djinterp/c/container/array/array_common.c"
@@ -185,9 +189,10 @@ for i in "${!cc_list[@]}"; do
                 [[ "$mode" == testing ]] && testing="-DD_TESTING=1"
                 cmd="$cc ${extra[*]:-} -x c -std=$level $warn $testing"
                 cmd="$cmd ${tier_flags[$t]}"
-                echo "kit|$cc $std ${tier_names[$t]} $mode|$cmd|$kit_src|" \
-                    >> "$work/jobs"
-                expected=$((expected + 1))
+                label="$cc $std ${tier_names[$t]} $mode"
+                echo "kit|$label|$cmd|$kit_src|" >> "$work/jobs"
+                echo "kit|$label wide|$cmd|$wide_src|" >> "$work/jobs"
+                expected=$((expected + 2))
             done
         done
         for t in 0 2; do
@@ -237,9 +242,10 @@ for i in "${!cc_list[@]}"; do
                 cmd="$cxx ${extra[*]:-} -x c++ -std=$level $flags $warn"
                 cmd="$cmd $testing"
                 cmd="$cmd ${tier_flags[$t]}"
-                echo "kit|$cxx $std ${tier_names[$t]} $mode|$cmd|$kit_src|" \
-                    >> "$work/jobs"
-                expected=$((expected + 1))
+                label="$cxx $std ${tier_names[$t]} $mode"
+                echo "kit|$label|$cmd|$kit_src|" >> "$work/jobs"
+                echo "kit|$label wide|$cmd|$wide_src|" >> "$work/jobs"
+                expected=$((expected + 2))
             done
         done
     done

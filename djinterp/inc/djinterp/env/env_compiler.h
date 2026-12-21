@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/env/env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
          1.  D_ENV_COMPILER_HAS_ATOMIC_BUILTINS
          2.  D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
          3.  D_ENV_COMPILER_ADD_OVERFLOW and its kin
+         4.  D_ENV_COMPILER_HAS_BIT_BUILTINS
     6.  Keyword extensions
          1.  D_ENV_COMPILER_HAS_RESTRICT_EXTENSION
          2.  D_ENV_COMPILER_RESTRICT
@@ -573,6 +574,44 @@ TABLE OF CONTENTS
     #define D_ENV_COMPILER_MUL_OVERFLOW(a, b, result)                          \
         __builtin_mul_overflow((a), (b), (result))
 #endif  // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
+
+// 1.5.4
+// D_ENV_COMPILER_HAS_BIT_BUILTINS
+//   constant: 1 when the compiler provides __builtin_popcountll and
+// __builtin_ctzll - a 64-bit population count and count of trailing zeros,
+// which GCC has had since 3.4 and Clang always - and 0 otherwise; MSVC does
+// not provide them. Where __has_builtin exists, it answers; below it, GCC's
+// version does. A property of the compiler, never of the language level.
+// Pre-define it to 0 to simulate a compiler without them.
+#ifndef D_ENV_COMPILER_HAS_BIT_BUILTINS
+    #if defined(__has_builtin)
+        #if ( (__has_builtin(__builtin_popcountll))  &&                        \
+              (__has_builtin(__builtin_ctzll)) )
+            #define D_ENV_COMPILER_HAS_BIT_BUILTINS 1
+        #else
+            #define D_ENV_COMPILER_HAS_BIT_BUILTINS 0
+        #endif
+    #elif defined(D_ENV_COMPILER_GCC)
+        #if ( (D_ENV_COMPILER_MAJOR > 3)  ||                                   \
+              ( (D_ENV_COMPILER_MAJOR == 3)  &&                                \
+                (D_ENV_COMPILER_MINOR >= 4) ) )
+            // D_ENV_COMPILER_HAS_BIT_BUILTINS
+            //   constant: 1 when the compiler provides __builtin_popcountll
+            // and __builtin_ctzll, and 0 otherwise;
+            #define D_ENV_COMPILER_HAS_BIT_BUILTINS 1
+        #else
+            // D_ENV_COMPILER_HAS_BIT_BUILTINS
+            //   constant: 1 when the compiler provides __builtin_popcountll
+            // and __builtin_ctzll, and 0 otherwise;
+            #define D_ENV_COMPILER_HAS_BIT_BUILTINS 0
+        #endif
+    #else
+        // D_ENV_COMPILER_HAS_BIT_BUILTINS
+        //   constant: 1 when the compiler provides __builtin_popcountll and
+        // __builtin_ctzll, and 0 otherwise;
+        #define D_ENV_COMPILER_HAS_BIT_BUILTINS 0
+    #endif
+#endif  // D_ENV_COMPILER_HAS_BIT_BUILTINS
 
 // 1.6    Keyword extensions
 //------------------------------------------------------------------------------
