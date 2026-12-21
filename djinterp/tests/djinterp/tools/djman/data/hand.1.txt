@@ -1,0 +1,88 @@
+.\" A hand-written page, for the reader's tests.
+.Dd $Mdocdate: December 20 2026 $
+.Dt TOOLBOX 1
+.Os
+.Sh NAME
+.Nm toolbox ,
+.Nm tb
+.Nd keep small tools in one box
+.Sh SYNOPSIS
+.Nm toolbox
+.Op Fl nv
+.Op Fl o Ar file
+.Op Fl \-mode Ns = Ns Ar MODE
+.Op Fl \-color Ns Oo = Ns Ar WHEN Oc
+.Ar name ...
+.Nm toolbox
+.Cm add
+.Fl f Ar path
+.Op Ar tag
+.Sh DESCRIPTION
+The
+.Nm
+utility keeps tools, as
+.Dq boxes ,
+in one place.
+Run
+.Ic toolbox add
+first; see
+.Sx EXAMPLES .
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl n
+Do nothing; print what would be done.
+.It Fl o Ar file
+Write to
+.Ar file
+instead of
+.Pa /dev/stdout .
+.It Fl \-color Ns Op = Ns Ar WHEN
+Colour output:
+.Ql always ,
+.Ql never
+or
+.Ql auto .
+.El
+.Ss Files kept
+.Bl -bullet -compact
+.It
+.Pa ~/.toolbox/
+holds the box;
+.It
+.Ev TOOLBOX_HOME
+moves it.
+.El
+.Bl -enum
+.It
+first
+.It
+second
+.El
+.Bd -ragged -offset indent
+A quote, with
+.Em emphasis
+and
+.Sy strength .
+.Ed
+.Dl toolbox list \-v
+.D1 Fl v Ar name
+.Pp
+Line one
+.br
+line two.
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+.Bd -literal -offset indent
+$ toolbox add -f ./hammer
+$ toolbox list
+
+added: hammer
+.Ed
+.Sh SEE ALSO
+.Xr make 1 ,
+.Lk https://example.org/toolbox the site ,
+.Mt user@example.com ,
+.Aq Pa x
+.Pf ( Ar y )

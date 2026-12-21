@@ -1,0 +1,17 @@
+{
+  "format": "djinterp.man/1.0",
+  "spans": "forms,markup",
+  "pages": [
+    {
+      "description": "../../../modules/parse/c/man/data/djinterp.help.json",
+      "prose": "../../../modules/parse/c/man/data/djinterp.prose.txt",
+      "mdoc": "-"
+    },
+    {
+      "page": "hand.1.txt",
+      "section": 1,
+      "spans": "off",
+      "wiki": "-"
+    }
+  ]
+}
