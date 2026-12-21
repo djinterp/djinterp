@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/tools/bitwisedom/model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cmath>    // std::fabs
@@ -32,6 +32,7 @@
 #include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
                                                                // run_directives
 #include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // import_code, merge_rows
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport_options.hpp"  // DImportOptions
 #include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"   // generate
 #include "../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // try_insert,
                                                                // try_change

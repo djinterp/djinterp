@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_edit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -35,6 +35,7 @@
 // bitwisedom
 #include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // runs_text, default_bias
 #include "../../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // import_code, merge_rows
+#include "../../../../../inc/djinterp/tools/bitwisedom/cimport_options.hpp"  // DImportOptions
 #include "../../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // try_insert,
                                                                   // try_change
 #include "../../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // read_enum, enum_word

@@ -35,8 +35,8 @@
 *
 * OPTIONS
 * -------
-*   DImportOptions: the level the code is read at, the data model, and the title
-* and file name of the sheet it becomes.
+*   DImportOptions, in cimport_options.hpp: the level the code is read at, the
+* data model, and the title and file name of the sheet it becomes.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/tools/bitwisedom/cimport.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -56,11 +56,9 @@ TABLE OF CONTENTS
 =================
 1.  IMPORTING
     ---------
-    1.  DImportOptions
-         1.  DImportOptions
-    2.  imported
+    1.  imported
          1.  DImported
-    3.  import_code
+    2.  import_code
 2.  MERGING
     -------
     1.  merged
@@ -82,7 +80,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./sheet.hpp"  // DSheet, DStandard, DDataModel
+#include "./cimport_options.hpp"  // DImportOptions
+#include "./sheet.hpp"            // DSheet
 
 
 namespace bitwisedom
@@ -93,23 +92,9 @@ namespace bitwisedom
 // 1.  IMPORTING
 //==============================================================================
 
-// 1.1    DImportOptions
+// 1.1    imported
 //------------------------------------------------------------------------------
 // 1.1.1
-// DImportOptions
-//   struct: how to read the code, and what to call the sheet it becomes.
-struct DImportOptions
-{
-    DStandard  level = DStandard::c99;
-    DDataModel model = host_data_model();
-
-    std::string title;      // empty: "imported"
-    std::string file_name;  // the header the sheet writes; empty: title.h
-};
-
-// 1.2    imported
-//------------------------------------------------------------------------------
-// 1.2.1
 // DImported
 //   struct: the sheet the code became, and what became of the code: how
 // many definitions were read, as what, and the notes - each with its line
@@ -128,7 +113,7 @@ struct DImported
     bool                     ok          = false;
 };
 
-// 1.3    import_code
+// 1.2    import_code
 //------------------------------------------------------------------------------
 /**
  * @brief Reads code's #defines into a new sheet.

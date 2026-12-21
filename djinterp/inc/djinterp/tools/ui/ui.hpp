@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/tools/ui/ui.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_HPP
@@ -69,6 +69,7 @@
 #include "./visualization.hpp"         // the top-level handle
 #include "./sources/visit_source.hpp"  // a source that counts visits
 #include "./export/svg.hpp"            // a draw list as SVG
+#include "./export/svg_options.hpp"    // the options SVG export shares
 
 #endif  // floor, for now
 

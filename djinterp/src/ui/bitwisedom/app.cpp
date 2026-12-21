@@ -20,7 +20,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -57,6 +57,7 @@
 // bitwisedom
 #include <djinterp/c/dtime.h>                     // d_localtime
 #include <djinterp/tools/bitwisedom/cimport.hpp>   // import_code, merge_rows
+#include <djinterp/tools/bitwisedom/cimport_options.hpp>  // DImportOptions
 #include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, print_c
 #include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
 #include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet, write_export

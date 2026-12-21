@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cimport.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // corresponding header
 
@@ -36,6 +36,7 @@
 // bitwisedom
 #include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
                                                                // DCBranches
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport_options.hpp"  // DImportOptions
 #include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // lex_c,
                                                                // decode_literal
 #include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // format_literal, derive_guard

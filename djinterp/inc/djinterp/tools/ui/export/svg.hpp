@@ -21,9 +21,10 @@
 *
 * OPTIONS
 * -------
-*   DSvgOptions: the background (left out at zero alpha), the font family
-* (monospace) and size (12), and a title. svg_text_metrics(options) is the
-* DTextMetrics that font implies, for a layout made elsewhere and written here.
+*   DSvgOptions, in svg_options.hpp: the background (left out at zero alpha),
+* the font family (monospace) and size (12), and a title.
+* svg_text_metrics(options) is the DTextMetrics that font implies, for a layout
+* made elsewhere and written here.
 *
 * CONFIGURATION
 * -------------
@@ -36,7 +37,7 @@
 * path:      /inc/djinterp/tools/ui/export/svg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_EXPORT_SVG_HPP
@@ -53,26 +54,15 @@
 #include <cstdio>  // std::snprintf
 #include <string>  // std::string
 // djinterp [ui]
-#include "../draw.hpp"   // DDrawList, layout_field, DFieldScale, DFieldStyle
-#include "../scene.hpp"  // DScene
-#include "../types.hpp"  // DScalar, DVec, DRgba
+#include "../draw.hpp"        // DDrawList, layout_field, DFieldScale,
+                              // DFieldStyle
+#include "../scene.hpp"       // DScene
+#include "../types.hpp"       // DScalar, DVec, DRgba
+#include "./svg_options.hpp"  // DSvgOptions
 
 
 NS_DJINTERP
 NS_UI
-
-// DSvgOptions
-//   struct: document-wide settings. A background with zero alpha is omitted.
-struct DSvgOptions
-{
-    DRgba       background  = DRgba(1.0f,
-                                    1.0f,
-                                    1.0f,
-                                    1.0f);
-    std::string font_family = "monospace";
-    DScalar     font_size   = 12.0;
-    std::string title;
-};
 
 NS_INTERNAL
 
