@@ -343,8 +343,7 @@ struct is_xml_backend
 // namespace: their generic names (has_save_method, has_children_method, ...)
 // then can't collide with another module's probes of the same name. The
 // vocabulary above (sections 1 to 4) stays in djinterp.
-namespace xml
-{
+NS_XML
 
 
 //==============================================================================
@@ -1213,7 +1212,7 @@ concept complete_xml_backend = ( (xml_backend_type<Type>)                &&
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace xml
+NS_END  // xml
 
 NS_END  // djinterp
 

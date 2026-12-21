@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace less {
+NS_LESS
 
 
 //==============================================================================
@@ -275,7 +275,7 @@ template<typename Type>
 concept complete_less_backend = ( ( less_backend_type<Type> ) &&
                                   ( is_less_backend_complete<Type>::value ) );
 
-}   // namespace less
+NS_END  // less
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

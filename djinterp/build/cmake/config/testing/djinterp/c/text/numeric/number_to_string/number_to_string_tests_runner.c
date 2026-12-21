@@ -4,7 +4,7 @@
 * The runner for c/text's numbers in words: one module spec, the suite's own.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/text/number_to_string/number_to_string_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/c/text/numeric/number_to_string/number_to_string_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23
@@ -12,7 +12,7 @@
 #define DTEST_SPEC_MODE  // the suite header's provider face
 // djinterp
 #include "number_to_string_tests.h"  // d_tests_number_to_string_spec
-#include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
+#include "../../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 
 
 /*

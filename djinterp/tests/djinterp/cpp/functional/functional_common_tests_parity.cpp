@@ -40,7 +40,7 @@ tests_parity_c_kernel
   The C callback types read through the C++ vocabulary.
   Tests the following:
   - predicates (unary and binary) are predicates over the kernel's arguments
-  - transformers, producers, accumulators, reducers and cloners return their
+  - transformers, producers, accumulators, reducers and copiers return their
     success flag as bool; comparators return int, hashers size_t, consumers
     void (so a consumer is never a predicate)
   - a callback is not callable without its context, and one that writes is
@@ -74,14 +74,16 @@ bool tests_parity_c_kernel()
                              bool>::value);
     ok = ok && (std::is_same<callable_result_t<fn_binary_operation, in_t, in_t, out_t, out_t>,
                              bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_cloner, in_t, out_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_copy, out_t, in_t, out_t>,
                              bool>::value);
     ok = ok && (std::is_same<dj_mapper, fn_transformer>::value);
 
     // the other results
-    ok = ok && (std::is_same<callable_result_t<fn_function_comparator, in_t, in_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_comparator_context,
+                                               in_t, in_t, out_t>,
                              int>::value);
-    ok = ok && (is_predicate_contextual<fn_function_comparator, in_t, in_t, out_t>::value);
+    ok = ok && (is_predicate_contextual<fn_comparator_context,
+                                        in_t, in_t, out_t>::value);
     ok = ok && (std::is_same<callable_result_t<fn_hasher, in_t, out_t>,
                              std::size_t>::value);
     ok = ok && (std::is_same<callable_result_t<fn_consumer, out_t, out_t>,
@@ -95,7 +97,7 @@ bool tests_parity_c_kernel()
     ok = ok && (!is_callable<fn_consumer, in_t, out_t>::value);
     ok = ok && (is_callable<fn_consumer_const, in_t, out_t>::value);
     ok = ok && (!is_callable<fn_accumulator, in_t, in_t, out_t>::value);
-    ok = ok && (!is_callable<fn_cloner, in_t, in_t, out_t>::value);
+    ok = ok && (!is_callable<fn_copy, in_t, in_t, out_t>::value);
 
     // the ready-made callbacks
     ok = ok && (std::is_same<decltype(&d_functional_identity_transformer),
@@ -111,11 +113,11 @@ bool tests_parity_c_kernel()
     ok = ok && (std::is_same<decltype(&d_functional_is_not_null),
                              fn_predicate>::value);
     ok = ok && (std::is_same<decltype(&d_functional_compare_int),
-                             fn_function_comparator>::value);
+                             fn_comparator_context>::value);
     ok = ok && (std::is_same<decltype(&d_functional_compare_size_t),
-                             fn_function_comparator>::value);
+                             fn_comparator_context>::value);
     ok = ok && (std::is_same<decltype(&d_functional_compare_double),
-                             fn_function_comparator>::value);
+                             fn_comparator_context>::value);
     ok = ok && (std::is_same<decltype(&d_functional_equal_int),
                              fn_binary_predicate>::value);
     ok = ok && (std::is_same<decltype(&d_functional_equal_size_t),

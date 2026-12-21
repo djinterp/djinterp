@@ -556,7 +556,7 @@ d_filter_distinct
 */
 struct dj_filter_operation*
 d_filter_distinct(
-    fn_function_comparator _comparator
+    fn_comparator_context _comparator
 )
 {
 
@@ -4225,7 +4225,7 @@ Return:
 struct dj_filter_builder*
 d_filter_builder_distinct(
     struct dj_filter_builder* _builder,
-    fn_function_comparator    _comparator
+    fn_comparator_context     _comparator
 )
 {
     return d_filter_builder_add_op_internal(_builder,

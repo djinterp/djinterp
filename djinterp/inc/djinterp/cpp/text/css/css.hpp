@@ -141,11 +141,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// NOTE: djinterp.hpp does not (yet) define NS_CSS. Using a plain
-// namespace declaration here matching the html / markdown / font
-// pattern; add `#define NS_CSS D_NAMESPACE(css)` alongside the
-// other NS_* macros if the macro idiom is preferred.
-namespace css {
+NS_CSS
 
 // DCssString
 //   type: alias for the string type used throughout the css
@@ -1190,7 +1186,7 @@ struct DCssPostcssBackendTag : DCssBackendTag
 // 14. BACKEND DETECTION
 //==============================================================================
 
-}   // namespace css
+NS_END  // css
 NS_INTERNAL
 
     // has_css_backend_tag_helper
@@ -1215,7 +1211,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace css {
+NS_CSS
 
 // is_css_backend
 //   trait: true if `Type` has a nested `DCssBackendTag`
@@ -1236,7 +1232,7 @@ struct is_css_backend
         is_css_backend<Type>::value;
 #endif
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 
@@ -1251,7 +1247,7 @@ NS_END  // djinterp
 
 NS_DJINTERP
 
-namespace css {
+NS_CSS
 
 // 15.1   Rule kind accessor detection
 //------------------------------------------------------------------------------
@@ -2121,14 +2117,14 @@ struct is_css_backend_complete
 
 #endif  // variable templates
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 NS_DJINTERP
 
-namespace css {
+NS_CSS
 
 // 15.13  Declaration concepts
 //------------------------------------------------------------------------------
@@ -2301,7 +2297,7 @@ concept complete_css_backend = ( ( css_backend_type<Type> )                &&
                                  ( is_css_backend_complete<Type>::value )  &&
                                  ( has_make_stylesheet_method<Type>::value ) );
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -2313,7 +2309,7 @@ NS_END  // djinterp
 
 NS_DJINTERP
 
-namespace css {
+NS_CSS
 
 /**
  * @brief Maps a colour channel in [0, 1] to an 8-bit integer, rounded and
@@ -2538,7 +2534,7 @@ to_css_font(
     return os.str();
 }
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now

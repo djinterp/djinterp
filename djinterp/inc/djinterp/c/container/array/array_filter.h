@@ -492,10 +492,10 @@ d_contiguous_filter_at_indices(
  */
 struct dj_contiguous_filter_result
 d_contiguous_filter_distinct(
-    const void*            _elements,
-    size_t                 _count,
-    size_t                 _element_size,
-    fn_function_comparator _comparator
+    const void*           _elements,
+    size_t                _count,
+    size_t                _element_size,
+    fn_comparator_context _comparator
 );
 
 // 2.6.2
@@ -619,10 +619,10 @@ d_contiguous_filter_in_place_skip_first(
  */
 size_t
 d_contiguous_filter_in_place_distinct(
-    void*                  _elements,
-    size_t                 _count,
-    size_t                 _element_size,
-    fn_function_comparator _comparator
+    void*                 _elements,
+    size_t                _count,
+    size_t                _element_size,
+    fn_comparator_context _comparator
 );
 
 
@@ -674,7 +674,7 @@ d_contiguous_filter_apply_union(
     size_t                        _count,
     size_t                        _element_size,
     const struct dj_filter_union* _combo,
-    fn_function_comparator        _comparator
+    fn_comparator_context         _comparator
 );
 
 // 4.2.2
@@ -697,7 +697,7 @@ d_contiguous_filter_apply_intersection(
     size_t                               _count,
     size_t                               _element_size,
     const struct dj_filter_intersection* _combo,
-    fn_function_comparator               _comparator
+    fn_comparator_context                _comparator
 );
 
 // 4.2.3
@@ -721,7 +721,7 @@ d_contiguous_filter_apply_difference(
     size_t                             _count,
     size_t                             _element_size,
     const struct dj_filter_difference* _diff,
-    fn_function_comparator             _comparator
+    fn_comparator_context              _comparator
 );
 
 

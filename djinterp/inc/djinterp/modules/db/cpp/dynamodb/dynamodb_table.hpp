@@ -91,7 +91,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace dynamodb {
+NS_DYNAMODB
 
     // =========================================================================
     // I.   DYNAMODB COMPOSITE-KEY UTILITIES
@@ -966,7 +966,7 @@ namespace dynamodb {
         std::map<std::string, item_type> m_cache;
     };
 
-}  // namespace dynamodb
+NS_END  // dynamodb
 NS_END  // db
 NS_END  // djinterp
 

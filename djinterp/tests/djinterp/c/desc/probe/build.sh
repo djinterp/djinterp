@@ -45,7 +45,7 @@ $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests_frames.c" \
     "$T/c/desc/desc_session_tests_elicit.c" \
     "$T/c/desc/desc_session_tests_min_stack.c" \
-    $FORMUNITS "$R/src/djinterp/c/text/number_to_string_en.c" "$O"/dt_*.o \
+    $FORMUNITS "$R/src/djinterp/c/text/numeric/number_to_string_en.c" "$O"/dt_*.o \
     -o desc_session_tests
 
 # the C++ face is header-only: its tests link the same C units, built as C;

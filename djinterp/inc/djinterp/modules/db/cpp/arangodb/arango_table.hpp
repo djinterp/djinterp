@@ -80,7 +80,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace arangodb {
+NS_ARANGODB
 
     // =========================================================================
     // I.   ARANGODB COLLECTION KIND
@@ -503,7 +503,7 @@ namespace arangodb {
         bool                   m_return_old;
     };
 
-}  // namespace arangodb
+NS_END  // arangodb
 NS_END  // db
 NS_END  // djinterp
 

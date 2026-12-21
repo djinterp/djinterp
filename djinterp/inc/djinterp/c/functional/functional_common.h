@@ -43,11 +43,10 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  PREDICATES AND COMPARATORS
-    --------------------------
+1.  PREDICATES
+    ----------
     1.  fn_predicate
     2.  fn_binary_predicate
-    3.  fn_function_comparator
 2.  TRANSFORMERS AND MAPPERS
     ------------------------
     1.  fn_transformer
@@ -65,8 +64,6 @@ TABLE OF CONTENTS
     --------------------------------
     1.  fn_unary_operation
     2.  fn_binary_operation
-    3.  fn_hasher
-    4.  fn_cloner
 6.  INLINE AND COMPOSITION MACROS
     -----------------------------
     1.  D_FUNCTIONAL_LAMBDA
@@ -131,7 +128,7 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  PREDICATES AND COMPARATORS
+// 1.  PREDICATES
 //==============================================================================
 
 // 1.1
@@ -150,15 +147,6 @@ typedef bool (*fn_predicate)(const void* _element,
 typedef bool (*fn_binary_predicate)(const void* _element1,
                                     const void* _element2,
                                     void*       _context);
-
-// 1.3
-// fn_function_comparator
-//   function pointer: three-way comparison returning negative/zero/positive.
-// Returns <0 if _element1 < _element2, 0 if equal, >0 if greater.
-// Note: `_context` may be NULL.
-typedef int (*fn_function_comparator)(const void* _element1,
-                                      const void* _element2,
-                                      void*       _context);
 
 
 //==============================================================================
@@ -252,22 +240,6 @@ typedef bool (*fn_binary_operation)(const void* _input1,
                                     const void* _input2,
                                     void*       _output,
                                     void*       _context);
-
-// 5.3
-// fn_hasher
-//   function pointer: function computing hash value for an element.
-// _context may be NULL.
-typedef size_t (*fn_hasher)(const void* _element,
-                            void*       _context);
-
-// 5.4
-// fn_cloner
-//   function pointer: function creating a deep copy of an element.
-// Output is written to _destination. Returns success status.
-// _context may be NULL.
-typedef bool (*fn_cloner)(const void* _source,
-                          void*       _destination,
-                          void*       _context);
 
 
 //==============================================================================

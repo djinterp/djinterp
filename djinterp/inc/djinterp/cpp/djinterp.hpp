@@ -35,59 +35,7 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  C++ KEYWORDS & NAMESPACE MACROS
-    -------------------------------
-    1.  C++ keywords
-         1.  D_KEYWORD_CPP
-         2.  D_KEYWORD_PARADIGM
-         3.  D_KEYWORD_STL
-         4.  D_KEYWORD_TRAITS
-         5.  D_KEYWORD_CONCEPTS
-         6.  D_KEYWORD_CONTAINER
-         7.  D_KEYWORD_EXCEPTION
-    2.  Namespace macros
-         1.  D_NAMESPACE
-         2.  NS_END
-         3.  NS_CONCEPTS
-         4.  NS_CONTAINER
-         5.  NS_DATABASE
-         6.  NS_DJINTERP
-         7.  NS_ERROR
-         8.  NS_EXCEPTION
-         9.  NS_INTERNAL
-         10. NS_MATH
-         11. NS_MESSAGE
-         12. NS_PARADIGM
-         13. NS_TEST
-         14. NS_TESTING
-         15. NS_TRAITS
-2.  QUALIFIER SUPPORT
-    -----------------
-    1.  Constexpr family
-         1.  D_CONSTEXPR
-         2.  D_STATIC_CONSTEXPR
-         3.  D_CONSTEXPR_INLINE
-         4.  D_STATIC_CONSTEXPR_INLINE
-         5.  D_CONSTEXPR_CPP14
-         6.  D_CONSTEXPR_CPP17
-         7.  D_CONSTEXPR_CPP20
-         8.  D_CONSTEXPR_REQ
-    2.  Variable qualifiers
-         1.  D_INLINE_VAR
-         2.  D_CONSTEXPR_INLINE_VAR
-         3.  D_CONSTEXPR_VAR
-    3.  Template-parameter constraints
-         1.  D_CONCEPT_PARAM
-    4.  C++11 feature spellings
-         1.  D_NOEXCEPT
-         2.  D_NOEXCEPT_IF
-         3.  D_MOVE_ENABLED
-         4.  D_EXPLICIT_BOOL
-         5.  D_DELETED_FN
-         6.  D_DELETED_FN_MSG
-         7.  D_NULLPTR
-         8.  D_OVERRIDE
-3.  NAMESPACE ALIASES
+1.  NAMESPACE ALIASES
     -----------------
     1.  Framework aliases
          1.  functional
@@ -120,13 +68,13 @@ TABLE OF CONTENTS
 #include "../config/cfg_qualifiers.h"     // qualifier configuration
 #include "../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
-// 1.  C++ KEYWORDS & NAMESPACE MACROS and 2.  QUALIFIER SUPPORT live in
+// The C++ keywords, the namespace macros and the qualifier kit live in
 // djinterp_cpp.h, which C headers can include too: no C header includes C++.
 #include "../c/djinterp_cpp.h"  // the keywords, namespaces and qualifiers
 
 
 //==============================================================================
-// 3.  NAMESPACE ALIASES
+// 1.  NAMESPACE ALIASES
 //==============================================================================
 // The type utilities that used to follow here (void_t, abs_value, clean,
 // constexpr_swap, repeat_type, self, resolve_self) are metaprogramming, and
@@ -135,9 +83,9 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// 3.1    Framework aliases
+// 1.1    Framework aliases
 //------------------------------------------------------------------------------
-// 3.1.1
+// 1.1.1
 // functional
 //   alias: `functional` as a second name for the framework namespace,
 // because the core/functional and core/event headers refer to their own

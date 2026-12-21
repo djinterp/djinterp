@@ -114,14 +114,14 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace css {
+NS_CSS
 
 
 //==============================================================================
 // 1.  DEFAULT BACKEND STORAGE
 //==============================================================================
 
-}   // namespace css
+NS_END  // css
 NS_INTERNAL
 
     // DCssDefaultNode
@@ -179,7 +179,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace css {
+NS_CSS
 
 
 //==============================================================================
@@ -1203,7 +1203,7 @@ using DCssDetached = DDetached<DCssRule<Backend>>;
 // 4.  INTERNAL EMISSION HELPERS
 //==============================================================================
 
-}   // namespace css
+NS_END  // css
 NS_INTERNAL
 
     /**
@@ -1617,7 +1617,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace css {
+NS_CSS
 
 
 //==============================================================================
@@ -2292,7 +2292,7 @@ make_comment(
     return made;
 }
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now

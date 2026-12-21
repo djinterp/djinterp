@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace postgres {
+NS_POSTGRES
 
 
 //==============================================================================
@@ -553,7 +553,7 @@ private:
     }
 };
 
-}  // namespace postgres
+NS_END  // postgres
 NS_END  // db
 NS_END  // djinterp
 

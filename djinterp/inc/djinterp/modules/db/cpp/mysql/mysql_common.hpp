@@ -149,6 +149,7 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                 // framework root
+#include "../db_common.hpp"                             // NS_MYSQL
 #include "../mariadb/mariadb_face.hpp"                  // face::DMariadb,
                                                         // the layer
 #include "./mysql_common_codes.hpp"                     // its enums' values
@@ -165,7 +166,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -425,7 +426,7 @@ struct DMariadbLayer
     );
 };
 
-}  // namespace mysql
+NS_END  // mysql
 
 // 3.1.2
 // DPreparedStatement<DMariadbLayer>
@@ -438,7 +439,7 @@ extern template class DPreparedStatement<mysql::DMariadbLayer>;
 //   class: its streams, instantiated with them.
 extern template class DStreamingResultSet<mysql::DMariadbLayer>;
 
-namespace mysql {
+NS_MYSQL
 
 // 3.2    Settings for a connect
 //------------------------------------------------------------------------------
@@ -3808,7 +3809,7 @@ concept mysql_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

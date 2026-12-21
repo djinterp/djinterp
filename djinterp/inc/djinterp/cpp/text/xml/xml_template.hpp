@@ -105,7 +105,7 @@ NS_DJINTERP
 // The tree lives in djinterp::xml, beside its traits, as HTML's lives in
 // djinterp::html; the vocabulary it uses (DXmlString, the enumerations, the
 // backend tags) stays in djinterp.
-namespace xml {
+NS_XML
 
 // forward declarations
 template<typename Backend>
@@ -1070,7 +1070,7 @@ find_child_by_path(
     return current;
 }
 
-}  // namespace xml
+NS_END  // xml
 
 NS_END  // djinterp
 

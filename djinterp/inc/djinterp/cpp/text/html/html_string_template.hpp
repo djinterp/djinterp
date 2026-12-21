@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace html {
+NS_HTML
 
 
 //==============================================================================
@@ -186,7 +186,7 @@ make_shared_html_string_template(
                                                  _syntax_tag);
 }
 
-}   // namespace html
+NS_END  // html
 NS_END  // djinterp
 
 #endif  // floor, for now

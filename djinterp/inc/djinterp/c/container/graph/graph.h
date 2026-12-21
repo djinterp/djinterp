@@ -88,9 +88,8 @@ TABLE OF CONTENTS
          2.  D_GRAPH_FLAG_MASK
     3.  Hooks
          1.  dj_graph_drop_fn
-         2.  dj_graph_copy_fn
-         3.  dj_graph_vertex_pred_fn
-         4.  dj_graph_edge_pred_fn
+         2.  dj_graph_vertex_pred_fn
+         3.  dj_graph_edge_pred_fn
     4.  Options
          1.  dj_graph_options
     5.  Limits
@@ -273,14 +272,6 @@ typedef void (*dj_graph_drop_fn)(void* _payload,
                                  void* _context);
 
 // 1.3.2
-// dj_graph_copy_fn
-//   type: copies a payload into a copy of the graph, deeply where it owns
-// something; returns false where it could not, and the copy is then abandoned.
-typedef bool (*dj_graph_copy_fn)(void*       _destination,
-                                 const void* _source,
-                                 void*       _context);
-
-// 1.3.3
 // dj_graph_vertex_pred_fn
 //   type: a test of a vertex, by its handle and its payload (NULL where
 // vertices carry none), for d_graph_find_vertex.
@@ -289,7 +280,7 @@ typedef bool (*dj_graph_vertex_pred_fn)(const struct dj_graph*    _graph,
                                         const void*               _payload,
                                         void*                     _context);
 
-// 1.3.4
+// 1.3.3
 // dj_graph_edge_pred_fn
 //   type: a test of an edge, by its handle and its payload (NULL where edges
 // carry none), for d_graph_find_out_edge.
@@ -311,9 +302,9 @@ struct dj_graph_options
     size_t           edge_size;    // each edge's payload, in bytes; 0: none
     dj_graph_drop_fn vertex_drop;  // drops a vertex's payload; NULL: nothing
     dj_graph_drop_fn edge_drop;    // drops an edge's payload; NULL: nothing
-    dj_graph_copy_fn vertex_copy;  // copies a vertex's payload; NULL: its
+    fn_copy          vertex_copy;  // copies a vertex's payload; NULL: its
                                    // bytes
-    dj_graph_copy_fn edge_copy;    // copies an edge's payload; NULL: its bytes
+    fn_copy          edge_copy;    // copies an edge's payload; NULL: its bytes
     void*            context;      // passed to every hook
 };
 

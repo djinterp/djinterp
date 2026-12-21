@@ -1,20 +1,21 @@
 /*******************************************************************************
 * djinterp [db]                                                    db_common.hpp
 *
-* The namespace of djinterp's database layers: db, inside djinterp, with one
+* The namespaces of djinterp's database layers: db, inside djinterp, with one
 * namespace per vendor inside it - db::sqlite, db::postgres, db::mariadb and
 * the rest - and the faces in db::face.
-*   The C++17 layer reaches the two macros below through database.hpp and
-* database_async.hpp; the faces spell their namespaces out. C++98 or later;
-* it declares nothing else.
+*   The root defines D_KEYWORD_DB and NS_DB; this header adds a keyword and a
+* namespace macro for each vendor. The C++17 layer reaches them through
+* database.hpp and database_async.hpp, and each vendor's header includes it.
+* C++98 or later; it declares nothing else.
 *
 * HOW TO USE
 * ----------
 *     NS_DJINTERP
 *     NS_DB
-*     namespace sqlite {
+*     NS_SQLITE
 *     ...
-*     }  // namespace sqlite
+*     NS_END  // sqlite
 *     NS_END  // db
 *     NS_END  // djinterp
 *
@@ -36,11 +37,32 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  NAMESPACE
-    ---------
-    1.  Keywords
-         1.  D_KEYWORD_DB
-         2.  NS_DB
+1.  NAMESPACES
+    ----------
+    1.  Vendor keywords
+         1.  D_KEYWORD_ARANGODB
+         2.  D_KEYWORD_CASSANDRA
+         3.  D_KEYWORD_DB2
+         4.  D_KEYWORD_DYNAMODB
+         5.  D_KEYWORD_MARIADB
+         6.  D_KEYWORD_MONGODB
+         7.  D_KEYWORD_MYSQL
+         8.  D_KEYWORD_ORACLE
+         9.  D_KEYWORD_POSTGRES
+         10. D_KEYWORD_REDIS
+         11. D_KEYWORD_SQLITE
+    2.  Vendor namespaces
+         1.  NS_ARANGODB
+         2.  NS_CASSANDRA
+         3.  NS_DB2
+         4.  NS_DYNAMODB
+         5.  NS_MARIADB
+         6.  NS_MONGODB
+         7.  NS_MYSQL
+         8.  NS_ORACLE
+         9.  NS_POSTGRES
+         10. NS_REDIS
+         11. NS_SQLITE
 */
 
 #ifndef DJINTERP_DB_COMMON_HPP
@@ -51,26 +73,151 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  NAMESPACE
+// 1.  NAMESPACES
 //==============================================================================
 
-// 1.1    Keywords
+// 1.1    Vendor keywords
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_KEYWORD_DB
-//   keyword: resolves to `db`, for identifiers, macros, and namespaces of the
-// database layers. Guarded, so the core may adopt it.
-#ifndef D_KEYWORD_DB
-    #define D_KEYWORD_DB db
-#endif  // D_KEYWORD_DB
+// D_KEYWORD_ARANGODB
+//   keyword: resolves to `arangodb`.
+// Used for ArangoDB: its layer's identifiers, macros, and namespace
+// (NS_ARANGODB).
+#define D_KEYWORD_ARANGODB          arangodb
 
 // 1.1.2
-// NS_DB
-//   namespace: opens the `db` namespace, the root of the database layers.
-// Nest it inside NS_DJINTERP and close it with NS_END; a vendor's namespace
-// nests inside it.
-#ifndef NS_DB
-    #define NS_DB D_NAMESPACE(D_KEYWORD_DB)
-#endif  // NS_DB
+// D_KEYWORD_CASSANDRA
+//   keyword: resolves to `cassandra`.
+// Used for Apache Cassandra: its layer's identifiers, macros, and namespace
+// (NS_CASSANDRA).
+#define D_KEYWORD_CASSANDRA         cassandra
+
+// 1.1.3
+// D_KEYWORD_DB2
+//   keyword: resolves to `db2`.
+// Used for IBM Db2: its layer's identifiers, macros, and namespace (NS_DB2).
+#define D_KEYWORD_DB2               db2
+
+// 1.1.4
+// D_KEYWORD_DYNAMODB
+//   keyword: resolves to `dynamodb`.
+// Used for Amazon DynamoDB: its layer's identifiers, macros, and namespace
+// (NS_DYNAMODB).
+#define D_KEYWORD_DYNAMODB          dynamodb
+
+// 1.1.5
+// D_KEYWORD_MARIADB
+//   keyword: resolves to `mariadb`.
+// Used for MariaDB: its layer's identifiers, macros, and namespace
+// (NS_MARIADB).
+#define D_KEYWORD_MARIADB           mariadb
+
+// 1.1.6
+// D_KEYWORD_MONGODB
+//   keyword: resolves to `mongodb`.
+// Used for MongoDB: its layer's identifiers, macros, and namespace
+// (NS_MONGODB).
+#define D_KEYWORD_MONGODB           mongodb
+
+// 1.1.7
+// D_KEYWORD_MYSQL
+//   keyword: resolves to `mysql`.
+// Used for MySQL: its layer's identifiers, macros, and namespace (NS_MYSQL).
+#define D_KEYWORD_MYSQL             mysql
+
+// 1.1.8
+// D_KEYWORD_ORACLE
+//   keyword: resolves to `oracle`.
+// Used for Oracle Database: its layer's identifiers, macros, and namespace
+// (NS_ORACLE).
+#define D_KEYWORD_ORACLE            oracle
+
+// 1.1.9
+// D_KEYWORD_POSTGRES
+//   keyword: resolves to `postgres`.
+// Used for PostgreSQL: its layer's identifiers, macros, and namespace
+// (NS_POSTGRES).
+#define D_KEYWORD_POSTGRES          postgres
+
+// 1.1.10
+// D_KEYWORD_REDIS
+//   keyword: resolves to `redis`.
+// Used for Redis: its layer's identifiers, macros, and namespace (NS_REDIS).
+#define D_KEYWORD_REDIS             redis
+
+// 1.1.11
+// D_KEYWORD_SQLITE
+//   keyword: resolves to `sqlite`.
+// Used for SQLite: its layer's identifiers, macros, and namespace (NS_SQLITE).
+#define D_KEYWORD_SQLITE            sqlite
+
+// 1.2    Vendor namespaces
+//------------------------------------------------------------------------------
+// 1.2.1
+// NS_ARANGODB
+//   namespace: the `arangodb` namespace, ArangoDB's layer. Nest it inside NS_DB
+// and close it with NS_END.
+#define NS_ARANGODB                 D_NAMESPACE(D_KEYWORD_ARANGODB)
+
+// 1.2.2
+// NS_CASSANDRA
+//   namespace: the `cassandra` namespace, Apache Cassandra's layer. Nest it
+// inside NS_DB and close it with NS_END.
+#define NS_CASSANDRA                D_NAMESPACE(D_KEYWORD_CASSANDRA)
+
+// 1.2.3
+// NS_DB2
+//   namespace: the `db2` namespace, IBM Db2's layer. Nest it inside NS_DB and
+// close it with NS_END.
+#define NS_DB2                      D_NAMESPACE(D_KEYWORD_DB2)
+
+// 1.2.4
+// NS_DYNAMODB
+//   namespace: the `dynamodb` namespace, Amazon DynamoDB's layer. Nest it
+// inside NS_DB and close it with NS_END.
+#define NS_DYNAMODB                 D_NAMESPACE(D_KEYWORD_DYNAMODB)
+
+// 1.2.5
+// NS_MARIADB
+//   namespace: the `mariadb` namespace, MariaDB's layer. Nest it inside NS_DB
+// and close it with NS_END.
+#define NS_MARIADB                  D_NAMESPACE(D_KEYWORD_MARIADB)
+
+// 1.2.6
+// NS_MONGODB
+//   namespace: the `mongodb` namespace, MongoDB's layer. Nest it inside NS_DB
+// and close it with NS_END.
+#define NS_MONGODB                  D_NAMESPACE(D_KEYWORD_MONGODB)
+
+// 1.2.7
+// NS_MYSQL
+//   namespace: the `mysql` namespace, MySQL's layer. Nest it inside NS_DB and
+// close it with NS_END.
+#define NS_MYSQL                    D_NAMESPACE(D_KEYWORD_MYSQL)
+
+// 1.2.8
+// NS_ORACLE
+//   namespace: the `oracle` namespace, Oracle Database's layer. Nest it inside
+// NS_DB and close it with NS_END.
+#define NS_ORACLE                   D_NAMESPACE(D_KEYWORD_ORACLE)
+
+// 1.2.9
+// NS_POSTGRES
+//   namespace: the `postgres` namespace, PostgreSQL's layer. Nest it inside
+// NS_DB and close it with NS_END.
+#define NS_POSTGRES                 D_NAMESPACE(D_KEYWORD_POSTGRES)
+
+// 1.2.10
+// NS_REDIS
+//   namespace: the `redis` namespace, Redis's layer. Nest it inside NS_DB and
+// close it with NS_END.
+#define NS_REDIS                    D_NAMESPACE(D_KEYWORD_REDIS)
+
+// 1.2.11
+// NS_SQLITE
+//   namespace: the `sqlite` namespace, SQLite's layer. Nest it inside NS_DB and
+// close it with NS_END.
+#define NS_SQLITE                   D_NAMESPACE(D_KEYWORD_SQLITE)
+
 
 #endif  // DJINTERP_DB_COMMON_HPP

@@ -131,6 +131,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_MARIADB
 #include "mariadb_face.hpp"                       // face::DMariadb
 #include "./mariadb_codes.hpp"                    // its enums' values
 #include "../../env/mariadb/env_mariadb.h"        // D_ENV_MARIADB_*
@@ -141,7 +142,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mariadb {
+NS_MARIADB
 
 
 //==============================================================================
@@ -1149,7 +1150,7 @@ private:
     DMariadbConnectConfig m_mariadb_config;
 };
 
-}  // namespace mariadb
+NS_END  // mariadb
 
 // 7.1.2
 // DMysqlCommonConnection<DMariadbConnection, ...>
@@ -1158,7 +1159,7 @@ private:
 extern template class mysql::DMysqlCommonConnection<
     mariadb::DMariadbConnection, DDatabaseType::mariadb>;
 
-namespace mariadb {
+NS_MARIADB
 
 
 //==============================================================================
@@ -1483,7 +1484,7 @@ concept mariadb_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace mariadb
+NS_END  // mariadb
 NS_END  // db
 NS_END  // djinterp
 

@@ -167,10 +167,10 @@ sorted; a missing comparator, or a missing array with elements, is not.
 */
 bool
 d_functional_is_sorted(
-    const void*            _input,
-    size_t                 _count,
-    size_t                 _element_size,
-    fn_function_comparator _function_comparator
+    const void*           _input,
+    size_t                _count,
+    size_t                _element_size,
+    fn_comparator_context _function_comparator
 )
 {
     // nothing to compare against

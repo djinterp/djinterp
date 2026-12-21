@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -439,7 +439,7 @@ private:
     }
 };
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [text]                                         cfg_number_to_string.h
 *
-* Configuration for numbers in words (c/text/number_to_string_*.h): each
-* module's default flags, and how a Latin abbreviated ordinal is written past
-* 3999, where the standard numerals end.
+* Configuration for numbers in words (c/text/numeric/number_to_string_*.h):
+* each module's default flags, and how a Latin abbreviated ordinal is written
+* past 3999, where the standard numerals end.
 *   The knobs are the last of three layers, the nearest winning. A call
 * chooses with its flags (and, in Latin, with a record of forms); a call that
 * passes a module's D_NTS_*_FLAGS_PROGRAM, or leaves a Latin field 0, takes the
@@ -34,7 +34,7 @@
 * D_CFG_NTS_LA_M_LIMIT, Latin's forms past 3999.
 *
 *
-* path:      /inc/djinterp/config/c/text/cfg_number_to_string.h
+* path:      /inc/djinterp/config/c/text/numeric/cfg_number_to_string.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
 *                                                            revised: 2026.12.15
@@ -66,12 +66,12 @@ TABLE OF CONTENTS
     1.  Literals and ranges
 */
 
-#ifndef DJINTERP_CONFIG_C_TEXT_CFG_NUMBER_TO_STRING_H
-#define DJINTERP_CONFIG_C_TEXT_CFG_NUMBER_TO_STRING_H 1
+#ifndef DJINTERP_CONFIG_C_TEXT_NUMERIC_CFG_NUMBER_TO_STRING_H
+#define DJINTERP_CONFIG_C_TEXT_NUMERIC_CFG_NUMBER_TO_STRING_H 1
 
 // djinterp
-#include "../../cfg_common.h"  // the root, first: overrides, D_CFG_NORM,
-                               // D_CFG_IS_INT_LITERAL
+#include "../../../cfg_common.h"  // the root, first: overrides, D_CFG_NORM,
+                                  // D_CFG_IS_INT_LITERAL
 
 
 //==============================================================================
@@ -241,4 +241,4 @@ TABLE OF CONTENTS
     #error "D_CFG_NTS_LA_M_LIMIT must be 4 to 700"
 #endif
 
-#endif  // DJINTERP_CONFIG_C_TEXT_CFG_NUMBER_TO_STRING_H
+#endif  // DJINTERP_CONFIG_C_TEXT_NUMERIC_CFG_NUMBER_TO_STRING_H

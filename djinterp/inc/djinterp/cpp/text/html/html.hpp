@@ -130,7 +130,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace html {
+NS_HTML
 
 // D_HTML_DEFAULT_INDENT
 //   constant: default whitespace string used per indentation level
@@ -1414,7 +1414,7 @@ struct DHtmlHtmlcxxBackendTag : DHtmlBackendTag
 //   trait: detects whether Type is an HTML backend type by
 // checking for a nested `DHtmlBackendTag` alias.
 
-}   // namespace html
+NS_END  // html
 
 NS_INTERNAL
 
@@ -1440,7 +1440,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-namespace html {
+NS_HTML
 
 // is_html_backend
 //   trait: true if Type has a nested DHtmlBackendTag type.
@@ -2118,7 +2118,7 @@ concept complete_html_backend =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}   // namespace html
+NS_END  // html
 
 NS_END  // djinterp
 

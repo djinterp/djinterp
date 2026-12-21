@@ -73,16 +73,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
-// D_KEYWORD_PDF
-//   constant: keyword used to specify the PDF subsystem (document
-// generation, layout, and output).  Defined locally because the
-// core keyword set does not yet carry a PDF entry; the #ifndef
-// guard lets a project-wide definition take precedence if one is
-// later added to djinterp.h.
-#ifndef D_KEYWORD_PDF
-    #define D_KEYWORD_PDF   pdf
-#endif  // D_KEYWORD_PDF
-
 // D_INTERNAL_PDF_OS_WINDOWS
 //   macro: 1 when targeting Windows, 0 otherwise.  Prefers env.h OS
 // detection and falls back to raw compiler predefines.

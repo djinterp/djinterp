@@ -99,11 +99,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// NOTE: djinterp.hpp does not (yet) define NS_MARKDOWN. Using a
-// plain namespace declaration here matching the html / font / color
-// pattern; add `#define NS_MARKDOWN D_NAMESPACE(markdown)` alongside
-// the other NS_* macros if the macro idiom is preferred.
-namespace markdown {
+NS_MARKDOWN
 
 // DMarkdownString
 //   type: alias for the string type used throughout the
@@ -859,7 +855,7 @@ struct DMarkdownMmarkBackendTag : DMarkdownBackendTag
 // 9.  BACKEND DETECTION
 //==============================================================================
 
-}   // namespace markdown
+NS_END  // markdown
 NS_INTERNAL
 
     // has_markdown_backend_tag_helper
@@ -884,7 +880,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace markdown {
+NS_MARKDOWN
 
 // is_markdown_backend
 //   trait: true if `Type` has a nested
@@ -905,7 +901,7 @@ struct is_markdown_backend
         is_markdown_backend<Type>::value;
 #endif
 
-}   // namespace markdown
+NS_END  // markdown
 NS_END  // djinterp
 
 

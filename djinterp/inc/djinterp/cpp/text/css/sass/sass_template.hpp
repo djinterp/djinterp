@@ -106,14 +106,14 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace sass {
+NS_SASS
 
 
 //==============================================================================
 // 1.  DEFAULT BACKEND STORAGE EXTENSION
 //==============================================================================
 
-}   // namespace sass
+NS_END  // sass
 NS_INTERNAL
 
     // DSassDefaultExtra
@@ -157,7 +157,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace sass {
+NS_SASS
 
 
 //==============================================================================
@@ -782,7 +782,7 @@ using DSassDetached = DDetached<DSassRule<Backend>>;
 // 3.  INTERNAL EMISSION HELPERS
 //==============================================================================
 
-}   // namespace sass
+NS_END  // sass
 NS_INTERNAL
 
     /**
@@ -1086,7 +1086,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace sass {
+NS_SASS
 
 
 //==============================================================================
@@ -1928,7 +1928,7 @@ make_if(
     return made;
 }
 
-}   // namespace sass
+NS_END  // sass
 NS_END  // djinterp
 
 #endif  // floor, for now

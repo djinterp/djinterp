@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace sass {
+NS_SASS
 
 
 //==============================================================================
@@ -415,7 +415,7 @@ save_sass_to_file(
     return p.good();
 }
 
-}   // namespace sass
+NS_END  // sass
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER

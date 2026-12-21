@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mongodb {
+NS_MONGODB
 
 
 //==============================================================================
@@ -1181,7 +1181,7 @@ private:
     std::map<std::string, std::string> m_read;     // key: document, as read
 };
 
-}  // namespace mongodb
+NS_END  // mongodb
 NS_END  // db
 NS_END  // djinterp
 

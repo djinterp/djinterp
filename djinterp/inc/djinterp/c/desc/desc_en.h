@@ -13,8 +13,8 @@
 *
 *   Its numbers are read from words or digits, cardinal or ordinal ("one
 * hundred and one", "twenty-first", "1,234", "21st", "two point five") and
-* written in words with djinterp's text/number_to_string_en.h's flags and
-* results, so the two agree word for word.
+* written in words with djinterp's text/numeric/number_to_string_en.h's flags
+* and results, so the two agree word for word.
 *
 * HOW TO USE
 * ----------

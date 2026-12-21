@@ -1,5 +1,5 @@
 # =============================================================================
-# djinterp [test]  -  build/cmake/config/testing/djinterp/c/text/number_to_string/CMakeLists.txt
+# djinterp [test]  -  build/cmake/config/testing/djinterp/c/text/numeric/number_to_string/CMakeLists.txt
 #
 #   Test leaf for c/text's numbers in words, number_to_string_en.h to
 # number_to_string_pt.h, in the C spec form: the runner in this directory,
@@ -10,8 +10,8 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.25
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/text")
-set(_src_dir   "${DJINTERP_SRC_ROOT}/djinterp/c/text")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/text/numeric")
+set(_src_dir   "${DJINTERP_SRC_ROOT}/djinterp/c/text/numeric")
 set(_c         "${DJINTERP_SRC_ROOT}/djinterp/c")
 
 file(GLOB _sections CONFIGURE_DEPENDS

@@ -7,14 +7,14 @@
 * it returns.
 *
 *
-* path:      /tests/djinterp/c/text/number_to_string_tests_pt.c
+* path:      /tests/djinterp/c/text/numeric/number_to_string_tests_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
-#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // D_NTS_PT_FLAGS_DEFAULT
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // D_NTS_PT_FLAGS_DEFAULT
 
 
 /*

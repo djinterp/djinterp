@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace less {
+NS_LESS
 
 
 //==============================================================================
@@ -775,7 +775,7 @@ using DLessDetached = DDetached<DLessRule<Backend>>;
 // 2.  INTERNAL EMISSION HELPERS
 //==============================================================================
 
-}   // namespace less
+NS_END  // less
 NS_INTERNAL
 
     /**
@@ -932,7 +932,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace less {
+NS_LESS
 
 
 //==============================================================================
@@ -1524,7 +1524,7 @@ make_plugin(
     return made;
 }
 
-}   // namespace less
+NS_END  // less
 NS_END  // djinterp
 
 #endif  // floor, for now

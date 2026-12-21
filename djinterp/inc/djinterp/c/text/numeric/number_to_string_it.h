@@ -24,7 +24,7 @@
 * program starts with; none unless the build says otherwise.
 *
 *
-* path:      /inc/djinterp/c/text/number_to_string_it.h
+* path:      /inc/djinterp/c/text/numeric/number_to_string_it.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.15
@@ -45,15 +45,15 @@ TABLE OF CONTENTS
     1.  Reading and setting them
 */
 
-#ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_IT_H
-#define DJINTERP_C_TEXT_NUMBER_TO_STRING_IT_H 1
+#ifndef DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_IT_H
+#define DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_IT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
+#include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -210,4 +210,4 @@ d_nts_it_set_program_flags(
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_TEXT_NUMBER_TO_STRING_IT_H
+#endif  // DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_IT_H

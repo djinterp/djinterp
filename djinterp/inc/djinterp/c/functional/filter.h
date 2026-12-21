@@ -16,7 +16,7 @@
 *   - Operations are composable (can be chained sequentially)
 *   - Operations are combinable (via union/intersection/difference)
 *   - Each operation is independent and self-contained
-*   - Reuses functional module types (fn_predicate, fn_function_comparator)
+*   - Reuses functional module types (fn_predicate, fn_comparator_context)
 *   - Zero-cost abstractions where possible
 *
 *   Typical usage patterns:
@@ -329,15 +329,15 @@ enum dj_filter_result_type
 //   struct: parameters for a filter operation.
 struct dj_filter_op_params
 {
-    size_t                 count;          // count parameter (for take/skip)
-    size_t                 start;          // start index (for range/slice)
-    size_t                 end;            // end index (for range/slice)
-    size_t                 step;           // step size (for slice/nth)
-    size_t*                indices;        // indices (for index-based ops)
-    size_t                 indices_count;  // number of indices
-    fn_predicate           test;           // predicate function
-    void*                  context;        // context for predicate
-    fn_function_comparator comparator;     // comparator (for distinct)
+    size_t                count;          // count parameter (for take/skip)
+    size_t                start;          // start index (for range/slice)
+    size_t                end;            // end index (for range/slice)
+    size_t                step;           // step size (for slice/nth)
+    size_t*               indices;        // indices (for index-based ops)
+    size_t                indices_count;  // number of indices
+    fn_predicate          test;           // predicate function
+    void*                 context;        // context for predicate
+    fn_comparator_context comparator;     // comparator (for distinct)
 };
 
 // 2.4
@@ -624,7 +624,7 @@ d_filter_at_indices(
  */
 struct dj_filter_operation*
 d_filter_distinct(
-    fn_function_comparator _comparator
+    fn_comparator_context _comparator
 );
 
 // 3.6.2
@@ -1788,7 +1788,7 @@ d_filter_builder_slice(
 struct dj_filter_builder*
 d_filter_builder_distinct(
     struct dj_filter_builder* _builder,
-    fn_function_comparator    _comparator
+    fn_comparator_context     _comparator
 );
 
 // 9.3.12

@@ -862,10 +862,10 @@ a sort-based approach can be substituted for large datasets.
 */
 struct dj_contiguous_filter_result
 d_contiguous_filter_distinct(
-    const void*            _elements,
-    size_t                 _count,
-    size_t                 _element_size,
-    fn_function_comparator _comparator
+    const void*           _elements,
+    size_t                _count,
+    size_t                _element_size,
+    fn_comparator_context _comparator
 )
 {
     if (!_elements)
@@ -1175,10 +1175,10 @@ d_contiguous_filter_in_place_distinct
 */
 size_t
 d_contiguous_filter_in_place_distinct(
-    void*                  _elements,
-    size_t                 _count,
-    size_t                 _element_size,
-    fn_function_comparator _comparator
+    void*                 _elements,
+    size_t                _count,
+    size_t                _element_size,
+    fn_comparator_context _comparator
 )
 {
     if ( (!_elements)  ||
@@ -1590,7 +1590,7 @@ d_cf_contains(
     const struct dj_contiguous_filter_result* _result,
     const void*                               _wanted,
     size_t                                    _element_size,
-    fn_function_comparator                    _comparator
+    fn_comparator_context                     _comparator
 )
 {
     for (size_t k = 0; k < _result->count; ++k)
@@ -1627,7 +1627,7 @@ d_cf_in_all(
     size_t                                    _n,
     size_t                                    _j,
     size_t                                    _element_size,
-    fn_function_comparator                    _comparator
+    fn_comparator_context                     _comparator
 )
 {
     const void* wanted = D_ARRAY_FILTER_ELEM(_results[0].data,
@@ -1697,7 +1697,7 @@ d_contiguous_filter_apply_union(
     size_t                        _count,
     size_t                        _element_size,
     const struct dj_filter_union* _combo,
-    fn_function_comparator        _comparator
+    fn_comparator_context         _comparator
 )
 {
     if ( (!_combo) ||
@@ -1808,7 +1808,7 @@ d_contiguous_filter_apply_intersection(
     size_t                               _count,
     size_t                               _element_size,
     const struct dj_filter_intersection* _combo,
-    fn_function_comparator               _comparator
+    fn_comparator_context                _comparator
 )
 {
     if ( (!_combo)     ||
@@ -1922,7 +1922,7 @@ d_contiguous_filter_apply_difference(
     size_t                             _count,
     size_t                             _element_size,
     const struct dj_filter_difference* _diff,
-    fn_function_comparator             _comparator
+    fn_comparator_context              _comparator
 )
 {
     if ( (!_diff)      ||

@@ -132,6 +132,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_MYSQL
 #include "../mariadb/mariadb_face.hpp"            // face::DMariadb
 #include "../../env/mysql/env_mysql.h"            // D_ENV_MYSQL_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
@@ -140,7 +141,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -1311,7 +1312,7 @@ concept mysql_ora_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

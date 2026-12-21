@@ -65,16 +65,6 @@
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
-// D_KEYWORD_CSS
-//   keyword: resolves to `css`.
-// Used to specify that a unit of code pertains to the css
-// parsing / matching subsystem.
-#define D_KEYWORD_CSS               css
-
-// NS_CSS
-//   namespace: the css subsystem namespace.
-#define NS_CSS                      D_NAMESPACE(D_KEYWORD_CSS)
-
 NS_DJINTERP
 NS_CSS
 

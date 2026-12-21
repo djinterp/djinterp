@@ -86,7 +86,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace redis {
+NS_REDIS
 
     // =========================================================================
     // I.   REDIS KEY-PREFIX UTILITIES
@@ -855,7 +855,7 @@ namespace redis {
         std::map<std::string, row_type> m_cache;
     };
 
-}  // namespace redis
+NS_END  // redis
 NS_END  // db
 NS_END  // djinterp
 

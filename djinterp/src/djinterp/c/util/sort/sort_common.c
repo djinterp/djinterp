@@ -23,8 +23,8 @@ would be defaulted, so call sites do not have to be revisited when one is added.
 */
 struct dj_sort_comparator
 d_sort_comparator_make(
-    dj_sort_compare_fn _compare,
-    void*              _context
+    fn_comparator_context _compare,
+    void*                 _context
 )
 {
     struct dj_sort_comparator comparator = { .compare = _compare,

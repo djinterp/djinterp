@@ -92,14 +92,14 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace html {
+NS_HTML
 
 
 //==============================================================================
 // 1.  INTERNAL CLASSIFICATION HELPERS
 //==============================================================================
 
-}   // namespace html
+NS_END  // html
 NS_INTERNAL
 
     /**
@@ -184,14 +184,14 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace html {
+NS_HTML
 
 
 //==============================================================================
 // 2.  INTERNAL VALIDATION HELPERS
 //==============================================================================
 
-}   // namespace html
+NS_END  // html
 NS_INTERNAL
 
     /**
@@ -340,7 +340,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace html {
+NS_HTML
 
 
 //==============================================================================
@@ -548,7 +548,7 @@ using DHtmlDialectXhtml5               = DHtmlDialect<DHtmlVersion::xhtml5>;
 // 5.  DIALECT DETECTION TRAITS
 //==============================================================================
 
-}   // namespace html
+NS_END  // html
 NS_INTERNAL
 
     // has_html_dialect_flag_helper
@@ -579,7 +579,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace html {
+NS_HTML
 
 // is_html_dialect
 //   trait: true if `Type` exposes the HTML dialect surface -
@@ -603,7 +603,7 @@ struct is_html_dialect
         is_html_dialect<Type>::value;
 #endif
 
-}   // namespace html
+NS_END  // html
 NS_END  // djinterp
 
 #endif  // floor, for now

@@ -9,19 +9,19 @@
 * connectors British usage puts between them.
 *
 *
-* path:      /src/djinterp/c/text/number_to_string_en.c
+* path:      /src/djinterp/c/text/numeric/number_to_string_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.03
 *                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // corresponding header
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // corresponding header
 // std
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
+#include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-                                                       // UINT64_C
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
+                                                          // UINT64_C
 
 
 // dj_nts_en_word

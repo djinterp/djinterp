@@ -94,6 +94,7 @@
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_DB2
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/db2/env_db2.h"                // D_ENV_DB2_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
@@ -107,7 +108,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace db2 {
+NS_DB2
 
 
 //==============================================================================
@@ -2128,7 +2129,7 @@ concept db2_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace db2
+NS_END  // db2
 NS_END  // db
 NS_END  // djinterp
 

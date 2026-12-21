@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace sqlite {
+NS_SQLITE
 
 
 //==============================================================================
@@ -339,7 +339,7 @@ protected:
     bool m_strict;
 };
 
-}  // namespace sqlite
+NS_END  // sqlite
 NS_END  // db
 NS_END  // djinterp
 

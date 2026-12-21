@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace css {
+NS_CSS
 
 
 //==============================================================================
@@ -401,7 +401,7 @@ save_css_to_file(
     return p.good();
 }
 
-}   // namespace css
+NS_END  // css
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER

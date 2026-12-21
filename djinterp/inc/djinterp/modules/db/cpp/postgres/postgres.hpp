@@ -161,6 +161,7 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_POSTGRES
 #include "postgres_face.hpp"                      // face::DPostgres, the layer
 #include "./postgres_codes.hpp"                   // its enums' values
 #include "../../env/postgres/env_postgres.h"      // D_ENV_PG_*
@@ -174,7 +175,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace postgres {
+NS_POSTGRES
 
 
 //==============================================================================
@@ -1155,7 +1156,7 @@ struct DPostgresLayer
     );
 };
 
-}  // namespace postgres
+NS_END  // postgres
 
 // 7.3.2
 // DPreparedStatement<DPostgresLayer>
@@ -1168,7 +1169,7 @@ extern template class DPreparedStatement<postgres::DPostgresLayer>;
 //   class: its streams, instantiated with them.
 extern template class DStreamingResultSet<postgres::DPostgresLayer>;
 
-namespace postgres {
+NS_POSTGRES
 
 // 7.4    The class
 //------------------------------------------------------------------------------
@@ -2919,7 +2920,7 @@ concept pg_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace postgres
+NS_END  // postgres
 NS_END  // db
 NS_END  // djinterp
 

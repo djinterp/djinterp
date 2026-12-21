@@ -36,7 +36,7 @@
 * D_CFG_NTS_LA_LARGE, D_CFG_NTS_LA_LARGE_FALLBACK and D_CFG_NTS_LA_M_LIMIT.
 *
 *
-* path:      /inc/djinterp/c/text/number_to_string_djin.h
+* path:      /inc/djinterp/c/text/numeric/number_to_string_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
 *                                                            revised: 2026.12.15
@@ -52,11 +52,11 @@ TABLE OF CONTENTS
     3.  Applying them
 */
 
-#ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_DJIN_H
-#define DJINTERP_C_TEXT_NUMBER_TO_STRING_DJIN_H 1
+#ifndef DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_DJIN_H
+#define DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_DJIN_H 1
 
 // djinterp
-#include "../option/option_env_registry.h"  // the registry, a djin's frame
+#include "../../option/option_env_registry.h"  // the registry, a djin's frame
 
 #if RE_STD_HAS_INT64
 
@@ -133,4 +133,4 @@ d_nts_apply(void);
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_TEXT_NUMBER_TO_STRING_DJIN_H
+#endif  // DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_DJIN_H

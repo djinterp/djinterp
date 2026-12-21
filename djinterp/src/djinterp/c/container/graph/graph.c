@@ -442,7 +442,7 @@ dj_container_status_t
 d_graph_internal_copy_payloads(
     struct dj_graph_pool*       _destination,
     const struct dj_graph_pool* _source,
-    dj_graph_copy_fn            _copy,
+    fn_copy                     _copy,
     dj_graph_drop_fn            _drop,
     void*                       _context
 )

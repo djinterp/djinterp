@@ -38,7 +38,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace sqlite {
+NS_SQLITE
 
 
 //==============================================================================
@@ -384,12 +384,12 @@ DFailure DSqliteLayer::fail(
                          " (" + std::to_string(_result) + ")" };
 }
 
-}  // namespace sqlite
+NS_END  // sqlite
 
 template class DPreparedStatement<sqlite::DSqliteLayer>;
 template class DStreamingResultSet<sqlite::DSqliteLayer>;
 
-namespace sqlite {
+NS_SQLITE
 
 DSqliteConnection::DSqliteConnection()
     : base_type(),
@@ -1342,7 +1342,7 @@ DResult<void> DSqliteConnection::m_check(
     return DResult<void>();
 }
 
-}  // namespace sqlite
+NS_END  // sqlite
 NS_END  // db
 NS_END  // djinterp
 

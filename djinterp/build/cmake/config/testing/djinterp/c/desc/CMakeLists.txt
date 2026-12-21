@@ -172,7 +172,7 @@ djinterp_add_test_executable(c_desc_session_tests
         ${_session}
         ${_elicit}
         ${_lr}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/text/number_to_string_en.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/numeric/number_to_string_en.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 

@@ -69,7 +69,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace oracle {
+NS_ORACLE
 
     // =========================================================================
     // I.   ORACLE IDENTIFIER QUOTING
@@ -473,7 +473,7 @@ namespace oracle {
         std::string m_flashback_clause;
     };
 
-}  // namespace oracle
+NS_END  // oracle
 NS_END  // db
 NS_END  // djinterp
 

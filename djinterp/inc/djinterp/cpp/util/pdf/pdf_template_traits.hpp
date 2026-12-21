@@ -93,7 +93,7 @@ NS_DJINTERP
 // that their generic names (has_save_method, has_open_method, ...) can't
 // collide with another module's probes of the same name. The composites
 // is_pdf_backend and is_pdf_document, and pdf_class, stay in djinterp.
-namespace pdf {
+NS_PDF
 
 // has_begin_document_method
 //   trait: true if Type exposes begin_document().
@@ -295,7 +295,7 @@ struct has_output_protocol
           (has_save_method<clean_t<Type>>::value) );
 };
 
-}  // namespace pdf
+NS_END  // pdf
 
 // is_pdf_backend
 //   trait: composite - Type satisfies the full common-subset
@@ -318,8 +318,7 @@ struct is_pdf_backend
 // 3.  DOCUMENT METHOD DETECTION
 //==============================================================================
 
-namespace pdf
-{
+NS_PDF
 
 // has_open_method
 //   trait: true if Type exposes open().
@@ -389,7 +388,7 @@ struct has_to_bytes_method<Type, void_t<
 >> : std::true_type
 {};
 
-}  // namespace pdf
+NS_END  // pdf
 
 
 //==============================================================================
@@ -453,8 +452,7 @@ struct pdf_class
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-namespace pdf
-{
+NS_PDF
 
     template<typename Type>
     D_CONSTEXPR_VAR bool has_draw_text_method_v =
@@ -476,7 +474,7 @@ namespace pdf
     D_CONSTEXPR_VAR bool has_output_protocol_v =
         has_output_protocol<clean_t<Type>>::value;
 
-}  // namespace pdf
+NS_END  // pdf
 
     template<typename Type>
     D_CONSTEXPR_VAR bool is_pdf_backend_v =

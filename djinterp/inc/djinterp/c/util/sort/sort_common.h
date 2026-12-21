@@ -14,11 +14,10 @@
 * applies the direction once, by exchanging its operands, so no algorithm needs
 * a second code path for descending.
 *
-*   Three-way, not A predicate. Dj_sort_compare_fn is identical in signature to
-* the framework's fn_function_comparator (functional/functional_common.h), so a
-* comparator written for either is accepted by the other. When the functional
-* layer is in the build this typedef should become an alias for it; it is
-* spelled out here so the sort subsystem builds standalone.
+*   Three-way, not A predicate. The comparison is the root's
+* fn_comparator_context (djinterp.h), the one the functional layer takes too,
+* so a comparator written for either is accepted by the other, and the sort
+* subsystem still builds standalone.
 *
 *   Nothing is allocated, by anyone. No function in the C sort subsystem calls
 * malloc. In-place algorithms need no storage beyond an exchange temporary,
@@ -136,14 +135,6 @@ enum dj_sort_order
     D_SORT_ORDER_DESCENDING = 2
 };
 
-// dj_sort_compare_fn
-//   type: a three-way comparison returning negative when the first operand
-// precedes the second, zero when neither precedes the other, and positive
-// otherwise. The context may be NULL.
-typedef int (*dj_sort_compare_fn)(const void* _first,
-                                  const void* _second,
-                                  void*       _context);
-
 // dj_sort_comparator
 //   struct: an ordering - a three-way comparison and the context it reads.
 // A comparison that is not a strict weak ordering is a caller error that no
@@ -151,8 +142,8 @@ typedef int (*dj_sort_compare_fn)(const void* _first,
 // out-of-range access, since every loop is bounded by the element count.
 struct dj_sort_comparator
 {
-    dj_sort_compare_fn compare;   // three-way ordering; never NULL
-    void*              context;   // instance configuration; may be NULL
+    fn_comparator_context compare;  // three-way ordering; never NULL
+    void*                 context;  // instance configuration; may be NULL
 };
 
 
@@ -170,8 +161,8 @@ struct dj_sort_comparator
  */
 struct dj_sort_comparator
 d_sort_comparator_make(
-    dj_sort_compare_fn _compare,
-    void*              _context
+    fn_comparator_context _compare,
+    void*                 _context
 );
 
 

@@ -91,6 +91,7 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
+#include "../db_common.hpp"                       // NS_ORACLE
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
                                                   // DDatabaseType
@@ -101,7 +102,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace oracle {
+NS_ORACLE
 
 
 //==============================================================================
@@ -2153,7 +2154,7 @@ concept oci_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace oracle
+NS_END  // oracle
 NS_END  // db
 NS_END  // djinterp
 

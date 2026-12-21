@@ -30,7 +30,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -208,14 +208,14 @@ DResult<void> DMariadbLayer::cancel(
     return DResult<void>();
 }
 
-}  // namespace mysql
+NS_END  // mysql
 
 template class DPreparedStatement<mysql::DMariadbLayer>;
 template class DStreamingResultSet<mysql::DMariadbLayer>;
 
-namespace mysql {
+NS_MYSQL
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

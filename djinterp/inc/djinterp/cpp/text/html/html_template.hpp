@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace html {
+NS_HTML
 
 
 //==============================================================================
@@ -518,7 +518,7 @@ using DHtmlDetached = DDetached<DHtmlElement<Backend>>;
 // 3.  INTERNAL: HTML EMISSION HELPERS
 //==============================================================================
 
-}   // namespace html
+NS_END  // html
 NS_INTERNAL
 
     /**
@@ -768,7 +768,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace html {
+NS_HTML
 
 
 //==============================================================================
@@ -1420,7 +1420,7 @@ make_element_by_kind(
     return made;
 }
 
-}   // namespace html
+NS_END  // html
 NS_END  // djinterp
 
 #endif  // floor, for now

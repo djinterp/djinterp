@@ -7,30 +7,30 @@
 * choices.
 *
 *
-* path:      /src/djinterp/c/text/number_to_string_djin.c
+* path:      /src/djinterp/c/text/numeric/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
 *                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // corresponding header
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_djin.h"  // corresponding header
 
 #if RE_STD_HAS_INT64
 
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../inc/djinterp/c/option/option_env.h"         // rows, reads
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_*
-#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // nts_fr_*
-#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // nts_it_*
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // nts_la_*
-#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // nts_pt_*
-#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
-#include "../../../../inc/djinterp/c/option/option_common.h"  // dj_option_result
-#include "../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
+#include "../../../../../inc/djinterp/c/option/option_env.h"  // rows, reads
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // nts_es_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_fr.h"  // nts_fr_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_it.h"  // nts_it_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // nts_la_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // nts_pt_*
+#include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
+#include "../../../../../inc/djinterp/c/option/option_common.h"  // dj_option_result
+#include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 
 //==============================================================================

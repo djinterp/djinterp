@@ -83,7 +83,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace db2 {
+NS_DB2
 
     // =========================================================================
     // I.   DB2 TABLE
@@ -438,7 +438,7 @@ namespace db2 {
         std::string m_schema_name;
     };
 
-}  // namespace db2
+NS_END  // db2
 NS_END  // db
 NS_END  // djinterp
 

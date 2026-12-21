@@ -62,8 +62,8 @@ namespace internal
  * - can only happen if std::string::append throws, and that propagates rather
  * than returning.
  *
- * This is the whole reason dj_pack_sink carries a context pointer.
- * djinterp.h's fn_write does not, so it could not have driven a growable
+ * This is the whole reason dj_pack_sink carries a context pointer. A bare
+ * write function has none, so it could not have driven a growable
  * destination without global mutable state.
  */
 static

@@ -41,24 +41,23 @@ TABLE OF CONTENTS
     1.  Framework name
          1.  D_FRAMEWORK_NAME
     2.  Framework keywords
-         1.  D_KEYWORD_BINARY
-         2.  D_KEYWORD_CLI
-         3.  D_KEYWORD_CONCURRENT
-         4.  D_KEYWORD_CONTAINER
-         5.  D_KEYWORD_DATABASE
-         6.  D_KEYWORD_ERROR
-         7.  D_KEYWORD_FILESYS
-         8.  D_KEYWORD_FUNCTIONAL
-         9.  D_KEYWORD_INTERNAL
-         10. D_KEYWORD_INTERP
-         11. D_KEYWORD_MATH
-         12. D_KEYWORD_MESSAGE
-         13. D_KEYWORD_OPTION
-         14. D_KEYWORD_SYNC
-         15. D_KEYWORD_TEST
-         16. D_KEYWORD_TESTING
-         17. D_KEYWORD_TEXT
-         18. D_KEYWORD_WARNING
+         1.  D_KEYWORD_CONTAINER
+         2.  D_KEYWORD_CSS
+         3.  D_KEYWORD_DB
+         4.  D_KEYWORD_HTML
+         5.  D_KEYWORD_INTERNAL
+         6.  D_KEYWORD_INTERP
+         7.  D_KEYWORD_JS
+         8.  D_KEYWORD_LESS
+         9.  D_KEYWORD_MARKDOWN
+         10. D_KEYWORD_MATH
+         11. D_KEYWORD_PDF
+         12. D_KEYWORD_RENDER
+         13. D_KEYWORD_SASS
+         14. D_KEYWORD_TEST
+         15. D_KEYWORD_TESTING
+         16. D_KEYWORD_TOOLS
+         17. D_KEYWORD_XML
 2.  FUNDAMENTAL TYPES
     -----------------
     1.  Cross-platform compatibility
@@ -80,13 +79,14 @@ TABLE OF CONTENTS
          9.  D_NOTHROW
     4.  Function pointers
          1.  fn_apply
-         2.  fn_apply_context
-         3.  fn_callback
-         4.  fn_comparator
-         5.  fn_free
-         6.  fn_print
-         7.  fn_to_string
-         8.  fn_write
+         2.  fn_callback
+         3.  fn_comparator
+         4.  fn_comparator_context
+         5.  fn_copy
+         6.  fn_equality
+         7.  fn_free
+         8.  fn_hasher
+         9.  fn_to_string
 3.  DEFINED CONSTANTS
     -----------------
     1.  Framework constants
@@ -144,125 +144,117 @@ TABLE OF CONTENTS
 // 1.2    Framework keywords
 //------------------------------------------------------------------------------
 // 1.2.1
-// D_KEYWORD_BINARY
-//   keyword: resolves to `binary`.
-// Used to specify that a unit of code pertains to binary encoding and/or
-// decoding.
-#define D_KEYWORD_BINARY             binary
-
-// 1.2.2
-// D_KEYWORD_CLI
-//   keyword: resolves to `cli`.
-// Used to specify that a unit of code pertains to a command-line interface.
-#define D_KEYWORD_CLI                cli
-
-// 1.2.3
-// D_KEYWORD_CONCURRENT
-//   keyword: resolves to `concurrent`.
-// Used for code involving operations that may proceed independently or overlap
-// in execution.
-#define D_KEYWORD_CONCURRENT         concurrent
-
-// 1.2.4
 // D_KEYWORD_CONTAINER
 //   keyword: resolves to `container`.
 // Used to specify that a unit of code pertains to containers: data structures
 // that hold and manage collections of elements.
 #define D_KEYWORD_CONTAINER          container
 
+// 1.2.2
+// D_KEYWORD_CSS
+//   keyword: resolves to `css`.
+// Used for Cascading Style Sheets: the css text module and the css parser,
+// and their namespace (NS_CSS).
+#define D_KEYWORD_CSS                css
+
+// 1.2.3
+// D_KEYWORD_DB
+//   keyword: resolves to `db`.
+// Used for the database layers: their identifiers, macros, and namespace
+// (NS_DB), inside which each vendor's namespace nests.
+#define D_KEYWORD_DB                 db
+
+// 1.2.4
+// D_KEYWORD_HTML
+//   keyword: resolves to `html`.
+// Used for HyperText Markup Language and its namespace (NS_HTML).
+#define D_KEYWORD_HTML               html
+
 // 1.2.5
-// D_KEYWORD_DATABASE
-//   keyword: resolves to `database`.
-// Corresponds to code dealing with databases and database systems.
-#define D_KEYWORD_DATABASE           database
-
-// 1.2.6
-// D_KEYWORD_ERROR
-//   keyword: resolves to `error`.
-// Used for an invalid state; from Latin `errare`: to wander.
-#define D_KEYWORD_ERROR              error
-
-// 1.2.7
-// D_KEYWORD_FILESYS
-//   keyword: resolves to `filesys`.
-// Used to specify that a portion of code refers to file systems; namely
-// dealing with files, directories, and reading/writing to and from files.
-#define D_KEYWORD_FILESYS            filesys
-
-// 1.2.8
-// D_KEYWORD_FUNCTIONAL
-//   keyword: resolves to `functional`.
-// Used to specify that a unit of code pertains to functional programming.
-#define D_KEYWORD_FUNCTIONAL         functional
-
-// 1.2.9
 // D_KEYWORD_INTERNAL
 //   keyword: resolves to `internal`.
 // Used to specify that a unit of code is part of the `internal` namespace,
 // hiding the details of implementation from regular use.
 #define D_KEYWORD_INTERNAL           internal
 
-// 1.2.10
+// 1.2.6
 // D_KEYWORD_INTERP
 //   keyword: resolves to `interp`.
 // Used for the interpreter: its module and its namespace (NS_INTERP).
 #define D_KEYWORD_INTERP             interp
 
-// 1.2.11
+// 1.2.7
+// D_KEYWORD_JS
+//   keyword: resolves to `js`.
+// Used to specify that a unit of code pertains to JavaScript.
+#define D_KEYWORD_JS                 js
+
+// 1.2.8
+// D_KEYWORD_LESS
+//   keyword: resolves to `less`.
+// Used for Less, the style-sheet language that compiles to CSS, and its
+// namespace (NS_LESS).
+#define D_KEYWORD_LESS               less
+
+// 1.2.9
+// D_KEYWORD_MARKDOWN
+//   keyword: resolves to `markdown`.
+// Used for Markdown, the plain-text markup language, and its namespace
+// (NS_MARKDOWN).
+#define D_KEYWORD_MARKDOWN           markdown
+
+// 1.2.10
 // D_KEYWORD_MATH
 //   keyword: resolves to `math`.
-// used for variables, macros, namespaces, etc. that pertain to the `math`
+// Used for variables, macros, namespaces, etc. that pertain to the `math`
 // submodule.
 #define D_KEYWORD_MATH               math
 
+// 1.2.11
+// D_KEYWORD_PDF
+//   keyword: resolves to `pdf`.
+// Used for the Portable Document Format: document generation, layout, and
+// output, and their namespace (NS_PDF).
+#define D_KEYWORD_PDF                pdf
+
 // 1.2.12
-// D_KEYWORD_MESSAGE
-//   keyword: resolves to `msg`.
-// Used for variables, macros, namespaces, etc. that convey (usually string-
-// based) human-readable information that is conveyed to the user, often
-// (but not limited to) debugging and error-handling.
-#define D_KEYWORD_MESSAGE            msg
+// D_KEYWORD_RENDER
+//   keyword: resolves to `render`.
+// Used to specify that a unit of code pertains to rendering: turning a model
+// into an image or another output form.
+#define D_KEYWORD_RENDER             render
 
 // 1.2.13
-// D_KEYWORD_OPTION
-//   keyword: resolves to `option`.
-// Used for code pertaining to the options subframework, where key-value pairs
-// correspond to configuration options, state variables in a registry, and
-// more.
-#define D_KEYWORD_OPTION             option
+// D_KEYWORD_SASS
+//   keyword: resolves to `sass`.
+// Used for Sass, the style-sheet language that compiles to CSS, and its
+// namespace (NS_SASS).
+#define D_KEYWORD_SASS               sass
 
 // 1.2.14
-// D_KEYWORD_SYNC
-//   keyword: resolves to `sync`.
-// Used for code involving synchronization, coordination, or ordered access
-// between operations.
-#define D_KEYWORD_SYNC               sync
-
-// 1.2.15
 // D_KEYWORD_TEST
 //   keyword: resolves to `test`.
 // Used to specify that a unit of code is part of unit testing.
 #define D_KEYWORD_TEST               test
 
-// 1.2.16
+// 1.2.15
 // D_KEYWORD_TESTING
 //   keyword: resolves to `testing`.
 // Used to signify that a code segment pertains to unit testing.
 #define D_KEYWORD_TESTING            testing
 
-// 1.2.17
-// D_KEYWORD_TEXT
-//   keyword: resolves to `text`.
-// Used to specify that a unit of code has to do with textual functionality,
-// including (but not limited to) converting, encoding, and processing text.
-#define D_KEYWORD_TEXT               text
+// 1.2.16
+// D_KEYWORD_TOOLS
+//   keyword: resolves to `tools`.
+// Used to specify that a unit of code pertains to the framework's tools: the
+// programs built on it and their support code.
+#define D_KEYWORD_TOOLS              tools
 
-// 1.2.18
-// D_KEYWORD_WARNING
-//   keyword: resolves to `warning`.
-// Used to specify that the program has an anomalous state that is not
-// necessarily the end of the world.
-#define D_KEYWORD_WARNING            warning
+// 1.2.17
+// D_KEYWORD_XML
+//   keyword: resolves to `xml`.
+// Used for the Extensible Markup Language and its namespace (NS_XML).
+#define D_KEYWORD_XML                xml
 
 
 //==============================================================================
@@ -772,19 +764,12 @@ TABLE OF CONTENTS
 typedef void (*fn_apply)(void* _element);
 
 // 2.4.2
-// fn_apply_context
-//   typedef: function pointer type for applying an operation to an element
-// with additional context.
-typedef void (*fn_apply_context)(void* _element,
-                                 void* _context);
-
-// 2.4.3
 // fn_callback
 //   typedef: generic callback function pointer with optional context.
 // `_context` may be NULL.
 typedef void (*fn_callback)(void* _context);
 
-// 2.4.4
+// 2.4.3
 // fn_comparator
 //   typedef: function pointer for ordering two values of identical type.
 // returns a value less than, equal to, or greater than 0 when the first value
@@ -792,27 +777,57 @@ typedef void (*fn_callback)(void* _context);
 typedef int (*fn_comparator)(const void* _a,
                              const void* _b);
 
+// 2.4.4
+// fn_comparator_context
+//   typedef: fn_comparator with a context: orders two values of identical
+// type by what `_context` says (a key, a collation, a direction). Returns a
+// value less than, equal to, or greater than 0 when the first value compares
+// less than, equal to, or greater than the second. `_context` may be NULL.
+typedef int (*fn_comparator_context)(const void* _a,
+                                     const void* _b,
+                                     void*       _context);
+
 // 2.4.5
+// fn_copy
+//   typedef: copies the value at `_source` into `_destination`, deeply where
+// it owns something; memcpy's order, destination first. Returns true on
+// success; on false, `_destination` holds nothing the caller must release.
+// `_context` may be NULL.
+typedef bool (*fn_copy)(void*       _destination,
+                        const void* _source,
+                        void*       _context);
+
+// 2.4.6
+// fn_equality
+//   typedef: tests two values of identical type for equality. It agrees with
+// the fn_hasher it is paired with: two values it calls equal hash alike.
+// `_context` may be NULL.
+typedef bool (*fn_equality)(const void* _a,
+                            const void* _b,
+                            void*       _context);
+
+// 2.4.7
 // fn_free
 //   typedef: function pointer used to free associated memory.
 typedef void (*fn_free)(void* _ptr);
 
-// 2.4.6
-// fn_print
-//   typedef: function pointer used to print a value to the desired output.
-typedef void (*fn_print)(void* _type,
-                         ...);
-
-// 2.4.7
-// fn_to_string
-//   typedef: function pointer returning a string representation.
-typedef const char* (*fn_to_string)(void);
-
 // 2.4.8
-// fn_write
-//   typedef: function pointer that writes to a buffer.
-typedef size_t (*fn_write)(char* const _buffer,
-                           size_t      _size);
+// fn_hasher
+//   typedef: computes the hash of the value at `_value`. Values that the
+// paired fn_equality calls equal hash alike. `_context` may be NULL.
+typedef size_t (*fn_hasher)(const void* _value,
+                            void*       _context);
+
+// 2.4.9
+// fn_to_string
+//   typedef: writes the text of the value at `_value` into `_buffer` under
+// snprintf's protocol: at most `_size` bytes, the last of them a NUL whenever
+// `_size` is not 0, and returns the length of the whole text, NUL excluded,
+// whether or not it fit. A NULL `_buffer` with a `_size` of 0 measures the
+// text and writes nothing; a return of `_size` or more means it was cut.
+typedef size_t (*fn_to_string)(const void* _value,
+                               char*       _buffer,
+                               size_t      _size);
 
 
 //==============================================================================

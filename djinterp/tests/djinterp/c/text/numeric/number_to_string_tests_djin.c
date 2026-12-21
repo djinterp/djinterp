@@ -6,7 +6,7 @@
 * file or the command line sets them, and applied to the modules.
 *
 *
-* path:      /tests/djinterp/c/text/number_to_string_tests_djin.c
+* path:      /tests/djinterp/c/text/numeric/number_to_string_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
 *                                                            revised: 2026.12.20
@@ -15,13 +15,13 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // djins
-#include "../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"    // dj_nts_la_large
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"     // d_test_suite_require
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"    // d_nts_program_flags
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"    // d_nts_es_program_flags
-#include "../../../../inc/djinterp/c/option/option_env.h"           // D_OPTION_ENV_SOURCE_COMMAND_LINE
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_djin.h"  // djins
+#include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // dj_nts_la_large
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_require
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // d_nts_program_flags
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // d_nts_es_program_flags
+#include "../../../../../inc/djinterp/c/option/option_env.h"  // D_OPTION_ENV_SOURCE_COMMAND_LINE
 
 
 /*

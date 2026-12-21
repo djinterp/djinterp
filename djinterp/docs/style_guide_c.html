@@ -1134,9 +1134,9 @@ marker:</p>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Architecture type identifiers</span></span></code></pre></div>
 <p>Concrete entities follow the same pattern:</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 1.2.3</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">// D_KEYWORD_CONCURRENT</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">//   keyword: resolves to `concurrent`.</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_KEYWORD_CONCURRENT concurrent</span></span></code></pre></div>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">// D_KEYWORD_DB</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">//   keyword: resolves to `db`.</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_KEYWORD_DB db</span></span></code></pre></div>
 <h4 id="fourth-level-notation">Fourth-Level Notation</h4>
 <p>The fourth level uses decimal ordinals like every other level,
 producing a <code>#.#.#.#</code> marker. In the ToC, place the ordinal
@@ -1232,9 +1232,9 @@ items:</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">// &lt;name&gt;</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   &lt;category&gt;: &lt;brief description&gt;</span></span></code></pre></div>
 <p>e.g.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// D_KEYWORD_FRAMEWORK_NAME</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   constant: keyword corresponding to the name of this framework.</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_KEYWORD_FRAMEWORK_NAME    djinterp</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// D_FRAMEWORK_NAME</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   constant: the framework&#39;s name as a bare token; resolves to `djinterp`.</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define D_FRAMEWORK_NAME            djinterp</span></span></code></pre></div>
 <h3 id="forward-declarations">Forward Declarations</h3>
 <p>Every forward declaration is labeled (ruled 2026.12.13): a type
 declared without its body, and a function declared ahead of its

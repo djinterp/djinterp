@@ -98,6 +98,7 @@
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_ARANGODB
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/arangodb/env_arangodb.h"      // D_ENV_ARANGO_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
@@ -108,7 +109,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace arangodb {
+NS_ARANGODB
 
 
 //==============================================================================
@@ -2290,7 +2291,7 @@ concept full_arango_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace arangodb
+NS_END  // arangodb
 NS_END  // db
 NS_END  // djinterp
 

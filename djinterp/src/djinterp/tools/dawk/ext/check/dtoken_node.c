@@ -92,14 +92,18 @@ static const char* const dj_internal_scope_open[] =
 {
     "D_NAMESPACE",
     // c/djinterp_cpp.h
-    "NS_CONCEPTS",  "NS_CONTAINER", "NS_DATABASE",  "NS_DJINTERP",
-    "NS_ERROR",     "NS_EXCEPTION", "NS_INTERNAL",  "NS_MATH",
-    "NS_MESSAGE",   "NS_PARADIGM",  "NS_TEST",      "NS_TESTING",
-    "NS_TRAITS",    "NS_UI",
+    "NS_CONCEPTS",  "NS_CONTAINER", "NS_CSS",       "NS_DB",
+    "NS_DJINTERP",  "NS_EXCEPTION", "NS_HTML",      "NS_INTERNAL",
+    "NS_INTERP",    "NS_LESS",      "NS_MARKDOWN",  "NS_MATH",
+    "NS_PARADIGM",  "NS_PDF",       "NS_SASS",      "NS_TEST",
+    "NS_TESTING",   "NS_TRAITS",    "NS_UI",        "NS_XML",
     // the modules' and utilities' own
-    "NS_ARENA",     "NS_CLI",       "NS_CSS",       "NS_FIXTURES",
-    "NS_GIT",       "NS_MAP",       "NS_NET",       "NS_PARSE",
-    "NS_PARSEGEN",  "NS_VPARSE",    "NS_WEB",
+    "NS_ARANGODB",  "NS_ARENA",     "NS_CASSANDRA", "NS_DB2",
+    "NS_DESC",      "NS_DYNAMODB",  "NS_EXPR",      "NS_FIXTURES",
+    "NS_GIT",       "NS_MAP",       "NS_MARIADB",   "NS_MONGODB",
+    "NS_MYSQL",     "NS_NET",       "NS_ORACLE",    "NS_PARSE",
+    "NS_PARSEGEN",  "NS_POSTGRES",  "NS_REDIS",     "NS_SQLITE",
+    "NS_VPARSE",
     NULL
 };
 static const char* const dj_internal_scope_close[] =

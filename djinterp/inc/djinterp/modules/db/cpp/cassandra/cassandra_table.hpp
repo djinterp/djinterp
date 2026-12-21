@@ -133,7 +133,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace cassandra {
+NS_CASSANDRA
 
     // =========================================================================
     // I.   CASSANDRA COMPOSITE-KEY UTILITIES
@@ -1247,7 +1247,7 @@ namespace cassandra {
         cache_type                      m_cache;
     };
 
-}  // namespace cassandra
+NS_END  // cassandra
 NS_END  // db
 NS_END  // djinterp
 

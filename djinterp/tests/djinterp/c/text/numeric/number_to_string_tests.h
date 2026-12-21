@@ -9,7 +9,7 @@
 * (number_to_string_djin.h).
 *
 *
-* path:      /tests/djinterp/c/text/number_to_string_tests.h
+* path:      /tests/djinterp/c/text/numeric/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.12.15
@@ -45,14 +45,14 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_*
-#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // nts_fr_*
-#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // nts_it_*
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // nts_la_*
-#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // nts_pt_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // nts_es_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_fr.h"  // nts_fr_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_it.h"  // nts_it_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // nts_la_*
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // nts_pt_*
 
 
 D_EXTERN_C_BEGIN

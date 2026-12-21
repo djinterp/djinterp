@@ -128,11 +128,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// NOTE: djinterp.hpp does not (yet) define NS_SASS. Using a plain
-// namespace declaration here matching the html / markdown / css
-// pattern; add `#define NS_SASS D_NAMESPACE(sass)` alongside the
-// other NS_* macros if the macro idiom is preferred.
-namespace sass {
+NS_SASS
 
 // DSassString
 //   type: alias for the string type used throughout the sass
@@ -817,7 +813,7 @@ struct DSassDartBackendTag : DSassBackendTag
 // 10. BACKEND DETECTION
 //==============================================================================
 
-}   // namespace sass
+NS_END  // sass
 NS_INTERNAL
 
     // has_sass_backend_tag_helper
@@ -841,7 +837,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace sass {
+NS_SASS
 
 // is_sass_backend
 //   trait: true if `Type` has a nested `DSassBackendTag`
@@ -862,7 +858,7 @@ struct is_sass_backend
         is_sass_backend<Type>::value;
 #endif
 
-}   // namespace sass
+NS_END  // sass
 NS_END  // djinterp
 
 
@@ -879,7 +875,7 @@ NS_END  // djinterp
 
 NS_DJINTERP
 
-namespace sass {
+NS_SASS
 
 // 11.1   Sass rule kind accessor detection
 //------------------------------------------------------------------------------
@@ -1682,14 +1678,14 @@ struct is_sass_backend_complete
 
 #endif  // variable templates
 
-}   // namespace sass
+NS_END  // sass
 NS_END  // djinterp
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 NS_DJINTERP
 
-namespace sass {
+NS_SASS
 
 // 12.1   Rule concepts
 //------------------------------------------------------------------------------
@@ -1897,7 +1893,7 @@ template<typename Type>
 concept complete_sass_backend = ( ( sass_backend_type<Type> ) &&
                                   ( is_sass_backend_complete<Type>::value ) );
 
-}   // namespace sass
+NS_END  // sass
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

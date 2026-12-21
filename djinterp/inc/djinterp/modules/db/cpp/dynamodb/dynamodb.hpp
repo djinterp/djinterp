@@ -103,6 +103,7 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_DYNAMODB
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/dynamodb/env_dynamodb.h"      // D_ENV_DYNAMODB_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
@@ -115,7 +116,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace dynamodb {
+NS_DYNAMODB
 
 
 //==============================================================================
@@ -3176,7 +3177,7 @@ concept dynamodb_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace dynamodb
+NS_END  // dynamodb
 NS_END  // db
 NS_END  // djinterp
 

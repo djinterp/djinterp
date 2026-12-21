@@ -24,7 +24,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s (DS81 A)
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
+#include "../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,

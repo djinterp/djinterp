@@ -29,10 +29,6 @@ D_NAMESPACE(dt_ns_generic_probe)
     constexpr int value = 101;
 NS_END
 
-NS_DATABASE
-    constexpr int dt_ns_probe_database = 111;
-NS_END
-
 NS_DJINTERP
     constexpr int dt_ns_probe_djinterp = 112;
 
@@ -45,26 +41,6 @@ NS_DJINTERP
     NS_END
 NS_END
 
-NS_ERROR
-    constexpr int dt_ns_probe_error = 115;
-NS_END
-
-NS_EXCEPTION
-    constexpr int dt_ns_probe_exception = 116;
-NS_END
-
-NS_MATH
-    constexpr int dt_ns_probe_math = 117;
-NS_END
-
-NS_MESSAGE
-    constexpr int dt_ns_probe_message = 118;
-NS_END
-
-NS_PARADIGM
-    constexpr int dt_ns_probe_paradigm = 119;
-NS_END
-
 NS_CONCEPTS
     constexpr int dt_ns_probe_concepts = 120;
 NS_END
@@ -73,20 +49,64 @@ NS_CONTAINER
     constexpr int dt_ns_probe_container = 122;
 NS_END
 
-NS_TRAITS
-    constexpr int dt_ns_probe_traits = 123;
+NS_CSS
+    constexpr int dt_ns_probe_css = 126;
 NS_END
 
-NS_TEST
-    constexpr int dt_ns_probe_test = 121;
+NS_DB
+    constexpr int dt_ns_probe_db = 111;
+NS_END
+
+NS_EXCEPTION
+    constexpr int dt_ns_probe_exception = 116;
+NS_END
+
+NS_HTML
+    constexpr int dt_ns_probe_html = 127;
 NS_END
 
 NS_INTERP
     constexpr int dt_ns_probe_interp = 124;
 NS_END
 
+NS_LESS
+    constexpr int dt_ns_probe_less = 128;
+NS_END
+
+NS_MARKDOWN
+    constexpr int dt_ns_probe_markdown = 129;
+NS_END
+
+NS_MATH
+    constexpr int dt_ns_probe_math = 117;
+NS_END
+
+NS_PARADIGM
+    constexpr int dt_ns_probe_paradigm = 119;
+NS_END
+
+NS_PDF
+    constexpr int dt_ns_probe_pdf = 130;
+NS_END
+
+NS_SASS
+    constexpr int dt_ns_probe_sass = 131;
+NS_END
+
+NS_TEST
+    constexpr int dt_ns_probe_test = 121;
+NS_END
+
+NS_TRAITS
+    constexpr int dt_ns_probe_traits = 123;
+NS_END
+
 NS_UI
     constexpr int dt_ns_probe_ui = 125;
+NS_END
+
+NS_XML
+    constexpr int dt_ns_probe_xml = 132;
 NS_END
 
 NS_DJINTERP
@@ -167,34 +187,45 @@ NS_TESTING
 tests_macros_keywords
   Tests the following:
   - the framework keyword macros expand to the documented identifier tokens
-  - covers keywords contributed by the C core (framework name, internal,
-    testing, error, exception, math, message, test, database, interp) and by
-    the C++ header (cpp, paradigm, stl, traits, concepts, container, ui)
+  - covers keywords contributed by the C core (framework name, container,
+    css, db, html, internal, interp, js, less, markdown, math, pdf, render,
+    sass, test, testing, tools, xml) and by the C++ header (concepts, cpp,
+    exception, paradigm, stl, traits, ui)
 */
 bool tests_macros_keywords()
 {
     bool _ok = true;
 
     // C-core keywords
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_FRAMEWORK_NAME), "djinterp")  == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_INTERNAL),       "internal")  == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TESTING),        "testing")   == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_ERROR),          "error")     == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_EXCEPTION),      "exception") == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MATH),           "math")      == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MESSAGE),        "msg")       == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TEST),           "test")      == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_DATABASE),       "database")  == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_INTERP),         "interp")    == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_FRAMEWORK_NAME), "djinterp") == 0);
+    D_DT_CHECK(_ok,
+               std::strcmp(D_DT_STR(D_KEYWORD_CONTAINER), "container") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CSS), "css") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_DB), "db") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_HTML), "html") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_INTERNAL), "internal") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_INTERP), "interp") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_JS), "js") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_LESS), "less") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MARKDOWN), "markdown") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_MATH), "math") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_PDF), "pdf") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_RENDER), "render") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_SASS), "sass") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TEST), "test") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TESTING), "testing") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TOOLS), "tools") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_XML), "xml") == 0);
 
     // C++-header keywords
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CPP),            "cpp")       == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_PARADIGM),       "paradigm")  == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_STL),            "stl")       == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TRAITS),         "traits")    == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CONCEPTS),       "concepts")  == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CONTAINER),      "container") == 0);
-    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_USER_INTERFACE), "ui")        == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CONCEPTS), "concepts") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_CPP), "cpp") == 0);
+    D_DT_CHECK(_ok,
+               std::strcmp(D_DT_STR(D_KEYWORD_EXCEPTION), "exception") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_PARADIGM), "paradigm") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_STL), "stl") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_TRAITS), "traits") == 0);
+    D_DT_CHECK(_ok, std::strcmp(D_DT_STR(D_KEYWORD_USER_INTERFACE), "ui") == 0);
 
     return _ok;
 }
@@ -203,10 +234,10 @@ bool tests_macros_keywords()
 tests_macros_namespaces
   Tests the following:
   - D_NAMESPACE opens an arbitrarily-named namespace and NS_END closes it
-  - every NS_* macro opens a namespace of the documented name (database,
-    djinterp, internal, testing, error, exception, math, message, paradigm,
-    concepts, container, traits, test, interp, ui), confirmed by resolving a
-    probe at its fully-qualified path
+  - every NS_* macro opens a namespace of the documented name (concepts,
+    container, css, db, djinterp, exception, html, internal, interp, less,
+    markdown, math, paradigm, pdf, sass, test, testing, traits, ui, xml),
+    confirmed by resolving a probe at its fully-qualified path
   - nesting works: djinterp::internal and djinterp::testing built via macros
 */
 bool tests_macros_namespaces()
@@ -214,21 +245,26 @@ bool tests_macros_namespaces()
     bool _ok = true;
 
     D_DT_CHECK(_ok, ::dt_ns_generic_probe::value == 101);
-    D_DT_CHECK(_ok, ::database::dt_ns_probe_database == 111);
     D_DT_CHECK(_ok, ::djinterp::dt_ns_probe_djinterp == 112);
     D_DT_CHECK(_ok, ::djinterp::internal::dt_ns_probe_internal == 113);
     D_DT_CHECK(_ok, ::djinterp::testing::dt_ns_probe_testing == 114);
-    D_DT_CHECK(_ok, ::error::dt_ns_probe_error == 115);
-    D_DT_CHECK(_ok, ::exception::dt_ns_probe_exception == 116);
-    D_DT_CHECK(_ok, ::math::dt_ns_probe_math == 117);
-    D_DT_CHECK(_ok, ::msg::dt_ns_probe_message == 118);
-    D_DT_CHECK(_ok, ::paradigm::dt_ns_probe_paradigm == 119);
     D_DT_CHECK(_ok, ::concepts::dt_ns_probe_concepts == 120);
     D_DT_CHECK(_ok, ::container::dt_ns_probe_container == 122);
-    D_DT_CHECK(_ok, ::traits::dt_ns_probe_traits == 123);
-    D_DT_CHECK(_ok, ::test::dt_ns_probe_test == 121);
+    D_DT_CHECK(_ok, ::css::dt_ns_probe_css == 126);
+    D_DT_CHECK(_ok, ::db::dt_ns_probe_db == 111);
+    D_DT_CHECK(_ok, ::exception::dt_ns_probe_exception == 116);
+    D_DT_CHECK(_ok, ::html::dt_ns_probe_html == 127);
     D_DT_CHECK(_ok, ::interp::dt_ns_probe_interp == 124);
+    D_DT_CHECK(_ok, ::less::dt_ns_probe_less == 128);
+    D_DT_CHECK(_ok, ::markdown::dt_ns_probe_markdown == 129);
+    D_DT_CHECK(_ok, ::math::dt_ns_probe_math == 117);
+    D_DT_CHECK(_ok, ::paradigm::dt_ns_probe_paradigm == 119);
+    D_DT_CHECK(_ok, ::pdf::dt_ns_probe_pdf == 130);
+    D_DT_CHECK(_ok, ::sass::dt_ns_probe_sass == 131);
+    D_DT_CHECK(_ok, ::test::dt_ns_probe_test == 121);
+    D_DT_CHECK(_ok, ::traits::dt_ns_probe_traits == 123);
     D_DT_CHECK(_ok, ::ui::dt_ns_probe_ui == 125);
+    D_DT_CHECK(_ok, ::xml::dt_ns_probe_xml == 132);
 
     return _ok;
 }

@@ -176,6 +176,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_MONGODB
 #include "mongodb_face.hpp"                       // face::DMongodb, the layer
 #include "./mongodb_codes.hpp"                    // its enums' values
 #include "../../env/mongodb/env_mongodb.h"        // D_ENV_MONGO_*
@@ -191,7 +192,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mongodb {
+NS_MONGODB
 
 
 //==============================================================================
@@ -3281,7 +3282,7 @@ concept mongo_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace mongodb
+NS_END  // mongodb
 NS_END  // db
 NS_END  // djinterp
 

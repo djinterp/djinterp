@@ -168,6 +168,7 @@ TABLE OF CONTENTS
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_SQLITE
 #include "sqlite_face.hpp"                        // face::DSqlite, the layer
 #include "./sqlite_codes.hpp"                     // its enums' values
 #include "../../env/sqlite/env_sqlite.h"          // D_ENV_SQLITE_*
@@ -180,7 +181,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace sqlite {
+NS_SQLITE
 
 
 //==============================================================================
@@ -1132,7 +1133,7 @@ struct DSqliteLayer
     );
 };
 
-}  // namespace sqlite
+NS_END  // sqlite
 
 // 8.1.2
 // DPreparedStatement<DSqliteLayer>
@@ -1144,7 +1145,7 @@ extern template class DPreparedStatement<sqlite::DSqliteLayer>;
 //   class: its streams, instantiated with them.
 extern template class DStreamingResultSet<sqlite::DSqliteLayer>;
 
-namespace sqlite {
+NS_SQLITE
 
 // 8.2    The class
 //------------------------------------------------------------------------------
@@ -2731,7 +2732,7 @@ concept sqlite_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace sqlite
+NS_END  // sqlite
 NS_END  // db
 NS_END  // djinterp
 

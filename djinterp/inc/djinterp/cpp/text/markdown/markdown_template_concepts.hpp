@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace markdown {
+NS_MARKDOWN
 
 
 //==============================================================================
@@ -301,7 +301,7 @@ concept complete_markdown_backend =
       ( is_markdown_backend_complete<Type>::value )  &&
       ( has_make_markdown_document_method<Type>::value ) );
 
-}   // namespace markdown
+NS_END  // markdown
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

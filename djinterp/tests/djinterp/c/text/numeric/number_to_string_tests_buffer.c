@@ -6,7 +6,7 @@
 * write what fits, always terminated, and return the length of the whole text.
 *
 *
-* path:      /tests/djinterp/c/text/number_to_string_tests_buffer.c
+* path:      /tests/djinterp/c/text/numeric/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.12.20
@@ -16,15 +16,15 @@
 // std
 #include <string.h>  // memcmp, memset, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // d_nts_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // d_nts_es_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // d_nts_fr_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // d_nts_it_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // d_nts_la_cardinal_i64
-#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // d_nts_pt_cardinal_i64
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"   // d_test_suite_check_text_at
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // d_nts_cardinal_i64
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // d_nts_es_cardinal_i64
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_fr.h"  // d_nts_fr_cardinal_i64
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_it.h"  // d_nts_it_cardinal_i64
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // d_nts_la_cardinal_i64
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // d_nts_pt_cardinal_i64
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_check_text_at
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
 
 
 // dj_tests_number_to_string_writer

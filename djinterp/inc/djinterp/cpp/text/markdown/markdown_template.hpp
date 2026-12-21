@@ -131,14 +131,14 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace markdown {
+NS_MARKDOWN
 
 
 //==============================================================================
 // 1.  DEFAULT BACKEND STORAGE
 //==============================================================================
 
-}   // namespace markdown
+NS_END  // markdown
 NS_INTERNAL
 
     // DMarkdownDefaultNode
@@ -206,7 +206,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace markdown {
+NS_MARKDOWN
 
 // forward declarations
 template<typename Backend>
@@ -1123,7 +1123,7 @@ using DMarkdownDetachedInline = DDetached<DMarkdownInline<Backend>>;
 // 4.  INTERNAL EMISSION HELPERS
 //==============================================================================
 
-}   // namespace markdown
+NS_END  // markdown
 NS_INTERNAL
 
     // DMarkdownNodePtrs
@@ -3303,7 +3303,7 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-namespace markdown {
+NS_MARKDOWN
 
 
 //==============================================================================
@@ -4161,7 +4161,7 @@ make_hard_break()
     return made;
 }
 
-}   // namespace markdown
+NS_END  // markdown
 NS_END  // djinterp
 
 #endif  // floor, for now

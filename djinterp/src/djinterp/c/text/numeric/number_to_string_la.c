@@ -8,18 +8,18 @@
 * 3999 the forms the header lists.
 *
 *
-* path:      /src/djinterp/c/text/number_to_string_la.c
+* path:      /src/djinterp/c/text/numeric/number_to_string_la.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // corresponding header
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, strlen
 // djinterp
-#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_LA_FLAGS
+#include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_LA_FLAGS
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 // dj_nts_la_word

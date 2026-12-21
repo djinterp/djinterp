@@ -38,30 +38,36 @@ TABLE OF CONTENTS
 1.  C++ KEYWORDS & NAMESPACE MACROS
     -------------------------------
     1.  C++ keywords
-         1.  D_KEYWORD_CPP
-         2.  D_KEYWORD_PARADIGM
-         3.  D_KEYWORD_STL
-         4.  D_KEYWORD_TRAITS
-         5.  D_KEYWORD_CONCEPTS
-         6.  D_KEYWORD_CONTAINER
-         7.  D_KEYWORD_EXCEPTION
+         1.  D_KEYWORD_CONCEPTS
+         2.  D_KEYWORD_CPP
+         3.  D_KEYWORD_EXCEPTION
+         4.  D_KEYWORD_PARADIGM
+         5.  D_KEYWORD_STL
+         6.  D_KEYWORD_TRAITS
+         7.  D_KEYWORD_USER_INTERFACE
     2.  Namespace macros
          1.  D_NAMESPACE
          2.  NS_END
          3.  NS_CONCEPTS
          4.  NS_CONTAINER
-         5.  NS_DATABASE
-         6.  NS_DJINTERP
-         7.  NS_ERROR
+         5.  NS_CSS
+         6.  NS_DB
+         7.  NS_DJINTERP
          8.  NS_EXCEPTION
-         9.  NS_INTERNAL
-         10. NS_INTERP
-         11. NS_MATH
-         12. NS_MESSAGE
-         13. NS_PARADIGM
-         14. NS_TEST
-         15. NS_TESTING
-         16. NS_TRAITS
+         9.  NS_HTML
+         10. NS_INTERNAL
+         11. NS_INTERP
+         12. NS_LESS
+         13. NS_MARKDOWN
+         14. NS_MATH
+         15. NS_PARADIGM
+         16. NS_PDF
+         17. NS_SASS
+         18. NS_TEST
+         19. NS_TESTING
+         20. NS_TRAITS
+         21. NS_UI
+         22. NS_XML
 2.  QUALIFIER SUPPORT
     -----------------
     1.  Constexpr family
@@ -114,58 +120,50 @@ TABLE OF CONTENTS
 // 1.1    C++ keywords
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_KEYWORD_CPP
-//   keyword: resolves to `cpp`.
-// Used to specify that a unit of code pertains to the C++
-// standard.
-#define D_KEYWORD_CPP               cpp
+// D_KEYWORD_CONCEPTS
+//   keyword: resolves to `concepts`.
+// Used to specify that a unit of code provides C++20 concept definitions.
+#define D_KEYWORD_CONCEPTS          concepts
 
 // 1.1.2
+// D_KEYWORD_CPP
+//   keyword: resolves to `cpp`.
+// Used to specify that a unit of code pertains to the C++ standard.
+#define D_KEYWORD_CPP               cpp
+
+// 1.1.3
+// D_KEYWORD_EXCEPTION
+//   keyword: resolves to `exception`.
+// Used to specify that a unit of code pertains to severe error-handling types;
+// NS_EXCEPTION opens a namespace of this name.
+#define D_KEYWORD_EXCEPTION         exception
+
+// 1.1.4
 // D_KEYWORD_PARADIGM
 //   keyword: resolves to `paradigm`.
 // Used to specify that a unit of code pertains to a pattern or software
 // paradigm.
 #define D_KEYWORD_PARADIGM          paradigm
 
-// 1.1.3
+// 1.1.5
 // D_KEYWORD_STL
 //   keyword: resolves to `stl`.
-// Used to specify that a unit of code pertains to the STL
-// (Standard Template Library) part of the C++ standard.
+// Used to specify that a unit of code pertains to the STL (Standard Template
+// Library) part of the C++ standard.
 #define D_KEYWORD_STL               stl
 
-// 1.1.4
+// 1.1.6
 // D_KEYWORD_TRAITS
 //   keyword: resolves to `traits`.
-// Used to specify that a unit of code uses template
-// metaprogramming and SFINAE for compile-time logic.
+// Used to specify that a unit of code uses template metaprogramming and SFINAE
+// for compile-time logic.
 #define D_KEYWORD_TRAITS            traits
 
-// D_KEYWORD_USER_INTERFACE
-//   constant: keyword naming the user-interface subsystem's namespace, used
-// by NS_UI.
-#define D_KEYWORD_USER_INTERFACE    ui
-
-// 1.1.5
-// D_KEYWORD_CONCEPTS
-//   keyword: resolves to `concepts`.
-// Used to specify that a unit of code provides C++20
-// concept definitions.
-#define D_KEYWORD_CONCEPTS          concepts
-
-// 1.1.6
-// D_KEYWORD_CONTAINER
-//   keyword: resolves to `container`.
-// Used to specify that a unit of code pertains to the
-// container subsystem.
-#define D_KEYWORD_CONTAINER         container
-
 // 1.1.7
-// D_KEYWORD_EXCEPTION
-//   keyword: resolves to `exception`.
-// Used to specify that a unit of code pertains to severe error-handling types;
-// NS_EXCEPTION opens a namespace of this name.
-#define D_KEYWORD_EXCEPTION         exception
+// D_KEYWORD_USER_INTERFACE
+//   keyword: resolves to `ui`.
+// Used for the user-interface subsystem and its namespace (NS_UI).
+#define D_KEYWORD_USER_INTERFACE    ui
 
 // 1.2    Namespace macros
 //------------------------------------------------------------------------------
@@ -184,94 +182,120 @@ TABLE OF CONTENTS
 
 // 1.2.3
 // NS_CONCEPTS
-//   namespace: the `concepts` namespace for C++20 concept
-// definitions layered over a subsystem's trait surface.
+//   namespace: the `concepts` namespace for C++20 concept definitions layered
+// over a subsystem's trait surface.
 #define NS_CONCEPTS                 D_NAMESPACE(D_KEYWORD_CONCEPTS)
 
 // 1.2.4
 // NS_CONTAINER
-//   namespace: the `container` namespace for the container
-// subsystem and its trait/concept surface.
+//   namespace: the `container` namespace for the container subsystem and its
+// trait/concept surface.
 #define NS_CONTAINER                D_NAMESPACE(D_KEYWORD_CONTAINER)
 
 // 1.2.5
-// NS_DATABASE
-//   namespace: database namespace containing functionality pertaining to
-// databases and database systems.
-#define NS_DATABASE                 D_NAMESPACE(D_KEYWORD_DATABASE)
+// NS_CSS
+//   namespace: the `css` namespace: Cascading Style Sheets, in the css text
+// module and the css parser.
+#define NS_CSS                      D_NAMESPACE(D_KEYWORD_CSS)
 
 // 1.2.6
-// NS_DJINTERP
-//   namespace: the `djinterp` top-level namespace. Should be
-// used as the top-level namespace of any and all modules
-// within the djinterp tool-chain.
-#define NS_DJINTERP                 D_NAMESPACE(D_FRAMEWORK_NAME)
+// NS_DB
+//   namespace: the `db` namespace, the root of the database layers. Nest it
+// inside NS_DJINTERP and close it with NS_END; a vendor's namespace nests
+// inside it.
+#define NS_DB                       D_NAMESPACE(D_KEYWORD_DB)
 
 // 1.2.7
-// NS_ERROR
-//   namespace: the `error` namespace for error-handling types
-// and utilities.
-#define NS_ERROR                    D_NAMESPACE(D_KEYWORD_ERROR)
+// NS_DJINTERP
+//   namespace: the `djinterp` top-level namespace, named by D_FRAMEWORK_NAME.
+// Should be used as the top-level namespace of any and all modules within the
+// djinterp tool-chain.
+#define NS_DJINTERP                 D_NAMESPACE(D_FRAMEWORK_NAME)
 
 // 1.2.8
 // NS_EXCEPTION
-//   namespace: the `exception` namespace for severe
-// error-handling types and utilities.
+//   namespace: the `exception` namespace for severe error-handling types and
+// utilities.
 #define NS_EXCEPTION                D_NAMESPACE(D_KEYWORD_EXCEPTION)
 
 // 1.2.9
-// NS_INTERNAL
-//   namespace: declares an `internal` namespace. Used to hide
-// implementation details from regular use, such as "helper"
-// types, structs and functions. Should be closed with `NS_END`.
-#define NS_INTERNAL                 D_NAMESPACE(D_KEYWORD_INTERNAL)
+// NS_HTML
+//   namespace: the `html` namespace: HyperText Markup Language.
+#define NS_HTML                     D_NAMESPACE(D_KEYWORD_HTML)
 
 // 1.2.10
-// NS_INTERP
-//   namespace: the `interp` namespace, the interpreter's. Should be
-// closed with `NS_END`.
-#define NS_INTERP                   D_NAMESPACE(D_KEYWORD_INTERP)
+// NS_INTERNAL
+//   namespace: declares an `internal` namespace. Used to hide implementation
+// details from regular use, such as "helper" types, structs and functions.
+// Should be closed with `NS_END`.
+#define NS_INTERNAL                 D_NAMESPACE(D_KEYWORD_INTERNAL)
 
 // 1.2.11
-// NS_MATH
-//   namespace: the `math` namespace for mathematical
-// utilities.
-#define NS_MATH                     D_NAMESPACE(D_KEYWORD_MATH)
+// NS_INTERP
+//   namespace: the `interp` namespace, the interpreter's. Should be closed with
+// `NS_END`.
+#define NS_INTERP                   D_NAMESPACE(D_KEYWORD_INTERP)
 
 // 1.2.12
-// NS_MESSAGE
-//   namespace: the `msg` namespace for variables, macros,
-// and types that convey (usually string-based) human-readable
-// information. Often (but not limited to) debugging and
-// error-handling.
-#define NS_MESSAGE                  D_NAMESPACE(D_KEYWORD_MESSAGE)
+// NS_LESS
+//   namespace: the `less` namespace: Less, the style-sheet language that
+// compiles to CSS.
+#define NS_LESS                     D_NAMESPACE(D_KEYWORD_LESS)
 
 // 1.2.13
-// NS_PARADIGM
-//   namespace: resolves to `namespace paradigm {`
-// This namespace contains common software patterns or idioms.
-#define NS_PARADIGM                 D_NAMESPACE(D_KEYWORD_PARADIGM)
+// NS_MARKDOWN
+//   namespace: the `markdown` namespace: Markdown, the plain-text markup
+// language.
+#define NS_MARKDOWN                 D_NAMESPACE(D_KEYWORD_MARKDOWN)
 
 // 1.2.14
-// NS_TEST
-//   namespace: the `test` namespace for unit testing
-// utilities.
-#define NS_TEST                     D_NAMESPACE(D_KEYWORD_TEST)
+// NS_MATH
+//   namespace: the `math` namespace for mathematical utilities.
+#define NS_MATH                     D_NAMESPACE(D_KEYWORD_MATH)
 
 // 1.2.15
+// NS_PARADIGM
+//   namespace: resolves to `namespace paradigm {`. This namespace contains
+// common software patterns or idioms.
+#define NS_PARADIGM                 D_NAMESPACE(D_KEYWORD_PARADIGM)
+
+// 1.2.16
+// NS_PDF
+//   namespace: the `pdf` namespace: the Portable Document Format's generation,
+// layout, and output.
+#define NS_PDF                      D_NAMESPACE(D_KEYWORD_PDF)
+
+// 1.2.17
+// NS_SASS
+//   namespace: the `sass` namespace: Sass, the style-sheet language that
+// compiles to CSS.
+#define NS_SASS                     D_NAMESPACE(D_KEYWORD_SASS)
+
+// 1.2.18
+// NS_TEST
+//   namespace: the `test` namespace for unit testing utilities.
+#define NS_TEST                     D_NAMESPACE(D_KEYWORD_TEST)
+
+// 1.2.19
 // NS_TESTING
 //   namespace: the `testing` namespace for holding unit tests.
 #define NS_TESTING                  D_NAMESPACE(D_KEYWORD_TESTING)
 
-// 1.2.16
+// 1.2.20
 // NS_TRAITS
-//   namespace: the `traits` namespace for the compile-time
-// trait surface of a subsystem (e.g. djinterp::container::traits).
+//   namespace: the `traits` namespace for the compile-time trait surface of a
+// subsystem (e.g. djinterp::container::traits).
 #define NS_TRAITS                   D_NAMESPACE(D_KEYWORD_TRAITS)
 
+// 1.2.21
 // NS_UI
-//   macro: opens the user-interface subsystem's namespace.
+//   namespace: the `ui` namespace, the user-interface subsystem's.
 #define NS_UI                       D_NAMESPACE(D_KEYWORD_USER_INTERFACE)
+
+// 1.2.22
+// NS_XML
+//   namespace: the `xml` namespace: the Extensible Markup Language.
+#define NS_XML                      D_NAMESPACE(D_KEYWORD_XML)
 
 
 //==============================================================================

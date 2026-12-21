@@ -109,11 +109,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// NOTE: djinterp.hpp does not (yet) define NS_LESS. Using a plain
-// namespace declaration here matching the html / markdown / css /
-// sass pattern; add `#define NS_LESS D_NAMESPACE(less)` alongside
-// the other NS_* macros if the macro idiom is preferred.
-namespace less {
+NS_LESS
 
 // DLessString
 //   type: alias for the string type used throughout the less
@@ -750,7 +746,7 @@ struct DLessCppBackendTag : DLessBackendTag
 // 11. BACKEND DETECTION
 //==============================================================================
 
-}   // namespace less
+NS_END  // less
 NS_INTERNAL
 
     // has_less_backend_tag_helper
@@ -774,7 +770,7 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-namespace less {
+NS_LESS
 
 // is_less_backend
 //   trait: true if `Type` has a nested `DLessBackendTag`
@@ -794,7 +790,7 @@ struct is_less_backend
         is_less_backend<Type>::value;
 #endif
 
-}   // namespace less
+NS_END  // less
 NS_END  // djinterp
 
 

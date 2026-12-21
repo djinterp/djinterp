@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // fn_predicate, fn_binary_predicate,
-                                  // fn_function_comparator
+                                  // fn_comparator_context
 #include "./reducer.h"            // fn_zipper
 #include "./transducer.h"         // dj_transducer_stage
 // re_std
@@ -184,8 +184,8 @@ struct dj_distinct_state
 // use of it.
 struct dj_comparator_binding
 {
-    fn_function_comparator compare;  // three-way comparison
-    void*                  context;  // context for `compare`; may be NULL
+    fn_comparator_context compare;  // three-way comparison
+    void*                 context;  // context for `compare`; may be NULL
 };
 
 
@@ -691,7 +691,7 @@ D_STATIC_ASSERT(offsetof(struct dj_distinct_state,
                 "dj_distinct_state layout drift");
 D_STATIC_ASSERT(offsetof(struct dj_comparator_binding,
                          context) ==
-                    sizeof(fn_function_comparator),
+                    sizeof(fn_comparator_context),
                 "dj_comparator_binding layout drift");
 
 #endif  // RE_STD_HAS_INT64

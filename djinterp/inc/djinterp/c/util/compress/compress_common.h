@@ -53,8 +53,8 @@
 * form is defined as the sink form against a bounded-array sink, so there is one
 * algorithm per codec and not two.
 *
-*   Why not fn_write. djinterp.h's fn_write is `size_t (*)(char* const,
-* size_t)`, with no context pointer, so it cannot drive a growable buffer or a
+*   Why not a bare write function. One shaped `size_t (*)(char* const,
+* size_t)` has no context pointer, so it cannot drive a growable buffer or a
 * file handle without global mutable state. struct dj_pack_sink carries a
 * context and is otherwise the same idea.
 *

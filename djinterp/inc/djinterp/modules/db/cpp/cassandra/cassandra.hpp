@@ -103,6 +103,7 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../db_common.hpp"                       // NS_CASSANDRA
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
 #include "../../env/cassandra/env_cassandra.h"    // D_ENV_CASSANDRA_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
@@ -116,7 +117,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace cassandra {
+NS_CASSANDRA
 
 
 //==============================================================================
@@ -3616,7 +3617,7 @@ concept cassandra_full_connection =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-}  // namespace cassandra
+NS_END  // cassandra
 NS_END  // db
 NS_END  // djinterp
 

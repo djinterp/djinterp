@@ -1,31 +1,31 @@
 /*******************************************************************************
-* djinterp [text]                                          number_to_string_es.h
+* djinterp [text]                                          number_to_string_pt.h
 *
-* Spanish number words: cardinals, ordinal words and abbreviated ordinals for
+* Portuguese number words: cardinals, ordinal words and abbreviated ordinals for
 * every signed 64-bit value.
-*   The ordinals are masculine and singular: primero, vigésimo primero.
+*   Brazilian spelling and names for the large numbers: milhão, bilhão, trilhão.
+* The ordinals are masculine and singular.
 *
 * HOW TO USE
 * ----------
-*   Size a buffer with D_NTS_ES_I64_BUFFER_SIZE and pass it with the value and
-* the flags: d_nts_es_cardinal_i64(buffer, sizeof(buffer), 1234,
-* D_NTS_ES_FLAGS_DEFAULT) writes "mil doscientos treinta y cuatro". Each
-* function returns the length the text needs, so a NULL buffer measures it
-* first.
+*   Size a buffer with D_NTS_PT_I64_BUFFER_SIZE and pass it with the value and
+* the flags: d_nts_pt_cardinal_i64(buffer, sizeof(buffer), 21,
+* D_NTS_PT_FLAGS_DEFAULT) writes "vinte e um". Each function returns the length
+* the text needs, so a NULL buffer measures it first.
 *
 * OPTIONS
 * -------
-*   Each call's flags: D_NTS_ES_FLAG_GROUP_DOTS; or D_NTS_ES_FLAGS_PROGRAM, for
-* the program's flags, which d_nts_es_set_program_flags and the djin nts_es set
+*   Each call's flags: D_NTS_PT_FLAG_GROUP_DOTS; or D_NTS_PT_FLAGS_PROGRAM, for
+* the program's flags, which d_nts_pt_set_program_flags and the djin nts_pt set
 * (number_to_string_djin.h).
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_NTS_ES_FLAGS (config/c/text/cfg_number_to_string.h): the flags a
+*   D_CFG_NTS_PT_FLAGS (config/c/text/cfg_number_to_string.h): the flags a
 * program starts with; none unless the build says otherwise.
 *
 *
-* path:      /inc/djinterp/c/text/number_to_string_es.h
+* path:      /inc/djinterp/c/text/numeric/number_to_string_pt.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.15
@@ -46,15 +46,15 @@ TABLE OF CONTENTS
     1.  Reading and setting them
 */
 
-#ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_ES_H
-#define DJINTERP_C_TEXT_NUMBER_TO_STRING_ES_H 1
+#ifndef DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_PT_H
+#define DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_PT_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
+#include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_PT_FLAGS
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -77,29 +77,29 @@ extern "C"
 // 1.1    Flags
 //------------------------------------------------------------------------------
 // 1.1.1
-// dj_nts_es_flag
+// dj_nts_pt_flag
 //   enum: what a call's flags may combine; the default is the knob's.
-enum dj_nts_es_flag
+enum dj_nts_pt_flag
 {
     // '.' between the groups of thousands in an abbreviated ordinal: "1.234.º".
-    D_NTS_ES_FLAG_GROUP_DOTS = 1u << 0,
-    // the knob's, D_CFG_NTS_ES_FLAGS
-    D_NTS_ES_FLAGS_DEFAULT   = D_CFG_NTS_ES_FLAGS
+    D_NTS_PT_FLAG_GROUP_DOTS = 1u << 0,
+    // the knob's, D_CFG_NTS_PT_FLAGS
+    D_NTS_PT_FLAGS_DEFAULT   = D_CFG_NTS_PT_FLAGS
 };
 
 // 1.1.2
-// D_NTS_ES_FLAGS_PROGRAM
+// D_NTS_PT_FLAGS_PROGRAM
 //   constant: passed as a call's flags, takes the program's in their place
-// (d_nts_es_program_flags).
-#define D_NTS_ES_FLAGS_PROGRAM 0x80000000u
+// (d_nts_pt_program_flags).
+#define D_NTS_PT_FLAGS_PROGRAM 0x80000000u
 
 // 1.2    Sizes
 //------------------------------------------------------------------------------
 // 1.2.1
-// D_NTS_ES_I64_BUFFER_SIZE
+// D_NTS_PT_I64_BUFFER_SIZE
 //   constant: a buffer that holds any of this header's texts for a signed
 // 64-bit value, its terminating '\0' included.
-#define D_NTS_ES_I64_BUFFER_SIZE 512u
+#define D_NTS_PT_I64_BUFFER_SIZE 768u
 
 
 //==============================================================================
@@ -112,19 +112,19 @@ enum dj_nts_es_flag
 // 2.1    Cardinals and ordinals
 //------------------------------------------------------------------------------
 /**
- * @brief Writes the Spanish cardinal form of a value.
+ * @brief Writes the Portuguese cardinal form of a value.
  *
- * @note 1234 -> "mil doscientos treinta y cuatro".
+ * @note 21 -> "vinte e um".
  *
  * @param[out] _dst      the buffer, or NULL to measure only.
  * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
  * @param[in]  _value    the value.
- * @param[in]  _flags    NTS_ES_FLAG_* combined, or D_NTS_ES_FLAGS_PROGRAM.
+ * @param[in]  _flags    NTS_PT_FLAG_* combined, or D_NTS_PT_FLAGS_PROGRAM.
  * @return the length of the whole text, its '\0' not counted: _dst_cap or
  *         more when the text was cut short.
  */
 size_t
-d_nts_es_cardinal_i64(
+d_nts_pt_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -132,20 +132,20 @@ d_nts_es_cardinal_i64(
 );
 
 /**
- * @brief Writes the Spanish ordinal word of a value.
+ * @brief Writes the Portuguese ordinal word of a value.
  *
- * @note 21 -> "vigésimo primero".
- *       Masculine and singular: primero, vigésimo primero.
+ * @note 21 -> "vigésimo primeiro".
+ *       Masculine and singular: primeiro, vigésimo primeiro, milésimo.
  *
  * @param[out] _dst      the buffer, or NULL to measure only.
  * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
  * @param[in]  _value    the value.
- * @param[in]  _flags    NTS_ES_FLAG_* combined, or D_NTS_ES_FLAGS_PROGRAM.
+ * @param[in]  _flags    NTS_PT_FLAG_* combined, or D_NTS_PT_FLAGS_PROGRAM.
  * @return the length of the whole text, its '\0' not counted: _dst_cap or
  *         more when the text was cut short.
  */
 size_t
-d_nts_es_ordinal_i64(
+d_nts_pt_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -153,7 +153,7 @@ d_nts_es_ordinal_i64(
 );
 
 /**
- * @brief Writes the Spanish abbreviated ordinal of a value.
+ * @brief Writes the Portuguese abbreviated ordinal of a value.
  *
  * @note 21 -> "21.º".
  *       Masculine and singular: 1.º, 21.º.
@@ -161,12 +161,12 @@ d_nts_es_ordinal_i64(
  * @param[out] _dst      the buffer, or NULL to measure only.
  * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
  * @param[in]  _value    the value.
- * @param[in]  _flags    NTS_ES_FLAG_* combined, or D_NTS_ES_FLAGS_PROGRAM.
+ * @param[in]  _flags    NTS_PT_FLAG_* combined, or D_NTS_PT_FLAGS_PROGRAM.
  * @return the length of the whole text, its '\0' not counted: _dst_cap or
  *         more when the text was cut short.
  */
 size_t
-d_nts_es_ordinal_abbrev_i64(
+d_nts_pt_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -177,20 +177,20 @@ d_nts_es_ordinal_abbrev_i64(
 //==============================================================================
 // 3.  THE PROGRAM'S FLAGS
 //==============================================================================
-// the flags D_NTS_ES_FLAGS_PROGRAM stands for. They start as the knob's,
-// D_CFG_NTS_ES_FLAGS; d_nts_es_set_program_flags sets them, and so does
-// d_nts_apply (number_to_string_djin.h) from the djin nts_es. Set them before
+// the flags D_NTS_PT_FLAGS_PROGRAM stands for. They start as the knob's,
+// D_CFG_NTS_PT_FLAGS; d_nts_pt_set_program_flags sets them, and so does
+// d_nts_apply (number_to_string_djin.h) from the djin nts_pt. Set them before
 // the program starts its threads.
 
 // 3.1    Reading and setting them
 //------------------------------------------------------------------------------
 /**
- * @brief The program's flags: what D_NTS_ES_FLAGS_PROGRAM takes.
+ * @brief The program's flags: what D_NTS_PT_FLAGS_PROGRAM takes.
  *
- * @return the flags; D_CFG_NTS_ES_FLAGS's until they are set.
+ * @return the flags; D_CFG_NTS_PT_FLAGS's until they are set.
  */
 unsigned
-d_nts_es_program_flags(void);
+d_nts_pt_program_flags(void);
 
 /**
  * @brief Sets the program's flags: the module's own (grouping dots)
@@ -201,7 +201,7 @@ d_nts_es_program_flags(void);
  * @param[in] _flags  the flags.
  */
 void
-d_nts_es_set_program_flags(
+d_nts_pt_set_program_flags(
     unsigned _flags
 );
 
@@ -211,4 +211,4 @@ d_nts_es_set_program_flags(
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_TEXT_NUMBER_TO_STRING_ES_H
+#endif  // DJINTERP_C_TEXT_NUMERIC_NUMBER_TO_STRING_PT_H

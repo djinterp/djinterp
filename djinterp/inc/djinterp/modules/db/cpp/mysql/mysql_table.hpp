@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -301,7 +301,7 @@ protected:
     std::string m_optimizer_hint;
 };
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

@@ -8,18 +8,18 @@
 * joins an ordinal's big word.
 *
 *
-* path:      /src/djinterp/c/text/number_to_string_es.c
+* path:      /src/djinterp/c/text/numeric/number_to_string_es.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.12.15
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // corresponding header
+#include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // corresponding header
 // std
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
+#include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 // dj_nts_es_word

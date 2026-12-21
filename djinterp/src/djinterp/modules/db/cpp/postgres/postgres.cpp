@@ -42,7 +42,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace postgres {
+NS_POSTGRES
 
 
 //==============================================================================
@@ -710,12 +710,12 @@ DResult<void> DPostgresLayer::cancel(
     return DResult<void>();
 }
 
-}  // namespace postgres
+NS_END  // postgres
 
 template class DPreparedStatement<postgres::DPostgresLayer>;
 template class DStreamingResultSet<postgres::DPostgresLayer>;
 
-namespace postgres {
+NS_POSTGRES
 
 DPgConnection::DPgConnection()
     : base_type(DPgConnectConfig().m_base),
@@ -2234,7 +2234,7 @@ DResult<DBufferedResultSet> DPgConnection::m_exec_params(
         });
 }
 
-}  // namespace postgres
+NS_END  // postgres
 NS_END  // db
 NS_END  // djinterp
 

@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace markdown {
+NS_MARKDOWN
 
 
 //==============================================================================
@@ -928,7 +928,7 @@ struct is_markdown_backend_complete
 
 #endif  // variable templates
 
-}   // namespace markdown
+NS_END  // markdown
 NS_END  // djinterp
 
 #endif  // floor, for now

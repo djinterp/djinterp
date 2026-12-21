@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_DB
-namespace mariadb {
+NS_MARIADB
 
 
 //==============================================================================
@@ -821,7 +821,7 @@ private:
     }
 };
 
-}  // namespace mariadb
+NS_END  // mariadb
 NS_END  // db
 NS_END  // djinterp
 

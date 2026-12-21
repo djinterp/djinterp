@@ -47,7 +47,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace mongodb {
+NS_MONGODB
 
 
 //==============================================================================
@@ -3943,7 +3943,7 @@ DResult<void> DMongoConnection::m_connect(
     return DResult<void>();
 }
 
-}  // namespace mongodb
+NS_END  // mongodb
 NS_END  // db
 NS_END  // djinterp
 

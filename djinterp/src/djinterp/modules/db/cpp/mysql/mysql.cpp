@@ -32,7 +32,7 @@
 
 NS_DJINTERP
 NS_DB
-namespace mysql {
+NS_MYSQL
 
 
 //==============================================================================
@@ -364,7 +364,7 @@ DResult<void> DMysqlConnection::on_connected_impl(
     return DResult<void>();
 }
 
-}  // namespace mysql
+NS_END  // mysql
 NS_END  // db
 NS_END  // djinterp
 

@@ -107,7 +107,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace less {
+NS_LESS
 
 
 //==============================================================================
@@ -808,7 +808,7 @@ struct is_less_backend_complete
 
 #endif  // variable templates
 
-}   // namespace less
+NS_END  // less
 NS_END  // djinterp
 
 #endif  // floor, for now

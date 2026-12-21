@@ -28,19 +28,19 @@
 
 NS_DJINTERP
 NS_DB
-namespace mariadb {
+NS_MARIADB
 
 
 //==============================================================================
 // 7.  MARIADB CONNECTION
 //==============================================================================
 
-}  // namespace mariadb
+NS_END  // mariadb
 
 template class mysql::DMysqlCommonConnection<
     mariadb::DMariadbConnection, DDatabaseType::mariadb>;
 
-namespace mariadb {
+NS_MARIADB
 
 DMariadbConnection::DMariadbConnection()
     : base_type(),
@@ -167,7 +167,7 @@ DResult<void> DMariadbConnection::on_connected_impl(
     return DResult<void>();
 }
 
-}  // namespace mariadb
+NS_END  // mariadb
 NS_END  // db
 NS_END  // djinterp
 
