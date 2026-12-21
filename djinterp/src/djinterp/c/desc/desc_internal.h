@@ -2405,6 +2405,21 @@ d_desc_internal_find_word(
     const struct dj_desc_lexicon** _lexicon
 );
 
+/**
+ * @brief A receiver's name in the session's language: the noun whose lemma
+ *        or sense it is (d_desc_internal_find_word: "pile" for "stack" in
+ *        French, DS120), else the name itself.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _name     the receiver's name, or `NULL`.
+ * @return the word, or "" for no name.
+ */
+const char*
+d_desc_internal_receiver_word(
+    const struct dj_desc* _session,
+    const char*           _name
+);
+
 // 7.3    A reading's parts and rank
 //------------------------------------------------------------------------------
 /**

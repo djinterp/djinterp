@@ -35,7 +35,8 @@
 #include "./desc_internal.h"  // the engine
 // std
 #include <stddef.h>  // NULL, size_t
-#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strlen
+#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
+                     // strlen
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                        // uint32_t, uint64_t
@@ -639,9 +640,11 @@ d_internal_desc_frames_stamp(
 
 /**
  * @brief The entry a lemma names in a category, the first of the session's
- *        layers' own entries, by lemma alone: a frame is a lemma's, and a
- *        lexicon line's. Kept by the text's address while the layers stay as
- *        they were (d_internal_desc_frames_stamp).
+ *        layers' own entries, by lemma; else the first whose sense the lemma
+ *        is (a verb's with frames), as a language whose words are not
+ *        English's has (DS126). A frame is a lemma's, and a lexicon line's.
+ *        Kept by the text's address while the layers stay as they were
+ *        (d_internal_desc_frames_stamp).
  *
  * @param[in,out] _session   the session: the lookups it keeps.
  * @param[in]     _lemma     the lemma, as an entry or a symbol holds it.
@@ -703,6 +706,35 @@ d_internal_desc_frames_word(
             seen->found = entry;
 
             break;
+        }
+    }
+
+    // none by lemma: the first whose sense it is, a verb with frames, in a
+    // language whose words are not English's (DS126: "empiler" for push,
+    // "à" for to)
+    for (size_t l = 0;
+         ( (seen->found == NULL) &&
+           (l < _session->layer_count) );
+         ++l)
+    {
+        const struct dj_desc_entry* entry = NULL;
+
+        for (size_t i = 0;
+             ( (seen->found == NULL) &&
+               ( (entry = d_desc_lexicon_entry(_session->layers[l],
+                                               i)) != NULL ) );
+             ++i)
+        {
+            // of the category, a verb with frames, and the sense asked
+            if ( (entry->category == _category)  &&
+                 ( (_category != D_DESC_CATEGORY_VERB) ||
+                   (entry->frames != NULL) )     &&
+                 (entry->sense != NULL)          &&
+                 (strcmp(entry->sense,
+                         _lemma) == 0) )
+            {
+                seen->found = entry;
+            }
         }
     }
 

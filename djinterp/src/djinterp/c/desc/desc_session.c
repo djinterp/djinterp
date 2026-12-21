@@ -933,8 +933,11 @@ d_desc_known(
 /*
 d_desc_internal_find_word
   The entry a word names in a category, through the layers in order: by lemma
-first, then by sense, so a writer finds "keeper" from its sense. The layer it is
-in is put in *_lexicon; `NULL` for none.
+first, where the entry means itself; then by sense, so a writer finds "keeper"
+from its sense; then by lemma again, an entry that means another thing (the
+grammar's {=le}, whose sense is "the"). So French's "file", a queue, is not
+English's file, which is "fichier" (DS120). The layer it is in is put in
+*_lexicon; `NULL` for none.
 */
 const struct dj_desc_entry*
 d_desc_internal_find_word(
@@ -945,6 +948,8 @@ d_desc_internal_find_word(
 )
 {
     const struct dj_desc_entry*   entry = NULL;
+    const struct dj_desc_entry*   other = NULL;
+    const struct dj_desc_lexicon* other_in = NULL;
 
     // each lexicon, for the word by its lemma
     for (size_t l = 0; l < _session->layer_count; ++l)
@@ -953,12 +958,23 @@ d_desc_internal_find_word(
                                     _word,
                                     _category);
 
-        // found: its lexicon too
-        if (entry != NULL)
+        // found, meaning itself: its lexicon too
+        if ( (entry != NULL)          &&
+             ( (entry->sense == NULL) ||
+               (strcmp(entry->sense,
+                       _word) == 0) ) )
         {
             *_lexicon = _session->layers[l];
 
             return entry;
+        }
+
+        // found, meaning another thing: kept, should no sense be it
+        if ( (entry != NULL) &&
+             (other == NULL) )
+        {
+            other    = entry;
+            other_in = _session->layers[l];
         }
     }
 
@@ -985,7 +1001,42 @@ d_desc_internal_find_word(
         }
     }
 
-    return NULL;
+    // else the one by lemma that means another thing
+    if (other != NULL)
+    {
+        *_lexicon = other_in;
+    }
+
+    return other;
+}
+
+/*
+d_desc_internal_receiver_word
+  The noun a receiver's name is the lemma or sense of, through the layers
+(d_desc_internal_find_word), so that a message names it in the session's
+language; else the name itself.
+*/
+const char*
+d_desc_internal_receiver_word(
+    const struct dj_desc* _session,
+    const char*           _name
+)
+{
+    const struct dj_desc_lexicon* lexicon = NULL;
+    const struct dj_desc_entry*   noun    = NULL;
+
+    // no name
+    if (_name == NULL)
+    {
+        return "";
+    }
+
+    noun = d_desc_internal_find_word(_session,
+                                     _name,
+                                     D_DESC_CATEGORY_NOUN,
+                                     &lexicon);
+
+    return (noun != NULL) ? noun->lemma : _name;
 }
 
 
@@ -1249,6 +1300,53 @@ d_internal_desc_first_unknown(
 }
 
 /**
+ * @brief A frame's preposition, quoted, in the session's language: a frame
+ *        names a phrase by the English role it means ("on", DS126), so French
+ *        says the preposition whose sense it is ("sur"); one no preposition
+ *        means is said as it is.
+ *
+ * @param[in]  _session   the session.
+ * @param[in]  _marker    the preposition.
+ * @param[in]  _size      its size in bytes.
+ * @param[out] _out       the quoted word.
+ * @param[in]  _capacity  _out's size.
+ */
+static void
+d_internal_desc_marker_said(
+    const struct dj_desc* _session,
+    const char*           _marker,
+    size_t                _size,
+    char*                 _out,
+    size_t                _capacity
+)
+{
+    const struct dj_desc_lexicon* lexicon = NULL;
+    const struct dj_desc_entry*   prep    = NULL;
+    char                          word[D_DESC_FRAME_TEXT + 1u] = { 0 };
+
+    // the marker as text, where it fits, and the preposition it is
+    if (_size < sizeof(word))
+    {
+        memcpy(word,
+               _marker,
+               _size);
+        prep = d_desc_internal_find_word(_session,
+                                         word,
+                                         D_DESC_CATEGORY_PREP,
+                                         &lexicon);
+    }
+
+    d_desc_message_fill(_session,
+                        D_DESC_MESSAGE_WORD,
+                        (prep != NULL) ? prep->lemma : _marker,
+                        (prep != NULL) ? strlen(prep->lemma) : _size,
+                        _out,
+                        _capacity);
+
+    return;
+}
+
+/**
  * @brief Whether a phrase's preposition is the first of its spelling in a
  *        verb's frames: no phrase of a frame before it, or before it in its
  *        own, is marked by the same.
@@ -1346,12 +1444,11 @@ d_internal_desc_refused_list(
             {
                 const size_t end = strlen(_out);
 
-                d_desc_message_fill(_session,
-                                    D_DESC_MESSAGE_WORD,
-                                    frame.marks[m].marker,
-                                    frame.marks[m].marker_size,
-                                    word,
-                                    sizeof(word));
+                d_internal_desc_marker_said(_session,
+                                            frame.marks[m].marker,
+                                            frame.marks[m].marker_size,
+                                            word,
+                                            sizeof(word));
                 (void)snprintf(_out + end,
                                _capacity - end,
                                "%s%s",
@@ -1445,12 +1542,11 @@ d_internal_desc_refused_part(
         const char* marker = d_desc_symbol_text(_session,
                                                 _r->marker);
 
-        d_desc_message_fill(_session,
-                            D_DESC_MESSAGE_WORD,
-                            marker,
-                            strlen(marker),
-                            _out,
-                            _capacity);
+        d_internal_desc_marker_said(_session,
+                                    marker,
+                                    strlen(marker),
+                                    _out,
+                                    _capacity);
 
         return;
     }
@@ -4149,12 +4245,17 @@ d_internal_desc_offer_none(
         return _report->status;
     }
 
+    // the receiver's name in the session's language (DS120)
+    const char* const name = (_receiver->name != NULL)
+                                 ? d_desc_internal_receiver_word(
+                                       _session,
+                                       _receiver->name)
+                                 : "receiver";
+
     d_desc_message_fill(_session,
                         D_DESC_MESSAGE_NOT_FOR,
-                        (_receiver->name != NULL) ? _receiver->name
-                                                  : "receiver",
-                        (_receiver->name != NULL)
-                            ? strlen(_receiver->name) : 8u,
+                        name,
+                        strlen(name),
                         _report->message,
                         sizeof(_report->message));
     _report->status = D_DESC_NOT_MINE;

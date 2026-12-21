@@ -320,6 +320,10 @@ struct dj_desc_gen_lang
     struct dj_desc_gen_array  forms;
     struct dj_desc_gen_array  ordinals;
     struct dj_desc_gen_array  contractions;
+    struct dj_desc_gen_array  fuses;      // pairs: "au", "à le"
+    struct dj_desc_gen_array  elisions;   // pairs: "l'", "le"
+    struct dj_desc_gen_array  enclitics;  // "ne", "que"
+    struct dj_desc_gen_array  vowels;     // "é", "h": letters it elides before
     const char*               space_before;
     const char*               space;
     const char*               hooks[D_DESC_GEN_HOOKS];

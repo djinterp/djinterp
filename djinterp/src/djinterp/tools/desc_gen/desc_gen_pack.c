@@ -1850,6 +1850,170 @@ d_internal_desc_gen_readings(
                        : -1;
 }
 
+// dj_internal_desc_gen_spelled
+//   constant: the orthography's tables a language may have, as their names'
+// ends, in the order dj_desc_orthography holds them: contractions written
+// and read, elisions, enclitics, then (after the ordinals) vowels.
+static const char* const dj_internal_desc_gen_spelled[] =
+{
+    "fuses",
+    "elisions",
+    "enclitics",
+    "vowels"
+};
+
+/**
+ * @brief An orthography table of a language's: its fuses, elisions,
+ *        enclitics or vowels (dj_internal_desc_gen_spelled's order).
+ *
+ * @param[in] _lang  the language.
+ * @param[in] _k     which.
+ * @return the table.
+ */
+static
+const struct dj_desc_gen_array*
+d_internal_desc_gen_spelled_table(
+    const struct dj_desc_gen_lang* _lang,
+    size_t                         _k
+)
+{
+    return (_k == 0u) ? &_lang->fuses
+         : (_k == 1u) ? &_lang->elisions
+         : (_k == 2u) ? &_lang->enclitics
+                      : &_lang->vowels;
+}
+
+/**
+ * @brief The orthography's tables a language writes as well as reads: each
+ *        it has, NULL-ended (dj_internal_desc_gen_spelled).
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_orthography_tables(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen_text head = { NULL, 0u, 0u, 0u };
+    int                     held = 0;
+    size_t                  k    = 0u;
+
+    // each table it has
+    for (k = 0u;
+         ( (held == 0) &&
+           (k < 4u) );
+         ++k)
+    {
+        const struct dj_desc_gen_array* const items =
+            d_internal_desc_gen_spelled_table(_pack->lang,
+                                              k);
+
+        // none: NULL in its place
+        if (items->count == 0u)
+        {
+            continue;
+        }
+
+        head.size = 0u;
+        held      = d_desc_gen_format(_pack->gen,
+                                      &head,
+                                      "static const char* const "
+                                      "%s_%s[] =",
+                                      _pack->p,
+                                      dj_internal_desc_gen_spelled[k]);
+        held      = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                            head.data,
+                                                            items)
+                                : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief The name of an orthography table of a language's, or NULL where it
+ *        has none (dj_internal_desc_gen_spelled).
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _p     its tables' prefix.
+ * @param[in]     _lang  the language.
+ * @param[in]     _k     which.
+ * @return the name, or "NULL".
+ */
+static
+const char*
+d_internal_desc_gen_spelled_name(
+    struct dj_desc_gen*            _gen,
+    const char*                    _p,
+    const struct dj_desc_gen_lang* _lang,
+    size_t                         _k
+)
+{
+    struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
+
+    return (d_internal_desc_gen_spelled_table(_lang,
+                                              _k)->count == 0u)
+               ? "NULL"
+           : (d_desc_gen_format(_gen,
+                                &name,
+                                "%s_%s",
+                                _p,
+                                dj_internal_desc_gen_spelled[_k]) == 0)
+               ? name.data
+               : "NULL";
+}
+
+/**
+ * @brief A language's orthography as its struct begins it, up to its readings:
+ *        its contractions, elisions and enclitics (or NULL), its ordinals, its
+ *        vowels (or NULL), and its spacing: "{ NAME, NULL, NULL,
+ *        P_ordinals, NULL, ";:", " ",".
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _p     its tables' prefix.
+ * @param[in]     _lang  the language.
+ * @return the text, or "" where memory runs out.
+ */
+static
+const char*
+d_internal_desc_gen_spelling(
+    struct dj_desc_gen*            _gen,
+    const char*                    _p,
+    const struct dj_desc_gen_lang* _lang
+)
+{
+    struct dj_desc_gen_text text = { NULL, 0u, 0u, 0u };
+
+    return (d_desc_gen_format(_gen,
+                              &text,
+                              "{ %s, %s, %s, %s_ordinals, %s, %s, %s,",
+                              d_internal_desc_gen_spelled_name(_gen,
+                                                               _p,
+                                                               _lang,
+                                                               0u),
+                              d_internal_desc_gen_spelled_name(_gen,
+                                                               _p,
+                                                               _lang,
+                                                               1u),
+                              d_internal_desc_gen_spelled_name(_gen,
+                                                               _p,
+                                                               _lang,
+                                                               2u),
+                              _p,
+                              d_internal_desc_gen_spelled_name(_gen,
+                                                               _p,
+                                                               _lang,
+                                                               3u),
+                              d_desc_gen_c_string(_gen,
+                                                  _lang->space_before),
+                              d_desc_gen_c_string(_gen,
+                                                  _lang->space)) == 0)
+               ? text.data
+               : "";
+}
+
 /**
  * @brief The pack's number words, ordinals, contractions and messages.
  *
@@ -1896,6 +2060,8 @@ d_internal_desc_gen_pack_words(
     held      = (held == 0) ? d_internal_desc_gen_table(_pack,
                                                         head.data,
                                                         &lang->ordinals)
+                            : -1;
+    held      = (held == 0) ? d_internal_desc_gen_orthography_tables(_pack)
                             : -1;
     return (held == 0) ? d_internal_desc_gen_readings(_pack,
                                                       _pack->p,
@@ -2304,8 +2470,7 @@ d_internal_desc_gen_variant_language(
                            "        %s,\n        %s\n    },\n"
                            "    &%s_layout,\n    &%s_morphology,\n    %s,\n"
                            "    %s,\n    %s,\n    %s,\n    %s,\n    %s,\n"
-                           "    %s_forms,\n    { NULL, NULL, NULL, "
-                           "%s_ordinals, NULL, %s, %s,\n      "
+                           "    %s_forms,\n    %s\n      "
                            "%s_readings },\n    %s_messages,\n"
                            "    %s%s,\n    %s_lexicon,\n"
                            "    %s_grammar,\n    NULL\n};",
@@ -2339,11 +2504,9 @@ d_internal_desc_gen_variant_language(
                            _hooks[4],
                            (_flags[0] != '\0') ? _flags : "0u",
                            _pack->p,
-                           _pack->p,
-                           d_desc_gen_c_string(gen,
-                                               lang->space_before),
-                           d_desc_gen_c_string(gen,
-                                               lang->space),
+                           d_internal_desc_gen_spelling(gen,
+                                                        _pack->p,
+                                                        lang),
                            _p,
                            d_internal_desc_gen_variant_respelt(_variant,
                                                                lang)
@@ -2532,8 +2695,7 @@ d_internal_desc_gen_pack_language(
                                  "        %s\n    },\n    &%s_layout,\n"
                                  "    &%s_morphology,\n    %s,\n    %s,\n"
                                  "    %s,\n    %s,\n    %s,\n    %s,\n"
-                                 "    %s_forms,\n    { NULL, NULL, NULL, "
-                                 "%s_ordinals, NULL, %s, %s,\n      "
+                                 "    %s_forms,\n    %s\n      "
                                  "%s_readings },\n    %s_messages,",
                                  d_desc_gen_c_string(gen,
                                                      prof[5]),
@@ -2548,11 +2710,9 @@ d_internal_desc_gen_pack_language(
                                  hooks[4],
                                  (flags.size > 0u) ? flags.data : "0u",
                                  _pack->p,
-                                 _pack->p,
-                                 d_desc_gen_c_string(gen,
-                                                     lang->space_before),
-                                 d_desc_gen_c_string(gen,
-                                                     lang->space),
+                                 d_internal_desc_gen_spelling(gen,
+                                                              _pack->p,
+                                                              lang),
                                  _pack->p,
                                  _pack->p)
                : -1;

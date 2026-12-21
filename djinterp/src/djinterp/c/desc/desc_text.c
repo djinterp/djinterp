@@ -2170,8 +2170,10 @@ d_internal_desc_elision(
     {
         const size_t n = strlen(pair[0]);
 
-        // not the start of this word
-        if ( (n >= token.length) ||
+        // not the start of this word, or a form that ends in no apostrophe,
+        // a word of its own ("cet": desc_say.c)
+        if ( (n >= token.length)        ||
+             (pair[0][n - 1u] != '\'')  ||
              (memcmp(token.text,
                      pair[0],
                      n) != 0) )

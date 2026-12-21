@@ -1308,10 +1308,21 @@ d_internal_desc_wanted(
                                    _w->context);
 
     // an agreeing verb or auxiliary is finite: present indicative unless
-    // said otherwise ("nous sommes", not the imperative "soyons")
+    // said otherwise ("nous sommes", not the imperative "soyons"); a
+    // participle that agrees agrees in gender and number alone ("la pile a
+    // été vidée", DS121), and so takes no person
     if ( ( (_category == D_DESC_CATEGORY_VERB) ||
-           (_category == D_DESC_CATEGORY_AUX) ) &&
-         (_e->agree != 0u) )
+           (_category == D_DESC_CATEGORY_AUX) )  &&
+         (_e->agree != 0u)                       &&
+         ( (wanted & D_DESC_DIM(language,
+                                VERBFORM)) != 0u ) )
+    {
+        wanted &= ~D_DESC_DIM(language,
+                              PERSON);
+    }
+    else if ( ( (_category == D_DESC_CATEGORY_VERB) ||
+                (_category == D_DESC_CATEGORY_AUX) ) &&
+              (_e->agree != 0u) )
     {
         // an agreeing verb is present unless said otherwise
         if ((wanted & D_DESC_DIM(language,
@@ -3250,8 +3261,9 @@ d_internal_desc_meet_words(
 
 /**
  * @brief Elisions on the page: "je" before "ai" is "j'", and what follows is
- *        glued on; so is what follows any word ending in an apostrophe, as an
- *        elided form does.
+ *        glued on, as what follows any word ending in an apostrophe is; an
+ *        elided form with none is a word of its own ("ce" before "arbre" is
+ *        "cet", "ma" before "amie" "mon").
  *
  * @param[in]     _w     the writer.
  * @param[in,out] _page  the words as they meet.
@@ -3292,13 +3304,14 @@ d_internal_desc_meet_elide(
         {
         }
 
-        // found: the first word elided, glued to the second
+        // found: the first word elided; an apostrophe's form glues to the
+        // second below ("l'arbre"), and any other is a word of its own
+        // ("cet arbre", "mon amie")
         if ( (pair != NULL) &&
              (pair[0] != NULL) )
         {
-            _page->text[i]       = pair[0];
-            _page->size[i]       = strlen(pair[0]);
-            _page->glued[i + 1u] = 1u;
+            _page->text[i] = pair[0];
+            _page->size[i] = strlen(pair[0]);
         }
     }
 

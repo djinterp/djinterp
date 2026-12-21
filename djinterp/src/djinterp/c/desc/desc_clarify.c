@@ -2126,13 +2126,16 @@ d_internal_desc_clarify_take(
         return _report->status;
     }
 
-    // none at all: not for the first of them
+    // none at all: not for the first of them, named in the session's
+    // language (DS120)
+    const char* const name =
+        d_desc_internal_receiver_word(_session,
+                                      _receivers[0]->name);
+
     d_desc_message_fill(_session,
                         D_DESC_MESSAGE_NOT_FOR,
-                        _receivers[0]->name,
-                        (_receivers[0]->name != NULL)
-                            ? strlen(_receivers[0]->name)
-                            : 0u,
+                        name,
+                        strlen(name),
                         _report->message,
                         sizeof(_report->message));
     _report->status = D_DESC_NOT_MINE;

@@ -1436,6 +1436,101 @@ d_internal_desc_gen_ways(
 }
 
 /**
+ * @brief Reads an orthography line: "ordinals" WORD ..., the endings an
+ *        ordinal in digits takes; and what a language writes as well as
+ *        reads: "fuse" FORM WORDS, a contraction ("au", "à le"); "elision"
+ *        FORM WORD, the form a word takes before a vowel ("l'", "le");
+ *        "enclitic" WORD ..., written onto the word before; "vowels" LETTER
+ *        ..., what a word elides before besides a e i o u y.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _texts  the line's words, the key's first.
+ * @param[in]     _where  the line's place, for a fault.
+ * @param[in,out] _lang   the language.
+ * @return 0, -1 said, or 1 for a key that is none of these.
+ */
+static
+int
+d_internal_desc_gen_orthography(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _texts,
+    const char*                     _where,
+    struct dj_desc_gen_lang*        _lang
+)
+{
+    const char* const         key  = d_desc_gen_str(_texts,
+                                                    0u);
+    const int                 fuse = (strcmp(key,
+                                             "fuse") == 0);
+    const int                 elision = (strcmp(key,
+                                                "elision") == 0);
+    const int                 ordinals = (strcmp(key,
+                                                 "ordinals") == 0);
+    const int                 pair = (fuse || elision);
+    struct dj_desc_gen_array* into = fuse      ? &_lang->fuses
+                                   : elision   ? &_lang->elisions
+                                   : ordinals  ? &_lang->ordinals
+                                   : (strcmp(key,
+                                             "enclitic") == 0)
+                                               ? &_lang->enclitics
+                                   : (strcmp(key,
+                                             "vowels") == 0)
+                                               ? &_lang->vowels
+                                               : NULL;
+    size_t                    i    = 0u;
+
+    // another key
+    if (into == NULL)
+    {
+        return 1;
+    }
+
+    // ordinals: this line's alone
+    if (ordinals)
+    {
+        d_desc_gen_array_init(&_lang->ordinals,
+                              sizeof(const char*));
+    }
+
+    // a pair is two words; a list one or more
+    if ( ( pair &&
+           (_texts->count != 3u) ) ||
+         (_texts->count < 2u) )
+    {
+        return d_desc_gen_fail(_gen,
+                               "%s: %s",
+                               _where,
+                               pair ? "fuse or elision \"FORM\" \"WORDS\""
+                                    : "enclitic or vowels WORD ...");
+    }
+
+    // each word, in order
+    for (i = 1u; i < _texts->count; ++i)
+    {
+        // an empty one: said
+        if (d_desc_gen_str(_texts,
+                           i)[0] == '\0')
+        {
+            return d_desc_gen_fail(_gen,
+                                   "%s: %s with an empty word",
+                                   _where,
+                                   key);
+        }
+
+        // no memory: said
+        if (d_desc_gen_push_str(_gen,
+                                into,
+                                d_desc_gen_str(_texts,
+                                               i)) != 0)
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Reads a contraction line: "contraction" "FORM" "WORDS" ...: the
  *        form one word in small letters, new; each way a run of words,
  *        none twice.
@@ -2040,28 +2135,16 @@ d_internal_desc_gen_language_line(
         return held;
     }
 
-    // ordinals WORD ...
-    if (strcmp(key,
-               "ordinals") == 0)
+    held = d_internal_desc_gen_orthography(_gen,
+                                           &texts,
+                                           _where,
+                                           _lang);
+
+    // read as the orthography's (ordinals, fuse, elision, enclitic,
+    // vowels), or refused
+    if (held != 1)
     {
-        size_t i = 0u;
-
-        d_desc_gen_array_init(&_lang->ordinals,
-                              sizeof(const char*));
-
-        // each word
-        for (i = 1u;
-             ( (held == 1) &&
-               (i < texts.count) );
-             ++i)
-        {
-            held = (d_desc_gen_push_str(_gen,
-                                        &_lang->ordinals,
-                                        d_desc_gen_str(&texts,
-                                                       i)) == 0) ? 1 : -1;
-        }
-
-        return (held == 1) ? 0 : -1;
+        return held;
     }
 
     // contraction "FORM" "WORDS" ...
@@ -2148,6 +2231,14 @@ d_internal_desc_gen_lang_init(
                           sizeof(const char*));
     d_desc_gen_array_init(&_lang->contractions,
                           sizeof(struct dj_desc_gen_contraction));
+    d_desc_gen_array_init(&_lang->fuses,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->elisions,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->enclitics,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->vowels,
+                          sizeof(const char*));
     d_desc_gen_array_init(&_lang->variants,
                           sizeof(struct dj_desc_gen_variant));
     _lang->space_before = "";
