@@ -9,11 +9,11 @@
 * path:      /src/djinterp/c/util/sink_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
 // std
-#include <string.h>  // memcpy, memcmp, strlen
+#include <string.h>  // memchr, memcpy, memcmp, strlen
 
 
 //==============================================================================
@@ -116,6 +116,329 @@ d_pack_text_is_empty(
 {
     return ( (_text.data == NULL) ||
              (_text.length == 0u) ) ? 1 : 0;
+}
+
+/**
+ * @brief The bytes a span holds, a null pointer holding none.
+ *
+ * @param[in] _text  the span.
+ * @return its length; 0 when its pointer is null.
+ */
+static size_t
+d_internal_pack_text_length(
+    struct dj_pack_text _text
+)
+{
+    return (_text.data != NULL) ? _text.length : (size_t)0;
+}
+
+/**
+ * @brief Whether a byte is one of the C locale's six spaces.
+ *
+ * @param[in] _c  the byte.
+ * @return 1 for space, tab, line feed, vertical tab, form feed or carriage
+ *         return; 0 for any other.
+ */
+static int
+d_internal_pack_text_is_space(
+    char _c
+)
+{
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\v')  ||
+             (_c == '\f')  ||
+             (_c == '\r') ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a byte is one of a set.
+ *
+ * @param[in] _set  the set, a NUL among its bytes when it is one.
+ * @param[in] _c    the byte.
+ * @return 1 when it is; 0 otherwise.
+ */
+static int
+d_internal_pack_text_in_set(
+    struct dj_pack_text _set,
+    char                _c
+)
+{
+    const size_t length = d_internal_pack_text_length(_set);
+
+    return ( (length > 0u) &&
+             (memchr(_set.data,
+                     (unsigned char)_c,
+                     length) != NULL) ) ? 1 : 0;
+}
+
+/*
+d_pack_text_find
+  The first of a byte from a place on, by memchr over what is left.
+*/
+size_t
+d_pack_text_find(
+    struct dj_pack_text _text,
+    char                _c,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+
+    // nothing is left to search
+    if (_from >= length)
+    {
+        return D_PACK_TEXT_NPOS;
+    }
+
+    const char* const found = (const char*)memchr(_text.data + _from,
+                                                  (unsigned char)_c,
+                                                  length - _from);
+
+    return (found != NULL)
+           ? (size_t)(found - _text.data)
+           : D_PACK_TEXT_NPOS;
+}
+
+/*
+d_pack_text_find_text
+  The first place from `_from` on where the needle's bytes stand, each place
+tried in turn; an empty needle stands at `_from` itself.
+*/
+size_t
+d_pack_text_find_text(
+    struct dj_pack_text _text,
+    struct dj_pack_text _needle,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+    const size_t size   = d_internal_pack_text_length(_needle);
+
+    // past the end, or too little left for the needle
+    if ( (_from > length) ||
+         (size > (length - _from)) )
+    {
+        return D_PACK_TEXT_NPOS;
+    }
+
+    // an empty needle is found where the search begins
+    if (size == 0u)
+    {
+        return _from;
+    }
+
+    // each place the needle could begin
+    for (size_t at = _from; at <= (length - size); ++at)
+    {
+        if (memcmp(_text.data + at,
+                   _needle.data,
+                   size) == 0)
+        {
+            return at;
+        }
+    }
+
+    return D_PACK_TEXT_NPOS;
+}
+
+/*
+d_pack_text_find_any
+  The first byte from a place on that the set holds.
+*/
+size_t
+d_pack_text_find_any(
+    struct dj_pack_text _text,
+    struct dj_pack_text _set,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+
+    // each byte from the place on
+    for (size_t at = _from; at < length; ++at)
+    {
+        if (d_internal_pack_text_in_set(_set,
+                                        _text.data[at]))
+        {
+            return at;
+        }
+    }
+
+    return D_PACK_TEXT_NPOS;
+}
+
+/*
+d_pack_text_find_not
+  The first byte from a place on that is not the given one.
+*/
+size_t
+d_pack_text_find_not(
+    struct dj_pack_text _text,
+    char                _c,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+
+    // each byte from the place on
+    for (size_t at = _from; at < length; ++at)
+    {
+        if (_text.data[at] != _c)
+        {
+            return at;
+        }
+    }
+
+    return D_PACK_TEXT_NPOS;
+}
+
+/*
+d_pack_text_find_not_any
+  The first byte from a place on that the set does not hold.
+*/
+size_t
+d_pack_text_find_not_any(
+    struct dj_pack_text _text,
+    struct dj_pack_text _set,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+
+    // each byte from the place on
+    for (size_t at = _from; at < length; ++at)
+    {
+        if (!d_internal_pack_text_in_set(_set,
+                                         _text.data[at]))
+        {
+            return at;
+        }
+    }
+
+    return D_PACK_TEXT_NPOS;
+}
+
+/*
+d_pack_text_run
+  How many of a byte stand in a row from a place.
+*/
+size_t
+d_pack_text_run(
+    struct dj_pack_text _text,
+    size_t              _from,
+    char                _c
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+    size_t       at     = _from;
+
+    // to the end of the run
+    while ( (at < length) &&
+            (_text.data[at] == _c) )
+    {
+        at++;
+    }
+
+    return (at > _from) ? (at - _from) : (size_t)0;
+}
+
+/*
+d_pack_text_head
+  The first `_count` bytes, or all of them.
+*/
+struct dj_pack_text
+d_pack_text_head(
+    struct dj_pack_text _text,
+    size_t              _count
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+
+    return d_pack_text_from_span(_text.data,
+                                 (_count < length) ? _count : length);
+}
+
+/*
+d_pack_text_tail
+  The bytes from a place on, or none, at the end.
+*/
+struct dj_pack_text
+d_pack_text_tail(
+    struct dj_pack_text _text,
+    size_t              _from
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+    const size_t start  = (_from < length) ? _from : length;
+
+    // a span with no bytes stays as it is: a null pointer takes no offset
+    if (length == 0u)
+    {
+        return d_pack_text_from_span(_text.data,
+                                     0u);
+    }
+
+    return d_pack_text_from_span(_text.data + start,
+                                 length - start);
+}
+
+/*
+d_pack_text_trim_left
+  The span from its first byte that is not a space.
+*/
+struct dj_pack_text
+d_pack_text_trim_left(
+    struct dj_pack_text _text
+)
+{
+    const size_t length = d_internal_pack_text_length(_text);
+    size_t       at     = 0u;
+
+    // past the leading spaces
+    while ( (at < length) &&
+            (d_internal_pack_text_is_space(_text.data[at])) )
+    {
+        at++;
+    }
+
+    return d_pack_text_tail(_text,
+                            at);
+}
+
+/*
+d_pack_text_trim_right
+  The span up to and with its last byte that is not a space.
+*/
+struct dj_pack_text
+d_pack_text_trim_right(
+    struct dj_pack_text _text
+)
+{
+    size_t length = d_internal_pack_text_length(_text);
+
+    // back past the trailing spaces
+    while ( (length > 0u) &&
+            (d_internal_pack_text_is_space(_text.data[length - 1u])) )
+    {
+        length--;
+    }
+
+    return d_pack_text_head(_text,
+                            length);
+}
+
+/*
+d_pack_text_trim
+  The span without its leading and trailing spaces.
+*/
+struct dj_pack_text
+d_pack_text_trim(
+    struct dj_pack_text _text
+)
+{
+    return d_pack_text_trim_right(d_pack_text_trim_left(_text));
 }
 
 

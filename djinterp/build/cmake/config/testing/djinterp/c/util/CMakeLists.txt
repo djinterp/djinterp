@@ -1,9 +1,9 @@
 # =============================================================================
 # testing/djinterp/c/util/
 #   AGGREGATE only - recurses into the child directories that carry a
-# CMakeLists (archive/, color/, counter/, ostream/, pdf/ and timer/) and
-# publishes all_djinterp_c_util over every test exe at or below here. The parent
-# aggregate recurses straight through this file.
+# CMakeLists (archive/, color/, counter/, dhash/, ostream/, pdf/, sink_common/
+# and timer/) and publishes all_djinterp_c_util over every test exe at or below
+# here. The parent aggregate recurses straight through this file.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.09
 # =============================================================================

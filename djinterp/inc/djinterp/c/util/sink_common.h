@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/util/sink_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -68,6 +68,10 @@ TABLE OF CONTENTS
          2.  dj_pack_bytes
          3.  D_PACK_TEXT_NONE, D_PACK_BYTES_NONE
     2.  Making and comparing spans
+    3.  Searching and trimming spans
+         1.  D_PACK_TEXT_NPOS
+         2.  Searching
+         3.  Taking part of a span
 2.  THE SINK
     --------
     1.  The sink
@@ -215,6 +219,185 @@ d_pack_text_equal(
  */
 int
 d_pack_text_is_empty(
+    struct dj_pack_text _text
+);
+
+// 1.3    Searching and trimming spans
+//------------------------------------------------------------------------------
+//   std::string's searches and its substr, over a span: none allocates or
+// fails, none reads past the length, and a span may hold a NUL like any
+// other byte. A search from a place past the end finds nothing.
+
+// 1.3.1
+// D_PACK_TEXT_NPOS
+//   constant: the position a search gives when it finds nothing, as
+// std::string::npos is.
+#define D_PACK_TEXT_NPOS    ((size_t)-1)
+
+// 1.3.2  Searching
+/**
+ * @brief Finds the first of a byte at or after a place, as
+ *        std::string::find(_c, _from).
+ *
+ * @param[in] _text  the span searched.
+ * @param[in] _c     the byte sought.
+ * @param[in] _from  where the search begins.
+ * @return its position; D_PACK_TEXT_NPOS when there is none, or when `_from`
+ *         is at or past the end.
+ */
+size_t
+d_pack_text_find(
+    struct dj_pack_text _text,
+    char                _c,
+    size_t              _from
+);
+
+/**
+ * @brief Finds the first of a run of bytes at or after a place, as
+ *        std::string::find(_needle, _from).
+ *
+ * @param[in] _text    the span searched.
+ * @param[in] _needle  the bytes sought.
+ * @param[in] _from    where the search begins.
+ * @return where they begin; D_PACK_TEXT_NPOS when they do not occur there.
+ *         An empty `_needle` is found at `_from` when `_from` is at most the
+ *         length, as std::string's is.
+ */
+size_t
+d_pack_text_find_text(
+    struct dj_pack_text _text,
+    struct dj_pack_text _needle,
+    size_t              _from
+);
+
+/**
+ * @brief Finds the first byte at or after a place that is one of a set, as
+ *        std::string::find_first_of(_set, _from).
+ *
+ * @param[in] _text  the span searched.
+ * @param[in] _set   the bytes sought, a NUL among them when it is one.
+ * @param[in] _from  where the search begins.
+ * @return its position; D_PACK_TEXT_NPOS when there is none.
+ */
+size_t
+d_pack_text_find_any(
+    struct dj_pack_text _text,
+    struct dj_pack_text _set,
+    size_t              _from
+);
+
+/**
+ * @brief Finds the first byte at or after a place that is not a given byte,
+ *        as std::string::find_first_not_of(_c, _from).
+ *
+ * @param[in] _text  the span searched.
+ * @param[in] _c     the byte passed over.
+ * @param[in] _from  where the search begins.
+ * @return its position; D_PACK_TEXT_NPOS when there is none.
+ */
+size_t
+d_pack_text_find_not(
+    struct dj_pack_text _text,
+    char                _c,
+    size_t              _from
+);
+
+/**
+ * @brief Finds the first byte at or after a place that is none of a set, as
+ *        std::string::find_first_not_of(_set, _from).
+ *
+ * @param[in] _text  the span searched.
+ * @param[in] _set   the bytes passed over, a NUL among them when it is one.
+ * @param[in] _from  where the search begins.
+ * @return its position; D_PACK_TEXT_NPOS when there is none.
+ */
+size_t
+d_pack_text_find_not_any(
+    struct dj_pack_text _text,
+    struct dj_pack_text _set,
+    size_t              _from
+);
+
+/**
+ * @brief Counts how many of a byte stand in a row from a place.
+ *
+ * @param[in] _text  the span.
+ * @param[in] _from  where the run begins.
+ * @param[in] _c     the byte.
+ * @return the run's length; 0 when `_from` is at or past the end, or the byte
+ *         there is another.
+ */
+size_t
+d_pack_text_run(
+    struct dj_pack_text _text,
+    size_t              _from,
+    char                _c
+);
+
+// 1.3.3  Taking part of a span
+//   The six spaces trimmed are the C locale's: space, tab, line feed,
+// vertical tab, form feed and carriage return, which isspace() names there.
+/**
+ * @brief The first bytes of a span, as std::string::substr(0, _count).
+ *
+ * @param[in] _text   the span.
+ * @param[in] _count  how many; D_PACK_TEXT_NPOS, or any count past the
+ *                    length, for all of them.
+ * @return the span of the first `_count` bytes, or of all of them.
+ */
+struct dj_pack_text
+d_pack_text_head(
+    struct dj_pack_text _text,
+    size_t              _count
+);
+
+/**
+ * @brief A span from a place to its end, as std::string::substr(_from).
+ *
+ * @param[in] _text  the span.
+ * @param[in] _from  the place.
+ * @return the bytes from `_from` on; an empty span at the end when `_from` is
+ *         at or past it.
+ */
+struct dj_pack_text
+d_pack_text_tail(
+    struct dj_pack_text _text,
+    size_t              _from
+);
+
+/**
+ * @brief A span without its leading spaces.
+ *
+ * @param[in] _text  the span.
+ * @return the span from its first byte that is not one of the C locale's six
+ *         spaces; an empty span at its end when every byte is one.
+ */
+struct dj_pack_text
+d_pack_text_trim_left(
+    struct dj_pack_text _text
+);
+
+/**
+ * @brief A span without its trailing spaces.
+ *
+ * @param[in] _text  the span.
+ * @return the span up to and with its last byte that is not one of the C
+ *         locale's six spaces; an empty span at its start when every byte is
+ *         one.
+ */
+struct dj_pack_text
+d_pack_text_trim_right(
+    struct dj_pack_text _text
+);
+
+/**
+ * @brief A span without its leading and trailing spaces.
+ *
+ * @param[in] _text  the span.
+ * @return d_pack_text_trim_right of d_pack_text_trim_left of `_text`.
+ */
+struct dj_pack_text
+d_pack_text_trim(
     struct dj_pack_text _text
 );
 
