@@ -22,9 +22,9 @@
 #               harnesses at every language level (with --quick, the lowest
 #               and the highest)
 #     found.    the parse/parsegen foundation's script, with --matrix
-#     leaves    the CMake test leaves that stand alone (parse expr, parse
-#               overflow, the foundation), configured, built and run with
-#               CTest, where cmake is installed
+#     leaves    the CMake leaves that stand alone (parse expr, parse
+#               overflow, the foundation, parse.man and djman), configured,
+#               built and run with CTest, where cmake is installed
 #   A missing tool is a skip, not a failure, and the screen says which; a
 # missing compiler is the same, through each check's own ALLOW_SKIP.
 #
@@ -42,7 +42,7 @@
 # path:      /scripts/ci/run_all.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.09
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 set -u
 
@@ -123,12 +123,15 @@ foundation=build/cmake/config/testing/djinterp/modules/parsegen/c/foundation
 step foundation "$totals" bash "$foundation/run_foundation_tests.sh" --matrix
 
 if command -v cmake > /dev/null 2>&1; then
-    for leaf in modules/parse/c/expr modules/parse/c/overflow \
-                modules/parsegen/c/foundation; do
+    for leaf in testing/djinterp/modules/parse/c/expr \
+                testing/djinterp/modules/parse/c/overflow \
+                testing/djinterp/modules/parsegen/c/foundation \
+                testing/djinterp/modules/parse/c/man \
+                djinterp/tools/djman; do
         name="leaf-${leaf##*/}"
         build="$logs/build-${leaf##*/}"
         step "$name" "$totals|Failed|Error" bash -c \
-            "cmake -S 'build/cmake/config/testing/djinterp/$leaf' \
+            "cmake -S 'build/cmake/config/$leaf' \
                    -B '$build' -DCMAKE_C_COMPILER='${CC:-gcc}' \
                    -DCMAKE_CXX_COMPILER='${CXX:-g++}' > '$build.cfg' 2>&1 &&
              cmake --build '$build' -j '$JOBS' > '$build.log' 2>&1 &&
