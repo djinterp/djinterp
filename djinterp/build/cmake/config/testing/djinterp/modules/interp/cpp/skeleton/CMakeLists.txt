@@ -1,17 +1,20 @@
 #*******************************************************************************
 # djinterp [test]                                                 CMakeLists.txt
 #
-# Test leaf for the interpreter's skeleton, its second step: language.hpp and
-# evaluate.hpp, on expression core v2's C API. Its own leaf, and nothing of
-# it is installed: the skeleton is a preview (the interpreter's design,
-# decision 1).
+# Test leaf for the interpreter's skeleton: language.hpp and evaluate.hpp,
+# on expression core v2's C API, and djins.hpp, which runs a djin's
+# commands. Its own leaf, and nothing of it is installed: the skeleton is a
+# preview (the interpreter's design, decision 1).
 #   The core's C sources, with parse's diagnostics and storage, the
 # regular expressions `=~` matches with (c/util/dregex.c) and the tagged
 # value a value holds (c/util/dvalue.c), are compiled once as C at the C
-# floor; the skeleton's sources, its suite and the runner at
-# each C++ level from its floor, C++11, each run held to the suite's 14
-# tests, every one passed. It stands alone, or below another project that
-# enables C and C++.
+# floor; so is the djin set (djin.c), for the djins' suite, with the kit's
+# argument parser and the option core beneath it where the leaf stands
+# alone, and the kit's test leaf's libraries of them in the tree. The
+# skeleton's sources, each suite and its runner are built at each C++
+# level from its floor, C++11: the skeleton's suite, each run held to its
+# 14 tests, and the djins' suite, to its 5, every one passed. It stands
+# alone, or below another project that enables C and C++.
 #   The suite runs on DTest's C face, compiled into the core with the stream
 # it writes its report through and the timer, from the lists DTest keeps
 # beside its library (test_sources.cmake). The runtime's portable forms and
@@ -28,7 +31,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-#                                                            revised: 2026.12.18
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -132,26 +135,62 @@ if(UNIX)
     target_link_libraries(djinterp_interp_skeleton_core PUBLIC m)
 endif()
 
-foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
-    # a level the compiler cannot build as itself is left out
-    djinterp_standard_selectable(CXX ${_level} _selectable _why)
-    if(NOT _selectable)
-        message(STATUS "djinterp interpreter skeleton: C++${_level} left out - "
-                       "${_why}")
-        continue()
-    endif()
+# the djins' suite's own: the djin set (djin.c), over the kit's parser,
+# which reads a djin's command's words, and the option core the set's
+# registry is kept in. Standing alone, the leaf compiles those two as C at
+# the C floor, from the lists the kit's module keeps
+# (DjinterpCliSources.cmake). In the tree it links the kit's test leaf's
+# libraries, djinterp::cli and the parser beneath it, made from the same
+# lists in the same testing mode: a build includes the lists' file once,
+# and in the tree the kit's leaf is the one that includes it
+add_library(djinterp_interp_skeleton_kit STATIC
+    "${_root}/src/djinterp/modules/interp/c/djin.c")
 
-    set(_target djinterp_interp_skeleton_tests_cxx${_level})
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_kit "${_root}/build/cmake/config/djinterp/tools/cli")
+    include("${_kit}/DjinterpCliSources.cmake")
+
+    set(_option_core ${DJINTERP_CLI_SOURCES})
+    list(FILTER _option_core INCLUDE REGEX "/c/option/[a-z_]+\\.c$")
+
+    target_sources(djinterp_interp_skeleton_kit PRIVATE
+        ${DJINTERP_ARG_PARSER_SOURCES}
+        ${_option_core})
+else()
+    target_link_libraries(djinterp_interp_skeleton_kit PUBLIC djinterp::cli)
+endif()
+
+set_target_properties(djinterp_interp_skeleton_kit PROPERTIES
+    C_STANDARD          99
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS        OFF)
+target_link_libraries(djinterp_interp_skeleton_kit PUBLIC
+                      djinterp_interp_skeleton_core)
+
+if(MSVC)
+    target_compile_options(djinterp_interp_skeleton_kit PRIVATE /utf-8)
+elseif(_gnu)
+    target_compile_options(djinterp_interp_skeleton_kit PRIVATE
+                           -Wall -Wextra -pedantic -Werror=undef)
+endif()
+
+# djinterp_interp_skeleton_suite
+#   function: makes <target> at C++ <level> from <runner> and <suite> with
+# the interpreter's units and <units>, linking <library>; a test of it
+# that passes only where the run says <count> tests, every one passed.
+function(djinterp_interp_skeleton_suite _target _level _runner _suite _count
+                                        _library)
     add_executable(${_target}
-        "${CMAKE_CURRENT_LIST_DIR}/skeleton_tests_runner.cpp"
-        "${_tests}/skeleton_tests.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/${_runner}"
+        "${_tests}/${_suite}"
         "${_interp}/language.cpp"
-        "${_interp}/evaluate.cpp")
+        "${_interp}/evaluate.cpp"
+        ${ARGN})
     set_target_properties(${_target} PROPERTIES
         CXX_STANDARD          ${_level}
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS        OFF)
-    target_link_libraries(${_target} PRIVATE djinterp_interp_skeleton_core)
+    target_link_libraries(${_target} PRIVATE ${_library})
 
     if(MSVC)
         target_compile_options(${_target} PRIVATE /utf-8 /W4)
@@ -164,9 +203,36 @@ foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
     # stopped being compiled fails the run, not shrinks it
     add_test(NAME ${_target} COMMAND ${_target})
     set_tests_properties(${_target} PROPERTIES
-        PASS_REGULAR_EXPRESSION "tests: +14 \\(14 passed, 0 failed, 0 skipped\\)")
+        PASS_REGULAR_EXPRESSION
+        "tests: +${_count} \\(${_count} passed, 0 failed, 0 skipped\\)")
 
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGETS ${_target})
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGET_DIRS
                  "${CMAKE_CURRENT_SOURCE_DIR}")
+endfunction()
+
+foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
+    # a level the compiler cannot build as itself is left out
+    djinterp_standard_selectable(CXX ${_level} _selectable _why)
+    if(NOT _selectable)
+        message(STATUS "djinterp interpreter skeleton: C++${_level} left out - "
+                       "${_why}")
+        continue()
+    endif()
+
+    djinterp_interp_skeleton_suite(
+        djinterp_interp_skeleton_tests_cxx${_level}
+        ${_level}
+        skeleton_tests_runner.cpp
+        skeleton_tests.cpp
+        14
+        djinterp_interp_skeleton_core)
+    djinterp_interp_skeleton_suite(
+        djinterp_interp_djins_tests_cxx${_level}
+        ${_level}
+        djins_tests_runner.cpp
+        djins_tests.cpp
+        5
+        djinterp_interp_skeleton_kit
+        "${_interp}/djins.cpp")
 endforeach()

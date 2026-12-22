@@ -1240,7 +1240,8 @@ run_command(
         {
             blocks.push_back(DBlock(*_walk.code,
                                     *_walk.table,
-                                    child));
+                                    child,
+                                    (argv.empty()) ? 0u : (argv.size() - 1u)));
 
             continue;
         }
@@ -1605,16 +1606,18 @@ fold(
 /*
 DBlock::DBlock
   Keeps what run needs and runs nothing: a copy of the script, cheap since its
-copies share one held term, the table's address, and the node.
+copies share one held term, the table's address, the node, and its place.
 */
 DBlock::DBlock(
     const DScript&   _script,
     const DCommands& _commands,
-    re_std::uint32_t _node
+    re_std::uint32_t _node,
+    std::size_t      _argument
 )
     : m_script(_script),
       m_commands(&_commands),
-      m_node(_node)
+      m_node(_node),
+      m_argument(_argument)
 {}
 
 /*
@@ -1629,6 +1632,52 @@ bool DBlock::empty() const
 
     return ( (node == nullptr) ||
              (node->count == 0u) );
+}
+
+/*
+DBlock::argument
+  The count it was made with.
+*/
+std::size_t DBlock::argument() const
+{
+    return m_argument;
+}
+
+/*
+DBlock::text
+  The script's text over the node's span, its two braces left off.
+*/
+std::string DBlock::text() const
+{
+    const struct dj_parse_expr_node* const node =
+        d_parse_expr_term_node(m_script.term(),
+                               m_node);
+    const std::string&                     all  = m_script.text();
+
+    // no node, or a span the text does not hold, braces and all
+    if ( (node == nullptr)            ||
+         (node->length < 2u)          ||
+         (node->offset > all.size())  ||
+         (node->length > (all.size() - node->offset)) )
+    {
+        return std::string();
+    }
+
+    return all.substr((std::size_t)node->offset + 1u,
+                      (std::size_t)node->length - 2u);
+}
+
+/*
+DBlock::offset
+  The node's offset, past its opening brace; 0 for no node.
+*/
+re_std::uint32_t DBlock::offset() const
+{
+    const struct dj_parse_expr_node* const node =
+        d_parse_expr_term_node(m_script.term(),
+                               m_node);
+
+    return (node != nullptr) ? (node->offset + 1u) : 0u;
 }
 
 /*

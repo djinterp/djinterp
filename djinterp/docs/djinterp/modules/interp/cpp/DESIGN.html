@@ -565,7 +565,10 @@ the language. The C++ library exposes the fold's steps as calls:</p>
 <ul>
 <li><code>interp::parse(text)</code>;</li>
 <li><code>interp::evaluate(term, context)</code>;</li>
-<li><code>interp::run(djin, command, argv, input)</code>.</li>
+<li><code>interp::run(djin, command, argv, input)</code>, with the
+command's blocks and the program after them (<code>djins.hpp</code>,
+12-21); <code>interp::add_djins(commands, set)</code> makes each djin of
+a set a command of the script's, <code>DJIN COMMAND ARGUMENT...</code>.</li>
 </ul>
 <p>The suites hold every command run through the language to the same
 command run as a call.</p>
@@ -1433,10 +1436,22 @@ trouble. A script whose text ended before what it opened closed is
 <code>incomplete()</code>. Its suite has 14 tests.</td>
 </tr>
 <tr class="odd">
-<td>After 12-18</td>
-<td>Djins through the interpreter, a djin's raw block in its own
-dialect, and awk run by dawk; the man page. The language was frozen
-12-11.</td>
+<td>Mon 12-21</td>
+<td>Djins through the interpreter (<code>djins.hpp</code>, 3.4). A
+djin's command is run as the program runs it: its words read by the
+kit's parser with the command's own <code>define</code>, the call filled
+as the program's route fills it, with the input, the blocks and
+<code>run_block</code>. It comes to the value it left, else the text it
+wrote; what it wrote to standard error is its message. A block of the
+language is run on an item through <code>run_block</code>, and trouble
+inside it is passed on at its own span; a block's place among the
+operands counts the words after the command's name. Its suite has 5
+tests.</td>
+</tr>
+<tr class="even">
+<td>After 12-21</td>
+<td>A djin's raw block in its own dialect, and awk run by dawk; the man
+page. The language was frozen 12-11.</td>
 </tr>
 </tbody>
 </table>

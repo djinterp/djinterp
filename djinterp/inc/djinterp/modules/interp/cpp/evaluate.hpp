@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -462,8 +462,8 @@ typedef std::function<DOutcome(const std::vector<std::string>& _argv,
 // DBlock
 //   class: a block a command was given: the sequence between its braces,
 // which the command runs on an item as the script runs, with the script's
-// commands. It holds the commands by address: it is good while the command
-// it was given to runs.
+// commands, and where it stood among the command's words. It holds the
+// commands by address: it is good while the command it was given to runs.
 class DBlock
 {
 public:
@@ -474,11 +474,14 @@ public:
      * @param[in] _commands  the commands its sequence may run, held by
      *                       address.
      * @param[in] _node      the `block` node.
+     * @param[in] _argument  how many of the command's words came before it,
+     *                       the verb not counted.
      */
     DBlock(
         const DScript&   _script,
         const DCommands& _commands,
-        re_std::uint32_t _node
+        re_std::uint32_t _node,
+        std::size_t      _argument = 0u
     );
 
     /**
@@ -487,6 +490,28 @@ public:
      * @return whether they do.
      */
     bool empty() const;
+
+    /**
+     * @brief Says how many of the command's words came before the block, the
+     *        verb not counted: where it stood among the command's operands.
+     *
+     * @return how many.
+     */
+    std::size_t argument() const;
+
+    /**
+     * @brief Copies the block's text: what its braces hold, as written.
+     *
+     * @return the text, between the braces.
+     */
+    std::string text() const;
+
+    /**
+     * @brief Says where the block's text starts in the script's text.
+     *
+     * @return the offset of the byte after the opening brace.
+     */
+    re_std::uint32_t offset() const;
 
     /**
      * @brief Runs the block's sequence on an item.
@@ -503,6 +528,7 @@ private:
     DScript          m_script;
     const DCommands* m_commands;
     re_std::uint32_t m_node;
+    std::size_t      m_argument;
 };
 
 // 3.1.3
