@@ -36,4 +36,4 @@ d_color_cmyk_clamp(
 );
 
 
-#endif  /* D_COLOR_HEADER_ONLY */
+#endif  // D_COLOR_HEADER_ONLY

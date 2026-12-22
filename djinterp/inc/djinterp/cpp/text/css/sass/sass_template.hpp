@@ -739,8 +739,7 @@ public:
                (pre[end] != ' ')   &&
                (pre[end] != '\t') );
              ++end)
-        {
-        }
+        {}
 
         return pre.substr(a,
                           end - a);
