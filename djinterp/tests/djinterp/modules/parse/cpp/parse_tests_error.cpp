@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_error.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // djinterp
 #include "parse_tests.hpp"  // D_PA_CHECK
@@ -271,8 +271,11 @@ bool tests_parse_error_copy_semantics()
     D_PA_CHECK(assigned == original);
     D_PA_CHECK(assigned.message() == std::string("original"));
 
-    // self-assignment must be a no-op rather than a corruption
-    assigned = assigned;
+    // self-assignment must be a no-op rather than a corruption; through a
+    // reference, as generic code reaches it
+    const dp::DParseError& self = assigned;
+
+    assigned = self;
 
     D_PA_CHECK(assigned == original);
     D_PA_CHECK(assigned.message() == std::string("original"));

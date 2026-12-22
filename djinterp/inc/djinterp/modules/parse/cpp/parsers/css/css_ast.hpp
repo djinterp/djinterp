@@ -8,23 +8,23 @@
 *
 *   The AST is host-agnostic.  Selectors carry no concept of "an HTML
 * element"; they describe predicates that the matching engine evaluates
-* against any opaque `style_target` view supplied by the host application.
+* against any opaque DStyleTargetView supplied by the host application.
 *
 * Contents:
-*   - css_combinator             selector combinators (>, +, ~, descendant)
-*   - css_attribute_op           attribute selector operators
-*   - css_simple_kind            tag for simple-selector variants
-*   - css_simple_selector        a single atomic selector predicate
-*   - css_compound_selector      simple selectors fused with no whitespace
-*   - css_complex_step           combinator + compound (a step in a chain)
-*   - css_complex_selector       full chain with packed specificity
-*   - css_selector_list          comma-separated selectors
-*   - css_value_kind             tag for value-component variants
-*   - css_value                  a single value token (recursive for fns)
-*   - css_declaration            property : value pair, optional !important
-*   - css_style_rule             selectors + declarations
-*   - css_at_rule                @name prelude { ... }
-*   - css_stylesheet             top-level container
+*   - DCssCombinator             selector combinators (>, +, ~, descendant)
+*   - DCssAttributeOp            attribute selector operators
+*   - DCssSimpleKind             tag for simple-selector variants
+*   - DCssSimpleSelector         a single atomic selector predicate
+*   - DCssCompoundSelector       simple selectors fused with no whitespace
+*   - DCssComplexStep            combinator + compound (a step in a chain)
+*   - DCssComplexSelector        full chain with packed specificity
+*   - DCssSelectorList           comma-separated selectors
+*   - DCssValueKind              tag for value-component variants
+*   - DCssValue                  a single value token (recursive for fns)
+*   - DCssDeclaration            property : value pair, optional !important
+*   - DCssStyleRule              selectors + declarations
+*   - DCssAtRule                 @name prelude { ... }
+*   - DCssStylesheet             top-level container
 *
 * HOW TO USE
 * ----------
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_ast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_AST_HPP
@@ -120,7 +120,7 @@ enum DCssValueKind
     DCssValueKindString      = 3,    // "hello"
     DCssValueKindHash        = 4,    // #fff  /  #1a2b3c  (typically a colour)
     DCssValueKindFunction    = 5,    // ident( args )
-    DCssValueKindDelim       = 6     // '/' or ',' as a structural delimiter
+    DCssValueKindDelim       = 6     // / , + - * : = < >  (see DCssValue)
 };
 
 // ================================================================
@@ -269,9 +269,15 @@ struct DCssSelectorList
 //   - string:      text holds the unquoted, unescaped contents
 //   - hash:        text holds the hash body (e.g. "fff", "1a2b3c")
 //   - function:    text holds the function name; args holds the
-//                  argument value list
+//                  argument value list.  A parenthesised group, such
+//                  as a media query's `(min-width: 600px)`, is a
+//                  function with an empty name, and an unquoted
+//                  url(...) holds its URL as one string argument,
+//                  as a quoted one does
 //   - delim:       text holds the delimiter character as a string
-//                  of length 1 (e.g. "/", ",")
+//                  of length 1: "/" or ",", which separate; "+",
+//                  "-" or "*", which calc() computes with; or ":",
+//                  "=", "<" or ">", which conditions hold
 struct DCssValue
 {
     DCssValueKind           m_kind;
@@ -376,10 +382,9 @@ struct DCssAtRule
 //   struct: the top-level result of parsing a .css source.  Holds
 // both bare style rules and at-rules in the order they appeared.
 //
-//   `order` parallels `DRules` and `at_rules` and records each
-// rule's source-order position; the cascade uses it as the
-// final tie-breaker after specificity.  For convenience callers
-// who do not need it can ignore the field.
+//   Each vector keeps its rules in the order they appeared; the
+// engine ranks the declarations of m_rules by it, the cascade's
+// final tie-breaker after specificity.
 struct DCssStylesheet
 {
     std::vector<DCssStyleRule>     m_rules;

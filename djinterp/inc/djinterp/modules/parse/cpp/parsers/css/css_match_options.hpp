@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -81,7 +81,7 @@ struct DStyleTargetView;
 //   _name is the pseudo-class identifier (no leading colon).
 //   _arg is the raw text between the parens, or "" if argless.
 //   _target is the target being tested.
-//   _user is the opaque pointer provided in style_match_options.
+//   _user is the opaque pointer provided in DStyleMatchOptions.
 typedef bool (*DStylePseudoCallback)
 (
     const char*                 _name,
@@ -104,7 +104,7 @@ struct DStyleMatchOptions
 {
     // state_bits
     //   map from pseudo-class name -> bit index in
-    // style_target_view::state_flags.  Linear scan; intended for
+    // DStyleTargetView::m_state_flags.  Linear scan; intended for
     // small (~16) registries.  Hosts with many states should
     // build their own faster lookup and bypass this struct.
     std::vector<std::pair<std::string, unsigned> >  m_state_bits;

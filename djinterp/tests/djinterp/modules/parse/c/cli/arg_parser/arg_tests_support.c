@@ -8,17 +8,15 @@
 * them, whose files are made in the scratch directories of
 * arg_tests_files.h.
 *   Setting an environment variable is the one thing here the system is
-* asked: POSIX's setenv where the environment layer finds POSIX's file
-* status, which goes with it, and the Microsoft runtime's _putenv_s where it
-* finds Windows. Needs POSIX.1-2008 where the C library hides setenv in a
-* strict ISO mode, which the ladders' _XOPEN_SOURCE=700 gives.
+* asked, through the runtime's d_setenv and d_unsetenv (dstdlib.h), which
+* ask POSIX or the Microsoft runtime.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./arg_tests_support.h"  // corresponding header
 // std
@@ -26,11 +24,11 @@
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // printf, vsnprintf
-#include <stdlib.h>   // malloc, free, setenv, unsetenv, _putenv_s
+#include <stdlib.h>   // malloc, free
 #include <string.h>   // memchr, memcmp, memcpy, strcspn, strlen
 // djinterp
+#include "../../../../../../../inc/djinterp/c/dstdlib.h"  // d_setenv, d_unsetenv
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_STAT
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "./arg_tests_files.h"  // scratch directories, for a case's files
 // re_std
@@ -1279,37 +1277,10 @@ d_tests_arg_steps(
              (kept) );
 }
 
-#if (D_ENV_ARG_PARSER_STAT == D_ENV_ARG_PARSER_STAT_POSIX)
-
 /*
 d_tests_arg_setenv
-  POSIX's setenv, overwriting, and unsetenv.
-*/
-bool
-d_tests_arg_setenv(
-    const char* _name,
-    const char* _value
-)
-{
-    // validate the parameters
-    if (!_name)
-    {
-        return false;
-    }
-
-    return (_value != NULL)
-           ? (setenv(_name,
-                     _value,
-                     1) == 0)
-           : (unsetenv(_name) == 0);
-}
-
-#elif (D_ENV_ARG_PARSER_STAT == D_ENV_ARG_PARSER_STAT_WINDOWS)
-
-/*
-d_tests_arg_setenv
-  The Microsoft runtime's _putenv_s, which the module's _dupenv_s reads
-back; an empty value is how it removes a variable, which is why a set value
+  The runtime's d_setenv and d_unsetenv, which ask POSIX or the Microsoft
+runtime; that one cannot hold an empty variable, which is why a set value
 may not be empty.
 */
 bool
@@ -1324,30 +1295,11 @@ d_tests_arg_setenv(
         return false;
     }
 
-    return (_putenv_s(_name,
-                      (_value != NULL) ? _value : "") == 0);
+    return (_value != NULL)
+           ? (d_setenv(_name,
+                       _value) == 0)
+           : (d_unsetenv(_name) == 0);
 }
-
-#else
-
-/*
-d_tests_arg_setenv
-  A system whose environment the suites cannot change: nothing is set, and
-a case that needs a variable fails rather than parses without it.
-*/
-bool
-d_tests_arg_setenv(
-    const char* _name,
-    const char* _value
-)
-{
-    (void)_name;
-    (void)_value;
-
-    return false;
-}
-
-#endif  // D_ENV_ARG_PARSER_STAT
 
 
 //==============================================================================

@@ -22,10 +22,10 @@
 * author) can call `matched_rules` directly and run their own resolver.
 *
 * Contents:
-*   - matched_declaration           one applied declaration with metadata
-*   - resolved_property_map         property name -> winning value list
-*   - css_engine                    the compiled-and-indexed stylesheet
-*   - parse_stylesheet              free function: text -> css_stylesheet
+*   - DMatchedDeclaration           one applied declaration with metadata
+*   - DResolvedPropertyMap          property name -> winning value list
+*   - DCssEngine                    the compiled-and-indexed stylesheet
+*   - parse_stylesheet              free function: text -> DCssStylesheet
 *
 * HOW TO USE
 * ----------
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_ENGINE_HPP
@@ -131,7 +131,10 @@ private:
     // DRuleRecord
     //   struct: indexes one (rule, selector) pair into the
     // engine's bucket maps.  Both indices reference the engine's
-    // owned `m_sheet` instance.
+    // owned `m_sheet` instance.  m_source_order is the rank of the
+    // rule's first declaration; its others follow it one by one,
+    // so that every declaration of the sheet has a rank of its own,
+    // which its rule's selectors share.
     struct DRuleRecord
     {
         std::size_t     m_rule_index;
@@ -162,7 +165,7 @@ public:
     );
 
     // matched_rules
-    //   member: appends one matched_declaration to _out for each
+    //   member: appends one DMatchedDeclaration to _out for each
     // (rule, selector, declaration) triple that applies to the
     // target.  No cascade resolution is performed - the caller
     // sees raw matches.
@@ -344,9 +347,10 @@ void DCssEngine::compile(
                                  r,
                                  s,
                                  order);
-
-            order += 1u;
         }
+
+        // the next rule's declarations rank after this one's
+        order += static_cast<re_std::uint32_t>(rule.m_declarations.size());
     }
 
     return;
@@ -374,7 +378,7 @@ void DCssEngine::m_evaluate_records(
             continue;
         }
 
-        // selector matched - emit one matched_declaration per
+        // selector matched - emit one DMatchedDeclaration per
         // declaration in the rule.
         std::size_t d;
 
@@ -384,7 +388,8 @@ void DCssEngine::m_evaluate_records(
 
             md.m_declaration  = &rule.m_declarations[d];
             md.m_specificity  = sel.m_specificity;
-            md.m_source_order = rec.m_source_order;
+            md.m_source_order = rec.m_source_order +
+                                static_cast<re_std::uint32_t>(d);
 
             _out.push_back(md);
         }
@@ -541,7 +546,7 @@ void DCssEngine::resolve(
 // parse_stylesheet
 //   function: convenience wrapper that constructs a parser,
 // hands it the source, and returns the resulting stylesheet.
-// The returned parse_result is `ok` whenever the parser ran to
+// The returned DParseResult is `ok` whenever the parser ran to
 // completion, even if individual rules were recovered from -
 // the parser is forgiving by design, matching real CSS.
 inline

@@ -14,25 +14,25 @@
 * lets failing chains bail out early.
 *
 * Contents:
-*   - style_target_attribute     name/value pair attached to a target
-*   - style_target_view          host-supplied read-only view
-*   - style_pseudo_callback      hook for functional / unregistered pseudos,
+*   - DStyleTargetAttribute      name/value pair attached to a target
+*   - DStyleTargetView           host-supplied read-only view
+*   - DStylePseudoCallback       hook for functional / unregistered pseudos,
 *                                in css_match_options.hpp
-*   - style_match_options        bitmask registry + extension hook, there too
+*   - DStyleMatchOptions         bitmask registry + extension hook, there too
 *   - match_simple   /  match_compound  /  match_complex
 *   - match_selector_list        with optional specificity capture
 *
 * HOW TO USE
 * ----------
-*   Fill a style_target_view for each of the host's objects, with its parent and
+*   Fill a DStyleTargetView for each of the host's objects, with its parent and
 * previous sibling, and call match_selector_list (or match_complex,
 * match_compound, match_simple) with a parsed selector. Register state
-* pseudo-classes in a style_match_options, and give it a pseudo callback for
+* pseudo-classes in a DStyleMatchOptions, and give it a pseudo callback for
 * the rest.
 *
 * OPTIONS
 * -------
-*   style_match_options, in css_match_options.hpp, which this header includes:
+*   DStyleMatchOptions, in css_match_options.hpp, which this header includes:
 * the state bits the host registers (:hover and the like) and the pseudo
 * callback with its user pointer. match_selector_list can also
 * give the matching selector's specificity.
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -130,7 +130,7 @@ struct DStyleTargetAttribute
 //   parent_child_count  number of siblings (incl. self).
 //   state_flags         host-defined pseudo-state bitmask; bits
 //                       are mapped to names by the registry in
-//                       style_match_options.
+//                       DStyleMatchOptions.
 struct DStyleTargetView
 {
     const char*                         m_type_name;
@@ -590,8 +590,12 @@ NS_INTERNAL
 
     // match_pseudo_class
     //   function: tests a pseudo-class against the target: the
-    // structural ones are evaluated here, then a state the host
+    // structural ones the view answers (:first-child, :last-child,
+    // :only-child, :root) are evaluated here, then a state the host
     // registered, then the host's callback for everything else.
+    // :empty asks for the target's own children, which the view
+    // does not carry, so the host answers it as a state or through
+    // its callback.
     inline
     bool match_pseudo_class(
         const DCssSimpleSelector& _s,
@@ -621,11 +625,6 @@ NS_INTERNAL
         if (_s.m_name == std::string("root"))
         {
             return (_t.m_parent == nullptr);
-        }
-
-        if (_s.m_name == std::string("empty"))
-        {
-            return (_t.m_parent_child_count == 0u);
         }
 
         // registered state pseudo (e.g. :hover -> bit 0)

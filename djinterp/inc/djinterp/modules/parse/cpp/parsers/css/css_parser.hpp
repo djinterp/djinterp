@@ -6,9 +6,9 @@
 * djinterp::parse DTextParserBase framework.  Three public parser classes
 * are exposed:
 *
-*   - css_stylesheet_parser     full stylesheets (the typical entry point)
-*   - css_selector_parser       a single selector list
-*   - css_declaration_parser    an inline declaration list (`style="..."`)
+*   - DCssStylesheetParser      full stylesheets (the typical entry point)
+*   - DCssSelectorParser        a single selector list
+*   - DCssDeclarationParser     an inline declaration list (`style="..."`)
 *
 *   All three are CRTP-derived from DTextParserBase and conform to the
 * generic parser contract via their `do_parse` member.  The grammar
@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP
@@ -134,12 +134,118 @@ NS_INTERNAL
         return ( (_c >= '0') && (_c <= '9') );
     }
 
+    // starts_ident_pair
+    //   function: whether an identifier starts with _c, followed by
+    // _next: a character that may begin one, or a hyphen before
+    // one or before a second hyphen, as a custom property's name
+    // begins.
+    D_STATIC_CONSTEXPR_INLINE
+    bool starts_ident_pair(
+        char _c,
+        char _next
+    )
+    {
+        return ( (is_ident_start(_c))          ||
+                 ( (_c == '-')               &&
+                   ( (is_ident_start(_next))  ||
+                     (_next == '-') ) ) );
+    }
+
+    // starts_number
+    //   function: whether a number starts with _c, followed by _next
+    // and _after: a digit; a `.` before a digit; or a sign before
+    // either.
+    D_STATIC_CONSTEXPR_INLINE
+    bool starts_number(
+        char _c,
+        char _next,
+        char _after
+    )
+    {
+        return ( (is_digit(_c))         ||
+                 ( (_c == '.')                  &&
+                   (is_digit(_next)) )  ||
+                 ( ( (_c == '+')  ||
+                     (_c == '-') )              &&
+                   ( (is_digit(_next))  ||
+                     ( (_next == '.')        &&
+                       (is_digit(_after)) ) ) ) );
+    }
+
+    // is_value_delim
+    //   function: whether _c stands alone in a value as a delimiter:
+    // `/` and `,`, which separate; `+`, `-` and `*`, which calc()
+    // and its kin compute with; and `:`, `=`, `<` and `>`, which a
+    // media query's or @supports' conditions hold.
+    D_STATIC_CONSTEXPR_INLINE
+    bool is_value_delim(
+        char _c
+    )
+    {
+        return ( (_c == '/')  ||
+                 (_c == ',')  ||
+                 (_c == '+')  ||
+                 (_c == '-')  ||
+                 (_c == '*')  ||
+                 (_c == ':')  ||
+                 (_c == '=')  ||
+                 (_c == '<')  ||
+                 (_c == '>') );
+    }
+
+    // ascii_iequals
+    //   function: whether _text is _word, ASCII letters compared
+    // without their case, as CSS compares its keywords.
+    inline
+    bool ascii_iequals(
+        const std::string& _text,
+        const char*        _word
+    )
+    {
+        std::size_t at = 0u;
+
+        // each character of the word, against the text's
+        for (; _word[at] != '\0'; ++at)
+        {
+            // the text ends before the word does
+            if (at >= _text.size())
+            {
+                return false;
+            }
+
+            char a = _text[at];
+            char b = _word[at];
+
+            // an upper-case letter of the text, as its lower case
+            if ( (a >= 'A')  &&
+                 (a <= 'Z') )
+            {
+                a = static_cast<char>((a - 'A') + 'a');
+            }
+
+            // and of the word
+            if ( (b >= 'A')  &&
+                 (b <= 'Z') )
+            {
+                b = static_cast<char>((b - 'A') + 'a');
+            }
+
+            // a character that differs
+            if (a != b)
+            {
+                return false;
+            }
+        }
+
+        return (at == _text.size());
+    }
+
     // ---- whitespace and comments -----------------------------
 
     // skip_ws_and_comments
     //   function: advances past any sequence of ASCII whitespace
     // and `/* ... */` block comments.  Updates the line/column
-    // tracker on the underlying text_parse_state.
+    // tracker on the underlying DTextParseState.
     inline
     void skip_ws_and_comments(
         DTextParseState& _s
@@ -222,8 +328,9 @@ NS_INTERNAL
         // belongs to a sign or combinator
         if (first == '-')
         {
-            if ( (_s.remaining() < 2u) ||
-                 (!is_ident_start(_s.peek_at(1))) )
+            if ( (_s.remaining() < 2u)                  ||
+                 (!starts_ident_pair(first,
+                                     _s.peek_at(1))) )
             {
                 return DParseResult<std::string>::make_error(
                     parse::DParseStatusFailure,
@@ -496,7 +603,7 @@ NS_INTERNAL
     inline
     DParseResult<DCssValue> parse_value_component(
         DTextParseState& _s,
-        int               _depth
+        int              _depth
     );
 
     // parse_value_list_until
@@ -557,17 +664,248 @@ NS_INTERNAL
         return DParseResult<DCssValueList>(out);
     }
 
+    // parse_string_value
+    //   function: consumes a quoted string as a string component,
+    // its quotes removed and its escapes read.
+    inline
+    DParseResult<DCssValue> parse_string_value(
+        DTextParseState& _s
+    )
+    {
+        auto text = parse_string(_s);
+
+        // a string that does not close
+        if (!text.ok())
+        {
+            return DParseResult<DCssValue>(text.error());
+        }
+
+        DCssValue value;
+
+        value.m_kind = DCssValueKindString;
+        value.m_text = text.value();
+
+        return DParseResult<DCssValue>(value);
+    }
+
+    // parse_hash_value
+    //   function: consumes a hash, `#` and the identifier characters
+    // after it (a colour such as #fff), as a hash component holding
+    // the characters.
+    inline
+    DParseResult<DCssValue> parse_hash_value(
+        DTextParseState& _s
+    )
+    {
+        const std::size_t start = _s.m_offset;
+
+        _s.advance_tracking(1);
+
+        // the hash's characters
+        while ( (!_s.at_end())                    &&
+                (is_ident_continue(_s.peek())) )
+        {
+            _s.advance_tracking(1);
+        }
+
+        // a `#` with nothing after it
+        if (_s.m_offset == (start + 1u))
+        {
+            return DParseResult<DCssValue>::make_error(
+                parse::DParseStatusFailure,
+                start,
+                "empty hash token"
+            );
+        }
+
+        DCssValue value;
+
+        value.m_kind = DCssValueKindHash;
+        value.m_text = std::string(_s.m_data + start + 1u,
+                                   _s.m_offset - start - 1u);
+
+        return DParseResult<DCssValue>(value);
+    }
+
+    // parse_call_value
+    //   function: consumes the arguments of a call whose `(` the
+    // caller has consumed, and its `)`, as a function component
+    // named _name: a function's name, or empty for a parenthesised
+    // group such as a media query's `(min-width: 600px)`.
+    inline
+    DParseResult<DCssValue> parse_call_value(
+        DTextParseState&   _s,
+        const std::string& _name,
+        int                _depth
+    )
+    {
+        auto args = parse_value_list_until(_s,
+                                           ')',
+                                           ')',
+                                           _depth + 1);
+
+        // an argument that does not read
+        if (!args.ok())
+        {
+            return DParseResult<DCssValue>(args.error());
+        }
+
+        skip_ws_and_comments(_s);
+
+        // the call is not closed
+        if ( (_s.at_end())          ||
+             (_s.peek() != ')') )
+        {
+            return DParseResult<DCssValue>::make_error(
+                parse::DParseStatusFailure,
+                _s.m_offset,
+                "expected ')' in function call"
+            );
+        }
+
+        _s.advance_tracking(1);
+
+        DCssValue value;
+
+        value.m_kind = DCssValueKindFunction;
+        value.m_text = _name;
+        value.m_args = args.value();
+
+        return DParseResult<DCssValue>(value);
+    }
+
+    // parse_url_value
+    //   function: consumes an unquoted URL, the text after `url(` up
+    // to its `)`, which the caller has seen is not a quote, as a
+    // `url` function component whose one argument is a string
+    // holding the URL, as `url("...")` gives it. Spaces may stand
+    // around the URL but not inside it, and it holds no quote, `(`
+    // or `\`, as CSS reads an unquoted URL.
+    inline
+    DParseResult<DCssValue> parse_url_value(
+        DTextParseState&   _s,
+        const std::string& _name
+    )
+    {
+        const std::size_t start = _s.m_offset;
+
+        // the URL's characters, up to a space or its `)`
+        while ( (!_s.at_end())      &&
+                (_s.peek() != ')')  &&
+                (!parse::DCharPredicateIsWhitespace::test(_s.peek())) )
+        {
+            const char c = _s.peek();
+
+            // a character an unquoted URL may not hold
+            if ( (c == '"')   ||
+                 (c == '\'')  ||
+                 (c == '(')   ||
+                 (c == '\\') )
+            {
+                return DParseResult<DCssValue>::make_error(
+                    parse::DParseStatusFailure,
+                    _s.m_offset,
+                    "unexpected character in an unquoted URL"
+                );
+            }
+
+            _s.advance_tracking(1);
+        }
+
+        DCssValue url;
+
+        url.m_kind = DCssValueKindString;
+        url.m_text = std::string(_s.m_data + start,
+                                 _s.m_offset - start);
+
+        skip_ws_and_comments(_s);
+
+        // the URL is not closed
+        if ( (_s.at_end())          ||
+             (_s.peek() != ')') )
+        {
+            return DParseResult<DCssValue>::make_error(
+                parse::DParseStatusFailure,
+                _s.m_offset,
+                "expected ')' after an unquoted URL"
+            );
+        }
+
+        _s.advance_tracking(1);
+
+        DCssValue value;
+
+        value.m_kind = DCssValueKindFunction;
+        value.m_text = _name;
+        value.m_args.push_back(url);
+
+        return DParseResult<DCssValue>(value);
+    }
+
+    // parse_ident_value
+    //   function: consumes an identifier, and the call that follows
+    // it at once, if one does: an identifier component, or a
+    // function component holding its name and arguments. A `url(`
+    // whose argument is not quoted reads its URL whole.
+    inline
+    DParseResult<DCssValue> parse_ident_value(
+        DTextParseState& _s,
+        int              _depth
+    )
+    {
+        auto name = parse_ident(_s);
+
+        // no identifier starts here
+        if (!name.ok())
+        {
+            return DParseResult<DCssValue>(name.error());
+        }
+
+        // an identifier alone
+        if ( (_s.at_end())          ||
+             (_s.peek() != '(') )
+        {
+            DCssValue value;
+
+            value.m_kind = DCssValueKindIdent;
+            value.m_text = name.value();
+
+            return DParseResult<DCssValue>(value);
+        }
+
+        _s.advance_tracking(1);
+
+        // a url( that holds its URL unquoted
+        if (ascii_iequals(name.value(),
+                          "url"))
+        {
+            skip_ws_and_comments(_s);
+
+            // the URL is unquoted, or empty
+            if ( (_s.peek() != '"')   &&
+                 (_s.peek() != '\'') )
+            {
+                return parse_url_value(_s,
+                                       name.value());
+            }
+        }
+
+        return parse_call_value(_s,
+                                name.value(),
+                                _depth);
+    }
+
     // parse_value_component
-    //   function: consumes a single value-list component
-    // (number, ident-or-function, string, hash, or delimiter).
+    //   function: consumes a single value-list component: a number,
+    // a string, a hash, an identifier or function call, a
+    // parenthesised group, or a delimiter.
     inline
     DParseResult<DCssValue> parse_value_component(
         DTextParseState& _s,
-        int               _depth
+        int              _depth
     )
     {
-        char    c;
-
+        // the input ends where a component was expected
         if (_s.at_end())
         {
             return DParseResult<DCssValue>::make_error(
@@ -577,135 +915,60 @@ NS_INTERNAL
             );
         }
 
-        c = _s.peek();
+        const char c    = _s.peek();
+        const char next = _s.peek_at(1);
 
-        // number, including signed numbers
-        if ( (is_digit(c))                                ||
-             (c == '.')                                   ||
-             ( (c == '+') && (is_digit(_s.peek_at(1))) )  ||
-             ( (c == '-') && (is_digit(_s.peek_at(1))) )  ||
-             ( (c == '+') && (_s.peek_at(1) == '.') )     ||
-             ( (c == '-') && (_s.peek_at(1) == '.') ) )
+        // a number, signed or not
+        if (starts_number(c,
+                          next,
+                          _s.peek_at(2)))
         {
             return parse_number_value(_s);
         }
 
-        // string
-        if ( (c == '"') ||
+        // a quoted string
+        if ( (c == '"')   ||
              (c == '\'') )
         {
-            auto s = parse_string(_s);
-
-            if (!s.ok())
-            {
-                return DParseResult<DCssValue>(s.error());
-            }
-
-            DCssValue v;
-            v.m_kind = DCssValueKindString;
-            v.m_text = s.value();
-
-            return DParseResult<DCssValue>(v);
+            return parse_string_value(_s);
         }
 
-        // hash (e.g. #fff or #1a2b3c)
+        // a hash, typically a colour
         if (c == '#')
         {
-            std::size_t start = _s.m_offset;
-
-            _s.advance_tracking(1);
-
-            // body characters: ident-continue chars only
-            while ( (!_s.at_end()) &&
-                    (is_ident_continue(_s.peek())) )
-            {
-                _s.advance_tracking(1);
-            }
-
-            if (_s.m_offset == start + 1u)
-            {
-                return DParseResult<DCssValue>::make_error(
-                    parse::DParseStatusFailure,
-                    start,
-                    "empty hash token"
-                );
-            }
-
-            DCssValue v;
-            v.m_kind = DCssValueKindHash;
-            v.m_text = std::string(_s.m_data + start + 1,
-                                 _s.m_offset - start - 1);
-
-            return DParseResult<DCssValue>(v);
+            return parse_hash_value(_s);
         }
 
-        // ident or function call
-        if ( (is_ident_start(c)) ||
-             ( (c == '-') && (is_ident_start(_s.peek_at(1))) ) )
+        // an identifier, or a function call
+        if (starts_ident_pair(c,
+                              next))
         {
-            auto id = parse_ident(_s);
-
-            if (!id.ok())
-            {
-                return DParseResult<DCssValue>(id.error());
-            }
-
-            // function call?
-            if ( (!_s.at_end()) &&
-                 (_s.peek() == '(') )
-            {
-                _s.advance_tracking(1); // consume '('
-
-                auto args = parse_value_list_until(_s,
-                                                   ')',
-                                                   ')',
-                                                   _depth + 1);
-
-                if (!args.ok())
-                {
-                    return DParseResult<DCssValue>(args.error());
-                }
-
-                skip_ws_and_comments(_s);
-
-                if ( (_s.at_end()) ||
-                     (_s.peek() != ')') )
-                {
-                    return DParseResult<DCssValue>::make_error(
-                        parse::DParseStatusFailure,
-                        _s.m_offset,
-                        "expected ')' in function call"
-                    );
-                }
-
-                _s.advance_tracking(1); // consume ')'
-
-                DCssValue v;
-                v.m_kind = DCssValueKindFunction;
-                v.m_text = id.value();
-                v.m_args = args.value();
-
-                return DParseResult<DCssValue>(v);
-            }
-
-            DCssValue v;
-            v.m_kind = DCssValueKindIdent;
-            v.m_text = id.value();
-
-            return DParseResult<DCssValue>(v);
+            return parse_ident_value(_s,
+                                     _depth);
         }
 
-        // delimiter ('/' and ',' are the common ones in values)
-        if ( (c == '/') ||
-             (c == ',') )
+        // a parenthesised group
+        if (c == '(')
         {
             _s.advance_tracking(1);
 
-            DCssValue v;
-            v.m_kind = DCssValueKindDelim;
-            v.m_text = std::string(1, c);
+            return parse_call_value(_s,
+                                    std::string(),
+                                    _depth);
+        }
 
-            return DParseResult<DCssValue>(v);
+        // a delimiter
+        if (is_value_delim(c))
+        {
+            _s.advance_tracking(1);
+
+            DCssValue value;
+
+            value.m_kind = DCssValueKindDelim;
+            value.m_text = std::string(1u,
+                                       c);
+
+            return DParseResult<DCssValue>(value);
         }
 
         return DParseResult<DCssValue>::make_error(
@@ -777,8 +1040,9 @@ NS_INTERNAL
 
             auto kw = parse_ident(_s);
 
-            if ( (!kw.ok()) ||
-                 (kw.value() != std::string("important")) )
+            if ( (!kw.ok())                          ||
+                 (!ascii_iequals(kw.value(),
+                                 "important")) )
             {
                 return DParseResult<DCssDeclaration>::make_error(
                     parse::DParseStatusFailure,
@@ -1232,9 +1496,10 @@ NS_INTERNAL
 
             auto next = parse_simple(_s);
 
+            // neither a boundary nor a simple selector: no selector
             if (!next.ok())
             {
-                break;
+                return DParseResult<DCssCompoundSelector>(next.error());
             }
 
             cs.m_simples.push_back(next.value());
@@ -1566,13 +1831,10 @@ NS_INTERNAL
         {
             skip_ws_and_comments(_s);
 
+            // the input ends: the block closes there, as CSS closes it
             if (_s.at_end())
             {
-                return DParseResult<std::vector<DCssDeclaration>>::make_error(
-                    parse::DParseStatusEndOfInput,
-                    _s.m_offset,
-                    "unterminated declaration block"
-                );
+                break;
             }
 
             if (_s.peek() == '}')
@@ -1643,6 +1905,73 @@ NS_INTERNAL
         rule.m_declarations = block.value();
 
         return DParseResult<DCssStyleRule>(rule);
+    }
+
+    // skip_bad_rule
+    //   function: skips a style rule that did not parse, inside an
+    // at-rule's block: up to the end of the rule's own block, its
+    // braces counted and its strings skipped, or up to, and not
+    // past, a `}` met before the rule's block opens, which closes
+    // the at-rule's block.
+    inline
+    void skip_bad_rule(
+        DTextParseState& _s
+    )
+    {
+        int depth = 0;
+
+        // each character, until the rule's block closes
+        while (!_s.at_end())
+        {
+            const char        c    = _s.peek();
+            const std::size_t from = _s.m_offset;
+
+            // a string, whose braces are text
+            if ( (c == '"')   ||
+                 (c == '\'') )
+            {
+                auto skipped = parse_string(_s);
+
+                (void)skipped;
+
+                // a string that stops at once is a quote alone
+                if (_s.m_offset == from)
+                {
+                    _s.advance_tracking(1);
+                }
+
+                continue;
+            }
+
+            // a `}` before the rule's block closes the at-rule's
+            if ( (c == '}')     &&
+                 (depth == 0) )
+            {
+                return;
+            }
+
+            _s.advance_tracking(1);
+
+            // a block opens
+            if (c == '{')
+            {
+                depth += 1;
+            }
+
+            // a block closes
+            if (c == '}')
+            {
+                depth -= 1;
+
+                // the rule's own block, which ends the rule
+                if (depth == 0)
+                {
+                    return;
+                }
+            }
+        }
+
+        return;
     }
 
     // ---- at-rule ---------------------------------------------
@@ -1807,13 +2136,11 @@ NS_INTERNAL
             {
                 skip_ws_and_comments(_s);
 
+                // the input ends: the block closes there, as CSS
+                // closes it
                 if (_s.at_end())
                 {
-                    return DParseResult<DCssAtRule>::make_error(
-                        parse::DParseStatusEndOfInput,
-                        _s.m_offset,
-                        "unterminated at-rule body"
-                    );
+                    break;
                 }
 
                 if (_s.peek() == '}')
@@ -1824,21 +2151,13 @@ NS_INTERNAL
 
                 auto sub = parse_style_rule(_s);
 
+                // a rule that does not parse is skipped, and the
+                // block's other rules still read
                 if (!sub.ok())
                 {
-                    // recover by scanning to next '}'
-                    while ( (!_s.at_end()) &&
-                            (_s.peek() != '}') )
-                    {
-                        _s.advance_tracking(1);
-                    }
+                    skip_bad_rule(_s);
 
-                    if (!_s.at_end())
-                    {
-                        _s.advance_tracking(1);
-                    }
-
-                    break;
+                    continue;
                 }
 
                 at.m_rules.push_back(sub.value());
@@ -2046,7 +2365,7 @@ public:
 // DCssStylesheetParser
 //   class: parses a complete CSS stylesheet.  This is the
 // typical entry point: construct an instance and feed it the
-// source via `parse(text_parse_state&)` (inherited from
+// source via `parse(DTextParseState&)` (inherited from
 // DTextParserBase) or one of its convenience overloads.
 class DCssStylesheetParser
     : public parse::DTextParserBase<DCssStylesheetParser>
